@@ -1,6 +1,6 @@
 {
   "verdict": "PASS",
-  "takenAt": "2026-12-06T11:32:39.427Z",
+  "takenAt": "2026-12-06T14:11:59.760Z",
   "lane": "m2-reports-manager",
   "sides": {
     "mongo": {
@@ -286,1980 +286,7 @@
       "/data/rows/[]/lostPct": "COMPUTED MONEY, in no column: utility-profit: COMPUTED QUANTITIES - units bought (BulkUtilityBill.usage, verdict QUANTITY), units billed (UtilityCharge.unitsUsed) and units lost (their difference), and the lost share as a percentage. Tagged with the money because cost and income are these quantities multiplied by a rate."
     }
   },
-  "differences": [
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah | /data",
-      "contentSha": "d85ec192975234fcdd77cea3542f6102da9aa4d79471abf11c80376e8c96eb75",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "crd5qx4h0931vmbxtkpcbk4km",
-          "displayName": "Hodan Abdi Farah",
-          "contactEmail": "hodan.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 1555.9,
-        "totalPaid": 1555.9,
-        "leases": [
-          {
-            "id": "czo3n0emlsuxp9gkmati69tau",
-            "contractNumber": "HH-2026-001",
-            "unit": "101",
-            "building": "Hodan Towers",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 350,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "cg4ryen4qs2jxzcwku4wx3emm",
-            "amount": 430.1,
-            "paidAt": "2026-10-03T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00060",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          },
-          {
-            "id": "cloxouv4ln4dr2urt5nnnlcf5",
-            "amount": 425.8,
-            "paidAt": "2026-09-03T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00029",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          },
-          {
-            "id": "cie6ryy48wyvfte9c6574jgcy",
-            "amount": 700,
-            "paidAt": "2026-08-03T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00001",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Hodan Abdi Farah | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Hodan Abdi Farah | /data",
-      "contentSha": "5221ba5abef57860ffb17baecef5ae05551b53f73e6e4a21a8edda396ede0e19",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "crd5qx4h0931vmbxtkpcbk4km",
-          "displayName": "Hodan Abdi Farah"
-        },
-        "openingBalance": 0,
-        "closingBalance": 0,
-        "totalDebit": 1555.9,
-        "totalCredit": 1555.9,
-        "rows": [
-          {
-            "date": "2026-08-01T09:00:00.000Z",
-            "description": "First month's rent and Security Deposit",
-            "reference": "INV-26-000001",
-            "debit": 700,
-            "credit": 0,
-            "balance": 700
-          },
-          {
-            "date": "2026-08-03T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00001",
-            "debit": 0,
-            "credit": 700,
-            "balance": 0
-          },
-          {
-            "date": "2026-09-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000029",
-            "debit": 425.8,
-            "credit": 0,
-            "balance": 425.8
-          },
-          {
-            "date": "2026-09-03T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00029",
-            "debit": 0,
-            "credit": 425.8,
-            "balance": 0
-          },
-          {
-            "date": "2026-10-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000061",
-            "debit": 430.1,
-            "credit": 0,
-            "balance": 430.1
-          },
-          {
-            "date": "2026-10-03T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00060",
-            "debit": 0,
-            "credit": 430.1,
-            "balance": 0
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Hodan Abdi Farah | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Hodan Abdi Farah | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Hodan Abdi Farah | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud | /data",
-      "contentSha": "7a46cc8bdb27de2087706666188e3503a399d472a3f1006e9448eaf7a86e3f9c",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cwun5dn716dghklayosaekqqi",
-          "displayName": "Yusuf Omar Mohamud",
-          "contactEmail": "yusuf.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "balance": 175.8,
-        "totalInvoiced": 1573.3,
-        "totalPaid": 1397.5,
-        "leases": [
-          {
-            "id": "ckgzfewsc53c33zeiwwoixc89",
-            "contractNumber": "HH-2026-002",
-            "unit": "102",
-            "building": "Hodan Towers",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 350,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "cibse1dowex579w1gv8kl3lkn",
-            "amount": 263,
-            "paidAt": "2026-10-04T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00061",
-            "paymentMethod": "EVC Plus",
-            "status": "PARTIAL"
-          },
-          {
-            "id": "ccex6c6df4dfdutm530ukivtg",
-            "amount": 434.5,
-            "paidAt": "2026-09-04T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00030",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          },
-          {
-            "id": "c6yjnrux8fs3gnxqtrg2932i9",
-            "amount": 700,
-            "paidAt": "2026-08-04T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00002",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Yusuf Omar Mohamud | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Yusuf Omar Mohamud | /data",
-      "contentSha": "01c4e2cb7c6c492ae96d8bcf486f0db87e5040f74d9d56d3e0cff16b9a90710b",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cwun5dn716dghklayosaekqqi",
-          "displayName": "Yusuf Omar Mohamud"
-        },
-        "openingBalance": 0,
-        "closingBalance": 175.8,
-        "totalDebit": 1573.3,
-        "totalCredit": 1397.5,
-        "rows": [
-          {
-            "date": "2026-08-01T09:00:00.000Z",
-            "description": "First month's rent and Security Deposit",
-            "reference": "INV-26-000002",
-            "debit": 700,
-            "credit": 0,
-            "balance": 700
-          },
-          {
-            "date": "2026-08-04T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00002",
-            "debit": 0,
-            "credit": 700,
-            "balance": 0
-          },
-          {
-            "date": "2026-09-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000030",
-            "debit": 434.5,
-            "credit": 0,
-            "balance": 434.5
-          },
-          {
-            "date": "2026-09-04T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00030",
-            "debit": 0,
-            "credit": 434.5,
-            "balance": 0
-          },
-          {
-            "date": "2026-10-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000062",
-            "debit": 438.8,
-            "credit": 0,
-            "balance": 438.8
-          },
-          {
-            "date": "2026-10-04T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00061",
-            "debit": 0,
-            "credit": 263,
-            "balance": 175.8
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Yusuf Omar Mohamud | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Yusuf Omar Mohamud | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Yusuf Omar Mohamud | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Asha Ahmed Jama | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Asha Ahmed Jama | /data",
-      "contentSha": "f0d9dd5500b72f0e5aecbe087eb5e8e64b7bb2f8f8ed8d17845a4e3034a84c54",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cmu50brtta9r8020s6tjvq4e4",
-          "displayName": "Asha Ahmed Jama",
-          "contactEmail": "asha.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "balance": 558.9,
-        "totalInvoiced": 2013.5,
-        "totalPaid": 1454.6,
-        "leases": [
-          {
-            "id": "ckc3zt635k7jnh8r3xy0g4x8g",
-            "contractNumber": "HH-2026-003",
-            "unit": "201",
-            "building": "Hodan Towers",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 450,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "c2fnzeh3xbgxrbzc8m1kwy6ta",
-            "amount": 554.6,
-            "paidAt": "2026-09-05T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00031",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          },
-          {
-            "id": "cu4tpr43ftoizfbmbzegbauw2",
-            "amount": 900,
-            "paidAt": "2026-08-05T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00003",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Asha Ahmed Jama | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Asha Ahmed Jama | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Asha Ahmed Jama | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Asha Ahmed Jama | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Asha Ahmed Jama | /data",
-      "contentSha": "1a888fb1f72780004f0b057fb22ee726e3ab492c0ae1a7f2a22d36ccc7389833",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cmu50brtta9r8020s6tjvq4e4",
-          "displayName": "Asha Ahmed Jama"
-        },
-        "openingBalance": 0,
-        "closingBalance": 558.9,
-        "totalDebit": 2013.5,
-        "totalCredit": 1454.6,
-        "rows": [
-          {
-            "date": "2026-08-01T09:00:00.000Z",
-            "description": "First month's rent and Security Deposit",
-            "reference": "INV-26-000003",
-            "debit": 900,
-            "credit": 0,
-            "balance": 900
-          },
-          {
-            "date": "2026-08-05T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00003",
-            "debit": 0,
-            "credit": 900,
-            "balance": 0
-          },
-          {
-            "date": "2026-09-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000031",
-            "debit": 554.6,
-            "credit": 0,
-            "balance": 554.6
-          },
-          {
-            "date": "2026-09-05T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00031",
-            "debit": 0,
-            "credit": 554.6,
-            "balance": 0
-          },
-          {
-            "date": "2026-10-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000063",
-            "debit": 558.9,
-            "credit": 0,
-            "balance": 558.9
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Asha Ahmed Jama | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Asha Ahmed Jama | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Asha Ahmed Jama | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Abdullahi Ismail Aden | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Abdullahi Ismail Aden | /data",
-      "contentSha": "d44a3b62565c299a6f00e833b6d250a8469f955d4c0963c4cd027eec9fe495dc",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "curqg8izw3iifda7iic81kw3e",
-          "displayName": "Abdullahi Ismail Aden",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 2030.9,
-        "totalPaid": 2030.9,
-        "leases": [
-          {
-            "id": "chnud99j80qatva94hhfg7n18",
-            "contractNumber": "HH-2026-004",
-            "unit": "202",
-            "building": "Hodan Towers",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 450,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "clay31iru37qqsyg4ras2rg8d",
-            "amount": 567.6,
-            "paidAt": "2026-10-06T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00062",
-            "paymentMethod": "Cash",
-            "status": "PAID"
-          },
-          {
-            "id": "cawrop7qlazfkzxpnx0cwb7bd",
-            "amount": 563.3,
-            "paidAt": "2026-09-06T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00032",
-            "paymentMethod": "Cash",
-            "status": "PAID"
-          },
-          {
-            "id": "cmm8g4g6m7f6vp2cx11ydzzk7",
-            "amount": 900,
-            "paidAt": "2026-08-06T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00004",
-            "paymentMethod": "Cash",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Abdullahi Ismail Aden | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Abdullahi Ismail Aden | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Abdullahi Ismail Aden | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Abdullahi Ismail Aden | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Abdullahi Ismail Aden | /data",
-      "contentSha": "fa8b3fb41a6979e56a8dada37b432b0d792814faa8c3b4ad3171d6a3d5ec97b9",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "curqg8izw3iifda7iic81kw3e",
-          "displayName": "Abdullahi Ismail Aden"
-        },
-        "openingBalance": 0,
-        "closingBalance": 0,
-        "totalDebit": 2030.9,
-        "totalCredit": 2030.9,
-        "rows": [
-          {
-            "date": "2026-08-01T09:00:00.000Z",
-            "description": "First month's rent and Security Deposit",
-            "reference": "INV-26-000004",
-            "debit": 900,
-            "credit": 0,
-            "balance": 900
-          },
-          {
-            "date": "2026-08-06T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00004",
-            "debit": 0,
-            "credit": 900,
-            "balance": 0
-          },
-          {
-            "date": "2026-09-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000032",
-            "debit": 563.3,
-            "credit": 0,
-            "balance": 563.3
-          },
-          {
-            "date": "2026-09-06T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00032",
-            "debit": 0,
-            "credit": 563.3,
-            "balance": 0
-          },
-          {
-            "date": "2026-10-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000064",
-            "debit": 567.6,
-            "credit": 0,
-            "balance": 567.6
-          },
-          {
-            "date": "2026-10-06T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00062",
-            "debit": 0,
-            "credit": 567.6,
-            "balance": 0
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Abdullahi Ismail Aden | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Abdullahi Ismail Aden | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of Abdullahi Ismail Aden | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah, narrowed to one of his own buildings | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah, narrowed to one of his own buildings | /data",
-      "contentSha": "d85ec192975234fcdd77cea3542f6102da9aa4d79471abf11c80376e8c96eb75",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "crd5qx4h0931vmbxtkpcbk4km",
-          "displayName": "Hodan Abdi Farah",
-          "contactEmail": "hodan.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 1555.9,
-        "totalPaid": 1555.9,
-        "leases": [
-          {
-            "id": "czo3n0emlsuxp9gkmati69tau",
-            "contractNumber": "HH-2026-001",
-            "unit": "101",
-            "building": "Hodan Towers",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 350,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "cg4ryen4qs2jxzcwku4wx3emm",
-            "amount": 430.1,
-            "paidAt": "2026-10-03T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00060",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          },
-          {
-            "id": "cloxouv4ln4dr2urt5nnnlcf5",
-            "amount": 425.8,
-            "paidAt": "2026-09-03T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00029",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          },
-          {
-            "id": "cie6ryy48wyvfte9c6574jgcy",
-            "amount": 700,
-            "paidAt": "2026-08-03T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00001",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah, narrowed to one of his own buildings | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah, narrowed to one of his own buildings | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah, narrowed to one of his own buildings | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf) | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf) | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf) | /error",
-      "contentSha": "e10a6d7b78594a1876f233dfc716408806570c81a05cc1f7084ac006fa6152ed",
-      "pointer": "/error",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf) | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf) | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf) | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf) | /error",
-      "contentSha": "e10a6d7b78594a1876f233dfc716408806570c81a05cc1f7084ac006fa6152ed",
-      "pointer": "/error",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager hassan.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf) | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /data",
-      "contentSha": "be7b4d22b7d31d619c928de3a0443ee1c076927fa5da94c182d0735b143b9174",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "crd5qx4h0931vmbxtkpcbk4km",
-          "displayName": "Hodan Abdi Farah",
-          "contactEmail": "hodan.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 0,
-        "totalPaid": 0,
-        "leases": [],
-        "recentPayments": []
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf | /data",
-      "contentSha": "da1c0f69b1afdcb46297033618cc492a6ddca9f75e89cb2641c45751bf1b8341",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cryvp40qqcwx14rh87v3gqh15",
-          "displayName": "Bashir Mohamed Yusuf",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 2188,
-        "totalPaid": 2188,
-        "leases": [
-          {
-            "id": "ceip4is70wvg2vounsz7znjra",
-            "contractNumber": "HH-2026-006",
-            "unit": "G01",
-            "building": "Bakara Plaza",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 500,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "c8wing7ec0tv1p296cogrchk7",
-            "amount": 595.4,
-            "paidAt": "2026-10-08T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00065",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          },
-          {
-            "id": "ckbossu8jedwk6i6v15b7ra59",
-            "amount": 592.6,
-            "paidAt": "2026-09-08T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00034",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          },
-          {
-            "id": "cwthrgdxyl29s0egl8a8gko78",
-            "amount": 1000,
-            "paidAt": "2026-08-08T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00006",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Bashir Mohamed Yusuf | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Bashir Mohamed Yusuf | /data",
-      "contentSha": "bbac509da965430287537df65429644027a5cfd90c7a56a1ea647aea18278575",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cryvp40qqcwx14rh87v3gqh15",
-          "displayName": "Bashir Mohamed Yusuf"
-        },
-        "openingBalance": 0,
-        "closingBalance": 0,
-        "totalDebit": 2188,
-        "totalCredit": 2188,
-        "rows": [
-          {
-            "date": "2026-08-01T09:00:00.000Z",
-            "description": "First month's rent and Security Deposit",
-            "reference": "INV-26-000006",
-            "debit": 1000,
-            "credit": 0,
-            "balance": 1000
-          },
-          {
-            "date": "2026-08-08T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00006",
-            "debit": 0,
-            "credit": 1000,
-            "balance": 0
-          },
-          {
-            "date": "2026-09-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000034",
-            "debit": 592.6,
-            "credit": 0,
-            "balance": 592.6
-          },
-          {
-            "date": "2026-09-08T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00034",
-            "debit": 0,
-            "credit": 592.6,
-            "balance": 0
-          },
-          {
-            "date": "2026-10-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000066",
-            "debit": 595.4,
-            "credit": 0,
-            "balance": 595.4
-          },
-          {
-            "date": "2026-10-08T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00065",
-            "debit": 0,
-            "credit": 595.4,
-            "balance": 0
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Bashir Mohamed Yusuf | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Bashir Mohamed Yusuf | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Bashir Mohamed Yusuf | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Hawa Abdullahi Hussein | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Hawa Abdullahi Hussein | /data",
-      "contentSha": "c95c40f9d42d5161cb47cbbab8dc1635875bcef7bf6c3190d23edf5df21fc206",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "chd9mzrfezxg51206ka4qqhtt",
-          "displayName": "Hawa Abdullahi Hussein",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "balance": 602.6,
-        "totalInvoiced": 2202.4,
-        "totalPaid": 1599.8,
-        "leases": [
-          {
-            "id": "ca8y04osk45ktr4apk3kaanrx",
-            "contractNumber": "HH-2026-007",
-            "unit": "G02",
-            "building": "Bakara Plaza",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 500,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "coaqoku2qo1su04lc5ha6lr6u",
-            "amount": 599.8,
-            "paidAt": "2026-09-03T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00035",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          },
-          {
-            "id": "ct2ikbqh8m032i3wilpq2id93",
-            "amount": 1000,
-            "paidAt": "2026-08-03T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00007",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Hawa Abdullahi Hussein | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Hawa Abdullahi Hussein | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Hawa Abdullahi Hussein | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Hawa Abdullahi Hussein | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Hawa Abdullahi Hussein | /data",
-      "contentSha": "c5e6347d2c81d39eed2a91b0507b94eaca8eae8b978adc4dd009c68c8521e570",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "chd9mzrfezxg51206ka4qqhtt",
-          "displayName": "Hawa Abdullahi Hussein"
-        },
-        "openingBalance": 0,
-        "closingBalance": 602.6,
-        "totalDebit": 2202.4,
-        "totalCredit": 1599.8,
-        "rows": [
-          {
-            "date": "2026-08-01T09:00:00.000Z",
-            "description": "First month's rent and Security Deposit",
-            "reference": "INV-26-000007",
-            "debit": 1000,
-            "credit": 0,
-            "balance": 1000
-          },
-          {
-            "date": "2026-08-03T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00007",
-            "debit": 0,
-            "credit": 1000,
-            "balance": 0
-          },
-          {
-            "date": "2026-09-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000035",
-            "debit": 599.8,
-            "credit": 0,
-            "balance": 599.8
-          },
-          {
-            "date": "2026-09-03T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00035",
-            "debit": 0,
-            "credit": 599.8,
-            "balance": 0
-          },
-          {
-            "date": "2026-10-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000067",
-            "debit": 602.6,
-            "credit": 0,
-            "balance": 602.6
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Hawa Abdullahi Hussein | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Hawa Abdullahi Hussein | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Hawa Abdullahi Hussein | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Liban Ahmed Egal | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Liban Ahmed Egal | /data",
-      "contentSha": "e262964bacf5e7611c975cc757cfa616bec337027ef23b02384132bc16d3b702",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cqlgulyhv8gcsseujikv5bwyw",
-          "displayName": "Liban Ahmed Egal",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 1951.1,
-        "totalPaid": 1951.1,
-        "leases": [
-          {
-            "id": "cw986s33djsfpqkzmi9bs8rf2",
-            "contractNumber": "HH-2026-008",
-            "unit": "101",
-            "building": "Bakara Plaza",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 420,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "c9wjmvfb954qmsggh77kfnvs4",
-            "amount": 557.7,
-            "paidAt": "2026-10-04T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00066",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          },
-          {
-            "id": "ceslxve8x5ctmdg48abri4zkv",
-            "amount": 553.4,
-            "paidAt": "2026-09-04T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00036",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          },
-          {
-            "id": "cqtkuyd2ry7be5k26hg1ui385",
-            "amount": 840,
-            "paidAt": "2026-08-04T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00008",
-            "paymentMethod": "EVC Plus",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Liban Ahmed Egal | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Liban Ahmed Egal | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Liban Ahmed Egal | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Liban Ahmed Egal | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Liban Ahmed Egal | /data",
-      "contentSha": "5faa758fb88808cc77f7179e4b5dcd207ebcdb3a049713d35963b157e3d147f5",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cqlgulyhv8gcsseujikv5bwyw",
-          "displayName": "Liban Ahmed Egal"
-        },
-        "openingBalance": 0,
-        "closingBalance": 0,
-        "totalDebit": 1951.1,
-        "totalCredit": 1951.1,
-        "rows": [
-          {
-            "date": "2026-08-01T09:00:00.000Z",
-            "description": "First month's rent and Security Deposit",
-            "reference": "INV-26-000008",
-            "debit": 840,
-            "credit": 0,
-            "balance": 840
-          },
-          {
-            "date": "2026-08-04T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00008",
-            "debit": 0,
-            "credit": 840,
-            "balance": 0
-          },
-          {
-            "date": "2026-09-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000036",
-            "debit": 553.4,
-            "credit": 0,
-            "balance": 553.4
-          },
-          {
-            "date": "2026-09-04T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00036",
-            "debit": 0,
-            "credit": 553.4,
-            "balance": 0
-          },
-          {
-            "date": "2026-10-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000068",
-            "debit": 557.7,
-            "credit": 0,
-            "balance": 557.7
-          },
-          {
-            "date": "2026-10-04T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00066",
-            "debit": 0,
-            "credit": 557.7,
-            "balance": 0
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Liban Ahmed Egal | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Liban Ahmed Egal | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Liban Ahmed Egal | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Ayaan Abdi Mohamud | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Ayaan Abdi Mohamud | /data",
-      "contentSha": "a77d40ea9b704a91d7a36f279c20b7b1fb210381ffdc63d9e56c1ee313a30054",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cwjqtlzefok7hfyu3mnzewrmr",
-          "displayName": "Ayaan Abdi Mohamud",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 2416.8,
-        "totalPaid": 2416.8,
-        "leases": [
-          {
-            "id": "cyqa305e6rscoryo3gehw3bem",
-            "contractNumber": "HH-2026-017",
-            "unit": "G03",
-            "building": "Bakara Plaza",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 550,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "c6eyeipmg9071loc3mmlzzf7j",
-            "amount": 659.8,
-            "paidAt": "2026-10-07T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00075",
-            "paymentMethod": "Cash",
-            "status": "PAID"
-          },
-          {
-            "id": "coh5aqk50jslxzfovskwml094",
-            "amount": 657,
-            "paidAt": "2026-09-07T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00044",
-            "paymentMethod": "Cash",
-            "status": "PAID"
-          },
-          {
-            "id": "c5ra6b54o87f788xp9ztf4wyf",
-            "amount": 1100,
-            "paidAt": "2026-08-07T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00017",
-            "paymentMethod": "Cash",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Ayaan Abdi Mohamud | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Ayaan Abdi Mohamud | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Ayaan Abdi Mohamud | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Ayaan Abdi Mohamud | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Ayaan Abdi Mohamud | /data",
-      "contentSha": "9c1c6d71c40e16b9bc5e629c45be968748d54d21e80b4ccbc520dfdc38e75411",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cwjqtlzefok7hfyu3mnzewrmr",
-          "displayName": "Ayaan Abdi Mohamud"
-        },
-        "openingBalance": 0,
-        "closingBalance": 0,
-        "totalDebit": 2416.8,
-        "totalCredit": 2416.8,
-        "rows": [
-          {
-            "date": "2026-08-01T09:00:00.000Z",
-            "description": "First month's rent and Security Deposit",
-            "reference": "INV-26-000017",
-            "debit": 1100,
-            "credit": 0,
-            "balance": 1100
-          },
-          {
-            "date": "2026-08-07T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00017",
-            "debit": 0,
-            "credit": 1100,
-            "balance": 0
-          },
-          {
-            "date": "2026-09-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000045",
-            "debit": 657,
-            "credit": 0,
-            "balance": 657
-          },
-          {
-            "date": "2026-09-07T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00044",
-            "debit": 0,
-            "credit": 657,
-            "balance": 0
-          },
-          {
-            "date": "2026-10-01T09:00:00.000Z",
-            "description": "Rent invoice",
-            "reference": "INV-26-000077",
-            "debit": 659.8,
-            "credit": 0,
-            "balance": 659.8
-          },
-          {
-            "date": "2026-10-07T09:00:00.000Z",
-            "description": "Payment received",
-            "reference": "RCP-2026-00075",
-            "debit": 0,
-            "credit": 659.8,
-            "balance": 0
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Ayaan Abdi Mohamud | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Ayaan Abdi Mohamud | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of Ayaan Abdi Mohamud | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf, narrowed to one of his own buildings | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf, narrowed to one of his own buildings | /data",
-      "contentSha": "da1c0f69b1afdcb46297033618cc492a6ddca9f75e89cb2641c45751bf1b8341",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cryvp40qqcwx14rh87v3gqh15",
-          "displayName": "Bashir Mohamed Yusuf",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 2188,
-        "totalPaid": 2188,
-        "leases": [
-          {
-            "id": "ceip4is70wvg2vounsz7znjra",
-            "contractNumber": "HH-2026-006",
-            "unit": "G01",
-            "building": "Bakara Plaza",
-            "startDate": "2026-08-01T00:00:00.000Z",
-            "endDate": "2027-07-31T00:00:00.000Z",
-            "rentAmount": 500,
-            "status": "ACTIVE"
-          }
-        ],
-        "recentPayments": [
-          {
-            "id": "c8wing7ec0tv1p296cogrchk7",
-            "amount": 595.4,
-            "paidAt": "2026-10-08T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00065",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          },
-          {
-            "id": "ckbossu8jedwk6i6v15b7ra59",
-            "amount": 592.6,
-            "paidAt": "2026-09-08T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00034",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          },
-          {
-            "id": "cwthrgdxyl29s0egl8a8gko78",
-            "amount": 1000,
-            "paidAt": "2026-08-08T09:00:00.000Z",
-            "receiptNumber": "RCP-2026-00006",
-            "paymentMethod": "Bank transfer",
-            "status": "PAID"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf, narrowed to one of his own buildings | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf, narrowed to one of his own buildings | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf, narrowed to one of his own buildings | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Hodan Abdi Farah) | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Hodan Abdi Farah) | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Hodan Abdi Farah) | /error",
-      "contentSha": "e10a6d7b78594a1876f233dfc716408806570c81a05cc1f7084ac006fa6152ed",
-      "pointer": "/error",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Hodan Abdi Farah) | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Hodan Abdi Farah) | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Hodan Abdi Farah) | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Hodan Abdi Farah) | /error",
-      "contentSha": "e10a6d7b78594a1876f233dfc716408806570c81a05cc1f7084ac006fa6152ed",
-      "pointer": "/error",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-statement | manager sahra.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Hodan Abdi Farah) | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /data",
-      "contentSha": "524bdffce0f91ba5b95cc73d092d2893a182726f967958bb2506ecd2de19b869",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cryvp40qqcwx14rh87v3gqh15",
-          "displayName": "Bashir Mohamed Yusuf",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "balance": 0,
-        "totalInvoiced": 0,
-        "totalPaid": 0,
-        "leases": [],
-        "recentPayments": []
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /message",
-      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
-      "pointer": "/message",
-      "kind": "field present on the MongoDB side only",
-      "left": "Internal server error",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /meta",
-      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
-      "pointer": "/meta",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "range": {
-          "from": "2026-07-01T00:00:00.000Z",
-          "to": "2026-11-25T23:59:59.999Z"
-        }
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/reports/tenant-history | manager sahra.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes) | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    }
-  ],
+  "differences": [],
   "judgement": {
     "unexpected": [],
     "stale": [],
@@ -2267,64 +294,7 @@
     "unhashed": [],
     "classesChanged": [],
     "classesStale": [],
-    "classesDeclared": {
-      "GET /api/v1/manager/reports/tenant-history /(http status)": {
-        "members": 14,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-history /code": {
-        "members": 2,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-history /data": {
-        "members": 12,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-history /error": {
-        "members": 2,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-history /message": {
-        "members": 14,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-history /meta": {
-        "members": 12,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-history /success": {
-        "members": 12,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-statement /(http status)": {
-        "members": 10,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-statement /code": {
-        "members": 2,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-statement /data": {
-        "members": 8,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-statement /error": {
-        "members": 2,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-statement /message": {
-        "members": 10,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-statement /meta": {
-        "members": 8,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/reports/tenant-statement /success": {
-        "members": 8,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: tenant-history: 14 requests through the lane's managers (12 of a tenant in his buildings, including one narrowed to one of his buildings, and 2 SCOPE PROBES of a tenant outside them): MongoDB 500 x14 (body {success:false, message:'Internal server error'}); PostgreSQL 200 x12 and 403 x2. tenant-statement: 10 requests, MongoDB 500 x10, PostgreSQL 200 x8 and 403 x2. /(http status) and /message hold every request, /code and /error the refusals, /data /meta /success the 200s. The two SCOPE PROBES answered 200 with the tenant's money on BOTH sides before the fix (the lane recorded it as a finding about the application) - that finding is what issue #26 closes. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      }
-    }
+    "classesDeclared": {}
   },
   "staleNormalisationRules": [],
   "perRequest": [
@@ -2840,10 +810,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -2851,10 +821,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -2862,10 +832,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f6a&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=cwun5dn716dghklayosaekqqi&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -2873,10 +843,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f6a&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=cwun5dn716dghklayosaekqqi&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -2884,10 +854,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f7b&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=cmu50brtta9r8020s6tjvq4e4&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -2895,10 +865,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f7b&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=cmu50brtta9r8020s6tjvq4e4&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -2906,10 +876,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f8b&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=curqg8izw3iifda7iic81kw3e&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -2917,10 +887,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f8b&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=curqg8izw3iifda7iic81kw3e&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -2928,10 +898,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -2939,10 +909,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -2950,10 +920,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -2961,10 +931,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/account-statement",
@@ -3731,10 +1701,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -3742,10 +1712,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -3753,10 +1723,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fbb&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=chd9mzrfezxg51206ka4qqhtt&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -3764,10 +1734,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fbb&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=chd9mzrfezxg51206ka4qqhtt&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -3775,10 +1745,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fcb&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=cqlgulyhv8gcsseujikv5bwyw&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -3786,10 +1756,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fcb&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=cqlgulyhv8gcsseujikv5bwyw&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -3797,10 +1767,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593bcb73743928a0205b&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=cwjqtlzefok7hfyu3mnzewrmr&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -3808,10 +1778,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593bcb73743928a0205b&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=cwjqtlzefok7hfyu3mnzewrmr&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -3819,10 +1789,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -3830,10 +1800,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-statement",
@@ -3841,10 +1811,10 @@
       "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
       "right": "/api/v1/manager/reports/tenant-statement?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/tenant-history",
@@ -3852,10 +1822,10 @@
       "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
       "right": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 5
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/reports/account-statement",

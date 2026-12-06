@@ -59,3 +59,4 @@ same  SmsBatch source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe
 same  SmsMessage source-copy=1 mongo-side=1 sha256=9dff2edec83997589d48ae5af3c4eaa9eb51ae56f1f4f3de47e482d2cd23622f
 same  OutboundMessage source-copy=1 mongo-side=1 sha256=ea4c751dcb077f4afe86941173a13eb47dbc4064bddd0af6a3294b345a96b50e
 MongoDB collections moved by the comparator's reads: 0 of 59
+drift: neither database was changed by the comparator's reads

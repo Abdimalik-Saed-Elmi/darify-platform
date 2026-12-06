@@ -1,0 +1,21 @@
+# SECURITY #26 review round: MongoDB arm, measured 2026-12-06T14:30:39Z. Lane m2-tenancy-people fixture on its own mongod (27661), sahra.manager (1 building).
+# port 4953 = the branch BEFORE the review round (d0d37996: part 1, arms in the OLD order); port 4951 = this branch (arms none-first).
+# lease-less = one Tenant planted into the lane's own MongoDB copy (no LeaseTenant).
+port 4953 in-scope GET /manager/tenants/:tenantId -> 500 {"success":false,"error":"Failed to fetch tenant"}
+port 4953 in-scope GET /manager/tenants/:tenantId/documents -> 500 {"success":false,"error":"Failed to list documents"}
+port 4953 in-scope GET /manager/tenants/:tenantId/leases -> 500 {"success":false,"error":"Failed to list leases"}
+port 4953 out-of-scope GET /manager/tenants/:tenantId -> 500 {"success":false,"error":"Failed to fetch tenant"}
+port 4953 out-of-scope GET /manager/tenants/:tenantId/documents -> 500 {"success":false,"error":"Failed to list documents"}
+port 4953 out-of-scope GET /manager/tenants/:tenantId/leases -> 500 {"success":false,"error":"Failed to list leases"}
+port 4953 lease-less GET /manager/tenants/:tenantId -> 200 {"success":true,"data":{"id":"6b15702e08cae2ea42893bf8","displayName":"Lease-less Plant (SECURITY 26 measureme
+port 4953 lease-less GET /manager/tenants/:tenantId/documents -> 200 {"success":true,"data":[]}
+port 4953 lease-less GET /manager/tenants/:tenantId/leases -> 200 {"success":true,"data":[]}
+port 4951 in-scope GET /manager/tenants/:tenantId -> 200 {"success":true,"data":{"id":"6afd593acb73743928a01fab","displayName":"Bashir Mohamed Yusuf","title":null,"gen
+port 4951 in-scope GET /manager/tenants/:tenantId/documents -> 200 {"success":true,"data":[]}
+port 4951 in-scope GET /manager/tenants/:tenantId/leases -> 200 {"success":true,"data":[{"id":"6afd593acb73743928a01fac","contractNumber":"HH-2026-006","startDate":"2026-08-0
+port 4951 out-of-scope GET /manager/tenants/:tenantId -> 403 {"success":false,"error":"Tenant is not in your assigned buildings","code":"BUILDING_ACCESS_DENIED"}
+port 4951 out-of-scope GET /manager/tenants/:tenantId/documents -> 403 {"success":false,"error":"Tenant is not in your assigned buildings","code":"BUILDING_ACCESS_DENIED"}
+port 4951 out-of-scope GET /manager/tenants/:tenantId/leases -> 403 {"success":false,"error":"Tenant is not in your assigned buildings","code":"BUILDING_ACCESS_DENIED"}
+port 4951 lease-less GET /manager/tenants/:tenantId -> 200 {"success":true,"data":{"id":"6b15702e08cae2ea42893bf8","displayName":"Lease-less Plant (SECURITY 26 measureme
+port 4951 lease-less GET /manager/tenants/:tenantId/documents -> 200 {"success":true,"data":[]}
+port 4951 lease-less GET /manager/tenants/:tenantId/leases -> 200 {"success":true,"data":[]}

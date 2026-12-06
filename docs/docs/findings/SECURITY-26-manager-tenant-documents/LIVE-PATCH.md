@@ -1,24 +1,36 @@
-# LIVE PATCH - SECURITY #26: refuse a manager a tenant outside his buildings
+# LIVE PATCH - SECURITY #26: refuse a manager a tenant or a lease outside his buildings
 
 For the owner, to apply to the LIVE system by hand. The live system's Express code is the code this
 repository's `apps/api/` mirrors; every file and function name below is as it is in this repository
 at origin/main db37b02c (the base of this fix), and in the live code.
 
-**What it changes.** Eleven manager routes (`/api/v1/manager/...`) answered for ANY tenant of the
-Company. After the patch, a manager asking about a tenant who is not in one of his assigned buildings
-gets the same 403 the sibling tenant routes (`GET /manager/tenants/:tenantId` etc.) already give:
+**What it changes. Three parts, all to be applied together.**
 
-```
-HTTP/1.1 403
-{"success":false,"error":"Tenant is not in your assigned buildings","code":"BUILDING_ACCESS_DENIED"}
-```
+1. **Eleven tenant routes** (`/api/v1/manager/...`) answered for ANY tenant of the Company. After the patch,
+   a manager asking about a tenant who is not in one of his assigned buildings gets the same 403 that the
+   sibling tenant routes (`GET /manager/tenants/:tenantId` etc.) already give:
 
-An ADMIN is not affected (he has no manager scope; the helper returns `false` at once). A tenant
-that does not exist still gets the 404 / 400 it got before (the check sits after the existence check).
-No schema change, no data change, no new dependency: the helper `denyIfManagerTenantDenied` already
-exists in `src/utils/manager-scope.ts` and is already used by six sibling handlers.
+   ```
+   HTTP/1.1 403
+   {"success":false,"error":"Tenant is not in your assigned buildings","code":"BUILDING_ACCESS_DENIED"}
+   ```
 
-## The lines to add - one line in each of seven handlers, one guard function, four guard routes
+2. **The arm swap in `managerTenantVisibleWhere`** (`src/utils/manager-scope.ts`): the `none` arm moves
+   first. Without it, the check in part 1 fails on MongoDB (the live system) for every tenant who has a
+   lease, and answers 500. See "Why the arm swap" below. It also repairs three manager screens that
+   answer 500 on live today: `GET /manager/tenants`, `/tenants/:tenantId` and `/tenants/:tenantId/leases`.
+3. **Six lease routes** - the bypass. A manager could add a tenant from another building onto a lease in
+   his own building, and that tenant would then pass every check in part 1. After the patch, the
+   lease-tenant routes (list, add, update, delete) and the lease-document routes (list, upload) refuse a
+   lease outside his buildings, with LeaseController's own body:
+   `403 {"success":false,"error":"Building not in your assignments","code":"BUILDING_ACCESS_DENIED"}`.
+   Adding a tenant also refuses a tenant from outside his buildings (the 403 of part 1).
+
+An ADMIN is not affected (he has no manager scope; the helpers return `false` at once). A tenant or lease
+that does not exist still gets the 404 / 400 it got before: every check sits after the existence check.
+No schema change, no data change, no new dependency.
+
+## Part 1 - one line in each of seven handlers, one guard function, four guard routes
 
 Every added check is the same line, placed IMMEDIATELY AFTER the block shown in "after" and before
 anything else the handler does:
@@ -63,7 +75,24 @@ router.post("/pos/sales", requireManagerTenantVisible((req) => req.body?.tenantI
 On the live system, which has no such gate, the in-handler call works too; the guard is what this
 repository ships, and the live patch should match it so the two do not drift.
 
-The exact diff, against origin/main db37b02c (the comment lines are optional):
+## Part 2 - the arm swap
+
+In `src/utils/manager-scope.ts`, `managerTenantVisibleWhere`: move the `leaseTenants: { none: ... }` arm
+ABOVE the `leaseTenants: { some: ... }` arm. Nothing else changes. Keep the comment that says the order is
+load-bearing (it is in the diff below).
+
+## Part 3 - the lease routes
+
+| # | file (under `apps/api/src/`) | handler | insert right after | check |
+|---|---|---|---|---|
+| 12 | `controller/admin/lease/LeaseTenantController.ts` | `listLeaseTenantsForLease` | the `"Lease not found"` 404 block | `denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)` |
+| 13 | same file | `addLeaseTenant` | the `"Lease not found"` 404 block, AND the `"Tenant not found in your company"` 400 block | the building check, then `await denyIfManagerTenantDenied(req, res, body.tenantId)` |
+| 14 | same file | `updateLeaseTenant` | the `"Lease tenant not found"` 404 block | `await denyIfManagerLeaseDenied(req, res, existing.leaseId)` (a new local helper, in the diff) |
+| 15 | same file | `deleteLeaseTenant` | the same 404 block | the same |
+| 16 | `controller/admin/lease/LeaseDocumentController.ts` | `listLeaseDocuments` | the `"Lease not found"` 404 block | `denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)` |
+| 17 | same file | `uploadLeaseDocument` | the same 404 block (BEFORE `uploadFile`) | the same |
+
+## The exact diff - all three parts - against origin/main db37b02c (the comment lines are optional)
 
 ```diff
 diff --git a/apps/api/src/controller/admin/financial/PaymentController.ts b/apps/api/src/controller/admin/financial/PaymentController.ts
@@ -87,6 +116,108 @@ index 391e7c18..054d06ad 100644
  
      const openInvoices = await prisma.invoice.findMany({
        where: {
+diff --git a/apps/api/src/controller/admin/lease/LeaseDocumentController.ts b/apps/api/src/controller/admin/lease/LeaseDocumentController.ts
+index ec8b8f38..bfc9a044 100644
+--- a/apps/api/src/controller/admin/lease/LeaseDocumentController.ts
++++ b/apps/api/src/controller/admin/lease/LeaseDocumentController.ts
+@@ -4,6 +4,7 @@ import logger from "@/utils/logger";
+ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
+ import { getCompanyIdOrRespond } from "@/utils/company-context";
+ import { assertLeaseInCompany } from "@/services/lease.service";
++import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+ import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
+ 
+ interface Request extends ExpressRequest {
+@@ -47,6 +48,8 @@ export const listLeaseDocuments = async (req: Request, res: Response) => {
+     if (!lease) {
+       return res.status(404).json({ success: false, error: "Lease not found" });
+     }
++    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
++    if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
+ 
+     const documents = await prisma.document.findMany({
+       where: { companyId, leaseId, isDeleted: false },
+@@ -78,6 +81,8 @@ export const uploadLeaseDocument = async (req: Request, res: Response) => {
+     if (!lease) {
+       return res.status(404).json({ success: false, error: "Lease not found" });
+     }
++    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
++    if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
+ 
+     const docFile = getUploadedFiles(req).find(
+       (f) => f.fieldname === "file" || f.fieldname.startsWith("document_"),
+diff --git a/apps/api/src/controller/admin/lease/LeaseTenantController.ts b/apps/api/src/controller/admin/lease/LeaseTenantController.ts
+index 54f51ea5..340eaaf3 100644
+--- a/apps/api/src/controller/admin/lease/LeaseTenantController.ts
++++ b/apps/api/src/controller/admin/lease/LeaseTenantController.ts
+@@ -20,6 +20,7 @@ function partiesChangeRefusal(res: Response, error: unknown) {
+ }
+ // ----- end brief 15 C -----
+ import { assertTenantInCompany } from "@/utils/tenant-access";
++import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied } from "@/utils/manager-scope";
+ import {
+   leaseTenantCreateSchema,
+   leaseTenantUpdateSchema,
+@@ -51,6 +52,8 @@ export const listLeaseTenantsForLease = async (req: Request, res: Response) => {
+     if (!lease) {
+       return res.status(404).json({ success: false, error: "Lease not found" });
+     }
++    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
++    if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
+ 
+     const rows = await prisma.leaseTenant.findMany({
+       where: { leaseId, isDeleted: false },
+@@ -95,6 +98,8 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
+     if (!lease) {
+       return res.status(404).json({ success: false, error: "Lease not found" });
+     }
++    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
++    if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
+ 
+     const body = parsed.data;
+     const role = body.role ?? LeaseTenantRole.CO_TENANT;
+@@ -106,6 +111,9 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
+         error: "Tenant not found in your company",
+       });
+     }
++    // SECURITY #26 (review round): nor put a tenant from outside his buildings onto his lease - that
++    // tenant would then pass every tenant check through this lease.
++    if (await denyIfManagerTenantDenied(req, res, body.tenantId)) return;
+ 
+     const dup = await prisma.leaseTenant.findFirst({
+       where: { leaseId, tenantId: body.tenantId, isDeleted: false },
+@@ -178,6 +186,13 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
+   }
+ };
+ 
++/** SECURITY #26 (review round): the building check for a route keyed by a LeaseTenant id. */
++async function denyIfManagerLeaseDenied(req: Request, res: Response, leaseId: string): Promise<boolean> {
++  if (!req.managerScope) return false;
++  const lease = await prisma.lease.findFirst({ where: { id: leaseId }, select: { unit: { select: { buildingId: true } } } });
++  return denyIfManagerBuildingDenied(req, res, lease?.unit?.buildingId);
++}
++
+ async function loadLeaseTenantForCompany(
+   leaseTenantId: string,
+   companyId: string,
+@@ -218,6 +233,8 @@ export const updateLeaseTenant = async (req: Request, res: Response) => {
+         error: "Lease tenant not found",
+       });
+     }
++    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
++    if (await denyIfManagerLeaseDenied(req, res, existing.leaseId)) return;
+ 
+     const body = parsed.data;
+ 
+@@ -300,6 +317,8 @@ export const deleteLeaseTenant = async (req: Request, res: Response) => {
+         error: "Lease tenant not found",
+       });
+     }
++    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
++    if (await denyIfManagerLeaseDenied(req, res, existing.leaseId)) return;
+ 
+     if (existing.role === LeaseTenantRole.PRIMARY) {
+       return res.status(400).json({
 diff --git a/apps/api/src/controller/admin/report/AdminReportController.ts b/apps/api/src/controller/admin/report/AdminReportController.ts
 index 14bc59ce..40afd908 100644
 --- a/apps/api/src/controller/admin/report/AdminReportController.ts
@@ -206,7 +337,7 @@ index 449ae53a..83e38084 100644
  router.use("/financial/owner-payments", ownerPaymentsRouter);
  router.use("/financial", financialRoutes);
 diff --git a/apps/api/src/utils/manager-scope.ts b/apps/api/src/utils/manager-scope.ts
-index 884e5c8e..b656b59d 100644
+index 884e5c8e..f0e499cf 100644
 --- a/apps/api/src/utils/manager-scope.ts
 +++ b/apps/api/src/utils/manager-scope.ts
 @@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
@@ -217,7 +348,41 @@ index 884e5c8e..b656b59d 100644
  import type { AuthRequest } from "@/middlewares/auth";
  import { getCompanyIdOrRespond } from "@/utils/company-context";
  import type { ReportScope } from "@/services/report/types";
-@@ -285,6 +286,41 @@ export async function denyIfManagerTenantDenied(
+@@ -234,8 +235,21 @@ export function managerTenantVisibleWhere(
+   const ids = req.managerScope?.buildingIds;
+   if (!ids?.length) return undefined;
+   const buildingId = ids.length === 1 ? ids[0] : { in: ids };
++  // THE ORDER OF THE TWO ARMS IS LOAD-BEARING ON MongoDB (SECURITY #26 review, 6 Dec 2026). Prisma
++  // 6.12's MongoDB connector emits one $lookup per arm into the SAME alias (`LeaseTenantToTenant`), and
++  // the later stage overwrites the earlier. With `some` first, the `none` arm's lookup (which joins no
++  // Unit) won, and the `some` arm's `$size: "$$elem.LeaseToUnit"` read a missing field: every manager
++  // request through this filter answered 500 on MongoDB (issue #25) unless the tenant had no lease.
++  // With `none` first, the `some` arm's lookup - the one that also joins Lease -> Unit - is the one
++  // that survives, and the `none` arm only reads fields that lookup carries too. PostgreSQL does not
++  // care. Pinned by src/utils/manager-scope-arms.mongo.test.ts: do not reorder these arms.
+   return {
+     OR: [
++      {
++        leaseTenants: {
++          none: { isDeleted: false, lease: { isDeleted: false } },
++        },
++      },
+       {
+         leaseTenants: {
+           some: {
+@@ -247,11 +261,6 @@ export function managerTenantVisibleWhere(
+           },
+         },
+       },
+-      {
+-        leaseTenants: {
+-          none: { isDeleted: false, lease: { isDeleted: false } },
+-        },
+-      },
+     ],
+   };
+ }
+@@ -285,6 +294,41 @@ export async function denyIfManagerTenantDenied(
    return false;
  }
  
@@ -261,65 +426,80 @@ index 884e5c8e..b656b59d 100644
    res: Response,
 ```
 
-## The test to run
+## The tests to run
 
-1. Copy `apps/api/src/controller/manager/manager-tenant-scope.i26.test.ts` from this branch into the
-   same path of the live code (it needs `src/test-support/fake-prisma.ts`, which the live code's test suite
-   already has, and imports `src/routes/manager/Manager.Routes.ts` to drive the POS guards).
-2. BEFORE the patch: `cd apps/api && npx vitest run src/controller/manager/manager-tenant-scope.i26.test.ts`
-   -> **21 failed, 8 passed** (every refusal fails: the manager is answered for the other building's tenant; the POS cases fail because no guard is registered on the manager router).
-3. Apply the patch, run it again -> **29 passed**. Then `npx tsc --noEmit` in `apps/api` -> exit 0.
+1. Copy the three test files from this branch into the same paths of the live code:
+   - `apps/api/src/controller/manager/manager-tenant-scope.i26.test.ts` (part 1);
+   - `apps/api/src/controller/manager/manager-lease-scope.i26.test.ts` (part 3);
+   - `apps/api/src/utils/manager-scope-arms.mongo.test.ts` (part 2).
 
-## Before / after, by hand (one manager, one tenant in a building he does NOT manage)
+   The first two need `src/test-support/fake-prisma.ts`, which the live code's test suite already has.
+2. BEFORE the patch, `cd apps/api && npx vitest run src/controller/manager/manager-tenant-scope.i26.test.ts src/controller/manager/manager-lease-scope.i26.test.ts`
+   gives **21 + 6 failed** (every refusal fails).
+3. Part 2 cannot be shown by those two tests. FakePrisma evaluates `some` / `none` / `OR` in memory and never
+   builds a MongoDB `$lookup`, so it answers the same under either arm order. Run the third test against a
+   THROWAWAY local mongod (never the live database; it creates and drops its own database
+   `i26_manager_scope_arms_test`, and refuses any host but 127.0.0.1):
+   `TIER2_INDEX_TEST_URL="mongodb://127.0.0.1:<port>/?replicaSet=rs0&directConnection=true" npx vitest run src/utils/manager-scope-arms.mongo.test.ts`.
+   Before the patch: **4 failed, 6 passed**. In-scope, out-of-scope, two-building and list reads all throw.
+4. Apply the patch and run all three again: **29 + 8 + 10 passed**. Then `npx tsc --noEmit` in `apps/api` -> exit 0.
 
-"After" below is the answer on a database where the helper's query works (PostgreSQL, the test). **On the
-live MongoDB system every "after" for a manager is a 500 instead - also for his OWN tenants; see the next section.**
+## Before / after, measured on the MongoDB side
 
-| request (manager's token) | before | after |
-|---|---|---|
-| `GET /api/v1/manager/tenants/<other-building tenant>/documents` | 200 `{"success":true,"data":[...that tenant's documents...]}` | 403 body above |
-| `POST /api/v1/manager/tenants/<other-building tenant>/documents` (multipart `file`) | 200, file stored, Document row written | 403 body above; nothing stored, nothing written |
-| `GET /api/v1/manager/financial/tenants/<id>/payment-context` | 200 with the tenant's open invoices and leases | 403 |
-| `GET /api/v1/manager/pos/tenant-units/<id>`, `GET /api/v1/manager/pos/ledger/<id>` | 200 | 403 |
-| `POST /api/v1/manager/pos/ledger/<id>/payments`, `POST /api/v1/manager/pos/sales` (`tenantId` in body) | the payment / sale is processed | 403; nothing written |
-| `GET /api/v1/manager/reports/tenant-history?tenantId=<id>&from=..&to=..`, `.../tenant-statement?...` | 200 | 403 |
-| `POST /api/v1/manager/users` (`role: TENANT, tenantId: <id>`), `PUT /api/v1/manager/users/<userId>` (`tenantId: <id>`) | login created / re-linked | 403; nothing written |
-| any of the above for a tenant IN his buildings | as before | as before (on live MongoDB: 500, see below) |
-| any of the above with an ADMIN token (`/api/v1/admin/...`) | as before | as before |
+Measured on MongoDB 8.2.5, which is what the live system runs on. The application code ran in the A/B
+harness against the `m2-tenancy-people` fixture on a throwaway mongod. The manager is sahra.manager, who is
+assigned 1 building. "Lease-less" is a Tenant planted with no LeaseTenant. The raw output is in
+`measure-mongo-arm.txt`.
 
-## READ THIS BEFORE APPLYING: on the live MongoDB system the "after" is a 500, not a 403
+- **Before:** the branch with part 1 only and the arms in the old order (d0d37996). This is what the first
+  version of this file proposed to apply.
+- **After:** all three parts.
 
-The live system runs on MongoDB. Issue #25 (owner's ruling #25(a), 1 Dec 2026) established that Prisma
-6.12's MongoDB connector fails the query inside `denyIfManagerTenantDenied` - `managerTenantVisibleWhere`
-is an `OR` of `some` and `none` on one relation, and MongoDB 8.2.5 answers "The argument to $size must
-be an array, but was of type: missing". That is why `GET /api/v1/manager/tenants/:tenantId` already
-answers 500 to every manager on the live system today.
+| tenant | route (manager) | before (part 1 only, old arm order) | after (all three parts) |
+|---|---|---|---|
+| in his building | `GET /manager/tenants/:id`, `/documents`, `/leases` | **500** `Failed to fetch tenant` / `Failed to list documents` / `Failed to list leases` | **200** with the data |
+| in another building | the same three | **500** (same bodies) | **403** `Tenant is not in your assigned buildings` |
+| lease-less | the same three | 200 | 200 |
 
-MEASURED on this branch, by the A/B lanes' MongoDB side (the live system's code on the live system's
-database engine, loaded from the shared fixture): after the patch, EVERY manager request on the
-patched GET routes answers 500 - for tenants inside his buildings as well as outside:
+The A/B lanes measured the same on every manager request of the fixed routes they drive. MongoDB and
+PostgreSQL gave identical status codes (in-building / outside):
 
-| route | MongoDB side after the patch | PostgreSQL side after the patch |
-|---|---|---|
-| `GET /manager/tenants/:tenantId/documents` | 500 x64 `{"success":false,"error":"Failed to list documents"}` | 200 x32, 403 x32 |
-| `GET /manager/financial/tenants/:tenantId/payment-context` | 500 x12 `"Failed to fetch tenant context"` | 200 x6, 403 x6 |
-| `GET /manager/pos/tenant-units/:tenantId` | 500 x10 `"Failed to check tenant access"` (the route guard) | 200 x7, 403 x3 |
-| `GET /manager/pos/ledger/:tenantId` | 500 x10 `"Failed to check tenant access"` (the route guard) | 200 x7, 403 x3 |
-| `GET /manager/reports/tenant-history` | 500 x14 `{"success":false,"message":"Internal server error"}` | 200 x12, 403 x2 |
-| `GET /manager/reports/tenant-statement` | 500 x10 (same body) | 200 x8, 403 x2 |
+- documents: 200 x32 / 403 x32
+- payment-context: 200 x6 / 403 x6
+- POS tenant-units: 200 x7 / 403 x3 (plus one 404 on both)
+- POS ledger: 200 x7 / 403 x3 (plus one 404 on both)
+- tenant-history: 200 x12 / 403 x2
+- tenant-statement: 200 x8 / 403 x2
 
-(The write routes - upload, POS payment and sale, users create/update - were not driven by a lane;
-they reach the same helper, so on MongoDB they fail the same way, in their own catch, BEFORE anything
-is written.) An admin is never affected: the helper returns before the query when there is no manager scope.
+Today's live system, with none of the patch, answers 200 for the other building's tenant on the eleven
+routes of part 1. That is the leak, shown red by the test.
 
-So on the live system the patch **closes the leak by failing closed**: no manager can read or write
-another building's tenant through these routes any more - and no manager can use them for his own
-tenants either, exactly as he already cannot open `GET /manager/tenants/:tenantId` on live. The
-manager's tenant screens are already broken on live by the same cause; this does not break anything
-that works there for an in-building tenant today except these eleven routes themselves.
+The write routes (document upload, POS payment and sale, users create/update, the lease routes) are not
+driven by a lane. Their refusals are shown by the two FakePrisma tests. Their MongoDB query is the same
+`managerTenantVisibleWhere` (or `lease.findFirst` with no relation filter), so the swap covers them as well.
 
-**Recommendation, taken:** apply the patch as written. A leak of tenants' identity documents and
-money across buildings is worse than a manager losing the documents / POS / payment-context / tenant
-report screens until issue #25's cause is fixed on live; an admin keeps all of them. When #25's cause
-is fixed (a MongoDB-safe `managerTenantVisibleWhere`), every one of these routes starts answering
-200 / 403 on live with no further change here.
+## Why the arm swap (the real MongoDB cause)
+
+The first version of this file said that on MongoDB the patch answers 500 to "every manager request",
+because of "a connector failure". That was wrong, and so was its recommendation to apply part 1 alone and
+accept the 500s.
+
+Prisma 6.12's MongoDB connector turns each `leaseTenants` relation filter into its own `$lookup`, all under
+ONE alias (`LeaseTenantToTenant`). The later stage overwrites the earlier. In the old order -
+`OR[ some(lease -> unit in his buildings), none(live lease) ]` - the `none` lookup, which joins no Unit,
+won. The `some` arm then evaluated `$size: "$$elem.LeaseToUnit"` on a field that was not there: "The
+argument to $size must be an array, but was of type: missing". So the query failed for EVERY tenant who
+has a lease, inside his buildings or not. A tenant with no lease never reached that branch and was
+answered (200).
+
+With `none` first, the lookup that survives is the `some` arm's, which also joins Lease -> Unit, and the
+`none` arm reads only fields that lookup carries too. PostgreSQL does not care about the order.
+
+Measured with the A/B lanes on this branch (the same code on MongoDB 8.2 and PostgreSQL 16, loaded from one
+fixture), MongoDB and PostgreSQL now agree on every manager request of the fixed routes the lanes drive:
+documents, payment-context, POS tenant-units and ledger, and the tenant reports. They also agree on
+`GET /manager/tenants`, `/tenants/:tenantId` and `/tenants/:tenantId/leases`, which answered 500 on MongoDB
+before (issue #25).
+
+**Recommendation, taken:** apply all three parts together. Part 1 without part 2 closes the leak by failing
+closed (500s, including for the manager's own tenants). Part 1 without part 3 leaves the bypass open.

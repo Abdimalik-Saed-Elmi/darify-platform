@@ -25,3 +25,4 @@ same  FinancialPayment source-copy=90 mongo-side=90 sha256=bec162148a22fc6d13c55
 same  OwnerLedgerTransaction source-copy=178 mongo-side=178 sha256=fee427b93639b7fd502e202ad9838430a90a0e3aa13c9f4d7eb66f381c99a4df
 same  Document source-copy=3 mongo-side=3 sha256=73d06c4dd31ac698951c105a0874b70904ed612b42a34ae148bb3c2d0d10c782
 MongoDB collections moved by the comparator's reads: 0 of 25
+drift: neither database was changed by the comparator's reads

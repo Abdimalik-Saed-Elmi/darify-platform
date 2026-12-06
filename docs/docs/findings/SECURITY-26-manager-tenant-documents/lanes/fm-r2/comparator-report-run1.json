@@ -1,6 +1,6 @@
 {
   "verdict": "PASS",
-  "takenAt": "2026-12-06T11:48:59.995Z",
+  "takenAt": "2026-12-06T14:11:28.625Z",
   "lane": "m2-financial-manager",
   "sides": {
     "mongo": {
@@ -321,547 +321,7 @@
       "/data/totals/consumption": "COMPUTED MONEY, in no column: THE UNITS CONSUMED in total: a QUANTITY, summed over the rows."
     }
   },
-  "differences": [
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah | /data",
-      "contentSha": "7605cc5d9bc23a863a41c8bdf2cec0f65c09a688c5d46271da8cc28923d6d6d0",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "crd5qx4h0931vmbxtkpcbk4km",
-          "displayName": "Hodan Abdi Farah",
-          "contactEmail": "hodan.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 0,
-        "openInvoices": [],
-        "apartments": [
-          {
-            "leaseId": "czo3n0emlsuxp9gkmati69tau",
-            "unitId": "cc2cc5pqbbrase35i3b7jpdp5",
-            "unitNumber": "101",
-            "buildingName": "Hodan Towers",
-            "rentAmount": 350,
-            "periodRentAmount": 350,
-            "paymentFrequency": "MONTHLY",
-            "billingPeriodMonths": 1,
-            "securityDeposit": 350,
-            "securityDepositAvailable": false,
-            "leaseStartDate": "2026-08-01",
-            "invoiceDueDay": 5,
-            "suggestedPeriodStart": "2026-12-01",
-            "suggestedPeriodEnd": "2026-12-31",
-            "suggestedDueDate": "2026-12-05"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah | /error",
-      "contentSha": "05f7c807c4e5afe3fe3b6c7f3650573d999d83cd0b675095d143811d375a22b6",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to fetch tenant context",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud | /data",
-      "contentSha": "77be2a9dd328faa02da973da788ed74e180308b663f299eacfcf8863905ed987",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cwun5dn716dghklayosaekqqi",
-          "displayName": "Yusuf Omar Mohamud",
-          "contactEmail": "yusuf.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 175.8,
-        "openInvoices": [
-          {
-            "id": "chhhtfuf2tihjblu45fevpqm5",
-            "invoiceNumber": "INV-26-000062",
-            "balance": 175.8,
-            "totalAmount": 438.8,
-            "dueDate": "2026-10-05T09:00:00.000Z",
-            "unitId": "clbuvqa6a5qa8ndv3287a8xow"
-          }
-        ],
-        "apartments": [
-          {
-            "leaseId": "ckgzfewsc53c33zeiwwoixc89",
-            "unitId": "clbuvqa6a5qa8ndv3287a8xow",
-            "unitNumber": "102",
-            "buildingName": "Hodan Towers",
-            "rentAmount": 350,
-            "periodRentAmount": 350,
-            "paymentFrequency": "MONTHLY",
-            "billingPeriodMonths": 1,
-            "securityDeposit": 350,
-            "securityDepositAvailable": false,
-            "leaseStartDate": "2026-08-01",
-            "invoiceDueDay": 5,
-            "suggestedPeriodStart": "2026-12-01",
-            "suggestedPeriodEnd": "2026-12-31",
-            "suggestedDueDate": "2026-12-05"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud | /error",
-      "contentSha": "05f7c807c4e5afe3fe3b6c7f3650573d999d83cd0b675095d143811d375a22b6",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to fetch tenant context",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama | /data",
-      "contentSha": "a5af19c016fd7dfb7177507eccbefbf2692e2203d5cdd1b263b02b4bfa4a66c0",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cmu50brtta9r8020s6tjvq4e4",
-          "displayName": "Asha Ahmed Jama",
-          "contactEmail": "asha.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 558.9,
-        "openInvoices": [
-          {
-            "id": "ckw4h8avhzei2bd5du51xmrdq",
-            "invoiceNumber": "INV-26-000063",
-            "balance": 558.9,
-            "totalAmount": 558.9,
-            "dueDate": "2026-10-05T09:00:00.000Z",
-            "unitId": "cqzzrr7c81nex1crxozvv5ruq"
-          }
-        ],
-        "apartments": [
-          {
-            "leaseId": "ckc3zt635k7jnh8r3xy0g4x8g",
-            "unitId": "cqzzrr7c81nex1crxozvv5ruq",
-            "unitNumber": "201",
-            "buildingName": "Hodan Towers",
-            "rentAmount": 450,
-            "periodRentAmount": 450,
-            "paymentFrequency": "MONTHLY",
-            "billingPeriodMonths": 1,
-            "securityDeposit": 450,
-            "securityDepositAvailable": false,
-            "leaseStartDate": "2026-08-01",
-            "invoiceDueDay": 5,
-            "suggestedPeriodStart": "2026-12-01",
-            "suggestedPeriodEnd": "2026-12-31",
-            "suggestedDueDate": "2026-12-05"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama | /error",
-      "contentSha": "05f7c807c4e5afe3fe3b6c7f3650573d999d83cd0b675095d143811d375a22b6",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to fetch tenant context",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden | /data",
-      "contentSha": "10de45b1c1a115655bc264e2a4ab7f56b3f344fc5c558e00c9288d42a93655e1",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "curqg8izw3iifda7iic81kw3e",
-          "displayName": "Abdullahi Ismail Aden",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 0,
-        "openInvoices": [],
-        "apartments": [
-          {
-            "leaseId": "chnud99j80qatva94hhfg7n18",
-            "unitId": "cxftdo9yk92kl6u1g00ah0k6r",
-            "unitNumber": "202",
-            "buildingName": "Hodan Towers",
-            "rentAmount": 450,
-            "periodRentAmount": 450,
-            "paymentFrequency": "MONTHLY",
-            "billingPeriodMonths": 1,
-            "securityDeposit": 450,
-            "securityDepositAvailable": false,
-            "leaseStartDate": "2026-08-01",
-            "invoiceDueDay": 5,
-            "suggestedPeriodStart": "2026-12-01",
-            "suggestedPeriodEnd": "2026-12-31",
-            "suggestedDueDate": "2026-12-05"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden | /error",
-      "contentSha": "05f7c807c4e5afe3fe3b6c7f3650573d999d83cd0b675095d143811d375a22b6",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to fetch tenant context",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman | /data",
-      "contentSha": "b6b61337a3af91578401e24db43caea246fe0bf3695fd5cf51e51402925faa7b",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cjqgbfd3z5p4om7k5uamhu3t9",
-          "displayName": "Sahra Mohamed Osman",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 0,
-        "openInvoices": [],
-        "apartments": [
-          {
-            "leaseId": "cqc2uqrprmottwdc6uetxoe45",
-            "unitId": "cowrhmq2apozofgh8ktf0fipl",
-            "unitNumber": "301",
-            "buildingName": "Hodan Towers",
-            "rentAmount": 480,
-            "periodRentAmount": 480,
-            "paymentFrequency": "MONTHLY",
-            "billingPeriodMonths": 1,
-            "securityDeposit": 480,
-            "securityDepositAvailable": false,
-            "leaseStartDate": "2026-08-01",
-            "invoiceDueDay": 5,
-            "suggestedPeriodStart": "2026-12-01",
-            "suggestedPeriodEnd": "2026-12-31",
-            "suggestedDueDate": "2026-12-05"
-          },
-          {
-            "leaseId": "cjpx9usspb2vfzt6oy86bekfb",
-            "unitId": "ci2bkns5ttt9onxyebiyertij",
-            "unitNumber": "Suite 101",
-            "buildingName": "Afgooye Homes",
-            "rentAmount": 650,
-            "periodRentAmount": 650,
-            "paymentFrequency": "MONTHLY",
-            "billingPeriodMonths": 1,
-            "securityDeposit": 50,
-            "securityDepositAvailable": false,
-            "leaseStartDate": "2026-11-22",
-            "invoiceDueDay": 5,
-            "suggestedPeriodStart": "2026-11-22",
-            "suggestedPeriodEnd": "2026-12-21",
-            "suggestedDueDate": "2026-11-22"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman | /error",
-      "contentSha": "05f7c807c4e5afe3fe3b6c7f3650573d999d83cd0b675095d143811d375a22b6",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to fetch tenant context",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager hassan.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf | /error",
-      "contentSha": "d7915aa501ac0daa5a548cb41d036e756f5234c3970b44cda43b76150d65e158",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to fetch tenant context",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah | /error",
-      "contentSha": "d7915aa501ac0daa5a548cb41d036e756f5234c3970b44cda43b76150d65e158",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to fetch tenant context",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud | /error",
-      "contentSha": "d7915aa501ac0daa5a548cb41d036e756f5234c3970b44cda43b76150d65e158",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to fetch tenant context",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama | /error",
-      "contentSha": "d7915aa501ac0daa5a548cb41d036e756f5234c3970b44cda43b76150d65e158",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to fetch tenant context",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden | /error",
-      "contentSha": "d7915aa501ac0daa5a548cb41d036e756f5234c3970b44cda43b76150d65e158",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to fetch tenant context",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman | /error",
-      "contentSha": "d7915aa501ac0daa5a548cb41d036e756f5234c3970b44cda43b76150d65e158",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to fetch tenant context",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf | /data",
-      "contentSha": "7af6c2a25642c7990df1128ef1e1b9b8b846c19445e41ac25eda07f7073a3528",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cryvp40qqcwx14rh87v3gqh15",
-          "displayName": "Bashir Mohamed Yusuf",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 0,
-        "openInvoices": [],
-        "apartments": [
-          {
-            "leaseId": "ceip4is70wvg2vounsz7znjra",
-            "unitId": "cxpzasbyhaeuqczwa1siv4j2i",
-            "unitNumber": "G01",
-            "buildingName": "Bakara Plaza",
-            "rentAmount": 500,
-            "periodRentAmount": 500,
-            "paymentFrequency": "MONTHLY",
-            "billingPeriodMonths": 1,
-            "securityDeposit": 500,
-            "securityDepositAvailable": false,
-            "leaseStartDate": "2026-08-01",
-            "invoiceDueDay": 5,
-            "suggestedPeriodStart": "2026-12-01",
-            "suggestedPeriodEnd": "2026-12-31",
-            "suggestedDueDate": "2026-12-05"
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf | /error",
-      "contentSha": "05f7c807c4e5afe3fe3b6c7f3650573d999d83cd0b675095d143811d375a22b6",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to fetch tenant context",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/financial/tenants/:tenantId/payment-context | manager sahra.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    }
-  ],
+  "differences": [],
   "judgement": {
     "unexpected": [],
     "stale": [],
@@ -869,28 +329,7 @@
     "unhashed": [],
     "classesChanged": [],
     "classesStale": [],
-    "classesDeclared": {
-      "GET /api/v1/manager/financial/tenants/:tenantId/payment-context /(http status)": {
-        "members": 12,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: 12 requests: MongoDB 500 x12; PostgreSQL 200 x6 and 403 x6. /(http status) and /error hold 12, /code 6, /data and /success 6. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/financial/tenants/:tenantId/payment-context /code": {
-        "members": 6,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: 12 requests: MongoDB 500 x12; PostgreSQL 200 x6 and 403 x6. /(http status) and /error hold 12, /code 6, /data and /success 6. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/financial/tenants/:tenantId/payment-context /data": {
-        "members": 6,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: 12 requests: MongoDB 500 x12; PostgreSQL 200 x6 and 403 x6. /(http status) and /error hold 12, /code 6, /data and /success 6. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/financial/tenants/:tenantId/payment-context /error": {
-        "members": 12,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: 12 requests: MongoDB 500 x12; PostgreSQL 200 x6 and 403 x6. /(http status) and /error hold 12, /code 6, /data and /success 6. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/financial/tenants/:tenantId/payment-context /success": {
-        "members": 6,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. The handler now calls denyIfManagerTenantDenied after the tenant's existence check, exactly as the sibling tenant routes do. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: 12 requests: MongoDB 500 x12; PostgreSQL 200 x6 and 403 x6. /(http status) and /error hold 12, /code 6, /data and /success 6. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      }
-    }
+    "classesDeclared": {}
   },
   "staleNormalisationRules": [],
   "perRequest": [
@@ -1714,10 +1153,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f59/payment-context",
       "right": "/api/v1/manager/financial/tenants/crd5qx4h0931vmbxtkpcbk4km/payment-context",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -1725,10 +1164,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f6a/payment-context",
       "right": "/api/v1/manager/financial/tenants/cwun5dn716dghklayosaekqqi/payment-context",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -1736,10 +1175,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f7b/payment-context",
       "right": "/api/v1/manager/financial/tenants/cmu50brtta9r8020s6tjvq4e4/payment-context",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -1747,10 +1186,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f8b/payment-context",
       "right": "/api/v1/manager/financial/tenants/curqg8izw3iifda7iic81kw3e/payment-context",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -1758,10 +1197,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f9b/payment-context",
       "right": "/api/v1/manager/financial/tenants/cjqgbfd3z5p4om7k5uamhu3t9/payment-context",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -1769,10 +1208,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01fab/payment-context",
       "right": "/api/v1/manager/financial/tenants/cryvp40qqcwx14rh87v3gqh15/payment-context",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/owner-invoices/draft",
@@ -2660,10 +2099,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f59/payment-context",
       "right": "/api/v1/manager/financial/tenants/crd5qx4h0931vmbxtkpcbk4km/payment-context",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -2671,10 +2110,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f6a/payment-context",
       "right": "/api/v1/manager/financial/tenants/cwun5dn716dghklayosaekqqi/payment-context",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -2682,10 +2121,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f7b/payment-context",
       "right": "/api/v1/manager/financial/tenants/cmu50brtta9r8020s6tjvq4e4/payment-context",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -2693,10 +2132,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f8b/payment-context",
       "right": "/api/v1/manager/financial/tenants/curqg8izw3iifda7iic81kw3e/payment-context",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -2704,10 +2143,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f9b/payment-context",
       "right": "/api/v1/manager/financial/tenants/cjqgbfd3z5p4om7k5uamhu3t9/payment-context",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
@@ -2715,10 +2154,10 @@
       "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01fab/payment-context",
       "right": "/api/v1/manager/financial/tenants/cryvp40qqcwx14rh87v3gqh15/payment-context",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/financial/owner-invoices/draft",

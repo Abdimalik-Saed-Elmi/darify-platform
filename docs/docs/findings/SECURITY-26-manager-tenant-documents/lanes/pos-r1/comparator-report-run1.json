@@ -1,6 +1,6 @@
 {
   "verdict": "PASS",
-  "takenAt": "2026-12-06T11:51:25.138Z",
+  "takenAt": "2026-12-06T13:09:31.488Z",
   "lane": "m2-pos",
   "sides": {
     "mongo": {
@@ -316,397 +316,6 @@
       ]
     },
     {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f59 | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f59 | /data",
-      "contentSha": "68ba9fa3727dbfef4b7a00457bd71d6e500c8abd83084ebae9b12b85c41baf26",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": [
-        {
-          "leaseId": "czo3n0emlsuxp9gkmati69tau",
-          "unit": {
-            "id": "cc2cc5pqbbrase35i3b7jpdp5",
-            "unitNumber": "101",
-            "building": {
-              "id": "ccsdk4irfywguvtb4sv7rt9ro",
-              "name": "Hodan Towers"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f59 | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f59 | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f6a | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f6a | /data",
-      "contentSha": "76d3d727e4b9fa3b5842fde7f7b780e46c98d94b0bed5024831a7815c958b09c",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": [
-        {
-          "leaseId": "ckgzfewsc53c33zeiwwoixc89",
-          "unit": {
-            "id": "clbuvqa6a5qa8ndv3287a8xow",
-            "unitNumber": "102",
-            "building": {
-              "id": "ccsdk4irfywguvtb4sv7rt9ro",
-              "name": "Hodan Towers"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f6a | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f6a | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f7b | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f7b | /data",
-      "contentSha": "a926ba0d556f54816830d956a317ac194ef59ff314c3eb2c2aab312b9b0cd994",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": [
-        {
-          "leaseId": "ckc3zt635k7jnh8r3xy0g4x8g",
-          "unit": {
-            "id": "cqzzrr7c81nex1crxozvv5ruq",
-            "unitNumber": "201",
-            "building": {
-              "id": "ccsdk4irfywguvtb4sv7rt9ro",
-              "name": "Hodan Towers"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f7b | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f7b | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f8b | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f8b | /data",
-      "contentSha": "7b8fc913888c65a66c5eb460a33b19c4589c446c53f43769df12200f86e9c1c4",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": [
-        {
-          "leaseId": "chnud99j80qatva94hhfg7n18",
-          "unit": {
-            "id": "cxftdo9yk92kl6u1g00ah0k6r",
-            "unitNumber": "202",
-            "building": {
-              "id": "ccsdk4irfywguvtb4sv7rt9ro",
-              "name": "Hodan Towers"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f8b | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f8b | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f9b | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f9b | /data",
-      "contentSha": "3f52fe192a6e16e8f8f239645868854d1d41bff988fa2d2dd3385ae890592963",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": [
-        {
-          "leaseId": "cqc2uqrprmottwdc6uetxoe45",
-          "unit": {
-            "id": "cowrhmq2apozofgh8ktf0fipl",
-            "unitNumber": "301",
-            "building": {
-              "id": "ccsdk4irfywguvtb4sv7rt9ro",
-              "name": "Hodan Towers"
-            }
-          }
-        },
-        {
-          "leaseId": "cjpx9usspb2vfzt6oy86bekfb",
-          "unit": {
-            "id": "ci2bkns5ttt9onxyebiyertij",
-            "unitNumber": "Suite 101",
-            "building": {
-              "id": "cetgmdvv6s2hi923ngz6oefky",
-              "name": "Afgooye Homes"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f9b | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01f9b | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01fab | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01fab | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a01fab | /error",
-      "contentSha": "279dc66450e03776865d70b2a7a0ee5bc7467b573389bfad01b43aa39bd4b34a",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to check tenant access",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a0201b | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a0201b | /data",
-      "contentSha": "516bff045d8d81bd50a8dd70f8fdf00e06683ccb7a5129d6f7d797b7b36706e6",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": [
-        {
-          "leaseId": "cjk5x1ujbw1nv8j2iajnyo7p9",
-          "unit": {
-            "id": "ci522ed721fyxyyay8uyjj8i9",
-            "unitNumber": "302",
-            "building": {
-              "id": "ccsdk4irfywguvtb4sv7rt9ro",
-              "name": "Hodan Towers"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a0201b | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a0201b | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a0209b | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a0209b | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a0209b | /error",
-      "contentSha": "279dc66450e03776865d70b2a7a0ee5bc7467b573389bfad01b43aa39bd4b34a",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to check tenant access",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a020eb | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a020eb | /data",
-      "contentSha": "c6b95994127e34ec4ac61292ccbb657776196bd55e4bd054a652e3eb9e3416c5",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": [
-        {
-          "leaseId": "ch2f9g1h8prxqawy4enunk809",
-          "unit": {
-            "id": "curtykl8hh2gq7mqm5kve72ag",
-            "unitNumber": "201",
-            "building": {
-              "id": "c0sr0zdwihfk8kfe9u4a5f9al",
-              "name": "Waberi Heights"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a020eb | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of tenant a020eb | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of a tenant with no shop record a01fbb | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of a tenant with no shop record a01fbb | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/tenant-units/:tenantId | manager hassan.manager@hamarhomes.test: units of a tenant with no shop record a01fbb | /error",
-      "contentSha": "279dc66450e03776865d70b2a7a0ee5bc7467b573389bfad01b43aa39bd4b34a",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to check tenant access",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
       "key": "GET /api/v1/manager/pos/sales | manager hassan.manager@hamarhomes.test: sales, sortBy=grandTotal asc | /data/sales/(order)",
       "contentSha": "31e2e9e9702c07602e3588261a85505292a7cbf629b6a58c4c7868b1599a8351",
       "pointer": "/data/sales/(order)",
@@ -765,1242 +374,6 @@
         "6afd5949f58987cef2a92ce2",
         "6afd5969f58987cef2a92cef"
       ]
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f59 | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f59 | /data",
-      "contentSha": "62c0f975cfaa6de5173d59e43787287855fea10391e0ec641e1e6fa7dd84a8d6",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "crd5qx4h0931vmbxtkpcbk4km",
-          "displayName": "Hodan Abdi Farah",
-          "contactEmail": "hodan.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 0,
-        "summary": {
-          "totalSales": 2,
-          "totalOwedOnSales": 0,
-          "totalPayments": 0
-        },
-        "sales": [
-          {
-            "id": "csdwctrtz1hq258am97fowqfw",
-            "saleNumber": "POS-00007",
-            "grandTotal": 16.5,
-            "subtotal": 16.5,
-            "discountAmount": 0,
-            "amountPaid": 16.5,
-            "amountOwed": 0,
-            "paymentStatus": "PAID",
-            "notes": null,
-            "soldAt": "2026-10-15T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:53:50.026Z",
-            "updatedAt": "2026-11-18T07:53:50.026Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "crd5qx4h0931vmbxtkpcbk4km",
-            "unitId": "cc2cc5pqbbrase35i3b7jpdp5",
-            "cashierId": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": "cfqe1i55rucjf5tcu5m6l5cbz",
-            "paymentMethodId": "cu8xsvr414cax0bx9rfnxmwjh",
-            "cashAndBankTransactionId": "c4ag6a2dgvh9nctdfwahn3kqr",
-            "status": "COMPLETED",
-            "voidedAt": null,
-            "voidedById": null,
-            "voidReason": null,
-            "voidCashAndBankTransactionId": null,
-            "tenant": {
-              "id": "crd5qx4h0931vmbxtkpcbk4km",
-              "displayName": "Hodan Abdi Farah",
-              "contactEmail": "hodan.tenant@hamarhomes.test",
-              "contactPhone": "+252616666886"
-            },
-            "unit": {
-              "id": "cc2cc5pqbbrase35i3b7jpdp5",
-              "unitNumber": "101",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": {
-              "id": "cfqe1i55rucjf5tcu5m6l5cbz",
-              "name": "EVC Plus"
-            },
-            "paymentMethod": {
-              "id": "cu8xsvr414cax0bx9rfnxmwjh",
-              "name": "EVC Plus"
-            },
-            "voidedBy": null,
-            "lineItems": [
-              {
-                "id": "cac9p4ey1otq71sqsxoq6yina",
-                "itemName": "Rice 5 kg",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 1,
-                "unitPrice": 9,
-                "lineTotal": 9,
-                "createdAt": "2026-11-18T07:53:50.029Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "csdwctrtz1hq258am97fowqfw",
-                "productId": "c2vwchmb3rqxcjra0ghqpx68l",
-                "product": {
-                  "id": "c2vwchmb3rqxcjra0ghqpx68l",
-                  "name": "Rice 5 kg",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              },
-              {
-                "id": "cgj0sikfmdlbkoau1ixb157vk",
-                "itemName": "Cooking oil 3 L",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 1,
-                "unitPrice": 7.5,
-                "lineTotal": 7.5,
-                "createdAt": "2026-11-18T07:53:50.029Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "csdwctrtz1hq258am97fowqfw",
-                "productId": "c9wz9ecaf6ioq0an6zng3r9z7",
-                "product": {
-                  "id": "c9wz9ecaf6ioq0an6zng3r9z7",
-                  "name": "Cooking oil 3 L",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "id": "crlsa1q1d9e2qy4qjoczmhcu9",
-            "saleNumber": "POS-00001",
-            "grandTotal": 13.5,
-            "subtotal": 13.5,
-            "discountAmount": 0,
-            "amountPaid": 13.5,
-            "amountOwed": 0,
-            "paymentStatus": "PAID",
-            "notes": null,
-            "soldAt": "2026-08-12T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:52:40.949Z",
-            "updatedAt": "2026-11-18T07:52:40.949Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "crd5qx4h0931vmbxtkpcbk4km",
-            "unitId": "cc2cc5pqbbrase35i3b7jpdp5",
-            "cashierId": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": "cfqe1i55rucjf5tcu5m6l5cbz",
-            "paymentMethodId": "cu8xsvr414cax0bx9rfnxmwjh",
-            "cashAndBankTransactionId": "clwazk78off1zho57vhcdqwqs",
-            "status": "COMPLETED",
-            "voidedAt": null,
-            "voidedById": null,
-            "voidReason": null,
-            "voidCashAndBankTransactionId": null,
-            "tenant": {
-              "id": "crd5qx4h0931vmbxtkpcbk4km",
-              "displayName": "Hodan Abdi Farah",
-              "contactEmail": "hodan.tenant@hamarhomes.test",
-              "contactPhone": "+252616666886"
-            },
-            "unit": {
-              "id": "cc2cc5pqbbrase35i3b7jpdp5",
-              "unitNumber": "101",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": {
-              "id": "cfqe1i55rucjf5tcu5m6l5cbz",
-              "name": "EVC Plus"
-            },
-            "paymentMethod": {
-              "id": "cu8xsvr414cax0bx9rfnxmwjh",
-              "name": "EVC Plus"
-            },
-            "voidedBy": null,
-            "lineItems": [
-              {
-                "id": "coo4ne01o9ekw2slgff4sn5jp",
-                "itemName": "Drinking water 1.5 L",
-                "itemSku": null,
-                "categoryName": "Drinks",
-                "quantity": 6,
-                "unitPrice": 0.75,
-                "lineTotal": 4.5,
-                "createdAt": "2026-11-18T07:52:40.953Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "crlsa1q1d9e2qy4qjoczmhcu9",
-                "productId": "cou78g4vzynin6v69olixrx6r",
-                "product": {
-                  "id": "cou78g4vzynin6v69olixrx6r",
-                  "name": "Drinking water 1.5 L",
-                  "category": {
-                    "id": "carx5gg4sblwuicgkp2gprlmp",
-                    "name": "Drinks"
-                  }
-                }
-              },
-              {
-                "id": "cxrpeu0xin4ds4sfpuazz37jd",
-                "itemName": "Rice 5 kg",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 1,
-                "unitPrice": 9,
-                "lineTotal": 9,
-                "createdAt": "2026-11-18T07:52:40.953Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "crlsa1q1d9e2qy4qjoczmhcu9",
-                "productId": "c2vwchmb3rqxcjra0ghqpx68l",
-                "product": {
-                  "id": "c2vwchmb3rqxcjra0ghqpx68l",
-                  "name": "Rice 5 kg",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              }
-            ]
-          }
-        ],
-        "payments": []
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f59 | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f59 | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f6a | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f6a | /data",
-      "contentSha": "bf941b01951383dbb209c54a6e675f35a22be204611587d4a3d65e89bffb94fa",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cwun5dn716dghklayosaekqqi",
-          "displayName": "Yusuf Omar Mohamud",
-          "contactEmail": "yusuf.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 6,
-        "summary": {
-          "totalSales": 1,
-          "totalOwedOnSales": 11,
-          "totalPayments": 5
-        },
-        "sales": [
-          {
-            "id": "cqgei4zuk8dr0a8xrvnoegy6d",
-            "saleNumber": "POS-00003",
-            "grandTotal": 21,
-            "subtotal": 21,
-            "discountAmount": 0,
-            "amountPaid": 10,
-            "amountOwed": 11,
-            "paymentStatus": "PARTIAL_PAID",
-            "notes": null,
-            "soldAt": "2026-09-06T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:53:13.557Z",
-            "updatedAt": "2026-11-18T07:53:13.557Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "cwun5dn716dghklayosaekqqi",
-            "unitId": "clbuvqa6a5qa8ndv3287a8xow",
-            "cashierId": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": "cnv07blmsb5o1sz9tg0uh6wg6",
-            "paymentMethodId": "cc7d5zw3gs993444cqabrqe1q",
-            "cashAndBankTransactionId": "c4cxau41xw4w47ajnbgkma6x8",
-            "status": "COMPLETED",
-            "voidedAt": null,
-            "voidedById": null,
-            "voidReason": null,
-            "voidCashAndBankTransactionId": null,
-            "tenant": {
-              "id": "cwun5dn716dghklayosaekqqi",
-              "displayName": "Yusuf Omar Mohamud",
-              "contactEmail": "yusuf.tenant@hamarhomes.test",
-              "contactPhone": "+252616666886"
-            },
-            "unit": {
-              "id": "clbuvqa6a5qa8ndv3287a8xow",
-              "unitNumber": "102",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": {
-              "id": "cnv07blmsb5o1sz9tg0uh6wg6",
-              "name": "Cash box"
-            },
-            "paymentMethod": {
-              "id": "cc7d5zw3gs993444cqabrqe1q",
-              "name": "Cash"
-            },
-            "voidedBy": null,
-            "lineItems": [
-              {
-                "id": "c25nye2fqi6e3jk87si393dkn",
-                "itemName": "Cooking oil 3 L",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 2,
-                "unitPrice": 7.5,
-                "lineTotal": 15,
-                "createdAt": "2026-11-18T07:53:13.559Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "cqgei4zuk8dr0a8xrvnoegy6d",
-                "productId": "c9wz9ecaf6ioq0an6zng3r9z7",
-                "product": {
-                  "id": "c9wz9ecaf6ioq0an6zng3r9z7",
-                  "name": "Cooking oil 3 L",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              },
-              {
-                "id": "cyb5t0jc233ezjwyvlsf43a2l",
-                "itemName": "Sugar 2 kg",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 2,
-                "unitPrice": 3,
-                "lineTotal": 6,
-                "createdAt": "2026-11-18T07:53:13.559Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "cqgei4zuk8dr0a8xrvnoegy6d",
-                "productId": "c0wqsec6y5dhjsxvjua1gvu4n",
-                "product": {
-                  "id": "c0wqsec6y5dhjsxvjua1gvu4n",
-                  "name": "Sugar 2 kg",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              }
-            ]
-          }
-        ],
-        "payments": [
-          {
-            "id": "cii2k1a4zsyigca8hnu7aq4l4",
-            "amount": 5,
-            "balanceAfter": 6,
-            "notes": null,
-            "paidAt": "2026-10-20T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:53:50.355Z",
-            "updatedAt": "2026-11-18T07:53:50.355Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "cwun5dn716dghklayosaekqqi",
-            "unitId": "clbuvqa6a5qa8ndv3287a8xow",
-            "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": "cnv07blmsb5o1sz9tg0uh6wg6",
-            "paymentMethodId": "cc7d5zw3gs993444cqabrqe1q",
-            "cashAndBankTransactionId": "cb95lutg33i5vndjy6uzp4gbl",
-            "recordedBy": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": {
-              "id": "cnv07blmsb5o1sz9tg0uh6wg6",
-              "name": "Cash box"
-            },
-            "paymentMethod": {
-              "id": "cc7d5zw3gs993444cqabrqe1q",
-              "name": "Cash"
-            },
-            "unit": {
-              "id": "clbuvqa6a5qa8ndv3287a8xow",
-              "unitNumber": "102",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f6a | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f6a | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f7b | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f7b | /data",
-      "contentSha": "639ead5fd74445d502419fb374a5e5988314534f5b64763a48320c2b8247c92b",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cmu50brtta9r8020s6tjvq4e4",
-          "displayName": "Asha Ahmed Jama",
-          "contactEmail": "asha.tenant@hamarhomes.test",
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 13.5,
-        "summary": {
-          "totalSales": 1,
-          "totalOwedOnSales": 13.5,
-          "totalPayments": 0
-        },
-        "sales": [
-          {
-            "id": "c6zvhje0j39ms0y6r09oj0ngn",
-            "saleNumber": "POS-00006",
-            "grandTotal": 13.5,
-            "subtotal": 13.5,
-            "discountAmount": 0,
-            "amountPaid": 0,
-            "amountOwed": 13.5,
-            "paymentStatus": "CUSTOMER_ACCOUNT",
-            "notes": null,
-            "soldAt": "2026-10-08T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:53:49.936Z",
-            "updatedAt": "2026-11-18T07:53:49.936Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "cmu50brtta9r8020s6tjvq4e4",
-            "unitId": "cqzzrr7c81nex1crxozvv5ruq",
-            "cashierId": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": null,
-            "paymentMethodId": null,
-            "cashAndBankTransactionId": null,
-            "status": "COMPLETED",
-            "voidedAt": null,
-            "voidedById": null,
-            "voidReason": null,
-            "voidCashAndBankTransactionId": null,
-            "tenant": {
-              "id": "cmu50brtta9r8020s6tjvq4e4",
-              "displayName": "Asha Ahmed Jama",
-              "contactEmail": "asha.tenant@hamarhomes.test",
-              "contactPhone": "+252616666886"
-            },
-            "unit": {
-              "id": "cqzzrr7c81nex1crxozvv5ruq",
-              "unitNumber": "201",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": null,
-            "paymentMethod": null,
-            "voidedBy": null,
-            "lineItems": [
-              {
-                "id": "cv4qdbjgakwijj4ha23elcmye",
-                "itemName": "Sugar 2 kg",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 3,
-                "unitPrice": 3,
-                "lineTotal": 9,
-                "createdAt": "2026-11-18T07:53:49.939Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "c6zvhje0j39ms0y6r09oj0ngn",
-                "productId": "c0wqsec6y5dhjsxvjua1gvu4n",
-                "product": {
-                  "id": "c0wqsec6y5dhjsxvjua1gvu4n",
-                  "name": "Sugar 2 kg",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              },
-              {
-                "id": "czo8ws6vwhjlg0o05ty9fezdd",
-                "itemName": "Drinking water 1.5 L",
-                "itemSku": null,
-                "categoryName": "Drinks",
-                "quantity": 6,
-                "unitPrice": 0.75,
-                "lineTotal": 4.5,
-                "createdAt": "2026-11-18T07:53:49.939Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "c6zvhje0j39ms0y6r09oj0ngn",
-                "productId": "cou78g4vzynin6v69olixrx6r",
-                "product": {
-                  "id": "cou78g4vzynin6v69olixrx6r",
-                  "name": "Drinking water 1.5 L",
-                  "category": {
-                    "id": "carx5gg4sblwuicgkp2gprlmp",
-                    "name": "Drinks"
-                  }
-                }
-              }
-            ]
-          }
-        ],
-        "payments": []
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f7b | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f7b | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f8b | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f8b | /data",
-      "contentSha": "15ea1a2e22677f986310625970071edd2b657e802245f384abb2c00cf8a3eb83",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "curqg8izw3iifda7iic81kw3e",
-          "displayName": "Abdullahi Ismail Aden",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 0,
-        "summary": {
-          "totalSales": 1,
-          "totalOwedOnSales": 16.5,
-          "totalPayments": 16.5
-        },
-        "sales": [
-          {
-            "id": "c9cs2hefh26xuqlkkkltc2p9k",
-            "saleNumber": "POS-00002",
-            "grandTotal": 16.5,
-            "subtotal": 16.5,
-            "discountAmount": 0,
-            "amountPaid": 0,
-            "amountOwed": 16.5,
-            "paymentStatus": "CUSTOMER_ACCOUNT",
-            "notes": null,
-            "soldAt": "2026-08-18T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:52:41.284Z",
-            "updatedAt": "2026-11-18T07:52:41.284Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "curqg8izw3iifda7iic81kw3e",
-            "unitId": "cxftdo9yk92kl6u1g00ah0k6r",
-            "cashierId": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": null,
-            "paymentMethodId": null,
-            "cashAndBankTransactionId": null,
-            "status": "COMPLETED",
-            "voidedAt": null,
-            "voidedById": null,
-            "voidReason": null,
-            "voidCashAndBankTransactionId": null,
-            "tenant": {
-              "id": "curqg8izw3iifda7iic81kw3e",
-              "displayName": "Abdullahi Ismail Aden",
-              "contactEmail": null,
-              "contactPhone": "+252616666886"
-            },
-            "unit": {
-              "id": "cxftdo9yk92kl6u1g00ah0k6r",
-              "unitNumber": "202",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": null,
-            "paymentMethod": null,
-            "voidedBy": null,
-            "lineItems": [
-              {
-                "id": "cuwx70tg5qaplt9k637l1zqg2",
-                "itemName": "Rice 5 kg",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 1,
-                "unitPrice": 9,
-                "lineTotal": 9,
-                "createdAt": "2026-11-18T07:52:41.287Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "c9cs2hefh26xuqlkkkltc2p9k",
-                "productId": "c2vwchmb3rqxcjra0ghqpx68l",
-                "product": {
-                  "id": "c2vwchmb3rqxcjra0ghqpx68l",
-                  "name": "Rice 5 kg",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              },
-              {
-                "id": "caxavbpkyveiuxzxxfv83om55",
-                "itemName": "Cooking oil 3 L",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 1,
-                "unitPrice": 7.5,
-                "lineTotal": 7.5,
-                "createdAt": "2026-11-18T07:52:41.287Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "c9cs2hefh26xuqlkkkltc2p9k",
-                "productId": "c9wz9ecaf6ioq0an6zng3r9z7",
-                "product": {
-                  "id": "c9wz9ecaf6ioq0an6zng3r9z7",
-                  "name": "Cooking oil 3 L",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              }
-            ]
-          }
-        ],
-        "payments": [
-          {
-            "id": "c6tqszfx7n48m9yqcx6bfmxun",
-            "amount": 16.5,
-            "balanceAfter": 0,
-            "notes": null,
-            "paidAt": "2026-09-28T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:53:13.927Z",
-            "updatedAt": "2026-11-18T07:53:13.927Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "curqg8izw3iifda7iic81kw3e",
-            "unitId": "cxftdo9yk92kl6u1g00ah0k6r",
-            "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": "cnv07blmsb5o1sz9tg0uh6wg6",
-            "paymentMethodId": "cc7d5zw3gs993444cqabrqe1q",
-            "cashAndBankTransactionId": "cjlm586gpgk48fxq5kx72o5cd",
-            "recordedBy": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": {
-              "id": "cnv07blmsb5o1sz9tg0uh6wg6",
-              "name": "Cash box"
-            },
-            "paymentMethod": {
-              "id": "cc7d5zw3gs993444cqabrqe1q",
-              "name": "Cash"
-            },
-            "unit": {
-              "id": "cxftdo9yk92kl6u1g00ah0k6r",
-              "unitNumber": "202",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f8b | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f8b | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f9b | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f9b | /data",
-      "contentSha": "de0d32496b7240b639296f667ddabf83dff6a086e0c2626872efaff7f1baf298",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "cjqgbfd3z5p4om7k5uamhu3t9",
-          "displayName": "Sahra Mohamed Osman",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 0,
-        "summary": {
-          "totalSales": 1,
-          "totalOwedOnSales": 0,
-          "totalPayments": 0
-        },
-        "sales": [
-          {
-            "id": "c4rli20q1r3z1oyjdngqp5t3v",
-            "saleNumber": "POS-00005",
-            "grandTotal": 18,
-            "subtotal": 18,
-            "discountAmount": 0,
-            "amountPaid": 0,
-            "amountOwed": 18,
-            "paymentStatus": "CUSTOMER_ACCOUNT",
-            "notes": null,
-            "soldAt": "2026-09-22T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:53:13.766Z",
-            "updatedAt": "2026-11-18T07:53:13.861Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "cjqgbfd3z5p4om7k5uamhu3t9",
-            "unitId": "cowrhmq2apozofgh8ktf0fipl",
-            "cashierId": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": null,
-            "paymentMethodId": null,
-            "cashAndBankTransactionId": null,
-            "status": "VOIDED",
-            "voidedAt": "2026-09-23T09:00:00.000Z",
-            "voidedById": "cdg9uhd7c08ipon07xeby0g0u",
-            "voidReason": "Rung up on the wrong Tenant",
-            "voidCashAndBankTransactionId": null,
-            "tenant": {
-              "id": "cjqgbfd3z5p4om7k5uamhu3t9",
-              "displayName": "Sahra Mohamed Osman",
-              "contactEmail": null,
-              "contactPhone": "+252616666886"
-            },
-            "unit": {
-              "id": "cowrhmq2apozofgh8ktf0fipl",
-              "unitNumber": "301",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": null,
-            "paymentMethod": null,
-            "voidedBy": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed"
-            },
-            "lineItems": [
-              {
-                "id": "c2nyktnk7vutjcp5arzo63va1",
-                "itemName": "Rice 5 kg",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 2,
-                "unitPrice": 9,
-                "lineTotal": 18,
-                "createdAt": "2026-11-18T07:53:13.769Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "c4rli20q1r3z1oyjdngqp5t3v",
-                "productId": "c2vwchmb3rqxcjra0ghqpx68l",
-                "product": {
-                  "id": "c2vwchmb3rqxcjra0ghqpx68l",
-                  "name": "Rice 5 kg",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              }
-            ]
-          }
-        ],
-        "payments": []
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f9b | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01f9b | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01fab | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01fab | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a01fab | /error",
-      "contentSha": "279dc66450e03776865d70b2a7a0ee5bc7467b573389bfad01b43aa39bd4b34a",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to check tenant access",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a0201b | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a0201b | /data",
-      "contentSha": "3c00f27feb141ceb67ab12741e43c45b35ecee337e66254a364c989970778bde",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "c220jy4j1ve63qntuu5cxb7hx",
-          "displayName": "Abdirashid Omar Warsame",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 0,
-        "summary": {
-          "totalSales": 1,
-          "totalOwedOnSales": 0,
-          "totalPayments": 0
-        },
-        "sales": [
-          {
-            "id": "czhf9xta3kh2akl1o6wkhnbqp",
-            "saleNumber": "POS-00008",
-            "grandTotal": 12,
-            "subtotal": 12,
-            "discountAmount": 0,
-            "amountPaid": 12,
-            "amountOwed": 0,
-            "paymentStatus": "PAID",
-            "notes": null,
-            "soldAt": "2026-10-16T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:53:50.112Z",
-            "updatedAt": "2026-11-18T07:53:50.112Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "c220jy4j1ve63qntuu5cxb7hx",
-            "unitId": "ci522ed721fyxyyay8uyjj8i9",
-            "cashierId": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": "cfqe1i55rucjf5tcu5m6l5cbz",
-            "paymentMethodId": "cu8xsvr414cax0bx9rfnxmwjh",
-            "cashAndBankTransactionId": "clfwisliezeace2x59y0ockwu",
-            "status": "COMPLETED",
-            "voidedAt": null,
-            "voidedById": null,
-            "voidReason": null,
-            "voidCashAndBankTransactionId": null,
-            "tenant": {
-              "id": "c220jy4j1ve63qntuu5cxb7hx",
-              "displayName": "Abdirashid Omar Warsame",
-              "contactEmail": null,
-              "contactPhone": "+252616666886"
-            },
-            "unit": {
-              "id": "ci522ed721fyxyyay8uyjj8i9",
-              "unitNumber": "302",
-              "building": {
-                "id": "ccsdk4irfywguvtb4sv7rt9ro",
-                "name": "Hodan Towers"
-              }
-            },
-            "cashier": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": {
-              "id": "cfqe1i55rucjf5tcu5m6l5cbz",
-              "name": "EVC Plus"
-            },
-            "paymentMethod": {
-              "id": "cu8xsvr414cax0bx9rfnxmwjh",
-              "name": "EVC Plus"
-            },
-            "voidedBy": null,
-            "lineItems": [
-              {
-                "id": "c48s854untngf9i6zdvof0mr3",
-                "itemName": "Drinking water 1.5 L",
-                "itemSku": null,
-                "categoryName": "Drinks",
-                "quantity": 12,
-                "unitPrice": 0.75,
-                "lineTotal": 9,
-                "createdAt": "2026-11-18T07:53:50.115Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "czhf9xta3kh2akl1o6wkhnbqp",
-                "productId": "cou78g4vzynin6v69olixrx6r",
-                "product": {
-                  "id": "cou78g4vzynin6v69olixrx6r",
-                  "name": "Drinking water 1.5 L",
-                  "category": {
-                    "id": "carx5gg4sblwuicgkp2gprlmp",
-                    "name": "Drinks"
-                  }
-                }
-              },
-              {
-                "id": "ccmtq2bdvu30tktzgn6pd8e29",
-                "itemName": "Sugar 2 kg",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 1,
-                "unitPrice": 3,
-                "lineTotal": 3,
-                "createdAt": "2026-11-18T07:53:50.115Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "czhf9xta3kh2akl1o6wkhnbqp",
-                "productId": "c0wqsec6y5dhjsxvjua1gvu4n",
-                "product": {
-                  "id": "c0wqsec6y5dhjsxvjua1gvu4n",
-                  "name": "Sugar 2 kg",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              }
-            ]
-          }
-        ],
-        "payments": []
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a0201b | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a0201b | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a0209b | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a0209b | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a0209b | /error",
-      "contentSha": "279dc66450e03776865d70b2a7a0ee5bc7467b573389bfad01b43aa39bd4b34a",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to check tenant access",
-      "right": "Tenant is not in your assigned buildings"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a020eb | /(http status)",
-      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 200
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a020eb | /data",
-      "contentSha": "ff66e42f12b9e8f05c4e0b3ff1a70da37dde34fb6f15d5b396f2d707e3d24aca",
-      "pointer": "/data",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": {
-        "tenant": {
-          "id": "co6e036au9h5wgkb5jy93ny5c",
-          "displayName": "Khadra Ahmed Abdi",
-          "contactEmail": null,
-          "contactPhone": "+252616666886"
-        },
-        "outstandingBalance": 13.5,
-        "summary": {
-          "totalSales": 1,
-          "totalOwedOnSales": 13.5,
-          "totalPayments": 0
-        },
-        "sales": [
-          {
-            "id": "ckbec4gexw7rftl290pmbw141",
-            "saleNumber": "POS-00010",
-            "grandTotal": 13.5,
-            "subtotal": 13.5,
-            "discountAmount": 0,
-            "amountPaid": 0,
-            "amountOwed": 13.5,
-            "paymentStatus": "CUSTOMER_ACCOUNT",
-            "notes": null,
-            "soldAt": "2026-10-21T09:00:00.000Z",
-            "isDeleted": false,
-            "createdAt": "2026-11-18T07:53:50.294Z",
-            "updatedAt": "2026-11-18T07:53:50.294Z",
-            "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-            "tenantId": "co6e036au9h5wgkb5jy93ny5c",
-            "unitId": "curtykl8hh2gq7mqm5kve72ag",
-            "cashierId": "cdg9uhd7c08ipon07xeby0g0u",
-            "paidIntoAccountId": null,
-            "paymentMethodId": null,
-            "cashAndBankTransactionId": null,
-            "status": "COMPLETED",
-            "voidedAt": null,
-            "voidedById": null,
-            "voidReason": null,
-            "voidCashAndBankTransactionId": null,
-            "tenant": {
-              "id": "co6e036au9h5wgkb5jy93ny5c",
-              "displayName": "Khadra Ahmed Abdi",
-              "contactEmail": null,
-              "contactPhone": "+252616666886"
-            },
-            "unit": {
-              "id": "curtykl8hh2gq7mqm5kve72ag",
-              "unitNumber": "201",
-              "building": {
-                "id": "c0sr0zdwihfk8kfe9u4a5f9al",
-                "name": "Waberi Heights"
-              }
-            },
-            "cashier": {
-              "id": "cdg9uhd7c08ipon07xeby0g0u",
-              "name": "Ahmed",
-              "email": "ahmed@gmail.com"
-            },
-            "paidIntoAccount": null,
-            "paymentMethod": null,
-            "voidedBy": null,
-            "lineItems": [
-              {
-                "id": "ckvswd18kgkewfhxqmit7ovjf",
-                "itemName": "Cooking oil 3 L",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 1,
-                "unitPrice": 7.5,
-                "lineTotal": 7.5,
-                "createdAt": "2026-11-18T07:53:50.297Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "ckbec4gexw7rftl290pmbw141",
-                "productId": "c9wz9ecaf6ioq0an6zng3r9z7",
-                "product": {
-                  "id": "c9wz9ecaf6ioq0an6zng3r9z7",
-                  "name": "Cooking oil 3 L",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              },
-              {
-                "id": "cc5lc3k819frh3aovrufnixnx",
-                "itemName": "Sugar 2 kg",
-                "itemSku": null,
-                "categoryName": "Groceries",
-                "quantity": 2,
-                "unitPrice": 3,
-                "lineTotal": 6,
-                "createdAt": "2026-11-18T07:53:50.297Z",
-                "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
-                "saleId": "ckbec4gexw7rftl290pmbw141",
-                "productId": "c0wqsec6y5dhjsxvjua1gvu4n",
-                "product": {
-                  "id": "c0wqsec6y5dhjsxvjua1gvu4n",
-                  "name": "Sugar 2 kg",
-                  "category": {
-                    "id": "c5srzyuyhj5tubvgcljfok9yw",
-                    "name": "Groceries"
-                  }
-                }
-              }
-            ]
-          }
-        ],
-        "payments": []
-      }
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a020eb | /error",
-      "contentSha": "dc5382587edba566bf416627f182d29fb973895dc65b35c43d3953d67627168d",
-      "pointer": "/error",
-      "kind": "field present on the MongoDB side only",
-      "left": "Failed to check tenant access",
-      "right": "(absent)"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of tenant a020eb | /success",
-      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
-      "pointer": "/success",
-      "kind": "value",
-      "left": false,
-      "right": true
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of a tenant with no shop record a01fbb | /(http status)",
-      "contentSha": "659f172fce7d6589de7251eede12633bd0339ed4bfa7354a957e7b9b0dac724f",
-      "pointer": "/(http status)",
-      "kind": "HTTP status",
-      "left": 500,
-      "right": 403
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of a tenant with no shop record a01fbb | /code",
-      "contentSha": "b3f8cbd0ce2236bf5e7fee1c778e5a68e7e4b223cc468d2bb726ac5a65387501",
-      "pointer": "/code",
-      "kind": "field present on the PostgreSQL side only",
-      "left": "(absent)",
-      "right": "BUILDING_ACCESS_DENIED"
-    },
-    {
-      "key": "GET /api/v1/manager/pos/ledger/:tenantId | manager hassan.manager@hamarhomes.test: shop account of a tenant with no shop record a01fbb | /error",
-      "contentSha": "279dc66450e03776865d70b2a7a0ee5bc7467b573389bfad01b43aa39bd4b34a",
-      "pointer": "/error",
-      "kind": "value",
-      "left": "Failed to check tenant access",
-      "right": "Tenant is not in your assigned buildings"
     }
   ],
   "judgement": {
@@ -2015,49 +388,9 @@
         "members": 2,
         "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND THE NARROWING IS RECORDED HERE: 'Stop comparing order on a list whose ORDER BY does not totally order it - if the old system's order was arbitrary, comparing it is comparing noise.' listPosSales orders by exactly one key (PosController.ts:406, orderBy: { [orderField]: orderDir }) with no id tiebreak. Two request plans per mount sort by a money Float: sortBy=grandTotal (13.5 three times and 16.5 twice among the 10 source sales) and sortBy=amountOwed (0 five times, 13.5 twice). Within a tie each database returns its own order, and the two differ. The MEMBERS of both lists are compared element for element and are identical; only the order inside the ties differs, and it is emitted once per plan at /data/sales/(order). The other twelve plans on this route sort by soldAt, which has 10 distinct values, and their order IS compared and is identical. SEPARATELY, AS THE BRIEF ASKS: this is a PAGED read (skip/take, default take 50) with no id tiebreak, so with a tie across a page boundary a row can appear on two pages or on none - on MongoDB today as much as on PostgreSQL. THE QUESTION FOR A REVIEWER: does listPosSales get an id tiebreak (orderBy: [{ [orderField]: orderDir }, { id: 'asc' }]) before the cutover, which would make this declaration stale and the paging deterministic?"
       },
-      "GET /api/v1/manager/pos/ledger/:tenantId /(http status)": {
-        "members": 10,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/pos/ledger/:tenantId /code": {
-        "members": 3,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/pos/ledger/:tenantId /data": {
-        "members": 7,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/pos/ledger/:tenantId /error": {
-        "members": 10,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/pos/ledger/:tenantId /success": {
-        "members": 7,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
       "GET /api/v1/manager/pos/sales /data/sales/(order)": {
         "members": 2,
         "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND THE NARROWING IS RECORDED HERE: 'Stop comparing order on a list whose ORDER BY does not totally order it - if the old system's order was arbitrary, comparing it is comparing noise.' listPosSales orders by exactly one key (PosController.ts:406, orderBy: { [orderField]: orderDir }) with no id tiebreak. Two request plans per mount sort by a money Float: sortBy=grandTotal (13.5 three times and 16.5 twice among the 10 source sales) and sortBy=amountOwed (0 five times, 13.5 twice). Within a tie each database returns its own order, and the two differ. The MEMBERS of both lists are compared element for element and are identical; only the order inside the ties differs, and it is emitted once per plan at /data/sales/(order). The other twelve plans on this route sort by soldAt, which has 10 distinct values, and their order IS compared and is identical. SEPARATELY, AS THE BRIEF ASKS: this is a PAGED read (skip/take, default take 50) with no id tiebreak, so with a tie across a page boundary a row can appear on two pages or on none - on MongoDB today as much as on PostgreSQL. THE QUESTION FOR A REVIEWER: does listPosSales get an id tiebreak (orderBy: [{ [orderField]: orderDir }, { id: 'asc' }]) before the cutover, which would make this declaration stale and the paging deterministic?"
-      },
-      "GET /api/v1/manager/pos/tenant-units/:tenantId /(http status)": {
-        "members": 10,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/pos/tenant-units/:tenantId /code": {
-        "members": 3,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/pos/tenant-units/:tenantId /data": {
-        "members": 7,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/pos/tenant-units/:tenantId /error": {
-        "members": 10,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
-      },
-      "GET /api/v1/manager/pos/tenant-units/:tenantId /success": {
-        "members": 7,
-        "reason": "SECURITY #26, OWNER'S RULING OF 6 DEC 2026 (https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/26): a manager must be refused a tenant outside his assigned buildings - a DELIBERATE, RECORDED behaviour change, on BOTH sides. On these POS routes the check is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts; mirrored in lane-mounts.ts), because shop code may not import pm; it runs the same existence check first, so a tenant that does not exist still reaches the handler's own 404. On MongoDB the guard answers 500 {success:false, error:'Failed to check tenant access'}. THE MONGODB SIDE ANSWERS 500 FOR EVERY MANAGER REQUEST ON THIS ROUTE because the check itself is the issue #25 connector failure: Prisma 6.12's MongoDB connector fails any OR that combines some and none on one relation (\"The argument to $size must be an array, but was of type: missing\", MongoDB 8.2.5), and managerTenantVisibleWhere (utils/manager-scope.ts) is exactly that shape - the same cause, declared under ruling #25(a), as GET /manager/tenants/:tenantId. POSTGRESQL ANSWERS: 200 for a tenant in the manager's buildings (the same read as before the fix, which the lane compared equal on origin/main) and 403 BUILDING_ACCESS_DENIED for a tenant outside them. MEASURED on branch fix/26-manager-tenant-documents: per route (tenant-units/:tenantId and ledger/:tenantId), 10 differing requests through the lane's one manager: MongoDB 500 x10; PostgreSQL 200 x7 and 403 x3 (the request for a tenant that does not exist is still 404 on both sides, the check sitting after the existence check, and is not a difference). /(http status) and /error hold 10, /code 3, /data and /success 7. Every member is pinned by content (membersSha); the day MongoDB stops failing or PostgreSQL's answer moves, this class fails and comes out by hand. Census, test and lane evidence: docs/docs/findings/SECURITY-26-manager-tenant-documents/. NEEDS A REVIEWER."
       }
     }
   },
@@ -2872,10 +1205,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f59",
       "right": "/api/v1/manager/pos/tenant-units/crd5qx4h0931vmbxtkpcbk4km",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2883,10 +1216,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f6a",
       "right": "/api/v1/manager/pos/tenant-units/cwun5dn716dghklayosaekqqi",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2894,10 +1227,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f7b",
       "right": "/api/v1/manager/pos/tenant-units/cmu50brtta9r8020s6tjvq4e4",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2905,10 +1238,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f8b",
       "right": "/api/v1/manager/pos/tenant-units/curqg8izw3iifda7iic81kw3e",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2916,10 +1249,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f9b",
       "right": "/api/v1/manager/pos/tenant-units/cjqgbfd3z5p4om7k5uamhu3t9",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2927,10 +1260,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01fab",
       "right": "/api/v1/manager/pos/tenant-units/cryvp40qqcwx14rh87v3gqh15",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2938,10 +1271,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593bcb73743928a0201b",
       "right": "/api/v1/manager/pos/tenant-units/c220jy4j1ve63qntuu5cxb7hx",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2949,10 +1282,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593ccb73743928a0209b",
       "right": "/api/v1/manager/pos/tenant-units/cl24icj0hvmc1b52i51iep0mf",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2960,10 +1293,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593ccb73743928a020eb",
       "right": "/api/v1/manager/pos/tenant-units/co6e036au9h5wgkb5jy93ny5c",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -2971,10 +1304,10 @@
       "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01fbb",
       "right": "/api/v1/manager/pos/tenant-units/chd9mzrfezxg51206ka4qqhtt",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/tenant-units/:tenantId",
@@ -3290,10 +1623,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f59",
       "right": "/api/v1/manager/pos/ledger/crd5qx4h0931vmbxtkpcbk4km",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3301,10 +1634,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f6a",
       "right": "/api/v1/manager/pos/ledger/cwun5dn716dghklayosaekqqi",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3312,10 +1645,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f7b",
       "right": "/api/v1/manager/pos/ledger/cmu50brtta9r8020s6tjvq4e4",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3323,10 +1656,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f8b",
       "right": "/api/v1/manager/pos/ledger/curqg8izw3iifda7iic81kw3e",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3334,10 +1667,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f9b",
       "right": "/api/v1/manager/pos/ledger/cjqgbfd3z5p4om7k5uamhu3t9",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3345,10 +1678,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01fab",
       "right": "/api/v1/manager/pos/ledger/cryvp40qqcwx14rh87v3gqh15",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3356,10 +1689,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593bcb73743928a0201b",
       "right": "/api/v1/manager/pos/ledger/c220jy4j1ve63qntuu5cxb7hx",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3367,10 +1700,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593ccb73743928a0209b",
       "right": "/api/v1/manager/pos/ledger/cl24icj0hvmc1b52i51iep0mf",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3378,10 +1711,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593ccb73743928a020eb",
       "right": "/api/v1/manager/pos/ledger/co6e036au9h5wgkb5jy93ny5c",
       "status": [
-        500,
+        200,
         200
       ],
-      "differences": 4
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",
@@ -3389,10 +1722,10 @@
       "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01fbb",
       "right": "/api/v1/manager/pos/ledger/chd9mzrfezxg51206ka4qqhtt",
       "status": [
-        500,
+        403,
         403
       ],
-      "differences": 3
+      "differences": 0
     },
     {
       "route": "/api/v1/manager/pos/ledger/:tenantId",

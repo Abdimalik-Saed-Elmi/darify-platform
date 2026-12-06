@@ -81,3 +81,4 @@ same  BulkUtilityBillPayment source-copy=12 mongo-side=12 sha256=c3ffe0f4f2e846b
 same  JournalEntry source-copy=311 mongo-side=311 sha256=7e5a4257368b158526541ac633f2d1a52da2a74e6c08bc318bc3355b3587b74a
 same  JournalLine source-copy=1399 mongo-side=1399 sha256=16bc3f383f1df95928eec2178b146c2ea622dd5c83c8d39b39ce0d509dab2e33
 MongoDB collections moved by the comparator's reads: 0 of 81
+drift: neither database was changed by the comparator's reads

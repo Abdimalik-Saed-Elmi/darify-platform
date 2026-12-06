@@ -4,7 +4,7 @@ Issue #26. Owner's ruling, 6 December 2026: **fix it now**, as a deliberate, rec
 (the migration normally preserves behaviour; this is a security exception), and give the owner an
 exact patch for the live system (`LIVE-PATCH.md` in this folder).
 
-## The census (taken on origin/main db37b02c, before any fix)
+## The census
 
 **Where a manager scope exists.** `req.managerScope` is set in exactly one place,
 `requireManagerScope` (`apps/api/src/utils/manager-scope.ts`), mounted router-wide by
@@ -12,19 +12,33 @@ exact patch for the live system (`LIVE-PATCH.md` in this folder).
 (`grep -rn "managerScope\s*=" apps/api/src` -> one hit). Two admin routers also admit the MANAGER role
 (`Inventory.Routes.ts`, `Product.Routes.ts`) without a scope; neither takes a tenant.
 
-**Method.** `census.mjs` (this folder) walks `Manager.Routes.ts` and every router it mounts, recursively,
-resolving each route to the controller function that answers it, and reads that function's body:
+**Method (strengthened in the review round, 6 Dec 2026).** `census.mjs` (this folder) walks
+`Manager.Routes.ts` and every router it mounts, recursively, resolves each route to the controller function
+that answers it, and reads that function's body. For every route it lists the KEYS that name one record:
 
-- does it name a tenant (`tenantId` from the path, query or body, or a tenant-owned row)?
-- does it apply any manager-scope check (`denyIfManager*`, `manager*Where`/`*Filter`/`*Scope`,
-  `managerScope`, `BUILDING_ACCESS_DENIED`, ...)?
+- a path parameter of the tenant (`:tenantId`), lease (`:leaseId`, `:leaseTenantId`), payment
+  (`:paymentId`, `:invoiceId`, `:billId`, `:receiptId`, `:chargeId`) or sale (`:saleId`) class, and
+- a `tenantId` read out of the body or the query.
 
-A route that names a tenant and shows no check is FLAGGED. Every flag was then read by hand.
-`census-table-origin-main.md` is the full output on origin/main (228 routes, 23 flagged);
-`census-table-after-fix.md` is the same on this branch (228 routes, 13 flagged - 10 of the fixed
-handlers no longer flag; every one of the 13 left is dispositioned below). The eleventh,
-`updateCompanyUser`, never flagged - it names `managerScope` for building assignments - and was found
-by reading `createCompanyUser`'s twin: the census is a net, the hand reading is the census.
+Each key must be BOUND to a check:
+
+- a `denyIfManager*(req, res, <expr>)` whose `<expr>` names the key, or names a variable loaded by a
+  statement that names the key (one hop: `const lease = await assertLeaseInCompany(leaseId, ..)`), or
+- one statement that names the key and also applies a manager where/scope helper, or
+- a route guard on `Manager.Routes.ts` for the same verb and path.
+
+A scope helper that is mentioned but bound to no key no longer clears the route: it is reported as
+"unbound" and FLAGGED. The first census cleared a route on any mention anywhere in the handler, and flagged
+only on a body regex. That is how it missed `updateCompanyUser`, which names `managerScope` for building
+assignments; the strengthened census flags it on origin/main. Every flag was then read by hand.
+
+| tree | routes | flagged | unbound keys by class |
+|---|---|---|---|
+| origin/main c7af2230 (`census-table-origin-main.md`) | 228 | 38 | tenant 18, lease 6, payment 12, sale 3 |
+| this branch (`census-table-after-fix.md`) | 228 | 21 | tenant 6, payment 12, sale 3 |
+
+The 17 that clear are the eleven routes of the class below and the six lease routes of the review round.
+The 21 that remain are follow-ups, listed in issue #124 and in the table further down.
 
 **The class fixed here.** A manager route whose subject is ONE tenant named by the request - `:tenantId`
 in the path, a required `tenantId` query parameter, or a `tenantId` in the body that the handler writes
@@ -74,67 +88,133 @@ fails). Red on origin/main: `test-red-origin-main.json` (21 failed, 8 passed - e
 "writes nothing" and every POS case fails; the 8 that pass are "still answered" and "a tenant that does
 not exist is still 404"). Green on the branch: `test-green-branch.json` (29/29).
 
-## Flagged, but NOT in this class - follow-ups, not fixed here
+**One divergence, recorded.** On `POST /manager/pos/sales` the route guard runs BEFORE the handler's own
+validation. A manager who names a live tenant outside his buildings and omits `unitId` now gets the 403,
+where before he got the handler's 400 for the missing unit. A tenant inside his buildings, or a tenant
+that does not exist, still reaches the handler and gets the 400 / 404 he got before.
 
-| route under /api/v1/manager | why it flagged | disposition |
+## Review round (6 Dec 2026): the bypass, closed
+
+An independent review found a way round all eleven checks. `addLeaseTenant` asked nothing of the
+manager's buildings. Hassan could add Faarax, a tenant of a building he does not manage, as a co-tenant on
+a lease in his OWN building. From then on `managerTenantVisibleWhere` sees Faarax through that lease, and
+every check above passes. The lease-tenant and lease-document routes are the same class, keyed by lease:
+
+| route under /api/v1/manager | handler | check added |
 |---|---|---|
-| GET /leases/:leaseId/lease-tenants, POST same (body tenantId), PUT/DELETE /lease-tenants/:leaseTenantId | LeaseTenantController has no manager check at all (0 mentions of manager/building) | **FOLLOW-UP A**: lease-keyed - needs `denyIfManagerBuildingDenied` on the lease's unit's building (the LeaseController siblings' check), and a ruling on whether a manager may add an out-of-building tenant to his own lease |
-| POST /financial/invoices/:invoiceId/pay-waafi | invoice read by id + companyId only | **FOLLOW-UP B**: invoice-keyed money action with no building check (a manager can start a WaafiPay charge on any invoice of the Company) |
-| GET /pos/sales (optional ?tenantId), GET /pos/ledger | POS lists have no manager scope at all | **FOLLOW-UP C**: the POS module's lists are Company-wide for a manager (lane-m2-pos.ts already notes "no POS handler reads req.user.buildingIds"); a product question - is a shop scoped to buildings? |
-| DELETE /owners/:ownerId | owner-keyed, no scope | **FOLLOW-UP D**: owner-keyed write, not tenant-keyed |
-| POST /tenants, POST /tenants/import | create a NEW tenant; no existing tenant is named | not a leak of an existing tenant; no follow-up proposed |
-| GET /owners/:ownerId/units | scope applied inside `activeOwnershipWhere` -> `managerBuildingIdFilter` | false positive |
-| GET /financial/invoices | scope applied by `applyManagerBuildingId` | false positive |
-| GET /pos/catalog | the word "tenant" is in a neighbouring comment | false positive |
+| GET  /leases/:leaseId/lease-tenants | listLeaseTenantsForLease | the lease's building (`denyIfManagerBuildingDenied`) |
+| POST /leases/:leaseId/lease-tenants | addLeaseTenant | the lease's building, AND the tenant being added (`denyIfManagerTenantDenied`) |
+| PUT  /lease-tenants/:leaseTenantId | updateLeaseTenant | the building of the row's lease |
+| DELETE /lease-tenants/:leaseTenantId | deleteLeaseTenant | the building of the row's lease |
+| GET  /leases/:leaseId/documents | listLeaseDocuments | the lease's building |
+| POST /leases/:leaseId/documents | uploadLeaseDocument | the lease's building (before anything is stored) |
 
-Also seen while reading, outside the census's net: `tenant-history`'s optional `buildingId` is checked
-only for the Company, not against the manager's buildings (FOLLOW-UP E, a building-keyed check, the
-13-of-23 `managerReportScope` finding already recorded in lane-m2-reports-manager.ts).
+The building refusal is LeaseController's own (`getLease` etc.):
+`403 {"success":false,"error":"Building not in your assignments","code":"BUILDING_ACCESS_DENIED"}`. Each
+check sits after the handler's Company 404, as the siblings' do.
 
-## The A/B lanes the fix moves - and what they measured
+**Test.** `apps/api/src/controller/manager/manager-lease-scope.i26.test.ts` (FakePrisma, through the real
+handlers). On the branch before this round (d0d37996) it is red: 6 failed, 2 passed
+(`test-lease-red-d0d37996.json`). Every refusal fails, including THE BYPASS case. The two that pass are
+"the admin still adds" and "a lease-less tenant may still be added". With the round's changes it is green,
+8/8 (`test-lease-green.json`, run together with `manager-tenant-scope.i26.test.ts`: 37/37). `manager-tenant-scope.i26.test.ts` stays 29/29.
 
-The issue said "64 manager requests answered 200, including out-of-scope ones" - lane `m2-tenancy-people`.
-The census adds three more lanes that ask a fixed route through a manager: `m2-pos` (tenant-units,
-ledger), `m2-financial-manager` (payment-context), `m2-reports-manager` (tenant-history, tenant-statement).
-No lane drives the write routes.
+## The MongoDB cause, measured - and the arm swap
 
-**The brief expected 403 on BOTH arms. It is not what happens, measured:** the PostgreSQL side answers
-200 for a tenant in the manager's buildings and 403 outside them; the **MongoDB side answers 500 to
-every manager request on every fixed route**, because `denyIfManagerTenantDenied` is itself issue #25's
-connector failure (Prisma 6.12 on MongoDB fails `managerTenantVisibleWhere`'s OR of `some` + `none`) -
-the cause already declared under ruling #25(a) for `GET /manager/tenants/:tenantId`. So the lanes FAIL
-until that is declared. It was declared from each lane's own `run.ts --record` on this branch, carried
-in by `apps/api/scripts/m2/merge-security-26-classes.mjs`, which refuses any recorded class outside the
-fixed routes: every pre-existing class came back byte-identical (same members, same membersSha).
+The first version of this PR said MongoDB answers 500 to "every manager request" on the fixed routes
+because of "a connector failure". The reviewer showed that the real cause is narrower, and that it can be
+fixed.
 
-| lane | classes added (cause `security-26-manager-tenant-scope-mongo-500`) | requests | rules removed |
-|---|---|---|---|
-| m2-tenancy-people | 5, manager documents | 64: MongoDB 500 x64; PostgreSQL 200 x32, 403 x32 | 0 |
-| m2-pos | 10, tenant-units + ledger | 10 + 10: MongoDB 500; PostgreSQL 200 x7, 403 x3 each | 39 |
-| m2-financial-manager | 5, payment-context | 12: MongoDB 500 x12; PostgreSQL 200 x6, 403 x6 | 5 |
-| m2-reports-manager | 14, tenant-history + tenant-statement | 14 + 10: MongoDB 500; PostgreSQL 200 x12 / x8, 403 x2 / x2 | 4 |
+**The cause.** Prisma 6.12's MongoDB connector turns each `leaseTenants` relation filter into its own
+`$lookup`, and both use the SAME alias (`LeaseTenantToTenant`). The later stage overwrites the earlier.
+`managerTenantVisibleWhere` was `OR[ some(lease -> unit in his buildings), none(live lease) ]`. The
+`none` arm's lookup, which joins no Unit, came last and won. The `some` arm then read
+`$size: "$$elem.LeaseToUnit"` on a field that was not there: "The argument to $size must be an array, but
+was of type: missing". So the query FAILED for every tenant who has a lease, whether inside his buildings or
+outside. A tenant with NO lease never reached that branch and answered 200. It was never "every request".
 
-"Rules removed": the resolve-id normalisation rules of those manager routes now match nothing (no
-MongoDB body carries the ids) and a rule that matches nothing fails the run; only rules on the fixed
-routes were removed (`drop-security-26-stale-rules.mjs` for pos and financial-manager; by hand, 4 lines,
-for reports-manager). The tenancy lane's plan comment that the manager form "answers for a tenant
-outside his buildings too - preserved" and the reports lane's two SCOPE PROBE reasons are updated.
+**The fix.** Put the `none` arm first. The lookup that survives is then the `some` arm's, which also joins
+Lease -> Unit. The `none` arm reads only fields that lookup also carries. PostgreSQL does not care about
+the order. The comment on the function says the order is load-bearing.
 
-**Re-run twice from nothing on this branch**, each lane on its own resources (mongod 27611 / 27621 /
-27631 / 27641, harness 4911-4942, PostgreSQL databases `i26_*_pg`, dbpaths under `C:/dev/i26-dbs`), each
-retake running the comparator twice plus the stability and drift steps: `lanes/<lane>-r1`, `lanes/<lane>-r2`
-hold each retake's run-1 report, stability, harness identities, drift and verdict line. All eight
-retakes: PASS. (`ten` and `rm` were retaken on the tree of 514f91f7; the later commit 05734757 moves only
-the POS refusal into a route guard and its fault branch, which neither lane reaches; `pos` and `fm` were
-retaken on 05734757.)
+**Pinned on a real mongod**, because FakePrisma cannot show any of this. It evaluates `some` / `none` / `OR`
+in memory and never builds a `$lookup`. The FakePrisma tests are the same under either order, so they
+prove only the PostgreSQL-equivalent semantics. They say nothing about live MongoDB.
+`apps/api/src/utils/manager-scope-arms.mongo.test.ts` runs when `TIER2_INDEX_TEST_URL` is set, as it is in
+CI. It uses its own database.
 
-**Coverage gate**, `node scripts/coverage-across-refs.mjs` in a fresh
-`git clone -c core.longpaths=true --single-branch --branch fix/26-manager-tenant-documents --no-tags`
-at 121d34fb: **COVERED 452** (`coverage-fresh-clone-121d34fb.txt`). The committed lane reports above are
-added evidence under their own paths; no earlier report was overwritten.
+| run | result |
+|---|---|
+| arms in the OLD order (some first), `test-mongo-arms-red-old-order.json` | 4 failed, 6 passed. In-scope, out-of-scope, two-building and list all THROW; the lease-less case passes |
+| arms in the NEW order (none first), `test-mongo-arms-green.json` | 10/10 |
 
-**Full suite**, `node scripts/suite-shards.js --no-mongo --no-postgres` in `apps/api` at 05734757, after
-`npx prisma generate` for both schemas: `SUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green
-in both channels and every file present, BUT 30 declared mongo suite(s) ran nothing.` (The first run, at
-514f91f7, failed `architecture.test.ts` - shop importing pm - which is why the POS refusal became a route
-guard.)
+The test also probes the shapes that would bring the bug back. Each probe passes ONLY with the behaviour
+measured here, so a Prisma upgrade that changes the mechanism will fail it and ask for a re-read:
+
+| filter | on MongoDB 8.2 |
+|---|---|
+| `OR[some(unit), none]` (the old order) | throws |
+| `OR[none, some(unit)]` (the new order) | answers, equal to the exported filter |
+| `OR[some(unit), some(lease only)]` (a deeper `some` before a shallower one) | throws: the same bug with two `some`s |
+| `OR[some(lease only), some(unit)]` | answers |
+| `OR[some(unit in A), some(unit in B)]` (same depth) | answers |
+
+The rule: on one relation, the arm that joins deepest must come LAST. `managerVisibleUsersWhere` has the
+same shape twice: `tenantProfiles.leaseTenants` `some(unit)` then `none`, and `ownerships` `some(unit)`
+then `none`. It is why `GET /manager/users` and `/users/:userId` still answer 500 on MongoDB (issue #25).
+This PR does not change it. Commented on #25.
+
+## Follow-ups, not fixed here - issue #124
+
+All 21 routes the strengthened census still flags are listed in issue #124 (labels `ready-for-agent`,
+`model:opus`). The money ones are marked for a Fable review:
+
+| route under /api/v1/manager | key | note |
+|---|---|---|
+| POST /financial/payments/:paymentId/refund-waafi | payment | MONEY - Fable review |
+| POST /financial/invoices/:invoiceId/pay-waafi | invoice | MONEY - Fable review |
+| GET /financial/invoices/:invoiceId/waafi-status/:referenceId, POST .../waafi-cancel/:referenceId | invoice | MONEY - Fable review |
+| GET /financial/payments/:paymentId/receipt-context, POST .../send-receipt | payment | MONEY - Fable review (the tenant's receipt, sent by SMS / e-mail) |
+| GET /financial/invoices/:invoiceId/reminder-context, POST .../send-reminder | invoice | MONEY - Fable review |
+| GET /pos/sales/:saleId, POST /pos/sales/:saleId/void, DELETE /pos/sales/:saleId | sale | void and delete are MONEY - Fable review; POS is shop code, so a route guard |
+| /financial/owner-invoice-payments/:paymentId (4 routes) | payment | flagged by the census only; triage; cancel is MONEY |
+| POST /financial/payments, /payments/bulk, POST/PUT /financial/invoices | body tenantId | flagged by the census only; the building and unit checks are not tied to the tenant |
+| GET /financial/invoices, GET /financial/payments (`?tenantId=`) | query tenantId | narrows a list that is already building-scoped; probably a false positive |
+
+From the first census: the POS lists are Company-wide for a manager (a product question);
+`DELETE /owners/:ownerId` is owner-keyed with no scope; `tenant-history`'s optional `buildingId` is
+checked against the Company only. `POST /tenants` and `/tenants/import` create a new tenant and are not a
+leak.
+
+## The A/B lanes - re-recorded after the swap
+
+The first version of this PR declared 34 classes (cause `security-26-manager-tenant-scope-mongo-500`) and
+deleted 48 resolve-id rules. All of that is REVERTED: the four expected-differences files and the three
+rules files are back to origin/main, and the two helper scripts are deleted. With the arms swapped,
+MongoDB answers the fixed routes exactly as PostgreSQL does, and the restored rules match ids again.
+
+Re-measured from nothing, without any SECURITY #26 declaration:
+
+| lane | the fixed routes, manager requests, MongoDB / PostgreSQL | declarations changed |
+|---|---|---|
+| m2-tenancy-people | documents 200/200 x32, 403/403 x32. ALSO `/tenants` 200/200 x12 (403/403 x2), `/tenants/:tenantId` and `/leases` each 200/200 x32, 403/403 x32 | **the 14 #25(a) classes of those three routes come out** (they claimed nothing). 26 resolve-id rules added for the three manager routes, the admin forms' pointers |
+| m2-pos | tenant-units and ledger: each 200/200 x7, 403/403 x3, 404/404 x1 | none |
+| m2-financial-manager | payment-context 200/200 x6, 403/403 x6 | none |
+| m2-reports-manager | tenant-history 200/200 x12, 403/403 x2; tenant-statement 200/200 x8, 403/403 x2 | none |
+
+The tenancy lane's 8 #25(a) classes on `/manager/users` and `/users/:userId` stay:
+`managerVisibleUsersWhere` is a different filter (see above). The lane-plan reasons now say 403 on both
+sides.
+
+**Retaken twice from nothing.** Each lane ran on its own resources (mongod 27611 / 27621 / 27631 / 27641,
+harness 4911-4942, PostgreSQL `i26_*_pg`), and each retake ran the comparator twice, plus the stability and
+drift steps. `lanes/<lane>-r1` and `lanes/<lane>-r2` hold each retake's run-1 report, stability, harness
+identities, drift and verdict line. **All eight: PASS.**
+
+A retake that could not reach PostgreSQL ("Can't reach database server at localhost:5432") is a CANNOT
+ANSWER, not a verdict. It was retaken from a fresh dbpath; the failed attempts' dbpaths were set aside, not
+reused.
+
+**Coverage gate:** COVERAGE_PLACEHOLDER
+
+**Full suite:** SUITE_PLACEHOLDER

@@ -40,3 +40,4 @@ same  JournalLine source-copy=1399 mongo-side=1399 sha256=16bc3f383f1df95928eec2
 same  WaafiPayTransaction source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
 same  DocumentNumberCounter source-copy=2 mongo-side=2 sha256=f3b209c5000055f67c7d601695b66edcb4611e3f66c703d148d00775e33fefe6
 MongoDB collections moved by the comparator's reads: 0 of 40
+drift: neither database was changed by the comparator's reads
