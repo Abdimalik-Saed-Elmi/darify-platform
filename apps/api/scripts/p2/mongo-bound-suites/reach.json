@@ -2142,6 +2142,7 @@
       "kind": "harness",
       "reach": "direct",
       "chain": [
+        "-import-> scripts/p2/mongo-bound-suites/reach.mjs",
         "-path-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [
