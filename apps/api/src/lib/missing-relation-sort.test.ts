@@ -167,3 +167,38 @@ describe("ticket 70: the bounded two-block page equals the repartitioned page", 
     expect(plan.missing).toEqual({ skip: 0, take: 5 });
   });
 });
+
+/*
+ * Ticket 70 review follow-up (ticket 95's PR): a non-finite `take` or `skip` is a caller bug, not an
+ * empty page. Before, `take: NaN` planned NaN slices whose `> 0` test is false, so both blocks were
+ * skipped and the page came back EMPTY with no error.
+ */
+describe("ticket 70 review: a non-finite take or skip is refused loudly", () => {
+  const base = { skip: 0, take: 2, missingCount: 3, totalCount: 7, direction: "asc" as const };
+  for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    it(`take ${bad} throws a RangeError naming take`, () => {
+      expect(() => missingRelationPagePlan({ ...base, take: bad })).toThrow(RangeError);
+      expect(() => missingRelationPagePlan({ ...base, take: bad })).toThrow(/take/);
+    });
+    it(`skip ${bad} throws a RangeError naming skip`, () => {
+      expect(() => missingRelationPagePlan({ ...base, skip: bad })).toThrow(/skip/);
+    });
+  }
+  it("pageAcrossMissingRelation rejects before fetching anything", async () => {
+    let fetched = 0;
+    await expect(
+      pageAcrossMissingRelation({
+        ...base,
+        take: Number.NaN,
+        fetchBlock: async () => {
+          fetched++;
+          return [];
+        },
+      }),
+    ).rejects.toThrow(RangeError);
+    expect(fetched).toBe(0);
+  });
+  it("finite values are planned exactly as before", () => {
+    expect(missingRelationPagePlan({ ...base, take: 2.9 })).toEqual(missingRelationPagePlan({ ...base, take: 2 }));
+  });
+});

@@ -84,6 +84,7 @@ export type MissingRelationPagePlan = {
  * `totalCount` counts both blocks, `missingCount` the missing one (counted by the RELATION,
  * not the foreign key - see mongoMissingRelationOrder). A count read under a concurrent write
  * can exceed its total; the present block is then clamped at zero rather than going negative.
+ * A non-finite `skip` or `take` throws a RangeError (it would otherwise plan an empty page).
  */
 export function missingRelationPagePlan(args: {
   skip: number;
@@ -92,6 +93,11 @@ export function missingRelationPagePlan(args: {
   totalCount: number;
   direction: "asc" | "desc";
 }): MissingRelationPagePlan {
+  // Ticket 70 review: NaN slices fail every `> 0` test, so a NaN take used to plan an EMPTY page
+  // silently. A non-finite skip or take is the caller's bug; say so.
+  for (const k of ["skip", "take"] as const) {
+    if (!Number.isFinite(args[k])) throw new RangeError(`missingRelationPagePlan: ${k} must be a finite number, got ${args[k]}`);
+  }
   const skip = Math.max(0, Math.trunc(args.skip));
   const take = Math.max(0, Math.trunc(args.take));
   const missingCount = Math.max(0, args.missingCount);
