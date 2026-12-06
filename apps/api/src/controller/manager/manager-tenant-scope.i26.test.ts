@@ -22,13 +22,18 @@ import type { Request, Response } from "express";
  * Written to FAIL on origin/main (db37b02c: the manager is answered for Faarax, whose only lease is
  * in Waberi Heights) and PASS after. The style is manager-pm-scope.b17.test.ts's: FakePrisma with
  * the schema, through the real handlers; only the global client, the file store and the audit log are
- * fakes. Hassan manages Dayax only. Every name and number is invented.
+ * fakes; the four POS routes are driven through the guards Manager.Routes.ts registers (see viaManagerMount).
+ * Hassan manages Dayax only. Every name and number is invented.
  */
 
-const h = vi.hoisted(() => ({
+const h = vi.hoisted(() => {
+  // Manager.Routes.ts imports the auth middleware, whose config refuses to load without a secret.
+  if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "x".repeat(48);
+  return {
   db: null as unknown as import("@/test-support/fake-prisma").FakePrisma,
   uploads: [] as string[],
-}));
+  };
+});
 vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, prop) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[prop] }),
 }));
@@ -46,6 +51,32 @@ import { listTenantDocuments, uploadTenantDocument } from "@/controller/admin/te
 import { getTenantPaymentContext } from "@/controller/admin/financial/PaymentController";
 import { createPosSale, getPosTenantLedger, getTenantUnitsForPos, recordPosTenantPayment } from "@/controller/admin/pos/PosController";
 import { createCompanyUser, updateCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";
+import managerRouter from "@/routes/manager/Manager.Routes";
+
+/**
+ * The POS handlers are shop code, which may not import pm (src/architecture/code-area-map.ts), so their
+ * refusal is a ROUTE GUARD on the manager mount (requireManagerTenantVisible, Manager.Routes.ts). A
+ * manager's POS request is therefore driven through the guards Manager.Routes.ts REALLY registers on
+ * that method and path - read out of the router, so a guard that is not mounted fails here - and then
+ * the handler. The admin mount has no such guard, and the admin calls the handler as he always did.
+ */
+function viaManagerMount(method: "get" | "post", path: string, handler: unknown) {
+  type Layer = { route?: { path: string; methods: Record<string, boolean>; stack: Array<{ handle: (req: unknown, res: unknown, next: () => void) => unknown }> } };
+  const layers = ((managerRouter as unknown as { stack: Layer[] }).stack).filter((l) => l.route?.path === path && l.route.methods[method]);
+  if (layers.length !== 1) throw new Error(`Manager.Routes.ts registers ${layers.length} ${method.toUpperCase()} ${path} guard route(s), expected 1`);
+  const guards = layers[0].route!.stack.map((s) => s.handle);
+  return async (req: Request, res: Response) => {
+    for (const g of guards) {
+      let passed = false;
+      await g(req, res, () => {
+        passed = true;
+      });
+      if (!passed) return;
+    }
+    return (handler as (req: Request, res: Response) => unknown)(req, res);
+  };
+}
+const posMounted = (method: "get" | "post", path: string, handler: unknown, manager: boolean) => (manager ? viaManagerMount(method, path, handler) : handler);
 import { adminReportTenantHistory, adminReportTenantStatement } from "@/controller/admin/report/AdminReportController";
 
 const hex = (n: number) => n.toString(16).padStart(24, "0");
@@ -146,10 +177,10 @@ const ROUTES: Array<{ name: string; ok: number; ask: (tenantId: string, manager:
   { name: "GET documents", ok: 200, ask: (t, manager) => call(listTenantDocuments, { params: { tenantId: t }, manager }) },
   { name: "POST documents", ok: 200, ask: (t, manager) => call(uploadTenantDocument, { params: { tenantId: t }, body: { documentType: "LEASE" }, files: pdf(), manager }) },
   { name: "GET financial payment-context", ok: 200, ask: (t, manager) => call(getTenantPaymentContext, { params: { tenantId: t }, manager }) },
-  { name: "GET pos tenant-units", ok: 200, ask: (t, manager) => call(getTenantUnitsForPos, { params: { tenantId: t }, manager }) },
-  { name: "GET pos ledger", ok: 200, ask: (t, manager) => call(getPosTenantLedger, { params: { tenantId: t }, manager }) },
-  { name: "POST pos ledger payment", ok: 400, ask: (t, manager) => call(recordPosTenantPayment, { params: { tenantId: t }, body: { amount: 10 }, manager }) },
-  { name: "POST pos sale", ok: 400, ask: (t, manager) => call(createPosSale, { body: { tenantId: t, unitId: t === ZAHRA ? FLAT_D : FLAT_W, lineItems: [] }, manager }) },
+  { name: "GET pos tenant-units", ok: 200, ask: (t, manager) => call(posMounted("get", "/pos/tenant-units/:tenantId", getTenantUnitsForPos, manager), { params: { tenantId: t }, manager }) },
+  { name: "GET pos ledger", ok: 200, ask: (t, manager) => call(posMounted("get", "/pos/ledger/:tenantId", getPosTenantLedger, manager), { params: { tenantId: t }, manager }) },
+  { name: "POST pos ledger payment", ok: 400, ask: (t, manager) => call(posMounted("post", "/pos/ledger/:tenantId/payments", recordPosTenantPayment, manager), { params: { tenantId: t }, body: { amount: 10 }, manager }) },
+  { name: "POST pos sale", ok: 400, ask: (t, manager) => call(posMounted("post", "/pos/sales", createPosSale, manager), { body: { tenantId: t, unitId: t === ZAHRA ? FLAT_D : FLAT_W, lineItems: [] }, manager }) },
   { name: "POST users (a TENANT login linked to the tenant)", ok: 500, ask: (t, manager) => call(createCompanyUser, { body: { name: "New Login", email: `new-${t}@example.test`, password: "Secret-123456", role: "TENANT", tenantId: t }, manager }) },
   { name: "PUT users/:userId (re-link a TENANT login to the tenant)", ok: 200, ask: (t, manager) => call(updateCompanyUser, { params: { userId: PORTAL }, body: { tenantId: t }, manager }) },
   { name: "GET reports tenant-history", ok: 200, ask: (t, manager) => call(adminReportTenantHistory, { query: { tenantId: t, ...RANGE }, manager }) },
@@ -212,7 +243,7 @@ describe("SECURITY #26: a manager is refused a tenant outside his buildings", ()
 
   it("the POS payment: Hassan's refused payment for Faarax writes nothing", async () => {
     const before = h.db.all("posTenantPayment").length;
-    const out = await call(recordPosTenantPayment, { params: { tenantId: FAARAX }, body: { amount: 10 }, manager: true });
+    const out = await call(viaManagerMount("post", "/pos/ledger/:tenantId/payments", recordPosTenantPayment), { params: { tenantId: FAARAX }, body: { amount: 10 }, manager: true });
     expect(out.status).toBe(403);
     expect(h.db.all("posTenantPayment").length).toBe(before);
   });
@@ -231,9 +262,18 @@ describe("SECURITY #26: a manager is refused a tenant outside his buildings", ()
 
   it("the POS sale: Hassan's refused sale to Faarax writes nothing", async () => {
     const sales = h.db.all("posSale").length;
-    const out = await call(createPosSale, { body: { tenantId: FAARAX, unitId: FLAT_W, lineItems: [] }, manager: true });
+    const out = await call(viaManagerMount("post", "/pos/sales", createPosSale), { body: { tenantId: FAARAX, unitId: FLAT_W, lineItems: [] }, manager: true });
     expect(out.status).toBe(403);
     expect(h.db.all("posSale").length).toBe(sales);
+  });
+
+  it("the POS guard leaves a tenant that does not exist to the handler: still its own 404 / 400, not the refusal", async () => {
+    const ghost = hex(0xdead);
+    const units = await call(viaManagerMount("get", "/pos/tenant-units/:tenantId", getTenantUnitsForPos), { params: { tenantId: ghost }, manager: true });
+    expect(units.status).toBe(404);
+    const sale = await call(viaManagerMount("post", "/pos/sales", createPosSale), { body: { tenantId: ghost, unitId: FLAT_D, lineItems: [] }, manager: true });
+    expect(sale.status).toBe(400);
+    expect(sale.body.error).toBe("Invalid tenant");
   });
 
   it("a tenant that does not exist is still the 404 it was, for the manager as for the admin", async () => {

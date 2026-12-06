@@ -4,7 +4,6 @@ import { LeaseStatus, PosSalePaymentStatus, PosSaleStatus } from "@prisma/client
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { denyIfManagerTenantDenied } from "@/utils/manager-scope";
 import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { stockRuleMessage } from "@/services/stock/stock-rules";
@@ -154,8 +153,6 @@ export const getTenantUnitsForPos = async (req: Request, res: Response) => {
         error: "Tenant not found",
       });
     }
-    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
-    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     const leaseTenants = await prisma.leaseTenant.findMany({
       where: {
@@ -247,8 +244,6 @@ export const createPosSale = async (req: Request, res: Response) => {
         error: "Invalid tenant",
       });
     }
-    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
-    if (await denyIfManagerTenantDenied(req, res, String(tenantId))) return;
 
     const unit = await prisma.unit.findFirst({
       where: { id: String(unitId), companyId, isDeleted: false },
@@ -505,8 +500,6 @@ export const getPosTenantLedger = async (req: Request, res: Response) => {
         error: "Tenant not found",
       });
     }
-    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
-    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     const [sales, payments, outstandingBalance] = await Promise.all([
       prisma.posSale.findMany({
@@ -587,8 +580,6 @@ export const recordPosTenantPayment = async (req: Request, res: Response) => {
         error: "Tenant not found",
       });
     }
-    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
-    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     if (unitId) {
       const unit = await prisma.unit.findFirst({

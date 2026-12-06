@@ -72,7 +72,7 @@ import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
-import { requireManagerScope } from "@/utils/manager-scope";
+import { requireManagerScope, requireManagerTenantVisible } from "@/utils/manager-scope";
 
 // ---- m1c -------------------------------------------------------------------------------------
 import { buildingCoreRoutes, buildingUnitsRoutes } from "@/routes/admin/building/Building.Routes";
@@ -1087,6 +1087,12 @@ export function mountLane(app: Express, lane: string): void {
     manager.use(requireWritableCompany);
     manager.use(checkRole([UserRole.MANAGER]));
     manager.use(requireManagerScope);
+    // SECURITY #26 (6 Dec 2026): Manager.Routes.ts's route guards on the four POS routes that name one tenant.
+    const posTenantInPath = requireManagerTenantVisible((req) => req.params.tenantId);
+    manager.get("/pos/tenant-units/:tenantId", posTenantInPath);
+    manager.get("/pos/ledger/:tenantId", posTenantInPath);
+    manager.post("/pos/ledger/:tenantId/payments", posTenantInPath);
+    manager.post("/pos/sales", requireManagerTenantVisible((req) => req.body?.tenantId));
     manager.use("/pos", posRoutes); // Manager.Routes.ts
     app.use("/api/v1/manager", manager);
     return;

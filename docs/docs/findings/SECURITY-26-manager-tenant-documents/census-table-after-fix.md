@@ -133,15 +133,15 @@
 |  | POST | /suppliers | createSupplier (controller/admin/supplier/SupplierController.ts) | no | NONE |
 |  | PATCH | /suppliers/:supplierId | updateSupplier (controller/admin/supplier/SupplierController.ts) | no | NONE |
 | FLAG | GET | /pos/catalog | getPosCatalog (controller/admin/pos/PosController.ts) | yes | NONE |
-|  | GET | /pos/tenant-units/:tenantId | getTenantUnitsForPos (controller/admin/pos/PosController.ts) | PARAM | denyIfManagerTenantDenied |
+|  | GET | /pos/tenant-units/:tenantId | getTenantUnitsForPos (controller/admin/pos/PosController.ts) | PARAM | route-guard posTenantInPath |
 | FLAG | GET | /pos/sales | listPosSales (controller/admin/pos/PosController.ts) | yes | NONE |
-|  | POST | /pos/sales | createPosSale (controller/admin/pos/PosController.ts) | yes | denyIfManagerTenantDenied |
+|  | POST | /pos/sales | createPosSale (controller/admin/pos/PosController.ts) | yes | route-guard requireManagerTenantVisible |
 |  | GET | /pos/sales/:saleId | getPosSaleById (controller/admin/pos/PosController.ts) | no | NONE |
 |  | POST | /pos/sales/:saleId/void | voidPosSale (controller/admin/pos/PosController.ts) | no | NONE |
 |  | DELETE | /pos/sales/:saleId | removePosSale (controller/admin/pos/PosController.ts) | no | NONE |
 | FLAG | GET | /pos/ledger | listPosLedgers (controller/admin/pos/PosController.ts) | yes | NONE |
-|  | GET | /pos/ledger/:tenantId | getPosTenantLedger (controller/admin/pos/PosController.ts) | PARAM | denyIfManagerTenantDenied |
-|  | POST | /pos/ledger/:tenantId/payments | recordPosTenantPayment (controller/admin/pos/PosController.ts) | PARAM | denyIfManagerTenantDenied |
+|  | GET | /pos/ledger/:tenantId | getPosTenantLedger (controller/admin/pos/PosController.ts) | PARAM | route-guard posTenantInPath |
+|  | POST | /pos/ledger/:tenantId/payments | recordPosTenantPayment (controller/admin/pos/PosController.ts) | PARAM | route-guard posTenantInPath |
 |  | GET | /financial/owner-payments | listOwnerPayments (controller/admin/owner/OwnerFinanceController.ts) | no | NONE |
 |  | GET | /financial/accounts | listAccounts (controller/admin/financial/AccountController.ts) | no | NONE |
 |  | POST | /financial/accounts | createAccount (controller/admin/financial/AccountController.ts) | no | NONE |

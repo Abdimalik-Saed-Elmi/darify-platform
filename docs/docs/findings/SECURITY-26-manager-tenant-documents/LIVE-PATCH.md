@@ -18,7 +18,7 @@ that does not exist still gets the 404 / 400 it got before (the check sits after
 No schema change, no data change, no new dependency: the helper `denyIfManagerTenantDenied` already
 exists in `src/utils/manager-scope.ts` and is already used by six sibling handlers.
 
-## The lines to add - one line per handler, plus five imports
+## The lines to add - one line in each of seven handlers, one guard function, four guard routes
 
 Every added check is the same line, placed IMMEDIATELY AFTER the block shown in "after" and before
 anything else the handler does:
@@ -32,10 +32,7 @@ anything else the handler does:
 | 1 | `controller/admin/tenant/TenantDocumentController.ts` | `listTenantDocuments` | the `if (!tenant) { return res.status(404)... "Tenant not found" }` block | `tenantId` |
 | 2 | same file | `uploadTenantDocument` | the same 404 block (BEFORE `getUploadedFiles` / `uploadFile`) | `tenantId` |
 | 3 | `controller/admin/financial/PaymentController.ts` | `getTenantPaymentContext` | the `if (!tenant) { ...404 "Tenant not found" }` block | `tenantId` |
-| 4 | `controller/admin/pos/PosController.ts` | `getTenantUnitsForPos` | the `if (!tenant) { ...404 "Tenant not found" }` block | `tenantId` |
-| 5 | same file | `getPosTenantLedger` | the same 404 block | `tenantId` |
-| 6 | same file | `recordPosTenantPayment` | the same 404 block (BEFORE the unit lookup and the payment write) | `tenantId` |
-| 7 | same file | `createPosSale` | the `if (!tenant) { ...400 "Invalid tenant" }` block | `String(tenantId)` |
+| 4-7 | `routes/manager/Manager.Routes.ts` | the POS routes `GET /pos/tenant-units/:tenantId`, `GET /pos/ledger/:tenantId`, `POST /pos/ledger/:tenantId/payments`, `POST /pos/sales` | NOT in `PosController.ts`: four guard routes registered just BEFORE `router.use("/pos", posRoutes);` (see below) | `req.params.tenantId`; for the sale `req.body?.tenantId` |
 | 8 | `controller/admin/report/AdminReportController.ts` | `adminReportTenantHistory` | the `assertTenantInCompany` 404 `TENANT_NOT_FOUND` block | `tenantId` |
 | 9 | same file | `adminReportTenantStatement` | the same 404 `TENANT_NOT_FOUND` block | `tenantId` |
 | 10 | `controller/admin/user/CompanyUsers.Controller.ts` | `createCompanyUser` | INSIDE `if (linkTenantId) {`, after `if (!tenant) return;` | `linkTenantId` |
@@ -44,10 +41,27 @@ anything else the handler does:
 Imports (`denyIfManagerTenantDenied` from `@/utils/manager-scope`):
 
 - `TenantDocumentController.ts`: add `import { denyIfManagerTenantDenied } from "@/utils/manager-scope";`
-- `PosController.ts`: add `import { denyIfManagerTenantDenied } from "@/utils/manager-scope";`
 - `PaymentController.ts`: add `denyIfManagerTenantDenied,` to the existing `import { ... } from "@/utils/manager-scope";`
 - `AdminReportController.ts`: `import { managerReportScope } from "@/utils/manager-scope";` becomes `import { denyIfManagerTenantDenied, managerReportScope } from "@/utils/manager-scope";`
 - `CompanyUsers.Controller.ts`: add `denyIfManagerTenantDenied,` to the existing `import { ... } from "@/utils/manager-scope";`
+
+**Rows 4-7, the POS routes, are a route guard** because the POS handlers are "shop" code, which the
+architecture gate forbids from importing `utils/manager-scope.ts` (pm). Add to `utils/manager-scope.ts`
+the function `requireManagerTenantVisible` (in the diff below: it looks the tenant up in the Company,
+leaves a tenant that does not exist to the handler's own 404 / 400, and otherwise calls
+`denyIfManagerTenantDenied`), import it in `routes/manager/Manager.Routes.ts`, and register, just before
+`router.use("/pos", posRoutes);`:
+
+```ts
+const posTenantInPath = requireManagerTenantVisible((req) => req.params.tenantId);
+router.get("/pos/tenant-units/:tenantId", posTenantInPath);
+router.get("/pos/ledger/:tenantId", posTenantInPath);
+router.post("/pos/ledger/:tenantId/payments", posTenantInPath);
+router.post("/pos/sales", requireManagerTenantVisible((req) => req.body?.tenantId));
+```
+
+On the live system, which has no such gate, the in-handler call works too; the guard is what this
+repository ships, and the live patch should match it so the two do not drift.
 
 The exact diff, against origin/main db37b02c (the comment lines are optional):
 
@@ -73,54 +87,6 @@ index 391e7c18..054d06ad 100644
  
      const openInvoices = await prisma.invoice.findMany({
        where: {
-diff --git a/apps/api/src/controller/admin/pos/PosController.ts b/apps/api/src/controller/admin/pos/PosController.ts
-index 27245530..3e425049 100644
---- a/apps/api/src/controller/admin/pos/PosController.ts
-+++ b/apps/api/src/controller/admin/pos/PosController.ts
-@@ -4,6 +4,7 @@ import { LeaseStatus, PosSalePaymentStatus, PosSaleStatus } from "@prisma/client
- import prisma from "@/lib/prisma";
- import logger from "@/utils/logger";
- import { getCompanyIdOrRespond } from "@/utils/company-context";
-+import { denyIfManagerTenantDenied } from "@/utils/manager-scope";
- import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
- import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
- import { stockRuleMessage } from "@/services/stock/stock-rules";
-@@ -153,6 +154,8 @@ export const getTenantUnitsForPos = async (req: Request, res: Response) => {
-         error: "Tenant not found",
-       });
-     }
-+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
-+    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
- 
-     const leaseTenants = await prisma.leaseTenant.findMany({
-       where: {
-@@ -244,6 +247,8 @@ export const createPosSale = async (req: Request, res: Response) => {
-         error: "Invalid tenant",
-       });
-     }
-+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
-+    if (await denyIfManagerTenantDenied(req, res, String(tenantId))) return;
- 
-     const unit = await prisma.unit.findFirst({
-       where: { id: String(unitId), companyId, isDeleted: false },
-@@ -500,6 +505,8 @@ export const getPosTenantLedger = async (req: Request, res: Response) => {
-         error: "Tenant not found",
-       });
-     }
-+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
-+    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
- 
-     const [sales, payments, outstandingBalance] = await Promise.all([
-       prisma.posSale.findMany({
-@@ -580,6 +587,8 @@ export const recordPosTenantPayment = async (req: Request, res: Response) => {
-         error: "Tenant not found",
-       });
-     }
-+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
-+    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
- 
-     if (unitId) {
-       const unit = await prisma.unit.findFirst({
 diff --git a/apps/api/src/controller/admin/report/AdminReportController.ts b/apps/api/src/controller/admin/report/AdminReportController.ts
 index 14bc59ce..40afd908 100644
 --- a/apps/api/src/controller/admin/report/AdminReportController.ts
@@ -212,16 +178,97 @@ index 6d7b8273..57f111f9 100644
      }
  
      if (twoFactorEnabled === true) {
+diff --git a/apps/api/src/routes/manager/Manager.Routes.ts b/apps/api/src/routes/manager/Manager.Routes.ts
+index 449ae53a..83e38084 100644
+--- a/apps/api/src/routes/manager/Manager.Routes.ts
++++ b/apps/api/src/routes/manager/Manager.Routes.ts
+@@ -3,7 +3,7 @@ import { authenticate } from "@/middlewares/auth";
+ import { requireWritableCompany } from "@/middlewares/company-access";
+ import { checkRole } from "@/middlewares/roles";
+ import { UserRole } from "@prisma/client";
+-import { requireManagerScope } from "@/utils/manager-scope";
++import { requireManagerScope, requireManagerTenantVisible } from "@/utils/manager-scope";
+ import {
+   getManagerCommunication,
+   getManagerDashboard,
+@@ -103,6 +103,13 @@ router.use("/expenses", expenseRoutes);
+ router.use("/inventory", inventoryRoutes);
+ router.use("/units-of-measure", unitsOfMeasureRoutes);
+ router.use("/suppliers", supplierRoutes);
++// SECURITY #26 (owner's ruling, 6 Dec 2026): the POS routes that name one tenant refuse a tenant outside the
++// manager's buildings. A route guard, not an in-handler call, because shop code may not import pm.
++const posTenantInPath = requireManagerTenantVisible((req) => req.params.tenantId);
++router.get("/pos/tenant-units/:tenantId", posTenantInPath);
++router.get("/pos/ledger/:tenantId", posTenantInPath);
++router.post("/pos/ledger/:tenantId/payments", posTenantInPath);
++router.post("/pos/sales", requireManagerTenantVisible((req) => req.body?.tenantId));
+ router.use("/pos", posRoutes);
+ router.use("/financial/owner-payments", ownerPaymentsRouter);
+ router.use("/financial", financialRoutes);
+diff --git a/apps/api/src/utils/manager-scope.ts b/apps/api/src/utils/manager-scope.ts
+index 884e5c8e..b656b59d 100644
+--- a/apps/api/src/utils/manager-scope.ts
++++ b/apps/api/src/utils/manager-scope.ts
+@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
+ import type { Prisma } from "@prisma/client";
+ import { UserRole } from "@prisma/client";
+ import prisma from "@/lib/prisma";
++import logger from "@/utils/logger";
+ import type { AuthRequest } from "@/middlewares/auth";
+ import { getCompanyIdOrRespond } from "@/utils/company-context";
+ import type { ReportScope } from "@/services/report/types";
+@@ -285,6 +286,41 @@ export async function denyIfManagerTenantDenied(
+   return false;
+ }
+ 
++/**
++ * SECURITY #26 (the owner's ruling of 6 December 2026): `denyIfManagerTenantDenied` as a ROUTE GUARD,
++ * for handlers whose area may not import this module - the shop's POS handlers
++ * (src/controller/admin/pos/**; "shop may not read pm", src/architecture/code-area-map.ts). Mounted on
++ * the manager mount only (routes/manager/Manager.Routes.ts, a composition root), so an administrator
++ * never meets it. The placement is the in-handler one: a tenant that is not a live Tenant of the
++ * Company is left to the handler, which answers its own 404 / 400 exactly as before; a tenant that is
++ * one, but not in the manager's buildings, gets the siblings' 403.
++ */
++export function requireManagerTenantVisible(pickTenantId: (req: Request) => unknown) {
++  const guard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
++    try {
++      const scope = req.managerScope;
++      const raw = pickTenantId(req);
++      if (scope && raw !== undefined && raw !== null && String(raw) !== "") {
++        const tenantId = String(raw);
++        const exists = await prisma.tenant.findFirst({
++          where: { id: tenantId, companyId: scope.companyId, isDeleted: false },
++          select: { id: true },
++        });
++        if (exists && (await denyIfManagerTenantDenied(req, res, tenantId))) return;
++      }
++    } catch (fault) {
++      // It stands in for the in-handler call the shop's handlers cannot make, so it fails as those
++      // handlers fail (log, then a readable 500) and writes nothing: no alarm row, because a refused
++      // read must not write - the A/B lanes' drift step measures exactly that.
++      logger.error("requireManagerTenantVisible: the manager tenant check failed", fault);
++      if (!res.headersSent) res.status(500).json({ success: false, error: "Failed to check tenant access" });
++      return;
++    }
++    next();
++  };
++  return Object.assign(guard, { securityGuard26: true as const });
++}
++
+ export function managerReportScope(
+   req: Request,
+   res: Response,
 ```
 
 ## The test to run
 
 1. Copy `apps/api/src/controller/manager/manager-tenant-scope.i26.test.ts` from this branch into the
-   same path of the live code (it needs only `src/test-support/fake-prisma.ts`, which the live code's
-   test suite already has).
+   same path of the live code (it needs `src/test-support/fake-prisma.ts`, which the live code's test suite
+   already has, and imports `src/routes/manager/Manager.Routes.ts` to drive the POS guards).
 2. BEFORE the patch: `cd apps/api && npx vitest run src/controller/manager/manager-tenant-scope.i26.test.ts`
-   -> **16 failed, 12 passed** (every refusal fails: the manager is answered for the other building's tenant).
-3. Apply the patch, run it again -> **28 passed**. Then `npx tsc --noEmit` in `apps/api` -> exit 0.
+   -> **21 failed, 8 passed** (every refusal fails: the manager is answered for the other building's tenant; the POS cases fail because no guard is registered on the manager router).
+3. Apply the patch, run it again -> **29 passed**. Then `npx tsc --noEmit` in `apps/api` -> exit 0.
 
 ## Before / after, by hand (one manager, one tenant in a building he does NOT manage)
 
@@ -256,8 +303,8 @@ patched GET routes answers 500 - for tenants inside his buildings as well as out
 |---|---|---|
 | `GET /manager/tenants/:tenantId/documents` | 500 x64 `{"success":false,"error":"Failed to list documents"}` | 200 x32, 403 x32 |
 | `GET /manager/financial/tenants/:tenantId/payment-context` | 500 x12 `"Failed to fetch tenant context"` | 200 x6, 403 x6 |
-| `GET /manager/pos/tenant-units/:tenantId` | 500 x10 `"Failed to fetch tenant units"` | 200 x7, 403 x3 |
-| `GET /manager/pos/ledger/:tenantId` | 500 x10 `"Failed to fetch tenant ledger"` | 200 x7, 403 x3 |
+| `GET /manager/pos/tenant-units/:tenantId` | 500 x10 `"Failed to check tenant access"` (the route guard) | 200 x7, 403 x3 |
+| `GET /manager/pos/ledger/:tenantId` | 500 x10 `"Failed to check tenant access"` (the route guard) | 200 x7, 403 x3 |
 | `GET /manager/reports/tenant-history` | 500 x14 `{"success":false,"message":"Internal server error"}` | 200 x12, 403 x2 |
 | `GET /manager/reports/tenant-statement` | 500 x10 (same body) | 200 x8, 403 x2 |
 

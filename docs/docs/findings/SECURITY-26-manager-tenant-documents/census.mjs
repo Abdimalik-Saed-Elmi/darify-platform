@@ -99,13 +99,29 @@ function walk(file, routerName, prefix) {
   }
 }
 // Walk Manager.Routes.ts itself (its router var is "router").
-for (const r of routerRoutes(managerFile, "default")) {
-  if (r.verb !== "USE") { rows.push({ verb: r.verb, path: r.path, handler: r.names.filter((n) => mimp[n]).pop(), tenant: "-", scope: "own" }); continue; }
+// A route registered on Manager.Routes.ts itself whose arguments name a manager-scope guard (an imported
+// `requireManager*` call, or a local const built from one) is a GUARD in front of the mounted router's
+// handler for the same verb and path: it counts as that route's scope check.
+const guardVars = new Set([...msrc.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*requireManager\w*\(/g)].map((m) => m[1]));
+const guarded = new Map();
+const routerVerbs = routerRoutes(managerFile, "default");
+for (const r of routerVerbs) {
+  if (r.verb === "USE") continue;
+  const g = r.names.find((n) => guardVars.has(n) || (/^requireManager/.test(n) && mimp[n]));
+  if (g) guarded.set(`${r.verb} ${r.path}`, g);
+}
+for (const r of routerVerbs) {
+  if (r.verb !== "USE") {
+    if (guarded.has(`${r.verb} ${r.path}`)) continue; // reported on the route it guards
+    rows.push({ verb: r.verb, path: r.path, handler: r.names.filter((n) => mimp[n]).pop(), tenant: "-", scope: "own" });
+    continue;
+  }
   for (const n of r.names) {
     const i = mimp[n];
     if (i && /\/routes\//.test(i.spec)) walk(resolveAlias(i.spec), i.name, r.path);
   }
 }
+for (const x of rows) if (x.scope === "NONE" && guarded.has(`${x.verb} ${x.path}`)) x.scope = "route-guard " + guarded.get(`${x.verb} ${x.path}`);
 const flag = (x) => (x.tenant !== "no" && x.tenant !== "-" && x.scope === "NONE" ? "FLAG" : "");
 console.log("| flag | verb | /api/manager path | handler | names a tenant | scope check seen |");
 console.log("|---|---|---|---|---|---|");
