@@ -114,3 +114,7 @@ lane builds above (each lane's `serve` step, both arms). Full vitest run: 3,608 
 204 skipped, **5 failed - all in `src/architecture/{architecture,unmapped-files}.test.ts`, all naming
 `src/utils/exact-sum.ts`** (landed on main by ticket 92 without a `code-area-map.ts` entry). Not this
 change's files and not touched here; reported, not fixed in this PR.
+
+## 8. Coverage
+
+`coverage-across-refs.txt`: `node scripts/coverage-across-refs.mjs` in a fresh single-branch clone at 038e1acf, exit 0 - **COVERED 452, held 0**.
