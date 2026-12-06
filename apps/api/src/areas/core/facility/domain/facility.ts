@@ -26,7 +26,7 @@ export type FacilityRecord = {
 /** What a create writes. Nothing else is written: isActive and isDeleted take their defaults. */
 export type NewFacility = { companyId: string; name: string; description: string | null };
 
-export type FacilityRuleCode = "NOT_PERMITTED" | "COMPANY_READ_ONLY" | "NAME_REQUIRED" | "NAME_TOO_LONG" | "DUPLICATE_NAME";
+export type FacilityRuleCode = "NOT_PERMITTED" | "COMPANY_READ_ONLY" | "NAME_REQUIRED" | "NAME_TOO_LONG" | "DUPLICATE_NAME" | "BATCH_SIZE";
 
 /** A refusal by rule, with the HTTP status a caller that speaks HTTP answers it with. */
 export class FacilityRuleError extends Error {

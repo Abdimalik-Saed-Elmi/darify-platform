@@ -38,9 +38,16 @@ export type AuditContext = { companyId: string; actor: FacilityActor; ipAddress?
 export interface FacilityRepository {
   /** Creates the row. A name already used in the Company throws FacilityRuleError DUPLICATE_NAME (409). */
   create(input: NewFacility): Promise<FacilityRecord>;
+  /**
+   * Creates the rows in ONE transaction, in order (#104): all or none. A name already used in the Company,
+   * or used twice in the batch, throws FacilityRuleError DUPLICATE_NAME (409) and nothing is written.
+   */
+  createMany(inputs: NewFacility[]): Promise<FacilityRecord[]>;
 }
 export interface FacilityAuditTrail {
   facilityCreated(facility: FacilityRecord, ctx: AuditContext): Promise<void>;
+  /** ONE audit row for a whole batch (#104), as the Express handler wrote it. */
+  facilitiesBulkCreated(facilities: FacilityRecord[], ctx: AuditContext): Promise<void>;
 }
 export interface CompanyWritability {
   /** null when the Company may write; otherwise why it is read-only (COMPANY_DISABLED, MEMBERSHIP_EXPIRED, ...). */
@@ -51,6 +58,7 @@ export const FACILITY_REPOSITORY = Symbol("FACILITY_REPOSITORY");
 export const FACILITY_AUDIT_TRAIL = Symbol("FACILITY_AUDIT_TRAIL");
 export const COMPANY_WRITABILITY = Symbol("COMPANY_WRITABILITY");
 export const CREATE_FACILITY = Symbol("CREATE_FACILITY");
+export const BULK_CREATE_FACILITIES = Symbol("BULK_CREATE_FACILITIES");
 
 const CREATORS = new Set(["ADMIN", "MANAGER"]);
 
