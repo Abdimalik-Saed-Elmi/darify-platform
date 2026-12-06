@@ -119,6 +119,17 @@ const SHAPES: Record<string, Shape> = {
   noneNOT: { model: "company", where: { overrides: { none: { NOT: { revokedReason: "x" } } } } },
   NOTis: { model: "companyOverride", where: { NOT: { company: { is: { taxNumber: "x" } } } } },
   isNotNotIn: { model: "companyOverride", where: { company: { isNot: { taxNumber: { notIn: ["x"] } } } } },
+  noneLt: {
+    model: "company",
+    where: { overrides: { none: { endsOn: { lt: new Date("2027-01-01T00:00:00.000Z") } } } },
+    carried: "a positive lt under none (an EXISTS, so not a negation context): MongoDB's null matches lt, so it is the lt owner question again; no source site writes it",
+  },
+  // PR #80 review: `undefined` is Prisma's "no filter" and must stay one (the report's JSON drops the key)
+  undefNOT: { model: "auditLog", where: { NOT: { userName: undefined } }, control: "NOT {userName: undefined}" },
+  undefNOTequals: { model: "auditLog", where: { NOT: { userName: { equals: undefined } } }, control: "NOT {userName: {equals: undefined}}" },
+  undefNot: { model: "auditLog", where: { userName: { not: undefined } }, control: "{userName: {not: undefined}}" },
+  undefEvery: { model: "company", where: { overrides: { every: { revokedReason: undefined } } }, control: "every {revokedReason: undefined}" },
+  undefIsNot: { model: "companyOverride", where: { company: { isNot: { taxNumber: undefined } } }, control: "isNot {taxNumber: undefined}" },
   // the census's one at-risk site, utility-company.helpers.ts listAssignableUtilityAdmins
   siteUtilityAdmins: {
     model: "user",

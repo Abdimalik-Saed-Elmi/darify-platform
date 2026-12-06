@@ -395,8 +395,10 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
    */
   function nullTruth(v: unknown, nested = false): boolean | undefined {
     if (v === null) return true;
+    if (v === undefined) return undefined;
     if (!isObj(v)) return false;
-    const ops = Object.entries(v);
+    // PR #80 review: an operator whose value is `undefined` is Prisma's "no filter"; it is not judged
+    const ops = Object.entries(v).filter(([, val]) => val !== undefined);
     if (ops.length === 0) return undefined;
     let all = true;
     for (const [op, val] of ops) {
@@ -428,7 +430,8 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
   const hasNegation = (v: unknown): boolean => isObj(v) && ("not" in v || "notIn" in v);
   /** The leaf `{ key: v }` on PostgreSQL, two-valued the MongoDB way where it needs to be (ticket 93). */
   function nullLeaf(model: string, sourceKey: string, key: string, v: unknown, negated: boolean): Obj | undefined {
-    if (!negatable.get(model)?.has(sourceKey) || NULL_SAFE(v)) return undefined;
+    // `undefined` (the leaf, or every operator in it) is Prisma's "no filter": pass it through untouched
+    if (v === undefined || !negatable.get(model)?.has(sourceKey) || NULL_SAFE(v)) return undefined;
     const t = nullTruth(v);
     if (t === true && (negated || hasNegation(v))) return { OR: [{ [key]: v }, { [key]: null }] };
     if (t === false && negated) return { AND: [{ [key]: v }, { [key]: { not: null } }] };

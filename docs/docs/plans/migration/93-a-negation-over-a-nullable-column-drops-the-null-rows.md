@@ -81,15 +81,35 @@ using MongoDB's measured truth for null (`nullTruth`):
 `f: null`, `equals: null`, `not: null`, cursors, `having`, the unique wheres of nested writes, and any
 shape whose MongoDB truth was not measured.
 
-**Red/green.** `vitest-red-before-fix.json`: 42 passed, **4 failed** (the four `ticket 93:` cases that
-exercise the rewrite). `vitest-green-after-fix.json`: **53 of 53** across the two translator files.
-`tsc --noEmit` exit 0. Probe after the fix (`probe-not-on-nullable.after.json`, exit 0): **0 DIFFERENT**,
-4 carried, below.
+**Red/green, against one test set** (the two translator files, 54 tests). `vitest-red-before-fix.json`
+ran against the seam before ticket 93: 49 passed, **5 failed**, the four `ticket 93:` rewrite cases plus
+the review's `undefined` case, whose last assertion expects a rewrite. `vitest-red-undefined-before-fix.json`
+ran against the seam at the reviewed head 73d584e4: 53 passed, **1 failed** (the `undefined` case).
+`vitest-green-after-fix.json`: **54 of 54**. `tsc --noEmit` exit 0. Probe after the fix
+(`probe-not-on-nullable.after.json`, 63 shapes, exit 0): **0 DIFFERENT**, 5 carried, below.
+
+**PR #80 review round: `undefined` is Prisma's "no filter".** The first version judged `undefined` as a
+value. `nullTruth(undefined)` was false, `{ equals: undefined }` false and `{ not: undefined }` true,
+so a leaf that filters nothing was rewritten into one that does. Measured at 73d584e4
+(`probe-not-on-nullable.undefined-at-73d584e4.json`), five shapes were DIFFERENT where raw PostgreSQL
+had agreed with MongoDB:
+- `NOT {userName: undefined}`, `NOT {userName: {equals: undefined}}` and `{userName: {not: undefined}}`
+  answered `[null]` against MongoDB's every row;
+- `every {revokedReason: undefined}` dropped cMixed and cNull;
+- `isNot {taxNumber: undefined}` answered `[cNull-0]` against `[]`.
+
+Fixed: `nullLeaf` passes an `undefined` leaf through, and `nullTruth` drops operators whose value is
+`undefined` and passes the leaf through if none is left. All five are SAME after.
 
 ### Carried, not fixed: questions for the owner
 
 1. **A positive `lt`/`lte` on a nullable column matches null on MongoDB** (`plainLt`, `plainLte`,
-   `dateLt`). It is not a negation, so the seam leaves it alone. The census's `positiveLtLte` section
+   `dateLt`). The mechanism, confirmed by the review: Prisma's MongoDB connector sends
+   `$expr: { $and: [{ $lt: ["$f", x] }, { $ne: ["$f", "$$REMOVE"] }] }`. The `$ne` arm excludes an
+   ABSENT field, and in `$expr`'s BSON comparison order null sorts below every value, so an explicit
+   null passes `$lt`. It is not a negation, so the seam leaves it alone. That includes `lt` under
+   `none`, which is an EXISTS and not a negation context: `none {endsOn: {lt}}` (`noneLt`) answers
+   MongoDB `[cEmpty]` against PostgreSQL `[cEmpty, cMixed, cNull, cOther]`. No source site writes it. The census's `positiveLtLte` section
    holds 143 sites: 116 required, 2 optional, both `Lease.endDate` in the two lease jobs, and both
    already guarded by `not: null`, so they are safe. 25 are unresolved by the resolver (date-range
    builders). Should the seam reproduce MongoDB here too? That would make every open-ended `lt`

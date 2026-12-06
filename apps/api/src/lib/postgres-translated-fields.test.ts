@@ -494,6 +494,20 @@ describe("ticket 93: a negation over a nullable column matches NULL the way Mong
     expect(tn.args("Building", "findMany", { where: { NOT: { logs: { some: { userName: "x" } } } } })).toEqual({ where: { NOT: { logs: { some: { userName: "x" } } } } });
   });
 
+  it("PR #80 review: an `undefined` value is Prisma's \"no filter\" and is never rewritten into one", () => {
+    // measured by the review on both engines: raw PostgreSQL agreed with MongoDB, the rewrite did not
+    const same = (model: string, a: Record<string, unknown>) => expect(tn.args(model, "findMany", a)).toEqual(a);
+    same("AuditLog", { where: { NOT: { userName: undefined } } });
+    same("AuditLog", { where: { NOT: { userName: { equals: undefined } } } });
+    same("AuditLog", { where: { userName: { not: undefined } } });
+    same("Building", { where: { logs: { every: { userName: undefined } } } });
+    same("AuditLog", { where: { building: { isNot: { code: undefined } } } });
+    // an undefined operator beside a real one is dropped from the judgement, not from the filter
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { not: "x", equals: undefined } } })).toEqual({
+      where: { AND: [{ OR: [{ userName: { not: "x", equals: undefined } }, { userName: null }] }] },
+    });
+  });
+
   it("left exactly as written: required columns, null tests, positive leaves outside a negation, Json, lists, cursors", () => {
     const same = (model: string, a: Record<string, unknown>) => expect(tn.args(model, "findMany", a)).toEqual(a);
     same("AuditLog", { where: { action: { not: "x" } } });

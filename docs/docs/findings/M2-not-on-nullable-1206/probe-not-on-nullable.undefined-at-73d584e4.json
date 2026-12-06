@@ -1,0 +1,1887 @@
+{
+  "probe": "probe-not-on-nullable.ts",
+  "mongo": {
+    "database": "t93_probe",
+    "absentAuditRowsPlanted": 1
+  },
+  "postgres": {
+    "database": "t93_scratch",
+    "rowsLeftAfterRollback": 0
+  },
+  "differing": [
+    "undefNOT",
+    "undefNOTequals",
+    "undefNot",
+    "undefEvery",
+    "undefIsNot"
+  ],
+  "carriedDiffering": [
+    "plainLt",
+    "plainLte",
+    "dateLt",
+    "NOTeveryNot"
+  ],
+  "mongoTellsNullFromAbsent": [
+    "notScalar",
+    "notEquals",
+    "notContains",
+    "notIn",
+    "notInsideIn",
+    "notGt",
+    "notNot",
+    "notUnderOr",
+    "NOTscalar",
+    "NOTcontains",
+    "NOTinArray",
+    "NOTor",
+    "NOTgt",
+    "NOTnotNull",
+    "isNull",
+    "plainLt",
+    "plainLte",
+    "NOTgte",
+    "NOTstartsWith",
+    "NOTequalsNotNull",
+    "notInEmpty",
+    "noneEq",
+    "everyNot",
+    "someNot",
+    "NOTsome",
+    "everyNOT",
+    "siteUtilityAdmins"
+  ],
+  "shapes": {
+    "notScalar": {
+      "where": {
+        "userName": {
+          "not": "Plain"
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notEquals": {
+      "where": {
+        "userName": {
+          "not": {
+            "equals": "Plain"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notContains": {
+      "where": {
+        "userName": {
+          "not": {
+            "contains": "P"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notIn": {
+      "where": {
+        "userName": {
+          "notIn": [
+            "Plain"
+          ]
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notNotIn": {
+      "where": {
+        "userName": {
+          "not": {
+            "notIn": [
+              "Plain"
+            ]
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notInsideIn": {
+      "where": {
+        "userName": {
+          "not": {
+            "in": [
+              "Plain"
+            ]
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notGt": {
+      "where": {
+        "userName": {
+          "not": {
+            "gt": "B"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notNot": {
+      "where": {
+        "userName": {
+          "not": {
+            "not": "Plain"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notBesideStartsWith": {
+      "where": {
+        "userName": {
+          "not": "Plain",
+          "startsWith": "A"
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notUnderOr": {
+      "where": {
+        "OR": [
+          {
+            "userName": {
+              "not": "Plain"
+            }
+          },
+          {
+            "action": "never"
+          }
+        ]
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTscalar": {
+      "where": {
+        "NOT": {
+          "userName": "Plain"
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTcontains": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "contains": "P"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTinArray": {
+      "where": {
+        "NOT": [
+          {
+            "userName": {
+              "in": [
+                "Plain"
+              ]
+            }
+          }
+        ]
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTor": {
+      "where": {
+        "NOT": {
+          "OR": [
+            {
+              "userName": "Plain"
+            },
+            {
+              "userName": "Alpha"
+            }
+          ]
+        }
+      },
+      "mongo": {
+        "tags": [
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": [
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTgt": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "gt": "B"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTnot": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "not": "Plain"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTnull": {
+      "where": {
+        "NOT": {
+          "userName": null
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTnotNull": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "not": null
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "null"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "isSet": {
+      "where": {
+        "userName": {
+          "not": null
+        }
+      },
+      "control": "not: null means IS NOT NULL",
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "isNull": {
+      "where": {
+        "userName": null
+      },
+      "control": "equals null",
+      "mongo": {
+        "tags": [
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "null"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "plainIn": {
+      "where": {
+        "userName": {
+          "in": [
+            "Plain"
+          ]
+        }
+      },
+      "control": "in",
+      "mongo": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "plainGt": {
+      "where": {
+        "userName": {
+          "gt": "B"
+        }
+      },
+      "control": "gt",
+      "mongo": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "plainLt": {
+      "where": {
+        "userName": {
+          "lt": "Z"
+        }
+      },
+      "control": "lt",
+      "carried": "a POSITIVE lt/lte outside any negation: MongoDB's BSON order puts null first, so null MATCHES; not a negation, listed for the owner (ticket 93)",
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "plainLte": {
+      "where": {
+        "userName": {
+          "lte": "Z"
+        }
+      },
+      "control": "lte",
+      "carried": "a POSITIVE lt/lte outside any negation: MongoDB's BSON order puts null first, so null MATCHES; not a negation, listed for the owner (ticket 93)",
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "plainGte": {
+      "where": {
+        "userName": {
+          "gte": "A"
+        }
+      },
+      "control": "gte",
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notLt": {
+      "where": {
+        "userName": {
+          "not": {
+            "lt": "Z"
+          }
+        }
+      },
+      "mongo": {
+        "tags": []
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": []
+      },
+      "verdict": "SAME"
+    },
+    "NOTlt": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "lt": "Z"
+          }
+        }
+      },
+      "mongo": {
+        "tags": []
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": []
+      },
+      "verdict": "SAME"
+    },
+    "NOTlte": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "lte": "Z"
+          }
+        }
+      },
+      "mongo": {
+        "tags": []
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": []
+      },
+      "verdict": "SAME"
+    },
+    "NOTgte": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "gte": "A"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": [
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTstartsWith": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "startsWith": "P"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTequalsNotNull": {
+      "where": {
+        "NOT": {
+          "userName": {
+            "equals": "Plain"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTand": {
+      "where": {
+        "NOT": {
+          "AND": [
+            {
+              "userName": {
+                "not": "Alpha"
+              }
+            },
+            {
+              "userName": {
+                "not": "Plain"
+              }
+            }
+          ]
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTNOT": {
+      "where": {
+        "NOT": {
+          "NOT": {
+            "userName": "Plain"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Plain"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "notInEmpty": {
+      "where": {
+        "userName": {
+          "notIn": []
+        }
+      },
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "null"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "null"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "floatNot": {
+      "where": {
+        "percent": {
+          "not": 5
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "intNotIn": {
+      "where": {
+        "buildings": {
+          "notIn": [
+            2
+          ]
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0",
+          "cSet-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cNull-0"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0",
+          "cSet-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "dateNot": {
+      "where": {
+        "endsOn": {
+          "not": "2026-01-01T00:00:00.000Z"
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "dateNOTlt": {
+      "where": {
+        "NOT": {
+          "endsOn": {
+            "lt": "2027-01-01T00:00:00.000Z"
+          }
+        }
+      },
+      "mongo": {
+        "tags": []
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": []
+      },
+      "verdict": "SAME"
+    },
+    "noneEq": {
+      "where": {
+        "overrides": {
+          "none": {
+            "revokedReason": "x"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "noneNot": {
+      "where": {
+        "overrides": {
+          "none": {
+            "revokedReason": {
+              "not": "x"
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cEmpty",
+          "cSet"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cEmpty",
+          "cMixed",
+          "cNull",
+          "cSet"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cEmpty",
+          "cSet"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "everyEq": {
+      "where": {
+        "overrides": {
+          "every": {
+            "revokedReason": "x"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cEmpty",
+          "cSet"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cEmpty",
+          "cMixed",
+          "cNull",
+          "cSet"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cEmpty",
+          "cSet"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "everyNot": {
+      "where": {
+        "overrides": {
+          "every": {
+            "revokedReason": {
+              "not": "x"
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "someNot": {
+      "where": {
+        "overrides": {
+          "some": {
+            "revokedReason": {
+              "not": "x"
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cMixed",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "cOther"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cMixed",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "isNotEq": {
+      "where": {
+        "company": {
+          "isNot": {
+            "taxNumber": "x"
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cOther-0"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "isNotNot": {
+      "where": {
+        "company": {
+          "is": {
+            "taxNumber": {
+              "not": "x"
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cOther-0"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "dateLt": {
+      "where": {
+        "endsOn": {
+          "lt": "2027-01-01T00:00:00.000Z"
+        }
+      },
+      "control": "lt on a date",
+      "carried": "a POSITIVE lt/lte outside any negation: MongoDB's BSON order puts null first, so null MATCHES; not a negation, listed for the owner (ticket 93)",
+      "mongo": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0",
+          "cSet-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cSet-0"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cSet-0"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "dateGte": {
+      "where": {
+        "endsOn": {
+          "gte": "2020-01-01T00:00:00.000Z"
+        }
+      },
+      "control": "gte on a date",
+      "mongo": {
+        "tags": [
+          "cSet-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cSet-0"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cSet-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "dateNotLt": {
+      "where": {
+        "endsOn": {
+          "not": {
+            "lt": "2027-01-01T00:00:00.000Z"
+          }
+        }
+      },
+      "mongo": {
+        "tags": []
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": []
+      },
+      "verdict": "SAME"
+    },
+    "floatNOTgt": {
+      "where": {
+        "NOT": {
+          "percent": {
+            "gt": 1
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "floatNOTlt": {
+      "where": {
+        "NOT": {
+          "percent": {
+            "lt": 10
+          }
+        }
+      },
+      "mongo": {
+        "tags": []
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": []
+      },
+      "verdict": "SAME"
+    },
+    "NOTsome": {
+      "where": {
+        "NOT": {
+          "overrides": {
+            "some": {
+              "revokedReason": "x"
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTeveryNot": {
+      "where": {
+        "NOT": {
+          "overrides": {
+            "every": {
+              "revokedReason": {
+                "not": "x"
+              }
+            }
+          }
+        }
+      },
+      "carried": "MongoDB's connector answers NOT{every{c}} as every{NOT c} (it returns the EMPTY company and drops the mixed one), which is not a null question; no source site writes NOT around every",
+      "mongo": {
+        "tags": [
+          "cEmpty",
+          "cSet"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cMixed",
+          "cSet"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cMixed",
+          "cSet"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "everyNOT": {
+      "where": {
+        "overrides": {
+          "every": {
+            "NOT": {
+              "revokedReason": "x"
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cEmpty",
+          "cNull",
+          "cOther"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "noneNOT": {
+      "where": {
+        "overrides": {
+          "none": {
+            "NOT": {
+              "revokedReason": "x"
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cEmpty",
+          "cSet"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cEmpty",
+          "cMixed",
+          "cNull",
+          "cSet"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cEmpty",
+          "cSet"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "NOTis": {
+      "where": {
+        "NOT": {
+          "company": {
+            "is": {
+              "taxNumber": "x"
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cOther-0"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cNull-0",
+          "cOther-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "isNotNotIn": {
+      "where": {
+        "company": {
+          "isNot": {
+            "taxNumber": {
+              "notIn": [
+                "x"
+              ]
+            }
+          }
+        }
+      },
+      "mongo": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cSet-0"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cSet-0"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cMixed-0",
+          "cMixed-1",
+          "cSet-0"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "undefNOT": {
+      "where": {
+        "NOT": {}
+      },
+      "control": "NOT {userName: undefined}",
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "absent",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [
+        "absent"
+      ],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "null"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "null"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "undefNOTequals": {
+      "where": {
+        "NOT": {
+          "userName": {}
+        }
+      },
+      "control": "NOT {userName: {equals: undefined}}",
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "absent",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [
+        "absent"
+      ],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "null"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "null"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "undefNot": {
+      "where": {
+        "userName": {}
+      },
+      "control": "{userName: {not: undefined}}",
+      "mongo": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "absent",
+          "null"
+        ]
+      },
+      "mongoAbsentRowsReturned": [
+        "absent"
+      ],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "Alpha",
+          "Plain",
+          "null"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "null"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "undefEvery": {
+      "where": {
+        "overrides": {
+          "every": {}
+        }
+      },
+      "control": "every {revokedReason: undefined}",
+      "mongo": {
+        "tags": [
+          "cAbsent",
+          "cEmpty",
+          "cMixed",
+          "cNull",
+          "cOther",
+          "cSet"
+        ]
+      },
+      "mongoAbsentRowsReturned": [
+        "cAbsent"
+      ],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": [
+          "cEmpty",
+          "cMixed",
+          "cNull",
+          "cOther",
+          "cSet"
+        ]
+      },
+      "pgTranslated": {
+        "tags": [
+          "cEmpty",
+          "cOther",
+          "cSet"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "undefIsNot": {
+      "where": {
+        "company": {
+          "isNot": {}
+        }
+      },
+      "control": "isNot {taxNumber: undefined}",
+      "mongo": {
+        "tags": []
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": false,
+      "pgRaw": {
+        "tags": []
+      },
+      "pgTranslated": {
+        "tags": [
+          "cNull-0"
+        ]
+      },
+      "verdict": "DIFFERENT"
+    },
+    "siteUtilityAdmins": {
+      "where": {
+        "role": "UTILITY_ADMIN",
+        "isDeleted": false,
+        "NOT": {
+          "OR": [
+            {
+              "utilityCompanyId": "65f000000000000000000093"
+            },
+            {
+              "utilityCompanyIds": {
+                "has": "65f000000000000000000093"
+              }
+            }
+          ]
+        }
+      },
+      "mongo": {
+        "tags": [
+          "uNull"
+        ]
+      },
+      "mongoAbsentRowsReturned": [],
+      "mongoNullVsAbsent": true,
+      "pgRaw": {
+        "error": "not run raw: utilityCompanyIds is a join table on PostgreSQL and needs the seam"
+      },
+      "pgTranslated": {
+        "tags": [
+          "uNull"
+        ]
+      },
+      "verdict": "SAME"
+    }
+  },
+  "exit": 1
+}
