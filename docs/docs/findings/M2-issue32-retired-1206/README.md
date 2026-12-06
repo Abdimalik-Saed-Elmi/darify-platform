@@ -47,8 +47,16 @@ denominator of the owner-ruled line; no count moves.
     held on fix tickets (excluded):                0  of 0 listed
     COVERED (identical + owner-ruled - held):      452
 
-`fix/issue32-retire-ruling`: see `coverage-branch.txt` and `covered-routes-branch.json` beside this
-file.
+`fix/issue32-retire-ruling` (dedb1741):
+
+    DISTINCT routes ANSWERING IDENTICALLY:         445
+    owner-ruled differences counted:               7  of 7 ruled
+    held on fix tickets (excluded):                0  of 0 listed
+    COVERED (identical + owner-ruled - held):      452
+
+Full outputs: `coverage-main.txt`, `coverage-branch.txt`. The branch's route set
+(`covered-routes-branch.json`, written by `--covered-routes=`) places both sms-by-building routes in
+`answeringIdentically` and `coveredRoutes`, and in neither run in `ownerRuledCounted`.
 
 ## For the owner
 
