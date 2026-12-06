@@ -164,8 +164,9 @@ nothing was re-declared. Reports: `core-admin/run{1,2}/comparator-report-run1.js
 
 ## Coverage
 
-`coverage-across-refs-880dcbae.txt`: `node scripts/coverage-across-refs.mjs` in a fresh single-branch
-clone at 880dcbae, exit 0 - **COVERED 452, held 0**.
+`coverage-across-refs-880dcbae.txt` (first round) and `coverage-across-refs-7fcbb4d9.txt` (after the
+tenancy-people runs): `node scripts/coverage-across-refs.mjs` in a fresh single-branch clone, exit 0
+both times - **COVERED 452, held 0**.
 
 ## Cleanup
 
