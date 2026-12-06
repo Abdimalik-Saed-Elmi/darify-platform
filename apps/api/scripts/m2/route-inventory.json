@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-06T21:17:41.891Z",
+  "takenAt": "2026-12-06T22:50:38.233Z",
   "totals": {
-    "registrations": 978,
+    "registrations": 976,
     "byMethod": {
       "GET": 452,
-      "POST": 321,
+      "POST": 319,
       "PUT": 102,
       "DELETE": 76,
       "PATCH": 27
     },
     "reads": 452,
-    "writes": 526,
+    "writes": 524,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1221,7 +1221,6 @@
     "POST /api/v1/admin/expenses",
     "POST /api/v1/admin/expenses/:expenseId/cancel",
     "POST /api/v1/admin/expenses/categories",
-    "POST /api/v1/admin/facilities/bulk",
     "POST /api/v1/admin/financial/accounts",
     "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
     "POST /api/v1/admin/financial/bank-deposits",
@@ -1407,7 +1406,6 @@
     "POST /api/v1/manager/expenses",
     "POST /api/v1/manager/expenses/:expenseId/cancel",
     "POST /api/v1/manager/expenses/categories",
-    "POST /api/v1/manager/facilities/bulk",
     "POST /api/v1/manager/financial/accounts",
     "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
     "POST /api/v1/manager/financial/bank-deposits",
