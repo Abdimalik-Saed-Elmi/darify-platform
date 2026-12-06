@@ -325,6 +325,17 @@ jobs:
       - name: Gate - no control characters in tracked source
         run: node scripts/check-no-control-characters.mjs
 
+      # P2-01 (issue #99). The buildings/core module's write registrations are pinned in
+      # apps/api/scripts/p2/core-writes/inventory.json, walked off the application's own Express
+      # router and joined to their money class and their OBSERVED model sets. A write added to or
+      # removed from the module (or mounted beside it under its prefixes) without the inventory being
+      # updated fails here; so does a class its observation no longer bears out.
+      - name: Gate - the buildings/core write inventory is the router's (P2-01)
+        run: node apps/api/scripts/p2/core-writes/gate.mjs
+
+      - name: Gate - and the plants prove the write-inventory gate would notice
+        run: bash apps/api/scripts/p2/core-writes/prove-gate.sh
+
       # `psql -f <file>` WITHOUT ON_ERROR_STOP=1 EXITS 0 WHILE PRINTING `ROLLBACK` - measured on a
       # real PostgreSQL 16.16 on 25 November 2026: one statement of a 230-line single-transaction
       # file failed, the transaction rolled back, and psql reported success on a total no-op. Both

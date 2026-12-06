@@ -62,26 +62,43 @@ function mountFragment(layer: Layer): string {
   return fragment.replace(/\/$/, "");
 }
 
-export function enumerateRouteTable(app: { _router?: { stack?: Layer[] }; router?: { stack?: Layer[] } }): RouteRegistration[] {
-  const out: RouteRegistration[] = [];
+/**
+ * One registration as the walk meets it, with the two things a caller other than the comparator
+ * needs and the comparator does not: the route layer itself (its middleware stack, so the handler's
+ * name can be read) and the chain of Router objects it sits in, outermost first (so a caller can
+ * select a module BY THE ROUTER OBJECT a route was registered on rather than by a path guess).
+ * P2-01 (the buildings/core write inventory) is that caller. enumerateRouteTable is this walk with
+ * those two fields dropped, so its output is unchanged.
+ */
+export type WalkedRegistration = RouteRegistration & {
+  route: NonNullable<Layer["route"]>;
+  routers: unknown[];
+};
+
+export function walkRouteLayers(app: { _router?: { stack?: Layer[] }; router?: { stack?: Layer[] } }): WalkedRegistration[] {
+  const out: WalkedRegistration[] = [];
   const root = app._router?.stack ?? app.router?.stack ?? [];
 
-  const walk = (stack: Layer[], prefix: string) => {
+  const walk = (stack: Layer[], prefix: string, routers: unknown[]) => {
     for (const layer of stack) {
       if (layer.route) {
         const path = `${prefix}${layer.route.path === "/" ? "" : layer.route.path}` || "/";
         for (const [method, on] of Object.entries(layer.route.methods)) {
-          if (on && method !== "_all") out.push({ method: method.toUpperCase(), path });
+          if (on && method !== "_all") out.push({ method: method.toUpperCase(), path, route: layer.route, routers });
         }
         continue;
       }
-      if (layer.handle?.stack) walk(layer.handle.stack, `${prefix}${mountFragment(layer)}`);
+      if (layer.handle?.stack) walk(layer.handle.stack, `${prefix}${mountFragment(layer)}`, [...routers, layer.handle]);
     }
   };
-  walk(root, "");
+  walk(root, "", []);
 
   // Sorted so two enumerations of the same server are comparable as data.
   return out.sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method));
+}
+
+export function enumerateRouteTable(app: { _router?: { stack?: Layer[] }; router?: { stack?: Layer[] } }): RouteRegistration[] {
+  return walkRouteLayers(app).map(({ method, path }) => ({ method, path }));
 }
 
 /** The read routes of the aggregate: GET, and not one of the harness's own. */

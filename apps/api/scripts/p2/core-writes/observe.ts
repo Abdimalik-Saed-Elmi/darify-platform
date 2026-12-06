@@ -1,0 +1,426 @@
+/*
+ * P2-01 (issue #99) - THE MODELS EACH buildings/core WRITE CHANGES, OBSERVED, NOT READ FROM CODE.
+ *
+ *   bash apps/api/scripts/p2/core-writes/observe.sh <scratch-dir>     (starts its own mongod)
+ *
+ * For every write registration walkModule() finds (module.ts - the same walk the inventory gate
+ * pins), this sends ONE representative request through the application's own admin and manager
+ * routers (real `authenticate` with a real signed JWT, real guard chain, real handlers) on the
+ * Express-on-MongoDB stack, and snapshots EVERY collection of the database before and after it:
+ * a count and a sha256 per document (canonical EJSON). The collections whose documents were
+ * inserted, deleted or changed are the write's observed model set, AuditLog included, and the
+ * top-level fields written are recorded so a money term (MONEY-VERDICTS) can be seen landing.
+ *
+ * The database is THIS RUN'S OWN: a mongod the wrapper started on its own port and dbpath, holding
+ * a fresh copy (documents and indexes) of a copy taken from the shared fixture sukaan_b23_test the
+ * way lane drivers take one (scripts/m2/copy-source-collections.mjs, read-only on 27017). This
+ * refuses to run against 27017.
+ *
+ * OUTBOUND CALLS ARE REFUSED, not merely unconfigured: http/https.request and fetch to any host but
+ * 127.0.0.1 throw and are recorded per step (so an SMS, email or Spaces call cannot leave, and a write
+ * that tries is visible). DO_SPACES_* are blank, so uploads take the code's own fallback path.
+ *
+ * Exit 0 = every walked write has exactly one step and every step ran; the file is written.
+ * Exit 1 = a walked write has no step, or a step has no walked write (the two lists disagree).
+ * Exit 2 = could not run.
+ */
+import fs from "fs";
+import http from "http";
+import https from "https";
+import path from "path";
+import crypto from "crypto";
+import jwt from "jsonwebtoken";
+import { MongoClient, BSON, ObjectId, type Db } from "mongodb";
+import { Prisma } from "@prisma/client";
+import { buildApp, walkModule } from "./module";
+
+const WORK_URL = process.env.DATABASE_URL || "";
+const SRC_DB = process.env.P201_SRC_DB || "p201_core_writes_src";
+const OUT = process.argv[2] || path.join(__dirname, "observations.json");
+
+function die(why: string): never {
+  process.stderr.write(`observe-core-writes: CANNOT RUN - ${why}\n`);
+  process.exit(2);
+}
+if (!WORK_URL) die("DATABASE_URL is not set");
+if (/:27017\b/.test(WORK_URL)) die("refusing 27017: the shared fixture is read-only to this script");
+if ((process.env.SUKAAN_DB || "mongo") !== "mongo") die("this observes the Express-on-MongoDB stack; SUKAAN_DB must be unset or mongo");
+const WORK_DB = new URL(WORK_URL.replace(/^mongodb:/, "http:")).pathname.replace(/^\//, "");
+if (!WORK_DB || WORK_DB === SRC_DB || WORK_DB === "sukaan_b23_test") die(`bad work database name ${WORK_DB}`);
+
+// ---- outbound refusal (the SMS / email / Spaces stub) ------------------------------------------
+const outbound: string[] = [];
+const isLocal = (host: string) => host === "127.0.0.1" || host === "localhost" || host === "::1";
+for (const mod of [http, https] as Array<typeof http>) {
+  for (const fn of ["request", "get"] as const) {
+    const orig = mod[fn] as (...a: unknown[]) => http.ClientRequest;
+    (mod as unknown as Record<string, unknown>)[fn] = (...args: unknown[]) => {
+      const a0 = args[0] as string | URL | { hostname?: string; host?: string };
+      const host = typeof a0 === "string" ? new URL(a0).hostname : a0 instanceof URL ? a0.hostname : a0?.hostname || a0?.host || "";
+      if (!isLocal(String(host).replace(/:\d+$/, ""))) {
+        outbound.push(`${fn} ${host}`);
+        throw new Error(`observe-core-writes: outbound call to ${host} refused`);
+      }
+      return orig.apply(mod, args);
+    };
+  }
+}
+const origFetch = globalThis.fetch;
+globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+  const u = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+  if (!isLocal(u.hostname)) {
+    outbound.push(`fetch ${u.hostname}`);
+    throw new Error(`observe-core-writes: outbound fetch to ${u.hostname} refused`);
+  }
+  return origFetch(input, init);
+}) as typeof fetch;
+
+// ---- the snapshot --------------------------------------------------------------------------------
+type Snap = Map<string, Map<string, { sha: string; doc: Record<string, unknown> }>>;
+const collectionToModel = new Map<string, string>(
+  Prisma.dmmf.datamodel.models.map((m) => [m.dbName || m.name, m.name] as [string, string]),
+);
+const canon = (v: unknown) => BSON.EJSON.stringify(v as never, { relaxed: false });
+
+async function snapshot(db: Db): Promise<Snap> {
+  const snap: Snap = new Map();
+  const names = (await db.listCollections({}, { nameOnly: true }).toArray()).map((c) => c.name).sort();
+  for (const name of names) {
+    const docs = new Map<string, { sha: string; doc: Record<string, unknown> }>();
+    for (const d of await db.collection(name).find({}).toArray()) {
+      docs.set(canon(d._id), { sha: crypto.createHash("sha256").update(canon(d)).digest("hex"), doc: d });
+    }
+    snap.set(name, docs);
+  }
+  return snap;
+}
+
+type Change = { model: string; collection: string; inserted: number; deleted: number; modified: number; fieldsWritten: string[] };
+function diff(a: Snap, b: Snap): Change[] {
+  const out: Change[] = [];
+  const names = [...new Set([...a.keys(), ...b.keys()])].sort();
+  for (const name of names) {
+    const before = a.get(name) ?? new Map();
+    const after = b.get(name) ?? new Map();
+    let inserted = 0, deleted = 0, modified = 0;
+    const fields = new Set<string>();
+    for (const [id, v] of after) {
+      const was = before.get(id);
+      if (!was) {
+        inserted += 1;
+        Object.keys(v.doc).filter((k) => k !== "_id").forEach((k) => fields.add(k));
+      } else if (was.sha !== v.sha) {
+        modified += 1;
+        const keys = new Set([...Object.keys(was.doc), ...Object.keys(v.doc)]);
+        for (const k of keys) if (canon(was.doc[k] ?? null) !== canon(v.doc[k] ?? null)) fields.add(k);
+      }
+    }
+    for (const id of before.keys()) if (!after.has(id)) deleted += 1;
+    if (inserted || deleted || modified) {
+      out.push({ model: collectionToModel.get(name) ?? `?${name}`, collection: name, inserted, deleted, modified, fieldsWritten: [...fields].sort() });
+    }
+  }
+  return out;
+}
+const sameSnap = (a: Snap, b: Snap) => diff(a, b).length === 0;
+
+async function settledSnapshot(db: Db): Promise<Snap> {
+  // A write's observers may finish after the response; wait until two snapshots 400ms apart agree.
+  let prev = await snapshot(db);
+  for (let i = 0; i < 15; i += 1) {
+    await new Promise((r) => setTimeout(r, 400));
+    const next = await snapshot(db);
+    if (sameSnap(prev, next)) return next;
+    prev = next;
+  }
+  die("the database never settled after a request (still changing after 6s)");
+}
+
+// ---- the fixture copy ------------------------------------------------------------------------------
+async function freshCopy(client: MongoClient): Promise<Db> {
+  const src = client.db(SRC_DB);
+  const work = client.db(WORK_DB);
+  await work.dropDatabase();
+  const names = (await src.listCollections({}, { nameOnly: true }).toArray()).map((c) => c.name).sort();
+  if (!names.length) die(`${SRC_DB} is empty; take the source copy first (observe.sh does)`);
+  for (const name of names) {
+    const docs = await src.collection(name).find({}).toArray();
+    await work.createCollection(name);
+    if (docs.length) await work.collection(name).insertMany(docs);
+    const idx = (await src.collection(name).listIndexes().toArray()).filter((i) => i.name !== "_id_");
+    for (const i of idx) {
+      const { key, name: iname, v: _v, ns: _ns, ...opts } = i as Record<string, unknown>;
+      await work.collection(name).createIndex(key as never, { name: iname as string, ...(opts as object) });
+    }
+  }
+  return work;
+}
+
+// ---- the steps ---------------------------------------------------------------------------------------
+const PNG = Buffer.from(
+  "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8cfc0f01f0005000201a1d6e9f40000000049454e44ae426082",
+  "hex",
+);
+type Ctx = Record<string, string>;
+type Step = {
+  key: string;
+  as: "admin" | "manager";
+  url: (c: Ctx) => string;
+  body?: (c: Ctx) => unknown;
+  upload?: boolean;
+  /** Ids this step's result is read back as, by a lookup in the database after it ran. */
+  after?: (db: Db, c: Ctx) => Promise<void>;
+  /** Why this step cannot succeed on this fixture, when it cannot. Stated before it runs, checked after. */
+  expectRefusal?: string;
+};
+
+const A = "/api/v1/admin";
+const M = "/api/v1/manager";
+/** Prisma stores @db.ObjectId columns as ObjectIds: a 24-hex string in a lookup is one. */
+const oid = (v: unknown): unknown => (typeof v === "string" && /^[0-9a-f]{24}$/.test(v) ? new ObjectId(v) : v);
+const asQuery = (q: Record<string, unknown>) => Object.fromEntries(Object.entries(q).map(([k, v]) => [k, oid(v)]));
+const idOf = async (db: Db, coll: string, q: Record<string, unknown>) => {
+  const d = await db.collection(coll).find(asQuery(q)).sort({ _id: 1 }).limit(1).next();
+  if (!d) die(`fixture lookup found nothing: ${coll} ${JSON.stringify(q)}`);
+  return String(d._id);
+};
+
+const STEPS: Step[] = [
+  // ======================= admin: buildings, then the same six under the /branches alias =======
+  // Each alias twin gets the same request on a building of its own, created by its own mount, so the
+  // twins' observed sets are comparable. The /buildings building is deleted before the /branches one
+  // is created: the fixture Company's plan allows 5 buildings and it holds 4 (PLAN_LIMIT_EXCEEDED).
+  ...(["buildings", "branches"] as const).flatMap((m): Step[] => {
+    const tag = m === "buildings" ? "A" : "B";
+    const b = `b${tag}`;
+    const id = m === "buildings" ? ":buildingId" : ":branchId";
+    return [
+      { key: `POST ${A}/${m}`, as: "admin", url: () => `${A}/${m}`,
+        body: () => ({ name: `P2-01 Tower ${tag}`, city: "Mogadishu", floors: 1, pin: { latitude: 2.04, longitude: 45.34 },
+          autoGenerate: { enabled: true, unitPrefix: `P${tag}`, numberingScheme: "sequential", unitsPerFloor: [1], defaultMonthlyRent: 500 } }),
+        after: async (db, c) => { c[b] = await idOf(db, "Building", { name: `P2-01 Tower ${tag}` }); c[`${b}unit`] = await idOf(db, "Unit", { buildingId: c[b] }); } },
+      { key: `POST ${A}/${m}/upload/:buildingId/image`, as: "admin", upload: true, url: (c) => `${A}/${m}/upload/${c[b]}/image` },
+      { key: `POST ${A}/${m}/upload/:buildingId/gallery`, as: "admin", upload: true, url: (c) => `${A}/${m}/upload/${c[b]}/gallery` },
+      { key: `PUT ${A}/${m}/${id}`, as: "admin", url: (c) => `${A}/${m}/${c[b]}`, body: () => ({ description: "observed", city: "Hargeisa" }) },
+      { key: `PATCH ${A}/${m}/${id}/toggle-status`, as: "admin", url: (c) => `${A}/${m}/${c[b]}/toggle-status`, body: () => ({}) },
+      { key: `DELETE ${A}/${m}/${id}/units/:unitId`, as: "admin", url: (c) => `${A}/${m}/${c[b]}/units/${c[`${b}unit`]}` },
+      { key: `DELETE ${A}/${m}/${id}`, as: "admin", url: (c) => `${A}/${m}/${c[b]}` },
+    ];
+  }),
+  // ======================= admin: units, /buildings on Hodan Towers, /branches on Bakara Plaza =====
+  ...(["buildings", "branches"] as const).flatMap((m): Step[] => {
+    const n = m === "buildings" ? "1" : "2";
+    const bld = m === "buildings" ? "hodan" : "bakara";
+    const id = m === "buildings" ? ":buildingId" : ":branchId";
+    return [
+      { key: `POST ${A}/${m}/${id}/units/bulk`, as: "admin", url: (c) => `${A}/${m}/${c[bld]}/units/bulk`,
+        body: () => ({ pattern: { prefix: `P2${n}-`, startNumber: 1, count: 2 }, defaults: { floorNumber: 1, monthlyRent: 300, serviceChargeOverride: 5 } }) },
+      { key: `POST ${A}/${m}/${id}/units`, as: "admin", url: (c) => `${A}/${m}/${c[bld]}/units`,
+        body: () => ({ unitNumber: `P2-U${n}`, floorNumber: 1, monthlyRent: 450 }),
+        after: async (db, c) => { c[`u${n}`] = await idOf(db, "Unit", { unitNumber: `P2-U${n}` }); } },
+      { key: `PUT ${A}/${m}/${id}/units/:unitId`, as: "admin", url: (c) => `${A}/${m}/${c[bld]}/units/${c[`u${n}`]}`, body: () => ({ monthlyRent: 475 }) },
+    ];
+  }),
+  // ======================= admin: company-wide units ==========================================
+  { key: `POST ${A}/units/bulk-assign-type`, as: "admin", url: () => `${A}/units/bulk-assign-type`, body: (c) => ({ unitIds: [c.u1], unitTypeId: c.type21 }) },
+  { key: `POST ${A}/units/upload/:unitId/image`, as: "admin", upload: true, url: (c) => `${A}/units/upload/${c.u1}/image` },
+  { key: `POST ${A}/units/upload/:unitId/gallery`, as: "admin", upload: true, url: (c) => `${A}/units/upload/${c.u1}/gallery` },
+  // ======================= admin: unit types ==================================================
+  { key: `POST ${A}/unit-types`, as: "admin", url: () => `${A}/unit-types`, body: () => ({ name: "P2 Type A", serviceChargeRate: 2 }),
+    after: async (db, c) => { c.tA = await idOf(db, "UnitType", { name: "P2 Type A" }); } },
+  { key: `POST ${A}/unit-types/bulk`, as: "admin", url: () => `${A}/unit-types/bulk`, body: () => ({ items: [{ name: "P2 Type B", serviceChargeRate: 3 }] }),
+    after: async (db, c) => { c.tB = await idOf(db, "UnitType", { name: "P2 Type B" }); } },
+  { key: `PUT ${A}/unit-types/:unitTypeId`, as: "admin", url: (c) => `${A}/unit-types/${c.tA}`, body: () => ({ serviceChargeRate: 2.5 }) },
+  { key: `DELETE ${A}/unit-types/:unitTypeId`, as: "admin", url: (c) => `${A}/unit-types/${c.tB}` },
+  // ======================= admin: facilities ==================================================
+  { key: `POST ${A}/facilities`, as: "admin", url: () => `${A}/facilities`, body: () => ({ name: "P2 Pool" }),
+    after: async (db, c) => { c.fA = await idOf(db, "Facility", { name: "P2 Pool" }); } },
+  { key: `POST ${A}/facilities/bulk`, as: "admin", url: () => `${A}/facilities/bulk`, body: () => ({ items: [{ name: "P2 Gym" }] }),
+    after: async (db, c) => { c.fB = await idOf(db, "Facility", { name: "P2 Gym" }); } },
+  { key: `PUT ${A}/facilities/:facilityId`, as: "admin", url: (c) => `${A}/facilities/${c.fA}`, body: () => ({ description: "observed" }) },
+  { key: `DELETE ${A}/facilities/:facilityId`, as: "admin", url: (c) => `${A}/facilities/${c.fB}` },
+  // ======================= admin: persons =====================================================
+  { key: `POST ${A}/persons`, as: "admin", url: () => `${A}/persons`, body: () => ({ kind: "INDIVIDUAL", name: "P2-01 Observed Person", phone: "+252610000001" }) },
+  // ======================= admin: ownership (MONEY) and the handover (MONEY) ==================
+  { key: `PUT ${A}/ownerships/:ownershipId`, as: "admin", url: (c) => `${A}/ownerships/${c.ownHodan1}`, body: () => ({ endDate: "2026-11-30T00:00:00.000Z" }) },
+  { key: `POST ${A}/units/:unitId/ownerships`, as: "admin", url: (c) => `${A}/units/${c.unitHodan1}/ownerships`,
+    body: (c) => ({ ownerId: c.owner2, startDate: "2026-12-01T00:00:00.000Z" }) },
+  { key: `DELETE ${A}/ownerships/:ownershipId`, as: "admin", url: (c) => `${A}/ownerships/${c.ownHodan2}` },
+  { key: `POST ${A}/units/:unitId/handover`, as: "admin", url: (c) => `${A}/units/${c.unitHodan3}/handover`,
+    body: () => ({ saleRef: "000000000000000000000000", to: "none", transferDate: "2026-12-01T00:00:00.000Z" }),
+    expectRefusal: "impossible on this fixture: its Company does not hold the Real Estate (sales) Module (MODULE_DISABLED) and it holds no sales_deals (0 documents). A handover needs a closed sale, which is sales data the fixture does not have; recording one is Phase-3 work (the plan classes H1 MONEY)" },
+  // ======================= manager (hassan: Hodan Towers and Waberi Heights) ==================
+  { key: `POST ${M}/buildings`, as: "manager", url: () => `${M}/buildings`, body: () => ({ name: "P2-01 Manager Tower" }),
+    expectRefusal: "by design: the manager router's POST / is the inline 403 stub MANAGER_CREATE_BUILDING_FORBIDDEN (Building.Routes.ts:50-57); refusing IS its representative answer" },
+  { key: `POST ${M}/buildings/upload/:buildingId/image`, as: "manager", upload: true, url: (c) => `${M}/buildings/upload/${c.waberi}/image` },
+  { key: `POST ${M}/buildings/upload/:buildingId/gallery`, as: "manager", upload: true, url: (c) => `${M}/buildings/upload/${c.waberi}/gallery` },
+  { key: `PUT ${M}/buildings/:buildingId`, as: "manager", url: (c) => `${M}/buildings/${c.waberi}`, body: () => ({ description: "observed by manager" }) },
+  { key: `PATCH ${M}/buildings/:buildingId/toggle-status`, as: "manager", url: (c) => `${M}/buildings/${c.waberi}/toggle-status`, body: () => ({}) },
+  { key: `POST ${M}/buildings/:buildingId/units/bulk`, as: "manager", url: (c) => `${M}/buildings/${c.hodan}/units/bulk`,
+    body: () => ({ pattern: { prefix: "P2M-", startNumber: 1, count: 2 }, defaults: { floorNumber: 1, monthlyRent: 300, serviceChargeOverride: 5 } }) },
+  { key: `POST ${M}/buildings/:buildingId/units`, as: "manager", url: (c) => `${M}/buildings/${c.hodan}/units`,
+    body: () => ({ unitNumber: "P2-M1", floorNumber: 1, monthlyRent: 450 }),
+    after: async (db, c) => { c.m1 = await idOf(db, "Unit", { unitNumber: "P2-M1" }); } },
+  { key: `PUT ${M}/buildings/:buildingId/units/:unitId`, as: "manager", url: (c) => `${M}/buildings/${c.hodan}/units/${c.m1}`, body: () => ({ monthlyRent: 475 }) },
+  { key: `POST ${M}/units/bulk-assign-type`, as: "manager", url: () => `${M}/units/bulk-assign-type`, body: (c) => ({ unitIds: [c.m1], unitTypeId: c.type21 }) },
+  { key: `POST ${M}/units/upload/:unitId/image`, as: "manager", upload: true, url: (c) => `${M}/units/upload/${c.m1}/image` },
+  { key: `POST ${M}/units/upload/:unitId/gallery`, as: "manager", upload: true, url: (c) => `${M}/units/upload/${c.m1}/gallery` },
+  { key: `POST ${M}/unit-types`, as: "manager", url: () => `${M}/unit-types`, body: () => ({ name: "P2 Type MA", serviceChargeRate: 2 }),
+    after: async (db, c) => { c.tMA = await idOf(db, "UnitType", { name: "P2 Type MA" }); } },
+  { key: `POST ${M}/unit-types/bulk`, as: "manager", url: () => `${M}/unit-types/bulk`, body: () => ({ items: [{ name: "P2 Type MB", serviceChargeRate: 3 }] }),
+    after: async (db, c) => { c.tMB = await idOf(db, "UnitType", { name: "P2 Type MB" }); } },
+  { key: `PUT ${M}/unit-types/:unitTypeId`, as: "manager", url: (c) => `${M}/unit-types/${c.tMA}`, body: () => ({ serviceChargeRate: 2.5 }) },
+  { key: `DELETE ${M}/unit-types/:unitTypeId`, as: "manager", url: (c) => `${M}/unit-types/${c.tMB}` },
+  { key: `POST ${M}/facilities`, as: "manager", url: () => `${M}/facilities`, body: () => ({ name: "P2 M Pool" }),
+    after: async (db, c) => { c.fMA = await idOf(db, "Facility", { name: "P2 M Pool" }); } },
+  { key: `POST ${M}/facilities/bulk`, as: "manager", url: () => `${M}/facilities/bulk`, body: () => ({ items: [{ name: "P2 M Gym" }] }),
+    after: async (db, c) => { c.fMB = await idOf(db, "Facility", { name: "P2 M Gym" }); } },
+  { key: `PUT ${M}/facilities/:facilityId`, as: "manager", url: (c) => `${M}/facilities/${c.fMA}`, body: () => ({ description: "observed" }) },
+  { key: `DELETE ${M}/facilities/:facilityId`, as: "manager", url: (c) => `${M}/facilities/${c.fMB}` },
+  { key: `PUT ${M}/ownerships/:ownershipId`, as: "manager", url: (c) => `${M}/ownerships/${c.ownWaberi1}`, body: () => ({ endDate: "2026-11-30T00:00:00.000Z" }) },
+  { key: `POST ${M}/units/:unitId/ownerships`, as: "manager", url: (c) => `${M}/units/${c.unitWaberi1}/ownerships`,
+    body: (c) => ({ ownerId: c.owner2, startDate: "2026-12-01T00:00:00.000Z" }) },
+  { key: `DELETE ${M}/ownerships/:ownershipId`, as: "manager", url: (c) => `${M}/ownerships/${c.ownWaberi2}` },
+  { key: `DELETE ${M}/buildings/:buildingId/units/:unitId`, as: "manager", url: (c) => `${M}/buildings/${c.hodan}/units/${c.m1}` },
+  { key: `DELETE ${M}/buildings/:buildingId`, as: "manager", url: (c) => `${M}/buildings/${c.waberi}`,
+    expectRefusal: "no manager can delete a building successfully: his scope IS his StaffAssignments, deleteBuilding refuses any building with a live StaffAssignment (BuildingController.ts:883-905), and a manager cannot create one (the 403 stub) - so every building he may touch has an assignment" },
+];
+
+async function main() {
+  const client = new MongoClient(WORK_URL);
+  await client.connect();
+  const db = await freshCopy(client);
+  const c: Ctx = {};
+  c.company = await idOf(db, "Company", {});
+  c.admin = await idOf(db, "User", { role: "ADMIN", companyId: c.company, isDeleted: false });
+  c.manager = await idOf(db, "User", { email: "hassan.manager@hamarhomes.test" });
+  c.hodan = await idOf(db, "Building", { name: "Hodan Towers" });
+  c.waberi = await idOf(db, "Building", { name: "Waberi Heights" });
+  c.bakara = await idOf(db, "Building", { name: "Bakara Plaza" });
+  c.type21 = await idOf(db, "UnitType", { name: "2+1" });
+  c.owner2 = await idOf(db, "User", { email: "fadumo.owner@hamarhomes.test" });
+  const ownershipsIn = async (buildingId: string) => {
+    const units = (await db.collection("Unit").find({ buildingId: oid(buildingId), isDeleted: false }).sort({ _id: 1 }).toArray()).map((u) => String(u._id));
+    const owns = await db.collection("Ownership").find({ unitId: { $in: units.map(oid) }, isActive: true }).sort({ _id: 1 }).toArray();
+    return { units, owns: owns.map((o) => ({ id: String(o._id), unitId: String(o.unitId) })) };
+  };
+  const h = await ownershipsIn(c.hodan);
+  const w = await ownershipsIn(c.waberi);
+  if (h.owns.length < 2 || w.owns.length < 2) die("the fixture has fewer than two active Ownerships in Hodan Towers or Waberi Heights");
+  [c.ownHodan1, c.unitHodan1, c.ownHodan2] = [h.owns[0].id, h.owns[0].unitId, h.owns[1].id];
+  c.unitHodan3 = h.units[h.units.length - 1];
+  [c.ownWaberi1, c.unitWaberi1, c.ownWaberi2] = [w.owns[0].id, w.owns[0].unitId, w.owns[1].id];
+
+  const secret = process.env.JWT_SECRET_KEY || die("JWT_SECRET_KEY is not set");
+  const token = async (id: string) => {
+    const u = await db.collection("User").findOne({ _id: oid(id) as never });
+    if (!u) die(`no user ${id}`);
+    return jwt.sign({ id, email: u.email, role: u.role, companyId: u.companyId ? String(u.companyId) : undefined }, secret, { expiresIn: "1h" });
+  };
+  const tokens = { admin: await token(c.admin), manager: await token(c.manager) };
+
+  const walk = walkModule(buildApp());
+  const walked = new Set(walk.writes.map((w) => w.key));
+  const stepped = new Set(STEPS.map((s) => s.key));
+  const noStep = [...walked].filter((k) => !stepped.has(k));
+  const noRoute = [...stepped].filter((k) => !walked.has(k));
+  if (noStep.length || noRoute.length || stepped.size !== STEPS.length) {
+    process.stderr.write(`observe-core-writes: the steps and the walk disagree.\n  walked, no step: ${noStep.join("; ")}\n  step, not walked: ${noRoute.join("; ")}\n`);
+    process.exit(1);
+  }
+
+  const app = buildApp();
+  const server = await new Promise<http.Server>((r) => { const s = app.listen(0, "127.0.0.1", () => r(s)); });
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+
+  const send = async (s: Step) => {
+    const headers: Record<string, string> = { Authorization: `Bearer ${tokens[s.as]}` };
+    let body: FormData | string | undefined;
+    if (s.upload) {
+      const fd = new FormData();
+      fd.append("file", new Blob([PNG], { type: "image/png" }), "observed.png");
+      body = fd;
+    } else if (s.body) {
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify(s.body(c));
+    }
+    const res = await fetch(base + s.url(c), { method: s.key.split(" ")[0], headers, body });
+    const text = await res.text();
+    let json: Record<string, unknown> = {};
+    try { json = JSON.parse(text); } catch { /* not JSON */ }
+    return { status: res.status, json };
+  };
+
+  // ---- the controls: nothing, and a GET, must change nothing --------------------------------
+  const control: Record<string, unknown> = {};
+  {
+    const a = await settledSnapshot(db);
+    await new Promise((r) => setTimeout(r, 1500));
+    const b = await settledSnapshot(db);
+    control.idle = diff(a, b);
+    const res = await fetch(`${base}${A}/facilities`, { headers: { Authorization: `Bearer ${tokens.admin}` } });
+    await res.text();
+    const d = await settledSnapshot(db);
+    control.getAdminFacilities = { status: res.status, changed: diff(b, d) };
+  }
+  let fixtureDocs = 0;
+  const start = await snapshot(db);
+  for (const v of start.values()) fixtureDocs += v.size;
+
+  const observations: Record<string, unknown> = {};
+  let order = 0;
+  for (const s of STEPS) {
+    order += 1;
+    const before = await settledSnapshot(db);
+    const outboundBefore = outbound.length;
+    const { status, json } = await send(s);
+    const after = await settledSnapshot(db);
+    const changed = diff(before, after);
+    if (s.after && status < 300) await s.after(db, c);
+    const succeeded = status >= 200 && status < 300;
+    const refusal = succeeded ? null : { code: json.code ?? null, error: typeof json.error === "string" ? json.error : json.error ? canon(json.error) : null };
+    observations[s.key] = {
+      order,
+      as: s.as,
+      request: s.upload ? "multipart: one 1x1 PNG in field `file`" : s.body ? s.body(Object.fromEntries(Object.keys(c).map((k) => [k, `<${k}>`]))) : null,
+      status,
+      outcome: succeeded ? "succeeded" : "refused",
+      ...(refusal ? { refusal } : {}),
+      ...(s.expectRefusal ? { whyNoSuccess: s.expectRefusal } : {}),
+      changed,
+      outboundCallsRefused: outbound.slice(outboundBefore),
+    };
+    process.stderr.write(`${String(order).padStart(2)} ${status} ${s.key}  ->  ${changed.map((x) => `${x.model}(+${x.inserted}/~${x.modified}/-${x.deleted})`).join(" ") || "(nothing)"}\n`);
+  }
+  server.close();
+
+  const unexpected = STEPS.filter((s) => {
+    const o = observations[s.key] as { outcome: string };
+    return (o.outcome === "succeeded") === Boolean(s.expectRefusal);
+  }).map((s) => s.key);
+
+  const report = {
+    $comment:
+      "P2-01 (issue #99): one representative request per buildings/core write registration, on Express-on-MongoDB, " +
+      "every collection snapshotted (count + sha256 per document) before and after. Written by scripts/p2/core-writes/observe.ts; " +
+      "ids of created rows are not recorded, so a re-run on the same fixture writes this file byte-identical.",
+    fixture: {
+      source: "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      collections: start.size,
+      documents: fixtureDocs,
+    },
+    actors: { admin: "ahmed@gmail.com (ADMIN)", manager: "hassan.manager@hamarhomes.test (MANAGER; Hodan Towers, Waberi Heights)" },
+    controls: control,
+    stepsWhoseOutcomeWasNotTheOneStated: unexpected,
+    observations,
+  };
+  fs.writeFileSync(OUT, JSON.stringify(report, null, 2) + "\n", "utf8");
+  await client.close();
+  process.stderr.write(`observe-core-writes: ${STEPS.length} steps; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+  process.exit(0);
+}
+
+main().catch((e) => {
+  process.stderr.write(`observe-core-writes: CANNOT RUN - ${(e as Error).stack}\n`);
+  process.exit(2);
+});
