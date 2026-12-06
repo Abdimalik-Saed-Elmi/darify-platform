@@ -90,3 +90,25 @@ returns exactSum (as ticket 92 intended) from SQL; MongoDB's `$sum` still misses
 - [x] The cost measured (synthetic 500k lines; before and after). Production lines-per-company: open, owner's runbook
 - [x] Option 1 measured and rejected; exact binary summation in SQL chosen and built; one row per account
 - [x] The residual stated with its measurement (option 1 family; ADR-056 not taken here)
+
+### Cutover step (issue #111): re-run the real-PostgreSQL test on the production build
+
+The final rounding is the production server's, not this code's: the statement's one `numeric -> float8`
+conversion goes through that server's `strtod`, and the `2^e` scaling through its `numeric` `power()`.
+Bit-exactness was measured on **PostgreSQL 16.16 / glibc only** (Debian 16.16-1.pgdg13+1 locally, and
+`postgres:16` in CI). Another major version, another libc (musl, a managed service's build) or another
+platform could round a half-way total differently, and no comparator would see it until a ledger did.
+
+**At Phase 5, before the production copy is served, and again after any PostgreSQL upgrade:**
+
+1. On the production PostgreSQL build (the same server binary and libc, against a scratch database on it,
+   never the production database itself), record `SELECT version()` and run, from `apps/api`:
+   `LEDGER_TOTALS_PG_URL=postgresql://<user>:<pw>@<host>:<port>/<scratch_db> node scripts/suite-shards.js --only=ledger-totals.postgres`
+   (the test creates and drops its own schema, `t94_ledger_totals_<pid>`).
+2. Read the verdict from the shard JSON, not the screen: `broken` empty and 4 tests `passed`, 0 skipped
+   (`--only` makes `pass` false by design). Any failure of test 2 (the property) or 4 (refusals) **blocks
+   cutover**: the totals would no longer equal exactSum on that build.
+3. Drop the scratch database; commit the version line and the JSON beside this ticket's findings.
+
+Since issue #111 the same test runs on every CI run (`LEDGER_TOTALS_PG_URL` in the gate job, on its own
+`ledger_totals_ci` database). CI proves `postgres:16` on glibc; only this step proves production's build.
