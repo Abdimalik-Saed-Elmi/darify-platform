@@ -15,7 +15,7 @@ type GuardedRequest = Request & { user?: RequestUser; managerScope?: { buildingI
  * POST /api/v1/admin/facilities and POST /api/v1/manager/facilities, on NestJS (issue #103).
  *
  * The first route the Express app no longer serves. In front of it the composition root
- * (src/routes/nest/PortedRoutes.module.ts) runs the legacy chain exactly as Express ran it - helmet,
+ * (src/routes/nest/ported-routes.ts) runs the legacy chain exactly as Express ran it - helmet,
  * CORS, morgan, the SAME rate limiter instance, the 50 MB body parsers, cookie-parser, sanitizeAll,
  * apiLogger, the upload error middleware, then each mount's guards (authenticate, requireWritableCompany,
  * authorize(ADMIN) | checkRole([MANAGER]) + requireManagerScope) - so this handler starts where

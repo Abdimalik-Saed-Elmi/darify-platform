@@ -1,6 +1,6 @@
 /**
  * The paths NestJS serves for the Facility, written ONCE (issue #103). The controller registers them and
- * the composition root (src/routes/nest/PortedRoutes.module.ts) puts each mount's legacy guard chain in
+ * the composition root (src/routes/nest/ported-routes.ts) puts each mount's legacy guard chain in
  * front of exactly these paths, so a path cannot be served without its guards by being spelt twice.
  *
  * Both mounts shared one Express router (FacilityCompany.Routes.ts), so POST left both together.
