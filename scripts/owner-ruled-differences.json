@@ -27,16 +27,6 @@
       "note": "Live MongoDB answers 500 via the same OR shape in LeaseController; owner ruled (a)."
     },
     {
-      "route": "/api/v1/admin/reports/communication/sms-by-building",
-      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/32",
-      "note": "Live MongoDB panics (communication-report.service.ts:175); owner ruled 2 Dec (a): PostgreSQL keeps working."
-    },
-    {
-      "route": "/api/v1/manager/reports/communication/sms-by-building",
-      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/32",
-      "note": "Same panic under the manager mount; ruled (a) 2 Dec."
-    },
-    {
       "route": "/api/v1/global/company/analytics",
       "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/33",
       "note": "501 on both providers - an unbuilt feature (backlog item 4); ruled covered-as-preserved 2 Dec."
