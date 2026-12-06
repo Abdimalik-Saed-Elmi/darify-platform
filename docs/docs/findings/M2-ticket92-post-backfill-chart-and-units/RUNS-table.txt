@@ -1,0 +1,6 @@
+accounting/run1/comparator-report-run1.json PASS undeclared 0 moved 0 staleClasses 0 comparisons 210 chartDifferences 0
+accounting/run1/comparator-report-run2.json PASS undeclared 0 moved 0 staleClasses 0 comparisons 210 chartDifferences 0
+accounting/run2/comparator-report-run1.json PASS undeclared 0 moved 0 staleClasses 0 comparisons 210 chartDifferences 0
+accounting/run2/comparator-report-run2.json PASS undeclared 0 moved 0 staleClasses 0 comparisons 210 chartDifferences 0
+core-admin/run1/comparator-report-run1.json PASS undeclared 0 moved 0 staleClasses 0 comparisons 511 chartDifferences 0
+core-admin/run2/comparator-report-run1.json PASS undeclared 0 moved 0 staleClasses 0 comparisons 511 chartDifferences 0

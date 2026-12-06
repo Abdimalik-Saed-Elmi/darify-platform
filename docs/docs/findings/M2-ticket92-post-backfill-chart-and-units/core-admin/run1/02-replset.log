@@ -1,0 +1,2 @@
+replSetInitiate sent for t92ca1 with one member 127.0.0.1:27492
+PRIMARY: setName=t92ca1 me=127.0.0.1:27492 - transactions are available

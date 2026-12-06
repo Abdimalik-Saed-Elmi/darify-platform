@@ -1,0 +1,594 @@
+left  (MongoDB side):    http://127.0.0.1:4891  provider=mongodb database=m2_p66_accounting_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4892  provider=postgresql database=t92_accounting_pg_r1 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 29 registrations on each side, 27 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Building=4 Unit=48 User=14 Tenant=32 Account=4 LedgerAccount=36 JournalEntry=311 JournalLine=1399 ExpenseCategory=6 Expense=20 MaintenanceRequest=4 Invoice=93 FinancialPayment=90 Lease=33 OwnerInvoice=19 OwnerInvoicePayment=8 OwnerLedgerTransaction=178 PosSale=10 BankDeposit=3 BulkUtilityBill=18 BulkUtilityBillPayment=12 Supplier=5 (equal on both sides)
+
+lane: m2-accounting, 210 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 27
+  read routes a request plan reached:              27
+  (reached by more than one plan, reported not hidden) /api/v1/admin/accounting/journal-entries/:entryId (19 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history (36 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/accounting/manual-journals (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/accounting/reports/balance-sheet (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/accounting/reports/expenses (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/accounting/reports/profit-and-loss (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/accounting/reports/trial-balance (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/accounting/system-start/preview (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/expenses (15 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/expenses/:expenseId (20 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/expenses/categories/:categoryId (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/expenses (30 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/expenses/:expenseId (40 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/expenses/categories (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/expenses/categories/:categoryId (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/expenses/summary-by-category (2 plans)
+
+210 comparisons, 184 difference(s), reported by name and content:
+
+  GET /api/v1/admin/accounting/reports/health-check | books health check | /data/rows/0/key
+      left  (MongoDB):    "cash:6afd5936cb73743928a01e13"
+      right (PostgreSQL): "cash:cnv07blmsb5o1sz9tg0uh6wg6"
+  GET /api/v1/admin/accounting/reports/health-check | books health check | /data/rows/1/key
+      left  (MongoDB):    "cash:6afd5936cb73743928a01e16"
+      right (PostgreSQL): "cash:cfqe1i55rucjf5tcu5m6l5cbz"
+  GET /api/v1/admin/accounting/reports/health-check | books health check | /data/rows/2/key
+      left  (MongoDB):    "cash:6afd5936cb73743928a01e10"
+      right (PostgreSQL): "cash:cvb8fdd8i7b0qz2sni4xuond1"
+  GET /api/v1/admin/accounting/reports/health-check | books health check | /data/rows/3/key
+      left  (MongoDB):    "cash:6afd5936cb73743928a01e0d"
+      right (PostgreSQL): "cash:cddvbl36uidyv6dafln3cixs7"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/0/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f59"
+      right (PostgreSQL): "/dashboard/admin/tenants/crd5qx4h0931vmbxtkpcbk4km"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/1/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f6a"
+      right (PostgreSQL): "/dashboard/admin/tenants/cwun5dn716dghklayosaekqqi"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/2/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f7b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cmu50brtta9r8020s6tjvq4e4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/3/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f8b"
+      right (PostgreSQL): "/dashboard/admin/tenants/curqg8izw3iifda7iic81kw3e"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/4/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f9b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cjqgbfd3z5p4om7k5uamhu3t9"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/5/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01fab"
+      right (PostgreSQL): "/dashboard/admin/tenants/cryvp40qqcwx14rh87v3gqh15"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/6/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01fbb"
+      right (PostgreSQL): "/dashboard/admin/tenants/chd9mzrfezxg51206ka4qqhtt"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/7/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01fcb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cqlgulyhv8gcsseujikv5bwyw"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/8/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a01fdb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cn9cbtkzzqow5wpxwe0k5jo6v"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/9/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a01feb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cm0q6exkkcb1ovp52q54g9hn3"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/10/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a01ffb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cs6sz1xwzm3vabaohabwskw8x"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/11/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0200b"
+      right (PostgreSQL): "/dashboard/admin/tenants/ctpabgnarkb7d6e4mc5ygiyhw"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/12/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0201b"
+      right (PostgreSQL): "/dashboard/admin/tenants/c220jy4j1ve63qntuu5cxb7hx"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/13/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0202b"
+      right (PostgreSQL): "/dashboard/admin/tenants/c93rz4897rdsweidatremwrnm"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/14/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0203b"
+      right (PostgreSQL): "/dashboard/admin/tenants/counr7l4m52xaoanrcuh4e4j0"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/15/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0204b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cs1awvdyxc5bhj5ky7sf90zf6"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/16/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0205b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cwjqtlzefok7hfyu3mnzewrmr"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/17/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0206b"
+      right (PostgreSQL): "/dashboard/admin/tenants/ctoqm4uu52xmhrx5kep7g8aow"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/18/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a0207b"
+      right (PostgreSQL): "/dashboard/admin/tenants/c7fxa2zbp367xlsmj33un29m4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/19/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a0208b"
+      right (PostgreSQL): "/dashboard/admin/tenants/ce8jf0pfl857du0tgmy0cxsje"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/20/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a0209b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cl24icj0hvmc1b52i51iep0mf"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/21/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020ab"
+      right (PostgreSQL): "/dashboard/admin/tenants/cztytr39zf4qmdaw3uwfemzz4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/22/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020bb"
+      right (PostgreSQL): "/dashboard/admin/tenants/c085gdqgykwqwxbyjx2khlw06"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/23/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020cb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cbsh1w71yj6xchhqzrcf4055j"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/24/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020db"
+      right (PostgreSQL): "/dashboard/admin/tenants/cjyoz7jfb3tvqe6bzmitufcw4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/25/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020eb"
+      right (PostgreSQL): "/dashboard/admin/tenants/co6e036au9h5wgkb5jy93ny5c"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/26/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020fb"
+      right (PostgreSQL): "/dashboard/admin/tenants/csodoys7s2zx0a9db2e2ot9fu"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/27/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a0210b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cwmjp9llkwzuov3h08x73pf63"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/28/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd594bcb73743928a02375"
+      right (PostgreSQL): "/dashboard/admin/tenants/cswvxinnaof00ixy0kau913ot"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/29/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd594bcb73743928a02385"
+      right (PostgreSQL): "/dashboard/admin/tenants/c800df4nq5d71t22yn9r6bezx"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/30/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd594ccb73743928a02395"
+      right (PostgreSQL): "/dashboard/admin/tenants/cgymwp9o3m5mb84ofusamjt6i"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Tenant Receivable (1100) a01ded | /data/parties/rows/31/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd594ccb73743928a023a5"
+      right (PostgreSQL): "/dashboard/admin/tenants/cnswzc9lcqg3li71gxvirve0t"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Receivable (1110) a01dee | /data/parties/rows/0/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de6"
+      right (PostgreSQL): "/dashboard/admin/owners/cgvbqcn68o1oss4uvqveuehsi"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Receivable (1110) a01dee | /data/parties/rows/1/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de7"
+      right (PostgreSQL): "/dashboard/admin/owners/culaukqjlranok3kvjfqpkpi8"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Receivable (1110) a01dee | /data/parties/rows/2/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de8"
+      right (PostgreSQL): "/dashboard/admin/owners/cx6vdfc57pxues1zuizqztame"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Receivable (1110) a01dee | /data/parties/rows/3/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de9"
+      right (PostgreSQL): "/dashboard/admin/owners/chrv2ndmnk8mgx5yj25klfp9u"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Receivable (1110) a01dee | /data/parties/rows/4/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01dea"
+      right (PostgreSQL): "/dashboard/admin/owners/cp6uwz4apol4oqwi11kpkgaje"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Receivable (1110) a01dee | /data/parties/rows/5/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01deb"
+      right (PostgreSQL): "/dashboard/admin/owners/ccktuzmxoqo4llw4cbej6r79k"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Shop Receivable (1120) a01def | /data/lines/4/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92cf1"
+      right (PostgreSQL): "6afd5969f58987cef2a92cf1"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Shop Receivable (1120) a01def | /data/lines/6/source/id
+      left  (MongoDB):    "6afd598ef58987cef2a92d06"
+      right (PostgreSQL): "6afd598ef58987cef2a92d06"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salary Advances (1130) a01df0 | /data/lines/0/source/id
+      left  (MongoDB):    "6afd596acb73743928a0278c"
+      right (PostgreSQL): "6afd596acb73743928a0278c"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salary Advances (1130) a01df0 | /data/lines/1/source/id
+      left  (MongoDB):    "6afd596bcb73743928a027a4"
+      right (PostgreSQL): "6afd596bcb73743928a027a4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/0/source/id
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "6afd5948f58987cef2a92cdd"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/1/source/id
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/2/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce5"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/3/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce6"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/4/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce7"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/5/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce8"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/6/source/id
+      left  (MongoDB):    "6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "6afd598df58987cef2a92cf2"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/7/source/id
+      left  (MongoDB):    "6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "6afd598df58987cef2a92cf3"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Supplies (1200) a01df1 | /data/lines/8/source/id
+      left  (MongoDB):    "6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "6afd598df58987cef2a92cf4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Shop (1210) a01df2 | /data/lines/2/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce9"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce9"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock – Shop (1210) a01df2 | /data/lines/7/source/id
+      left  (MongoDB):    "6afd598df58987cef2a92cf5"
+      right (PostgreSQL): "6afd598df58987cef2a92cf5"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/0/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f59"
+      right (PostgreSQL): "/dashboard/admin/tenants/crd5qx4h0931vmbxtkpcbk4km"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/1/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f6a"
+      right (PostgreSQL): "/dashboard/admin/tenants/cwun5dn716dghklayosaekqqi"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/2/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f7b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cmu50brtta9r8020s6tjvq4e4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/3/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f8b"
+      right (PostgreSQL): "/dashboard/admin/tenants/curqg8izw3iifda7iic81kw3e"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/4/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01f9b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cjqgbfd3z5p4om7k5uamhu3t9"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/5/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01fab"
+      right (PostgreSQL): "/dashboard/admin/tenants/cryvp40qqcwx14rh87v3gqh15"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/6/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01fbb"
+      right (PostgreSQL): "/dashboard/admin/tenants/chd9mzrfezxg51206ka4qqhtt"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/7/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593acb73743928a01fcb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cqlgulyhv8gcsseujikv5bwyw"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/8/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a01fdb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cn9cbtkzzqow5wpxwe0k5jo6v"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/9/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a01feb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cm0q6exkkcb1ovp52q54g9hn3"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/10/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a01ffb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cs6sz1xwzm3vabaohabwskw8x"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/11/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0200b"
+      right (PostgreSQL): "/dashboard/admin/tenants/ctpabgnarkb7d6e4mc5ygiyhw"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/12/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0201b"
+      right (PostgreSQL): "/dashboard/admin/tenants/c220jy4j1ve63qntuu5cxb7hx"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/13/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0202b"
+      right (PostgreSQL): "/dashboard/admin/tenants/c93rz4897rdsweidatremwrnm"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/14/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0203b"
+      right (PostgreSQL): "/dashboard/admin/tenants/counr7l4m52xaoanrcuh4e4j0"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/15/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0204b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cs1awvdyxc5bhj5ky7sf90zf6"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/16/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0205b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cwjqtlzefok7hfyu3mnzewrmr"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/17/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593bcb73743928a0206b"
+      right (PostgreSQL): "/dashboard/admin/tenants/ctoqm4uu52xmhrx5kep7g8aow"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/18/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a0207b"
+      right (PostgreSQL): "/dashboard/admin/tenants/c7fxa2zbp367xlsmj33un29m4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/19/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a0208b"
+      right (PostgreSQL): "/dashboard/admin/tenants/ce8jf0pfl857du0tgmy0cxsje"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/20/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a0209b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cl24icj0hvmc1b52i51iep0mf"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/21/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020ab"
+      right (PostgreSQL): "/dashboard/admin/tenants/cztytr39zf4qmdaw3uwfemzz4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/22/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020bb"
+      right (PostgreSQL): "/dashboard/admin/tenants/c085gdqgykwqwxbyjx2khlw06"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/23/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020cb"
+      right (PostgreSQL): "/dashboard/admin/tenants/cbsh1w71yj6xchhqzrcf4055j"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/24/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020db"
+      right (PostgreSQL): "/dashboard/admin/tenants/cjyoz7jfb3tvqe6bzmitufcw4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/25/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020eb"
+      right (PostgreSQL): "/dashboard/admin/tenants/co6e036au9h5wgkb5jy93ny5c"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/26/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a020fb"
+      right (PostgreSQL): "/dashboard/admin/tenants/csodoys7s2zx0a9db2e2ot9fu"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/27/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd593ccb73743928a0210b"
+      right (PostgreSQL): "/dashboard/admin/tenants/cwmjp9llkwzuov3h08x73pf63"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/28/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd594bcb73743928a02375"
+      right (PostgreSQL): "/dashboard/admin/tenants/cswvxinnaof00ixy0kau913ot"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/29/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd594bcb73743928a02385"
+      right (PostgreSQL): "/dashboard/admin/tenants/c800df4nq5d71t22yn9r6bezx"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/30/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd594ccb73743928a02395"
+      right (PostgreSQL): "/dashboard/admin/tenants/cgymwp9o3m5mb84ofusamjt6i"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Security Deposits Held (2000) a01df3 | /data/parties/rows/31/href
+      left  (MongoDB):    "/dashboard/admin/tenants/6afd594ccb73743928a023a5"
+      right (PostgreSQL): "/dashboard/admin/tenants/cnswzc9lcqg3li71gxvirve0t"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Funds Payable (2100) a01df4 | /data/lines/59/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce7"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Funds Payable (2100) a01df4 | /data/parties/rows/0/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de6"
+      right (PostgreSQL): "/dashboard/admin/owners/cgvbqcn68o1oss4uvqveuehsi"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Funds Payable (2100) a01df4 | /data/parties/rows/1/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de7"
+      right (PostgreSQL): "/dashboard/admin/owners/culaukqjlranok3kvjfqpkpi8"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Funds Payable (2100) a01df4 | /data/parties/rows/2/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de8"
+      right (PostgreSQL): "/dashboard/admin/owners/cx6vdfc57pxues1zuizqztame"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Funds Payable (2100) a01df4 | /data/parties/rows/3/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de9"
+      right (PostgreSQL): "/dashboard/admin/owners/chrv2ndmnk8mgx5yj25klfp9u"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Funds Payable (2100) a01df4 | /data/parties/rows/4/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01dea"
+      right (PostgreSQL): "/dashboard/admin/owners/cp6uwz4apol4oqwi11kpkgaje"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owner Funds Payable (2100) a01df4 | /data/parties/rows/5/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01deb"
+      right (PostgreSQL): "/dashboard/admin/owners/ccktuzmxoqo4llw4cbej6r79k"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Uncollected Owner Rent (2110) a01df5 | /data/parties/rows/0/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de6"
+      right (PostgreSQL): "/dashboard/admin/owners/cgvbqcn68o1oss4uvqveuehsi"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Uncollected Owner Rent (2110) a01df5 | /data/parties/rows/1/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de7"
+      right (PostgreSQL): "/dashboard/admin/owners/culaukqjlranok3kvjfqpkpi8"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Uncollected Owner Rent (2110) a01df5 | /data/parties/rows/2/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de8"
+      right (PostgreSQL): "/dashboard/admin/owners/cx6vdfc57pxues1zuizqztame"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Uncollected Owner Rent (2110) a01df5 | /data/parties/rows/3/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01de9"
+      right (PostgreSQL): "/dashboard/admin/owners/chrv2ndmnk8mgx5yj25klfp9u"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Uncollected Owner Rent (2110) a01df5 | /data/parties/rows/4/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01dea"
+      right (PostgreSQL): "/dashboard/admin/owners/cp6uwz4apol4oqwi11kpkgaje"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Uncollected Owner Rent (2110) a01df5 | /data/parties/rows/5/href
+      left  (MongoDB):    "/dashboard/admin/owners/6afd5935cb73743928a01deb"
+      right (PostgreSQL): "/dashboard/admin/owners/ccktuzmxoqo4llw4cbej6r79k"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owed to Suppliers (2200) a01df6 | /data/parties/rows/0/href
+      left  (MongoDB):    "/dashboard/admin/suppliers/6afd5936cb73743928a01e1c"
+      right (PostgreSQL): "/dashboard/admin/suppliers/chvadnasroyaxiwxtuv81mt2t"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owed to Suppliers (2200) a01df6 | /data/parties/rows/1/href
+      left  (MongoDB):    "/dashboard/admin/suppliers/6afd5936cb73743928a01e1d"
+      right (PostgreSQL): "/dashboard/admin/suppliers/c27k7ptv5uyhymoj76ztegysv"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Owed to Suppliers (2200) a01df6 | /data/parties/rows/2/href
+      left  (MongoDB):    "/dashboard/admin/suppliers/6afd5936cb73743928a01e1e"
+      right (PostgreSQL): "/dashboard/admin/suppliers/cu1olb8ybqhwgqw6g9j2gb1se"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Uncollected Supplier Utility (2210) a01df7 | /data/parties/rows/0/href
+      left  (MongoDB):    "/dashboard/admin/suppliers/6afd5936cb73743928a01e1c"
+      right (PostgreSQL): "/dashboard/admin/suppliers/chvadnasroyaxiwxtuv81mt2t"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Uncollected Supplier Utility (2210) a01df7 | /data/parties/rows/1/href
+      left  (MongoDB):    "/dashboard/admin/suppliers/6afd5936cb73743928a01e1d"
+      right (PostgreSQL): "/dashboard/admin/suppliers/c27k7ptv5uyhymoj76ztegysv"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Supplies Used (5100) a01e03 | /data/lines/0/source/id
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Supplies Used (5100) a01e03 | /data/lines/1/source/id
+      left  (MongoDB):    "6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "6afd598df58987cef2a92cf3"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Repairs & Maintenance (5200) a01e04 | /data/lines/0/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce6"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/0/source/id
+      left  (MongoDB):    "6afd594acb73743928a02357"
+      right (PostgreSQL): "6afd594acb73743928a02357"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/1/source/id
+      left  (MongoDB):    "6afd594acb73743928a0235d"
+      right (PostgreSQL): "6afd594acb73743928a0235d"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/2/source/id
+      left  (MongoDB):    "6afd594acb73743928a02363"
+      right (PostgreSQL): "6afd594acb73743928a02363"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/3/source/id
+      left  (MongoDB):    "6afd594bcb73743928a02369"
+      right (PostgreSQL): "6afd594bcb73743928a02369"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/4/source/id
+      left  (MongoDB):    "6afd594bcb73743928a0236f"
+      right (PostgreSQL): "6afd594bcb73743928a0236f"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/5/source/id
+      left  (MongoDB):    "6afd596bcb73743928a027a4"
+      right (PostgreSQL): "6afd596bcb73743928a027a4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/6/source/id
+      left  (MongoDB):    "6afd596bcb73743928a02798"
+      right (PostgreSQL): "6afd596bcb73743928a02798"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/7/source/id
+      left  (MongoDB):    "6afd596bcb73743928a0279e"
+      right (PostgreSQL): "6afd596bcb73743928a0279e"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/8/source/id
+      left  (MongoDB):    "6afd596bcb73743928a027a4"
+      right (PostgreSQL): "6afd596bcb73743928a027a4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/9/source/id
+      left  (MongoDB):    "6afd596ccb73743928a027ad"
+      right (PostgreSQL): "6afd596ccb73743928a027ad"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/10/source/id
+      left  (MongoDB):    "6afd596ccb73743928a027b3"
+      right (PostgreSQL): "6afd596ccb73743928a027b3"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/11/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02b8f"
+      right (PostgreSQL): "6afd598fcb73743928a02b8f"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/12/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02b95"
+      right (PostgreSQL): "6afd598fcb73743928a02b95"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/13/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02b9b"
+      right (PostgreSQL): "6afd598fcb73743928a02b9b"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/14/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02ba1"
+      right (PostgreSQL): "6afd598fcb73743928a02ba1"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Salaries (5300) a01e05 | /data/lines/15/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02ba7"
+      right (PostgreSQL): "6afd598fcb73743928a02ba7"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock Losses (5600) a01e08 | /data/lines/0/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce8"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Stock Losses (5600) a01e08 | /data/lines/1/source/id
+      left  (MongoDB):    "6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "6afd598df58987cef2a92cf4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/9/source/id
+      left  (MongoDB):    "6afd594acb73743928a02357"
+      right (PostgreSQL): "6afd594acb73743928a02357"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/10/source/id
+      left  (MongoDB):    "6afd594acb73743928a0235d"
+      right (PostgreSQL): "6afd594acb73743928a0235d"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/11/source/id
+      left  (MongoDB):    "6afd594acb73743928a02363"
+      right (PostgreSQL): "6afd594acb73743928a02363"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/12/source/id
+      left  (MongoDB):    "6afd594bcb73743928a02369"
+      right (PostgreSQL): "6afd594bcb73743928a02369"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/13/source/id
+      left  (MongoDB):    "6afd594bcb73743928a0236f"
+      right (PostgreSQL): "6afd594bcb73743928a0236f"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/35/source/id
+      left  (MongoDB):    "6afd596bcb73743928a02798"
+      right (PostgreSQL): "6afd596bcb73743928a02798"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/36/source/id
+      left  (MongoDB):    "6afd596bcb73743928a0279e"
+      right (PostgreSQL): "6afd596bcb73743928a0279e"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/37/source/id
+      left  (MongoDB):    "6afd596bcb73743928a027a4"
+      right (PostgreSQL): "6afd596bcb73743928a027a4"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/38/source/id
+      left  (MongoDB):    "6afd596ccb73743928a027ad"
+      right (PostgreSQL): "6afd596ccb73743928a027ad"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/39/source/id
+      left  (MongoDB):    "6afd596ccb73743928a027b3"
+      right (PostgreSQL): "6afd596ccb73743928a027b3"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/54/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02b8f"
+      right (PostgreSQL): "6afd598fcb73743928a02b8f"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/55/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02b95"
+      right (PostgreSQL): "6afd598fcb73743928a02b95"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/56/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02b9b"
+      right (PostgreSQL): "6afd598fcb73743928a02b9b"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/57/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02ba1"
+      right (PostgreSQL): "6afd598fcb73743928a02ba1"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e0f | /data/lines/58/source/id
+      left  (MongoDB):    "6afd598fcb73743928a02ba7"
+      right (PostgreSQL): "6afd598fcb73743928a02ba7"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e12 | /data/lines/10/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce9"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce9"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e12 | /data/lines/19/source/id
+      left  (MongoDB):    "6afd598df58987cef2a92cf5"
+      right (PostgreSQL): "6afd598df58987cef2a92cf5"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e15 | /data/lines/7/source/id
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "6afd5948f58987cef2a92cdd"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e15 | /data/lines/19/source/id
+      left  (MongoDB):    "6afd596acb73743928a0278c"
+      right (PostgreSQL): "6afd596acb73743928a0278c"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e15 | /data/lines/24/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92cf1"
+      right (PostgreSQL): "6afd5969f58987cef2a92cf1"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e15 | /data/lines/31/source/id
+      left  (MongoDB):    "6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "6afd598df58987cef2a92cf2"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e15 | /data/lines/37/source/id
+      left  (MongoDB):    "6afd598ef58987cef2a92d06"
+      right (PostgreSQL): "6afd598ef58987cef2a92d06"
+  GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | history of Cash & Bank a01e18 | /data/lines/23/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce5"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType OPENING_BALANCES | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:OPENING_BALANCES:6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:OPENING_BALANCES:c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType INVOICE | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:INVOICE:6afd593ccb73743928a0211c"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:INVOICE:cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType PAYMENT | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:PAYMENT:6afd593fcb73743928a021a9"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:PAYMENT:cie6ryy48wyvfte9c6574jgcy"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType OWNER_INVOICE | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:OWNER_INVOICE:6afd5947cb73743928a022b7"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:OWNER_INVOICE:c1yu62gm2qa02xi5d77irznx1"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType EXPENSE | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:EXPENSE:6afd5947cb73743928a02315"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:EXPENSE:ctoa3pw4ulp61w64qsf92d3sx"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType STOCK_IN | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:STOCK_IN:6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:STOCK_IN:6afd5948f58987cef2a92cdd"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType STOCK_IN | /data/source/id
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "6afd5948f58987cef2a92cdd"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType STOCK_IN | /data/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "6afd5948f58987cef2a92cdd"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SUPPLY_USAGE | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:SUPPLY_USAGE:6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:SUPPLY_USAGE:6afd5948f58987cef2a92cde"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SUPPLY_USAGE | /data/source/id
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SUPPLY_USAGE | /data/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SHOP_SALE | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:SHOP_SALE:6afd5948f58987cef2a92cdf"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:SHOP_SALE:crlsa1q1d9e2qy4qjoczmhcu9"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType TRANSFER | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:TRANSFER:6afd5949cb73743928a02350"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:TRANSFER:ciicrs09szqn62u3jbn9udfls"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType PAYROLL_LINE | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:PAYROLL_LINE:6afd594acb73743928a02357"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:PAYROLL_LINE:6afd594acb73743928a02357"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType PAYROLL_LINE | /data/source/id
+      left  (MongoDB):    "6afd594acb73743928a02357"
+      right (PostgreSQL): "6afd594acb73743928a02357"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType PAYROLL_LINE | /data/sourceId
+      left  (MongoDB):    "6afd594acb73743928a02357"
+      right (PostgreSQL): "6afd594acb73743928a02357"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType BULK_UTILITY_BILL | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:BULK_UTILITY_BILL:6afd5967cb73743928a026bd"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:BULK_UTILITY_BILL:c78d4y49ojdaiwhvb8vu1k6xf"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType BULK_UTILITY_BILL_PAYMENT | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:BULK_UTILITY_BILL_PAYMENT:6afd5968cb73743928a026e1"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:BULK_UTILITY_BILL_PAYMENT:ckczzg2yj5kdm9nt74psix92g"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType STOCK_ADJUSTMENT | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:STOCK_ADJUSTMENT:6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:STOCK_ADJUSTMENT:6afd5969f58987cef2a92ce8"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType STOCK_ADJUSTMENT | /data/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce8"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType STOCK_ADJUSTMENT | /data/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce8"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SHOP_ACCOUNT_PAYMENT | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:SHOP_ACCOUNT_PAYMENT:6afd5969f58987cef2a92cf1"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:SHOP_ACCOUNT_PAYMENT:6afd5969f58987cef2a92cf1"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SHOP_ACCOUNT_PAYMENT | /data/source/id
+      left  (MongoDB):    "6afd5969f58987cef2a92cf1"
+      right (PostgreSQL): "6afd5969f58987cef2a92cf1"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SHOP_ACCOUNT_PAYMENT | /data/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92cf1"
+      right (PostgreSQL): "6afd5969f58987cef2a92cf1"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType OWNER_TOP_UP | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:OWNER_TOP_UP:6afd5969cb73743928a02769"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:OWNER_TOP_UP:c02k0kcnu35gqda9e8p0vdrkn"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType OWNER_INVOICE_PAYMENT | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:OWNER_INVOICE_PAYMENT:6afd596acb73743928a0276e"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:OWNER_INVOICE_PAYMENT:c48p4o2ljf47banzv6t5y9pux"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType OWNER_PAYOUT | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:OWNER_PAYOUT:6afd596acb73743928a02787"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:OWNER_PAYOUT:ciiiqg9a48eyfc1w8palgyojp"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SALARY_ADVANCE | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:SALARY_ADVANCE:6afd596acb73743928a0278c"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:SALARY_ADVANCE:6afd596acb73743928a0278c"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SALARY_ADVANCE | /data/source/id
+      left  (MongoDB):    "6afd596acb73743928a0278c"
+      right (PostgreSQL): "6afd596acb73743928a0278c"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType SALARY_ADVANCE | /data/sourceId
+      left  (MongoDB):    "6afd596acb73743928a0278c"
+      right (PostgreSQL): "6afd596acb73743928a0278c"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType ADVANCE_RECOVERY | /data/postingKey
+      left  (MongoDB):    "6afd5935cb73743928a01de2:ADVANCE_RECOVERY:6afd596bcb73743928a027a4"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q:ADVANCE_RECOVERY:6afd596bcb73743928a027a4"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType ADVANCE_RECOVERY | /data/source/id
+      left  (MongoDB):    "6afd596bcb73743928a027a4"
+      right (PostgreSQL): "6afd596bcb73743928a027a4"
+  GET /api/v1/admin/accounting/journal-entries/:entryId | journal entry, first of sourceType ADVANCE_RECOVERY | /data/sourceId
+      left  (MongoDB):    "6afd596bcb73743928a027a4"
+      right (PostgreSQL): "6afd596bcb73743928a027a4"
+
+expected to differ: 0, from C:\dev\t92-fix\apps\api\scripts\m2\expected-differences-accounting.json
+  class as declared     GET /api/v1/admin/accounting/journal-entries/:entryId /data/postingKey: 19 member(s) - AN ID'S SPELLING INSIDE A STRING, which no resolve-id rule can see (a rule resolves a WHOLE value). `postingKey` is `${companyId}:${sourceType}:${sourceId}` (books.service.ts:110). The lane's loader now translates the ids embedded in it (migrate-accounting.mjs ticket-66 addition, embedded-ids-accounting.json - without it the Nov-26 declarations recorded that `findActiveJournalEntry` found NO opening entry on PostgreSQL), so each of the 19 compared entries carries the MongoDB ids on one side and the same rows' PostgreSQL ids on the other, in the same positions: the same key, spelled per engine. NOT EVERY ID IS TRANSLATED: in 7 of the 19 (STOCK_IN, SUPPLY_USAGE, PAYROLL_LINE, STOCK_ADJUSTMENT, SHOP_ACCOUNT_PAYMENT, SALARY_ADVANCE, ADVANCE_RECOVERY) the source record lives in a table outside this lane's 53-model set, so its id keeps its MongoDB spelling on BOTH sides and only the Company prefix differs - the loader's own report counts those as leftUnresolved (30 tokens over all 311 keys, pass-b 08-load2.json). The translated key is what the application itself would write on PostgreSQL. Pinned by membersSha (19 members, one per sourceType); a key naming a DIFFERENT row would change the content and fail. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/accounting/journal-entries/:entryId /data/source/id: 7 member(s) - `JournalEntry.sourceId` is the record an entry was posted FROM, and WHICH TABLE that is depends on `sourceType` - the polymorphic column model-set-accounting.json's `discriminatedIdColumns` had to be told about. That declaration translates the twelve kinds whose table is in this worker's 53-table set, and the comparator's `resolve-id` rule names those same twelve, so an INVOICE, PAYMENT, EXPENSE, OWNER_INVOICE, OWNER_PAYOUT, SHOP_SALE, TRANSFER or BULK_UTILITY_BILL entry resolves and is proved identical. SEVEN KINDS POINT OUTSIDE THE SET - STOCK_IN and STOCK_OPENING at StockBatch, STOCK_ADJUSTMENT at StockAdjustment, SUPPLY_USAGE at InventoryUsage, SHOP_ACCOUNT_PAYMENT at PosTenantPayment, PAYROLL_LINE at PayrollLine, SALARY_ADVANCE and ADVANCE_RECOVERY at SalaryAdvance, and the three HOLDING_DEPOSIT kinds at Reservation - and those are the stock, shop-account, payroll and reservation aggregates, which are OTHER WORKERS' GROUPS. Their rows keep the MongoDB ObjectId on the PostgreSQL side (counted in the migration report's `unresolvedDiscriminated`: 30 of 311 entries) and the comparator says so in the only honest words available - `UNRESOLVED: the PostgreSQL id has no legacy_id in the fixture, so WHICH record it is cannot be established`. THE DIFFERENCE IS A PROPERTY OF THIS WORKER'S FIXTURE, NOT OF THE PORT, and it closes when those aggregates are migrated: a run over the whole schema resolves these the same way it resolves the other twelve. It is NOT papered over with a rule that would claim to have resolved them.
+  class as declared     GET /api/v1/admin/accounting/journal-entries/:entryId /data/sourceId: 7 member(s) - `JournalEntry.sourceId` is the record an entry was posted FROM, and WHICH TABLE that is depends on `sourceType` - the polymorphic column model-set-accounting.json's `discriminatedIdColumns` had to be told about. That declaration translates the twelve kinds whose table is in this worker's 53-table set, and the comparator's `resolve-id` rule names those same twelve, so an INVOICE, PAYMENT, EXPENSE, OWNER_INVOICE, OWNER_PAYOUT, SHOP_SALE, TRANSFER or BULK_UTILITY_BILL entry resolves and is proved identical. SEVEN KINDS POINT OUTSIDE THE SET - STOCK_IN and STOCK_OPENING at StockBatch, STOCK_ADJUSTMENT at StockAdjustment, SUPPLY_USAGE at InventoryUsage, SHOP_ACCOUNT_PAYMENT at PosTenantPayment, PAYROLL_LINE at PayrollLine, SALARY_ADVANCE and ADVANCE_RECOVERY at SalaryAdvance, and the three HOLDING_DEPOSIT kinds at Reservation - and those are the stock, shop-account, payroll and reservation aggregates, which are OTHER WORKERS' GROUPS. Their rows keep the MongoDB ObjectId on the PostgreSQL side (counted in the migration report's `unresolvedDiscriminated`: 30 of 311 entries) and the comparator says so in the only honest words available - `UNRESOLVED: the PostgreSQL id has no legacy_id in the fixture, so WHICH record it is cannot be established`. THE DIFFERENCE IS A PROPERTY OF THIS WORKER'S FIXTURE, NOT OF THE PORT, and it closes when those aggregates are migrated: a run over the whole schema resolves these the same way it resolves the other twelve. It is NOT papered over with a rule that would claim to have resolved them.
+  class as declared     GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history /data/lines/[]/source/id: 60 member(s) - `JournalEntry.sourceId` is the record an entry was posted FROM, and WHICH TABLE that is depends on `sourceType` - the polymorphic column model-set-accounting.json's `discriminatedIdColumns` had to be told about. That declaration translates the twelve kinds whose table is in this worker's 53-table set, and the comparator's `resolve-id` rule names those same twelve, so an INVOICE, PAYMENT, EXPENSE, OWNER_INVOICE, OWNER_PAYOUT, SHOP_SALE, TRANSFER or BULK_UTILITY_BILL entry resolves and is proved identical. SEVEN KINDS POINT OUTSIDE THE SET - STOCK_IN and STOCK_OPENING at StockBatch, STOCK_ADJUSTMENT at StockAdjustment, SUPPLY_USAGE at InventoryUsage, SHOP_ACCOUNT_PAYMENT at PosTenantPayment, PAYROLL_LINE at PayrollLine, SALARY_ADVANCE and ADVANCE_RECOVERY at SalaryAdvance, and the three HOLDING_DEPOSIT kinds at Reservation - and those are the stock, shop-account, payroll and reservation aggregates, which are OTHER WORKERS' GROUPS. Their rows keep the MongoDB ObjectId on the PostgreSQL side (counted in the migration report's `unresolvedDiscriminated`: 30 of 311 entries) and the comparator says so in the only honest words available - `UNRESOLVED: the PostgreSQL id has no legacy_id in the fixture, so WHICH record it is cannot be established`. THE DIFFERENCE IS A PROPERTY OF THIS WORKER'S FIXTURE, NOT OF THE PORT, and it closes when those aggregates are migrated: a run over the whole schema resolves these the same way it resolves the other twelve. It is NOT papered over with a rule that would claim to have resolved them.
+  class as declared     GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history /data/parties/rows/[]/href: 87 member(s) - `/dashboard/admin/tenants/<id>` - the account history builds a dashboard link per party and interpolates the party's row id into it (accounting.service.ts accountParties: `href: id ? '/dashboard/admin/' + PATH[by] + '/' + id : null`). The id itself is PROVED IDENTICAL one pointer away, at `/data/parties/rows/[]/id`, where a resolve-id rule resolves it through its legacy_id for all three kinds of party (Tenant, User, Supplier). The href is a STRING THAT CONTAINS that id, and no normalisation rule in this comparator resolves an id inside a URL - deliberately, because a rule that reached inside strings looking for ids could paper over a changed link as easily as a changed id. So the surrogate key shows through, 87 times, on the one pointer where it is cosmetic. The reviewer's question is the general one every surrogate key raises: whether any client has stored these URLs. ADR-055 answers it for ids in general and this is the same answer, but it is the reviewer's to give.
+  class as declared     GET /api/v1/admin/accounting/reports/health-check /data/rows/[]/key: 4 member(s) - AN ID'S SPELLING INSIDE A STRING, the same cause as /journal-entries/:entryId /data/postingKey: the health check's per-subledger row key is `cash:${cashAndBankAccountId}`, so each of the 4 Cash & Bank rows carries the Account's MongoDB id on one side and the same Account's PostgreSQL id on the other (the rows' ledgerAccountId at the same index resolves through legacy_id by a derived resolve-id rule, rules-accounting-port66.ts). Pinned by membersSha (4 members). NEEDS A REVIEWER.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (184 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

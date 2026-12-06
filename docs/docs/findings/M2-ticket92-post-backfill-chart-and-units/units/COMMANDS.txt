@@ -1,0 +1,3 @@
+git show 1b5af73a^:apps/api/scripts/m2/expected-differences-core-admin.json > <pre-t69.json>
+cd apps/api && node scripts/m2/measure-92-units-moved-shas.mjs --report=../../docs/docs/findings/M2-ticket78-backfill-1205/post-backfill-wave/core-admin/comparator-report-run1.json --before-t69=<pre-t69.json> --now=scripts/m2/expected-differences-core-admin.json > moved-shas.json   # exit 0 EXPLAINED (33 of 33)
+# control, the same report against the ticket-69 pins themselves: exit 1 NOT-EXPLAINED (the measurement can say no)

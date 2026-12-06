@@ -1,0 +1,31 @@
+{
+  "verdict": "FAIL",
+  "undeclared": 185,
+  "undeclaredOnChart": [
+    "GET /api/v1/admin/accounting/chart | chart of accounts | /data/groups/0/accounts/4/balance",
+    "GET /api/v1/admin/accounting/chart | chart of accounts | /data/groups/0/accounts/4/credit",
+    "GET /api/v1/admin/accounting/chart | chart of accounts | /data/groups/0/total"
+  ],
+  "chartValues": [
+    {
+      "GET /api/v1/admin/accounting/chart | chart of accounts | /data/groups/0/accounts/4/balance": {
+        "mongo": 4812.3,
+        "postgres": 4812.29
+      }
+    },
+    {
+      "GET /api/v1/admin/accounting/chart | chart of accounts | /data/groups/0/accounts/4/credit": {
+        "mongo": 60882.3,
+        "postgres": 60882.31
+      }
+    },
+    {
+      "GET /api/v1/admin/accounting/chart | chart of accounts | /data/groups/0/total": {
+        "mongo": 81087.7,
+        "postgres": 81087.69
+      }
+    }
+  ],
+  "classesChanged": 0,
+  "classesDeclaredOnChart": []
+}
