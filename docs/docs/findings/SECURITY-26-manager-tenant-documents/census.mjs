@@ -84,7 +84,7 @@ const SCOPE_G = new RegExp(SCOPE.source, "g");
  * A helper mentioned but bound to no key is reported as "unbound", and still FLAGs.
  */
 const KEY_CLASS = [
-  ["tenant", /^tenantId$/],
+  ["tenant", /^(tenantId|tenants)$/],
   ["lease", /^(leaseId|leaseTenantId)$/],
   ["payment", /^(paymentId|invoiceId|billId|receiptId|chargeId)$/],
   ["sale", /^saleId$/],
@@ -95,9 +95,35 @@ const BODY_TENANT = /\b(?:body|data|query)\??\.tenantId\b|\btenantId\b[^;=]*\}\s
 function statements(body) {
   return body.split(/;\s*\n|\n\s*\n/);
 }
-function keysOf(path, body) {
+/*
+ * BODY KEYS FROM THE SCHEMA (second review round, 6 Dec 2026). A handler that hands `parsed.data` whole to a
+ * service never names `tenants` itself - PUT /leases/:leaseId took `tenants: [{ tenantId }]` that way and
+ * nothing in the handler said so. So every schema the handler parses (`X.safeParse(` / `X.parse(`) is read
+ * from its own file, and the record keys it accepts become keys of the route: a scalar `tenantId:` /
+ * `leaseId:` / `paymentId:` ... and the body ARRAY `tenants: z.array(..)` (key `tenants`, class tenant).
+ */
+function schemaKeys(controllerFile, body) {
+  if (!body) return [];
+  const imp = imports(read(controllerFile));
+  const found = new Set();
+  for (const m of body.matchAll(/\b([A-Za-z_$][\w$]*Schema)\.(?:safeParse|parse)\(/g)) {
+    const i = imp[m[1]];
+    let src;
+    try { src = i ? read(resolveAlias(i.spec)) : read(controllerFile); } catch { continue; }
+    const start = src.search(new RegExp(String.raw`(?:export\s+)?const\s+` + (i ? i.name : m[1]) + String.raw`\s*=`));
+    if (start < 0) continue;
+    const rest = src.slice(start + 1);
+    const next = rest.search(/\n(?:export\s+)?const\s/);
+    const text = src.slice(start, next < 0 ? undefined : start + 1 + next);
+    if (/\btenants\s*:\s*z\.array\(/.test(text)) found.add("tenants");
+    for (const k of text.matchAll(/\b([A-Za-z_]\w*Id)\s*:/g)) if (classOf(k[1]) !== "other") found.add(k[1]);
+  }
+  return [...found];
+}
+function keysOf(path, body, controllerFile) {
   const keys = [...path.matchAll(/:([A-Za-z_]\w*)/g)].map((m) => m[1]).filter((k) => classOf(k) !== "other");
   if (body && BODY_TENANT.test(body) && !keys.includes("tenantId")) keys.push("tenantId");
+  for (const k of schemaKeys(controllerFile, body)) if (!keys.includes(k)) keys.push(k);
   return keys;
 }
 function bound(body, key) {
@@ -138,7 +164,7 @@ function walk(file, routerName, prefix) {
     if (!last) { rows.push({ verb: r.verb, path: full, handler: "(inline)", keys: "?", unbound: ["?"], scope: "?" }); continue; }
     const { file: cf, body } = handlerBody(r.imp[last].spec, r.imp[last].name);
     const mw = r.names.filter((n) => r.imp[n] && /middlewares|utils/.test(r.imp[n].spec));
-    const keys = keysOf(full, body);
+    const keys = keysOf(full, body, cf);
     const checks = keys.map((k) => [k, bound(body, k)]);
     const seen = body ? [...new Set(body.match(SCOPE_G) || [])] : [];
     rows.push({

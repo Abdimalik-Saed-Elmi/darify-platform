@@ -39,6 +39,7 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 import { addLeaseTenant, deleteLeaseTenant, listLeaseTenantsForLease, updateLeaseTenant } from "@/controller/admin/lease/LeaseTenantController";
 import { listLeaseDocuments, uploadLeaseDocument } from "@/controller/admin/lease/LeaseDocumentController";
 import { listTenantDocuments } from "@/controller/admin/tenant/TenantDocumentController";
+import { createLeaseForUnit, updateLease } from "@/controller/admin/lease/LeaseController";
 
 const hex = (n: number) => n.toString(16).padStart(24, "0");
 const C = hex(0xc0);
@@ -46,6 +47,7 @@ const DAYAX = hex(0xb1);
 const WABERI = hex(0xb2);
 const FLAT_D = hex(0x101);
 const FLAT_W = hex(0x201);
+const FLAT_D2 = hex(0x102); // vacant, Dayax
 const LEASE_D = hex(0x301);
 const LEASE_W = hex(0x302);
 const ZAHRA = hex(0x0a1); // Dayax: Hassan's
@@ -209,5 +211,39 @@ describe("SECURITY #26 review round: the lease routes are scoped to the manager'
     expect((await call(listLeaseDocuments, { params: { leaseId: LEASE_W } })).status).toBe(200);
     const mineUp = await call(uploadLeaseDocument, { params: { leaseId: LEASE_D }, body: { documentType: "LEASE" }, files: pdf(), manager: true });
     expect(mineUp.status).not.toBe(403);
+  });
+  // ---- second review round (6 Dec 2026): the lease's own tenants[] was the same door ----
+  it("THE SECOND DOOR: PUT /leases/:leaseId with tenants:[Faarax] on Hassan's own lease is refused, nothing written, Faarax stays refused", async () => {
+    const before = JSON.stringify(h.db.all("leaseTenant"));
+    const out = await call(updateLease, { params: { leaseId: LEASE_D }, body: { tenants: [{ tenantId: FAARAX, role: "PRIMARY" }] }, manager: true });
+    expect(out.status).toBe(403);
+    expect(out.body).toEqual(TENANT_REFUSAL);
+    expect(JSON.stringify(h.db.all("leaseTenant"))).toBe(before);
+    expect((await call(listTenantDocuments, { params: { tenantId: FAARAX }, manager: true })).status).toBe(403);
+  });
+
+  it("POST /units/:unitId/leases with tenants:[Faarax] on a VACANT Dayax unit is refused and creates no lease", async () => {
+    h.db.seed("unit", { id: FLAT_D2, companyId: C, buildingId: DAYAX, unitNumber: "D2", floorNumber: 1, unitType: "Other", isDeleted: false });
+    const leases = h.db.all("lease").length;
+    const out = await call(createLeaseForUnit, {
+      params: { unitId: FLAT_D2 },
+      body: { startDate: "2026-12-01", endDate: "2027-11-30", rentAmount: 300, occupantType: "TENANT", occupancyType: "RENTAL", tenants: [{ tenantId: FAARAX, role: "PRIMARY" }] },
+      manager: true,
+    });
+    expect(out.status).toBe(403);
+    expect(out.body).toEqual(TENANT_REFUSAL);
+    expect(h.db.all("lease").length).toBe(leases);
+  });
+
+  it("update / create: a tenant inside his buildings, an unknown id, and the admin are NOT refused by the tenant check", async () => {
+    const mine = await call(updateLease, { params: { leaseId: LEASE_D }, body: { tenants: [{ tenantId: ZAHRA, role: "PRIMARY" }] }, manager: true });
+    expect(mine.body).not.toEqual(TENANT_REFUSAL);
+    const unknown = await call(updateLease, { params: { leaseId: LEASE_D }, body: { tenants: [{ tenantId: hex(0xfff), role: "PRIMARY" }] }, manager: true });
+    expect(unknown.body).not.toEqual(TENANT_REFUSAL);
+    const admin = await call(createLeaseForUnit, {
+      params: { unitId: FLAT_D },
+      body: { startDate: "2026-12-01", endDate: "2027-11-30", rentAmount: 300, occupantType: "TENANT", occupancyType: "RENTAL", tenants: [{ tenantId: FAARAX, role: "PRIMARY" }] },
+    });
+    expect(admin.body).not.toEqual(TENANT_REFUSAL);
   });
 });

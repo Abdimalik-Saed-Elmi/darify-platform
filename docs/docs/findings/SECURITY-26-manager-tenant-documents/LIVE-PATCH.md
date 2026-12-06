@@ -24,7 +24,8 @@ at origin/main db37b02c (the base of this fix), and in the live code.
    lease-tenant routes (list, add, update, delete) and the lease-document routes (list, upload) refuse a
    lease outside his buildings, with LeaseController's own body:
    `403 {"success":false,"error":"Building not in your assignments","code":"BUILDING_ACCESS_DENIED"}`.
-   Adding a tenant also refuses a tenant from outside his buildings (the 403 of part 1).
+   Adding a tenant also refuses a tenant from outside his buildings (the 403 of part 1). So do creating a
+   lease and updating one (`PUT /leases/:leaseId`) with a `tenants[]` that names such a tenant.
 
 An ADMIN is not affected (he has no manager scope; the helpers return `false` at once). A tenant or lease
 that does not exist still gets the 404 / 400 it got before: every check sits after the existence check.
@@ -91,6 +92,13 @@ load-bearing (it is in the diff below).
 | 15 | same file | `deleteLeaseTenant` | the same 404 block | the same |
 | 16 | `controller/admin/lease/LeaseDocumentController.ts` | `listLeaseDocuments` | the `"Lease not found"` 404 block | `denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)` |
 | 17 | same file | `uploadLeaseDocument` | the same 404 block (BEFORE `uploadFile`) | the same |
+| 18 | `controller/admin/lease/LeaseController.ts` | `updateLease` (`PUT /leases/:leaseId`) | its `denyIfManagerBuildingDenied(req, res, existing.unit.buildingId)` line | `await denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)` (a new local helper, in the diff) |
+| 19 | same file | `createLeaseForUnit` (`POST /units/:unitId/leases`) | its `denyIfManagerBuildingDenied(req, res, unit.buildingId)` line | the same |
+
+Rows 18-19 close the second door the re-check found. The lease's own `tenants: [{ tenantId }]` could put a
+tenant from another building onto the manager's lease, exactly as `addLeaseTenant` could. The helper asks
+`denyIfManagerTenantDenied` about every live Tenant of the Company in `tenants[]`; any other id still gets
+the validator's own 400.
 
 ## The exact diff - all three parts - against origin/main db37b02c (the comment lines are optional)
 
@@ -116,6 +124,53 @@ index 391e7c18..054d06ad 100644
  
      const openInvoices = await prisma.invoice.findMany({
        where: {
+diff --git a/apps/api/src/controller/admin/lease/LeaseController.ts b/apps/api/src/controller/admin/lease/LeaseController.ts
+index 87a01f2b..bebea2de 100644
+--- a/apps/api/src/controller/admin/lease/LeaseController.ts
++++ b/apps/api/src/controller/admin/lease/LeaseController.ts
+@@ -358,6 +358,26 @@ export const listLeasesForTenant = async (req: Request, res: Response) => {
+   }
+ };
+ 
++/**
++ * SECURITY #26 (second review round, 6 Dec 2026): a manager may not put a tenant from outside his
++ * buildings onto a lease through the lease's own `tenants[]` - that tenant would then pass every tenant
++ * check through this lease (the same door addLeaseTenant had). Only a live Tenant of the Company is asked
++ * about; any other id is left to validateTenantsForLease, which answers its own 400 exactly as before.
++ */
++async function denyIfManagerLeaseTenantsDenied(
++  req: Request,
++  res: Response,
++  companyId: string,
++  tenants: ReadonlyArray<{ tenantId: string }> | undefined,
++): Promise<boolean> {
++  if (!req.managerScope || !tenants?.length) return false;
++  for (const tenantId of new Set(tenants.map((t) => t.tenantId))) {
++    const exists = await prisma.tenant.findFirst({ where: { id: tenantId, companyId, isDeleted: false }, select: { id: true } });
++    if (exists && (await denyIfManagerTenantDenied(req, res, tenantId))) return true;
++  }
++  return false;
++}
++
+ export const createLeaseForUnit = async (req: Request, res: Response) => {
+   try {
+     const companyId = getCompanyIdOrRespond(req, res);
+@@ -381,6 +401,7 @@ export const createLeaseForUnit = async (req: Request, res: Response) => {
+       return res.status(404).json({ success: false, error: "Unit not found" });
+     }
+     if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
++    if (await denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)) return;
+ 
+     const created = await runCreateLeaseTransaction({
+       companyId,
+@@ -453,6 +474,7 @@ export const updateLease = async (req: Request, res: Response) => {
+       return res.status(404).json({ success: false, error: "Lease not found" });
+     }
+     if (denyIfManagerBuildingDenied(req, res, existing.unit.buildingId)) return;
++    if (await denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)) return;
+ 
+     const body = parsed.data;
+     const prevStatus = existing.status;
 diff --git a/apps/api/src/controller/admin/lease/LeaseDocumentController.ts b/apps/api/src/controller/admin/lease/LeaseDocumentController.ts
 index ec8b8f38..bfc9a044 100644
 --- a/apps/api/src/controller/admin/lease/LeaseDocumentController.ts
@@ -435,14 +490,14 @@ index 884e5c8e..e60b6df4 100644
 
    The first two need `src/test-support/fake-prisma.ts`, which the live code's test suite already has.
 2. BEFORE the patch, `cd apps/api && npx vitest run src/controller/manager/manager-tenant-scope.i26.test.ts src/controller/manager/manager-lease-scope.i26.test.ts`
-   gives **21 + 6 failed** (every refusal fails).
+   gives **21 + 8 failed** (every refusal fails).
 3. Part 2 cannot be shown by those two tests. FakePrisma evaluates `some` / `none` / `OR` in memory and never
    builds a MongoDB `$lookup`, so it answers the same under either arm order. Run the third test against a
    THROWAWAY local mongod (never the live database; it creates and drops its own database
    `i26_manager_scope_arms_test`, and refuses any host but 127.0.0.1):
    `TIER2_INDEX_TEST_URL="mongodb://127.0.0.1:<port>/?replicaSet=rs0&directConnection=true" npx vitest run src/utils/manager-scope-arms.mongo.test.ts`.
    Before the patch: **4 failed, 6 passed**. In-scope, out-of-scope, two-building and list reads all throw.
-4. Apply the patch and run all three again: **29 + 8 + 10 passed**. Then `npx tsc --noEmit` in `apps/api` -> exit 0.
+4. Apply the patch and run all three again: **29 + 11 + 10 passed**. Then `npx tsc --noEmit` in `apps/api` -> exit 0.
 
 ## Before / after, measured on the MongoDB side
 
@@ -473,6 +528,17 @@ PostgreSQL gave identical status codes (in-building / outside):
 
 Today's live system, with none of the patch, answers 200 for the other building's tenant on the eleven
 routes of part 1. That is the leak, shown red by the test.
+
+**The lease's own `tenants[]` (rows 18-19), measured on MongoDB.** The application's handlers ran on a fresh
+copy of the shared fixture (`measure-mongo-arm-lease-tenants.txt`, `scripts/m2/probe-security-26-lease-tenants.ts`),
+as hassan.manager, with a tenant whose every lease is outside his buildings:
+
+| step | without rows 18-19 (989dcb51) | with them |
+|---|---|---|
+| GET that tenant's documents | 403 | 403 |
+| PUT his own lease with `tenants:[that tenant]` | **200**, the tenant is now on his lease | **403**, nothing written |
+| GET that tenant's documents again | **200** - the leak | 403 |
+| POST a lease on his vacant unit with `tenants:[that tenant]` | **201**, lease created | **403**, no lease |
 
 The write routes (document upload, POS payment and sale, users create/update, the lease routes) are not
 driven by a lane. Their refusals are shown by the two FakePrisma tests. Their MongoDB query is the same

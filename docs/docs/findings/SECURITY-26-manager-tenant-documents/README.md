@@ -34,11 +34,26 @@ assignments; the strengthened census flags it on origin/main. Every flag was the
 
 | tree | routes | flagged | unbound keys by class |
 |---|---|---|---|
-| origin/main c7af2230 (`census-table-origin-main.md`) | 228 | 38 | tenant 18, lease 6, payment 12, sale 3 |
-| this branch (`census-table-after-fix.md`) | 228 | 21 | tenant 6, payment 12, sale 3 |
+| origin/main c7af2230 (`census-table-origin-main.md`) | 228 | 54 | tenant 34, lease 9, payment 13, sale 3 |
+| 989dcb51 (this branch before the second review round) | 228 | 37 | tenant 22, lease 3, payment 13, sale 3 |
+| this branch (`census-table-after-fix.md`) | 228 | 35 | tenant 20, lease 3, payment 13, sale 3 |
 
-The 17 that clear are the eleven routes of the class below and the six lease routes of the review round.
-The 21 that remain are follow-ups, listed in issue #124 and in the table further down.
+**Second review round (6 Dec 2026): body keys come from the schema.** A handler that passes `parsed.data`
+whole to a service never names the key itself. So the census now reads every schema the handler parses
+(`X.safeParse(` / `X.parse(`) and takes the keys it accepts as keys of the route:
+
+- a scalar `tenantId:` / `leaseId:` / `invoiceId:` ...;
+- the body ARRAY `tenants: z.array(..)`, as the key `tenants` of class tenant.
+
+That is how it now sees the door the reviewer found: `PUT /leases/:leaseId` and `POST /units/:unitId/leases`
+take `tenants: [{ tenantId }]`. Both were flagged at 989dcb51 and are fixed (see below). The other new flags
+are not that class, and are listed on #124:
+
+- `POST /tenants/import`: its `tenants[]` are NEW tenant records, not existing ones.
+- `leaseId` / `invoiceId` in the invoice and payment bodies: same routes as #124 already lists. The
+  invoice's lease is bound to a unit that is building-checked, which the census cannot follow.
+- The optional `tenantId` of the shared report query schema, on 13 building-scoped reports: probably narrows
+  a list that is already scoped; triage.
 
 **The class fixed here.** A manager route whose subject is ONE tenant named by the request - `:tenantId`
 in the path, a required `tenantId` query parameter, or a `tenantId` in the body that the handler writes
@@ -119,6 +134,35 @@ handlers). On the branch before this round (d0d37996) it is red: 6 failed, 2 pas
 "the admin still adds" and "a lease-less tenant may still be added". With the round's changes it is green,
 8/8 (`test-lease-green.json`, run together with `manager-tenant-scope.i26.test.ts`: 37/37). `manager-tenant-scope.i26.test.ts` stays 29/29.
 
+## Second review round (6 Dec 2026): the lease's own `tenants[]` - the same door
+
+The re-check found one more way round. `PUT /manager/leases/:leaseId` with
+`tenants: [{ tenantId: <outside tenant>, role: "PRIMARY" }]` on the manager's OWN lease answered 200 and
+put the outside tenant on it. `GET /manager/tenants/<that tenant>/documents` then went from 403 to 200.
+`POST /manager/units/:unitId/leases` is the same door. `updateLease` and `createLeaseForUnit` checked
+only the building, and `validateTenantsForLease` checks only the Company.
+
+**Fix.** In both handlers, after the building check and before any write,
+`denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)` asks `denyIfManagerTenantDenied`
+about every live Tenant of the Company named in `tenants[]`. An id that is not one is left to the
+validator's own 400, as before. An admin is not affected.
+
+**Tests** (in `manager-lease-scope.i26.test.ts`, the same FakePrisma world as the bypass case):
+
+- Red on 989dcb51, `test-lease-red-989dcb51.json`: the update answers **200** and the create **201**.
+- Green: 11/11, and 40/40 together with the tenant test (`test-lease-green.json`).
+
+**Measured on the MongoDB arm** (`measure-mongo-arm-lease-tenants.txt`). The application's own handlers ran
+on a fresh copy of the shared fixture (`scripts/m2/probe-security-26-lease-tenants.ts`), as
+hassan.manager, with a tenant whose every lease is outside his buildings:
+
+| step | 989dcb51 | this branch |
+|---|---|---|
+| GET that tenant's documents | 403 | 403 |
+| PUT his lease `tenants:[that tenant]` | **200**, the tenant is now on his lease | **403**, nothing written |
+| GET that tenant's documents again | **200** (the leak) | 403 |
+| POST a lease on his vacant unit `tenants:[that tenant]` | **201**, lease created | **403**, no lease |
+
 ## The MongoDB cause, measured - and the arm swap
 
 The first version of this PR said MongoDB answers 500 to "every manager request" on the fixed routes
@@ -166,7 +210,7 @@ This PR does not change it. Commented on #25.
 
 ## Follow-ups, not fixed here - issue #124
 
-All 21 routes the strengthened census still flags are listed in issue #124 (labels `ready-for-agent`,
+All routes the strengthened census still flags (35) are listed in issue #124 and its comment of the second round (labels `ready-for-agent`,
 `model:opus`). The money ones are marked for a Fable review:
 
 | route under /api/v1/manager | key | note |
@@ -218,3 +262,8 @@ reused.
 **Coverage gate:** `node scripts/coverage-across-refs.mjs` in a fresh `git clone -c core.longpaths=true --single-branch --branch fix/26-manager-tenant-documents --no-tags` at 4610909d: **COVERED 452** (`coverage-fresh-clone-4610909d.txt`). The lane reports it reads under `lanes/` are the post-swap re-records, which replaced the pre-fix ones at the same paths. The reviewer said the earlier 452 rested on that stale pre-fix evidence.
 
 **Full suite:** `node scripts/suite-shards.js --no-mongo --no-postgres` in `apps/api` at 4610909d, after `npx prisma generate` for both schemas: `SUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and every file present, BUT 31 declared mongo suite(s) ran nothing.` The 31st is the new `manager-scope-arms.mongo.test.ts`. It was run on its own against a local mongod (10/10) and runs in CI, where `TIER2_INDEX_TEST_URL` is set.
+
+**Tidy (second round).** `scripts/owner-ruled-differences.json` no longer lists `/manager/tenants`,
+`/tenants/:tenantId` and `/tenants/:tenantId/leases`, which now answer identically on both sides. The
+coverage gate in a fresh clone still reads **COVERED 452**: 448 identical + 4 still ruled
+(`coverage-fresh-clone-owner-ruled-tidy.txt`). The full suite at this round's head reads `SUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and every file present, BUT 31 declared mongo suite(s) ran nothing.`

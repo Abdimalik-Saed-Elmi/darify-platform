@@ -11,7 +11,7 @@
 |  | PATCH | /users/:userId/status | toggleCompanyUserStatus (controller/admin/user/CompanyUsers.Controller.ts) | - | - |
 |  | DELETE | /users/:userId | deleteCompanyUser (controller/admin/user/CompanyUsers.Controller.ts) | - | - |
 |  | GET | /units/:unitId/leases | listLeasesForUnit (controller/admin/lease/LeaseController.ts) | - | denyIfManagerBuildingDenied |
-|  | POST | /units/:unitId/leases | createLeaseForUnit (controller/admin/lease/LeaseController.ts) | - | denyIfManagerBuildingDenied |
+| FLAG | POST | /units/:unitId/leases | createLeaseForUnit (controller/admin/lease/LeaseController.ts) | tenants (tenant) | tenants: unbound (denyIfManagerBuildingDenied) |
 |  | GET | /units/:unitId/ownerships | listOwnershipsForUnit (controller/admin/unit/OwnershipController.ts) | - | denyIfManagerBuildingDenied |
 |  | POST | /units/:unitId/ownerships | createOwnershipForUnit (controller/admin/unit/OwnershipController.ts) | - | denyIfManagerBuildingDenied |
 |  | POST | /units/:unitId/owners/bootstrap | bootstrapOwnerForUnit (controller/admin/owner/OwnerController.ts) | - | - |
@@ -50,18 +50,18 @@
 | FLAG | DELETE | /lease-tenants/:leaseTenantId | deleteLeaseTenant (controller/admin/lease/LeaseTenantController.ts) | leaseTenantId (lease) | leaseTenantId: NONE |
 |  | PUT | /rent-schedules/:scheduleId | updateRentSchedule (controller/admin/rent/RentScheduleController.ts) | - | denyIfManagerLeaseDenied |
 |  | DELETE | /rent-schedules/:scheduleId | deleteRentSchedule (controller/admin/rent/RentScheduleController.ts) | - | denyIfManagerLeaseDenied |
-|  | GET | /leases | listLeases (controller/admin/lease/LeaseController.ts) | - | managerLeaseUnitWhere |
+|  | GET | /leases | listLeases (controller/admin/lease/LeaseController.ts) | tenantId (tenant) | tenantId: managerLeaseUnitWhere |
 |  | POST | /leases/swap-units | swapLeaseUnitsHandler (controller/admin/lease/LeaseController.ts) | - | denyIfManagerBuildingDenied |
 |  | GET | /leases/:leaseId | getLease (controller/admin/lease/LeaseController.ts) | leaseId (lease) | leaseId: denyIfManagerBuildingDenied |
 |  | PUT | /leases/:leaseId/unit | changeLeaseUnitHandler (controller/admin/lease/LeaseController.ts) | leaseId (lease) | leaseId: denyIfManagerBuildingDenied |
 |  | POST | /leases/:leaseId/terminate | processLeaseTermination (controller/admin/lease/LeaseController.ts) | leaseId (lease) | leaseId: denyIfManagerBuildingDenied |
 |  | PATCH | /leases/:leaseId/archive | archiveLease (controller/admin/lease/LeaseController.ts) | leaseId (lease) | leaseId: denyIfManagerBuildingDenied |
 |  | PATCH | /leases/:leaseId/unarchive | unarchiveLease (controller/admin/lease/LeaseController.ts) | leaseId (lease) | leaseId: denyIfManagerBuildingDenied |
-|  | PUT | /leases/:leaseId | updateLease (controller/admin/lease/LeaseController.ts) | leaseId (lease) | leaseId: denyIfManagerBuildingDenied |
+| FLAG | PUT | /leases/:leaseId | updateLease (controller/admin/lease/LeaseController.ts) | leaseId (lease), tenants (tenant) | leaseId: denyIfManagerBuildingDenied; tenants: unbound (denyIfManagerBuildingDenied) |
 |  | DELETE | /leases/:leaseId | deleteLease (controller/admin/lease/LeaseController.ts) | leaseId (lease) | leaseId: denyIfManagerBuildingDenied |
 |  | GET | /tenants | listTenants (controller/admin/tenant/TenantController.ts) | - | managerTenantWhere managerTenantVisibleWhere managerScope denyIfManagerBuildingDenied |
 |  | POST | /tenants | createTenant (controller/admin/tenant/TenantController.ts) | - | - |
-|  | POST | /tenants/import | importTenantsBulk (controller/admin/tenant/TenantController.ts) | - | - |
+| FLAG | POST | /tenants/import | importTenantsBulk (controller/admin/tenant/TenantController.ts) | tenants (tenant) | tenants: NONE |
 |  | POST | /tenants/:tenantId/create-user | createTenantUser (controller/admin/tenant/TenantController.ts) | tenantId (tenant) | tenantId: denyIfManagerTenantDenied |
 |  | GET | /tenants/:tenantId | getTenant (controller/admin/tenant/TenantController.ts) | tenantId (tenant) | tenantId: denyIfManagerTenantDenied |
 |  | PUT | /tenants/:tenantId | updateTenant (controller/admin/tenant/TenantController.ts) | tenantId (tenant) | tenantId: denyIfManagerTenantDenied |
@@ -155,12 +155,12 @@
 |  | DELETE | /financial/payment-methods/:methodId | deletePaymentMethod (controller/admin/financial/PaymentMethodController.ts) | - | - |
 |  | GET | /financial/invoices/kpis | getInvoiceKpis (controller/admin/financial/InvoiceController.ts) | - | - |
 |  | GET | /financial/invoices/bulk-generate/preview | bulkInvoiceGeneratePreview (controller/admin/financial/InvoiceController.ts) | - | managerScope |
-|  | POST | /financial/invoices/bulk-generate | bulkInvoiceGenerate (controller/admin/financial/InvoiceController.ts) | - | denyIfManagerLeaseDenied managerScope |
+|  | POST | /financial/invoices/bulk-generate | bulkInvoiceGenerate (controller/admin/financial/InvoiceController.ts) | leaseId (lease) | leaseId: denyIfManagerLeaseDenied |
 |  | POST | /financial/invoices/auto-generate | autoGenerateInvoices (controller/admin/financial/InvoiceController.ts) | - | - |
 | FLAG | GET | /financial/invoices | listInvoices (controller/admin/financial/InvoiceController.ts) | tenantId (tenant) | tenantId: NONE |
-| FLAG | POST | /financial/invoices | createInvoice (controller/admin/financial/InvoiceController.ts) | tenantId (tenant) | tenantId: unbound (denyIfManagerBuildingDenied) |
+| FLAG | POST | /financial/invoices | createInvoice (controller/admin/financial/InvoiceController.ts) | tenantId (tenant), leaseId (lease) | tenantId: unbound (denyIfManagerBuildingDenied); leaseId: unbound (denyIfManagerBuildingDenied) |
 |  | GET | /financial/invoices/:invoiceId | getInvoiceById (controller/admin/financial/InvoiceController.ts) | invoiceId (payment) | invoiceId: denyIfManagerBuildingDenied |
-| FLAG | PUT | /financial/invoices/:invoiceId | updateInvoice (controller/admin/financial/InvoiceController.ts) | invoiceId (payment), tenantId (tenant) | invoiceId: denyIfManagerBuildingDenied; tenantId: unbound (denyIfManagerBuildingDenied) |
+| FLAG | PUT | /financial/invoices/:invoiceId | updateInvoice (controller/admin/financial/InvoiceController.ts) | invoiceId (payment), tenantId (tenant), leaseId (lease) | invoiceId: denyIfManagerBuildingDenied; tenantId: unbound (denyIfManagerBuildingDenied); leaseId: unbound (denyIfManagerBuildingDenied) |
 | FLAG | GET | /financial/invoices/:invoiceId/reminder-context | getInvoiceReminderContextHandler (controller/admin/financial/InvoiceController.ts) | invoiceId (payment) | invoiceId: NONE |
 | FLAG | POST | /financial/invoices/:invoiceId/send-reminder | sendInvoiceReminderHandler (controller/admin/financial/InvoiceController.ts) | invoiceId (payment) | invoiceId: NONE |
 |  | POST | /financial/invoices/:invoiceId/cancel | cancelInvoice (controller/admin/financial/InvoiceController.ts) | invoiceId (payment) | invoiceId: denyIfManagerBuildingDenied |
@@ -171,7 +171,7 @@
 |  | GET | /financial/waafipay/availability | getWaafiPayAvailability (controller/admin/financial/WaafiPayInvoiceController.ts) | - | - |
 | FLAG | GET | /financial/payments | listPayments (controller/admin/financial/PaymentController.ts) | tenantId (tenant) | tenantId: unbound (managerBuildingIdFilter denyIfManagerBuildingDenied) |
 | FLAG | POST | /financial/payments/bulk | createBulkPayments (controller/admin/financial/PaymentController.ts) | tenantId (tenant) | tenantId: unbound (managerBuildingOutOfScope) |
-| FLAG | POST | /financial/payments | createPayment (controller/admin/financial/PaymentController.ts) | tenantId (tenant) | tenantId: unbound (denyIfManagerBuildingDenied denyIfManagerUnitDenied managerBuildingOutOfScope managerScope) |
+| FLAG | POST | /financial/payments | createPayment (controller/admin/financial/PaymentController.ts) | tenantId (tenant), invoiceId (payment), leaseId (lease) | tenantId: unbound (denyIfManagerBuildingDenied denyIfManagerUnitDenied managerBuildingOutOfScope managerScope); invoiceId: unbound (denyIfManagerBuildingDenied denyIfManagerUnitDenied managerBuildingOutOfScope managerScope); leaseId: unbound (denyIfManagerBuildingDenied denyIfManagerUnitDenied managerBuildingOutOfScope managerScope) |
 |  | GET | /financial/payments/:paymentId | getPaymentById (controller/admin/financial/PaymentController.ts) | paymentId (payment) | paymentId: denyIfManagerBuildingDenied |
 |  | POST | /financial/payments/:paymentId/cancel | cancelPayment (controller/admin/financial/PaymentController.ts) | paymentId (payment) | paymentId: denyIfManagerBuildingDenied |
 |  | DELETE | /financial/payments/:paymentId | cancelPayment (controller/admin/financial/PaymentController.ts) | paymentId (payment) | paymentId: denyIfManagerBuildingDenied |
@@ -206,21 +206,21 @@
 |  | POST | /financial/bank-deposits | createBankDeposit (controller/admin/financial/BankDepositController.ts) | - | - |
 |  | DELETE | /financial/bank-deposits/:depositId | deleteBankDeposit (controller/admin/financial/BankDepositController.ts) | - | - |
 |  | GET | /reports/dashboard-financials | adminReportDashboardFinancials (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/maintenance-summary | adminReportMaintenanceSummary (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/rent-collection | adminReportRentCollection (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/expenses | adminReportExpenses (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/occupancy-vacancy | adminReportOccupancyVacancy (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/maintenance-costs | adminReportMaintenanceCosts (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
+| FLAG | GET | /reports/maintenance-summary | adminReportMaintenanceSummary (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/rent-collection | adminReportRentCollection (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/expenses | adminReportExpenses (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/occupancy-vacancy | adminReportOccupancyVacancy (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/maintenance-costs | adminReportMaintenanceCosts (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
 | FLAG | GET | /reports/tenant-history | adminReportTenantHistory (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: NONE |
 | FLAG | GET | /reports/tenant-statement | adminReportTenantStatement (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: NONE |
-|  | GET | /reports/account-statement | adminReportAccountStatement (controller/admin/report/AdminReportController.ts) | - | - |
-|  | GET | /reports/monthly-income | adminReportMonthlyIncome (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/overdue | adminReportOverdue (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/outstanding | adminReportOutstanding (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/occupancy | adminReportOccupancy (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/lease-analytics | adminReportLeaseAnalytics (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/expense-analysis | adminReportExpenseAnalysis (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
-|  | GET | /reports/building-performance | adminReportBuildingPerformance (controller/admin/report/AdminReportController.ts) | - | managerReportScope |
+| FLAG | GET | /reports/account-statement | adminReportAccountStatement (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: NONE |
+| FLAG | GET | /reports/monthly-income | adminReportMonthlyIncome (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/overdue | adminReportOverdue (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/outstanding | adminReportOutstanding (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/occupancy | adminReportOccupancy (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/lease-analytics | adminReportLeaseAnalytics (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/expense-analysis | adminReportExpenseAnalysis (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
+| FLAG | GET | /reports/building-performance | adminReportBuildingPerformance (controller/admin/report/AdminReportController.ts) | tenantId (tenant) | tenantId: unbound (managerReportScope) |
 |  | GET | /reports/stock-valuation | adminReportStockValuation (controller/admin/report/AdminReportController.ts) | - | - |
 |  | GET | /reports/utility-profit | adminReportUtilityProfit (controller/admin/report/AdminReportController.ts) | - | - |
 |  | GET | /reports/communication/sms-delivery | adminReportCommunicationSmsDelivery (controller/admin/report/AdminCommunicationReportController.ts) | - | - |
