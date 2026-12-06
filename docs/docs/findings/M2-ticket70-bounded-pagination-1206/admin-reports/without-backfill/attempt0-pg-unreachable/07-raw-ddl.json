@@ -1,0 +1,60 @@
+{
+  "verdict": "FAIL",
+  "collation": {
+    "verdict": "PASS",
+    "expectedTextColumns": 64,
+    "collatesCAndIsText": 64,
+    "missingColumns": [],
+    "notCollatedC": [],
+    "notText": []
+  },
+  "generatedCompanions": {
+    "verdict": "PASS",
+    "expectedCompanions": 16,
+    "generatedAndText": 16,
+    "missingColumns": [],
+    "notGenerated": [],
+    "notText": [],
+    "sourceNotCollatedC": []
+  },
+  "ddl": "C:\\dev\\t70\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
+  "ddlSha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+  "ddlFiles": [
+    {
+      "file": "0002_raw_ddl_prisma_cannot_express.sql",
+      "sha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+      "statements": 52
+    },
+    {
+      "file": "0003_text_collation_is_code_unit.sql",
+      "sha256": "b830e573eb135d8c9d3594115897cca46ee0c127f87bc0e84d6cf914f40e5007",
+      "statements": 64
+    },
+    {
+      "file": "0004_text_search_folded_companions.sql",
+      "sha256": "cdfbf7708a96223f6d4e30a916a1099e260d2bb228990a0aa9489101adfe644d",
+      "statements": 17
+    }
+  ],
+  "exceptionsFile": "C:\\dev\\t70\\apps\\api\\scripts\\postgres-boot\\raw-ddl-exceptions.json",
+  "dryRun": false,
+  "counts": {
+    "files": 3,
+    "statements": 133,
+    "applied": 132,
+    "declaredSkip": 0,
+    "failed": 1,
+    "staleExceptions": 0
+  },
+  "declaredSkips": [],
+  "failures": [
+    {
+      "file": "0002_raw_ddl_prisma_cannot_express.sql",
+      "name": "ALTER TABLE \"financial_payment\" ADD CONSTRAINT \"financial_payment_discount_value_agrees_with_discount_type\"",
+      "sha256": "b98b19e988f7b34e0468d176b532a1bab77492a002562d967352e3166de97e48",
+      "statement": "ALTER TABLE \"financial_payment\" ADD CONSTRAINT \"financial_payment_discount_value_agrees_with_discount_type\" CHECK (\n  -- NONE means the column must not be read at all: it is null or zero.\n  (\"discount_type\" = 'NONE'       AND COALESCE(\"discount_value\", 0) = 0)\n  OR (\"discount_type\" = 'PERCENTAGE' AND \"discount_value\" IS NOT NULL AND \"discount_value\" >= 0 AND \"discount_value\" <= 100)\n  OR (\"discount_type\" = 'FIXED'      AND \"discount_value\" IS NOT NULL AND \"discount_value\" >= 0)\n)",
+      "error": "Invalid `prisma.$executeRawUnsafe()` invocation: | Can't reach database server at `localhost:5432` | Please make sure your database server is running at `localhost:5432`."
+    }
+  ],
+  "staleExceptions": []
+}

@@ -1,0 +1,29 @@
+{
+ "verdict": "BACKFILL APPLIED",
+ "mode": "apply",
+ "db": "m2_p66_reports_manager_src",
+ "auditJson": "C:/dev/t70/docs/docs/findings/M2-ticket70-bounded-pagination-1206/reports-manager/run1/t78-02-audit-before.json",
+ "auditRaggedSites": 1,
+ "auditAbsentEverywhereSites": 0,
+ "scopeSites": 1,
+ "writtenDocuments": 1,
+ "sites": [
+  {
+   "site": "Unit.buildingId",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 49,
+   "total": 49,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "ids": [
+    {
+     "$oid": "6b11690000000000000069a1"
+    }
+   ],
+   "modified": 1,
+   "absentAfter": 0,
+   "explicitNullAfter": 1
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+judge BEFORE --bound exit 1
+judge AFTER --bound exit 0
+judge BEFORE parity-only exit 0

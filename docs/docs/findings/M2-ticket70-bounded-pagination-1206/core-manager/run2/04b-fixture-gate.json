@@ -1,0 +1,15 @@
+{
+ "verdict": "FIXTURE NOT NORMALISED",
+ "db": "t70_cm2_mongo_src",
+ "takenAt": "2026-12-06T02:01:35.272Z",
+ "measuredSites": 202,
+ "fullyPresent": 201,
+ "raggedSites": 1,
+ "raggedDocuments": 1,
+ "absentFromEveryDocumentSites": 0,
+ "absentFromEveryDocumentDocuments": 0,
+ "sitesStillMissingSomewhere": [
+  "Unit.buildingId (1 of 49 lack it)"
+ ],
+ "howToFix": "node scripts/m2/backfill-optional-nulls.mjs <url> <db> <audit.json> --apply <journal.json> (ticket 78; reversible by backfill-optional-nulls-down.mjs with that journal)"
+}

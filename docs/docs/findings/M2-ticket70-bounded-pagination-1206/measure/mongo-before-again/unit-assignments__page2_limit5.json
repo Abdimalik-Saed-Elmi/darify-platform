@@ -1,0 +1,200 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "id": "6b0323b6616ad62493fb785c",
+        "unitNumber": "Suite 301",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "6b0323b5616ad62493fb7857",
+        "building": {
+          "id": "6b0323b5616ad62493fb7857",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "6b0323b6616ad62493fb785d",
+        "unitNumber": "Suite 302",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "6b0323b5616ad62493fb7857",
+        "building": {
+          "id": "6b0323b5616ad62493fb7857",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "6afd5938cb73743928a01ea4",
+        "unitNumber": "101",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 420,
+        "buildingId": "6afd5936cb73743928a01e2f",
+        "building": {
+          "id": "6afd5936cb73743928a01e2f",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:27.069Z",
+        "assignment": {
+          "id": "6afd5938cb73743928a01ea7",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de8",
+          "createdAt": "2026-11-18T07:52:24.337Z",
+          "updatedAt": "2026-11-18T07:52:27.069Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de8",
+            "name": "Mohamed Hassan Abdi",
+            "email": "mohamed.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "6afd593bcb73743928a01fcc",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 420,
+          "tenant": {
+            "id": "6afd593acb73743928a01fcb",
+            "displayName": "Liban Ahmed Egal",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "6afd5938cb73743928a01eaa",
+          "serviceFeeType": "FIXED",
+          "serviceFeeValue": 25,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd5938cb73743928a01eab",
+        "unitNumber": "102",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 420,
+        "buildingId": "6afd5936cb73743928a01e2f",
+        "building": {
+          "id": "6afd5936cb73743928a01e2f",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:28.086Z",
+        "assignment": {
+          "id": "6afd5938cb73743928a01ead",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de8",
+          "createdAt": "2026-11-18T07:52:24.406Z",
+          "updatedAt": "2026-11-18T07:52:28.086Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de8",
+            "name": "Mohamed Hassan Abdi",
+            "email": "mohamed.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "6afd593ccb73743928a0207c",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 420,
+          "tenant": {
+            "id": "6afd593ccb73743928a0207b",
+            "displayName": "Hamdi Farah Yusuf",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "6afd5938cb73743928a01eb0",
+          "serviceFeeType": "FIXED",
+          "serviceFeeValue": 25,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd5938cb73743928a01eb1",
+        "unitNumber": "103",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 420,
+        "buildingId": "6afd5936cb73743928a01e2f",
+        "building": {
+          "id": "6afd5936cb73743928a01e2f",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:28.186Z",
+        "assignment": {
+          "id": "6afd5938cb73743928a01eb3",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de8",
+          "createdAt": "2026-11-18T07:52:24.479Z",
+          "updatedAt": "2026-11-18T07:52:28.186Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de8",
+            "name": "Mohamed Hassan Abdi",
+            "email": "mohamed.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "6afd593ccb73743928a0208c",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 420,
+          "tenant": {
+            "id": "6afd593ccb73743928a0208b",
+            "displayName": "Said Mohamed Abdille",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "6afd5938cb73743928a01eb6",
+          "serviceFeeType": "FIXED",
+          "serviceFeeValue": 25,
+          "additionalFees": []
+        }
+      }
+    ],
+    "meta": {
+      "assigned": 43,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 12,
+      "unassigned": 6,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 2,
+      "limit": 5,
+      "totalItems": 49,
+      "totalPages": 10
+    }
+  }
+}

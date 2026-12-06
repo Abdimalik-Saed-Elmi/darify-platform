@@ -34,9 +34,35 @@ is acceptable only while the comparator is the main consumer.
 
 ## Acceptance criteria
 
-- [ ] The two paginated sites read O(page) rows on the PostgreSQL arm via the two-block plan;
+- [x] The two paginated sites read O(page) rows on the PostgreSQL arm via the two-block plan;
       the Mongo arm untouched, pinned by bytes as PR #52 pinned it
-- [ ] Exact-output tests: page boundaries at `s < M`, `s = M`, `s > M`, both directions, empty
+- [x] Exact-output tests: page boundaries at `s < M`, `s = M`, `s > M`, both directions, empty
       missing block, all-missing block
-- [ ] An affected lane re-run from nothing with a planted building-less Unit: two PASS runs
-- [ ] `tsc` clean; harness boots
+- [x] An affected lane re-run from nothing with a planted building-less Unit: two PASS runs
+- [x] `tsc` clean; harness boots
+
+## Outcome (6 December 2026, measured)
+
+Evidence: `docs/docs/findings/M2-ticket70-bounded-pagination-1206/README.md`.
+
+- **The design as planned, with the block predicate on the RELATION**: `missingRelationPagePlan` +
+  `pageAcrossMissingRelation` in `src/lib/missing-relation-sort.ts`. Per request on PostgreSQL:
+  `count(where)` and `count(where AND building is null)` in parallel, then at most two bounded
+  `findMany`s (missing block / present block, the site's ORIGINAL orderBy, skip/take in the
+  database), never one whose slice takes nothing. The blocks are cut by `building: { is: null }` /
+  `isNot: null`, not `buildingId: null` - the same LEFT JOIN NULL the sort sees (PR #52 item 4).
+  The MongoDB arm still runs its one paged query.
+- **Rows read, on a planted lane copy (49 Units, 17 Ownerships of the planted owner)**: before,
+  every PostgreSQL page read the whole matching set - 49 rows for a 1-row unit-assignments page,
+  17 for a 1-row owners/units page; after, exactly the page (1, 2, 5, 9, 20 ...), 20 cases of 20
+  within `limit`. Same pages, same order, same totals as MongoDB in all 20 (8 of them with the
+  planted Unit in the page). MongoDB arm: 20 of 20 responses byte-identical before/after.
+- Site-level tests written red first (18 of 18 red at origin/main, on the bound alone; parity
+  already held), green after; a direction-flip sabotage turns 10 of them red.
+- The sweep (`sweep-missing-relation-sorts.mjs`) knows the new `two-block` treatment and names a
+  flipped direction and an FK-only block predicate.
+- **Lanes, from nothing, twice each, planted**: m2-core-admin, m2-core-manager, m2-tenancy-people,
+  m2-admin-reports and m2-reports-manager (every lane carrying one of the three call sites) - all ten
+  builds exit 0 with every comparator report PASS, 0 undeclared, 0 stale; stability exit 0 for each
+  pair. The reports lanes need ticket 78's backfill after the plant (without it they meet F11 on
+  `reports/occupancy`, the same 20 keys ticket 69 recorded).

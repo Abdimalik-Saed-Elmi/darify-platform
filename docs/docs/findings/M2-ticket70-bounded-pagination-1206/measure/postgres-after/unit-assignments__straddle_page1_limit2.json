@@ -1,0 +1,105 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "id": "cofapdus7d08lahxn1lgr1q64",
+        "unitNumber": "T68-NO-BUILDING",
+        "floorNumber": 3,
+        "unitType": "3+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 480,
+        "buildingId": null,
+        "building": null,
+        "updatedAt": "2026-11-18T07:52:23.693Z",
+        "assignment": {
+          "id": "cn6pzrjmrxij3o2hhefiboqv9",
+          "occupancyType": "VACANT",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "cf6ogjxu5fulbt1t4u0zce1j9",
+          "createdAt": "2026-11-18T07:52:23.693Z",
+          "updatedAt": "2026-11-18T07:52:23.693Z",
+          "owner": {
+            "id": "cf6ogjxu5fulbt1t4u0zce1j9",
+            "name": "Abdirahman Warsame Ali",
+            "email": "abdirahman.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "ccwxj02dr69ff7rz1owu38jvu",
+        "unitNumber": "Suite 101",
+        "floorNumber": 1,
+        "unitType": "Other",
+        "status": "OCCUPIED",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:33:30.535Z",
+        "assignment": {
+          "id": "ckymcledlk1hhz5w34pxpaunv",
+          "occupancyType": "RENTAL",
+          "startDate": "2026-11-22T00:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "ci3fc4xeckcdri5iwe3cyha81",
+          "createdAt": "2026-11-22T17:33:30.461Z",
+          "updatedAt": "2026-11-22T17:33:30.535Z",
+          "owner": {
+            "id": "ci3fc4xeckcdri5iwe3cyha81",
+            "name": "Abdimalik Said Elmi",
+            "email": "abdimaliksaedelmi@gmail.com",
+            "phone": "+252617828260"
+          }
+        },
+        "activeLease": {
+          "id": "cr9uq9lsiuqudsoikwdkoh5xa",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 650,
+          "tenant": {
+            "id": "ced0pmma2tyaivvxsjfk71h35",
+            "displayName": "Sahra Mohamed Osman",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "cosi0kv3yeg3xtggtkfl5m00e",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 0,
+          "additionalFees": [
+            {
+              "name": "Commission",
+              "type": "PERCENTAGE",
+              "value": 8
+            }
+          ]
+        }
+      }
+    ],
+    "meta": {
+      "assigned": 43,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 12,
+      "unassigned": 6,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 1,
+      "limit": 2,
+      "totalItems": 49,
+      "totalPages": 25
+    }
+  }
+}

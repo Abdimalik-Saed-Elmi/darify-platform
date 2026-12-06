@@ -1,0 +1,13 @@
+{
+ "verdict": "FIXTURE NORMALISED",
+ "db": "m2_p66_admin_reports_src",
+ "takenAt": "2026-12-06T02:18:42.122Z",
+ "measuredSites": 430,
+ "fullyPresent": 430,
+ "raggedSites": 0,
+ "raggedDocuments": 0,
+ "absentFromEveryDocumentSites": 0,
+ "absentFromEveryDocumentDocuments": 0,
+ "sitesStillMissingSomewhere": [],
+ "howToFix": null
+}

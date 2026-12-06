@@ -1,0 +1,4 @@
+fixed exit 0
+sabotage-direction-flipped (UnitAssignmentController) exit 1
+sabotage-fk-predicate (OwnerProfileController) exit 1
+after both sabotages reverted exit 0

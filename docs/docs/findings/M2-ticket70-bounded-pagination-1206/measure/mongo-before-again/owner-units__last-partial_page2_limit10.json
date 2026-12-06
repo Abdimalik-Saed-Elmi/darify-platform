@@ -1,0 +1,241 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "ownershipId": "6afd5937cb73743928a01e6a",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e68",
+          "unitNumber": "302",
+          "floorNumber": 3,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "3+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593bcb73743928a0201c",
+        "tenant": {
+          "id": "6afd593bcb73743928a0201b",
+          "name": "Abdirashid Omar Warsame",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e6d",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      },
+      {
+        "ownershipId": "6afd5937cb73743928a01e70",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e6e",
+          "unitNumber": "303",
+          "floorNumber": 3,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "3+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd594ccb73743928a02386",
+        "tenant": {
+          "id": "6afd594bcb73743928a02385",
+          "name": "Sagal Ibrahim Ali",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e73",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      },
+      {
+        "ownershipId": "6afd5937cb73743928a01e76",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e74",
+          "unitNumber": "304",
+          "floorNumber": 3,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "3+1"
+        },
+        "occupancy": "VACANT",
+        "leaseId": null,
+        "tenant": null,
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e79",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      },
+      {
+        "ownershipId": "6afd5938cb73743928a01ed8",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5938cb73743928a01ed6",
+          "unitNumber": "101",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e30",
+            "name": "Waberi Heights"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593ccb73743928a020ac",
+        "tenant": {
+          "id": "6afd593ccb73743928a020ab",
+          "name": "Zamzam Abdullahi Omar",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5938cb73743928a01edb",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      },
+      {
+        "ownershipId": "6afd5938cb73743928a01ede",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5938cb73743928a01edc",
+          "unitNumber": "102",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e30",
+            "name": "Waberi Heights"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593ccb73743928a020bc",
+        "tenant": {
+          "id": "6afd593ccb73743928a020bb",
+          "name": "Mohamud Ali Hassan",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01ee1",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      },
+      {
+        "ownershipId": "6afd5939cb73743928a01ee4",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5939cb73743928a01ee2",
+          "unitNumber": "103",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e30",
+            "name": "Waberi Heights"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593ccb73743928a020cc",
+        "tenant": {
+          "id": "6afd593ccb73743928a020cb",
+          "name": "Deeqa Ismail Farah",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01ee7",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      },
+      {
+        "ownershipId": "6afd5939cb73743928a01eea",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5939cb73743928a01ee8",
+          "unitNumber": "104",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e30",
+            "name": "Waberi Heights"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593ccb73743928a020dc",
+        "tenant": {
+          "id": "6afd593ccb73743928a020db",
+          "name": "Hassan Yusuf Mohamed",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01eed",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      }
+    ],
+    "pagination": {
+      "page": 2,
+      "limit": 10,
+      "totalItems": 17,
+      "totalPages": 2
+    }
+  }
+}

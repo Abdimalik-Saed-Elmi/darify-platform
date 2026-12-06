@@ -1,0 +1,16 @@
+arm: lane=reports-manager plant=plant-building-less-unit.mjs backfill=1 src=m2_p66_reports_manager_src on mongodb://127.0.0.1:27743
+HEAD=ef6afddd544693ac6add3e7c0bbf822f56f2197a
+HEAD-subject=Merge pull request #79 from Abdimalik-Saed-Elmi/fix/92-post-backfill-chart-and-units
+working-tree-dirty=yes
+src/utils/mongo-filters.ts sha256=9852d0ac82fc71d6ecbb95bf4daa7fa5737963e4e6c8f7d18b4d242cf093e899 working-blob=35630887d23e912cb0dd2796ac30e82dee49db52 HEAD-blob=35630887d23e912cb0dd2796ac30e82dee49db52
+scripts/m2/backfill-optional-nulls.mjs sha256=ff3325c3b1c5703ef18384c4f190193ecea349490220e4ee3b4816d2419d0fae working-blob=69bc35c65f2c385e77b4a14664f843d3f8fab547 HEAD-blob=69bc35c65f2c385e77b4a14664f843d3f8fab547
+scripts/m2/audit-optional-scalars.mjs sha256=6c623e4c642e936e755a17ad119e60a43671fb397caf1b1199a8d2b6eeb591e6 working-blob=b72bdd15218cd681ffab9299d8ac32f2b76fae75 HEAD-blob=b72bdd15218cd681ffab9299d8ac32f2b76fae75
+notTrue carries a null arm on MongoDB (the F16 fix is IN this arm): YES
+source exit 0
+fixture-gate-at-source exit 0
+plant exit 0
+audit exit 0
+dry-run exit 0
+apply exit 0
+audit-after exit 0
+rest-of-lane exit 0

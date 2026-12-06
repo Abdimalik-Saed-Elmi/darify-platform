@@ -1,0 +1,3 @@
+STEP a (mongod replset dropdbs source) exit 0
+STEP b (plant, T69_PLANT_OWNERSHIP=1, db m2_p66_reports_manager_src) exit 0
+STEP c (pgdb ddl lane readback serve) exit 1

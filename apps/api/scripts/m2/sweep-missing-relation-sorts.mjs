@@ -20,6 +20,10 @@
  *     `building: { name: ... }` key it rides (a flipped direction is named), and - for a site
  *     declared `paged` - the `usePostgres ? {}` conditional that drops skip/take on the
  *     PostgreSQL arm (DB paging restored on both arms is named);
+ *   - `two-block` (ticket 70, the bounded successor for the PAGED sites) requires, in the same
+ *     window: a `Ticket 70` comment, a `pageAcrossMissingRelation({ ... direction: "asc"|"desc" })`
+ *     call whose direction equals the orderBy's, the relation block predicates (`building: { is:
+ *     null }` and `isNot: null`), and the `if (usePostgres)` guard that keeps MongoDB's one query;
  *   - `in-memory-sort-decides` requires the `Ticket 68` comment at the site AND the file's own
  *     explicit ADR-028 placement of building-less rows.
  * The two review sabotages are committed as controls beside this sweep's own plant:
@@ -52,8 +56,9 @@ const AFTER = 90; // lines below the site's end in which it must complete (the r
  * `usePostgres ? {}` skip/take drop on the PostgreSQL arm.
  */
 const HANDLED = [
-  { file: "src/controller/admin/owner/OwnerProfileController.ts", orderByMarker: /unit:\s*\{\s*building:\s*\{\s*name:/, treatment: "repartition", paged: true },
-  { file: "src/controller/admin/owner/UnitAssignmentController.ts", orderByMarker: /\{\s*building:\s*\{\s*name:/, treatment: "repartition", paged: true },
+  // Ticket 70: the two PAGINATED sites page the missing and present blocks separately (bounded).
+  { file: "src/controller/admin/owner/OwnerProfileController.ts", orderByMarker: /unit:\s*\{\s*building:\s*\{\s*name:/, treatment: "two-block", paged: true },
+  { file: "src/controller/admin/owner/UnitAssignmentController.ts", orderByMarker: /\{\s*building:\s*\{\s*name:/, treatment: "two-block", paged: true },
   { file: "src/services/report/occupancy-vacancy.service.ts", orderByMarker: /\{\s*building:\s*\{\s*name:/, treatment: "repartition", paged: false },
   // The response order here is selectedLeases' own in-memory sort (ADR-028 placement explicit
   // in the file, both arms); the DB order reaches the output only through both-engine ties.
@@ -99,6 +104,19 @@ const substantiates = (entry, s, text) => {
     if (entry.paged && !/usePostgres\s*\?\s*\{\}/.test(win)) {
       return `DB PAGING NOT DROPPED ON THE POSTGRESQL ARM at ${at}: a paged site must carry the \`usePostgres ? {}\` skip/take conditional, or the repartition runs on an already-cut page`;
     }
+    return null;
+  }
+  if (entry.treatment === "two-block") {
+    // Ticket 70: the bounded successor of `repartition` for a paged site. The page is read as two
+    // separately-paged blocks (the relation missing / present) on the PostgreSQL arm only.
+    if (!/Ticket 70/.test(win)) return `no Ticket 70 comment within -${BEFORE}..+${AFTER} lines of ${at}`;
+    const call = win.match(/pageAcrossMissingRelation\(\{[\s\S]{0,400}?direction:\s*["'](asc|desc)["']/);
+    if (!call) return `no pageAcrossMissingRelation({ ..., direction: "asc"|"desc" }) call within -${BEFORE}..+${AFTER} lines of ${at}`;
+    if (call[1] !== siteDir) return `TWO-BLOCK DIRECTION FLIPPED at ${at}: the orderBy sorts "${siteDir}" but pageAcrossMissingRelation is called with "${call[1]}"`;
+    if (!/building:\s*\{\s*is:\s*null\s*\}/.test(win) || !/isNot:\s*null/.test(win)) {
+      return `NO RELATION BLOCK PREDICATE at ${at}: the blocks must be cut by the relation (\`building: { is: null }\` / \`isNot: null\`), as the sort's LEFT JOIN sees it`;
+    }
+    if (!/if\s*\(usePostgres\)/.test(win)) return `the two-block read at ${at} is not guarded by \`if (usePostgres)\` - the MongoDB arm must keep its one paged query`;
     return null;
   }
   if (entry.treatment === "in-memory-sort-decides") {

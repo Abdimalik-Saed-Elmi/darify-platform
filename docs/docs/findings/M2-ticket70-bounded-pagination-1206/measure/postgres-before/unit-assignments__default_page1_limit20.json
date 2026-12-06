@@ -1,0 +1,778 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "id": "cofapdus7d08lahxn1lgr1q64",
+        "unitNumber": "T68-NO-BUILDING",
+        "floorNumber": 3,
+        "unitType": "3+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 480,
+        "buildingId": null,
+        "building": null,
+        "updatedAt": "2026-11-18T07:52:23.693Z",
+        "assignment": {
+          "id": "cn6pzrjmrxij3o2hhefiboqv9",
+          "occupancyType": "VACANT",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "cf6ogjxu5fulbt1t4u0zce1j9",
+          "createdAt": "2026-11-18T07:52:23.693Z",
+          "updatedAt": "2026-11-18T07:52:23.693Z",
+          "owner": {
+            "id": "cf6ogjxu5fulbt1t4u0zce1j9",
+            "name": "Abdirahman Warsame Ali",
+            "email": "abdirahman.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "ccwxj02dr69ff7rz1owu38jvu",
+        "unitNumber": "Suite 101",
+        "floorNumber": 1,
+        "unitType": "Other",
+        "status": "OCCUPIED",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:33:30.535Z",
+        "assignment": {
+          "id": "ckymcledlk1hhz5w34pxpaunv",
+          "occupancyType": "RENTAL",
+          "startDate": "2026-11-22T00:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "ci3fc4xeckcdri5iwe3cyha81",
+          "createdAt": "2026-11-22T17:33:30.461Z",
+          "updatedAt": "2026-11-22T17:33:30.535Z",
+          "owner": {
+            "id": "ci3fc4xeckcdri5iwe3cyha81",
+            "name": "Abdimalik Said Elmi",
+            "email": "abdimaliksaedelmi@gmail.com",
+            "phone": "+252617828260"
+          }
+        },
+        "activeLease": {
+          "id": "cr9uq9lsiuqudsoikwdkoh5xa",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 650,
+          "tenant": {
+            "id": "ced0pmma2tyaivvxsjfk71h35",
+            "displayName": "Sahra Mohamed Osman",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "cosi0kv3yeg3xtggtkfl5m00e",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 0,
+          "additionalFees": [
+            {
+              "name": "Commission",
+              "type": "PERCENTAGE",
+              "value": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "ch3jabghjd2iq1bo8wxkcywlk",
+        "unitNumber": "Suite 102",
+        "floorNumber": 1,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:33:30.568Z",
+        "assignment": {
+          "id": "cbzbcjimu48dc2bhnttcqm5bm",
+          "occupancyType": "VACANT",
+          "startDate": "2026-11-22T00:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "ci3fc4xeckcdri5iwe3cyha81",
+          "createdAt": "2026-11-22T17:33:30.568Z",
+          "updatedAt": "2026-11-22T17:33:30.568Z",
+          "owner": {
+            "id": "ci3fc4xeckcdri5iwe3cyha81",
+            "name": "Abdimalik Said Elmi",
+            "email": "abdimaliksaedelmi@gmail.com",
+            "phone": "+252617828260"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": {
+          "id": "c9frvufaj2wugoo6pwdpnwd2p",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 0,
+          "additionalFees": [
+            {
+              "name": "Commission",
+              "type": "PERCENTAGE",
+              "value": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "cnx6a38ja19epkcyypxg6h7j1",
+        "unitNumber": "Suite 201",
+        "floorNumber": 2,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "cz7zmklksxinup88d92up7uig",
+        "unitNumber": "Suite 202",
+        "floorNumber": 2,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "cziau3ww0hdhli3d5tlu6xf5u",
+        "unitNumber": "Suite 301",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "cnytwfjy1hgkk7946fwbhtq1e",
+        "unitNumber": "Suite 302",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "cpnkwwroy9ut4gsm6durg3nn0",
+        "unitNumber": "101",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 420,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:27.069Z",
+        "assignment": {
+          "id": "c9pylm25e1u7ks2eb5exe3tq1",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "c8ila6kdosocpha5isboz1bda",
+          "createdAt": "2026-11-18T07:52:24.337Z",
+          "updatedAt": "2026-11-18T07:52:27.069Z",
+          "owner": {
+            "id": "c8ila6kdosocpha5isboz1bda",
+            "name": "Mohamed Hassan Abdi",
+            "email": "mohamed.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "cuwpsr8ihkffyg9vcbzqh6j7z",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 420,
+          "tenant": {
+            "id": "c1t0vliibd9ilp752yu10rcbg",
+            "displayName": "Liban Ahmed Egal",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "c5jg30u2nvg6jdjqo4yrknr0a",
+          "serviceFeeType": "FIXED",
+          "serviceFeeValue": 25,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "cx4rxlyvwn0fr37d6rsiq8iby",
+        "unitNumber": "102",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 420,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:28.086Z",
+        "assignment": {
+          "id": "c3dyw2rh286wlmq1qx4necs82",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "c8ila6kdosocpha5isboz1bda",
+          "createdAt": "2026-11-18T07:52:24.406Z",
+          "updatedAt": "2026-11-18T07:52:28.086Z",
+          "owner": {
+            "id": "c8ila6kdosocpha5isboz1bda",
+            "name": "Mohamed Hassan Abdi",
+            "email": "mohamed.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "cbgri81b9j3f8pfsy2j0ysoxg",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 420,
+          "tenant": {
+            "id": "c8hgz62qq8jff6syfgpljvdib",
+            "displayName": "Hamdi Farah Yusuf",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "cjtmbqgoum902mcynuu01jvtw",
+          "serviceFeeType": "FIXED",
+          "serviceFeeValue": 25,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "cl4ias1pkovpom4sfzhqlba2u",
+        "unitNumber": "103",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 420,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:28.186Z",
+        "assignment": {
+          "id": "ciiiem8x6mru291g6eanw6vie",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "c8ila6kdosocpha5isboz1bda",
+          "createdAt": "2026-11-18T07:52:24.479Z",
+          "updatedAt": "2026-11-18T07:52:28.186Z",
+          "owner": {
+            "id": "c8ila6kdosocpha5isboz1bda",
+            "name": "Mohamed Hassan Abdi",
+            "email": "mohamed.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "clbofwpo7wfi7aqsun34cg783",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 420,
+          "tenant": {
+            "id": "ci5o8t8p6492zaxn07rd5pc97",
+            "displayName": "Said Mohamed Abdille",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "cn34y3m6i27e1sntafpmicspk",
+          "serviceFeeType": "FIXED",
+          "serviceFeeValue": 25,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "czuqu5celaodneyhham2qle4a",
+        "unitNumber": "104",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 420,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:24.551Z",
+        "assignment": {
+          "id": "ch1nrk9w1i5j67rzrwcxptrcx",
+          "occupancyType": "VACANT",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "c8ila6kdosocpha5isboz1bda",
+          "createdAt": "2026-11-18T07:52:24.551Z",
+          "updatedAt": "2026-11-18T07:52:24.551Z",
+          "owner": {
+            "id": "c8ila6kdosocpha5isboz1bda",
+            "name": "Mohamed Hassan Abdi",
+            "email": "mohamed.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": {
+          "id": "c2axb1q3pm9yd5l4o6iwfo9pd",
+          "serviceFeeType": "FIXED",
+          "serviceFeeValue": 25,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "ca94q4l7hjxm8qk387z5aop4g",
+        "unitNumber": "201",
+        "floorNumber": 2,
+        "unitType": "3+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 460,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:43.828Z",
+        "assignment": {
+          "id": "ctpvx4r3e28t3uhhuhejr4z8o",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "clyfw9jaag5sixx565s88ab6d",
+          "createdAt": "2026-11-18T07:52:24.626Z",
+          "updatedAt": "2026-11-18T07:52:43.828Z",
+          "owner": {
+            "id": "clyfw9jaag5sixx565s88ab6d",
+            "name": "Abdikarim Yusuf Hersi",
+            "email": "abdikarim.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "cm6yqszfsw1cuj7kahde1ylel",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 460,
+          "tenant": {
+            "id": "ciwkfc5q2a2vtfvg7fldiza2o",
+            "displayName": "Ifrah Osman Dahir",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "c1ej5niusfx8kz94iwvttez2d",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 9,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "cboo9hl153ao2uo7pbmfwdkqh",
+        "unitNumber": "202",
+        "floorNumber": 2,
+        "unitType": "3+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 460,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:44.224Z",
+        "assignment": {
+          "id": "cr0574gfps4tyyglsaasi71f8",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "clyfw9jaag5sixx565s88ab6d",
+          "createdAt": "2026-11-18T07:52:24.697Z",
+          "updatedAt": "2026-11-18T07:52:44.224Z",
+          "owner": {
+            "id": "clyfw9jaag5sixx565s88ab6d",
+            "name": "Abdikarim Yusuf Hersi",
+            "email": "abdikarim.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "c9yh1c8ig28ppxlgt6i1sovdc",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 460,
+          "tenant": {
+            "id": "c5l6y60aglwpir1vqkh0bsu5n",
+            "displayName": "Muna Hassan Ali",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "cnjfiu624hrh44vdsgmjkyavu",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 9,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "c1sxcbo2ykm8rfwika2vy1awl",
+        "unitNumber": "203",
+        "floorNumber": 2,
+        "unitType": "3+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 460,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:28.280Z",
+        "assignment": {
+          "id": "co5lzbxx1qbcjtyzmp4gy7jeo",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "clyfw9jaag5sixx565s88ab6d",
+          "createdAt": "2026-11-18T07:52:24.771Z",
+          "updatedAt": "2026-11-18T07:52:28.280Z",
+          "owner": {
+            "id": "clyfw9jaag5sixx565s88ab6d",
+            "name": "Abdikarim Yusuf Hersi",
+            "email": "abdikarim.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "cdbxlakueijl74mow71amp3ud",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 460,
+          "tenant": {
+            "id": "cojp5fcqm84x9jxiymin9bndk",
+            "displayName": "Abdinasir Ahmed Elmi",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "cvxfthv7g3q44f6vwrbhy2lo7",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 9,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "c6u5fsfts4rquy58j9gbhx1k5",
+        "unitNumber": "204",
+        "floorNumber": 2,
+        "unitType": "3+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 460,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:24.842Z",
+        "assignment": {
+          "id": "ci58y5tz6wz0xchb457h1anr6",
+          "occupancyType": "VACANT",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "clyfw9jaag5sixx565s88ab6d",
+          "createdAt": "2026-11-18T07:52:24.842Z",
+          "updatedAt": "2026-11-18T07:52:24.842Z",
+          "owner": {
+            "id": "clyfw9jaag5sixx565s88ab6d",
+            "name": "Abdikarim Yusuf Hersi",
+            "email": "abdikarim.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": {
+          "id": "cdioqa7umye3bdzvy20pg548u",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 9,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "chozicwzk4cec7n0th659w0wj",
+        "unitNumber": "G01",
+        "floorNumber": 0,
+        "unitType": "Shop",
+        "status": "OCCUPIED",
+        "monthlyRent": 500,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:26.867Z",
+        "assignment": {
+          "id": "cft77h53dl4xu120wrs6v4rug",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "cxtv3kkrlhd8q4ehcqqc581cl",
+          "createdAt": "2026-11-18T07:52:24.163Z",
+          "updatedAt": "2026-11-18T07:52:26.867Z",
+          "owner": {
+            "id": "cxtv3kkrlhd8q4ehcqqc581cl",
+            "name": "Nimco Abdi Warsame",
+            "email": "nimco.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "caxcjbp432rbsb88tgtz8jt03",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 500,
+          "tenant": {
+            "id": "cx1vez0pett6y8tb1ky4qv2c0",
+            "displayName": "Bashir Mohamed Yusuf",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "ctaqxcak1fg063ompsg61bnte",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 12,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "c5lgminow9b2joy7jedxth2ya",
+        "unitNumber": "G02",
+        "floorNumber": 0,
+        "unitType": "Shop",
+        "status": "OCCUPIED",
+        "monthlyRent": 500,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:26.959Z",
+        "assignment": {
+          "id": "c50mbw48u4lngmkd3sp2yvk9l",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "cxtv3kkrlhd8q4ehcqqc581cl",
+          "createdAt": "2026-11-18T07:52:24.232Z",
+          "updatedAt": "2026-11-18T07:52:26.959Z",
+          "owner": {
+            "id": "cxtv3kkrlhd8q4ehcqqc581cl",
+            "name": "Nimco Abdi Warsame",
+            "email": "nimco.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "czbjyhcss9ryz6al74a9xjdjd",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 500,
+          "tenant": {
+            "id": "ciib5da5xga130ock58hr88q1",
+            "displayName": "Hawa Abdullahi Hussein",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "c2lo9ani8z5arsuqafy7r0hql",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 12,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "cq6b1dxjrkttewvlevi5g2jo4",
+        "unitNumber": "G03",
+        "floorNumber": 0,
+        "unitType": "Shop",
+        "status": "OCCUPIED",
+        "monthlyRent": 550,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:27.894Z",
+        "assignment": null,
+        "activeLease": {
+          "id": "c8fs12gbhyswq582omf6brrdz",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 550,
+          "tenant": {
+            "id": "cidjuwqt0xh0041xq0usqfvr7",
+            "displayName": "Ayaan Abdi Mohamud",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": null
+      },
+      {
+        "id": "cg140zsiey528qbthm7va3hdb",
+        "unitNumber": "G04",
+        "floorNumber": 0,
+        "unitType": "Shop",
+        "status": "OCCUPIED",
+        "monthlyRent": 550,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:27.985Z",
+        "assignment": null,
+        "activeLease": {
+          "id": "cqrcl8mgz8s78s449tfi3l6d1",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 550,
+          "tenant": {
+            "id": "c3hp5u1ceqbf8t2tm0s0n2ywo",
+            "displayName": "Abdikadir Osman Ali",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": null
+      },
+      {
+        "id": "csufeiihx3t74r88mfkntqx6s",
+        "unitNumber": "101",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 350,
+        "buildingId": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "building": {
+          "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+          "name": "Hodan Towers"
+        },
+        "updatedAt": "2026-11-18T07:52:26.390Z",
+        "assignment": {
+          "id": "ctwd4ow60shvx2mcmhocjzvam",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "cf6ogjxu5fulbt1t4u0zce1j9",
+          "createdAt": "2026-11-18T07:52:22.773Z",
+          "updatedAt": "2026-11-18T07:52:26.390Z",
+          "owner": {
+            "id": "cf6ogjxu5fulbt1t4u0zce1j9",
+            "name": "Abdirahman Warsame Ali",
+            "email": "abdirahman.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "chcpruv58tqiv71n6h1rzy8a4",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 350,
+          "tenant": {
+            "id": "c98vmsj5sc1pz38sy0p9iqlev",
+            "displayName": "Hodan Abdi Farah",
+            "contactEmail": "hodan.tenant@hamarhomes.test",
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "ci6e67jtvbsb5riq2j4t8jept",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        }
+      }
+    ],
+    "meta": {
+      "assigned": 43,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 12,
+      "unassigned": 6,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 1,
+      "limit": 20,
+      "totalItems": 49,
+      "totalPages": 3
+    }
+  }
+}

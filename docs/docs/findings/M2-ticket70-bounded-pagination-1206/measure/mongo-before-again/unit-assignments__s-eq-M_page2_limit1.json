@@ -1,0 +1,76 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "id": "6b0323b6616ad62493fb7858",
+        "unitNumber": "Suite 101",
+        "floorNumber": 1,
+        "unitType": "Other",
+        "status": "OCCUPIED",
+        "monthlyRent": null,
+        "buildingId": "6b0323b5616ad62493fb7857",
+        "building": {
+          "id": "6b0323b5616ad62493fb7857",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:33:30.535Z",
+        "assignment": {
+          "id": "6b03276a616ad62493fb78d3",
+          "occupancyType": "RENTAL",
+          "startDate": "2026-11-22T00:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6b0326ec616ad62493fb78ab",
+          "createdAt": "2026-11-22T17:33:30.461Z",
+          "updatedAt": "2026-11-22T17:33:30.535Z",
+          "owner": {
+            "id": "6b0326ec616ad62493fb78ab",
+            "name": "Abdimalik Said Elmi",
+            "email": "abdimaliksaedelmi@gmail.com",
+            "phone": "+252617828260"
+          }
+        },
+        "activeLease": {
+          "id": "6b032538616ad62493fb7877",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 650,
+          "tenant": {
+            "id": "6afd593acb73743928a01f9b",
+            "displayName": "Sahra Mohamed Osman",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "6b0327a1616ad62493fb78dc",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 0,
+          "additionalFees": [
+            {
+              "name": "Commission",
+              "type": "PERCENTAGE",
+              "value": 8
+            }
+          ]
+        }
+      }
+    ],
+    "meta": {
+      "assigned": 43,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 12,
+      "unassigned": 6,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 2,
+      "limit": 1,
+      "totalItems": 49,
+      "totalPages": 49
+    }
+  }
+}

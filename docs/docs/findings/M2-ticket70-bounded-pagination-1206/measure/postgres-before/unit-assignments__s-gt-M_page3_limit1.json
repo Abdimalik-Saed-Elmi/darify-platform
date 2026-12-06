@@ -1,0 +1,65 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "id": "ch3jabghjd2iq1bo8wxkcywlk",
+        "unitNumber": "Suite 102",
+        "floorNumber": 1,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:33:30.568Z",
+        "assignment": {
+          "id": "cbzbcjimu48dc2bhnttcqm5bm",
+          "occupancyType": "VACANT",
+          "startDate": "2026-11-22T00:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "ci3fc4xeckcdri5iwe3cyha81",
+          "createdAt": "2026-11-22T17:33:30.568Z",
+          "updatedAt": "2026-11-22T17:33:30.568Z",
+          "owner": {
+            "id": "ci3fc4xeckcdri5iwe3cyha81",
+            "name": "Abdimalik Said Elmi",
+            "email": "abdimaliksaedelmi@gmail.com",
+            "phone": "+252617828260"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": {
+          "id": "c9frvufaj2wugoo6pwdpnwd2p",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 0,
+          "additionalFees": [
+            {
+              "name": "Commission",
+              "type": "PERCENTAGE",
+              "value": 8
+            }
+          ]
+        }
+      }
+    ],
+    "meta": {
+      "assigned": 43,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 12,
+      "unassigned": 6,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 3,
+      "limit": 1,
+      "totalItems": 49,
+      "totalPages": 49
+    }
+  }
+}

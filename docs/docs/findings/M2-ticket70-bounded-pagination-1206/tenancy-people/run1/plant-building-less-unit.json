@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "db": "m2_tenancy_src",
+  "plantedId": "6b14bdbd37b2f0fe4f8d40c2",
+  "unitNumber": "T68-NO-BUILDING",
+  "cloneSourceId": "6afd5936cb73743928a01e31",
+  "cloneSourceUnitNumber": "101",
+  "cloneSourceStatus": "OCCUPIED",
+  "rentalProfileCloned": true,
+  "rentalProfileStatus": "OCCUPIED",
+  "ownershipPlanted": false,
+  "ownership": null,
+  "companyId": "6afd5935cb73743928a01de2",
+  "unitsBefore": 48,
+  "unitsAfter": 49
+}
