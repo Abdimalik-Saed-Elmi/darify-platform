@@ -1,0 +1,5 @@
+lane m2-core-manager-rest, slot 5: mongod 27850 dbpath C:/dev/i121-dbs/m2-core-manager-rest-s5, PostgreSQL i121_s5, harness 4951/4952
+driver retake-core-manager.sh at 
+started 2026-12-06T13:38:30Z
+finished 2026-12-06T13:54:54Z
+RETAKE-EXIT-CODE: 0

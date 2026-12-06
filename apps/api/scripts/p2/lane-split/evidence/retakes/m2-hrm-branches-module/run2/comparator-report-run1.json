@@ -1,0 +1,903 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-06T14:13:19.546Z",
+  "lane": "m2-hrm-branches-module",
+  "splitFrom": "m2-hrm-branches",
+  "splitHalf": "module",
+  "declarationsSetAside": {
+    "differences": 0,
+    "classes": 0
+  },
+  "trees": {
+    "mongo": {
+      "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+      "dirty": false
+    },
+    "postgres": {
+      "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+      "dirty": false
+    }
+  },
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_p66_hrm_branches_mongo",
+      "endpoint": "127.0.0.1:27880",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }",
+      "lane": "m2-hrm-branches-module",
+      "servingTree": {
+        "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+        "dirty": false,
+        "dirtyPaths": [],
+        "dirtyPathCount": 0,
+        "scope": [
+          "apps/api",
+          "package.json",
+          "pnpm-lock.yaml"
+        ],
+        "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+        "measuredAt": "2026-12-01T12:00:00.000Z"
+      }
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "i121_s8",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+      "lane": "m2-hrm-branches-module",
+      "servingTree": {
+        "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+        "dirty": false,
+        "dirtyPaths": [],
+        "dirtyPathCount": 0,
+        "scope": [
+          "apps/api",
+          "package.json",
+          "pnpm-lock.yaml"
+        ],
+        "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+        "measuredAt": "2026-12-01T12:00:00.000Z"
+      }
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "Building": 4,
+      "Unit": 48,
+      "UnitType": 4,
+      "User": 14,
+      "Account": 4,
+      "Tenant": 32,
+      "Lease": 33,
+      "MaintenanceRequest": 4,
+      "StaffAssignment": 3,
+      "Facility": 0,
+      "Document": 3,
+      "Designation": 0,
+      "Allowance": 1,
+      "Deduction": 0,
+      "Employee": 5,
+      "SalaryStructure": 5,
+      "SalaryStructureAllowance": 3,
+      "SalaryStructureDeduction": 0,
+      "Payroll": 3,
+      "PayrollLine": 15,
+      "SalaryAdvance": 1,
+      "Payslip": 15
+    },
+    "postgres": {
+      "Company": 1,
+      "Building": 4,
+      "Unit": 48,
+      "UnitType": 4,
+      "User": 14,
+      "Account": 4,
+      "Tenant": 32,
+      "Lease": 33,
+      "MaintenanceRequest": 4,
+      "StaffAssignment": 3,
+      "Facility": 0,
+      "Document": 3,
+      "Designation": 0,
+      "Allowance": 1,
+      "Deduction": 0,
+      "Employee": 5,
+      "SalaryStructure": 5,
+      "SalaryStructureAllowance": 3,
+      "SalaryStructureDeduction": 0,
+      "Payroll": 3,
+      "PayrollLine": 15,
+      "SalaryAdvance": 1,
+      "Payslip": 15
+    }
+  },
+  "routeTable": {
+    "registrations": 17,
+    "readRoutes": [
+      "/api/v1/admin/branches",
+      "/api/v1/admin/branches/:branchId",
+      "/api/v1/admin/branches/:branchId/report",
+      "/api/v1/admin/branches/:branchId/units",
+      "/api/v1/admin/branches/:branchId/units/:unitId"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 63
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 198,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/[]/advanceDeduction": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/allowanceBreakdown/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/allowances/[]/allowance/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/basicSalary": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/grossSalary": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/netSalary": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/payrollLine/advanceDeduction": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/payrollLine/allowanceBreakdown/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/payrollLine/basicSalary": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/payrollLine/grossSalary": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/payrollLine/netSalary": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/payrollLine/totalAllowances": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/payrollLine/totalDeductions": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/remainingBalance": "SalaryAdvance.remainingBalance - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/totalAllowances": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/[]/totalDeductions": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/advanceDeduction": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/allowanceBreakdown/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/allowances/[]/allowance/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/basicSalary": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/grossSalary": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/lines/[]/advanceDeduction": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/lines/[]/allowanceBreakdown/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/lines/[]/basicSalary": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/lines/[]/grossSalary": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/lines/[]/netSalary": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/lines/[]/totalAllowances": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/lines/[]/totalDeductions": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/netSalary": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/payrollLine/advanceDeduction": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/payrollLine/allowanceBreakdown/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/payrollLine/basicSalary": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/payrollLine/grossSalary": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/payrollLine/netSalary": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/payrollLine/totalAllowances": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/payrollLine/totalDeductions": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/remainingBalance": "SalaryAdvance.remainingBalance - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/totalAllowances": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/totalDeductions": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "/data/metrics/outstanding": "COMPUTED MONEY, in no column, so it has no verdict of its own. The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money.",
+      "/data/metrics/overdueAmount": "COMPUTED MONEY, in no column, so it has no verdict of its own. The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money.",
+      "/data/metrics/rentCollectedMTD": "COMPUTED MONEY, in no column, so it has no verdict of its own. The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money.",
+      "/data/metrics/rentExpectedMTD": "COMPUTED MONEY, in no column, so it has no verdict of its own. The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money."
+    }
+  },
+  "differences": [],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/branches",
+      "name": "branches, default paging",
+      "left": "/api/v1/admin/branches",
+      "right": "/api/v1/admin/branches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches",
+      "name": "branches, page 1 limit 2",
+      "left": "/api/v1/admin/branches?page=1&limit=2",
+      "right": "/api/v1/admin/branches?page=1&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId",
+      "name": "branch Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/report",
+      "name": "report of Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857/report",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky/report",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units",
+      "name": "units of Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857/units",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit Suite 101 of Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb7858",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky/units/ci2bkns5ttt9onxyebiyertij",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit Suite 102 of Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb7859",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky/units/cfp80tgzqeo9o29jmmwrb96ye",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit Suite 201 of Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb785a",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky/units/cdi6fnmyqrb6fkoes3hffq4yj",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit Suite 202 of Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb785b",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky/units/ck4xw75wq4roj1rk3vpnca5ve",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit Suite 301 of Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb785c",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky/units/ce6r4f0ldm231ykeuvgxfupgy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit Suite 302 of Afgooye Homes",
+      "left": "/api/v1/admin/branches/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb785d",
+      "right": "/api/v1/admin/branches/cetgmdvv6s2hi923ngz6oefky/units/cbrhgjd5bzuyyyytabgqu9pa4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId",
+      "name": "branch Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/report",
+      "name": "report of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/report",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/report",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units",
+      "name": "units of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 101 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea4",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/czh86zrcxm21lpm1cqepl5gab",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 102 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eab",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/csqr4wahoxp4jvtktct2lneq4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 103 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eb1",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/c3oc9fbc5f1z3be6icyu5cekh",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 104 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eb7",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/ck2duj03zexo6dykuykuohwek",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 201 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/c77x5zdh72326nz5obz6gmqlx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 202 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ec4",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/cgdz9cpyg9w583bdkn8qwcsrd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 203 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eca",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/cmy5yubqjmr86qfj6jp5ujdmi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 204 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ed0",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/c9jjvczjt5i51150vul734e7g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit G01 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01e93",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/cxpzasbyhaeuqczwa1siv4j2i",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit G02 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01e9a",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/ch2lxdjzdlfk6jaecg9n0sgx6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit G03 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea0",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/cgne0bj72xc1yxlexwco1aee2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit G04 of Bakara Plaza",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea2",
+      "right": "/api/v1/admin/branches/cjbg3ueo1apou4hhq0fx7y4ip/units/cv1t1h4aanlapliiinhjkb0r1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId",
+      "name": "branch Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/report",
+      "name": "report of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/report",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/report",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units",
+      "name": "units of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 101 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5936cb73743928a01e31",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cc2cc5pqbbrase35i3b7jpdp5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 102 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5936cb73743928a01e38",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/clbuvqa6a5qa8ndv3287a8xow",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 103 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5936cb73743928a01e3e",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/c0d85juihrq1hh4ejgbwfihtu",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 104 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e44",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/c7kh0c5fjpo2mq42fzw2tqkdq",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 201 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cqzzrr7c81nex1crxozvv5ruq",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 202 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e50",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cxftdo9yk92kl6u1g00ah0k6r",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 203 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e56",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cm6fhe5k5393src36jey8kuj3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 204 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e5c",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cryu7j22257dyu7jv1zrpldc4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 301 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e62",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cowrhmq2apozofgh8ktf0fipl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 302 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e68",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/ci522ed721fyxyyay8uyjj8i9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 303 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e6e",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/ce937avc11t4jxecq7vioy2ch",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 304 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e74",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cm3hkp7eakbnk6l9tx3eysksc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 401 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e7a",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cw5f7oe6t5ulhd230avk7k9fl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 402 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e81",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cvqmtjr6t8x0qywmwqgaa4qgb",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 403 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e87",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/c54zo9wqqw1r40zogp4mz6bu8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 404 of Hodan Towers",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e2e/units/6afd5938cb73743928a01e8d",
+      "right": "/api/v1/admin/branches/ccsdk4irfywguvtb4sv7rt9ro/units/cdzg02bgsxrs24eypo3i8m2zd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId",
+      "name": "branch Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/report",
+      "name": "report of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/report",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/report",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units",
+      "name": "units of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 101 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5938cb73743928a01ed6",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/ce6w12zdqdqeciwkygql1iyd5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 102 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5938cb73743928a01edc",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cxydckwad9a5zc6ga2tjp94qd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 103 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01ee2",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/c4m6zkqp2nksin51hkwq3yg23",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 104 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01ee8",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/czovm2hkl4aqxsvwc95qsfdv1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 201 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01eee",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/curtykl8hh2gq7mqm5kve72ag",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 202 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01ef4",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cr8cliqt5szosxo71cpg739y7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 203 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01efa",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cv99fuw0pr9hoqgz8dtqigk2v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 204 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f01",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/c26g8uoh8mniwe4847brftofm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 301 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f07",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cmefqhdoo5tp8m0w15w7rqpqo",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 302 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f0d",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cldc4q1koib82p7419ciw8m75",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 303 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f13",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cbzc8hw76phgygqhabwtj2a45",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 304 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f19",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cswipjuvllu50l73e3cwl53ye",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 305 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd598fcb73743928a02bad",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cmnd2y2kue9yz9sx335bbmce9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "name": "unit 306 of Waberi Heights",
+      "left": "/api/v1/admin/branches/6afd5936cb73743928a01e30/units/6afd598fcb73743928a02bb3",
+      "right": "/api/v1/admin/branches/c0sr0zdwihfk8kfe9u4a5f9al/units/cwn79hqwc3iimfg667l6ckboa",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId",
+      "name": "branch that does not exist",
+      "left": "/api/v1/admin/branches/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/branches/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}

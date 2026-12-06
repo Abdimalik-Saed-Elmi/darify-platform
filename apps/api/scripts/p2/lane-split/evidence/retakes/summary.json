@@ -1,0 +1,690 @@
+{
+  "tool": "#121 split-lane retakes, each from nothing on its own mongod/dbpath/PostgreSQL database/ports (scripts/p2/lane-split/retake-split-lane.sh), at 8f64ccaf, clean",
+  "firstAttemptsNotCounted": [
+    "m2-core-manager-module run1 (slot 1) and m2-hrm-branches-module run1 (slot 7): exit 1 at the raw DDL step - PostgreSQL at localhost:5432 did not answer (Docker under load); re-run from nothing on slots 9 and 2",
+    "m2-core-admin-rest run1 and m2-core-admin-module run2 (slot 4): refused at the dbpath check on purpose, because another worker held harness port 4941; re-run on slots 9 and 2"
+  ],
+  "oldLaneReports": "the latest committed PASS report of each old lane on main; the halves together compare exactly as many requests",
+  "lanes": {
+    "core-admin": {
+      "module/run1": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 218,
+            "differences": 989,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 19
+            }
+          }
+        ]
+      },
+      "module/run2": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 218,
+            "differences": 989,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 19
+            }
+          }
+        ]
+      },
+      "rest/run1": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 293,
+            "differences": 71,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 38
+            }
+          }
+        ]
+      },
+      "rest/run2": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 293,
+            "differences": 71,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 38
+            }
+          }
+        ]
+      },
+      "comparisonsSumRun1": 511,
+      "comparisonsSumRun2": 511,
+      "oldLane": {
+        "f": "docs/docs/findings/P2-03-gateway-shell/lanes/core-admin/round2-comparator-report-run1.json",
+        "takenAt": "2026-12-06T06:48:16.804Z",
+        "comparisons": 511,
+        "diffs": 1060
+      }
+    },
+    "core-manager": {
+      "module/run1": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "compare1\\comparator-report.json",
+            "verdict": "PASS",
+            "comparisons": 144,
+            "differences": 1,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          },
+          {
+            "file": "compare2\\comparator-report.json",
+            "verdict": "PASS",
+            "comparisons": 144,
+            "differences": 1,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          }
+        ]
+      },
+      "module/run2": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "compare1\\comparator-report.json",
+            "verdict": "PASS",
+            "comparisons": 144,
+            "differences": 1,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          },
+          {
+            "file": "compare2\\comparator-report.json",
+            "verdict": "PASS",
+            "comparisons": 144,
+            "differences": 1,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          }
+        ]
+      },
+      "rest/run1": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "compare1\\comparator-report.json",
+            "verdict": "PASS",
+            "comparisons": 256,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 1
+            }
+          },
+          {
+            "file": "compare2\\comparator-report.json",
+            "verdict": "PASS",
+            "comparisons": 256,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 1
+            }
+          }
+        ]
+      },
+      "rest/run2": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "compare1\\comparator-report.json",
+            "verdict": "PASS",
+            "comparisons": 256,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 1
+            }
+          },
+          {
+            "file": "compare2\\comparator-report.json",
+            "verdict": "PASS",
+            "comparisons": 256,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 1
+            }
+          }
+        ]
+      },
+      "comparisonsSumRun1": 400,
+      "comparisonsSumRun2": 400,
+      "oldLane": {
+        "f": "docs/docs/findings/P2-03-gateway-shell/lanes/core-manager/round1-comparator-report-run2.json",
+        "takenAt": "2026-12-06T06:32:15.198Z",
+        "comparisons": 400,
+        "diffs": 1
+      }
+    },
+    "tenancy-people": {
+      "module/run1": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 46,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 22
+            }
+          },
+          {
+            "file": "comparator-report-run2.json",
+            "verdict": "PASS",
+            "comparisons": 46,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 22
+            }
+          }
+        ]
+      },
+      "module/run2": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 46,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 22
+            }
+          },
+          {
+            "file": "comparator-report-run2.json",
+            "verdict": "PASS",
+            "comparisons": 46,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 22
+            }
+          }
+        ]
+      },
+      "rest/run1": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 372,
+            "differences": 546,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          },
+          {
+            "file": "comparator-report-run2.json",
+            "verdict": "PASS",
+            "comparisons": 372,
+            "differences": 546,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          }
+        ]
+      },
+      "rest/run2": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 372,
+            "differences": 546,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          },
+          {
+            "file": "comparator-report-run2.json",
+            "verdict": "PASS",
+            "comparisons": 372,
+            "differences": 546,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          }
+        ]
+      },
+      "comparisonsSumRun1": 418,
+      "comparisonsSumRun2": 418,
+      "oldLane": {
+        "f": "docs/docs/findings/M2-lt-on-nullable-1206/tenancy-people/run1/comparator-report-run2.json",
+        "takenAt": "2026-12-06T04:33:07.500Z",
+        "comparisons": 418,
+        "diffs": 546
+      }
+    },
+    "hrm-branches": {
+      "module/run1": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 63,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          },
+          {
+            "file": "comparator-report-run2.json",
+            "verdict": "PASS",
+            "comparisons": 63,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          }
+        ]
+      },
+      "module/run2": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 63,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          },
+          {
+            "file": "comparator-report-run2.json",
+            "verdict": "PASS",
+            "comparisons": 63,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          }
+        ]
+      },
+      "rest/run1": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 103,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          },
+          {
+            "file": "comparator-report-run2.json",
+            "verdict": "PASS",
+            "comparisons": 103,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          }
+        ]
+      },
+      "rest/run2": {
+        "exit": "0",
+        "reports": [
+          {
+            "file": "comparator-report-run1.json",
+            "verdict": "PASS",
+            "comparisons": 103,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          },
+          {
+            "file": "comparator-report-run2.json",
+            "verdict": "PASS",
+            "comparisons": 103,
+            "differences": 0,
+            "trees": {
+              "mongo": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              },
+              "postgres": {
+                "sha": "8f64ccafad30e53f49f327cf0203f721717a7311",
+                "dirty": false
+              }
+            },
+            "setAside": {
+              "differences": 0,
+              "classes": 0
+            }
+          }
+        ]
+      },
+      "comparisonsSumRun1": 166,
+      "comparisonsSumRun2": 166,
+      "oldLane": {
+        "f": "docs/docs/findings/M2-ticket78-backfill-1205/unaffected-lane/arm-e-no-backfill/comparator-report-run2.json",
+        "takenAt": "2026-12-05T16:58:17.205Z",
+        "comparisons": 166,
+        "diffs": 0
+      }
+    }
+  }
+}
