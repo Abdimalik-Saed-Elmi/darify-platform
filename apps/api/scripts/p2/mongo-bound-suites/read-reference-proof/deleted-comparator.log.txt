@@ -1,0 +1,10 @@
+left  (MongoDB side):    http://127.0.0.1:4791  provider=mongodb database=sukaan_ab_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4792  provider=postgresql database=sukaan_pg_ab server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "the two sides do not serve the same route table, so 'the same request' has no meaning. mongo-only: [GET /api/v1/admin/buildings/:buildingId/location] ; postgres-only: []"
+}
+AB-COMPARATOR CANNOT ANSWER: the two sides do not serve the same route table, so 'the same request' has no meaning. mongo-only: [GET /api/v1/admin/buildings/:buildingId/location] ; postgres-only: []

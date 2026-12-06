@@ -24,9 +24,13 @@
  *     `areaFilesOnlyTheSurfaceImports` for the record).
  *  2. THE GRAPH of apps/api (src + scripts): static imports, re-exports, dynamic import(),
  *     require() - the TypeScript compiler's own pre-processor (ts.preProcessFile) - resolved through
- *     the "@/" alias and relative paths; vi.mock()/vi.doMock() targets (a mocked path breaks when its
- *     file is deleted); and SPAWN edges from tests and scripts: a string literal (parsed, so a path
- *     in a comment is not one) that is exactly a path to an existing file under src/ or scripts/.
+ *     the "@/" alias and relative paths (edge "import"); a string literal that IS a resolvable
+ *     specifier, loaded later by `await import(mod)` / `require(mod)` (edge "dyn" - the M2 route
+ *     walkers' MOUNTS tables); vi.mock()/vi.doMock() targets (edge "mock" - a mocked path breaks
+ *     when its file is deleted); and, from tests and scripts only, a string literal (parsed, so a
+ *     path in a comment is not one) that is exactly a path to an existing file under src/ or
+ *     scripts/ (edge "path" - a test that runs `node scripts/x.ts`, or reads a file's source to judge
+ *     it, breaks when that file goes).
  *  3. MOUNTS: a non-test, non-surface file that imports a module router (routes/admin/index.ts,
  *     Manager.Routes.ts, Branch.Routes.ts, the harness's lane-mounts.ts ...). Reach is classed:
  *        direct  a chain to the surface through no mount (it imports a controller/router itself);
