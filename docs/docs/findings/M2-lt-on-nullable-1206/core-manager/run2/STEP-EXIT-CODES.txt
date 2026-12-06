@@ -1,0 +1,7 @@
+STEP a (mongod replset) exit 0
+STEP b0 (collections out of the DMMF) exit 0
+STEP b1 (lane copy of the fixture into t95_cm2_mongo_src) exit 0
+STEP b2 (plant, T69_PLANT_OWNERSHIP=1, db t95_cm2_mongo_src) exit 0
+STEP c (pgdb ddl migrate serve) exit 0
+STEP d (compare compare2, args: ) exit 0
+STEP e (stop) exit 0

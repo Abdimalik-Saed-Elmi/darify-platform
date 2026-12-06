@@ -1,0 +1,9 @@
+{
+  database: 'sukaan_b23_test',
+  readOnly: 'countDocuments only',
+  collection: 'Lease',
+  total: 33,
+  endDateNullOrAbsent: 0,
+  endDateExplicitNull: 0,
+  endDateAbsent: 0
+}

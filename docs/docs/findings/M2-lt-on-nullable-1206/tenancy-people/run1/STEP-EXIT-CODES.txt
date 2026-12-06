@@ -1,0 +1,5 @@
+STEP a (mongod replset dropdbs source) exit 0
+STEP b (plant, ticket 68's form, db m2_tenancy_src) exit 0
+STEP c (pgdb ddl lane serve) exit 0
+STEP d (compare compare2 drift) exit 0
+STEP e (stop) exit 0

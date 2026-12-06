@@ -1,7 +1,9 @@
 /*
  * Ticket 93: what each engine answers for a NEGATED filter over an OPTIONAL field, when the field is
  * SET, an explicit NULL, or (MongoDB only) ABSENT - measured on scratch databases of the prober's own.
- * It refuses any database not named t93_*, port 27017 and the shared fixture by name.
+ * Ticket 95 extends it to the ORDER operators (lt/lte/gt/gte) on String, Float, Int and DateTime
+ * columns, alone and inside every negation and relation context, with `undefined` operands.
+ * It refuses any database not named t93_* or t95_*, port 27017 and the shared fixture by name.
  *
  *   DATABASE_URL=mongodb://127.0.0.1:<port>/t93_probe?replicaSet=<rs>&directConnection=true \
  *   DATABASE_URL_POSTGRES=postgresql://.../t93_<scratch> \
@@ -49,7 +51,6 @@ const X = "65f000000000000000000093"; // an ObjectId-shaped id no row carries
  * reported, never hidden, and does not fail the exit code; every other shape must be SAME.
  */
 type Shape = { model: "auditLog" | "companyOverride" | "company" | "user"; where: unknown; control?: string; carried?: string };
-const LT_CARRIED = "a POSITIVE lt/lte outside any negation: MongoDB's BSON order puts null first, so null MATCHES; not a negation, listed for the owner (ticket 93)";
 const SHAPES: Record<string, Shape> = {
   // field-level `not` / `notIn` over a String?
   notScalar: { model: "auditLog", where: { userName: { not: "Plain" } } },
@@ -77,8 +78,8 @@ const SHAPES: Record<string, Shape> = {
   plainIn: { model: "auditLog", where: { userName: { in: ["Plain"] } }, control: "in" },
   plainGt: { model: "auditLog", where: { userName: { gt: "B" } }, control: "gt" },
   // the ORDER operators, whose truth on a null is BSON-order dependent on MongoDB
-  plainLt: { model: "auditLog", where: { userName: { lt: "Z" } }, control: "lt", carried: LT_CARRIED },
-  plainLte: { model: "auditLog", where: { userName: { lte: "Z" } }, control: "lte", carried: LT_CARRIED },
+  plainLt: { model: "auditLog", where: { userName: { lt: "Z" } }, control: "lt (ticket 95: null matches on both after the seam)" },
+  plainLte: { model: "auditLog", where: { userName: { lte: "Z" } }, control: "lte (ticket 95)" },
   plainGte: { model: "auditLog", where: { userName: { gte: "A" } }, control: "gte" },
   notLt: { model: "auditLog", where: { userName: { not: { lt: "Z" } } } },
   NOTlt: { model: "auditLog", where: { NOT: { userName: { lt: "Z" } } } },
@@ -102,7 +103,7 @@ const SHAPES: Record<string, Shape> = {
   someNot: { model: "company", where: { overrides: { some: { revokedReason: { not: "x" } } } } },
   isNotEq: { model: "companyOverride", where: { company: { isNot: { taxNumber: "x" } } } },
   isNotNot: { model: "companyOverride", where: { company: { is: { taxNumber: { not: "x" } } } } },
-  dateLt: { model: "companyOverride", where: { endsOn: { lt: new Date("2027-01-01T00:00:00.000Z") } }, control: "lt on a date", carried: LT_CARRIED },
+  dateLt: { model: "companyOverride", where: { endsOn: { lt: new Date("2027-01-01T00:00:00.000Z") } }, control: "lt on a date (ticket 95)" },
   dateGte: { model: "companyOverride", where: { endsOn: { gte: new Date("2020-01-01T00:00:00.000Z") } }, control: "gte on a date" },
   dateNotLt: { model: "companyOverride", where: { endsOn: { not: { lt: new Date("2027-01-01T00:00:00.000Z") } } } },
   floatNOTgt: { model: "companyOverride", where: { NOT: { percent: { gt: 1 } } } },
@@ -119,11 +120,69 @@ const SHAPES: Record<string, Shape> = {
   noneNOT: { model: "company", where: { overrides: { none: { NOT: { revokedReason: "x" } } } } },
   NOTis: { model: "companyOverride", where: { NOT: { company: { is: { taxNumber: "x" } } } } },
   isNotNotIn: { model: "companyOverride", where: { company: { isNot: { taxNumber: { notIn: ["x"] } } } } },
-  noneLt: {
+  // carried by ticket 93; closed by ticket 95's positive-lt leaf (null matches lt inside the EXISTS)
+  noneLt: { model: "company", where: { overrides: { none: { endsOn: { lt: new Date("2027-01-01T00:00:00.000Z") } } } } },
+  /*
+   * TICKET 95: the order operators. MongoDB's connector sends lt/lte/gt/gte inside `$expr` with a
+   * `$ne: ["$f", "$$REMOVE"]` arm: BSON order puts null BELOW every value, so null passes lt/lte and
+   * fails gt/gte, and an absent field fails all four.
+   */
+  t95StrLtLow: { model: "auditLog", where: { userName: { lt: "B" } } },
+  t95StrLteExact: { model: "auditLog", where: { userName: { lte: "Alpha" } } },
+  t95StrGt: { model: "auditLog", where: { userName: { gt: "A" } } },
+  t95StrGtLow: { model: "auditLog", where: { userName: { gt: "" } } },
+  t95StrRange: { model: "auditLog", where: { userName: { gte: "A", lt: "Z" } } },
+  t95StrRangeGtLte: { model: "auditLog", where: { userName: { gt: "", lte: "Z" } } },
+  t95StrLtGuarded: { model: "auditLog", where: { userName: { not: null, lt: "Z" } } },
+  t95StrLtBesideNot: { model: "auditLog", where: { userName: { lt: "Z", not: "Plain" } } },
+  t95StrLtBesideIn: { model: "auditLog", where: { userName: { lt: "Z", in: ["Alpha"] } } },
+  t95StrLtBesideContains: { model: "auditLog", where: { userName: { lt: "Z", contains: "l" } } },
+  t95StrLtUnderOr: { model: "auditLog", where: { OR: [{ userName: { lt: "B" } }, { action: "never" }] } },
+  t95StrLtUnderAnd: { model: "auditLog", where: { AND: [{ userName: { lt: "Z" } }, { userName: { not: "Plain" } }] } },
+  t95StrNOTlteLow: { model: "auditLog", where: { NOT: { userName: { lte: "Alpha" } } } },
+  t95StrNOTgt: { model: "auditLog", where: { NOT: { userName: { gt: "A" } } } },
+  t95StrNotLte: { model: "auditLog", where: { userName: { not: { lte: "Alpha" } } } },
+  t95StrNotGte: { model: "auditLog", where: { userName: { not: { gte: "B" } } } },
+  t95StrNOTNOTlt: { model: "auditLog", where: { NOT: { NOT: { userName: { lt: "Z" } } } } },
+  t95StrLtUndef: { model: "auditLog", where: { userName: { lt: undefined } }, control: "lt undefined = no filter" },
+  t95StrLteUndefGte: { model: "auditLog", where: { userName: { gte: undefined, lte: "Z" } } },
+  t95StrGteUndefLte: { model: "auditLog", where: { userName: { gte: "A", lte: undefined } } },
+  t95StrNOTltUndef: { model: "auditLog", where: { NOT: { userName: { lt: undefined } } }, control: "NOT lt undefined = no filter" },
+  t95FloatLt: { model: "companyOverride", where: { percent: { lt: 10 } } },
+  t95FloatLteLow: { model: "companyOverride", where: { percent: { lte: 0 } } },
+  t95FloatGt: { model: "companyOverride", where: { percent: { gt: 1 } } },
+  t95FloatGte: { model: "companyOverride", where: { percent: { gte: -1 } } },
+  t95IntLte: { model: "companyOverride", where: { buildings: { lte: 5 } } },
+  t95IntLt: { model: "companyOverride", where: { buildings: { lt: 0 } } },
+  t95IntGte: { model: "companyOverride", where: { buildings: { gte: 0 } } },
+  t95IntNOTlte: { model: "companyOverride", where: { NOT: { buildings: { lte: 5 } } } },
+  t95DateLte: { model: "companyOverride", where: { endsOn: { lte: D } } },
+  t95DateLtEarly: { model: "companyOverride", where: { endsOn: { lt: new Date("2000-01-01T00:00:00.000Z") } } },
+  t95DateGt: { model: "companyOverride", where: { endsOn: { gt: new Date("2000-01-01T00:00:00.000Z") } } },
+  t95DateRange: { model: "companyOverride", where: { endsOn: { gte: new Date("2000-01-01T00:00:00.000Z"), lte: new Date("2027-01-01T00:00:00.000Z") } } },
+  t95DateNotLt: { model: "companyOverride", where: { endsOn: { not: { lt: new Date("2000-01-01T00:00:00.000Z") } } } },
+  t95DateLtBesideNot: { model: "companyOverride", where: { endsOn: { lt: new Date("2027-01-01T00:00:00.000Z"), not: D } } },
+  // relation contexts over a nullable child field
+  t95someLt: { model: "company", where: { overrides: { some: { endsOn: { lt: new Date("2000-01-01T00:00:00.000Z") } } } } },
+  t95everyLt: { model: "company", where: { overrides: { every: { endsOn: { lt: new Date("2000-01-01T00:00:00.000Z") } } } } },
+  t95everyLtHigh: { model: "company", where: { overrides: { every: { endsOn: { lt: new Date("2027-01-01T00:00:00.000Z") } } } } },
+  t95everyGt: { model: "company", where: { overrides: { every: { endsOn: { gt: new Date("2000-01-01T00:00:00.000Z") } } } } },
+  t95noneGt: { model: "company", where: { overrides: { none: { endsOn: { gt: new Date("2000-01-01T00:00:00.000Z") } } } } },
+  t95noneLtLow: { model: "company", where: { overrides: { none: { endsOn: { lt: new Date("2000-01-01T00:00:00.000Z") } } } } },
+  t95everyRevLt: { model: "company", where: { overrides: { every: { revokedReason: { lt: "y" } } } } },
+  t95someRevLte: { model: "company", where: { overrides: { some: { revokedReason: { lte: "a" } } } } },
+  t95NOTsomeLt: { model: "company", where: { NOT: { overrides: { some: { endsOn: { lt: new Date("2000-01-01T00:00:00.000Z") } } } } } },
+  t95NOTnoneLt: { model: "company", where: { NOT: { overrides: { none: { endsOn: { lt: new Date("2000-01-01T00:00:00.000Z") } } } } } },
+  t95NOTeveryLt: {
     model: "company",
-    where: { overrides: { none: { endsOn: { lt: new Date("2027-01-01T00:00:00.000Z") } } } },
-    carried: "a positive lt under none (an EXISTS, so not a negation context): MongoDB's null matches lt, so it is the lt owner question again; no source site writes it",
+    where: { NOT: { overrides: { every: { endsOn: { lt: new Date("2000-01-01T00:00:00.000Z") } } } } },
+    carried: "ticket 93's NOT{every} connector shape (MongoDB answers NOT{every{c}} as every{NOT c}), here over lt: not a null question; no source site writes NOT around every",
   },
+  t95isLt: { model: "companyOverride", where: { company: { is: { taxNumber: { lt: "a" } } } } },
+  t95isNotLt: { model: "companyOverride", where: { company: { isNot: { taxNumber: { lt: "a" } } } } },
+  t95isGt: { model: "companyOverride", where: { company: { is: { taxNumber: { gt: "a" } } } } },
+  t95NOTisLte: { model: "companyOverride", where: { NOT: { company: { is: { taxNumber: { lte: "a" } } } } } },
+  t95everyLtUndef: { model: "company", where: { overrides: { every: { endsOn: { lt: undefined } } } }, control: "every lt undefined = no filter" },
   // PR #80 review: `undefined` is Prisma's "no filter" and must stay one (the report's JSON drops the key)
   undefNOT: { model: "auditLog", where: { NOT: { userName: undefined } }, control: "NOT {userName: undefined}" },
   undefNOTequals: { model: "auditLog", where: { NOT: { userName: { equals: undefined } } }, control: "NOT {userName: {equals: undefined}}" },
@@ -143,8 +202,8 @@ async function main() {
   const purl = process.env.DATABASE_URL_POSTGRES ?? "";
   const mdb = murl.split("/").pop()?.split("?")[0] ?? "";
   const pdb = purl.split("/").pop()?.split("?")[0] ?? "";
-  if (!/^t93_/.test(mdb) || !/^t93_/.test(pdb) || /:27017\b/.test(murl) || /sukaan_b23_test/.test(murl + purl)) {
-    console.log(`CANNOT-ANSWER: both databases must be t93_* scratch databases off port 27017 (mongo=${mdb} pg=${pdb})`);
+  if (!/^t9[35]_/.test(mdb) || !/^t9[35]_/.test(pdb) || /:27017\b/.test(murl) || /sukaan_b23_test/.test(murl + purl)) {
+    console.log(`CANNOT-ANSWER: both databases must be t93_* or t95_* scratch databases off port 27017 (mongo=${mdb} pg=${pdb})`);
     process.exit(2);
   }
   const PG = require(path.join(__dirname, "..", "..", "node_modules", ".prisma", "client-postgres"));
