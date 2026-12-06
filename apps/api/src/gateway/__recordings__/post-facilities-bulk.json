@@ -1,0 +1,6235 @@
+{
+  "$comment": "Written by post-facilities-bulk-handover.test.ts with P2_RECORD_POST_FACILITIES_BULK=1 at the pinned ref (the last commit with POST /facilities/bulk on Express). Raw answers of the legacy app served directly; Date masked; bodies base64.",
+  "scenarios": [
+    {
+      "name": "admin 201, allowed Origin: helmet + CORS on the real request",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "http://localhost:3000"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "99"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "463"
+          ],
+          [
+            "ETag",
+            "W/\"1cf-qw1D0dw7xikgeyxNreOyfVISq8M\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6IlAyIFBvb2wiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMTgifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjQwLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjQwLjAwMFoiLCJuYW1lIjoiUDIgR3ltIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDE5In1dLCJtZXNzYWdlIjoiMiBmYWNpbGl0aWVzIGNyZWF0ZWQifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "P2 Pool",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "name": "P2 Gym",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:43.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:42.000Z",
+            "updatedAt": "2026-10-01T00:00:42.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 2,
+              "names": [
+                "P2 Pool",
+                "P2 Gym"
+              ]
+            },
+            "description": "Bulk created 2 facilities",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0020"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin 201, trimmed, descriptions, sanitised text",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "98"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "504"
+          ],
+          [
+            "ETag",
+            "W/\"1f8-qUk1+myCg5RJKQLK8iNWrWJjGY0\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6IkEgJmFtcDsgQiYjeDI3O3MgJmx0O0d5bSZndDsiLCJkZXNjcmlwdGlvbiI6IiZxdW90O29wZW4mcXVvdDsgNi0yMiIsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDE4In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo0MC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo0MC4wMDBaIiwibmFtZSI6IkxhdW5kcnkiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMTkifV0sIm1lc3NhZ2UiOiIyIGZhY2lsaXRpZXMgY3JlYXRlZCJ9"
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "A &amp; B&#x27;s &lt;Gym&gt;",
+            "description": "&quot;open&quot; 6-22",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "name": "Laundry",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:43.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:42.000Z",
+            "updatedAt": "2026-10-01T00:00:42.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 2,
+              "names": [
+                "A &amp; B&#x27;s &lt;Gym&gt;",
+                "Laundry"
+              ]
+            },
+            "description": "Bulk created 2 facilities",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0020"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin 201 behind a proxy: X-Forwarded-For decides req.ip (trust proxy 1) - the audit row and the limiter's bucket",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "99"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "261"
+          ],
+          [
+            "ETag",
+            "W/\"105-E5plJOvur0M+VilAsvm/MPBeIc4\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6IlByb3hpZWQiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMTgifV0sIm1lc3NhZ2UiOiIxIGZhY2lsaXRpZXMgY3JlYXRlZCJ9"
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "Proxied",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:41.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 1,
+              "names": [
+                "Proxied"
+              ]
+            },
+            "description": "Bulk created 1 facilities",
+            "ipAddress": "203.0.113.7",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin 201, urlencoded body",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "97"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "269"
+          ],
+          [
+            "ETag",
+            "W/\"10d-Ap/B5pJoD06IcqsSJkpJZBn7Ljg\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6IkZvcm0gU2F1bmEiLCJkZXNjcmlwdGlvbiI6ImJ5IGZvcm0iLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAxOCJ9XSwibWVzc2FnZSI6IjEgZmFjaWxpdGllcyBjcmVhdGVkIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "Form Sauna",
+            "description": "by form",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:41.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 1,
+              "names": [
+                "Form Sauna"
+              ]
+            },
+            "description": "Bulk created 1 facilities",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin 201, fifty items",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "96"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "10209"
+          ],
+          [
+            "ETag",
+            "W/\"27e1-ypHPxxDTKXLXlLFd6M477mWKacc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6IkJ1bGsgMDAiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMTgifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjQwLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjQwLjAwMFoiLCJuYW1lIjoiQnVsayAwMSIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAxOSJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6NDIuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6NDIuMDAwWiIsIm5hbWUiOiJCdWxrIDAyIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDIwIn0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo0NC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo0NC4wMDBaIiwibmFtZSI6IkJ1bGsgMDMiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMjEifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjQ2LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjQ2LjAwMFoiLCJuYW1lIjoiQnVsayAwNCIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAyMiJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6NDguMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6NDguMDAwWiIsIm5hbWUiOiJCdWxrIDA1IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDIzIn0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo1MC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo1MC4wMDBaIiwibmFtZSI6IkJ1bGsgMDYiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMjQifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjUyLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjUyLjAwMFoiLCJuYW1lIjoiQnVsayAwNyIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAyNSJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6NTQuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6NTQuMDAwWiIsIm5hbWUiOiJCdWxrIDA4IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDI2In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo1Ni4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo1Ni4wMDBaIiwibmFtZSI6IkJ1bGsgMDkiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMjcifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjU4LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjU4LjAwMFoiLCJuYW1lIjoiQnVsayAxMCIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAyOCJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MDAuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MDAuMDAwWiIsIm5hbWUiOiJCdWxrIDExIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDI5In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTowMi4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTowMi4wMDBaIiwibmFtZSI6IkJ1bGsgMTIiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMzAifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjA0LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjA0LjAwMFoiLCJuYW1lIjoiQnVsayAxMyIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAzMSJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MDYuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MDYuMDAwWiIsIm5hbWUiOiJCdWxrIDE0IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDMyIn0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTowOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTowOC4wMDBaIiwibmFtZSI6IkJ1bGsgMTUiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMzMifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjEwLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjEwLjAwMFoiLCJuYW1lIjoiQnVsayAxNiIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAzNCJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MTIuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MTIuMDAwWiIsIm5hbWUiOiJCdWxrIDE3IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDM1In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxNC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxNC4wMDBaIiwibmFtZSI6IkJ1bGsgMTgiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMzYifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjE2LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjE2LjAwMFoiLCJuYW1lIjoiQnVsayAxOSIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAzNyJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MTguMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MTguMDAwWiIsIm5hbWUiOiJCdWxrIDIwIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDM4In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToyMC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToyMC4wMDBaIiwibmFtZSI6IkJ1bGsgMjEiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwMzkifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjIyLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjIyLjAwMFoiLCJuYW1lIjoiQnVsayAyMiIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA0MCJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MjQuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MjQuMDAwWiIsIm5hbWUiOiJCdWxrIDIzIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDQxIn0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToyNi4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToyNi4wMDBaIiwibmFtZSI6IkJ1bGsgMjQiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNDIifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjI4LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjI4LjAwMFoiLCJuYW1lIjoiQnVsayAyNSIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA0MyJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MzAuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MzAuMDAwWiIsIm5hbWUiOiJCdWxrIDI2IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDQ0In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTozMi4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTozMi4wMDBaIiwibmFtZSI6IkJ1bGsgMjciLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNDUifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjM0LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjM0LjAwMFoiLCJuYW1lIjoiQnVsayAyOCIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA0NiJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MzYuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6MzYuMDAwWiIsIm5hbWUiOiJCdWxrIDI5IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDQ3In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTozOC4wMDBaIiwibmFtZSI6IkJ1bGsgMzAiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNDgifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjQwLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjQwLjAwMFoiLCJuYW1lIjoiQnVsayAzMSIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA0OSJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6NDIuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6NDIuMDAwWiIsIm5hbWUiOiJCdWxrIDMyIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDUwIn0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTo0NC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTo0NC4wMDBaIiwibmFtZSI6IkJ1bGsgMzMiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNTEifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjQ2LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjQ2LjAwMFoiLCJuYW1lIjoiQnVsayAzNCIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA1MiJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6NDguMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6NDguMDAwWiIsIm5hbWUiOiJCdWxrIDM1IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDUzIn0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTo1MC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTo1MC4wMDBaIiwibmFtZSI6IkJ1bGsgMzYiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNTQifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjUyLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjUyLjAwMFoiLCJuYW1lIjoiQnVsayAzNyIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA1NSJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6NTQuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDE6NTQuMDAwWiIsIm5hbWUiOiJCdWxrIDM4IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDU2In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTo1Ni4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMTo1Ni4wMDBaIiwibmFtZSI6IkJ1bGsgMzkiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNTcifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjU4LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjU4LjAwMFoiLCJuYW1lIjoiQnVsayA0MCIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA1OCJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDI6MDAuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDI6MDAuMDAwWiIsIm5hbWUiOiJCdWxrIDQxIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDU5In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMjowMi4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMjowMi4wMDBaIiwibmFtZSI6IkJ1bGsgNDIiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNjAifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAyOjA0LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAyOjA0LjAwMFoiLCJuYW1lIjoiQnVsayA0MyIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA2MSJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDI6MDYuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDI6MDYuMDAwWiIsIm5hbWUiOiJCdWxrIDQ0IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDYyIn0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMjowOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMjowOC4wMDBaIiwibmFtZSI6IkJ1bGsgNDUiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNjMifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAyOjEwLjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAyOjEwLjAwMFoiLCJuYW1lIjoiQnVsayA0NiIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA2NCJ9LHsiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDI6MTIuMDAwWiIsInVwZGF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDI6MTIuMDAwWiIsIm5hbWUiOiJCdWxrIDQ3IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDY1In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMjoxNC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMjoxNC4wMDBaIiwibmFtZSI6IkJ1bGsgNDgiLCJkZXNjcmlwdGlvbiI6bnVsbCwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiaWQiOiJpZDAwNjYifSx7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAyOjE2LjAwMFoiLCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAyOjE2LjAwMFoiLCJuYW1lIjoiQnVsayA0OSIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDA2NyJ9XSwibWVzc2FnZSI6IjUwIGZhY2lsaXRpZXMgY3JlYXRlZCJ9"
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "Bulk 00",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "name": "Bulk 01",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:42.000Z",
+            "updatedAt": "2026-10-01T00:00:42.000Z",
+            "name": "Bulk 02",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0020"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:44.000Z",
+            "updatedAt": "2026-10-01T00:00:44.000Z",
+            "name": "Bulk 03",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0021"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:46.000Z",
+            "updatedAt": "2026-10-01T00:00:46.000Z",
+            "name": "Bulk 04",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0022"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:48.000Z",
+            "updatedAt": "2026-10-01T00:00:48.000Z",
+            "name": "Bulk 05",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0023"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:50.000Z",
+            "updatedAt": "2026-10-01T00:00:50.000Z",
+            "name": "Bulk 06",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0024"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:52.000Z",
+            "updatedAt": "2026-10-01T00:00:52.000Z",
+            "name": "Bulk 07",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0025"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:54.000Z",
+            "updatedAt": "2026-10-01T00:00:54.000Z",
+            "name": "Bulk 08",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0026"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:56.000Z",
+            "updatedAt": "2026-10-01T00:00:56.000Z",
+            "name": "Bulk 09",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0027"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:58.000Z",
+            "updatedAt": "2026-10-01T00:00:58.000Z",
+            "name": "Bulk 10",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0028"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:00.000Z",
+            "updatedAt": "2026-10-01T00:01:00.000Z",
+            "name": "Bulk 11",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0029"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:02.000Z",
+            "updatedAt": "2026-10-01T00:01:02.000Z",
+            "name": "Bulk 12",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0030"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:04.000Z",
+            "updatedAt": "2026-10-01T00:01:04.000Z",
+            "name": "Bulk 13",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0031"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:06.000Z",
+            "updatedAt": "2026-10-01T00:01:06.000Z",
+            "name": "Bulk 14",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0032"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:08.000Z",
+            "updatedAt": "2026-10-01T00:01:08.000Z",
+            "name": "Bulk 15",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0033"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:10.000Z",
+            "updatedAt": "2026-10-01T00:01:10.000Z",
+            "name": "Bulk 16",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0034"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:12.000Z",
+            "updatedAt": "2026-10-01T00:01:12.000Z",
+            "name": "Bulk 17",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0035"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:14.000Z",
+            "updatedAt": "2026-10-01T00:01:14.000Z",
+            "name": "Bulk 18",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0036"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:16.000Z",
+            "updatedAt": "2026-10-01T00:01:16.000Z",
+            "name": "Bulk 19",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0037"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:18.000Z",
+            "updatedAt": "2026-10-01T00:01:18.000Z",
+            "name": "Bulk 20",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0038"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:20.000Z",
+            "updatedAt": "2026-10-01T00:01:20.000Z",
+            "name": "Bulk 21",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0039"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:22.000Z",
+            "updatedAt": "2026-10-01T00:01:22.000Z",
+            "name": "Bulk 22",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0040"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:24.000Z",
+            "updatedAt": "2026-10-01T00:01:24.000Z",
+            "name": "Bulk 23",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0041"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:26.000Z",
+            "updatedAt": "2026-10-01T00:01:26.000Z",
+            "name": "Bulk 24",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0042"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:28.000Z",
+            "updatedAt": "2026-10-01T00:01:28.000Z",
+            "name": "Bulk 25",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0043"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:30.000Z",
+            "updatedAt": "2026-10-01T00:01:30.000Z",
+            "name": "Bulk 26",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0044"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:32.000Z",
+            "updatedAt": "2026-10-01T00:01:32.000Z",
+            "name": "Bulk 27",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0045"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:34.000Z",
+            "updatedAt": "2026-10-01T00:01:34.000Z",
+            "name": "Bulk 28",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0046"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:36.000Z",
+            "updatedAt": "2026-10-01T00:01:36.000Z",
+            "name": "Bulk 29",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0047"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:38.000Z",
+            "updatedAt": "2026-10-01T00:01:38.000Z",
+            "name": "Bulk 30",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0048"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:40.000Z",
+            "updatedAt": "2026-10-01T00:01:40.000Z",
+            "name": "Bulk 31",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0049"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:42.000Z",
+            "updatedAt": "2026-10-01T00:01:42.000Z",
+            "name": "Bulk 32",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0050"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:44.000Z",
+            "updatedAt": "2026-10-01T00:01:44.000Z",
+            "name": "Bulk 33",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0051"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:46.000Z",
+            "updatedAt": "2026-10-01T00:01:46.000Z",
+            "name": "Bulk 34",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0052"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:48.000Z",
+            "updatedAt": "2026-10-01T00:01:48.000Z",
+            "name": "Bulk 35",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0053"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:50.000Z",
+            "updatedAt": "2026-10-01T00:01:50.000Z",
+            "name": "Bulk 36",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0054"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:52.000Z",
+            "updatedAt": "2026-10-01T00:01:52.000Z",
+            "name": "Bulk 37",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0055"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:54.000Z",
+            "updatedAt": "2026-10-01T00:01:54.000Z",
+            "name": "Bulk 38",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0056"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:56.000Z",
+            "updatedAt": "2026-10-01T00:01:56.000Z",
+            "name": "Bulk 39",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0057"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:58.000Z",
+            "updatedAt": "2026-10-01T00:01:58.000Z",
+            "name": "Bulk 40",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0058"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:00.000Z",
+            "updatedAt": "2026-10-01T00:02:00.000Z",
+            "name": "Bulk 41",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0059"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:02.000Z",
+            "updatedAt": "2026-10-01T00:02:02.000Z",
+            "name": "Bulk 42",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0060"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:04.000Z",
+            "updatedAt": "2026-10-01T00:02:04.000Z",
+            "name": "Bulk 43",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0061"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:06.000Z",
+            "updatedAt": "2026-10-01T00:02:06.000Z",
+            "name": "Bulk 44",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0062"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:08.000Z",
+            "updatedAt": "2026-10-01T00:02:08.000Z",
+            "name": "Bulk 45",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0063"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:10.000Z",
+            "updatedAt": "2026-10-01T00:02:10.000Z",
+            "name": "Bulk 46",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0064"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:12.000Z",
+            "updatedAt": "2026-10-01T00:02:12.000Z",
+            "name": "Bulk 47",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0065"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:14.000Z",
+            "updatedAt": "2026-10-01T00:02:14.000Z",
+            "name": "Bulk 48",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0066"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:16.000Z",
+            "updatedAt": "2026-10-01T00:02:16.000Z",
+            "name": "Bulk 49",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0067"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:02:19.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:02:18.000Z",
+            "updatedAt": "2026-10-01T00:02:18.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 50,
+              "names": [
+                "Bulk 00",
+                "Bulk 01",
+                "Bulk 02",
+                "Bulk 03",
+                "Bulk 04",
+                "Bulk 05",
+                "Bulk 06",
+                "Bulk 07",
+                "Bulk 08",
+                "Bulk 09",
+                "Bulk 10",
+                "Bulk 11",
+                "Bulk 12",
+                "Bulk 13",
+                "Bulk 14",
+                "Bulk 15",
+                "Bulk 16",
+                "Bulk 17",
+                "Bulk 18",
+                "Bulk 19",
+                "Bulk 20",
+                "Bulk 21",
+                "Bulk 22",
+                "Bulk 23",
+                "Bulk 24",
+                "Bulk 25",
+                "Bulk 26",
+                "Bulk 27",
+                "Bulk 28",
+                "Bulk 29",
+                "Bulk 30",
+                "Bulk 31",
+                "Bulk 32",
+                "Bulk 33",
+                "Bulk 34",
+                "Bulk 35",
+                "Bulk 36",
+                "Bulk 37",
+                "Bulk 38",
+                "Bulk 39",
+                "Bulk 40",
+                "Bulk 41",
+                "Bulk 42",
+                "Bulk 43",
+                "Bulk 44",
+                "Bulk 45",
+                "Bulk 46",
+                "Bulk 47",
+                "Bulk 48",
+                "Bulk 49"
+              ]
+            },
+            "description": "Bulk created 50 facilities",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0068"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin 201, an item name exactly at the 200 cap",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "95"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "454"
+          ],
+          [
+            "ETag",
+            "W/\"1c6-KVpIurNGYYY93Oy7mOk8esU2W7U\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6Ik5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDE4In1dLCJtZXNzYWdlIjoiMSBmYWNpbGl0aWVzIGNyZWF0ZWQifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:41.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 1,
+              "names": [
+                "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+              ]
+            },
+            "description": "Bulk created 1 facilities",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin 400, an item name over the 200 cap (#117)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "94"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "76"
+          ],
+          [
+            "ETag",
+            "W/\"4c-ARGYXYJHJ5w1BO7SWMRKV4jFNWI\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiTmFtZSBtdXN0IGJlIDIwMCBjaGFyYWN0ZXJzIG9yIGZld2VyIl19fQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 409, a stored name in the batch",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 409,
+        "statusMessage": "Conflict",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "93"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "119"
+          ],
+          [
+            "ETag",
+            "W/\"77-bTsasR2MFI+OFwMdkvGWAlkGD+4\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJPbmUgb3IgbW9yZSBmYWNpbGl0eSBuYW1lcyBhbHJlYWR5IGV4aXN0IGZvciB5b3VyIGNvbXBhbnkuIFJlbW92ZSBkdXBsaWNhdGVzIGFuZCB0cnkgYWdhaW4uIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "Fresh",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 400, items empty",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "92"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "83"
+          ],
+          [
+            "ETag",
+            "W/\"53-DPQ0+JnkITl9M+rxJG54669tl8Y\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiVG9vIHNtYWxsOiBleHBlY3RlZCBhcnJheSB0byBoYXZlID49MSBpdGVtcyJdfX0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 400, fifty-one items",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "91"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "82"
+          ],
+          [
+            "ETag",
+            "W/\"52-5QjgeS+B9Z3nh4Q/5YoaXFYOSz0\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiVG9vIGJpZzogZXhwZWN0ZWQgYXJyYXkgdG8gaGF2ZSA8PTUwIGl0ZW1zIl19fQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 400, items missing",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "90"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "89"
+          ],
+          [
+            "ETag",
+            "W/\"59-IUJvbsCM1fGVhDpfYcPs8dXjRYs\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiSW52YWxpZCBpbnB1dDogZXhwZWN0ZWQgYXJyYXksIHJlY2VpdmVkIHVuZGVmaW5lZCJdfX0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 400, items not an array",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "89"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "86"
+          ],
+          [
+            "ETag",
+            "W/\"56-CPvGKqWZhicpNZ6vUcndSUhpfZ8\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiSW52YWxpZCBpbnB1dDogZXhwZWN0ZWQgYXJyYXksIHJlY2VpdmVkIG51bWJlciJdfX0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 400, an item without a name",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "88"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "90"
+          ],
+          [
+            "ETag",
+            "W/\"5a-wTqvZbIA4nvXdZNz/H6VnIzfGN4\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiSW52YWxpZCBpbnB1dDogZXhwZWN0ZWQgc3RyaW5nLCByZWNlaXZlZCB1bmRlZmluZWQiXX19"
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 400, body an array",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "87"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "89"
+          ],
+          [
+            "ETag",
+            "W/\"59-IUJvbsCM1fGVhDpfYcPs8dXjRYs\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiSW52YWxpZCBpbnB1dDogZXhwZWN0ZWQgYXJyYXksIHJlY2VpdmVkIHVuZGVmaW5lZCJdfX0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 400, no body at all",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "86"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "89"
+          ],
+          [
+            "ETag",
+            "W/\"59-IUJvbsCM1fGVhDpfYcPs8dXjRYs\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiSW52YWxpZCBpbnB1dDogZXhwZWN0ZWQgYXJyYXksIHJlY2VpdmVkIHVuZGVmaW5lZCJdfX0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 400, user has no company",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "85"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "47"
+          ],
+          [
+            "ETag",
+            "W/\"2f-npmepqWRj7Nn9WUSEOntmo6eCQU\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJDb21wYW55IElEIHJlcXVpcmVkIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 500, malformed JSON answered by the legacy error middleware",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "84"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "56"
+          ],
+          [
+            "ETag",
+            "W/\"38-/XQQ6kNVvACivQkeFdisqxLU7rk\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVbmV4cGVjdGVkIGVuZCBvZiBKU09OIGlucHV0In0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 500, disallowed Origin answered by the legacy error middleware",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "47"
+          ],
+          [
+            "ETag",
+            "W/\"2f-C3DV1pKrFbU6jQZlt47uxMSW8+o\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJOb3QgYWxsb3dlZCBieSBDT1JTIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 500, the audit write fails after the rows",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "83"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "55"
+          ],
+          [
+            "ETag",
+            "W/\"37-nvLBi/9RRBKfAw7TcNy90BS7GEY\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGYWlsZWQgdG8gY3JlYXRlIGZhY2lsaXRpZXMifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "Half Written",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "admin 500, the facility write fails",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "82"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "55"
+          ],
+          [
+            "ETag",
+            "W/\"37-nvLBi/9RRBKfAw7TcNy90BS7GEY\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGYWlsZWQgdG8gY3JlYXRlIGZhY2lsaXRpZXMifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "401 no token, allowed Origin",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 401,
+        "statusMessage": "Unauthorized",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "http://localhost:3000"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "81"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "79"
+          ],
+          [
+            "ETag",
+            "W/\"4f-cp2RKDQg1ygv5H+6QxjOZ22cDIg\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBY2Nlc3MgZGVuaWVkLiBObyB0b2tlbiBwcm92aWRlZC4iLCJjb2RlIjoiTk9fVE9LRU4ifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "401 invalid token",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 401,
+        "statusMessage": "Unauthorized",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "80"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "65"
+          ],
+          [
+            "ETag",
+            "W/\"41-/g97jAdwtZBzC+gmBHuz+gtBNmc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJJbnZhbGlkIHRva2VuLiIsImNvZGUiOiJJTlZBTElEX1RPS0VOIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "401 expired token",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 401,
+        "statusMessage": "Unauthorized",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "79"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "89"
+          ],
+          [
+            "ETag",
+            "W/\"59-vHzB2+nJwn8apcXzQpG9t9Ca0ic\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJUb2tlbiBoYXMgZXhwaXJlZC4gUGxlYXNlIGxvZ2luIGFnYWluLiIsImNvZGUiOiJUT0tFTl9FWFBJUkVEIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "403 company switched off (COMPANY_DISABLED), admin mount",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "78"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "176"
+          ],
+          [
+            "ETag",
+            "W/\"b0-Jzj+KGMzr3WKFf0JcgBqj1xpwTU\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJZb3VyIGNvbXBhbnkgYWNjb3VudCBpcyBpbiByZWFkLW9ubHkgbW9kZS4gQ29udGFjdCB5b3VyIGFkbWluaXN0cmF0b3IgdG8gcmVuZXcgb3IgcmVhY3RpdmF0ZS4iLCJjb2RlIjoiQ09NUEFOWV9SRUFEX09OTFkiLCJyZWFzb24iOiJDT01QQU5ZX0RJU0FCTEVEIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "403 role MANAGER on the admin mount",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "77"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "143"
+          ],
+          [
+            "ETag",
+            "W/\"8f-1pueS3G++LtyPldcEz8cBAtzWKw\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBY2Nlc3MgZGVuaWVkLiBJbnN1ZmZpY2llbnQgcGVybWlzc2lvbnMuIiwiY29kZSI6IklOU1VGRklDSUVOVF9QRVJNSVNTSU9OUyIsInJlcXVpcmVkIjpbIkFETUlOIl0sImN1cnJlbnQiOiJNQU5BR0VSIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "403 role TENANT on the admin mount",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "76"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "142"
+          ],
+          [
+            "ETag",
+            "W/\"8e-0wYo038K8htcvY2OdnKpK5VPxPA\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBY2Nlc3MgZGVuaWVkLiBJbnN1ZmZpY2llbnQgcGVybWlzc2lvbnMuIiwiY29kZSI6IklOU1VGRklDSUVOVF9QRVJNSVNTSU9OUyIsInJlcXVpcmVkIjpbIkFETUlOIl0sImN1cnJlbnQiOiJURU5BTlQifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "403 role GLOBAL_ADMIN on the admin mount",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "75"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "148"
+          ],
+          [
+            "ETag",
+            "W/\"94-u9yyG0xBdN2ojLHV1sdWABV5jdw\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBY2Nlc3MgZGVuaWVkLiBJbnN1ZmZpY2llbnQgcGVybWlzc2lvbnMuIiwiY29kZSI6IklOU1VGRklDSUVOVF9QRVJNSVNTSU9OUyIsInJlcXVpcmVkIjpbIkFETUlOIl0sImN1cnJlbnQiOiJHTE9CQUxfQURNSU4ifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "manager 201, assigned building",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/manager/facilities/bulk"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "http://localhost:3000"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "74"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "473"
+          ],
+          [
+            "ETag",
+            "W/\"1d9-tretbggl9kKv9v5dbZvLJGBN7CY\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6Ik1hbmFnZXIgR3ltIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDE4In0seyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo0MC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDo0MC4wMDBaIiwibmFtZSI6Ik1hbmFnZXIgUG9vbCIsImRlc2NyaXB0aW9uIjpudWxsLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJpZCI6ImlkMDAxOSJ9XSwibWVzc2FnZSI6IjIgZmFjaWxpdGllcyBjcmVhdGVkIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "Manager Gym",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "name": "Manager Pool",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:43.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:42.000Z",
+            "updatedAt": "2026-10-01T00:00:42.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 2,
+              "names": [
+                "Manager Gym",
+                "Manager Pool"
+              ]
+            },
+            "description": "Bulk created 2 facilities",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a004",
+            "userName": "Hassan",
+            "userEmail": "manager@x.test",
+            "userRole": "MANAGER",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0020"
+          }
+        ]
+      }
+    },
+    {
+      "name": "manager 400, over the cap",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/manager/facilities/bulk"
+      },
+      "answer": {
+        "status": 400,
+        "statusMessage": "Bad Request",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "73"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "76"
+          ],
+          [
+            "ETag",
+            "W/\"4c-ARGYXYJHJ5w1BO7SWMRKV4jFNWI\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOnsiaXRlbXMiOlsiTmFtZSBtdXN0IGJlIDIwMCBjaGFyYWN0ZXJzIG9yIGZld2VyIl19fQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "manager 409, a stored name",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/manager/facilities/bulk"
+      },
+      "answer": {
+        "status": 409,
+        "statusMessage": "Conflict",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "72"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "119"
+          ],
+          [
+            "ETag",
+            "W/\"77-bTsasR2MFI+OFwMdkvGWAlkGD+4\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJPbmUgb3IgbW9yZSBmYWNpbGl0eSBuYW1lcyBhbHJlYWR5IGV4aXN0IGZvciB5b3VyIGNvbXBhbnkuIFJlbW92ZSBkdXBsaWNhdGVzIGFuZCB0cnkgYWdhaW4uIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "manager 403 MANAGER_NO_BUILDING",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/manager/facilities/bulk"
+      },
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "71"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "93"
+          ],
+          [
+            "ETag",
+            "W/\"5d-MRr9K1lQxLLCq4n8tYWK4DbcVMw\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJNYW5hZ2VyIG5vdCBhc3NpZ25lZCB0byBhbnkgYnVpbGRpbmciLCJjb2RlIjoiTUFOQUdFUl9OT19CVUlMRElORyJ9"
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "manager 404 BUILDING_NOT_FOUND (assigned building deleted)",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/manager/facilities/bulk"
+      },
+      "answer": {
+        "status": 404,
+        "statusMessage": "Not Found",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "70"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "86"
+          ],
+          [
+            "ETag",
+            "W/\"56-qv2A3leiX1o+2ia8cAIF1Kc5DeE\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBc3NpZ25lZCBidWlsZGluZyhzKSBub3QgZm91bmQiLCJjb2RlIjoiQlVJTERJTkdfTk9UX0ZPVU5EIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "manager 403 company switched off",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/manager/facilities/bulk"
+      },
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "69"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "176"
+          ],
+          [
+            "ETag",
+            "W/\"b0-Jzj+KGMzr3WKFf0JcgBqj1xpwTU\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJZb3VyIGNvbXBhbnkgYWNjb3VudCBpcyBpbiByZWFkLW9ubHkgbW9kZS4gQ29udGFjdCB5b3VyIGFkbWluaXN0cmF0b3IgdG8gcmVuZXcgb3IgcmVhY3RpdmF0ZS4iLCJjb2RlIjoiQ09NUEFOWV9SRUFEX09OTFkiLCJyZWFzb24iOiJDT01QQU5ZX0RJU0FCTEVEIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "manager 403 role ADMIN on the manager mount",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/manager/facilities/bulk"
+      },
+      "answer": {
+        "status": 403,
+        "statusMessage": "Forbidden",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "68"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "143"
+          ],
+          [
+            "ETag",
+            "W/\"8f-sqtEqesnlzlZ5raSAXYKwdxZ1mA\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBY2Nlc3MgZGVuaWVkLiBJbnN1ZmZpY2llbnQgcGVybWlzc2lvbnMuIiwiY29kZSI6IklOU1VGRklDSUVOVF9QRVJNSVNTSU9OUyIsInJlcXVpcmVkIjpbIk1BTkFHRVIiXSwiY3VycmVudCI6IkFETUlOIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "manager 401 no token",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/manager/facilities/bulk"
+      },
+      "answer": {
+        "status": 401,
+        "statusMessage": "Unauthorized",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "67"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "79"
+          ],
+          [
+            "ETag",
+            "W/\"4f-cp2RKDQg1ygv5H+6QxjOZ22cDIg\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBY2Nlc3MgZGVuaWVkLiBObyB0b2tlbiBwcm92aWRlZC4iLCJjb2RlIjoiTk9fVE9LRU4ifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "trailing slash and upper case reach the same route",
+      "request": {
+        "method": "POST",
+        "path": "/API/v1/admin/Facilities/BULK/"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "66"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "262"
+          ],
+          [
+            "ETag",
+            "W/\"106-Rd/kzPwDsZlktg6XBrTHWe57Cac\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6Ik9kZCBQYXRoIiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDE4In1dLCJtZXNzYWdlIjoiMSBmYWNpbGl0aWVzIGNyZWF0ZWQifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "Odd Path",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:41.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 1,
+              "names": [
+                "Odd Path"
+              ]
+            },
+            "description": "Bulk created 1 facilities",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          }
+        ]
+      }
+    },
+    {
+      "name": "query string is ignored",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk?companyId=665f0000000000000000c002"
+      },
+      "answer": {
+        "status": 201,
+        "statusMessage": "Created",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "65"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "259"
+          ],
+          [
+            "ETag",
+            "W/\"103-XM8udDMwYkh9WJCeHRuK0Nvwhss\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIiwibmFtZSI6IlF1ZXJ5IiwiZGVzY3JpcHRpb24iOm51bGwsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsImlkIjoiaWQwMDE4In1dLCJtZXNzYWdlIjoiMSBmYWNpbGl0aWVzIGNyZWF0ZWQifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:38.000Z",
+            "updatedAt": "2026-10-01T00:00:38.000Z",
+            "name": "Query",
+            "description": null,
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:41.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:40.000Z",
+            "updatedAt": "2026-10-01T00:00:40.000Z",
+            "action": "CREATE",
+            "entityType": "FACILITY",
+            "entityId": "id0018",
+            "newData": {
+              "count": 1,
+              "names": [
+                "Query"
+              ]
+            },
+            "description": "Bulk created 1 facilities",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0019"
+          }
+        ]
+      }
+    },
+    {
+      "name": "preflight OPTIONS, allowed Origin",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 204,
+        "statusMessage": "No Content",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "http://localhost:3000"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Allow-Methods",
+            "GET,POST,PUT,DELETE,PATCH,OPTIONS"
+          ],
+          [
+            "Access-Control-Allow-Headers",
+            "Content-Type,Authorization,X-Requested-With,Accept,Origin,Access-Control-Request-Method,Access-Control-Request-Headers,X-Utility-Company-Id"
+          ],
+          [
+            "Access-Control-Max-Age",
+            "86400"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "Content-Length",
+            "0"
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": ""
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "neighbour still on Express: GET /facilities",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/admin/facilities?search=pool"
+      },
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "64"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "213"
+          ],
+          [
+            "ETag",
+            "W/\"d5-79w1OMBaKxGy+j/XSY6Gy8R5TFk\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozNy4wMDBaIiwiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGYwMDEiLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJuYW1lIjoiRXhpc3RpbmcgUG9vbCIsImRlc2NyaXB0aW9uIjpudWxsfV19"
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "neighbour still on Express: PUT /facilities/:facilityId",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/admin/facilities/665f0000000000000000f001"
+      },
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "63"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "297"
+          ],
+          [
+            "ETag",
+            "W/\"129-abN/6rpbwg6Qvns1K66TB7Rg+/c\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjp7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjM3LjAwMFoiLCJpZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwZjAwMSIsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsIm5hbWUiOiJFeGlzdGluZyBQb29sIiwiZGVzY3JpcHRpb24iOiJyZW5hbWVkIiwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMDozOC4wMDBaIn0sIm1lc3NhZ2UiOiJGYWNpbGl0eSB1cGRhdGVkIHN1Y2Nlc3NmdWxseSJ9"
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": "renamed",
+            "updatedAt": "2026-10-01T00:00:38.000Z"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:00:40.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:39.000Z",
+            "updatedAt": "2026-10-01T00:00:39.000Z",
+            "action": "UPDATE",
+            "entityType": "FACILITY",
+            "entityId": "665f0000000000000000f001",
+            "oldData": {
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:37.000Z",
+              "id": "665f0000000000000000f001",
+              "companyId": "665f0000000000000000c001",
+              "name": "Existing Pool",
+              "description": null
+            },
+            "newData": {
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "2026-10-01T00:00:37.000Z",
+              "id": "665f0000000000000000f001",
+              "companyId": "665f0000000000000000c001",
+              "name": "Existing Pool",
+              "description": "renamed",
+              "updatedAt": "2026-10-01T00:00:38.000Z"
+            },
+            "description": "Updated facility Existing Pool",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0018"
+          }
+        ]
+      }
+    },
+    {
+      "name": "neighbour: POST under the bulk path answers the legacy 404",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/bulk/more"
+      },
+      "answer": {
+        "status": 404,
+        "statusMessage": "Not Found",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "62"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "71"
+          ],
+          [
+            "ETag",
+            "W/\"47-iwBSqopJEEDCD4vOG1d5SyLSd38\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJlcnJvciI6IlJvdXRlIG5vdCBmb3VuZCIsInBhdGgiOiIvYXBpL3YxL2FkbWluL2ZhY2lsaXRpZXMvYnVsay9tb3JlIn0="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
+      "name": "neighbour: GET on the bulk path is Express's GET /:facilityId",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/admin/facilities/bulk"
+      },
+      "answer": {
+        "status": 404,
+        "statusMessage": "Not Found",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "61"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "46"
+          ],
+          [
+            "ETag",
+            "W/\"2e-xwB/fF3ziRzTWQZLOslJuSc4yq0\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGYWNpbGl0eSBub3QgZm91bmQifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    }
+  ],
+  "rateLimit": {
+    "refusedAtRequest": 104,
+    "answer": {
+      "status": 429,
+      "statusMessage": "Too Many Requests",
+      "headers": [
+        [
+          "Content-Security-Policy",
+          "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+        ],
+        [
+          "Cross-Origin-Opener-Policy",
+          "same-origin"
+        ],
+        [
+          "Cross-Origin-Resource-Policy",
+          "same-origin"
+        ],
+        [
+          "Origin-Agent-Cluster",
+          "?1"
+        ],
+        [
+          "Referrer-Policy",
+          "no-referrer"
+        ],
+        [
+          "Strict-Transport-Security",
+          "max-age=15552000; includeSubDomains"
+        ],
+        [
+          "X-Content-Type-Options",
+          "nosniff"
+        ],
+        [
+          "X-DNS-Prefetch-Control",
+          "off"
+        ],
+        [
+          "X-Download-Options",
+          "noopen"
+        ],
+        [
+          "X-Frame-Options",
+          "SAMEORIGIN"
+        ],
+        [
+          "X-Permitted-Cross-Domain-Policies",
+          "none"
+        ],
+        [
+          "X-XSS-Protection",
+          "0"
+        ],
+        [
+          "Vary",
+          "Origin"
+        ],
+        [
+          "Access-Control-Allow-Credentials",
+          "true"
+        ],
+        [
+          "Access-Control-Expose-Headers",
+          "Content-Range,X-Content-Range"
+        ],
+        [
+          "RateLimit-Policy",
+          "100;w=900"
+        ],
+        [
+          "RateLimit-Limit",
+          "100"
+        ],
+        [
+          "RateLimit-Remaining",
+          "0"
+        ],
+        [
+          "RateLimit-Reset",
+          "900"
+        ],
+        [
+          "Retry-After",
+          "900"
+        ],
+        [
+          "Content-Type",
+          "text/html; charset=utf-8"
+        ],
+        [
+          "Content-Length",
+          "55"
+        ],
+        [
+          "ETag",
+          "W/\"37-GXzJfQEBpCBb0XTpo5yLKb1Kg+0\""
+        ],
+        [
+          "Date",
+          "<masked>"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "VG9vIG1hbnkgcmVxdWVzdHMgZnJvbSB0aGlzIElQLCBwbGVhc2UgdHJ5IGFnYWluIGxhdGVyLg=="
+    }
+  }
+}

@@ -18,3 +18,8 @@ export const facilityCreated = (data: FacilityRecord): FacilityCreatedResponse =
 export const facilityValidationRefused = (fieldErrors: Record<string, string[] | undefined>): FacilityValidationResponse => ({ success: false, error: fieldErrors });
 export const facilityRefused = (error: string): FacilityRefusalResponse => ({ success: false, error });
 export const FACILITY_CREATE_FAILED = "Failed to create facility";
+
+/** POST /facilities/bulk (#104): every created row in order, and the count in the message, as Express built it. */
+export type FacilitiesCreatedResponse = { success: true; data: FacilityRecord[]; message: string };
+export const facilitiesCreated = (data: FacilityRecord[]): FacilitiesCreatedResponse => ({ success: true, data, message: `${data.length} facilities created` });
+export const FACILITY_BULK_CREATE_FAILED = "Failed to create facilities";

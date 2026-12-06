@@ -379,6 +379,10 @@
       "decision": "move",
       "reason": "Sweeps every legacy GET BEFORE/AFTER the gateway and requires all 452 of route-inventory.json. After a port the module's reads are Nest-routed: the sweep subtracts the NestJS-registered set BY NAME (and requires that set to be exactly the ported routes), so the 452 is still accounted for; the Nest-routed reads are judged by the read comparator against the pinned arm."
     },
+    "src/gateway/post-facilities-bulk-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #104's proof for POST /facilities/bulk on both mounts, now served by NestJS: the shape of post-facilities-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/post-facilities-bulk.json, recorded from the Express route at the pinned ref (the last commit with it) and never re-recorded after the deletion; its neighbour scenarios (GET /facilities, PUT /facilities/:facilityId, the legacy 404) are re-aimed when those routes move."
+    },
     "src/gateway/post-facilities-handover.test.ts": {
       "decision": "move",
       "reason": "Issue #103's entry-condition proof for POST /facilities on both mounts, now served by NestJS. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/post-facilities.json, recorded from the Express route at the pinned ref (the last commit with it) and never re-recorded after the deletion; its neighbour scenarios (POST /facilities/bulk, GET /facilities, the legacy 404s) are re-aimed when those routes move, as gateway-fall-through's are."

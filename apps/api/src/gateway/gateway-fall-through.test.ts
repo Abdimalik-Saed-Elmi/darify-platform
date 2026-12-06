@@ -106,6 +106,7 @@ const BUILDING = "665f0000000000000000b001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
 
+const FACILITY = "665f0000000000000000f0f1";
 function fresh() {
   h.db = new FakePrisma({ schema: true });
   h.db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
@@ -175,11 +176,11 @@ function signed(body: Buffer, secret = h.webhookSecret) {
 }
 
 describe("P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte", () => {
-  it("the gateway registers only the routes the legacy app handed over (#103): POST /facilities on both mounts, nothing else", () => {
+  it("the gateway registers only the routes the legacy app handed over (#103, #104): POST /facilities and /facilities/bulk on both mounts, nothing else", () => {
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = new Set(stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`));
     // Each path appears as its legacy-chain middleware layer and its controller layer; the set holds each once.
-    expect([...routes].sort()).toEqual(["post /api/v1/admin/facilities", "post /api/v1/manager/facilities"]);
+    expect([...routes].sort()).toEqual(["post /api/v1/admin/facilities", "post /api/v1/admin/facilities/bulk", "post /api/v1/manager/facilities", "post /api/v1/manager/facilities/bulk"]);
   });
 
   it("the legacy app receives the request as Node made it: same own keys, Express 4 prototypes, extended query parsing", async () => {
@@ -302,18 +303,23 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   });
 
   // Re-aimed by #103 (P2-04 decisions.json): POST /admin/facilities is NestJS's now (post-facilities-handover.test.ts);
-  // its neighbour POST /admin/facilities/bulk is still an Express write, and still falls through.
-  it("a write: POST /admin/facilities/bulk answers identically and leaves identical rows", async () => {
-    const body = JSON.stringify({ items: [{ name: "Lift", description: "Passenger lift" }, { name: "Boiler" }] });
-    const r = { method: "POST", path: "/api/v1/admin/facilities/bulk", headers: { "content-type": "application/json", "content-length": Buffer.byteLength(body), "x-test-user": JSON.stringify(ADMIN) }, body };
-    fresh();
+  // and again by #104: POST /admin/facilities/bulk is NestJS's too (post-facilities-bulk-handover.test.ts), so the
+  // fall-through write is its neighbour PUT /admin/facilities/:facilityId, still an Express write.
+  it("a write: PUT /admin/facilities/:facilityId answers identically and leaves identical rows", async () => {
+    const body = JSON.stringify({ name: "Passenger Lift", description: "renamed", isActive: false });
+    const r = { method: "PUT", path: `/api/v1/admin/facilities/${FACILITY}`, headers: { "content-type": "application/json", "content-length": Buffer.byteLength(body), "x-test-user": JSON.stringify(ADMIN) }, body };
+    const seeded = () => {
+      fresh();
+      h.db.seed("facility", { id: FACILITY, companyId: C, name: "Lift", description: null, isActive: true, isDeleted: false });
+    };
+    seeded();
     const before = await send(arms.before, r);
     const rowsBefore = await h.db.asGlobalClient.facility.findMany({});
-    fresh();
+    seeded();
     const after = await send(arms.after, r);
     const rowsAfter = await h.db.asGlobalClient.facility.findMany({});
     expect(comparable(after)).toEqual(comparable(before));
-    expect(before.status).toBeLessThan(500);
+    expect(before.status).toBe(200);
     expect(rowsAfter).toEqual(rowsBefore);
   });
 

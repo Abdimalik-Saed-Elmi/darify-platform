@@ -26,7 +26,7 @@ import fs from "fs";
 import path from "path";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
-import { facilityCompanyCreateSchema } from "@/validation/admin/building/BuildingValidation";
+import { facilityBulkCreateSchema, facilityCompanyCreateSchema } from "@/validation/admin/building/BuildingValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 export const INVENTORY = "scripts/p2/core-writes/inventory.json";
@@ -43,6 +43,8 @@ export type Binding = {
   auxiliary: Record<string, string>;
 };
 
+const BINDINGS_CONFIG_ERROR: Exclusion = { reason: "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request" };
+
 export const BINDINGS: Record<string, Binding> = {
   "POST /api/v1/admin/facilities": {
     route: "POST /api/v1/admin/facilities",
@@ -56,13 +58,65 @@ export const BINDINGS: Record<string, Binding> = {
       "handler:text-is-sanitised": "sanitizeAll (legacy-express-app.ts) rewrites HTML-significant characters before the handler stores them",
     },
     exclusions: {
-      "guard:authenticate:CONFIG_ERROR": { reason: "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request" },
+      "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
     },
     auxiliary: {
       "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
     },
   },
+  ...facilityBindingsOnBothMounts(),
 };
+
+/*
+ * #104: THE REST OF THE FACILITY WRITES WITHOUT A PATH PARAMETER, ON BOTH MOUNTS, and the manager mount of
+ * POST /facilities (a follow-up of the #132 review: that mount had no binding). Both mounts serve ONE
+ * Express router (FacilityCompany.Routes.ts), so a route's two bindings differ only in the mount's guard
+ * chain: the admin mount authorize(ADMIN) (src/routes/admin/index.ts), the manager mount checkRole([MANAGER])
+ * then requireManagerScope (Manager.Routes.ts) - whose two refusals no derivation produces, so they are
+ * named here as the mount's own branches and pinned by a scenario each.
+ *
+ * A branch the frozen tag vocabulary (run.ts tagMet) cannot judge is EXCLUDED WITH THE SCENARIO THAT PINS
+ * IT: run.ts then fails the run unless that scenario passed - identical on both arms, with the status its
+ * request expects. Nothing is dropped; the judgement is the scenario's own instead of a tag's.
+ */
+function facilityBindingsOnBothMounts(): Record<string, Binding> {
+  const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const managerScopePinned = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
+    "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
+  };
+  const createBranches = {
+    "handler:2xx": "createCompanyFacility answers 201 (FacilityCompanyController.ts at the pinned ref; NestJS FacilityController at HEAD)",
+    "handler:unique-violation-409": "P2002 on @@unique([companyId, name]) answers 409 (isUniqueConstraintViolation)",
+    "handler:audit-write-fails-after-row": "prisma.facility.create, THEN createAuditLog, no transaction: a failing audit write leaves the row and answers 500",
+    "handler:text-is-sanitised": "sanitizeAll (legacy-express-app.ts) rewrites HTML-significant characters before the handler stores them",
+  };
+  const bulkBranches = {
+    "handler:2xx": "createCompanyFacilitiesBulk answers 201 with every row (FacilityCompanyController.ts at the pinned ref; NestJS FacilityController at HEAD)",
+    "handler:unique-violation-409": "P2002 inside the array transaction - a stored name or a name twice in the batch - answers 409 and writes nothing",
+    "handler:audit-write-fails-after-row": "the array transaction commits, THEN createAuditLog runs outside it: a failing audit write leaves the rows and answers 500 (a one-item batch, so the tag's one-row check reads it)",
+    "handler:text-is-sanitised-in-items": "sanitizeAll rewrites HTML-significant characters inside items[] before the handler stores them",
+  };
+  const bulkExclusions = {
+    "validation:items:too-short": { reason: "items is an array: its min(1) refusal is an EMPTY ARRAY, which run.ts tagMet's too-short kind (a string) cannot read", pinnedBy: "refuse-items-empty" },
+    "handler:text-is-sanitised-in-items": { reason: "run.ts tagMet reads a top-level `name`; the bulk body carries the names in items[]", pinnedBy: "create-html-significant-characters" },
+  };
+  const bind = (route: string, scenarios: string, admits: Binding["admits"], zod: z.ZodTypeAny, branches: Record<string, string>, exclusions: Record<string, Exclusion>): Binding => ({
+    route, scenarios, admits, zod, handlerBranches: branches, exclusions: { ...AUTH_EXCLUSION, ...exclusions }, auxiliary: LOGOUT,
+  });
+  return {
+    "POST /api/v1/manager/facilities": bind("POST /api/v1/manager/facilities", "scripts/p2/write-comparator/scenarios-manager-facilities.json", MANAGER, facilityCompanyCreateSchema, { ...createBranches, ...managerScope }, managerScopePinned),
+    "POST /api/v1/admin/facilities/bulk": bind("POST /api/v1/admin/facilities/bulk", "scripts/p2/write-comparator/scenarios-admin-facilities-bulk.json", ADMIN, facilityBulkCreateSchema, bulkBranches, bulkExclusions),
+    "POST /api/v1/manager/facilities/bulk": bind("POST /api/v1/manager/facilities/bulk", "scripts/p2/write-comparator/scenarios-manager-facilities-bulk.json", MANAGER, facilityBulkCreateSchema, { ...bulkBranches, ...managerScope }, { ...bulkExclusions, ...managerScopePinned }),
+  };
+}
 
 // ---- the derivations ------------------------------------------------------------------------------------
 const read = (rel: string) => fs.readFileSync(path.join(API_ROOT, rel), "utf8");
