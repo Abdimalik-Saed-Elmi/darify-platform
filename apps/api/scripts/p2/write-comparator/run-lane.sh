@@ -194,18 +194,31 @@ if has compare2; then
   say "clean twice: both PASS, reports byte-identical"
 fi
 if has plants; then
-  summary="["
-  bad=0
-  for plant in omitted-column row-differs-from-response audit-json-content audit-row-dropped extra-model-write 5xx-both; do
+  ALL_PLANTS="omitted-column row-differs-from-response audit-json-content audit-row-dropped extra-model-write 5xx-both"
+  # P2_PLANTS re-takes a subset (e.g. one plant whose run could not answer); plants.json is always
+  # written from ALL six plants' own committed reports, each read for its verdict, exit code and landing.
+  for plant in ${P2_PLANTS:-$ALL_PLANTS}; do
     load "plant-$plant"
     run_once "$OUT/report-plant-$plant.json" "--plant=$plant"
-    landed="$(node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));process.stdout.write(String(Boolean(r.plant&&r.plant.landed)))" "$(winpath "$OUT/report-plant-$plant.json")")"
-    red=false; [ "$RUN_RC" -eq 1 ] && [ "$landed" = true ] && red=true
-    [ "$red" = true ] || bad=$((bad + 1))
-    summary="$summary{\"plant\":\"$plant\",\"exitCode\":$RUN_RC,\"verdict\":\"$RUN_VERDICT\",\"landed\":$landed,\"red\":$red},"
   done
-  printf '%s]\n' "${summary%,}" > "$OUT/plants.json"
-  [ "$bad" -eq 0 ] || fail "$bad plant(s) did not turn the verdict red with the plant landed; see $OUT/plants.json"
+  (cd "$API" && node -e "
+    const fs = require('fs'), path = require('path');
+    const out = process.argv[1], rows = [];
+    let bad = 0;
+    for (const plant of process.argv.slice(2)) {
+      const f = path.join(out, 'report-plant-' + plant + '.json');
+      if (!fs.existsSync(f)) { rows.push({ plant, report: null, red: false }); bad++; continue; }
+      const r = JSON.parse(fs.readFileSync(f, 'utf8'));
+      const landed = Boolean(r.plant && r.plant.landed);
+      const red = r.verdict === 'FAIL' && r.exitCode === 1 && landed;
+      if (!red) bad++;
+      rows.push({ plant, report: 'report-plant-' + plant + '.json', verdict: r.verdict, exitCode: r.exitCode ?? null, landed, evidence: r.plant ? r.plant.evidence : null, failedScenarios: r.failedScenarios ?? null, red });
+    }
+    fs.writeFileSync(path.join(out, 'plants.json'), JSON.stringify({ allRedAndLanded: bad === 0, plants: rows }, null, 2) + '\n');
+    process.exit(bad ? 1 : 0);
+  " "$(winpath "$OUT")" $ALL_PLANTS)
+  rc=$?
+  [ "$rc" -eq 0 ] || fail "a plant did not turn the verdict red with the plant landed; see $OUT/plants.json"
   say "every plant landed and turned the verdict red"
 fi
 if has stop; then

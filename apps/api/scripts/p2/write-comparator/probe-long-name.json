@@ -1,0 +1,46 @@
+{
+  "$comment": "P2-02 (issue #100): a PROBE, not the gate file. One create whose name is 3005 characters of incompressible text. MongoDB 8.2 has no index-key size limit; a PostgreSQL btree entry is limited to about 2704 bytes, and Facility has @@unique([companyId, name]). If the arms answer differently, that is a real Mongo-vs-Postgres difference of POST /facilities, reported as found - never masked, and kept out of the gate file so the instrument's own proof stays separate from the finding.",
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/facilities",
+  "inventory": "scripts/p2/core-writes/inventory.json",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    }
+  },
+  "naturalKeys": {
+    "Facility": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "requiredCovers": [
+    "2xx"
+  ],
+  "scenarios": [
+    {
+      "name": "probe-name-longer-than-a-btree-entry",
+      "covers": [
+        "2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Long 8bd260b3bb6f97f97aefd3e45c93b65aa54e6293cedf29a7d4accf1487e9827c13dcd3a044e2d77794fd064299f4469363a0ff5d6d6e9fcfcb34dbbbc9d41ac168d8cf8f5c68658459dd1863c3575da56130385fe1abfeb4aa6f72fe3568048976feb7d8f5d1aa529949e622a6cbc841dabd991db1c0307a4b7eae5cefe3db6ff01aa064499a5fcfb8eaba0fe430d45a90187cd295a787492ddde886f8872d8db36d6572da370c7c947d27d7f918fe1a45a0b91c05b5d502b4d7623fd53640c6cee73bc22a3b1df46ad9457141e536fb059c6c42614d662cfd5b1d20489d4c5a5ee8da56ba113f9a5b5dd6081795e93155cae678139bee8b3edc67cbf3b3b9dc382add2758affc508d27893c454c6f6d038bebf97ab17019a31e37396d4ea50fea5dc4457fad293b43226337d283acfda76d9d6fed770f0e37b5caad86aee392c926f4e4ecb6cfd4840302f62338272cd116d89239ca9f388730604931660b3c150d37bec1f7786f982ea6ca713d86c2851948fc96418a6065f7f11c68bbfe1e4f14d33ce374adfc648d72c3d2696c1c722f96db9837c4acca88be1b84658e0614bb71637e614d70c6c9a4949ed79d4d17f8c581006417759d2b1c747b51e87dfa0cf6e2832d08849e069fc27ab8ba35d1bd7a02fe5e752ecd8b7282f6e60d76c7a297e1523eb71b0378b1aebd4431827df9925a6d38c2789776b75c8e51808b3b16abf60340796f4a26c567afd975524aed2e87202d40729bcc5a3bd8c4c359c85e2f5c5f37eb7f726cf60b9b03ef6fbe24d86d7d2fcf1ce75cba5d0e28e09923d419135a88224ccf6123760f300bfff115bf071262f1049185b803fea405f81cc4b96d7bc374a5b7fc2c1b049c73a89b3839ecc6b4ab3297331439bddec94b1554232c3aa1008b9542087fdd46cc6258732e38f6a6a15d65526758b1da334b298b8db4d721e07d7a023bbcfb6b736b7aa8a09c3fd759de81398bb6def410c57232e4c8e5912a01b92a1d1c322a3bc6a79d684d0f92d9292eacff1fa6179aa2691d1e75234455259450c76a0c8451a82a4eef7823ee413bfbb748907f30c045059a303eb080658b16400ad8ff4dbbcd19c61f935a768526d5260c1e5a69c98553b5efa2676f1a7a20fdef3650267ba9d98e9b30d16e4aa584e217fc66adae26c760f8266e447133bb549f539a996e5e48e88b15ce335ff75e1550d88cbab325776093fb9b0d770d84b8b165fc55e91d1ba368d224dd3ba56adac5fba0e07a680973f97525bab902daca49170fa279e1e4acb159ad0c8a6dec46716a69b47d76478d4eab82c1b03700325a63ee5b34c9430800ab438f1568d79d73263f7029aa2635fffe7dad617b403d5f6b73b0f92352bb5994c476b153085c12ed46ebbaaed1f668e48f984e47652caa9e3ad3a1abc3ff00814eb085c968f7671d7e9c71140b928e03ad2deb9e83feaea8d90e11e49ee1a7f6e1c832c0a37d774199c462be60445f1e58fdf85c12d35b5f8afdb436462a2861c700a085b76b1cadc708fc0388e1dd2660d0168379c82f66fd5ed070d7328cee39650dab2ef0e0e52d33cbe9e10175b86d01075afdfdd850adb59fbe88be75eca8f948df95041b1558887bbdd852a8a0bc7d790acc53d05c20a15956918c4429974fd8582e556c37057e1faf4668946e9b2a9941952ff340aedd96197dac0d5882cb5e2b608f0da88590260f774036caf904f130135f2135e6ac07848e508bd2b05f224b61275862ed8309db0558a83540851e1585e6ae7e657fe234c47e19a1be0967c94cc55a523af15992fd36547902acd4a76124e88121821fd1e87082f987c737528cd3972435c6bbe847c1c770b2b7dc782b62573c50434e9631dfbbb50168607b37984bda65c36ed7dec655f3f3300ebb666bc93637c3ffa85c662bab2ca5b6faac6da318b114da9e9960f7d3bb23be63a57342080bb57bf4b2d22d32694d381b1fcc7f016f32c13e86d5548765c83024d09eb795a1a4f956db2d4a4536664037789aa8df907c2077253074932a540e20b51f327d42584d399e18fc27bf76053c9ee3a0bc1b11f29961355bd9b376830a70c977050b46d5537abdec49737d6449038436ee"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    }
+  ]
+}

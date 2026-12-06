@@ -1,0 +1,152 @@
+{
+  "allRedAndLanded": true,
+  "plants": [
+    {
+      "plant": "omitted-column",
+      "report": "report-plant-omitted-column.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "plant:omitted-column"
+        ]
+      },
+      "failedScenarios": [
+        "create-name-only",
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "refuse-duplicate-name"
+      ],
+      "red": true
+    },
+    {
+      "plant": "row-differs-from-response",
+      "report": "report-plant-row-differs-from-response.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "plant:row-differs-from-response"
+        ]
+      },
+      "failedScenarios": [
+        "create-name-only",
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "refuse-duplicate-name",
+        "partial-failure-audit-write"
+      ],
+      "red": true
+    },
+    {
+      "plant": "audit-json-content",
+      "report": "report-plant-audit-json-content.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "plant:audit-json-content"
+        ]
+      },
+      "failedScenarios": [
+        "create-name-only",
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "refuse-duplicate-name"
+      ],
+      "red": true
+    },
+    {
+      "plant": "audit-row-dropped",
+      "report": "report-plant-audit-row-dropped.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "plant:audit-row-dropped"
+        ]
+      },
+      "failedScenarios": [
+        "create-name-only",
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "refuse-duplicate-name"
+      ],
+      "red": true
+    },
+    {
+      "plant": "extra-model-write",
+      "report": "report-plant-extra-model-write.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "plant:extra-model-write"
+        ]
+      },
+      "failedScenarios": [
+        "create-name-only",
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "refuse-duplicate-name",
+        "partial-failure-audit-write"
+      ],
+      "red": true
+    },
+    {
+      "plant": "5xx-both",
+      "report": "report-plant-5xx-both.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create",
+          "fault:Facility.create"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "fault:Facility.create"
+        ]
+      },
+      "failedScenarios": [
+        "create-name-only",
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "refuse-duplicate-name"
+      ],
+      "red": true
+    }
+  ]
+}

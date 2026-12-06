@@ -1,0 +1,1 @@
+index row size 3048 exceeds btree version 4 maximum 2704 for index 
