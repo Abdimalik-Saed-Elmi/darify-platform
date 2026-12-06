@@ -1,0 +1,11 @@
+round 1 mongo side: [harness:mongodb] GATEWAY: the request handler is the NestJS gateway (legacy app as its fallback); @nestjs/core 11.2.12
+round 1 postgres side: [harness:postgresql] GATEWAY: the request handler is the NestJS gateway (legacy app as its fallback); @nestjs/core 11.2.12
+round 1 run 1: verdict PASS comparisons=71
+round 1 run 2: verdict PASS comparisons=71
+round 1 compare step exit 0
+dropped p203_global_platform_pg (exit 0)
+removed dbpath C:/dev/p203-lanes/global-platform-mongo (exit 0)
+port 27931 after: free
+port 4931 after: free
+port 4932 after: free
+LANE global-platform verdict exit 0
