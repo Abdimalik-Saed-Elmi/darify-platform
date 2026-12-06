@@ -14,17 +14,22 @@
 #   ddl       the raw DDL (0002-0004) applied
 #   load      fixture-lane.ts: p202_src -> the MongoDB arm (p202_mongo) and the PostgreSQL arm,
 #             derived ids, legacy_id carried; then the source's indexes copied onto the MongoDB arm
-#   serve     the two arms (serve-arm.ts), each node process started by Start-Process with its PID
-#             recorded, clock frozen on both (freeze-clock.cjs), each stating its live identity
+#   serve     the two arms (serve-arm.ts: createLegacyExpressApp behind the NestJS gateway), each node
+#             process started by Start-Process with its PID recorded, clock frozen on both
+#             (freeze-clock.cjs), each stating its live identity
 #   compare   run.ts on the fixture as loaded: report-run1.json
-#   compare2  the fixture RE-LOADED, run.ts again: report-run2.json; cmp run1 run2 must be identical
-#   plants    for each plant: fixture re-loaded, run.ts --plant=<name>; each must exit 1 with its
-#             report's plant.landed = true. plants.json records every one
+#   compare2  the fixture RE-LOADED and the arms RESTARTED, run.ts again: report-run2.json; cmp run1
+#             run2 must be identical
+#   plants    for each plant: fixture re-loaded, arms restarted, run.ts --plant=<name>; each must exit 1
+#             with its report's plant.landed = true. plants.json records every one (P2_PLANTS = a subset)
+#
+# The arms are restarted before every run after the first, so each run starts with the legacy app's
+# in-memory state (the rate limiter's counts, the token blacklist) empty on both, as the first does.
 #   stop      every PID in <outdir>/pids stopped, BY PID, and nothing else
 #   dropdbs   the PostgreSQL database dropped
 #
 # Environment overrides: P2_MONGO_PORT, P2_PG_DB, P2_ARM_MONGO_PORT (4821), P2_ARM_PG_PORT (4822),
-# P2_SCENARIOS (default scenarios-admin-facilities.json beside this file).
+# P2_ROUTE (default "POST /api/v1/admin/facilities"; its scenario file is the one bindings.ts pins).
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 every step crossed, 1 a step answered FAIL, 2 a step could
 # not answer. Each run.ts verdict is read from its JSON report AND its exit code, which must agree.
@@ -47,7 +52,7 @@ PG_USER="${M2_PG_USER:-sukaan}"
 PG_DB="${P2_PG_DB:-p202_pg}"
 ARM_MONGO_PORT="${P2_ARM_MONGO_PORT:-4821}"
 ARM_PG_PORT="${P2_ARM_PG_PORT:-4822}"
-SCENARIOS="${P2_SCENARIOS:-$HERE/scenarios-admin-facilities.json}"
+ROUTE="${P2_ROUTE:-POST /api/v1/admin/facilities}"
 MONGOD="${P2_MONGOD:-/c/Program Files/MongoDB/Server/8.2/bin/mongod.exe}"
 FROZEN_NOW="2026-12-01T12:00:00.000Z"
 
@@ -63,6 +68,7 @@ export AB_MONGO_DB="p202_mongo" AB_POSTGRES_URL="postgresql://sukaan:sukaan@loca
 export AB_FIXTURE_DERIVED_IDS=1 DATABASE_URL_POSTGRES="$AB_POSTGRES_URL"
 export AB_FIXTURE_MODELS="$(tr -d '\r' < "$HERE/model-set.txt" | grep -v '^#' | grep -v '^$' | paste -sd, -)"
 export JWT_SECRET_KEY="p2-02-write-comparator-harness-secret-not-a-real-one"
+export P2_ARMS_FROZEN_NOW="$FROZEN_NOW"
 export P2_MONGO_URL="$LANE_MONGO/p202_mongo?replicaSet=$REPLSET" P2_PG_URL="$AB_POSTGRES_URL"
 export P2_MONGO_BASE="http://127.0.0.1:$ARM_MONGO_PORT" P2_PG_BASE="http://127.0.0.1:$ARM_PG_PORT"
 MODEL_ARGS="$(printf '%s' "$AB_FIXTURE_MODELS" | tr ',' ' ')"
@@ -134,14 +140,16 @@ load() {
 }
 if has load; then load initial; fi
 
-if has serve; then
+start_arms() {
   for side in "mongo:$ARM_MONGO_PORT" "postgres:$ARM_PG_PORT"; do
     label="${side%%:*}"; port="${side##*:}"
     if (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null; then cannot "port $port is already held; this run starts its own arms"; fi
+    # Each arm is given ITS OWN database and nothing else: the PostgreSQL arm has no DATABASE_URL at all.
     if [ "$label" = mongo ]; then
       export SUKAAN_DB=mongo DATABASE_URL="$P2_MONGO_URL"
     else
-      export SUKAAN_DB=postgres DATABASE_URL="$P2_MONGO_URL"
+      export SUKAAN_DB=postgres
+      unset DATABASE_URL
     fi
     P2_ARM_PORT="$port" HARNESS_FROZEN_NOW="$FROZEN_NOW" NODE_ENV=test \
     DO_SPACES_ACCESS_KEY_ID= DO_SPACES_SECRET_ACCESS_KEY= DO_SPACES_BUCKET= DO_SPACES_ENDPOINT= \
@@ -161,14 +169,34 @@ if has serve; then
     [ "$ok" -eq 1 ] || { tail -20 "$OUT/09-arm-${side%%:*}.out" "$OUT/09-arm-${side%%:*}.err" >&2; cannot "the ${side%%:*} arm never stated its identity"; }
     say "${side%%:*} arm: $body"
   done
-fi
+}
+# Stop the two arms BY THEIR RECORDED PIDs, and drop those lines from the PID file.
+stop_arms() {
+  local keep="$OUT/.pids-keep"
+  : > "$keep"
+  while read -r pid label; do
+    [ -n "$pid" ] || continue
+    case "$label" in
+      arm-*)
+        powershell.exe -NoProfile -Command "Stop-Process -Id $pid -ErrorAction SilentlyContinue" > /dev/null 2>&1 < /dev/null
+        say "stopped $label (PID $pid)" ;;
+      *) printf '%s %s\n' "$pid" "$label" >> "$keep" ;;
+    esac
+  done < "$PIDS"
+  mv "$keep" "$PIDS"
+  for port in "$ARM_MONGO_PORT" "$ARM_PG_PORT"; do
+    for _ in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null || break; sleep 1; done
+  done
+}
+restart_arms() { stop_arms; start_arms; }
+if has serve; then start_arms; fi
 
 # One run.ts. Args: report-path [--plant=x]. Sets RUN_RC and RUN_VERDICT; the two must agree.
 run_once() {
   local report="$1"; shift
   rm -f "$report"
   (cd "$API" && npx ts-node -r tsconfig-paths/register --transpile-only scripts/p2/write-comparator/run.ts \
-     "--scenarios=$(winpath "$SCENARIOS")" "--report=$(winpath "$report")" "$@") > "${report%.json}.log" 2>&1
+     "--route=$ROUTE" "--report=$(winpath "$report")" "$@") > "${report%.json}.log" 2>&1
   RUN_RC=$?
   [ -f "$report" ] || { tail -20 "${report%.json}.log" >&2; cannot "run.ts wrote no report (exit $RUN_RC), so its exit code is not a verdict"; }
   RUN_VERDICT="$(node -e "process.stdout.write(String(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).verdict))" "$(winpath "$report")")" || cannot "report $report is not JSON"
@@ -185,6 +213,7 @@ if has compare; then
 fi
 if has compare2; then
   load run2
+  restart_arms
   run_once "$OUT/report-run2.json"
   [ "$RUN_RC" -eq 0 ] || { [ "$RUN_RC" -eq 2 ] && cannot "run 2 could not answer"; fail "run 2 is not PASS ($RUN_VERDICT)"; }
   cmp "$OUT/report-run1.json" "$OUT/report-run2.json" > "$OUT/cmp-run1-run2.txt" 2>&1
@@ -194,11 +223,12 @@ if has compare2; then
   say "clean twice: both PASS, reports byte-identical"
 fi
 if has plants; then
-  ALL_PLANTS="omitted-column row-differs-from-response audit-json-content audit-row-dropped extra-model-write 5xx-both"
+  ALL_PLANTS="omitted-column row-differs-from-response audit-json-content audit-row-dropped extra-model-write delayed-write clock-skew-90s extra-response-header 5xx-both"
   # P2_PLANTS re-takes a subset (e.g. one plant whose run could not answer); plants.json is always
-  # written from ALL six plants' own committed reports, each read for its verdict, exit code and landing.
+  # written from ALL the plants' own committed reports, each read for its verdict, exit code and landing.
   for plant in ${P2_PLANTS:-$ALL_PLANTS}; do
     load "plant-$plant"
+    restart_arms
     run_once "$OUT/report-plant-$plant.json" "--plant=$plant"
   done
   (cd "$API" && node -e "
@@ -224,7 +254,8 @@ fi
 if has stop; then
   while read -r pid label; do
     [ -n "$pid" ] || continue
-    powershell.exe -NoProfile -Command "Stop-Process -Id $pid -ErrorAction SilentlyContinue" > /dev/null 2>&1
+    # stdin from /dev/null: PowerShell would otherwise read the rest of the PID file as its own input.
+    powershell.exe -NoProfile -Command "Stop-Process -Id $pid -ErrorAction SilentlyContinue" > /dev/null 2>&1 < /dev/null
     say "stopped $label (PID $pid)"
   done < "$PIDS"
   : > "$PIDS"

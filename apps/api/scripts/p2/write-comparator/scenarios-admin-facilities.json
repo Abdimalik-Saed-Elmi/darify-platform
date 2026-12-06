@@ -1,182 +1,699 @@
 {
-  "$comment": "P2-02 (issue #100): the write scenarios of POST /api/v1/admin/facilities (createCompanyFacility, FacilityCompanyController.ts). Data, not code: run.ts reads this file; a later slice adds a route by adding a file like it. The declared model set is NOT here - it is P2-01's pinned inventory's (observed.models + conditionalModels of `route`). `requiredCovers` is what the scenario set must reach, each tag by a scenario that was answered as it states on BOTH arms; run.ts fails the run by name for any tag left uncovered, and for a run with no 2xx scenario whose delta is non-empty. Setup edits are applied to both arms before their scenario and reverted (and the revert proven) after it. Scenarios run in order on one evolving state, so a later scenario sees the rows an earlier one created (refuse-duplicate-name relies on that only within itself).",
+  "$comment": "P2-02 (issue #100): the write scenarios of POST /api/v1/admin/facilities (createCompanyFacility). Data, not code: it says what requests to send. What they must COVER, the inventory that declares the route's model set, the exclusions and the auxiliary requests allowed are pinned in bindings.ts and derived from the code where they can be; run.ts refuses a scenario file that declares them. A scenario's `covers` tags count only when both arms answered as the tag demands. Setup edits are applied to both arms before their scenario and reverted (and the revert proven) after it. Scenarios run in order on one evolving state; the state each starts from must equal the state the previous one ended in (R8).",
   "lane": "p2-core-writes",
   "route": "POST /api/v1/admin/facilities",
-  "inventory": "scripts/p2/core-writes/inventory.json",
   "actors": {
-    "admin": { "email": "ahmed@gmail.com" },
-    "manager": { "email": "hassan.manager@hamarhomes.test" },
-    "owner": { "email": "fadumo.owner@hamarhomes.test" }
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    }
   },
   "naturalKeys": {
-    "Facility": ["companyId", "name"],
-    "AuditLog": ["entityType", "entityId", "action"]
-  },
-  "requiredCovers": [
-    "2xx",
-    "guard:authenticate:no-token",
-    "guard:authenticate:invalid-token",
-    "guard:authenticate:user-deleted",
-    "guard:authenticate:user-inactive",
-    "guard:writable-company:company-disabled",
-    "guard:writable-company:membership-expired",
-    "guard:role:manager",
-    "guard:role:property-owner",
-    "validation:name-missing",
-    "validation:name-not-a-string",
-    "validation:name-blank-after-trim",
-    "validation:description-not-a-string",
-    "validation:body-not-an-object",
-    "refusal:duplicate-name-409",
-    "partial-failure:audit-write-after-row"
-  ],
-  "notApplicable": {
-    "guard:manager-scope": "POST /admin/facilities has no building scope: authorize(ADMIN) (routes/admin/index.ts:104) refuses every MANAGER before any scope is read (guard:role:manager), and a Facility is company-wide. The manager mount's POST /manager/facilities is a separate registration, outside this slice."
+    "Facility": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
   },
   "scenarios": [
     {
       "name": "create-name-only",
-      "covers": ["2xx"],
+      "covers": [
+        "handler:2xx"
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "P2 Pool" }, "expect": { "status": 201 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "P2 Pool"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
       ]
     },
     {
       "name": "create-trimmed-with-description",
-      "covers": ["2xx"],
+      "covers": [
+        "handler:2xx"
+      ],
       "why": "name and description are trimmed by the zod schema; the stored row and the audit image must carry the trimmed values on both arms",
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "  Rooftop Gym  ", "description": "  open 6-22  " }, "expect": { "status": 201 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "  Rooftop Gym  ",
+            "description": "  open 6-22  "
+          },
+          "expect": {
+            "status": 201
+          }
+        }
       ]
     },
     {
       "name": "create-blank-description-stored-null",
-      "covers": ["2xx"],
+      "covers": [
+        "handler:2xx"
+      ],
       "why": "a blank description becomes undefined (optionalTrimmed) and is written as description: null",
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Laundry", "description": "   " }, "expect": { "status": 201 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Laundry",
+            "description": "   "
+          },
+          "expect": {
+            "status": 201
+          }
+        }
       ]
     },
     {
       "name": "create-case-differs-from-existing",
-      "covers": ["2xx"],
+      "covers": [
+        "handler:2xx"
+      ],
       "why": "the unique index is (companyId, name); 'p2 pool' differs from 'P2 Pool' only by case. MongoDB's index is case-sensitive, and PostgreSQL's name column is COLLATE \"C\" (ticket 64)",
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "p2 pool" }, "expect": { "status": 201 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "p2 pool"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-html-significant-characters",
+      "covers": [
+        "handler:2xx",
+        "handler:text-is-sanitised"
+      ],
+      "why": "sanitizeAll (legacy-express-app.ts) HTML-escapes the body before the handler: the stored name, the audit image and the response all carry the escaped text, and the unique index sees the escaped name",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "A & B's <Gym>",
+            "description": "\"quoted\" & <b>bold</b>"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-with-allowed-origin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a browser request from the whitelisted origin: the CORS response headers (Access-Control-Allow-Origin, -Credentials, Vary) are compared",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Sauna"
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
       ]
     },
     {
       "name": "refuse-duplicate-name",
-      "covers": ["2xx", "refusal:duplicate-name-409"],
+      "covers": [
+        "handler:2xx",
+        "handler:unique-violation-409"
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "P2 Dup" }, "expect": { "status": 201 } },
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "P2 Dup", "description": "second" }, "expect": { "status": 409 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "P2 Dup"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "P2 Dup",
+            "description": "second"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
       ]
     },
     {
       "name": "refuse-no-token",
-      "covers": ["guard:authenticate:no-token"],
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
       "requests": [
-        { "actor": null, "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "No Token" }, "expect": { "status": 401, "code": "NO_TOKEN" } }
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "No Token"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
       ]
     },
     {
       "name": "refuse-invalid-token",
-      "covers": ["guard:authenticate:invalid-token"],
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
       "requests": [
-        { "actor": "admin", "token": "bad-signature", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Bad Token" }, "expect": { "status": 401, "code": "INVALID_TOKEN" } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Bad Token"
+          },
+          "token": "bad-signature",
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "why": "pins the TOKEN_EXPIRED exclusion (bindings.ts): a token that expired a day before the arms' frozen clock answers INVALID_TOKEN, because TokenExpiredError extends JsonWebTokenError and that branch is tested first (auth.ts:172)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Expired Token"
+          },
+          "token": "expired",
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis, as src/lib/redis.ts falls back); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Revoked Token"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
       ]
     },
     {
       "name": "refuse-user-deleted",
-      "covers": ["guard:authenticate:user-deleted"],
-      "setup": [{ "model": "User", "where": { "email": "ahmed@gmail.com" }, "set": { "isDeleted": true } }],
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Deleted User" }, "expect": { "status": 401, "code": "USER_NOT_FOUND" } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Deleted User"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
       ]
     },
     {
       "name": "refuse-user-inactive",
-      "covers": ["guard:authenticate:user-inactive"],
-      "setup": [{ "model": "User", "where": { "email": "ahmed@gmail.com" }, "set": { "isActive": false } }],
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Inactive User" }, "expect": { "status": 403, "code": "USER_INACTIVE" } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Inactive User"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Auth Error"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
       ]
     },
     {
       "name": "refuse-company-disabled",
-      "covers": ["guard:writable-company:company-disabled"],
-      "setup": [{ "model": "Company", "where": { "name": "Hamar Homes" }, "set": { "isActive": false } }],
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Disabled Company" }, "expect": { "status": 403, "code": "COMPANY_READ_ONLY" } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Disabled Company"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Deleted Company"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
       ]
     },
     {
       "name": "refuse-membership-expired",
-      "covers": ["guard:writable-company:membership-expired"],
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
       "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
-      "setup": [{ "model": "CompanyMembership", "where": { "status": "ACTIVE" }, "set": { "endDate": "2020-01-01T00:00:00.000Z" } }],
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Expired Membership" }, "expect": { "status": 403, "code": "COMPANY_READ_ONLY" } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Expired Membership"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "GLOBAL_ADMIN Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
       ]
     },
     {
       "name": "refuse-role-manager",
-      "covers": ["guard:role:manager"],
+      "covers": [
+        "guard:role:MANAGER"
+      ],
       "requests": [
-        { "actor": "manager", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Manager Pool" }, "expect": { "status": 403, "code": "INSUFFICIENT_PERMISSIONS" } }
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "MANAGER Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
       ]
     },
     {
       "name": "refuse-role-property-owner",
-      "covers": ["guard:role:property-owner"],
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
       "requests": [
-        { "actor": "owner", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Owner Pool" }, "expect": { "status": 403, "code": "INSUFFICIENT_PERMISSIONS" } }
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "PROPERTY_OWNER Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
       ]
     },
     {
-      "name": "refuse-name-missing",
-      "covers": ["validation:name-missing"],
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "description": "no name" }, "expect": { "status": 400 } }
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "TENANT Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "UTILITY_ADMIN Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after"
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [
+        "validation:name:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "description": "no name"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
       ]
     },
     {
       "name": "refuse-name-not-a-string",
-      "covers": ["validation:name-not-a-string"],
+      "covers": [
+        "validation:name:wrong-type"
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": 42 }, "expect": { "status": 400 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": 42
+          },
+          "expect": {
+            "status": 400
+          }
+        }
       ]
     },
     {
       "name": "refuse-name-blank-after-trim",
-      "covers": ["validation:name-blank-after-trim"],
+      "covers": [
+        "validation:name:too-short"
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "   " }, "expect": { "status": 400 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
       ]
     },
     {
       "name": "refuse-description-not-a-string",
-      "covers": ["validation:description-not-a-string"],
+      "covers": [
+        "validation:description:wrong-type"
+      ],
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Typed Description", "description": 7 }, "expect": { "status": 400 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Typed Description",
+            "description": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
       ]
     },
     {
       "name": "refuse-body-not-an-object",
-      "covers": ["validation:body-not-an-object"],
-      "why": "zod's flatten() puts a top-level type error in formErrors, so the frozen body is error: {} - compared as it is",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "why": "in production sanitizeAll turns an array body into an object keyed by index ({\"0\": ...}) before zod sees it, so the answer is the missing-name body - compared as production emits it",
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": ["P2 Array"], "expect": { "status": 400 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": [
+            "P2 Array"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
       ]
     },
     {
       "name": "partial-failure-audit-write",
-      "covers": ["partial-failure:audit-write-after-row"],
+      "covers": [
+        "handler:audit-write-fails-after-row"
+      ],
       "why": "createCompanyFacility writes the Facility, THEN the AuditLog, with no transaction: a failure of the audit write leaves the Facility row and answers 500. The fault is the harness hook's (arm-hooks.ts), declared here and proven fired on both arms; the state it leaves is compared",
       "fault": "AuditLog.create",
       "requests": [
-        { "actor": "admin", "method": "POST", "path": "/api/v1/admin/facilities", "body": { "name": "Half Written" }, "expect": { "status": 500 } }
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Half Written"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
       ]
     }
   ]

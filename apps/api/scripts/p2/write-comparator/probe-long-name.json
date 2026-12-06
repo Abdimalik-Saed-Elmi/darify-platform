@@ -2,7 +2,6 @@
   "$comment": "P2-02 (issue #100): a PROBE, not the gate file. One create whose name is 3005 characters of incompressible text. MongoDB 8.2 has no index-key size limit; a PostgreSQL btree entry is limited to about 2704 bytes, and Facility has @@unique([companyId, name]). If the arms answer differently, that is a real Mongo-vs-Postgres difference of POST /facilities, reported as found - never masked, and kept out of the gate file so the instrument's own proof stays separate from the finding.",
   "lane": "p2-core-writes",
   "route": "POST /api/v1/admin/facilities",
-  "inventory": "scripts/p2/core-writes/inventory.json",
   "actors": {
     "admin": {
       "email": "ahmed@gmail.com"
@@ -19,14 +18,11 @@
       "action"
     ]
   },
-  "requiredCovers": [
-    "2xx"
-  ],
   "scenarios": [
     {
       "name": "probe-name-longer-than-a-btree-entry",
       "covers": [
-        "2xx"
+        "handler:2xx"
       ],
       "requests": [
         {

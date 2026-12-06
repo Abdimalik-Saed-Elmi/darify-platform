@@ -5,7 +5,6 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  coverageGate,
   fixtureName,
   judgeScenario,
   nameNewRows,
@@ -37,7 +36,7 @@ const T0 = Date.parse("2026-12-06T10:00:00.000Z");
 const T = "2026-12-06T10:00:00.100Z";
 const CO = { mongo: "6afd5935cb73743928a01de2", postgres: "cmongocompanyderived00000" };
 
-function arm(side: "mongo" | "postgres", opts: { facility?: Partial<Row> | null; audit?: Partial<Row> | null; status?: number; body?: unknown; extra?: Record<string, number>; fired?: string[] } = {}) {
+function arm(side: "mongo" | "postgres", opts: { facility?: Partial<Row> | null; audit?: Partial<Row> | null; status?: number; body?: unknown; extra?: Record<string, number>; fired?: string[]; headers?: Record<string, string> } = {}) {
   const fid = side === "mongo" ? "6b0000000000000000000001" : "cnewfacility000000000001";
   const aid = side === "mongo" ? "6b0000000000000000000002" : "cnewaudit0000000000000002";
   const facility: Row | null = opts.facility === null ? null : { id: fid, name: "P2 Pool", description: null, isActive: true, isDeleted: false, createdAt: T, updatedAt: T, companyId: CO[side], ...(side === "postgres" ? { legacyId: null, nameFolded: "p2 pool" } : {}), ...(opts.facility ?? {}) };
@@ -48,7 +47,7 @@ function arm(side: "mongo" | "postgres", opts: { facility?: Partial<Row> | null;
   };
   const status = opts.status ?? 201;
   const body = opts.body ?? (status < 300 && facility ? { success: true, data: { ...facility, legacyId: undefined, nameFolded: undefined } } : { success: false, error: "Failed to create facility" });
-  const obs: ArmObservation = { responses: [{ status, body: JSON.parse(JSON.stringify(body)), hooksFired: opts.fired ?? [] }], delta, window: { from: T0, to: T0 + 1000 } };
+  const obs: ArmObservation = { responses: [{ status, body: JSON.parse(JSON.stringify(body)), hooksFired: opts.fired ?? [], headers: { "content-type": "application/json; charset=utf-8", etag: side, ...(opts.headers ?? {}) } }], delta, window: { from: T0, to: T0 + 1000 } };
   return obs;
 }
 function idsFor(obs: { mongo: ArmObservation; postgres: ArmObservation }) {
@@ -133,6 +132,50 @@ describe("the write comparator's judge", () => {
     expect(judge({ mongo: arm("mongo"), postgres: split }).verdict).toBe("FAIL");
   });
 
+  it("R7: a response header on one arm only, or with a different value, fails; a registered one (etag) is not compared", () => {
+    expect(judge({ mongo: arm("mongo"), postgres: arm("postgres") }).verdict).toBe("PASS");
+    const cookie = judge({ mongo: arm("mongo"), postgres: arm("postgres", { headers: { "set-cookie": "p2_planted=1; Path=/" } }) });
+    expect(cookie.differences.map((d) => d.where)).toEqual(["request[0].header.set-cookie"]);
+    expect(judge({ mongo: arm("mongo", { headers: { location: "/x" } }), postgres: arm("postgres", { headers: { location: "/y" } }) }).verdict).toBe("FAIL");
+  });
+
+  it("R4: the tolerance is small and stated - 90 s of skew fails, 1.5 s does not", () => {
+    const at = (iso: string) => {
+      const o = arm("postgres", { facility: { createdAt: iso, updatedAt: iso }, audit: {} });
+      (o.delta.declared.AuditLog.inserted[0].newData as Row).createdAt = iso;
+      (o.delta.declared.AuditLog.inserted[0].newData as Row).updatedAt = iso;
+      (o.responses[0].body as { data: Row }).data.createdAt = iso;
+      (o.responses[0].body as { data: Row }).data.updatedAt = iso;
+      return o;
+    };
+    const skewed = judge({ mongo: arm("mongo"), postgres: at(new Date(T0 + 1000 + 90_000).toISOString()) });
+    expect(skewed.differences.some((d) => d.rule.startsWith("R4"))).toBe(true);
+    const near = judge({ mongo: arm("mongo"), postgres: at(new Date(T0 + 1000 + 1500).toISOString()) });
+    expect(near.differences.some((d) => d.rule.startsWith("R4"))).toBe(false);
+  });
+
+  it("R6: a modified row whose legacyId changed (or was nulled) fails", () => {
+    const mod = (side: "mongo" | "postgres", afterLegacy: string | null) => {
+      const o = arm(side, { facility: null, audit: null });
+      const base: Row = { id: side === "mongo" ? "6afd0000000000000000000f" : "cfixturefacility00000000f", name: "Old", description: null, isActive: true, isDeleted: false, createdAt: "2026-11-01T00:00:00.000Z", updatedAt: "2026-11-01T00:00:00.000Z", companyId: CO[side] };
+      const before = side === "postgres" ? { ...base, legacyId: "6afd0000000000000000000f" } : base;
+      const after = side === "postgres" ? { ...base, isActive: false, legacyId: afterLegacy } : { ...base, isActive: false };
+      o.delta.declared.Facility.modified.push({ before, after });
+      o.delta.changedModels.Facility = { inserted: 0, deleted: 0, modified: 1 };
+      return o;
+    };
+    const named = (o: { mongo: ArmObservation; postgres: ArmObservation }) => {
+      const ids = idsFor(o);
+      ids.mongo.set("6afd0000000000000000000f", "Facility:6afd0000000000000000000f");
+      ids.postgres.set("cfixturefacility00000000f", "Facility:6afd0000000000000000000f");
+      return judgeScenario(spec({ requests: [{ expect: { status: 500 } }], fault: undefined }), o, ids, SHAPES, DECLARED);
+    };
+    const kept = named({ mongo: mod("mongo", null), postgres: mod("postgres", "6afd0000000000000000000f") });
+    expect(kept.differences.filter((d) => d.where.endsWith(".legacyId"))).toEqual([]);
+    const nulled = named({ mongo: mod("mongo", null), postgres: mod("postgres", null) });
+    expect(nulled.differences.some((d) => d.rule.startsWith("R6"))).toBe(true);
+  });
+
   it("R5: a change to a model outside the declared set fails by name", () => {
     const j = judge({ mongo: arm("mongo"), postgres: arm("postgres", { extra: { Company: 1 } }) });
     expect(j.differences.map((d) => d.where)).toEqual(["scope Company"]);
@@ -147,12 +190,5 @@ describe("the write comparator's judge", () => {
     expect(judge({ mongo: arm("mongo"), postgres: arm("postgres", { audit: null }) }).verdict).toBe("FAIL");
     const refused = judge({ mongo: arm("mongo", { status: 400, facility: null, audit: null, body: { success: false, error: { name: ["Required"] } } }), postgres: arm("postgres", { status: 400, facility: null, audit: null, body: { success: false, error: { name: ["Required"] } } }) }, spec({ covers: ["validation:name-missing"], requests: [{ expect: { status: 403 } }] }));
     expect(refused.verdict).toBe("FAIL");
-  });
-
-  it("the coverage gate names what the scenario set did not reach", () => {
-    const refusal = judge({ mongo: arm("mongo", { status: 401, facility: null, audit: null, body: { code: "NO_TOKEN" } }), postgres: arm("postgres", { status: 401, facility: null, audit: null, body: { code: "NO_TOKEN" } }) }, spec({ covers: ["guard:authenticate:no-token"], requests: [{ expect: { status: 401, code: "NO_TOKEN" } }] }));
-    expect(coverageGate([refusal], ["guard:authenticate:no-token", "validation:name-missing"]).missing).toEqual(["validation:name-missing", "2xx-with-non-empty-delta"]);
-    const ok = judge({ mongo: arm("mongo"), postgres: arm("postgres") });
-    expect(coverageGate([refusal, ok], ["guard:authenticate:no-token", "2xx"]).missing).toEqual([]);
   });
 });

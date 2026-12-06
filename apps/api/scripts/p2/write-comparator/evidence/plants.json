@@ -9,10 +9,12 @@
       "landed": true,
       "evidence": {
         "mongo": [
-          "fault:AuditLog.create"
+          "fault:AuditLog.create",
+          "fault:User.findUnique"
         ],
         "postgres": [
           "fault:AuditLog.create",
+          "fault:User.findUnique",
           "plant:omitted-column"
         ]
       },
@@ -21,6 +23,8 @@
         "create-trimmed-with-description",
         "create-blank-description-stored-null",
         "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
         "refuse-duplicate-name"
       ],
       "red": true
@@ -33,10 +37,12 @@
       "landed": true,
       "evidence": {
         "mongo": [
-          "fault:AuditLog.create"
+          "fault:AuditLog.create",
+          "fault:User.findUnique"
         ],
         "postgres": [
           "fault:AuditLog.create",
+          "fault:User.findUnique",
           "plant:row-differs-from-response"
         ]
       },
@@ -45,6 +51,8 @@
         "create-trimmed-with-description",
         "create-blank-description-stored-null",
         "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
         "refuse-duplicate-name",
         "partial-failure-audit-write"
       ],
@@ -58,10 +66,12 @@
       "landed": true,
       "evidence": {
         "mongo": [
-          "fault:AuditLog.create"
+          "fault:AuditLog.create",
+          "fault:User.findUnique"
         ],
         "postgres": [
           "fault:AuditLog.create",
+          "fault:User.findUnique",
           "plant:audit-json-content"
         ]
       },
@@ -70,6 +80,8 @@
         "create-trimmed-with-description",
         "create-blank-description-stored-null",
         "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
         "refuse-duplicate-name"
       ],
       "red": true
@@ -82,10 +94,12 @@
       "landed": true,
       "evidence": {
         "mongo": [
-          "fault:AuditLog.create"
+          "fault:AuditLog.create",
+          "fault:User.findUnique"
         ],
         "postgres": [
           "fault:AuditLog.create",
+          "fault:User.findUnique",
           "plant:audit-row-dropped"
         ]
       },
@@ -94,6 +108,8 @@
         "create-trimmed-with-description",
         "create-blank-description-stored-null",
         "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
         "refuse-duplicate-name"
       ],
       "red": true
@@ -106,10 +122,12 @@
       "landed": true,
       "evidence": {
         "mongo": [
-          "fault:AuditLog.create"
+          "fault:AuditLog.create",
+          "fault:User.findUnique"
         ],
         "postgres": [
           "fault:AuditLog.create",
+          "fault:User.findUnique",
           "plant:extra-model-write"
         ]
       },
@@ -118,7 +136,115 @@
         "create-trimmed-with-description",
         "create-blank-description-stored-null",
         "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
         "refuse-duplicate-name",
+        "partial-failure-audit-write"
+      ],
+      "red": true
+    },
+    {
+      "plant": "delayed-write",
+      "report": "report-plant-delayed-write.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create",
+          "fault:User.findUnique"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "fault:User.findUnique",
+          "plant:delayed-write"
+        ]
+      },
+      "failedScenarios": [
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
+        "refuse-duplicate-name",
+        "refuse-no-token"
+      ],
+      "red": true
+    },
+    {
+      "plant": "clock-skew-90s",
+      "report": "report-plant-clock-skew-90s.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create",
+          "fault:User.findUnique"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "fault:User.findUnique",
+          "plant:clock-skew-90s"
+        ]
+      },
+      "failedScenarios": [
+        "create-name-only",
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
+        "refuse-duplicate-name",
+        "partial-failure-audit-write"
+      ],
+      "red": true
+    },
+    {
+      "plant": "extra-response-header",
+      "report": "report-plant-extra-response-header.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:AuditLog.create",
+          "fault:User.findUnique"
+        ],
+        "postgres": [
+          "fault:AuditLog.create",
+          "fault:User.findUnique",
+          "plant:extra-response-header"
+        ]
+      },
+      "failedScenarios": [
+        "create-name-only",
+        "create-trimmed-with-description",
+        "create-blank-description-stored-null",
+        "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
+        "refuse-duplicate-name",
+        "refuse-no-token",
+        "refuse-invalid-token",
+        "refuse-expired-token",
+        "refuse-revoked-token",
+        "refuse-user-deleted",
+        "refuse-user-inactive",
+        "refuse-authenticate-fails",
+        "refuse-company-disabled",
+        "refuse-company-deleted",
+        "refuse-membership-expired",
+        "refuse-role-global-admin",
+        "refuse-role-manager",
+        "refuse-role-property-owner",
+        "refuse-role-tenant",
+        "refuse-role-utility-admin",
+        "refuse-name-missing",
+        "refuse-name-not-a-string",
+        "refuse-name-blank-after-trim",
+        "refuse-description-not-a-string",
+        "refuse-body-not-an-object",
         "partial-failure-audit-write"
       ],
       "red": true
@@ -132,11 +258,13 @@
       "evidence": {
         "mongo": [
           "fault:AuditLog.create",
-          "fault:Facility.create"
+          "fault:Facility.create",
+          "fault:User.findUnique"
         ],
         "postgres": [
           "fault:AuditLog.create",
-          "fault:Facility.create"
+          "fault:Facility.create",
+          "fault:User.findUnique"
         ]
       },
       "failedScenarios": [
@@ -144,6 +272,8 @@
         "create-trimmed-with-description",
         "create-blank-description-stored-null",
         "create-case-differs-from-existing",
+        "create-html-significant-characters",
+        "create-with-allowed-origin",
         "refuse-duplicate-name"
       ],
       "red": true

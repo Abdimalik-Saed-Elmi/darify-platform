@@ -3,28 +3,33 @@
  * Express-on-PostgreSQL, both built from the same fixture, judged on the RESPONSE and on the
  * RESULTING DATABASE STATE.
  *
- *   ts-node -r tsconfig-paths/register --transpile-only scripts/p2/write-comparator/run.ts \
- *     --scenarios=<scenarios-*.json> --report=<report.json> [--plant=<name>]
+ *   ts-node -r tsconfig-paths/register --transpile-only scripts/p2/write-comparator/run.ts
+ *     --route="POST /api/v1/admin/facilities" --report=<report.json> [--plant=<name>] [--scenarios=<probe>]
  *
- * The two arms are serve-arm.ts, running (one per database) before this starts; run-lane.sh is the
- * from-nothing driver that builds both and runs this. Environment:
+ * The two arms are serve-arm.ts (the production chain: createLegacyExpressApp behind the NestJS
+ * gateway), running one per database before this starts; run-lane.sh is the from-nothing driver that
+ * builds both, restarts them before every run, and runs this. Environment:
  *   P2_MONGO_BASE / P2_PG_BASE   the two arms' base URLs
  *   P2_MONGO_URL                 the MongoDB arm's database, e.g. mongodb://127.0.0.1:27811/p202_mongo?replicaSet=p202
  *   P2_PG_URL                    the PostgreSQL arm's database (its name must start with P2_PG_DB_PREFIX, default p202_)
  *   JWT_SECRET_KEY               the arms' secret: tokens are minted here, per arm, for each actor
  *
- * A SCENARIO IS DATA (scenarios-*.json): its requests (actor, method, path, body, expected status and
- * code), the guard or validation branch it covers, optional setup edits applied identically to both
- * arms before it and reverted after it, and optionally a declared fault (arm-hooks.ts). The write's
- * declared model set is read from P2-01's pinned inventory (scripts/p2/core-writes/inventory.json),
- * not from the scenario file; natural keys and the required refusal tags are the file's. A later slice
- * adds a route by adding a file, not code.
+ * WHAT IS PINNED IN CODE (bindings.ts): per route, its scenario file, the inventory its declared model
+ * set is read from (P2-01's inventory.json), the cover tags it must reach - derived from the guard
+ * chain's own source and the route's zod schema - the stated exclusions, and the auxiliary requests a
+ * scenario may make. A scenario file that declares any of these is refused.
+ *
+ * A SCENARIO IS DATA (scenarios-*.json): its requests (actor, token kind, method, path, body, headers,
+ * expected status / code / reason), the tags it claims, optional setup edits applied identically to
+ * both arms before it and reverted (and the revert proven) after it, and optionally a declared fault
+ * (arm-hooks.ts). A claimed tag counts only when both arms answered as the tag demands (tagMet).
  *
  * PER SCENARIO, ON EACH ARM: a snapshot of EVERY table / collection (a sha256 per row computed INSIDE
- * PostgreSQL over to_jsonb(row); a sha256 per document of canonical EJSON on MongoDB), the requests,
- * a settled second snapshot, the delta between them. The declared models' changed rows are fetched in
- * full and translated to Prisma field-name space; judge.ts compares them (and the responses) under the
- * oracle rules R1-R6 it states. Any change to an undeclared model fails by name.
+ * PostgreSQL over to_jsonb(row); a sha256 per document of canonical EJSON on MongoDB), first compared
+ * with the snapshot the previous scenario ended on (R8), then the requests, a settled second snapshot
+ * and the delta between them. The declared models' changed rows are fetched in full and translated to
+ * Prisma field-name space; judge.ts compares them, the responses and their headers under rules R1-R7.
+ * After the last scenario a quiet period, and a last snapshot that must equal the one before it.
  *
  * THE VERDICT IS THE EXIT CODE AND THE REPORT'S `verdict` FIELD, written together:
  *   0 PASS   every scenario identical under the rules, and the scenario set covers what it must
@@ -42,7 +47,8 @@ import { MongoClient, BSON, ObjectId, type Db } from "mongodb";
 import { Prisma as MongoPrisma } from "@prisma/client";
 import {
   ARMS,
-  coverageGate,
+  DB_CLOCK_TOLERANCE_MS,
+  HEADERS_NOT_COMPARED,
   fixtureName,
   judgeScenario,
   nameNewRows,
@@ -50,12 +56,14 @@ import {
   type ArmName,
   type ArmObservation,
   type ArmResponse,
+  type Difference,
   type IdNames,
   type ModelShape,
   type Row,
   type ScenarioJudgement,
 } from "./judge";
 import { HOOK_HEADERS, PLANTS } from "./arm-hooks";
+import { BINDINGS, INVENTORY, requiredCovers } from "./bindings";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -73,7 +81,7 @@ type DmmfModel = { name: string; dbName?: string | null; fields: DmmfField[]; un
 
 // ---- arguments and refusal ---------------------------------------------------------------------------
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
-const SCENARIOS = arg("scenarios");
+const ROUTE = arg("route");
 const REPORT = arg("report");
 const PLANT = arg("plant") ?? null;
 const ALL_PLANTS = [...PLANTS, "5xx-both"];
@@ -83,7 +91,12 @@ function cannot(why: string): never {
   if (REPORT) fs.writeFileSync(REPORT, JSON.stringify({ verdict: "CANNOT ANSWER", reason: why }, null, 2) + "\n", "utf8");
   process.exit(2);
 }
-if (!SCENARIOS || !REPORT) cannot("usage: run.ts --scenarios=<file> --report=<file> [--plant=<name>]");
+if (!ROUTE || !REPORT) cannot("usage: run.ts --route=<METHOD path, a key of bindings.ts> --report=<file> [--plant=<name>] [--scenarios=<probe file>]");
+const BINDING = BINDINGS[ROUTE] ?? cannot(`no binding for ${ROUTE} in bindings.ts`);
+// --scenarios replaces the binding's file for a PROBE (a finding, not the gate); the coverage rules are the binding's either way.
+const SCENARIOS = path.resolve(API_ROOT, arg("scenarios") ?? BINDING.scenarios);
+let COVERS: ReturnType<typeof requiredCovers>;
+try { COVERS = requiredCovers(BINDING); } catch (e) { cannot(`the required cover tags could not be derived: ${(e as Error).message}`); }
 if (PLANT && !ALL_PLANTS.includes(PLANT)) cannot(`unknown plant ${PLANT}; known: ${ALL_PLANTS.join(", ")}`);
 
 const env = (k: string) => process.env[k] || cannot(`${k} is not set`);
@@ -103,25 +116,30 @@ if (!PG_DB.startsWith(PG_PREFIX)) cannot(`the PostgreSQL arm's database ${PG_DB}
 type Edit = { model: string; where: Record<string, unknown>; set: Record<string, unknown> };
 type RequestSpec = {
   actor: string | null;
-  token?: "valid" | "bad-signature";
+  /** valid (default); bad-signature: signed with another secret; expired: exp before the arms' frozen clock. */
+  token?: "valid" | "bad-signature" | "expired";
   method: string;
   path: string;
   body?: unknown;
-  expect: { status: number; code?: string };
+  /** Extra request headers (e.g. Origin, so the CORS headers are compared). */
+  headers?: Record<string, string>;
+  expect: { status: number; code?: string; reason?: string };
 };
 type Scenario = { name: string; covers: string[]; why?: string; setup?: Edit[]; fault?: string; requests: RequestSpec[] };
 type ScenarioFile = {
   lane: string;
   route: string;
-  inventory: string;
   actors: Record<string, { email: string }>;
   naturalKeys: Record<string, string[]>;
-  requiredCovers: string[];
-  notApplicable?: Record<string, string>;
   scenarios: Scenario[];
 };
-const scenarioText = fs.readFileSync(SCENARIOS, "utf8");
+// Line endings normalised before hashing, so a CRLF checkout reproduces the report byte for byte.
+const scenarioText = fs.readFileSync(SCENARIOS, "utf8").replace(/\r\n/g, "\n");
 const file = JSON.parse(scenarioText) as ScenarioFile;
+if (file.route !== BINDING.route) cannot(`${SCENARIOS} is for ${file.route}, not ${BINDING.route}`);
+for (const k of ["inventory", "requiredCovers", "notApplicable"]) {
+  if (k in (file as unknown as Record<string, unknown>)) cannot(`${SCENARIOS} declares "${k}"; coverage, the inventory and exclusions are pinned in bindings.ts, never by a scenario file`);
+}
 const names = new Set<string>();
 for (const s of file.scenarios) {
   if (names.has(s.name)) cannot(`scenario name ${s.name} is used twice`);
@@ -129,15 +147,24 @@ for (const s of file.scenarios) {
 }
 
 // The declared model set: P2-01's pinned inventory, observed models plus conditional ones.
-const inventoryPath = path.resolve(API_ROOT, file.inventory);
+const inventoryPath = path.resolve(API_ROOT, INVENTORY);
 const inventory = JSON.parse(fs.readFileSync(inventoryPath, "utf8")) as { writes?: unknown[]; registrations?: unknown[] } & Record<string, unknown>;
 type InvEntry = { key: string; observed?: { models: string[] }; conditionalModels?: string[] };
 const invEntries = (Object.values(inventory).find((v) => Array.isArray(v) && (v as InvEntry[]).some((e) => e && (e as InvEntry).key === file.route)) ?? []) as InvEntry[];
-const invEntry = invEntries.find((e) => e.key === file.route) ?? cannot(`${file.route} is not in ${file.inventory}`);
+const invEntry = invEntries.find((e) => e.key === file.route) ?? cannot(`${file.route} is not in ${INVENTORY}`);
 const DECLARED = [...new Set([...(invEntry.observed?.models ?? []), ...(invEntry.conditionalModels ?? [])])].sort();
-if (!DECLARED.length) cannot(`${file.route} has no observed model set in ${file.inventory}`);
+if (!DECLARED.length) cannot(`${file.route} has no observed model set in ${INVENTORY}`);
 for (const m of DECLARED) if (!file.naturalKeys[m]) cannot(`declared model ${m} has no natural key in ${SCENARIOS}`);
-for (const s of file.scenarios) for (const r of s.requests) if (`${r.method} ${r.path}` !== file.route && !s.covers.includes("other-route")) cannot(`scenario ${s.name} sends ${r.method} ${r.path}, not ${file.route}`);
+for (const s of file.scenarios) {
+  for (const r of s.requests) {
+    const key = `${r.method} ${r.path}`;
+    if (key !== BINDING.route && !BINDING.auxiliary[key]) cannot(`scenario ${s.name} sends ${key}: neither ${BINDING.route} nor an auxiliary request bindings.ts allows`);
+  }
+  if (`${s.requests[s.requests.length - 1]?.method} ${s.requests[s.requests.length - 1]?.path}` !== BINDING.route) cannot(`scenario ${s.name} must end with a request to ${BINDING.route}`);
+}
+// The legacy app's rate limiter admits 100 requests per IP per window; the arms are restarted per run.
+const REQUESTS_PER_ARM = file.scenarios.reduce((n, s) => n + s.requests.length, 0);
+if (REQUESTS_PER_ARM > 90) cannot(`${REQUESTS_PER_ARM} requests per arm would run into the legacy app's rate limiter (100 per window)`);
 
 // ---- the two clients' shapes -----------------------------------------------------------------------------
 const mongoModels = MongoPrisma.dmmf.datamodel.models as unknown as DmmfModel[];
@@ -161,6 +188,16 @@ for (const mm of mongoModels) {
     clockFields: clockM,
     translationAdded: pf.map((f) => f.name).filter((n) => !mf.some((f) => f.name === n)).sort(),
   };
+}
+// R6: the PostgreSQL-only columns left out of the comparison are the committed register's, exactly.
+const REGISTER = (JSON.parse(fs.readFileSync(path.join(__dirname, "translation-added.json"), "utf8")) as { models: Record<string, Record<string, string>> }).models;
+for (const m of DECLARED) {
+  const derived = SHAPES[m]?.translationAdded ?? [];
+  const registered = Object.keys(REGISTER[m] ?? {}).sort();
+  if (derived.join() !== registered.join()) {
+    cannot(`${m}: the PostgreSQL-only columns are [${derived.join(", ")}] and translation-added.json registers [${registered.join(", ")}]; every one must be compared or registered with its reason`);
+  }
+  SHAPES[m].translationAdded = registered;
 }
 for (const m of DECLARED) if (!SHAPES[m]) cannot(`declared model ${m} is not a model of both clients`);
 const collectionModel = new Map(mongoModels.map((m) => [m.dbName || m.name, m]));
@@ -218,10 +255,11 @@ async function mongoSnapshot(db: Db): Promise<Snap> {
     const model = collectionModel.get(name);
     const key = model ? model.name : `?${name}`;
     const rows = new Map<string, { sha: string; row?: Row }>();
-    const keep = declaredCollections.has(name);
+    // Every document's row is kept (the fixture is small): R2 needs it to tell a real change from an
+    // absent field becoming an explicit null, which changes MongoDB's document hash and nothing else.
     for (const d of await db.collection(name).find({}).toArray()) {
       const id = d._id instanceof ObjectId ? d._id.toHexString() : canonEjson(d._id);
-      rows.set(id, { sha: crypto.createHash("sha256").update(canonEjson(d)).digest("hex"), ...(keep && model ? { row: mongoRow(model, d as Record<string, unknown>) } : {}) });
+      rows.set(id, { sha: crypto.createHash("sha256").update(canonEjson(d)).digest("hex"), row: model ? mongoRow(model, d as Record<string, unknown>) : (plain(d) as Row) });
     }
     snap.set(key, rows);
   }
@@ -268,6 +306,9 @@ const snapDiffers = (a: Snap, b: Snap) => {
   return false;
 };
 
+/** R2 on a whole row: absent and null are one value, so a row whose only change is that is unchanged. */
+const r2Key = (r: Row) => JSON.stringify(Object.keys(r).filter((k) => r[k] !== null && r[k] !== undefined).sort().map((k) => [k, r[k]]));
+
 function deltaOf(before: Snap, after: Snap): ArmDelta {
   const delta: ArmDelta = { declared: {}, changedModels: {} };
   for (const model of [...new Set([...before.keys(), ...after.keys()])].sort()) {
@@ -278,7 +319,11 @@ function deltaOf(before: Snap, after: Snap): ArmDelta {
     for (const [id, v] of b) {
       const was = a.get(id);
       if (!was) { ins += 1; if (v.row) d.inserted.push(v.row); }
-      else if (was.sha !== v.sha) { mod += 1; if (v.row && was.row) d.modified.push({ before: was.row, after: v.row }); }
+      else if (was.sha !== v.sha) {
+        if (v.row && was.row && r2Key(v.row) === r2Key(was.row)) continue;
+        mod += 1;
+        if (v.row && was.row) d.modified.push({ before: was.row, after: v.row });
+      }
     }
     for (const [id, v] of a) if (!b.has(id)) { del += 1; if (v.row) d.deleted.push(v.row); }
     if (ins || del || mod) delta.changedModels[model] = { inserted: ins, deleted: del, modified: mod };
@@ -315,9 +360,10 @@ async function applyEdit(arms: Arms, e: Edit): Promise<() => Promise<void>> {
     ...wh.map((w) => w.v),
   );
   if (found.length !== 1) cannot(`setup ${e.model} ${JSON.stringify(e.where)} matches ${found.length} PostgreSQL rows, not 1`);
-  const cols = Object.entries(e.set).map(([k, v]) => { const { f } = fieldOf(pgModels, e.model, k); return { col: f.dbName || f.name, type: f.type, v: typed(f.type, v) }; });
+  const cols = Object.entries(e.set).map(([k, v]) => { const { f } = fieldOf(pgModels, e.model, k); return { col: f.dbName || f.name, type: f.type, kind: f.kind, v: typed(f.type, v) }; });
+  // An enum column takes its value cast to its own type (the baseline creates each enum under its Prisma name).
   const set = async (vals: unknown[]) => {
-    const n = await arms.pg.$executeRawUnsafe(`UPDATE "${table}" SET ${cols.map((c, i) => `"${c.col}" = $${i + 1}`).join(", ")} WHERE "id" = $${cols.length + 1}`, ...vals, found[0].id);
+    const n = await arms.pg.$executeRawUnsafe(`UPDATE "${table}" SET ${cols.map((c, i) => `"${c.col}" = $${i + 1}${c.kind === "enum" ? `::"${c.type}"` : ""}`).join(", ")} WHERE "id" = $${cols.length + 1}`, ...vals, found[0].id);
     if (n !== 1) cannot(`setup ${e.model}: the PostgreSQL update touched ${n} rows`);
   };
   await set(cols.map((c) => c.v));
@@ -342,12 +388,21 @@ async function actorOn(arms: Arms, arm: ArmName, email: string): Promise<Actor> 
   return { id: rows[0].id, email, role: rows[0].role, companyId: rows[0].company_id };
 }
 
-async function send(base: string, r: RequestSpec, actor: Actor | null, extra: Record<string, string>): Promise<ArmResponse> {
-  const headers: Record<string, string> = { "User-Agent": "p2-write-comparator", ...extra };
-  if (actor) {
-    const secret = r.token === "bad-signature" ? `${SECRET}-not-the-arm-secret` : SECRET;
-    headers.Authorization = `Bearer ${jwt.sign({ id: actor.id, email: actor.email, role: actor.role, companyId: actor.companyId ?? undefined }, secret, { expiresIn: "1h" })}`;
+/** The arms' frozen clock (run-lane.sh HARNESS_FROZEN_NOW); an `expired` token expired a day before it. */
+const ARMS_FROZEN_NOW = Date.parse(process.env.P2_ARMS_FROZEN_NOW || "2026-12-01T12:00:00.000Z");
+function mint(actor: Actor, kind: RequestSpec["token"]): string {
+  const payload = { id: actor.id, email: actor.email, role: actor.role, companyId: actor.companyId ?? undefined };
+  if (kind === "bad-signature") return jwt.sign(payload, `${SECRET}-not-the-arm-secret`, { expiresIn: "1h" });
+  if (kind === "expired") {
+    const exp = Math.floor((ARMS_FROZEN_NOW - 86_400_000) / 1000);
+    return jwt.sign({ ...payload, iat: exp - 3600, exp }, SECRET);
   }
+  return jwt.sign(payload, SECRET, { expiresIn: "1h" });
+}
+
+async function send(base: string, r: RequestSpec, token: string | null, extra: Record<string, string>): Promise<ArmResponse> {
+  const headers: Record<string, string> = { "User-Agent": "p2-write-comparator", ...(r.headers ?? {}), ...extra };
+  if (token) headers.Authorization = `Bearer ${token}`;
   let body: string | undefined;
   if (r.body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -358,7 +413,11 @@ async function send(base: string, r: RequestSpec, actor: Actor | null, extra: Re
   let parsed: unknown = text;
   try { parsed = JSON.parse(text); } catch { /* not JSON: compared as text */ }
   const fired = res.headers.get(HOOK_HEADERS.fired);
-  return { status: res.status, body: parsed, hooksFired: fired ? fired.split(",").sort() : [] };
+  const responseHeaders: Record<string, string> = {};
+  res.headers.forEach((v, k) => { responseHeaders[k.toLowerCase()] = v; });
+  const cookies = res.headers.getSetCookie();
+  if (cookies.length) responseHeaders["set-cookie"] = cookies.join("\n");
+  return { status: res.status, body: parsed, hooksFired: fired ? fired.split(",").sort() : [], headers: responseHeaders };
 }
 
 async function settled(arm: ArmName, arms: Arms): Promise<Snap> {
@@ -427,24 +486,33 @@ async function main() {
   }
   for (const [m, c] of Object.entries(startingPoint)) if (!m.startsWith("?") && c.mongo !== c.postgres) cannot(`the arms do not start from the same fixture: ${m} has ${c.mongo} documents and ${c.postgres} rows`);
 
-  const actorCache = new Map<string, Actor>();
+  // Actors are read per request (a setup edit may change a role); tokens are minted once per scenario,
+  // per arm, per actor and kind, so a logout and the request after it carry the same token.
   const actor = async (arm: ArmName, name: string | null) => {
     if (!name) return null;
     const spec = file.actors[name] ?? cannot(`unknown actor ${name}`);
-    const k = `${arm}|${name}`;
-    if (!actorCache.has(k)) actorCache.set(k, await actorOn(arms, arm, spec.email));
-    return actorCache.get(k)!;
+    return actorOn(arms, arm, spec.email);
   };
 
   const judged: ScenarioJudgement[] = [];
+  const tagsMet = new Map<string, string[]>();
   const plantFired = { mongo: [] as string[], postgres: [] as string[] };
+  // R8: the state each scenario starts from must be the state the previous one ended in.
+  let lastAfter: Record<ArmName, Snap> = start;
   for (const sc of file.scenarios) {
+    const entry = { mongo: await settled("mongo", arms), postgres: await settled("postgres", arms) };
+    const between: Difference[] = [];
+    for (const arm of ARMS) {
+      for (const [m, c] of Object.entries(deltaOf(lastAfter[arm], entry[arm]).changedModels)) {
+        between.push({ where: `between scenarios, before ${sc.name}: ${m}`, rule: "R8 nothing changes between scenarios", mongo: arm === "mongo" ? c : "(unchanged)", postgres: arm === "postgres" ? c : "(unchanged)" });
+      }
+    }
     const undo: Array<() => Promise<void>> = [];
-    const preSetup = sc.setup?.length ? { mongo: await settled("mongo", arms), postgres: await settled("postgres", arms) } : null;
     for (const e of sc.setup ?? []) undo.push(await applyEdit(arms, e));
-    const before = { mongo: await settled("mongo", arms), postgres: await settled("postgres", arms) };
+    const before = sc.setup?.length ? { mongo: await settled("mongo", arms), postgres: await settled("postgres", arms) } : entry;
     const obs = {} as Record<ArmName, ArmObservation>;
     const responses: Record<ArmName, ArmResponse[]> = { mongo: [], postgres: [] };
+    const tokens = new Map<string, string>();
     const from = Date.now();
     for (const r of sc.requests) {
       for (const arm of ARMS) {
@@ -452,7 +520,14 @@ async function main() {
         if (sc.fault) extra[HOOK_HEADERS.fault] = sc.fault;
         else if (PLANT === "5xx-both") extra[HOOK_HEADERS.fault] = "Facility.create";
         if (PLANT && PLANT !== "5xx-both" && arm === "postgres") extra[HOOK_HEADERS.plant] = PLANT;
-        const res = await send(arm === "mongo" ? MONGO_BASE : PG_BASE, r, await actor(arm, r.actor), extra);
+        let token: string | null = null;
+        const who = await actor(arm, r.actor);
+        if (who) {
+          const k = `${arm}|${r.actor}|${r.token ?? "valid"}`;
+          if (!tokens.has(k)) tokens.set(k, mint(who, r.token));
+          token = tokens.get(k)!;
+        }
+        const res = await send(arm === "mongo" ? MONGO_BASE : PG_BASE, r, token, extra);
         responses[arm].push(res);
         plantFired[arm].push(...res.hooksFired);
       }
@@ -466,23 +541,45 @@ async function main() {
       obs[arm] = { responses: responses[arm], delta, window: { from, to } };
     }
     for (const u of undo.reverse()) await u();
+    lastAfter = after;
     if (undo.length) {
       const back = { mongo: await settled("mongo", arms), postgres: await settled("postgres", arms) };
       for (const arm of ARMS) {
         const leftover = Object.keys(deltaOf(after[arm], back[arm]).changedModels).filter((m) => !(sc.setup ?? []).some((e) => e.model === m));
         if (leftover.length) cannot(`reverting ${sc.name}'s setup changed ${leftover.join(", ")} on the ${arm} arm`);
-        const net = deltaOf(preSetup![arm], back[arm]).changedModels;
-        for (const e of sc.setup ?? []) if (net[e.model]) cannot(`reverting ${sc.name}'s setup did not restore ${e.model} on the ${arm} arm`);
+        const net = deltaOf(entry[arm], back[arm]).changedModels;
+        for (const e of sc.setup ?? []) if (net[e.model] && !obs[arm].delta.changedModels[e.model]) cannot(`reverting ${sc.name}'s setup did not restore ${e.model} on the ${arm} arm`);
       }
+      lastAfter = back;
     }
     const j = judgeScenario({ name: sc.name, covers: sc.covers, fault: sc.fault, requests: sc.requests }, obs, ids, SHAPES, DECLARED);
+    if (between.length) {
+      j.differences.unshift(...between);
+      j.verdict = "FAIL";
+    }
     judged.push(j);
+    for (const tag of sc.covers) if (tagMet(tag, sc, obs, j)) tagsMet.set(tag, [...(tagsMet.get(tag) ?? []), sc.name]);
     process.stderr.write(`${j.verdict} ${sc.name}  ${j.requests.map((r) => `${r.status.mongo}/${r.status.postgres} ${r.response}`).join("; ")}  delta ${JSON.stringify(j.delta.declared)}${j.differences.length ? `  ${j.differences.length} difference(s)` : ""}\n`);
+  }
+  // R8 after the last scenario: a quiet period, then nothing may have changed since it ended.
+  await new Promise((r) => setTimeout(r, FINAL_QUIET_MS));
+  const final = { mongo: await settled("mongo", arms), postgres: await settled("postgres", arms) };
+  const afterLast: Difference[] = [];
+  for (const arm of ARMS) {
+    for (const [m, c] of Object.entries(deltaOf(lastAfter[arm], final[arm]).changedModels)) {
+      afterLast.push({ where: `after the last scenario: ${m}`, rule: "R8 nothing changes after the last scenario", mongo: arm === "mongo" ? c : "(unchanged)", postgres: arm === "postgres" ? c : "(unchanged)" });
+    }
   }
   await mc.close();
   await pg.$disconnect();
 
-  const gate = coverageGate(judged, file.requiredCovers);
+  // ---- coverage: the binding's tags, met by what the arms answered ----------------------------------
+  const known = new Set([...COVERS.required, ...Object.keys(COVERS.excluded)]);
+  const unknownTags = [...new Set(file.scenarios.flatMap((s) => s.covers))].filter((t) => !known.has(t)).sort();
+  const missing = COVERS.required.filter((t) => !tagsMet.has(t));
+  const pinnedNotHeld = Object.entries(COVERS.excluded)
+    .filter(([, x]) => x.pinnedBy && judged.find((j) => j.name === x.pinnedBy)?.verdict !== "PASS")
+    .map(([t, x]) => `${t} (pinned by ${x.pinnedBy})`);
   const failed = judged.filter((j) => j.verdict === "FAIL").map((j) => j.name);
   let plant: { name: string; landed: boolean; evidence: Record<ArmName, string[]> } | null = null;
   if (PLANT) {
@@ -494,7 +591,7 @@ async function main() {
         : evidence.postgres.includes(`plant:${PLANT}`) && !evidence.mongo.some((x) => x.startsWith("plant:"));
     plant = { name: PLANT, landed, evidence };
   }
-  const pass = !failed.length && !gate.missing.length;
+  const pass = !failed.length && !missing.length && !unknownTags.length && !pinnedNotHeld.length && !afterLast.length;
   const verdict = plant && !plant.landed ? "PLANT DID NOT LAND" : pass ? "PASS" : "FAIL";
   const exit = verdict === "PLANT DID NOT LAND" ? 3 : pass ? 0 : 1;
 
@@ -503,33 +600,79 @@ async function main() {
     verdict,
     exitCode: exit,
     lane: file.lane,
-    route: file.route,
-    scenariosFile: path.relative(API_ROOT, path.resolve(SCENARIOS!)).split(path.sep).join("/"),
+    route: BINDING.route,
+    scenariosFile: path.relative(API_ROOT, SCENARIOS).split(path.sep).join("/"),
     scenariosSha256: crypto.createHash("sha256").update(scenarioText).digest("hex"),
-    declaredModels: { source: `${file.inventory} observed.models + conditionalModels of ${file.route}`, models: DECLARED },
+    declaredModels: { source: `${INVENTORY} observed.models + conditionalModels of ${BINDING.route} (bindings.ts)`, models: DECLARED },
     rules: {
       R1: "a 5xx on both arms is never identical; only a declared fault proven fired on both arms is classed declared-fault-5xx",
-      R2: "row translation: absent = null",
-      R3: { rule: "ids by natural key, also inside Json columns and response bodies; fixture rows by MongoDB _id (PostgreSQL legacy_id)", naturalKeys: file.naturalKeys },
+      R2: "row translation: absent = null (also when deciding whether a MongoDB document changed at all)",
+      R3: { rule: "ids by natural key, also inside Json columns, response bodies and headers; fixture rows by MongoDB _id (PostgreSQL legacy_id)", naturalKeys: file.naturalKeys },
       R4: {
-        rule: "db-clock: @default(now()) and @updatedAt columns, read from both clients' DMMF, masked to a token naming every (row, column) holding the same instant, and each instant checked inside the scenario's wall-clock window",
-        slackMs: 120000,
+        rule: "db-clock: @default(now()) and @updatedAt columns, read from both clients' DMMF, masked to a token naming every (row, column) holding the same instant; each instant must lie in the scenario's measured window plus the tolerance",
+        toleranceMs: DB_CLOCK_TOLERANCE_MS,
         columns: Object.fromEntries(DECLARED.map((m) => [m, SHAPES[m].clockFields])),
       },
       R5: "scope: any change to a model outside the declared set fails by name (every table and collection is snapshotted)",
-      R6: { rule: "translation-added columns are not compared; a created row must carry legacyId = NULL", columns: Object.fromEntries(DECLARED.map((m) => [m, SHAPES[m].translationAdded])) },
+      R6: { rule: "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId", register: Object.fromEntries(DECLARED.map((m) => [m, REGISTER[m] ?? {}])) },
+      R7: { rule: "every response header is compared except this register", notCompared: HEADERS_NOT_COMPARED },
+      R8: { rule: "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last", finalQuietMs: FINAL_QUIET_MS },
       checksums: "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
       maskedOtherwise: "nothing",
     },
     startingPoint,
-    coverage: { requiredCovers: file.requiredCovers, missing: gate.missing, twoXxWithNonEmptyDelta: gate.twoXxWithDelta, notApplicable: file.notApplicable ?? {} },
+    coverage: {
+      source: "bindings.ts (derived from src/middlewares/auth.ts, src/utils/company-access.ts, the UserRole enum, the route's zod schema, and the handler branches named there)",
+      required: COVERS.required,
+      excluded: COVERS.excluded,
+      auxiliaryRequests: BINDING.auxiliary,
+      metBy: Object.fromEntries([...tagsMet.entries()].sort(([a], [b]) => a.localeCompare(b))),
+      missing,
+      unknownTags,
+      pinnedExclusionsNotHeld: pinnedNotHeld,
+    },
+    afterLastScenario: afterLast,
     plant,
     failedScenarios: failed,
     scenarios: judged,
   };
   fs.writeFileSync(REPORT!, JSON.stringify(report, null, 2) + "\n", "utf8");
-  process.stderr.write(`p2-write-comparator: ${verdict} (${judged.length} scenario(s), ${failed.length} failed, coverage missing: ${gate.missing.join(", ") || "none"}) -> exit ${exit}\n`);
+  process.stderr.write(`p2-write-comparator: ${verdict} (${judged.length} scenario(s), ${failed.length} failed, coverage missing: ${missing.join(", ") || "none"}${unknownTags.length ? `, unknown tags: ${unknownTags.join(", ")}` : ""}${afterLast.length ? `, ${afterLast.length} change(s) after the last scenario` : ""}) -> exit ${exit}\n`);
   process.exit(exit);
+}
+
+const FINAL_QUIET_MS = 3000;
+
+/** Whether a scenario was answered as its tag demands, on BOTH arms, at its last (the route's) request. */
+function tagMet(tag: string, sc: Scenario, obs: Record<ArmName, ArmObservation>, j: ScenarioJudgement): boolean {
+  const last = sc.requests.length - 1;
+  const req = sc.requests[last];
+  const both = (f: (r: ArmResponse) => boolean) => ARMS.every((arm) => { const r = obs[arm].responses[last]; return Boolean(r) && f(r); });
+  const body = (r: ArmResponse) => (r.body && typeof r.body === "object" ? (r.body as Record<string, unknown>) : {});
+  const errorHas = (r: ArmResponse, field: string) => r.status === 400 && Boolean(body(r).error && typeof body(r).error === "object" && field in (body(r).error as object));
+  const sent = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? (req.body as Record<string, unknown>) : null;
+  let m: RegExpMatchArray | null;
+  if ((m = tag.match(/^guard:authenticate:([A-Z_]+)$/))) { const code = m[1]; return both((r) => body(r).code === code); }
+  if ((m = tag.match(/^guard:writable-company:([A-Z_]+)$/))) { const reason = m[1]; return both((r) => r.status === 403 && body(r).code === "COMPANY_READ_ONLY" && body(r).reason === reason); }
+  if ((m = tag.match(/^guard:role:([A-Z_]+)$/))) { const role = m[1]; return both((r) => r.status === 403 && body(r).code === "INSUFFICIENT_PERMISSIONS" && body(r).current === role); }
+  if (tag === "validation:body:not-an-object") return (req.body === undefined || typeof req.body !== "object" || Array.isArray(req.body)) && both((r) => r.status === 400);
+  if ((m = tag.match(/^validation:([A-Za-z]+):(missing|wrong-type|too-short)$/))) {
+    const [, field, kind] = m;
+    if (!sent) return false;
+    const v = sent[field];
+    const shaped = kind === "missing" ? !(field in sent) : kind === "wrong-type" ? field in sent && v !== null && typeof v !== "string" : typeof v === "string";
+    return shaped && both((r) => errorHas(r, field));
+  }
+  if (tag === "handler:2xx") return j.twoXxWithDelta;
+  if (tag === "handler:unique-violation-409") return j.requests.some((r) => r.status.mongo === 409 && r.status.postgres === 409);
+  if (tag === "handler:audit-write-fails-after-row") {
+    return j.requests.some((r) => r.response === "declared-fault-5xx") && (j.delta.declared.Facility?.inserted.length ?? 0) === 1 && (j.delta.declared.AuditLog?.inserted.length ?? 0) === 0;
+  }
+  if (tag === "handler:text-is-sanitised") {
+    const name = sent?.name;
+    return typeof name === "string" && both((r) => r.status === 201 && typeof (body(r).data as Record<string, unknown>)?.name === "string" && (body(r).data as Record<string, unknown>).name !== name.trim());
+  }
+  return false;
 }
 
 main().catch((e) => cannot((e as Error).stack || String(e)));

@@ -20,13 +20,14 @@
  *      @updatedAt, read from BOTH generated clients' DMMF) is masked BY THIS NAMED RULE and no other:
  *      the instant is replaced by a token naming every (row, column) that holds that same instant, so
  *      "createdAt equals updatedAt" and "the audit image carries the row's own createdAt" are still
- *      compared; and every masked instant must lie inside the scenario's wall-clock window, so a
- *      value a frozen Node clock (or anything else) produced is caught, not masked.
+ *      compared; and every masked instant must lie inside the scenario's measured wall-clock window plus
+ *      DB_CLOCK_TOLERANCE_MS, so a value a frozen Node clock (or anything else) produced is caught.
  *   R5 SCOPE                    A change to any model outside the write's declared set is a failure by
  *      model name, on either arm.
- *   R6 TRANSLATION-ADDED        Columns PostgreSQL has and MongoDB never had (legacyId, the folded
- *      companions) are listed in the report as not compared; a row the run CREATED must carry
- *      legacyId = NULL (only the import writes it).
+ *   R6 TRANSLATION-ADDED        Columns PostgreSQL has and MongoDB never had are not compared ONLY when
+ *      a committed register names them (translation-added.json, checked by run.ts against both DMMFs);
+ *      a row the run CREATED must carry legacyId = NULL and a MODIFIED row must keep its legacyId.
+ *   R7 RESPONSE HEADERS         compared, except the register HEADERS_NOT_COMPARED below.
  *   Nothing else is masked. Every other field of every inserted, modified or deleted row of the declared
  *   set is compared, whether or not any response returns it.
  */
@@ -55,9 +56,24 @@ export type ArmDelta = {
   changedModels: Record<string, { inserted: number; deleted: number; modified: number }>;
 };
 
-export type ArmResponse = { status: number; body: unknown; hooksFired: string[] };
+export type ArmResponse = { status: number; body: unknown; hooksFired: string[]; headers: Record<string, string> };
 
-export type ScenarioRequestSpec = { expect: { status: number; code?: string } };
+/**
+ * R7 RESPONSE HEADERS: every header either arm sends is compared (names lower-cased, values through the
+ * same id and clock naming as bodies) EXCEPT these, each with its reason. A header on one arm only is a
+ * difference. This is a register, not an allowlist, so a header nobody thought of is still compared.
+ */
+export const HEADERS_NOT_COMPARED: Record<string, string> = {
+  date: "the wall clock at the moment of answering",
+  etag: "a hash of the body BYTES, which carry raw ids; the body itself is compared after id naming",
+  "content-length": "the length of the body bytes, which carry raw ids of different lengths (ObjectId vs cuid); the body is compared",
+  connection: "transport, set by Node's http server, not by the application",
+  "keep-alive": "transport, set by Node's http server, not by the application",
+  "ratelimit-reset": "seconds left in the limiter's 15-minute window, counted from each arm's own first request; RateLimit-Policy/-Limit/-Remaining are compared",
+  "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants",
+};
+
+export type ScenarioRequestSpec = { expect: { status: number; code?: string; reason?: string } };
 export type ScenarioSpec = {
   name: string;
   covers: string[];
@@ -78,7 +94,7 @@ export type ScenarioJudgement = {
   name: string;
   covers: string[];
   verdict: "PASS" | "FAIL";
-  requests: Array<{ status: { mongo: number; postgres: number }; response: "identical" | "declared-fault-5xx" | "different" | "5xx-on-both"; matchesExpectation: boolean }>;
+  requests: Array<{ status: { mongo: number; postgres: number }; response: "identical" | "declared-fault-5xx" | "different" | "5xx-on-both"; matchesExpectation: boolean; headersCompared: string[] }>;
   delta: { declared: Record<string, { inserted: string[]; deleted: string[]; modified: string[] }>; undeclaredChanged: string[] };
   twoXxWithDelta: boolean;
   differences: Difference[];
@@ -191,8 +207,13 @@ export function clockTokens(delta: ArmDelta, shapes: Record<string, ModelShape>,
   return { tokens, instants };
 }
 
-/** Slack either side of the window: the PostgreSQL container's clock is not the comparator's. */
-export const DB_CLOCK_SLACK_MS = 120_000;
+/**
+ * The stated tolerance either side of the scenario's measured window [first request sent, last answer
+ * received], on the comparator's clock: it absorbs the comparator-vs-database clock offset (the
+ * PostgreSQL container's clock, MongoDB's engine clock) and the millisecond rounding of both stores.
+ * A value outside it was not produced by the database during this scenario.
+ */
+export const DB_CLOCK_TOLERANCE_MS = 2_000;
 
 // ---- the comparison ---------------------------------------------------------------------------------
 
@@ -236,7 +257,7 @@ export function judgeScenario(
     const { from, to } = obs[arm].window;
     for (const { where, iso } of clocks[arm].instants) {
       const t = Date.parse(iso);
-      if (Number.isNaN(t) || t < from - DB_CLOCK_SLACK_MS || t > to + DB_CLOCK_SLACK_MS) {
+      if (Number.isNaN(t) || t < from - DB_CLOCK_TOLERANCE_MS || t > to + DB_CLOCK_TOLERANCE_MS) {
         differences.push({
           where: `row ${where}`,
           rule: "R4 db-clock: an instant outside the scenario's wall-clock window is not a database-side clock value",
@@ -259,7 +280,13 @@ export function judgeScenario(
     if (!a || !b) continue;
     const want = spec.requests[i]?.expect;
     const codeOf = (body: unknown) => (body && typeof body === "object" ? (body as Record<string, unknown>).code : undefined);
-    const matches = Boolean(want) && a.status === want.status && b.status === want.status && (want.code === undefined || (codeOf(a.body) === want.code && codeOf(b.body) === want.code));
+    const reasonOf = (body: unknown) => (body && typeof body === "object" ? (body as Record<string, unknown>).reason : undefined);
+    const matches =
+      Boolean(want) &&
+      a.status === want.status &&
+      b.status === want.status &&
+      (want.code === undefined || (codeOf(a.body) === want.code && codeOf(b.body) === want.code)) &&
+      (want.reason === undefined || (reasonOf(a.body) === want.reason && reasonOf(b.body) === want.reason));
     if (!matches) {
       differences.push({
         where: `request[${i}].expectation`,
@@ -273,6 +300,12 @@ export function judgeScenario(
     const bodyDiffs: Array<{ path: string; a: unknown; b: unknown }> = [];
     if (a.status !== b.status) bodyDiffs.push({ path: "status", a: a.status, b: b.status });
     diffDeep(ca, cb, "body", bodyDiffs);
+    const headerNames = [...new Set([...Object.keys(a.headers), ...Object.keys(b.headers)])].filter((h) => !(h in HEADERS_NOT_COMPARED)).sort();
+    for (const h of headerNames) {
+      const ha = a.headers[h] === undefined ? "(absent)" : canon(a.headers[h], ids.mongo, clocks.mongo.tokens);
+      const hb = b.headers[h] === undefined ? "(absent)" : canon(b.headers[h], ids.postgres, clocks.postgres.tokens);
+      if (ha !== hb) bodyDiffs.push({ path: `header.${h}`, a: ha, b: hb });
+    }
     for (const d of bodyDiffs) differences.push({ where: `request[${i}].${d.path}`, rule: "response", mongo: d.a ?? null, postgres: d.b ?? null });
 
     let response: ScenarioJudgement["requests"][number]["response"] = bodyDiffs.length ? "different" : "identical";
@@ -290,7 +323,7 @@ export function judgeScenario(
         });
       }
     }
-    requests.push({ status: { mongo: a.status, postgres: b.status }, response, matchesExpectation: matches });
+    requests.push({ status: { mongo: a.status, postgres: b.status }, response, matchesExpectation: matches, headersCompared: headerNames });
   }
 
   if (spec.fault) {
@@ -350,6 +383,9 @@ export function judgeScenario(
         const rowDiffs: Array<{ path: string; a: unknown; b: unknown }> = [];
         for (const f of rowFields) diffDeep(ca[f], cb[f], f, rowDiffs);
         for (const d of rowDiffs) differences.push({ where: `row ${k}.${d.path}`, rule: `${kind} row content (R2 absent = null)`, mongo: d.a ?? null, postgres: d.b ?? null });
+        if (kind === "modified" && rb.before && shape.translationAdded.includes("legacyId") && rb.before.legacyId !== rb.row.legacyId) {
+          differences.push({ where: `row ${k}.legacyId`, rule: "R6 a write must never change legacyId (only the import writes it)", mongo: "(no such column)", postgres: { before: rb.before.legacyId ?? null, after: rb.row.legacyId ?? null } });
+        }
         if (kind === "inserted" && shape.translationAdded.includes("legacyId") && rb.row.legacyId != null) {
           differences.push({ where: `row ${k}.legacyId`, rule: "R6 a row the run created must carry legacyId = NULL", mongo: "(no such column)", postgres: rb.row.legacyId });
         }
@@ -375,18 +411,4 @@ export function judgeScenario(
     twoXxWithDelta,
     differences,
   };
-}
-
-/**
- * The run-level gate: the scenario set itself must reach every rule's ground. At least one 2xx
- * scenario with a non-empty delta, and every required refusal tag covered by a scenario that was
- * refused as it stated on both arms. A missing one fails the run by name.
- */
-export function coverageGate(judged: ScenarioJudgement[], requiredCovers: string[]): { missing: string[]; twoXxWithDelta: string[] } {
-  const twoXxWithDelta = judged.filter((j) => j.twoXxWithDelta).map((j) => j.name);
-  const covered = new Set<string>();
-  for (const j of judged) if (j.requests.length && j.requests.every((r) => r.matchesExpectation)) j.covers.forEach((c) => covered.add(c));
-  const missing = requiredCovers.filter((c) => !covered.has(c));
-  if (!twoXxWithDelta.length) missing.push("2xx-with-non-empty-delta");
-  return { missing, twoXxWithDelta };
 }

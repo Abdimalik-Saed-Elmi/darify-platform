@@ -21,6 +21,12 @@
  *   audit-json-content        AuditLog.newData.name written with a suffix - JSON content only.
  *   audit-row-dropped         the AuditLog row is not written at all.
  *   extra-model-write         Company.updatedAt touched - a write into a model outside the declared set.
+ *   delayed-write             Company.updatedAt touched 1.1 s AFTER the create answered - a write that
+ *                             lands between scenarios, outside any request's own window.
+ *   clock-skew-90s            Facility.createdAt/updatedAt written 90 s ahead of the real clock (the row,
+ *                             the response and the audit image all agree) - only the db-clock window sees it.
+ *   extra-response-header     a Set-Cookie on the response (applied by serve-arm.ts, which owns the
+ *                             response) - only the header comparison sees it.
  *
  * Every hook that acts appends its name to the request's `fired` list, which serve-arm.ts returns in
  * the x-p2-hooks-fired response header: a plant that never landed is visible as such.
@@ -28,7 +34,19 @@
 import { AsyncLocalStorage } from "async_hooks";
 
 export const HOOK_HEADERS = { fault: "x-p2-fault", plant: "x-p2-plant", fired: "x-p2-hooks-fired" } as const;
-export const PLANTS = ["omitted-column", "row-differs-from-response", "audit-json-content", "audit-row-dropped", "extra-model-write"] as const;
+export const PLANTS = [
+  "omitted-column",
+  "row-differs-from-response",
+  "audit-json-content",
+  "audit-row-dropped",
+  "extra-model-write",
+  "delayed-write",
+  "clock-skew-90s",
+  "extra-response-header",
+] as const;
+
+/** The real wall clock: the arms run with Date frozen (freeze-clock.cjs), performance is not. */
+const realNow = () => Math.round(performance.timeOrigin + performance.now());
 
 export type HookCtx = { fault: string | null; plant: string | null; fired: string[] };
 export const hookContext = new AsyncLocalStorage<HookCtx>();
@@ -58,7 +76,7 @@ export function installArmHooks(provider: "postgresql" | "mongodb"): void {
       const n = await base.$executeRawUnsafe(sql, id);
       if (n !== 1) throw new Error(`plant touched ${n} rows of ${table}`);
     } else {
-      const set = field === "isActive" ? { isActive: false } : { updatedAt: { $date: new Date(Date.now() + 1).toISOString() } };
+      const set = field === "isActive" ? { isActive: false } : { updatedAt: { $date: new Date(realNow()).toISOString() } };
       await base.$runCommandRaw({ update: model, updates: [{ q: { _id: { $oid: id } }, u: { $set: set } }] });
     }
   };
@@ -87,8 +105,18 @@ export function installArmHooks(provider: "postgresql" | "mongodb"): void {
         return { id: "planted-not-written", ...data };
       }
     }
+    if (ctx.plant === "clock-skew-90s" && params.model === "Facility" && params.action === "create") {
+      const at = new Date(realNow() + 90_000);
+      ctx.fired.push(`plant:${ctx.plant}`);
+      return next({ ...params, args: { ...params.args, data: { ...(params.args.data as object), createdAt: at, updatedAt: at } } });
+    }
     if (ctx.plant && params.model === "Facility" && params.action === "create") {
       const row = (await next(params)) as { id: string; companyId: string };
+      if (ctx.plant === "delayed-write") {
+        // Fired now (the write is certain to follow); it lands after the response, between scenarios.
+        ctx.fired.push(`plant:${ctx.plant}`);
+        setTimeout(() => void touch("Company", row.companyId, "updatedAt").catch(() => undefined), 1100);
+      }
       if (ctx.plant === "row-differs-from-response") {
         await touch("Facility", row.id, "isActive");
         ctx.fired.push(`plant:${ctx.plant}`);
