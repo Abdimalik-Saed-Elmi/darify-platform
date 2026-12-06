@@ -29,6 +29,15 @@
  * DETERMINISTIC: no timestamp, sites in file/line order, so two runs on one tree are byte-identical.
  * Exit 0 always when it could answer (a census, not a gate); 2 = could not answer.
  *
+ * TICKET 95 adds the ORDER operators (`orderOperators`): every `lt`/`lte`/`gt`/`gte`, as a key
+ * (`{ f: { lt: x } }`) or an assignment (`where.f.lte = x`), resolved and classified. MongoDB's null
+ * MATCHES lt/lte (BSON order, inside the connector's `$expr`) and FAILS gt/gte; since ticket 95 the
+ * seam makes PostgreSQL do the same. So the sites whose answer CHANGES are the lt/lte sites on an
+ * OPTIONAL column whose filter object has no unconditional lower bound (`gte`/`gt`, which null fails)
+ * and no `not: null` guard: `optional-open` (always open) and `optional-open-when-no-lower-bound`
+ * (the lower bound is a conditional spread). A site the resolver cannot place is resolved by hand in
+ * HAND below, each with the reading that placed it; what is left is `unresolved`.
+ *
  * Usage: node scripts/m2/sweep-not-on-nullable.mjs [--json]
  */
 import fs from "node:fs";
@@ -183,6 +192,44 @@ function pushUnplacedLeaves(file, line, op, v, via) {
   }
 }
 
+/*
+ * TICKET 95: the order-operator sites the resolver cannot place, each read by hand. Key: file:line.
+ * `klass` overrides the classification only where the site is not a Prisma filter at all.
+ */
+const HAND = {
+  "src/areas/assoc/levy-run.service.ts:265": { model: "assocUnit", field: "effectiveFrom", why: "onDay(\"effectiveFrom\", ...) spread into assocUnit.findMany and participationQuota.findMany; effectiveFrom is required on both" },
+  "src/controller/admin/lease/LeaseController.ts:120": { model: "lease", field: "startDate", why: "the `startDate: { ...gte, ...lte }` literal of the lease list where" },
+  "src/controller/admin/lease/LeaseController.ts:128": { model: "lease", field: "endDate", why: "the `endDate: { ...gte, ...lte }` literal of the lease list where" },
+  "src/controller/utility/UtilityPortalController.ts:191": { model: "utilityBill", field: "billingPeriodStart", why: "utilityBillPeriodWhere, used on utilityBill" },
+  "src/services/ai/QueryExecutor.service.ts:3": { klass: "type-annotation", why: "type DateRange = { gte: Date; lt: Date }" },
+  "src/services/ai/QueryExecutor.service.ts:23": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
+  "src/services/ai/QueryExecutor.service.ts:25": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
+  "src/services/ai/QueryExecutor.service.ts:31": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
+  "src/services/ai/QueryExecutor.service.ts:39": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
+  "src/services/ai/QueryExecutor.service.ts:44": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
+  "src/services/ai/QueryExecutor.service.ts:49": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
+  "src/services/ai/QueryExecutor.service.ts:61": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
+  "src/services/ai/QueryExecutor.service.ts:64": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
+  "src/services/books/accounting.service.ts:502": { model: "journalLine", field: "date", why: "the `date: { ...gte, ...lte }` literal of journalLine.findMany" },
+  "src/services/books/books.service.ts:756": { model: "journalLine", field: "date", why: "the `date` literal of a Prisma.JournalLineWhereInput" },
+  "src/services/financial/billing-period-match.ts:10": { klass: "type-annotation", why: "the return type { gte: Date; lte: Date }" },
+  "src/services/financial/billing-period-match.ts:12": { klass: "closed-range-helper", why: "billingMonthBounds always returns gte beside lte" },
+  "src/services/platform-payment.service.ts:36": { model: "platformPayment", field: "createdAt", why: "the `createdAt: { ...gte, ...lte }` literal of the platformPayment where" },
+  "src/services/report/rent-collection.service.ts:120": { model: "financialPayment", field: "paidAt", why: "rentCollected(companyId, where: Prisma.FinancialPaymentWhereInput)" },
+  "src/services/report/rent-collection.service.ts:156": { model: "financialPayment", field: "paidAt", why: "rentCollected(companyId, where: Prisma.FinancialPaymentWhereInput)" },
+  "src/services/report/rent-collection.service.ts:196": { model: "financialPayment", field: "paidAt", why: "rentCollected(companyId, where: Prisma.FinancialPaymentWhereInput)" },
+  "src/services/stock/units-of-measure-rules.ts:82": { klass: "not-a-filter", why: "a unit alias table: `lt: \"litre\"`" },
+  "src/services/utility/bulk-utility-bill.service.ts:412": { model: "bulkUtilityBill", field: "periodStart", why: "the `periodStart: { ...gte, ...lte }` literal of the bulkUtilityBill list where" },
+  "src/services/utility/utility-charge.service.ts:313": { model: "utilityCharge", field: "periodEnd", why: "`periodEnd: cond ? { lt } : { lte }` in the utilityCharge.findMany where" },
+  "src/controller/admin/financial/InvoiceController.ts:239": { model: "invoice", field: "dueDate", why: "where: Prisma.InvoiceWhereInput, `where.dueDate.gte = ...`" },
+  "src/controller/admin/financial/InvoiceController.ts:243": { model: "invoice", field: "dueDate", why: "where: Prisma.InvoiceWhereInput, `where.dueDate.lte = ...`" },
+  "src/controller/admin/financial/PaymentController.ts:298": { model: "financialPayment", field: "paidAt", why: "where: Prisma.FinancialPaymentWhereInput, `where.paidAt.gte = ...`" },
+  "src/controller/admin/financial/PaymentController.ts:299": { model: "financialPayment", field: "paidAt", why: "where: Prisma.FinancialPaymentWhereInput, `where.paidAt.lte = ...`" },
+  "src/controller/global/system-fee/SystemFeePaymentController.ts:155": { klass: "no-such-model", why: "`filter` is handed to prisma.ticketPayment, which neither schema has" },
+  "src/controller/global/system-fee/SystemFeePaymentController.ts:157": { klass: "no-such-model", why: "`filter` is handed to prisma.ticketPayment, which neither schema has" },
+  "src/services/utility/utility-charge.service.ts:314": { model: "utilityCharge", field: "periodEnd", why: "`periodEnd: cond ? { lt } : { lte }` in the utilityCharge.findMany where" },
+};
+
 const sites = [];
 const orderSites = [];
 for (const file of listFiles(ROOT)) {
@@ -264,24 +311,79 @@ for (const file of listFiles(ROOT)) {
     sites.push({ file: rel, line: lineOf(m.index), op, model: placed, field: own.key, ...c2, value: v.slice(0, 120) });
   }
   /*
-   * THE SIBLING CLASS THE PROBE FOUND, censused and NOT fixed: a positive `lt`/`lte`. MongoDB's BSON
-   * order puts null below every value, so `{ f: { lt: x } }` MATCHES an explicit-null row there and
-   * not on PostgreSQL (probe shapes plainLt, plainLte, dateLt). Listed for the owner.
+   * THE ORDER OPERATORS (ticket 93 censused lt/lte; ticket 95 fixed them at the seam and adds gt/gte
+   * and the assignment form). MongoDB's BSON order puts null below every value, so `{ f: { lt: x } }`
+   * MATCHES an explicit-null row and `{ f: { gt: x } }` does not (probe shapes plainLt, t95*).
    */
-  for (const m of code.matchAll(/(?<![\w$.])(lt|lte)\s*:/g)) {
-    const own = owningKey(text, m.index);
-    const at = own.brace >= 0 ? own.brace : m.index;
-    const placed = pg.resolveModelAt(roots, at).model;
-    const c = classify(placed, own.key);
-    let c2 = c.klass === "unresolved" && !placed ? unplaced(text, m.index, own.key) : c;
-    // `{ f: { not: null, lt: x } }` excludes null on both engines: the IS NOT NULL arm decides it
-    if (c2.klass === "optional" && own.brace >= 0 && /\bnot\s*:\s*null\b/.test(readValue(text, own.brace).value)) c2 = { ...c2, klass: "optional-guarded-by-not-null" };
+  for (const m of code.matchAll(/(?<![\w$.])(lt|lte|gt|gte)\s*:|\.([A-Za-z_$][\w$]*)\.(lt|lte|gt|gte)\s*=(?!=)/g)) {
+    const op = m[1] ?? m[3];
+    const line = lineOf(m.index);
+    let placed, key, literal;
+    if (m[1]) {
+      let own = owningKey(text, m.index);
+      // `f: { ...(a ? { gte: a } : {}), ...(b ? { lte: b } : {}) }`: the operator's own object has no
+      // key; the field and its sibling bounds are one literal out
+      if (own.key === null && own.brace > 0) {
+        const outer = owningKey(text, own.brace - 1);
+        if (outer.key && outer.brace >= 0) own = outer;
+      }
+      const at = own.brace >= 0 ? own.brace : m.index;
+      placed = pg.resolveModelAt(roots, at).model;
+      key = own.key;
+      literal = own.brace >= 0 ? readValue(text, own.brace).value : "";
+    } else {
+      // `where.f.lte = x`: the field is the member before the operator; the object is built by statements
+      placed = pg.resolveModelAt(roots, m.index).model;
+      key = m[2];
+      literal = text.slice(Math.max(0, m.index - 400), m.index + 200);
+    }
+    const hand = HAND[`${rel}:${line}`];
+    if (hand && hand.model) placed = hand.model;
+    if (hand && hand.field) key = hand.field;
+    const c = hand?.klass ? { klass: hand.klass } : classify(placed, key);
+    let c2 = c.klass === "unresolved" && !placed && !hand ? unplaced(text, m.index, key) : c;
+    if (c2.klass === "optional" && (op === "lt" || op === "lte")) {
+      // `{ f: { not: null, lt: x } }` excludes null on both engines: the IS NOT NULL arm decides it
+      if (/\bnot\s*:\s*null\b/.test(literal)) c2 = { ...c2, klass: "optional-guarded-by-not-null" };
+      // a lower bound fails null on both engines (closed range); one in a conditional spread may be absent
+      else if (/(?<![\w$.])gte?\s*:/.test(literal)) c2 = { ...c2, klass: /\.\.\.\s*\([^)]*\?\s*\{\s*gte?\s*:/.test(literal) ? "optional-open-when-no-lower-bound" : "optional-closed-range" };
+      else c2 = { ...c2, klass: "optional-open" };
+    }
     const valueStart = m.index + m[0].length + (/^\s*/.exec(text.slice(m.index + m[0].length))[0].length);
-    orderSites.push({ file: rel, line: lineOf(m.index), op: m[1], model: placed, field: own.key, ...c2, value: readValue(text, valueStart).value.trim().slice(0, 120) });
+    orderSites.push({
+      file: rel,
+      line,
+      op,
+      form: m[1] ? "key" : "assignment",
+      model: placed ?? null,
+      field: key,
+      ...c2,
+      ...(hand ? { resolvedByHand: hand.why } : {}),
+      value: readValue(text, valueStart).value.trim().slice(0, 120),
+    });
   }
 }
 
 const count = (pred) => sites.filter(pred).length;
+function orderReport() {
+  const tally = (xs, k) => xs.reduce((a, x) => ((a[x[k]] = (a[x[k]] ?? 0) + 1), a), {});
+  const lt = orderSites.filter((x) => x.op === "lt" || x.op === "lte");
+  const gt = orderSites.filter((x) => x.op === "gt" || x.op === "gte");
+  const CHANGES = new Set(["optional-open", "optional-open-when-no-lower-bound"]);
+  return {
+    note: "ticket 95: MongoDB's null MATCHES lt/lte and FAILS gt/gte (BSON order inside $expr); the seam now reproduces it. `changes` = the lt/lte sites whose PostgreSQL answer moves",
+    sites: orderSites.length,
+    byOp: tally(orderSites, "op"),
+    byForm: tally(orderSites, "form"),
+    ltLte: { sites: lt.length, byKlass: tally(lt, "klass"), resolvedByHand: lt.filter((x) => x.resolvedByHand).length },
+    gtGte: { sites: gt.length, byKlass: tally(gt, "klass"), note: "null fails gt/gte on both engines: no answer moves, whatever the column" },
+    optionalFields: [...new Set(lt.filter((x) => x.klass.startsWith("optional")).map((x) => `${x.model}.${x.field}`))].sort(),
+    changes: lt.filter((x) => CHANGES.has(x.klass)),
+    optional: lt.filter((x) => x.klass.startsWith("optional") && !CHANGES.has(x.klass)),
+    unresolved: orderSites.filter((x) => x.klass === "unresolved"),
+    resolvedByHand: orderSites.filter((x) => x.resolvedByHand),
+  };
+}
 const byKlass = {};
 for (const s of sites) byKlass[s.klass] = (byKlass[s.klass] ?? 0) + 1;
 const byOp = {};
@@ -289,7 +391,7 @@ for (const s of sites) byOp[s.op] = (byOp[s.op] ?? 0) + 1;
 const atRisk = sites.filter((s) => s.klass === "optional");
 const atRiskFields = [...new Set(atRisk.map((s) => `${s.model}.${s.field}`))].sort();
 const report = {
-  ticket: "93",
+  ticket: "93, 95",
   why: "a negation over a NULLABLE PostgreSQL column drops the NULL rows that MongoDB returns as explicit nulls (ticket 87's controls)",
   counts: {
     sites: sites.length,
@@ -301,20 +403,13 @@ const report = {
   },
   optionalFields: atRiskFields,
   atRisk,
-  positiveLtLte: {
-    note: "NOT fixed by ticket 93: MongoDB matches null under lt/lte (BSON order), PostgreSQL does not; owner question",
-    sites: orderSites.length,
-    byKlass: orderSites.reduce((a, x) => ((a[x.klass] = (a[x.klass] ?? 0) + 1), a), {}),
-    optionalFields: [...new Set(orderSites.filter((x) => x.klass === "optional").map((x) => `${x.model}.${x.field}`))].sort(),
-    optional: orderSites.filter((x) => x.klass === "optional"),
-    unresolved: orderSites.filter((x) => x.klass === "unresolved"),
-  },
+  orderOperators: orderReport(),
   unresolved: sites.filter((s) => s.klass === "unresolved" || s.klass === "variable"),
   sites,
 };
 console.log(
   JSON.stringify(
-    json ? report : { counts: report.counts, optionalFields: atRiskFields, positiveLtLte: { sites: orderSites.length, byKlass: report.positiveLtLte.byKlass, optionalFields: report.positiveLtLte.optionalFields } },
+    json ? report : { counts: report.counts, optionalFields: atRiskFields, orderOperators: { sites: report.orderOperators.sites, ltLte: report.orderOperators.ltLte, gtGte: report.orderOperators.gtGte, changes: report.orderOperators.changes.map((x) => `${x.file}:${x.line} ${x.model}.${x.field} ${x.op} (${x.klass})`), unresolved: report.orderOperators.unresolved.length } },
     null,
     2,
   ),

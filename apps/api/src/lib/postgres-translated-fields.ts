@@ -375,10 +375,15 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
    * column; a cursor or `having` (a unique where and an aggregate filter); a shape whose MongoDB truth
    * was not measured (`nullTruth` answers undefined), which is passed through unchanged.
    *
-   * NOT FIXED HERE, carried for the owner: a POSITIVE `lt`/`lte` outside any negation. MongoDB's BSON
-   * order puts null below every value, so `{ f: { lt: x } }` MATCHES a null row there and not on
-   * PostgreSQL (measured: plainLt, dateLt). That is not a negation, its sites have their own intents,
-   * and ticket 93 lists them rather than deciding them.
+   * TICKET 95: A POSITIVE `lt`/`lte` ON A NULLABLE COLUMN (owner, 6 Dec, taken on the recommendation:
+   * PostgreSQL REPRODUCES MongoDB). Prisma's MongoDB connector sends `$expr: { $and: [{ $lt: ["$f", x] },
+   * { $ne: ["$f", "$$REMOVE"] }] }`; inside `$expr` BSON order puts null below every value, so an
+   * explicit null MATCHES lt/lte (and fails gt/gte), outside any negation as well as inside one. So a
+   * leaf whose null truth is TRUE because of an order operator gains `OR f IS NULL` wherever it is -
+   * the same rewrite a negation gets, from the same table. A closed range (`gte` beside `lt`) and a
+   * `not: null` guard make the truth FALSE and are left alone; an `undefined` operand is no filter.
+   * Measured: probe-not-on-nullable.ts's t95 shapes (21 DIFFERENT before, 0 after); the sites whose
+   * answer moves are listed in docs/docs/plans/migration/95-*.md.
    */
   const negatable = new Map(
     models.map((m) => [
@@ -428,12 +433,14 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
   const NULL_SAFE = (v: unknown): boolean =>
     v === null || (isObj(v) && Object.keys(v).length === 1 && ((v.equals === null && "equals" in v) || (v.not === null && "not" in v)));
   const hasNegation = (v: unknown): boolean => isObj(v) && ("not" in v || "notIn" in v);
+  // ticket 95: an order operator that MongoDB's null satisfies, with a real (not `undefined`) operand
+  const hasNullOrder = (v: unknown): boolean => isObj(v) && [...NULL_MATCHES_ORDER].some((op) => v[op] !== undefined);
   /** The leaf `{ key: v }` on PostgreSQL, two-valued the MongoDB way where it needs to be (ticket 93). */
   function nullLeaf(model: string, sourceKey: string, key: string, v: unknown, negated: boolean): Obj | undefined {
     // `undefined` (the leaf, or every operator in it) is Prisma's "no filter": pass it through untouched
     if (v === undefined || !negatable.get(model)?.has(sourceKey) || NULL_SAFE(v)) return undefined;
     const t = nullTruth(v);
-    if (t === true && (negated || hasNegation(v))) return { OR: [{ [key]: v }, { [key]: null }] };
+    if (t === true && (negated || hasNegation(v) || hasNullOrder(v))) return { OR: [{ [key]: v }, { [key]: null }] };
     if (t === false && negated) return { AND: [{ [key]: v }, { [key]: { not: null } }] };
     return undefined;
   }

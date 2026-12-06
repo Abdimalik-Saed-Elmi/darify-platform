@@ -517,9 +517,66 @@ describe("ticket 93: a negation over a nullable column matches NULL the way Mong
     same("AuditLog", { where: { NOT: { userName: null } } });
     same("AuditLog", { where: { NOT: { userName: { equals: null } } } });
     same("AuditLog", { where: { userName: "x" } });
-    same("AuditLog", { where: { userName: { lt: "Z" } } });
     same("AuditLog", { where: { NOT: { meta: { equals: { a: 1 } } } } });
     same("AuditLog", { where: { NOT: { tags: { has: "x" } } } });
     same("AuditLog", { cursor: { id: "a" }, where: { action: "b" } });
+    // ticket 95: gt/gte FAIL on MongoDB's null too (measured), so a positive one stays as written
+    same("AuditLog", { where: { userName: { gt: "A" } } });
+    same("AuditLog", { where: { userName: { gte: "A" } } });
+    // a closed range: null fails the gte half on MongoDB, so the leaf already drops null on both
+    same("AuditLog", { where: { userName: { gte: "A", lt: "Z" } } });
+    same("AuditLog", { where: { action: { lt: "Z" } } });
+    // `not: null` beside lt is the explicit "is set" guard: null fails it on both engines
+    same("AuditLog", { where: { userName: { not: null, lt: "Z" } } });
+    same("AuditLog", { where: { userName: { lt: undefined } } });
+    same("AuditLog", { where: { userName: { lt: undefined, gte: undefined } } });
+  });
+});
+
+/*
+ * TICKET 95: A POSITIVE `lt`/`lte` ON A NULLABLE COLUMN MATCHES NULL, AS IT DOES ON MONGODB.
+ *
+ * Owner, 6 Dec (taken on the recommendation): PostgreSQL REPRODUCES MongoDB. Prisma's MongoDB
+ * connector sends `$expr: { $and: [{ $lt: ["$f", x] }, { $ne: ["$f", "$$REMOVE"] }] }`; inside `$expr`
+ * BSON order puts null below every value, so an explicit null passes lt/lte (an ABSENT field is
+ * excluded by the `$ne` arm, and absent == null by the 5 Dec ruling only on a backfilled fixture).
+ * gt/gte never match null. Measured: scripts/m2/probe-not-on-nullable.ts, the `t95` shapes.
+ */
+describe("ticket 95: a positive lt/lte on a nullable column matches NULL the way MongoDB does", () => {
+  const r = (name: string, type = "String") => ({ name, kind: "scalar", type, isList: false, isRequired: true });
+  const n = (name: string, type = "String") => ({ name, kind: "scalar", type, isList: false, isRequired: false });
+  const N_MODELS: DmmfModel[] = [
+    ...MODELS,
+    { name: "AuditLog", fields: [r("id"), r("action"), n("userName"), n("at", "DateTime"), n("score", "Float"), n("buildingId"), o("building", "Building", false)] },
+    { name: "Building", fields: [r("id"), r("name"), n("code"), n("endsOn", "DateTime"), o("logs", "AuditLog", true)] },
+  ];
+  const tn = buildTranslator(N_MODELS, [...MONGO, { name: "AuditLog", fields: [] }, { name: "Building", fields: [] }]);
+  const orNull = (f: string, v: unknown) => ({ OR: [{ [f]: v }, { [f]: null }] });
+  const D = new Date("2027-01-01T00:00:00.000Z");
+
+  it("a positive lt / lte on a nullable String, DateTime or Float column also matches NULL", () => {
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { lt: "Z" } } })).toEqual({ where: { AND: [orNull("userName", { lt: "Z" })] } });
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { lte: "Z" } } })).toEqual({ where: { AND: [orNull("userName", { lte: "Z" })] } });
+    expect(tn.args("AuditLog", "findMany", { where: { at: { lt: D } } })).toEqual({ where: { AND: [orNull("at", { lt: D })] } });
+    expect(tn.args("AuditLog", "count", { where: { action: "a", score: { lte: 10 } } })).toEqual({ where: { action: "a", AND: [orNull("score", { lte: 10 })] } });
+    // an undefined lower bound is "no filter": the range is open-ended, so null matches
+    expect(tn.args("AuditLog", "findMany", { where: { at: { gte: undefined, lte: D } } })).toEqual({ where: { AND: [orNull("at", { gte: undefined, lte: D })] } });
+    // under OR, and under some (an EXISTS, not a negation)
+    expect(tn.args("AuditLog", "findMany", { where: { OR: [{ at: { lt: D } }, { action: "x" }] } })).toEqual({ where: { OR: [{ AND: [orNull("at", { lt: D })] }, { action: "x" }] } });
+    expect(tn.args("Building", "findMany", { where: { logs: { some: { at: { lt: D } } } } })).toEqual({ where: { logs: { some: { AND: [orNull("at", { lt: D })] } } } });
+    expect(tn.args("AuditLog", "findMany", { where: { building: { is: { endsOn: { lte: D } } } } })).toEqual({ where: { building: { is: { AND: [orNull("endsOn", { lte: D })] } } } });
+  });
+
+  it("closes ticket 93's carried noneLt: lt under none is an EXISTS over a leaf that matches null", () => {
+    expect(tn.args("Building", "findMany", { where: { logs: { none: { at: { lt: D } } } } })).toEqual({ where: { logs: { none: { AND: [orNull("at", { lt: D })] } } } });
+  });
+
+  it("composes with ticket 93's negation contexts: NOT/every/isNot over lt see FALSE for null", () => {
+    expect(tn.args("Building", "findMany", { where: { logs: { every: { at: { lt: D } } } } })).toEqual({ where: { logs: { every: { AND: [orNull("at", { lt: D })] } } } });
+    expect(tn.args("AuditLog", "findMany", { where: { building: { isNot: { endsOn: { lt: D } } } } })).toEqual({ where: { building: { isNot: { AND: [orNull("endsOn", { lt: D })] } } } });
+    // not{lt}: null satisfies lt, so it fails not{lt} - as before ticket 95 the leaf is left alone
+    expect(tn.args("AuditLog", "findMany", { where: { at: { not: { lt: D } } } })).toEqual({ where: { at: { not: { lt: D } } } });
+    // lt beside a negation: both hold for null on MongoDB
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { lt: "Z", not: "P" } } })).toEqual({ where: { AND: [orNull("userName", { lt: "Z", not: "P" })] } });
   });
 });
