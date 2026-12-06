@@ -582,6 +582,35 @@ export const updateUtilityBill = async (req: AuthRequest, res: Response) => {
   }
 };
 
+/*
+ * TICKET 96: THE SEND LOST A RACE - SAY TO WHAT. Ticket 90's conditional write (`status IN (DRAFT,
+ * SENT)`) refuses when the bill changed after the send checked it. Two writers can do that: the cancel
+ * route (CANCELLED) and mark-paid (PAID). Both were answered "This bill was cancelled", which is
+ * false for a bill that was just paid - so the refusal is chosen from the status as it is NOW.
+ */
+function sendRaceLost(status: UtilityBillStatus | undefined, path: "channels" | "portal") {
+  if (status === UtilityBillStatus.PAID) {
+    return {
+      success: false as const,
+      code: "BILL_PAID_DURING_SEND",
+      error:
+        path === "channels"
+          ? "This bill was recorded as paid while it was being sent. It stays paid. Any message listed " +
+            "as sent below had already gone out."
+          : "This bill was recorded as paid a moment ago, so it was not sent. Nothing was changed.",
+    };
+  }
+  return {
+    success: false as const,
+    code: "BILL_CANCELLED_DURING_SEND",
+    error:
+      path === "channels"
+        ? "This bill was cancelled while it was being sent. It stays cancelled. Any message listed " +
+          "as sent below had already gone out."
+        : "This bill was cancelled a moment ago, so it was not sent. Nothing was changed.",
+  };
+}
+
 /** POST /api/v1/utility/bills/:billId/send */
 export const sendUtilityBill = async (req: AuthRequest, res: Response) => {
   try {
@@ -658,16 +687,13 @@ export const sendUtilityBill = async (req: AuthRequest, res: Response) => {
         select: billSelect,
       });
 
-      // Ticket 90: the bill was cancelled while its messages were out. What was sent cannot be
-      // recalled, so the results say so; the status was NOT written back to SENT, and the bill stays
-      // cancelled.
+      // Ticket 90: the bill stopped being sendable while its messages were out. What was sent cannot
+      // be recalled, so the results say so; the status was NOT written back to SENT. Ticket 96: it
+      // stopped either because it was cancelled or because it was recorded as paid, and the answer
+      // names which - a paid bill is not "cancelled".
       if (!statusWritten) {
         return res.status(409).json({
-          success: false,
-          code: "BILL_CANCELLED_DURING_SEND",
-          error:
-            "This bill was cancelled while it was being sent. It stays cancelled. Any message listed " +
-            "as sent below had already gone out.",
+          ...sendRaceLost(bill?.status, "channels"),
           data: { bill, results },
         });
       }
@@ -693,11 +719,8 @@ export const sendUtilityBill = async (req: AuthRequest, res: Response) => {
     // check above makes this match nothing instead of overwriting CANCELLED with SENT.
     const sent = await markUtilityBillSentIfStillSendable(existing.id);
     if (!sent) {
-      return res.status(409).json({
-        success: false,
-        code: "BILL_CANCELLED_DURING_SEND",
-        error: "This bill was cancelled a moment ago, so it was not sent. Nothing was changed.",
-      });
+      const now = await prisma.utilityBill.findFirst({ where: { id: existing.id }, select: { status: true } });
+      return res.status(409).json(sendRaceLost(now?.status, "portal"));
     }
     const bill = await prisma.utilityBill.findFirst({ where: { id: existing.id }, select: billSelect });
 
@@ -837,6 +860,15 @@ export const markUtilityBillPaid = async (req: AuthRequest, res: Response) => {
   }
 };
 
+const ALREADY_CANCELLED = { success: false as const, error: "Bill is already cancelled" };
+const PAID_NOT_CANCELLABLE = {
+  success: false as const,
+  code: "BILL_ALREADY_PAID",
+  error:
+    "This bill is paid, so it cannot be cancelled. Nothing was changed. Undoing a paid bill is a refund, " +
+    "not a cancel.",
+};
+
 /** DELETE /api/v1/utility/bills/:billId */
 export const deleteUtilityBill = async (req: AuthRequest, res: Response) => {
   try {
@@ -853,19 +885,56 @@ export const deleteUtilityBill = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ success: false, error: "Bill not found" });
     }
     if (existing.status === UtilityBillStatus.CANCELLED) {
-      return res.status(400).json({
-        success: false,
-        error: "Bill is already cancelled",
-      });
+      return res.status(400).json(ALREADY_CANCELLED);
+    }
+    /*
+     * A PAID BILL IS NEVER CANCELLABLE (the owner, 6 December 2026, docs repo RUN.md section 4).
+     * Cancel succeeds only from DRAFT or SENT. Undoing a paid bill is a refund or a reversal, not a
+     * cancel. Until this ticket the route allowed it, and left `{ status: CANCELLED, paidAmount: 120 }`:
+     * money recorded as received on a bill that now says it was voided.
+     */
+    if (existing.status === UtilityBillStatus.PAID) {
+      return res.status(409).json(PAID_NOT_CANCELLABLE);
     }
 
-    await prisma.utilityBill.update({
-      where: { id: existing.id },
-      // `isVoided` travels with the status, and only here: it is what the partial unique index reads,
-      // because Mongo cannot express "status is not CANCELLED" in a partialFilterExpression. Setting
-      // one without the other would let a cancelled bill keep blocking its own period.
+    /*
+     * AND THE CHECK IS IN THE WRITE (ticket 96, from ticket 90's writer table). The guard above read
+     * the bill and this used to write BY ID, so a mark-paid landing between the two was overwritten:
+     * the bill became CANCELLED with the payment still on it. `updateMany` with the status in the
+     * `where` is the house pattern (mark-paid, ticket 90's send): Mongo and PostgreSQL apply filter and
+     * update to one row atomically, so a bill that is PAID by the time the write arrives matches
+     * nothing, and count 0 means "re-read and say why".
+     *
+     * The where names the STATUS only, never `isVoided`: a legacy bill has no `isVoided` field, and on
+     * Prisma-Mongo `isVoided: false`, `{ not: true }` and `NOT: { isVoided: true }` all skip such a
+     * document (measured in ticket 90), so any such arm would make every legacy bill uncancellable.
+     *
+     * `isVoided` travels with the status, and only here: it is what the partial unique index reads,
+     * because Mongo cannot express "status is not CANCELLED" in a partialFilterExpression. Setting one
+     * without the other would let a cancelled bill keep blocking its own period.
+     */
+    const claimed = await prisma.utilityBill.updateMany({
+      where: {
+        id: existing.id,
+        status: { in: [UtilityBillStatus.DRAFT, UtilityBillStatus.SENT] },
+      },
       data: { status: UtilityBillStatus.CANCELLED, isVoided: true },
     });
+    if (claimed.count === 0) {
+      const now = await prisma.utilityBill.findFirst({ where: { id: existing.id }, select: { status: true } });
+      if (now?.status === UtilityBillStatus.PAID) {
+        return res.status(409).json({
+          ...PAID_NOT_CANCELLABLE,
+          error:
+            "This bill was recorded as paid a moment ago, so it cannot be cancelled. Nothing was changed. " +
+            "Undoing a paid bill is a refund, not a cancel.",
+        });
+      }
+      if (now?.status === UtilityBillStatus.CANCELLED) {
+        return res.status(400).json(ALREADY_CANCELLED);
+      }
+      return res.status(404).json({ success: false, error: "Bill not found" });
+    }
 
     return res.status(200).json({ success: true, message: "Bill cancelled" });
   } catch (error) {

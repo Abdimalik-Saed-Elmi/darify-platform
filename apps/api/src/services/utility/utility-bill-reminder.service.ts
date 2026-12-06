@@ -467,13 +467,10 @@ async function deliverUtilityBillChannels(
      * recalled. The STATUS is protected completely, by the conditional write in
      * `sendUtilityBillToTenant`, not by this.
      */
-    if (!(await isUtilityBillStillDeliverable(input.billId, input.utilityCompanyId, input.mode))) {
+    const stopped = await whyUtilityBillIsNoLongerDeliverable(input.billId, input.utilityCompanyId, input.mode);
+    if (stopped) {
       for (const rest of input.channels.slice(results.length)) {
-        results.push({
-          channel: rest,
-          success: false,
-          error: "This bill was cancelled while it was being sent. Nothing more was sent.",
-        });
+        results.push({ channel: rest, success: false, error: stopped });
       }
       break;
     }
@@ -688,18 +685,28 @@ export async function markUtilityBillSentIfStillSendable(billId: string): Promis
   return claimed.count === 1;
 }
 
-async function isUtilityBillStillDeliverable(
+/*
+ * TICKET 96: SAY WHY THE SEND STOPPED. Ticket 90's re-read answered "still deliverable?" with a yes or
+ * no, and every no was worded as a cancel. But a bill also stops being sendable when it is recorded as
+ * PAID in the meantime (mark-paid is a conditional write from DRAFT/SENT), and telling a provider "this
+ * bill was cancelled" about a bill that was just paid is wrong in the one place they look. So the
+ * re-read returns the status, and the reason names it. `null` means: still deliverable, carry on.
+ */
+async function whyUtilityBillIsNoLongerDeliverable(
   billId: string,
   utilityCompanyId: string,
   mode: "send" | "reminder",
-): Promise<boolean> {
+): Promise<string | null> {
   const bill = await prisma.utilityBill.findFirst({
-    where: {
-      id: billId,
-      utilityCompanyId,
-      status: { in: mode === "reminder" ? ["SENT"] : [...SENDABLE_STATUSES] },
-    },
-    select: { id: true },
+    where: { id: billId, utilityCompanyId },
+    select: { status: true },
   });
-  return bill !== null;
+  const deliverable: readonly string[] = mode === "reminder" ? ["SENT"] : SENDABLE_STATUSES;
+  if (bill && deliverable.includes(bill.status)) return null;
+  if (bill?.status === "PAID") {
+    return mode === "reminder"
+      ? "This bill was recorded as paid while the reminder was being sent. Nothing more was sent."
+      : "This bill was recorded as paid while it was being sent. Nothing more was sent.";
+  }
+  return "This bill was cancelled while it was being sent. Nothing more was sent.";
 }
