@@ -337,7 +337,7 @@ index 449ae53a..83e38084 100644
  router.use("/financial/owner-payments", ownerPaymentsRouter);
  router.use("/financial", financialRoutes);
 diff --git a/apps/api/src/utils/manager-scope.ts b/apps/api/src/utils/manager-scope.ts
-index 884e5c8e..f0e499cf 100644
+index 884e5c8e..e60b6df4 100644
 --- a/apps/api/src/utils/manager-scope.ts
 +++ b/apps/api/src/utils/manager-scope.ts
 @@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";

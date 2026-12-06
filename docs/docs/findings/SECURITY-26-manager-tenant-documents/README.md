@@ -215,6 +215,6 @@ A retake that could not reach PostgreSQL ("Can't reach database server at localh
 ANSWER, not a verdict. It was retaken from a fresh dbpath; the failed attempts' dbpaths were set aside, not
 reused.
 
-**Coverage gate:** COVERAGE_PLACEHOLDER
+**Coverage gate:** `node scripts/coverage-across-refs.mjs` in a fresh `git clone -c core.longpaths=true --single-branch --branch fix/26-manager-tenant-documents --no-tags` at 4610909d: **COVERED 452** (`coverage-fresh-clone-4610909d.txt`). The lane reports it reads under `lanes/` are the post-swap re-records, which replaced the pre-fix ones at the same paths. The reviewer said the earlier 452 rested on that stale pre-fix evidence.
 
-**Full suite:** SUITE_PLACEHOLDER
+**Full suite:** `node scripts/suite-shards.js --no-mongo --no-postgres` in `apps/api` at 4610909d, after `npx prisma generate` for both schemas: `SUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and every file present, BUT 31 declared mongo suite(s) ran nothing.` The 31st is the new `manager-scope-arms.mongo.test.ts`. It was run on its own against a local mongod (10/10) and runs in CI, where `TIER2_INDEX_TEST_URL` is set.
