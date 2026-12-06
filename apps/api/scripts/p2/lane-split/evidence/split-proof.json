@@ -1,0 +1,341 @@
+{
+  "tool": "scripts/p2/lane-split/prove-split.mjs (#121)",
+  "verdict": "AS-STATED",
+  "problems": [],
+  "inputs": {
+    "before": {
+      "file": "route-tables.before.json",
+      "servedBy": "c7af2230 (before #121: the harness stated no commit)"
+    },
+    "after": {
+      "file": "route-tables.after.json",
+      "servedBy": [
+        "c886328a087d01e814f3dc33f1b6ef7ed1edd544"
+      ],
+      "dirty": [
+        false
+      ]
+    }
+  },
+  "moduleRoutes": {
+    "source": "scripts/p2/core-writes/inventory.json routes (writes) + scripts/p2/mongo-bound-suites/module-reads.json (reads)",
+    "count": 95
+  },
+  "split": {
+    "m2-core-admin": {
+      "halves": [
+        "m2-core-admin-module",
+        "m2-core-admin-rest"
+      ],
+      "before": 74,
+      "module": 25,
+      "rest": 49,
+      "union": 74,
+      "byteForByteEqual": true,
+      "diff": []
+    },
+    "m2-core-manager": {
+      "halves": [
+        "m2-core-manager-module",
+        "m2-core-manager-rest"
+      ],
+      "before": 58,
+      "module": 23,
+      "rest": 35,
+      "union": 58,
+      "byteForByteEqual": true,
+      "diff": []
+    },
+    "m2-tenancy-people": {
+      "halves": [
+        "m2-tenancy-people-module",
+        "m2-tenancy-people-rest"
+      ],
+      "before": 64,
+      "module": 28,
+      "rest": 36,
+      "union": 64,
+      "byteForByteEqual": true,
+      "diff": []
+    },
+    "m2-hrm-branches": {
+      "halves": [
+        "m2-hrm-branches-module",
+        "m2-hrm-branches-rest"
+      ],
+      "before": 71,
+      "module": 15,
+      "rest": 56,
+      "union": 71,
+      "byteForByteEqual": true,
+      "diff": []
+    }
+  },
+  "unsplit": {
+    "m1c": {
+      "registrations": 16,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-settings": {
+      "registrations": 43,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-associations": {
+      "registrations": 34,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-associations-seed": {
+      "registrations": 37,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-inventory": {
+      "registrations": 40,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-leases": {
+      "registrations": 36,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-utility-billing": {
+      "registrations": 25,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-owner-tenant-financials": {
+      "registrations": 11,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-global-platform": {
+      "registrations": 45,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-messaging-webhooks": {
+      "registrations": 25,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-maintenance-suppliers": {
+      "registrations": 40,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-auth-audit": {
+      "registrations": 12,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-accounting": {
+      "registrations": 27,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-financial-admin": {
+      "registrations": 63,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-financial-manager": {
+      "registrations": 63,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-admin-reports": {
+      "registrations": 23,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-reports-manager": {
+      "registrations": 23,
+      "equalInOrder": true,
+      "diff": []
+    },
+    "m2-pos": {
+      "registrations": 48,
+      "equalInOrder": true,
+      "diff": []
+    }
+  },
+  "moduleCheck": {
+    "m1c": {
+      "kind": "module-only",
+      "moduleRoutes": 16,
+      "otherRoutes": 0,
+      "notTheModules": []
+    },
+    "m2-core-manager-module": {
+      "kind": "module-only",
+      "moduleRoutes": 23,
+      "otherRoutes": 0,
+      "notTheModules": []
+    },
+    "m2-core-manager-rest": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 35,
+      "theModules": []
+    },
+    "m2-settings": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 43,
+      "theModules": []
+    },
+    "m2-associations": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 34,
+      "theModules": []
+    },
+    "m2-associations-seed": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 37,
+      "theModules": []
+    },
+    "m2-inventory": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 40,
+      "theModules": []
+    },
+    "m2-leases": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 36,
+      "theModules": []
+    },
+    "m2-tenancy-people-module": {
+      "kind": "module-only",
+      "moduleRoutes": 27,
+      "otherRoutes": 0,
+      "carvedOutOnAModuleRouter": [
+        {
+          "key": "POST /api/v1/admin/persons/:personId/owner-login",
+          "reason": "platform's: Person.Routes.ts:16 -> areas/platform/owner-login/owner-login.controller.ts (plan 1.1)"
+        }
+      ],
+      "notTheModules": []
+    },
+    "m2-tenancy-people-rest": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 36,
+      "theModules": []
+    },
+    "m2-utility-billing": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 25,
+      "theModules": []
+    },
+    "m2-owner-tenant-financials": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 11,
+      "theModules": []
+    },
+    "m2-global-platform": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 45,
+      "theModules": []
+    },
+    "m2-messaging-webhooks": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 25,
+      "theModules": []
+    },
+    "m2-maintenance-suppliers": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 40,
+      "theModules": []
+    },
+    "m2-auth-audit": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 12,
+      "theModules": []
+    },
+    "m2-accounting": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 27,
+      "theModules": []
+    },
+    "m2-core-admin-module": {
+      "kind": "module-only",
+      "moduleRoutes": 25,
+      "otherRoutes": 0,
+      "notTheModules": []
+    },
+    "m2-core-admin-rest": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 49,
+      "theModules": []
+    },
+    "m2-financial-admin": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 63,
+      "theModules": []
+    },
+    "m2-financial-manager": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 63,
+      "theModules": []
+    },
+    "m2-admin-reports": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 23,
+      "theModules": []
+    },
+    "m2-reports-manager": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 23,
+      "theModules": []
+    },
+    "m2-hrm-branches-module": {
+      "kind": "module-only",
+      "moduleRoutes": 15,
+      "otherRoutes": 0,
+      "notTheModules": []
+    },
+    "m2-hrm-branches-rest": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 56,
+      "theModules": []
+    },
+    "m2-pos": {
+      "kind": "none",
+      "moduleRoutes": 0,
+      "otherRoutes": 48,
+      "theModules": []
+    }
+  },
+  "totals": {
+    "lanesBefore": 22,
+    "lanesAfter": 26,
+    "mixedLanesAfter": 0,
+    "mixedLanesBefore": [
+      "m2-core-manager",
+      "m2-tenancy-people",
+      "m2-core-admin",
+      "m2-hrm-branches"
+    ]
+  }
+}

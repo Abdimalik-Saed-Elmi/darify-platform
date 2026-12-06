@@ -1,0 +1,61 @@
+mongod listening on 27860, dbpath C:/dev/i121-dbs/m2-tenancy-people-rest-s6
+mongod is PRIMARY of m2ten
+lane databases: dropped and confirmed absent: m2_tenancy_src, m2_tenancy_mongo 
+source copied: 25 collection(s) landed
+i121_s6 dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4961/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_tenancy_mongo","endpoint":"127.0.0.1:27860","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","lane":"m2-tenancy-people-rest","servingTree":{"sha":"8f64ccafad30e53f49f327cf0203f721717a7311","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+postgres side, http://127.0.0.1:4962/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"i121_s6","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","lane":"m2-tenancy-people-rest","servingTree":{"sha":"8f64ccafad30e53f49f327cf0203f721717a7311","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+[harness:mongodb] live database identity: provider=mongodb database=m2_tenancy_mongo 127.0.0.1:27860 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-tenancy-people-rest
+[harness:mongodb] route table: 38 registrations, 16 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=i121_s6 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-tenancy-people-rest
+[harness:postgresql] route table: 38 registrations, 16 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 372 comparisons each, 546 difference(s) identical by key and content sha, every request's URLs and statuses identical
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company source-copy=1 mongo-side=1 sha256=3b7b9cd3573219a9dfb48459e0caa30c6d37a5ac860eba6708a9ec620ec3f52f
+same  User source-copy=14 mongo-side=14 sha256=7ebe083bf201ffab7f5760e9143adc1ad5b85ec5d5b909693804505b365e2b62
+same  Address source-copy=1 mongo-side=1 sha256=795e6ad64c97ac597fa52e37baedd480213d0dfb65efe04b023432eb63e7aaa0
+same  Person source-copy=8 mongo-side=8 sha256=369d95b0971c7682eb145f5e917a182de388572cde2bb8e0f66e801cfe6e0a4d
+same  Building source-copy=4 mongo-side=4 sha256=bc339732ac6d9aaaa68a60692d1d66430f5d18ff9bb3c1894ea0a5eb55f16814
+same  UnitType source-copy=4 mongo-side=4 sha256=40e6f8b348e9d3874c891eb12ae63f77123d82e4cd9191f836c6b8c3a733b43f
+same  Facility source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  Unit source-copy=48 mongo-side=48 sha256=824bd7343046a0bee5877724e847eefed28c1a69d154d8a1c9156f9f6a4227ad
+same  StaffAssignment source-copy=3 mongo-side=3 sha256=2a8d09b18ed2649098b2eed7f34bb0d9b205371827efe417e8d5d64f923fa1d9
+same  Ownership source-copy=48 mongo-side=48 sha256=75a6c0fdc4890952dddbe9ab7b81788dfab6433ef43c1a2020c2568f67af840c
+same  ManagementMandate source-copy=56 mongo-side=56 sha256=b93fa35c1e57dd1647d987282fe124294874ccd8362d9818ec58db3e3246e12c
+same  UnitFeeSettings source-copy=41 mongo-side=41 sha256=f1f9ad481b5e213ca2c35cdbb8e1da57a80ce4ff626e4d4d8403bb9f3bf3c4bc
+same  RentalProfile source-copy=48 mongo-side=48 sha256=b129739ebdde31df931bd517dd6b63f08a0695321607f53c1f09931b1410aabe
+same  RentalUnit source-copy=22 mongo-side=22 sha256=e7d9adb1341f314d168e9937c56bc42b112d051b490e85899c5387d9ecd719c1
+same  PmBuildingAttachment source-copy=2 mongo-side=2 sha256=430406f0686b9838512d80648b84a60820fb2b4778222607a25a092f245955f2
+same  Tenant source-copy=32 mongo-side=32 sha256=0f90994149ff864e63a0a6d49dc12d83cbddbcd6adcf68b226cb55525ed1665b
+same  Lease source-copy=33 mongo-side=33 sha256=96ddd50e19ad8a86aa1957201201882f002f76564e51b3d97eb10c8947ee88e6
+same  LeaseTenant source-copy=33 mongo-side=33 sha256=c54c2fe437205d9ba6b6d5b9c495c5e653a059db5a25e3e5c33ea2a25656b2c4
+same  RentSchedule source-copy=397 mongo-side=397 sha256=2441cd7334c0def7cfdcb26e0ed0ef8693037fb67564fdca3d0fa42c2199c831
+same  Account source-copy=4 mongo-side=4 sha256=f3132bf0d69375ce6e715a9071bd83660c71e6dcf85ffbaf3c08ff345689e74a
+same  PaymentMethod source-copy=3 mongo-side=3 sha256=059615566abbc71aac3235e95fc53426d2989c8e9dc641f0213a00f0ad0086ba
+same  Invoice source-copy=93 mongo-side=93 sha256=e35b237379e88cb8c7f5ae03d3a45e269ad9c062cd5aa7933e57336861bbcbf3
+same  FinancialPayment source-copy=90 mongo-side=90 sha256=bec162148a22fc6d13c55a5c16354f33688d3b932e0c04acf14a5eede9e30af6
+same  OwnerLedgerTransaction source-copy=178 mongo-side=178 sha256=fee427b93639b7fd502e202ad9838430a90a0e3aa13c9f4d7eb66f381c99a4df
+same  Document source-copy=3 mongo-side=3 sha256=73d06c4dd31ac698951c105a0874b70904ed612b42a34ae148bb3c2d0d10c782
+MongoDB collections moved by the comparator's reads: 0 of 25
+drift: neither database was changed by the comparator's reads
+stop-harness-port: 4961 -> asked the OS to end PID 28928 (and its children)
+stop-harness-port: 4961 is FREE (asked the port, not the exit code)
+stop-harness-port: 4962 -> asked the OS to end PID 24364 (and its children)
+stop-harness-port: 4962 is FREE (asked the port, not the exit code)
+the lane mongod on 27860 is stopped
+
+RETAKE-TENANCY-PEOPLE-PASS: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop

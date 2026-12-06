@@ -18,7 +18,9 @@ mkdir -p "$LOGS"
 
 MONGO_PORT="${M2_MONGO_PORT:-4611}"
 PG_PORT="${M2_PG_PORT:-4612}"
-export HARNESS_MOUNTS="${HARNESS_MOUNTS:-m2-core-admin}"
+# HARNESS_MOUNTS is NOT read by serve-aggregate.ts (it mounts by HARNESS_LANE, default m1c); it is kept
+# for the callers that pass it. #121 split m2-core-admin; its default names the module half.
+export HARNESS_MOUNTS="${HARNESS_MOUNTS:-m2-core-admin-module}"
 export JWT_SECRET_KEY="${JWT_SECRET_KEY:-harness-only-not-a-secret-at-least-32-characters-long}"
 MONGO_DB_URL="${M2_MONGO_DB_URL:-mongodb://127.0.0.1:27201/m2_core_admin_mongo?replicaSet=m2core}"
 PG_DB_URL="${M2_PG_DB_URL:-postgresql://sukaan:sukaan@localhost:5432/m2_core_admin_pg}"

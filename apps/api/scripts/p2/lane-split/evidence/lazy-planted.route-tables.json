@@ -1,0 +1,3923 @@
+{
+  "tool": "scripts/p2/lane-split/route-tables.mjs (#121)",
+  "lanes": [
+    {
+      "lane": "m1c",
+      "booted": false,
+      "pid": 16220,
+      "exitCode": 2,
+      "logTail": [
+        "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m1c cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
+      ]
+    },
+    {
+      "lane": "m2-core-manager-module",
+      "booted": false,
+      "pid": 21804,
+      "exitCode": 2,
+      "logTail": [
+        "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-manager-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
+      ]
+    },
+    {
+      "lane": "m2-core-manager-rest",
+      "booted": true,
+      "pid": 26340,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-core-manager-rest",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:54:40.280Z"
+        }
+      },
+      "registrations": 37,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/owners"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/owners"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/owners/:ownerId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/owners/:ownerId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/owners/:ownerId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/owners/:ownerId/deposit"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/owners/:ownerId/ledger"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/owners/:ownerId/ownerships/bulk"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/owners/:ownerId/payout"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/owners/:ownerId/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/owners/:ownerId/top-up"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/owners/:ownerId/units"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/owners/:ownerId/units/:unitId/service-charge"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/owners/:ownerId/withdraw"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/units-of-measure"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/units-of-measure"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/manager/units-of-measure/:unitId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/units/:unitId/assignment"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/units/:unitId/assignment"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/units/:unitId/fee-settings"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/units/:unitId/fee-settings"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/units/:unitId/leases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/leases"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/units"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/units/:unitId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/my-companies"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/occupied-units"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/units/:unitId/billing-context"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/units/:unitId/pending-bills"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/units/:unitId/statement-reminder-context"
+        }
+      ]
+    },
+    {
+      "lane": "m2-settings",
+      "booted": true,
+      "pid": 31988,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-settings",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:55:12.146Z"
+        }
+      },
+      "registrations": 45,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/email-templates"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/email-templates"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/global/settings/email-templates/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/email-templates/:id"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/settings/email-templates/:id"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/email-templates/:id/activate"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/email-templates/:id/restore-default"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/email-templates/preview"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/email-templates/test"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/health"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/integrations/email"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/settings/integrations/email"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/integrations/email/test"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/integrations/sms"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/settings/integrations/sms"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/integrations/sms/send-test"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/integrations/sms/test"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/integrations/waafipay"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/settings/integrations/waafipay"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/integrations/waafipay/test"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/integrations/whatsapp"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/settings/integrations/whatsapp"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/integrations/whatsapp/send-test"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/integrations/whatsapp/web/connect"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/settings/integrations/whatsapp/web/disconnect"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/settings/system"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/settings/email"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/utility/settings/email/test"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/settings/pdf"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/pdf"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/settings/pdf/context"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/settings/sms"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/utility/settings/sms/send-test"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/utility/settings/sms/test"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/settings/whatsapp"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/whatsapp"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/utility/settings/whatsapp/send-test"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/utility/settings/whatsapp/web/connect"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/utility/settings/whatsapp/web/disconnect"
+        }
+      ]
+    },
+    {
+      "lane": "m2-associations",
+      "booted": true,
+      "pid": 18952,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-associations",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:55:42.581Z"
+        }
+      },
+      "registrations": 36,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/assoc/associations/:associationId/budgets"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/assoc/associations/:associationId/budgets"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levies"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levy-exclusions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levy-exclusions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levy-runs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/:associationId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/arrears"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/arrears/send-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/building-attachments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/levy-payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/levy-payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/correct"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/membership"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/owners/:personId/statement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/period-owners"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/reconciliations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/reconciliations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/reconciliations/:reconciliationId/resolve"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/reconciliations/unresolved"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/statement"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/committee"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/end"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/quota-preview"
+        }
+      ]
+    },
+    {
+      "lane": "m2-associations-seed",
+      "booted": true,
+      "pid": 10300,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-associations-seed",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:56:09.859Z"
+        }
+      },
+      "registrations": 39,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/assoc/associations/:associationId/budgets"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/assoc/associations/:associationId/budgets"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levies"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levy-exclusions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levy-exclusions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/assoc/associations/:associationId/levy-runs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/:associationId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/arrears"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/arrears/send-reminders"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/building-attachments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/levy-payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/levy-payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/correct"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/membership"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/owners/:personId/statement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/period-owners"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/reconciliations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/reconciliations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/:associationId/reconciliations/:reconciliationId/resolve"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/reconciliations/unresolved"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/:associationId/statement"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/committee"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/end"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/associations/quota-preview"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/entitlements/companies/:companyId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/entitlements/companies/:companyId/:capability"
+        }
+      ]
+    },
+    {
+      "lane": "m2-inventory",
+      "booted": true,
+      "pid": 14876,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-inventory",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:56:31.580Z"
+        }
+      },
+      "registrations": 42,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/categories"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/inventory/categories"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/inventory/categories/:categoryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/categories/:categoryId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/inventory/categories/:categoryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/items"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/inventory/items"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/inventory/items/:itemId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/items/:itemId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/inventory/items/:itemId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/inventory/items/:itemId/adjustments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/items/:itemId/batches"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/inventory/items/:itemId/batches/:batchId/cost"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/items/:itemId/history"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/inventory/items/:itemId/stock-in"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/items/:itemId/usages"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/inventory/items/:itemId/usages"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/inventory/items/:itemId/usages/preview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/items/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/inventory/items/low-stock"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/categories"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/inventory/categories"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/inventory/categories/:categoryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/categories/:categoryId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/inventory/categories/:categoryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/items"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/inventory/items"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/inventory/items/:itemId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/items/:itemId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/inventory/items/:itemId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/inventory/items/:itemId/adjustments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/items/:itemId/batches"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/manager/inventory/items/:itemId/batches/:batchId/cost"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/items/:itemId/history"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/inventory/items/:itemId/stock-in"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/items/:itemId/usages"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/inventory/items/:itemId/usages"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/inventory/items/:itemId/usages/preview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/items/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/inventory/items/low-stock"
+        }
+      ]
+    },
+    {
+      "lane": "m2-leases",
+      "booted": true,
+      "pid": 24044,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-leases",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:56:42.238Z"
+        }
+      },
+      "registrations": 38,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/leases"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/leases/:leaseId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/leases/:leaseId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/leases/:leaseId"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/leases/:leaseId/archive"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/leases/:leaseId/documents"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/leases/:leaseId/documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/leases/:leaseId/lease-tenants"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/leases/:leaseId/lease-tenants"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/leases/:leaseId/schedules"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/leases/:leaseId/schedules"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/leases/:leaseId/schedules/regenerate"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/leases/:leaseId/terminate"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/leases/:leaseId/unarchive"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/leases/:leaseId/unit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/leases/swap-units"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/leases"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/leases/:leaseId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/leases/:leaseId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/leases/:leaseId"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/manager/leases/:leaseId/archive"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/leases/:leaseId/documents"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/leases/:leaseId/documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/leases/:leaseId/lease-tenants"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/leases/:leaseId/lease-tenants"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/leases/:leaseId/schedules"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/leases/:leaseId/schedules"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/leases/:leaseId/schedules/regenerate"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/leases/:leaseId/terminate"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/manager/leases/:leaseId/unarchive"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/leases/:leaseId/unit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/leases/swap-units"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/leases"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/leases/:leaseId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/leases/:leaseId/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/leases/:leaseId/schedules"
+        }
+      ]
+    },
+    {
+      "lane": "m2-tenancy-people-module",
+      "booted": false,
+      "pid": 14052,
+      "exitCode": 2,
+      "logTail": [
+        "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[16:56:58] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.",
+        "[16:56:58] ✓ ✅ JWT_SECRET_KEY validated successfully",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-tenancy-people-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/facility/FacilityCompany.Routes'"
+      ]
+    },
+    {
+      "lane": "m2-tenancy-people-rest",
+      "booted": true,
+      "pid": 17712,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-tenancy-people-rest",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:57:04.212Z"
+        }
+      },
+      "registrations": 38,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/tenants"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/tenants"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/tenants/:tenantId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/tenants/:tenantId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/tenants/:tenantId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/tenants/:tenantId/create-user"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/tenants/:tenantId/documents"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/tenants/:tenantId/documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/tenants/:tenantId/leases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/tenants/import"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/unit-assignments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/users"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/users/:userId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users/:userId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/users/:userId"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/users/:userId/status"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/users/:userId/two-factor"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/tenants"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/tenants"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/tenants/:tenantId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/tenants/:tenantId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/tenants/:tenantId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/tenants/:tenantId/documents"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/tenants/:tenantId/leases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/import"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/unit-assignments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/users"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/users"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/users/:userId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/users/:userId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/users/:userId"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/manager/users/:userId/status"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/manager/users/:userId/two-factor"
+        }
+      ]
+    },
+    {
+      "lane": "m2-utility-billing",
+      "booted": true,
+      "pid": 30016,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-utility-billing",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:57:18.873Z"
+        }
+      },
+      "registrations": 27,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/bulk-utility-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/bulk-utility-bills"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/bulk-utility-bills/:billId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/bulk-utility-bills/:billId/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/bulk-utility-bills/:billId/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/bulk-utility-bills/context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/bulk-utility-bills/payments/:paymentId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/utility-companies"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/utility-companies"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/utility-companies/:utilityCompanyId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/utility-companies/:utilityCompanyId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/utility-companies/:utilityCompanyId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/utility-companies/:utilityCompanyId/users"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/utility-companies/:utilityCompanyId/users"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/utility-companies/:utilityCompanyId/users/:userId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/utility-companies/:utilityCompanyId/users/:userId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/utility-companies/assignable-users"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/utility-bills"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/utility-bills/:billId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/bills"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/bills/:billId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/bills/:billId/reminder-context"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/bills/:billId/send-context"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/dashboard"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/utility/property/buildings"
+        }
+      ]
+    },
+    {
+      "lane": "m2-owner-tenant-financials",
+      "booted": true,
+      "pid": 3940,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-owner-tenant-financials",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:57:31.426Z"
+        }
+      },
+      "registrations": 13,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financials"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/financials"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/owner-invoice-payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/owner-invoice-payments/:paymentId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/owner-invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/pdf-context"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/invoices/:invoiceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/payments"
+        }
+      ]
+    },
+    {
+      "lane": "m2-global-platform",
+      "booted": true,
+      "pid": 2672,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-global-platform",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:57:42.048Z"
+        }
+      },
+      "registrations": 47,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/alarms"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/alarms/:id/seen"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/dashboard"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/module-access"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/module-access/users/:userId/:capability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/alarms"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/alarms/:id/seen"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/dashboard/overview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/dashboard/platform"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/entitlements/companies/:companyId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/entitlements/companies/:companyId/:capability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/payments/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/payments/export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/plans"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/plans"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/plans/:id"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/plans/:id"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/plans/:id/features"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/plans/:id/pricing"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/plans/:id/retire"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/plans/:id/unretire"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/plans/features"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/plans/features"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/global/plans/features/:key"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/plans/features/:key"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/plans/for-sale"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/plans/memberships/:membershipId/version"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/promo-codes"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/global/promo-codes/:id"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/promo-codes/:id"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/promo-codes/:id/usages"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/reports/companies-financials"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/reports/platform-summary"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/billing"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/overrides"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/selling/overrides/:overrideId/revoke"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/user/get"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/user/get-by-id/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/dashboard"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/dashboard"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/dashboard"
+        }
+      ]
+    },
+    {
+      "lane": "m2-messaging-webhooks",
+      "booted": true,
+      "pid": 24864,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-messaging-webhooks",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:57:55.041Z"
+        }
+      },
+      "registrations": 27,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/automation/jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/automation/run/:jobName"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/communication/alerts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/communication/monitor"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/messages"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/messages"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/messages/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/sms/analytics"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/sms/batches"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/sms/bulk"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/sms/messages"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/sms/recipients"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/notifications/messages"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/notifications/messages/:threadId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/communication"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/sms/analytics"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/sms/batches"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/sms/messages"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/sms/recipients"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/webhooks/hormuud/dlr"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/hormuud/dlr"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/webhooks/waafipay/callback"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/waafipay/callback"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/webhooks/waafipay/platform"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/webhooks/waafipay/platform"
+        }
+      ]
+    },
+    {
+      "lane": "m2-maintenance-suppliers",
+      "booted": true,
+      "pid": 28568,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-maintenance-suppliers",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:58:10.083Z"
+        }
+      },
+      "registrations": 42,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/maintenance-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/maintenance-requests"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/maintenance-requests/:maintenanceId/costs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pm/buildings/:buildingId/attachment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pm/buildings/:buildingId/attachment/end"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pm/buildings/:buildingId/attachment/owner"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pm/buildings/:buildingId/attachment/start"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pm/buildings/:buildingId/attachment/units"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pm/buildings/:buildingId/attachments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reservations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reservations/:reservationId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/reservations/:reservationId/convert"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/reservations/:reservationId/forfeit"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/reservations/:reservationId/refund"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/reservations/links/:linkId/revoke"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/supplier-accounts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/supplier-accounts/:supplierId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/supplier-accounts/:supplierId/bills"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/supplier-accounts/:supplierId/payouts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/supplier-accounts/bills/:billId/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/supplier-accounts/bills/:billId/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/supplier-accounts/payments/:paymentId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/suppliers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/maintenance-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/maintenance-requests"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/maintenance-requests/:maintenanceId/costs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/suppliers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/suppliers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/manager/suppliers/:supplierId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/maintenance-requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/property-owner/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tenant/maintenance-requests"
+        }
+      ]
+    },
+    {
+      "lane": "m2-auth-audit",
+      "booted": true,
+      "pid": 31612,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-auth-audit",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:58:25.292Z"
+        }
+      },
+      "registrations": 14,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/audit-logs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/audit-logs/stats"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/check"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/invitation/:token"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/profile"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/reservation-link/:token"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/audit-logs"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/global/audit-logs/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/audit-logs/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/audit-logs/entity/:entityType/:entityId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/audit-logs/stats"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/audit-logs/user/:userId"
+        }
+      ]
+    },
+    {
+      "lane": "m2-accounting",
+      "booted": true,
+      "pid": 9764,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-accounting",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:58:35.903Z"
+        }
+      },
+      "registrations": 29,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/chart"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/journal-entries/:entryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/ledger-accounts"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/manual-journals"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/opening-balances"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/reports/balance-sheet"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/reports/expenses"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/reports/health-check"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/reports/profit-and-loss"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/reports/trial-balance"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/split-problems"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/system-start/change-preview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/system-start/preview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/tenant-balances"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/accounting/tenant-receivable"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/expenses"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/expenses/:expenseId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/expenses/categories"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/expenses/categories/:categoryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/expenses/summary-by-category"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/expenses"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/expenses/:expenseId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/expenses/categories"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/expenses/categories/:categoryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/expenses/summary-by-category"
+        }
+      ]
+    },
+    {
+      "lane": "m2-core-admin-module",
+      "booted": false,
+      "pid": 21204,
+      "exitCode": 2,
+      "logTail": [
+        "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-admin-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
+      ]
+    },
+    {
+      "lane": "m2-core-admin-rest",
+      "booted": true,
+      "pid": 27676,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-core-admin-rest",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:58:55.719Z"
+        }
+      },
+      "registrations": 51,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/owners"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/owners"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/owners/:ownerId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/owners/:ownerId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/owners/:ownerId/deposit"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId/ledger"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/owners/:ownerId/ownerships/bulk"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/owners/:ownerId/payout"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/owners/:ownerId/top-up"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId/units"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/owners/:ownerId/units/:unitId/service-charge"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/owners/:ownerId/withdraw"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/units-of-measure"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/units-of-measure"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/units/:unitId/assignment"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/assignment"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/units/:unitId/fee-settings"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/units/:unitId/leases"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/units/:unitId/leases"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/units/:unitId/reservations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/units/:unitId/reservations"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/units/:unitId/reservations/links"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/units/:unitId/reservations/links"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/companies/:id/assign-plan"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/companies/:id/extend-membership"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/companies/:id/memberships"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/companies/:id/one-time-payment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/companies/:id/pay-subscription-waafi"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/companies/:id/payments/:paymentId/mark-paid"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/global/companies/:id/subscription-payment"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/companies/billing"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/companies/billing/settings"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/global/companies/billing/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/company/analytics"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/company/analytics/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/company/branches/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/company/get"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/company/get-by-id/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/company/report/:id"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/global/company/timezones"
+        }
+      ]
+    },
+    {
+      "lane": "m2-financial-admin",
+      "booted": true,
+      "pid": 24732,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-financial-admin",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:59:13.522Z"
+        }
+      },
+      "registrations": 65,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/accounts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/financial/accounts/:accountId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/accounts/:accountId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/financial/accounts/:accountId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts/:accountId/opening-balance"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/bank-deposits"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/bank-deposits"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/financial/bank-deposits/:depositId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/invoices"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId/pay-waafi"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId/reminder-context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId/send-reminder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/invoices/auto-generate"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/invoices/bulk-generate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/invoices/bulk-generate/preview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/invoices/kpis"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoice-payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoice-payments/:paymentId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/owner-invoice-payments/:paymentId/send"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/owner-invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId/send"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoices/draft"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/owner-invoices/generate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoices/generate/preview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-invoices/kpis"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/owner-payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/payment-methods"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payment-methods"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/financial/payment-methods/:methodId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/financial/payment-methods/:methodId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payments"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/financial/payments/:paymentId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/payments/:paymentId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payments/:paymentId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/payments/:paymentId/receipt-context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payments/:paymentId/refund-waafi"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payments/:paymentId/send-receipt"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payments/bulk"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/tenants/:tenantId/payment-context"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/utility-charges"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/utility-charges"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/financial/utility-charges/:chargeId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/utility-charges/bulk"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/financial/utility-charges/invoice-pending"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/utility-charges/report"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/utility-charges/units"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/financial/waafipay/availability"
+        }
+      ]
+    },
+    {
+      "lane": "m2-financial-manager",
+      "booted": true,
+      "pid": 31892,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-financial-manager",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:59:27.510Z"
+        }
+      },
+      "registrations": 65,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/accounts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/accounts"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/financial/accounts/:accountId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/accounts/:accountId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/financial/accounts/:accountId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/accounts/:accountId/opening-balance"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/bank-deposits"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/bank-deposits"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/financial/bank-deposits/:depositId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/invoices"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId/cancel"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId/pay-waafi"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId/send-reminder"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId/waafi-cancel/:referenceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/invoices/auto-generate"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/invoices/bulk-generate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/invoices/bulk-generate/preview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/invoices/kpis"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoice-payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoice-payments/:paymentId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/send"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/owner-invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/send"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoices/draft"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/owner-invoices/generate"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoices/generate/preview"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-invoices/kpis"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/owner-payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/payment-methods"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/payment-methods"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/financial/payment-methods/:methodId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/financial/payment-methods/:methodId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/payments"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/financial/payments/:paymentId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/payments/:paymentId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/payments/:paymentId/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/payments/:paymentId/receipt-context"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/payments/:paymentId/refund-waafi"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/payments/:paymentId/send-receipt"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/payments/bulk"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/tenants/:tenantId/payment-context"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/utility-charges"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/utility-charges"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/financial/utility-charges/:chargeId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/utility-charges/bulk"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/financial/utility-charges/invoice-pending"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/utility-charges/report"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/utility-charges/units"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/financial/waafipay/availability"
+        }
+      ]
+    },
+    {
+      "lane": "m2-admin-reports",
+      "booted": true,
+      "pid": 29008,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-admin-reports",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:59:44.044Z"
+        }
+      },
+      "registrations": 25,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/account-statement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/building-performance"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/communication/rent-reminder-effectiveness"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/communication/sms-by-building"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/communication/sms-delivery"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/communication/sms-export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/communication/sms-failed"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/dashboard-financials"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/expense-analysis"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/expenses"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/lease-analytics"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/maintenance-costs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/maintenance-summary"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/monthly-income"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/occupancy"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/occupancy-vacancy"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/outstanding"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/overdue"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/rent-collection"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/stock-valuation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/tenant-history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/tenant-statement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/reports/utility-profit"
+        }
+      ]
+    },
+    {
+      "lane": "m2-reports-manager",
+      "booted": true,
+      "pid": 21356,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-reports-manager",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T16:59:55.827Z"
+        }
+      },
+      "registrations": 25,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/account-statement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/building-performance"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/communication/rent-reminder-effectiveness"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/communication/sms-by-building"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/communication/sms-delivery"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/communication/sms-export"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/communication/sms-failed"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/dashboard-financials"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/expense-analysis"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/expenses"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/lease-analytics"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/maintenance-costs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/maintenance-summary"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/monthly-income"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/occupancy"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/occupancy-vacancy"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/outstanding"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/overdue"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/rent-collection"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/stock-valuation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/tenant-history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/tenant-statement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/reports/utility-profit"
+        }
+      ]
+    },
+    {
+      "lane": "m2-hrm-branches-module",
+      "booted": false,
+      "pid": 26516,
+      "exitCode": 2,
+      "logTail": [
+        "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-hrm-branches-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
+      ]
+    },
+    {
+      "lane": "m2-hrm-branches-rest",
+      "booted": true,
+      "pid": 23616,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-hrm-branches-rest",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T17:00:11.052Z"
+        }
+      },
+      "registrations": 58,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/branches/:branchId/maintenance-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/maintenance-requests"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/branches/:branchId/reports"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/branches/:branchId/reports/summary"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/branches/:branchId/users"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/users"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/branches/:branchId/users/:userId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/branches/:branchId/users/:userId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/branches/:branchId/users/:userId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/advances"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/advances"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/hrm/advances/:advanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/advances/:advanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/allowances"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/allowances"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/hrm/allowances/:allowanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/allowances/:allowanceId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/hrm/allowances/:allowanceId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/deductions"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/deductions"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/hrm/deductions/:deductionId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/deductions/:deductionId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/hrm/deductions/:deductionId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/designations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/designations"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/hrm/designations/:designationId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/designations/:designationId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/hrm/designations/:designationId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/payrolls"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/payrolls"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId/pay-salary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId/process"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId/recalculate"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId/pay-salary"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/payrolls/:payrollId/process"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/payslips"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/payslips/:payslipId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/salary-structures"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/salary-structures"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/hrm/salary-structures/:structureId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/salary-structures/:structureId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/hrm/salary-structures/:structureId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/staff"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/hrm/staff/:employeeId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/hrm/staff/:employeeId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/hrm/staff/:employeeId"
+        }
+      ]
+    },
+    {
+      "lane": "m2-pos",
+      "booted": true,
+      "pid": 10180,
+      "identity": {
+        "provider": "postgresql",
+        "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+        "database": "i121_boot",
+        "endpoint": "port 5432",
+        "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+        "lane": "m2-pos",
+        "servingTree": {
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
+          "dirty": false,
+          "dirtyPaths": [],
+          "dirtyPathCount": 0,
+          "scope": [
+            "apps/api",
+            "package.json",
+            "pnpm-lock.yaml"
+          ],
+          "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+          "measuredAt": "2026-12-06T17:00:25.900Z"
+        }
+      },
+      "registrations": 50,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/__harness/identity"
+        },
+        {
+          "method": "GET",
+          "path": "/__harness/route-table"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/catalog"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/ledger"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/ledger/:tenantId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pos/ledger/:tenantId/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/products"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pos/products"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/pos/products/:productId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/products/:productId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/pos/products/:productId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pos/products/:productId/adjustments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/products/:productId/batches"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/admin/pos/products/:productId/batches/:batchId/cost"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/products/:productId/history"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pos/products/:productId/stock-in"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/products/categories"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pos/products/categories"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/pos/products/categories/:categoryId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/admin/pos/products/categories/:categoryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/sales"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pos/sales"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/admin/pos/sales/:saleId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/sales/:saleId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/pos/sales/:saleId/void"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/pos/tenant-units/:tenantId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/catalog"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/ledger"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/ledger/:tenantId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/pos/ledger/:tenantId/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/products"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/pos/products/:productId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/products/:productId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/:productId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/:productId/adjustments"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/products/:productId/batches"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/manager/pos/products/:productId/batches/:batchId/cost"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/products/:productId/history"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/:productId/stock-in"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/products/categories"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/sales"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/pos/sales"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/manager/pos/sales/:saleId"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/sales/:saleId"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/manager/pos/sales/:saleId/void"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/manager/pos/tenant-units/:tenantId"
+        }
+      ]
+    }
+  ]
+}

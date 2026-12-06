@@ -22,7 +22,12 @@ OUT="${1:?usage: run-comparator-core-manager.sh <outdir> [--record]}"
 shift || true
 mkdir -p "$OUT"
 
-export AB_LANE=m2-core-manager
+# #121: m2-core-manager is split; the caller names the half (retake-core-manager.sh exports it).
+case "${AB_LANE:-}" in
+  m2-core-manager-module|m2-core-manager-rest) ;;
+  *) printf '%s\n' "M2-COMPARATOR-CANNOT-ANSWER: set AB_LANE=m2-core-manager-module or m2-core-manager-rest (#121 split m2-core-manager)" >&2; exit 2 ;;
+esac
+export AB_LANE
 export AB_MONGO_BASE="${AB_MONGO_BASE:-http://127.0.0.1:4621}"
 export AB_POSTGRES_BASE="${AB_POSTGRES_BASE:-http://127.0.0.1:4622}"
 export AB_MONGO_URL="${AB_MONGO_URL:-mongodb://127.0.0.1:27202/m2_core_manager_mongo?replicaSet=m2cm}"

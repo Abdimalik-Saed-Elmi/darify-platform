@@ -371,6 +371,11 @@ jobs:
       - name: Gate - the Phase 0 backfill runners still typecheck (P2-04 safeguard 3)
         run: pnpm --filter ./apps/api exec tsc -p scripts/p2/mongo-bound-suites/tsconfig.backfills.json
 
+      # #121: each harness lane is its own file and loads only the routers it mounts, so a deleted
+      # module router breaks the module lanes' files - by name - and no other lane's.
+      - name: Gate - the harness lanes typecheck, one file per lane (#121)
+        run: pnpm --filter ./apps/api exec tsc -p scripts/postgres-boot/tsconfig.lanes.json
+
       # `psql -f <file>` WITHOUT ON_ERROR_STOP=1 EXITS 0 WHILE PRINTING `ROLLBACK` - measured on a
       # real PostgreSQL 16.16 on 25 November 2026: one statement of a 230-line single-transaction
       # file failed, the transaction rolled back, and psql reported success on a total no-op. Both

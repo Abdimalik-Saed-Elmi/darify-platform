@@ -160,7 +160,11 @@ describe("code dependencies between areas", () => {
     // P2-03 (6 Dec 2026): 106 -> 107 for src/legacy-express-app.ts, the statements src/index.ts held
     // (every area's routes mounted) moved unchanged into a factory the gateway and the tests can build
     // without listening. It is a root for the reason index.ts is one; the gateway files are mapped (kernel).
-    const COMPOSITION_ROOT_CEILING = 107;
+    // #121 (6 Dec 2026): 107 -> 108 for src/routes/admin/building/BuildingMaintenance.Routes.ts - pm's
+    // maintenance-request router, moved unchanged out of Building.Routes.ts (the buildings/core module's
+    // router file) so the harness lanes that mount it load no module router file. A routes file is a
+    // root for the reason Building.Routes.ts is one; Building.Routes.ts goes when the module is deleted.
+    const COMPOSITION_ROOT_CEILING = 108;
     expect(
       codeResult.mappedFiles.length,
       `only ${codeResult.mappedFiles.length} files are mapped to an area, against a declared floor of ${MAPPED_FLOOR}. ` +

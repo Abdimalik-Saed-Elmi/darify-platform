@@ -33,8 +33,10 @@ import { fixtureFingerprint } from "./record-replay.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const API = path.resolve(HERE, "../../..");
-const OUT = path.resolve(process.argv[2] || (console.error("usage: prove-replay.mjs <out-dir> [<generator-api-dir>]"), process.exit(2)));
-const GEN = path.resolve(process.argv[3] || API);
+const OUT = path.resolve(process.argv[2] || (console.error("usage: prove-replay.mjs <out-dir> [<generator-api-dir>] --tag p2-pin/<group>/<yyyy-mm-dd>"), process.exit(2)));
+const GEN = path.resolve(process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : API);
+// #121: the recorder takes a PUSHED pin tag naming the generator's commit, never a bare sha.
+const TAG = process.argv.includes("--tag") ? process.argv[process.argv.indexOf("--tag") + 1] : (console.error("prove-replay.mjs: --tag p2-pin/<group>/<yyyy-mm-dd> is required (#121)"), process.exit(2));
 fs.mkdirSync(OUT, { recursive: true });
 const MONGO_URL = process.env.M1C_MONGO_URL || "mongodb://127.0.0.1:27017/sukaan_ab_mongo";
 const PG_URL = process.env.M1C_POSTGRES_URL || "postgresql://sukaan:sukaan@localhost:5432/sukaan_pg_ab";
@@ -104,13 +106,13 @@ harness("generator-mongo", GEN, P.genMongo, "mongo");
 harness("main-postgres", API, P.mainPg, "postgres");
 await up(P.genMongo, "generator-mongo");
 await up(P.mainPg, "main-postgres");
-launch("recorder", API, [path.join(HERE, "record-replay.mjs"), "record", "--upstream", `http://127.0.0.1:${P.genMongo}`, "--port", String(P.armA), "--out", REC, "--ref", genRef, "--fixture-mongo", MONGO_URL], {});
+launch("recorder", API, [path.join(HERE, "record-replay.mjs"), "record", "--upstream", `http://127.0.0.1:${P.genMongo}`, "--port", String(P.armA), "--out", REC, "--tag", TAG, "--fixture-mongo", MONGO_URL], {});
 await up(P.armA, "recorder");
 const g = await compare("generate");
 const header = JSON.parse(fs.readFileSync(REC, "utf8").split(/\r?\n/)[0]);
 const recorded = fs.readFileSync(REC, "utf8").split(/\r?\n/).filter(Boolean).length - 1;
 results.push({ arm: "generate", want: "exit 0, PASS; header names the generator's sha and the fixture md5", gotExit: g.code, report: sum(g.report), header, recordedAnswers: recorded,
-  asStated: g.code === 0 && g.report?.verdict === "PASS" && header.pinnedRef === genRef && header.fixture?.md5 === before.md5 });
+  asStated: g.code === 0 && g.report?.verdict === "PASS" && header.pinnedRef === TAG && header.pinnedSha === genRef && header.fixture?.md5 === before.md5 });
 stop("recorder");
 stop("generator-mongo");
 

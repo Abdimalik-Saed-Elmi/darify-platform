@@ -1,0 +1,13 @@
+b43abfc215d50eafe71dd0250d61b5262f222ed5 DELETION PLANT (#121 throwaway, never pushed): every buildings/core Express router file deleted outright
+
+ apps/api/src/routes/admin/branch/Branch.Routes.ts  |  1 -
+ .../src/routes/admin/building/Building.Routes.ts   | 97 ----------------------
+ .../admin/building/BuildingBusinesses.Routes.ts    | 40 ---------
+ .../admin/facility/FacilityCompany.Routes.ts       | 20 -----
+ apps/api/src/routes/admin/person/Person.Routes.ts  | 18 ----
+ .../admin/unit-type/UnitTypeCompany.Routes.ts      | 20 -----
+ .../src/routes/admin/unit/OwnershipById.Routes.ts  | 12 ---
+ .../routes/admin/unit/OwnershipUnderUnit.Routes.ts | 12 ---
+ .../src/routes/admin/unit/UnitCompany.Routes.ts    | 32 -------
+ .../src/routes/admin/unit/UnitHandover.Routes.ts   | 55 ------------
+ 10 files changed, 307 deletions(-)

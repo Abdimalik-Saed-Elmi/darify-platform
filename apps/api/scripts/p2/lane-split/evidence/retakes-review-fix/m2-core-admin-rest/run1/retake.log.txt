@@ -1,0 +1,69 @@
+mongod listening on 27800, dbpath C:/dev/i121-dbs/m2-core-admin-rest-s0
+mongod is PRIMARY of i121s0
+lane databases: dropped and confirmed absent: m2_p66_core_admin_src, m2_p66_core_admin_mongo 
+source copied: 33 collection(s) landed
+plant: ticket 69's building-less Unit landed in m2_p66_core_admin_src (exit 0)
+i121_s0 dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4901/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_core_admin_mongo","endpoint":"127.0.0.1:27800","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","lane":"m2-core-admin-rest","servingTree":{"sha":"c886328a087d01e814f3dc33f1b6ef7ed1edd544","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+postgres side, http://127.0.0.1:4902/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"i121_s0","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","lane":"m2-core-admin-rest","servingTree":{"sha":"c886328a087d01e814f3dc33f1b6ef7ed1edd544","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_core_admin_mongo 127.0.0.1:27800 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-core-admin-rest
+[harness:mongodb] route table: 51 registrations, 25 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=i121_s0 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-core-admin-rest
+[harness:postgresql] route table: 51 registrations, 25 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+SubscriptionPlan|mongo=4|postgres=4|equal
+SubscriptionFeatureDefinition|mongo=15|postgres=15|equal
+Company|mongo=1|postgres=1|equal
+CompanySettings|mongo=1|postgres=1|equal
+User|mongo=14|postgres=14|equal
+SubscriptionPlanVersion|mongo=4|postgres=4|equal
+SubscriptionPlanFeature|mongo=45|postgres=45|equal
+CompanyMembership|mongo=1|postgres=1|equal
+Person|mongo=8|postgres=8|equal
+Address|mongo=1|postgres=1|equal
+Property|mongo=1|postgres=1|equal
+Building|mongo=4|postgres=4|equal
+UnitType|mongo=4|postgres=4|equal
+Facility|mongo=0|postgres=0|equal
+Unit|mongo=49|postgres=49|equal
+UnitOfMeasure|mongo=10|postgres=10|equal
+UnitEvent|mongo=109|postgres=202|DRIFTED
+Ownership|mongo=49|postgres=49|equal
+ManagementMandate|mongo=56|postgres=56|equal
+UnitFeeSettings|mongo=41|postgres=41|equal
+Tenant|mongo=32|postgres=32|equal
+Lease|mongo=33|postgres=33|equal
+LeaseTenant|mongo=33|postgres=33|equal
+StaffAssignment|mongo=3|postgres=3|equal
+Document|mongo=3|postgres=3|equal
+MaintenanceRequest|mongo=4|postgres=4|equal
+RentalProfile|mongo=49|postgres=49|equal
+RentalUnit|mongo=22|postgres=22|equal
+Reservation|mongo=0|postgres=0|equal
+ReservationLink|mongo=1|postgres=1|equal
+UnitLettingGuard|mongo=34|postgres=34|equal
+PmBuildingAttachment|mongo=2|postgres=2|equal
+PmBuildingOwner|mongo=3|postgres=3|equal
+# 1 model(s) drifted
+# 1 declared drift(s), checked against C:\dev\i121f\apps\api\scripts\m2\declared-drift-core-admin.json
+#   UnitEvent: mongo=109 postgres=202 (+93 appended on PostgreSQL only) - GET /api/v1/admin/units/:unitId/assignment, via reconcileOwnershipOccupancy (src/controller/admin/owner/UnitAssignmentController.ts:539) -> recordSourceStates (src/areas/core/unit-history.service.ts:86, line 107)
+# the drift is EXACTLY the declared drift, on exactly the declared table(s).
+drift: exactly the declared drift (declared-drift-core-admin.json)
+stop-harness-port: 4901 -> asked the OS to end PID 21868 (and its children)
+stop-harness-port: 4901 is FREE (asked the port, not the exit code)
+stop-harness-port: 4902 -> asked the OS to end PID 22068 (and its children)
+stop-harness-port: 4902 is FREE (asked the port, not the exit code)
+the lane mongod on 27800 is stopped
+
+RETAKE-CORE-ADMIN-PASS: mongod replset dropdbs source plant pgdb ddl lane serve compare drift stop

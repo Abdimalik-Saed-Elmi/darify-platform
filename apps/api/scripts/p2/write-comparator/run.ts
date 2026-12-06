@@ -433,12 +433,18 @@ async function settled(arm: ArmName, arms: Arms): Promise<Snap> {
 }
 
 // ---- main -------------------------------------------------------------------------------------------------
+const armTrees: Record<string, { sha: string; dirty: boolean }> = {};
 async function main() {
-  // The arms are who they say they are, on the databases this run snapshots.
+  // The arms are who they say they are, on the databases this run snapshots - and (#121) each states the
+  // code it serves, its tree's commit measured by serve-arm.ts at boot. An arm that does not is refused.
   for (const [arm, base, provider, db] of [["mongo", MONGO_BASE, "mongodb", MONGO_DB], ["postgres", PG_BASE, "postgresql", PG_DB]] as const) {
-    let id: { provider?: string; database?: string };
+    let id: { provider?: string; database?: string; servingTree?: { sha?: unknown; dirty?: unknown } };
     try { id = (await (await fetch(`${base}/__p2/identity`)).json()) as typeof id; } catch (e) { cannot(`the ${arm} arm at ${base} does not answer: ${(e as Error).message}`); }
     if (id.provider !== provider || id.database !== db) cannot(`the ${arm} arm at ${base} is ${id.provider}/${id.database}, not ${provider}/${db}`);
+    const t = id.servingTree;
+    if (!t || typeof t.sha !== "string" || !/^[0-9a-f]{40}$/.test(t.sha) || typeof t.dirty !== "boolean")
+      cannot(`the ${arm} arm at ${base} does not state the git commit it serves (servingTree ${JSON.stringify(t ?? null)}); a report must name the code behind each arm`);
+    armTrees[arm] = { sha: t.sha, dirty: t.dirty };
   }
   const mc = new MongoClient(MONGO_URL);
   await mc.connect();
@@ -600,6 +606,8 @@ async function main() {
     verdict,
     exitCode: exit,
     lane: file.lane,
+    // #121: the code each arm served - its tree's commit and whether it was dirty, measured by the arm.
+    trees: armTrees,
     route: BINDING.route,
     scenariosFile: path.relative(API_ROOT, SCENARIOS).split(path.sep).join("/"),
     scenariosSha256: crypto.createHash("sha256").update(scenarioText).digest("hex"),

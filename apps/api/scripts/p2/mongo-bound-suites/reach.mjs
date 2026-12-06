@@ -81,7 +81,7 @@ export const MODULE_ROUTER_FILES = [
   "src/routes/admin/person/Person.Routes.ts",
 ];
 
-/** WHICH EXPORTS of the router files are the module's routers (core-writes/module.ts MODULE_ROUTERS): Building.Routes.ts also exports pm's buildingMaintenanceRoutes. */
+/** WHICH EXPORTS of the router files are the module's routers (core-writes/module.ts MODULE_ROUTERS). #121 moved pm's buildingMaintenanceRoutes out of Building.Routes.ts into BuildingMaintenance.Routes.ts; a lane is judged by the FILES it loads too (laneTable), so an export that is not the module's, taken from a module router file, still makes the lane load that file. */
 export const MODULE_ROUTER_EXPORTS = {
   "src/routes/admin/building/Building.Routes.ts": ["buildingCoreRoutes", "managerBuildingCoreRoutes", "branchCoreRoutes", "buildingUnitsRoutes"],
   "src/routes/admin/building/BuildingBusinesses.Routes.ts": ["default"],
@@ -96,8 +96,8 @@ export const MODULE_ROUTER_EXPORTS = {
 
 /** Controllers imported by a module router file that belong to ANOTHER area (plan 1.1), with why. */
 export const NOT_MODULE_CONTROLLERS = {
-  "src/controller/admin/building/BuildingMaintenanceController.ts":
-    "pm's maintenance requests, mounted on Building.Routes.ts beside the module (core-writes inventory neighboursOutsideModule)",
+  // #121: pm's BuildingMaintenanceController is no longer here - its router moved out of Building.Routes.ts
+  // into BuildingMaintenance.Routes.ts, so no module router file imports it.
   "src/areas/platform/owner-login/owner-login.controller.ts":
     "platform's owner login, carved out of Person.Routes.ts (core-writes inventory carvedOut)",
 };
@@ -105,23 +105,9 @@ export const NOT_MODULE_CONTROLLERS = {
 /** A file is a controller when it lives under src/controller/ or is named *.controller.ts. */
 const isController = (r) => r.startsWith("src/controller/") || /\.controller\.ts$/.test(r);
 
-/** The module's 35 GET routes (plan section 2; each must be in m2/route-inventory.json). */
-export const MODULE_READS = [
-  "/api/v1/admin/buildings", "/api/v1/admin/buildings/:buildingId", "/api/v1/admin/buildings/:buildingId/report",
-  "/api/v1/admin/buildings/:buildingId/location", "/api/v1/admin/buildings/:buildingId/businesses",
-  "/api/v1/admin/buildings/:buildingId/units", "/api/v1/admin/buildings/:buildingId/units/:unitId",
-  "/api/v1/admin/branches/:branchId/units", "/api/v1/admin/branches/:branchId/units/:unitId",
-  "/api/v1/admin/units", "/api/v1/admin/units/:unitId", "/api/v1/admin/units/:unitId/ownerships",
-  "/api/v1/admin/units/:unitId/history", "/api/v1/admin/unit-types", "/api/v1/admin/unit-types/:unitTypeId",
-  "/api/v1/admin/facilities", "/api/v1/admin/facilities/:facilityId", "/api/v1/admin/persons",
-  "/api/v1/admin/persons/:personId", "/api/v1/admin/branches", "/api/v1/admin/branches/:branchId",
-  "/api/v1/admin/branches/:branchId/report",
-  "/api/v1/manager/buildings", "/api/v1/manager/buildings/:buildingId", "/api/v1/manager/buildings/:buildingId/report",
-  "/api/v1/manager/buildings/:buildingId/location", "/api/v1/manager/buildings/:buildingId/units",
-  "/api/v1/manager/buildings/:buildingId/units/:unitId", "/api/v1/manager/units", "/api/v1/manager/units/:unitId",
-  "/api/v1/manager/units/:unitId/ownerships", "/api/v1/manager/unit-types", "/api/v1/manager/unit-types/:unitTypeId",
-  "/api/v1/manager/facilities", "/api/v1/manager/facilities/:facilityId",
-].map((p) => `GET ${p}`);
+/** The module's 35 GET routes (plan section 2; each must be in m2/route-inventory.json). ONE list, in
+ *  module-reads.json, because the comparator's split lanes (#121, ab-comparator/lane-split.ts) read it too. */
+export const MODULE_READS = JSON.parse(fs.readFileSync(path.join(HERE, "module-reads.json"), "utf8")).reads.map((p) => `GET ${p}`);
 
 /**
  * move         re-pointed at the NestJS handler / service alongside the port (same PR as the deletion)
@@ -350,44 +336,115 @@ function segmentsOf(lits, text) {
  * The harness lanes (scripts/postgres-boot/lane-mounts.ts): which lanes mount a module router, and
  * which of those ALSO mount other groups' routers (a MIXED lane cannot be served from main once the
  * module's routers are deleted, nor from the pinned ref for the other groups' sake).
+ *
+ * #121: a lane is its own file, scripts/postgres-boot/lanes/<lane>.ts, named by lane-mounts.ts's
+ * LANE_FILES map (`"<lane>": () => require("./lanes/<file>")`). A lane's file is read on its own:
+ *   - MODULE: an import that IS one of the module's router exports (MODULE_ROUTER_EXPORTS), directly or
+ *     through ONE re-export (Branch.Routes.ts is `export { branchCoreRoutes as default } from
+ *     "../building/Building.Routes"` - the module's legacy /branches routers; the first version of this
+ *     table read it as another group's and called m2-hrm-branches' /branches mount "other");
+ *   - OTHER: an import from @/routes/ or a controller (src/controller/, *.controller.ts) that is not;
+ *   - and only what the file MOUNTS counts: an identifier inside the arguments of a `.use(` / `.get(`
+ *     / ... call (registerBooksModulePorts() is a composition-root call, not a mount).
+ *   - BY FILE TOO (#121 review): any import that resolves to a module router file - or to a file that
+ *     re-exports from one - LOADS that file (and every module router and controller it builds), whatever
+ *     export it names. Such a lane is a module lane (`loadsModuleRouterFiles`): if it also mounts anything
+ *     else it is MIXED. The first version classed by export name only, so a -rest lane taking pm's
+ *     buildingMaintenanceRoutes from Building.Routes.ts read as "none" while loading the module.
+ * A MIXED lane is a gate failure (judge -> problems), and --write refuses to pin one.
+ * A lane with no file, a file that does not exist, or a map that does not cover LANES is a problem.
  */
-function laneTable() {
+const MOUNT_CALLS = new Set(["use", "get", "post", "put", "patch", "delete", "all"]);
+function laneTable(problems = []) {
   const f = path.join(API, "scripts/postgres-boot/lane-mounts.ts");
-  const text = fs.readFileSync(f, "utf8");
-  const sf = ts.createSourceFile(f, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const routerIds = new Map(); // identifier -> "module" | "other"
+  const parse = (abs) => ts.createSourceFile(abs, fs.readFileSync(abs, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const sf = parse(f);
   const routerAbs = new Set(MODULE_ROUTER_FILES.map((r) => path.join(API, r)));
   let lanes = [];
+  const laneFile = {};
   const visit = (n) => {
-    if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) && n.moduleSpecifier.text.startsWith("@/routes/") && n.importClause) {
-      const r = resolveSpec(f, n.moduleSpecifier.text);
-      const exportsOf = r && routerAbs.has(r) ? MODULE_ROUTER_EXPORTS[rel(r)] ?? [] : [];
-      const ic = n.importClause;
-      if (ic.name) routerIds.set(ic.name.text, exportsOf.includes("default") ? "module" : "other");
-      if (ic.namedBindings && ts.isNamedImports(ic.namedBindings))
-        for (const el of ic.namedBindings.elements) routerIds.set(el.name.text, exportsOf.includes((el.propertyName ?? el.name).text) ? "module" : "other");
-    }
     if (ts.isVariableDeclaration(n) && n.name.getText(sf) === "LANES" && n.initializer) {
       lanes = [...n.initializer.getText(sf).matchAll(/"([\w-]+)"/g)].map((m) => m[1]);
+    }
+    if (ts.isVariableDeclaration(n) && n.name.getText(sf) === "LANE_FILES" && n.initializer && ts.isObjectLiteralExpression(n.initializer)) {
+      for (const pr of n.initializer.properties) {
+        if (!ts.isPropertyAssignment(pr)) continue;
+        const name = ts.isIdentifier(pr.name) || ts.isStringLiteral(pr.name) ? pr.name.text : pr.name.getText(sf);
+        const req = /require\(\s*"([^"]+)"\s*\)/.exec(pr.initializer.getText(sf));
+        laneFile[name] = req ? resolveSpec(f, req[1]) : null;
+      }
     }
     ts.forEachChild(n, visit);
   };
   visit(sf);
-  const table = Object.fromEntries(lanes.map((l) => [l, { module: [], other: 0 }]));
-  const visitIf = (n) => {
-    if (ts.isIfStatement(n) && /\blane\s*===\s*"/.test(n.expression.getText(sf))) {
-      const named = [...n.expression.getText(sf).matchAll(/lane\s*===\s*"([\w-]+)"/g)].map((m) => m[1]);
-      const mod = new Set();
-      let other = 0;
-      const ids = (m) => { if (ts.isIdentifier(m) && routerIds.has(m.text)) { if (routerIds.get(m.text) === "module") mod.add(m.text); else other++; } ts.forEachChild(m, ids); };
-      ids(n.thenStatement);
-      for (const l of named) if (table[l]) { table[l].module = [...new Set([...table[l].module, ...mod])].sort(); table[l].other += other; }
+  if (!lanes.length) problems.push("lane-mounts.ts: no LANES");
+  // The module export a file's export `name` IS, through at most one re-export; null when none.
+  const moduleExportOf = (abs, name) => {
+    if (!abs) return null;
+    if (routerAbs.has(abs)) return (MODULE_ROUTER_EXPORTS[rel(abs)] ?? []).includes(name) ? `${rel(abs)}#${name}` : null;
+    for (const st of parse(abs).statements) {
+      if (!ts.isExportDeclaration(st) || !st.moduleSpecifier || !st.exportClause || !ts.isNamedExports(st.exportClause)) continue;
+      const target = resolveSpec(abs, st.moduleSpecifier.text);
+      if (!target || !routerAbs.has(target)) continue;
+      for (const el of st.exportClause.elements)
+        if (el.name.text === name && (MODULE_ROUTER_EXPORTS[rel(target)] ?? []).includes((el.propertyName ?? el.name).text)) return `${rel(target)}#${(el.propertyName ?? el.name).text}`;
     }
-    ts.forEachChild(n, visitIf);
+    return null;
   };
-  visitIf(sf);
+  // The module router file `abs` IS or re-exports from (one hop); null when neither.
+  const moduleFileOf = (abs) => {
+    if (!abs) return null;
+    if (routerAbs.has(abs)) return rel(abs);
+    for (const st of parse(abs).statements) {
+      if ((!ts.isExportDeclaration(st) && !ts.isImportDeclaration(st)) || !st.moduleSpecifier || !ts.isStringLiteral(st.moduleSpecifier)) continue;
+      const target = resolveSpec(abs, st.moduleSpecifier.text);
+      if (target && routerAbs.has(target)) return rel(target);
+    }
+    return null;
+  };
   const out = {};
-  for (const [l, v] of Object.entries(table)) out[l] = { mountsModule: v.module.length > 0, moduleRouters: v.module, kind: v.module.length ? (v.other ? "mixed" : "module-only") : "none" };
+  for (const l of lanes) {
+    const file = laneFile[l];
+    if (!file) { problems.push(`lane-mounts.ts: lane ${l} has no file in LANE_FILES that exists`); out[l] = { mountsModule: false, moduleRouters: [], kind: "unread" }; continue; }
+    const lsf = parse(file);
+    const ids = new Map(); // local -> "module" | "other"
+    const loads = new Set(); // module router files this lane's file loads, whatever it takes from them
+    for (const st of lsf.statements) {
+      if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier) || !st.importClause || st.importClause.isTypeOnly) continue;
+      const spec = st.moduleSpecifier.text;
+      const r = resolveSpec(file, spec);
+      const otherish = spec.startsWith("@/routes/") || (r && isController(rel(r)));
+      const mf = moduleFileOf(r);
+      if (mf) loads.add(mf);
+      const ic = st.importClause;
+      const add = (local, exported) => {
+        if (moduleExportOf(r, exported)) ids.set(local, "module");
+        else if (otherish) ids.set(local, "other");
+      };
+      if (ic.name) add(ic.name.text, "default");
+      if (ic.namedBindings && ts.isNamedImports(ic.namedBindings)) for (const el of ic.namedBindings.elements) if (!el.isTypeOnly) add(el.name.text, (el.propertyName ?? el.name).text);
+      if (ic.namedBindings && ts.isNamespaceImport(ic.namedBindings) && otherish) ids.set(ic.namedBindings.name.text, "other");
+    }
+    const mod = new Set();
+    const other = new Set();
+    const inArgs = (n) => { if (ts.isIdentifier(n) && ids.has(n.text)) (ids.get(n.text) === "module" ? mod : other).add(n.text); ts.forEachChild(n, inArgs); };
+    const calls = (n) => {
+      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && MOUNT_CALLS.has(n.expression.name.text)) for (const a of n.arguments) inArgs(a);
+      ts.forEachChild(n, calls);
+    };
+    calls(lsf);
+    const isModule = mod.size > 0 || loads.size > 0;
+    out[l] = {
+      file: rel(file),
+      mountsModule: mod.size > 0,
+      moduleRouters: [...mod].sort(),
+      loadsModuleRouterFiles: [...loads].sort(),
+      otherMounts: other.size,
+      otherRouters: [...other].sort(),
+      kind: isModule ? (other.size ? "mixed" : "module-only") : "none",
+    };
+  }
+  for (const k of Object.keys(laneFile)) if (!lanes.includes(k)) problems.push(`lane-mounts.ts: LANE_FILES names ${k}, which is not in LANES`);
   return out;
 }
 
@@ -542,7 +599,7 @@ export function measure() {
   for (const f of BACKFILL_FILES.backfills)
     backfillImporters[f] = [...(importers.get(path.join(API, f)) ?? [])].map(rel).sort();
 
-  const lanes = laneTable();
+  const lanes = laneTable(problems);
   const laneNames = new Set(Object.keys(lanes));
   const HARNESS_ENTRY = ["scripts/ab-comparator/run.ts", "scripts/postgres-boot/serve-aggregate.ts"].map((x) => path.join(API, x));
 
@@ -693,6 +750,11 @@ function judgeOne(f, d, e, lanes, routeClass, bad) {
 
 export function judge(computed) {
   const problems = [...computed.problems];
+  // #121: a lane that loads the module AND mounts anything else cannot be served once the module's routers
+  // are deleted. totals.mixedModuleLanes must be 0; each mixed lane is named with what it mixes.
+  for (const [lane, v] of Object.entries(computed.reach.lanes ?? {}))
+    if (v.kind === "mixed")
+      problems.push(`mixed lane ${lane} (${v.file}): module ${[...v.moduleRouters, ...v.loadsModuleRouterFiles].join(", ")} beside other routers ${v.otherRouters.join(", ")} - split it (#121)`);
   const decisions = isFile(DECISIONS_JSON) ? JSON.parse(fs.readFileSync(DECISIONS_JSON, "utf8")).files ?? {} : {};
   const lanes = computed.reach.lanes;
   const inv = JSON.parse(fs.readFileSync(INVENTORY_JSON, "utf8"));
