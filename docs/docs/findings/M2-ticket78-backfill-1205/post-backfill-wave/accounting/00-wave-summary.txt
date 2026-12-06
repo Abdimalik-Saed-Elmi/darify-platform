@@ -1,0 +1,1 @@
+WAVE accounting exit 1 | verdict FAIL | undeclared 0 | staleClasses 0 | comparisons 210

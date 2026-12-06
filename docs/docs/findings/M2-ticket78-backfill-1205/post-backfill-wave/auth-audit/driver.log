@@ -1,0 +1,59 @@
+mongod listening on 27401, dbpath C:/dev/m2-aud-mongo
+mongod is PRIMARY of m2aud
+lane databases: dropped and confirmed absent: m2_aud_src, m2_aud_mongo 
+source copied: 13 collection(s) landed
+m2_authaudit_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4801/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_aud_mongo","endpoint":"127.0.0.1:27401","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4802/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_authaudit_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_aud_mongo 127.0.0.1:27401 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-auth-audit
+[harness:mongodb] route table: 14 registrations, 13 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_authaudit_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-auth-audit
+[harness:postgresql] route table: 14 registrations, 13 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 159 comparisons each, 6 difference(s) identical by key and content sha, every request's URLs and statuses identical
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company source-copy=1 mongo-side=1 sha256=3b7b9cd3573219a9dfb48459e0caa30c6d37a5ac860eba6708a9ec620ec3f52f
+same  User source-copy=14 mongo-side=14 sha256=7ebe083bf201ffab7f5760e9143adc1ad5b85ec5d5b909693804505b365e2b62
+same  Person source-copy=8 mongo-side=8 sha256=369d95b0971c7682eb145f5e917a182de388572cde2bb8e0f66e801cfe6e0a4d
+same  UnitType source-copy=4 mongo-side=4 sha256=40e6f8b348e9d3874c891eb12ae63f77123d82e4cd9191f836c6b8c3a733b43f
+same  Building source-copy=4 mongo-side=4 sha256=bc339732ac6d9aaaa68a60692d1d66430f5d18ff9bb3c1894ea0a5eb55f16814
+same  Unit source-copy=48 mongo-side=48 sha256=824bd7343046a0bee5877724e847eefed28c1a69d154d8a1c9156f9f6a4227ad
+same  StaffAssignment source-copy=3 mongo-side=3 sha256=2a8d09b18ed2649098b2eed7f34bb0d9b205371827efe417e8d5d64f923fa1d9
+same  Entitlement source-copy=3 mongo-side=3 sha256=6082e12eceec868a377206dfb38c2803d26ab2521563f43d4c347a94c8db48e9
+same  EntitlementChange source-copy=5 mongo-side=5 sha256=0b4b1799390234239390d0f05246aaaa21cdb67bb7b89daa942f391a0bbc9687
+same  UserModuleAccess source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  AuditLog source-copy=60 mongo-side=60 sha256=8b0ca9266abac2123c0010f2aab29bec982566e46680406e37c0e9c4172d78d0
+same  UserInvitation source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  ReservationLink source-copy=1 mongo-side=1 sha256=95eb1227f9e9673e40f263ad8d1b4f718c3b7ae62702b761a8da9b97eaaa1d21
+MongoDB collections moved by the comparator's reads: 0 of 13
+drift: neither database was changed by the comparator's reads
+money tables: PASS - 13 models, 670 numeric values compared exactly, 0 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+money tables: every numeric column of the model set equal or declared-and-verified
+AuditLog rows: 60 on the MongoDB side, 0 unpaired with a PostgreSQL row by legacy_id
+old_data: MongoDB field absent 0, explicit null 52 | PostgreSQL SQL NULL 0, JSON null 52 | 8 MongoDB image(s) with a value: key order identical 2, REORDERED 6, value differs 0
+new_data: MongoDB field absent 0, explicit null 34 | PostgreSQL SQL NULL 0, JSON null 34 | 26 MongoDB image(s) with a value: key order identical 7, REORDERED 19, value differs 0
+metadata: MongoDB field absent 0, explicit null 9 | PostgreSQL SQL NULL 0, JSON null 9 | 51 MongoDB image(s) with a value: key order identical 10, REORDERED 41, value differs 0
+rows with at least one reordered image: 55
+verdict: every image's content is identical; key order is NOT preserved by jsonb on the rows counted above - recorded under ticket 62, parked nothing
+measure exit 0
+audit images: every image's content identical (key order recorded, ticket 62)
+stop-harness-port: 4801 -> asked the OS to end PID 23956 (and its children)
+stop-harness-port: 4801 is FREE (asked the port, not the exit code)
+stop-harness-port: 4802 -> asked the OS to end PID 27816 (and its children)
+stop-harness-port: 4802 is FREE (asked the port, not the exit code)
+the lane mongod on 27401 is stopped
+
+RETAKE-AUTH-AUDIT-PASS: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables images stop

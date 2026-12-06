@@ -1,0 +1,133 @@
+{
+  "takenAt": "2026-12-05T21:56:44.990Z",
+  "epsilon": false,
+  "models": [
+    {
+      "model": "Company",
+      "numericColumns": [
+        "maxBuildings"
+      ],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 1
+    },
+    {
+      "model": "User",
+      "numericColumns": [],
+      "mongoRows": 14,
+      "postgresRows": 14,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Person",
+      "numericColumns": [],
+      "mongoRows": 8,
+      "postgresRows": 8,
+      "valuesCompared": 0
+    },
+    {
+      "model": "UnitType",
+      "numericColumns": [
+        "rooms",
+        "bathrooms",
+        "laundryRooms",
+        "kitchens",
+        "unitSizeSm",
+        "serviceChargeRate"
+      ],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 24
+    },
+    {
+      "model": "Building",
+      "numericColumns": [
+        "floors",
+        "totalUnits",
+        "yearBuilt",
+        "yearRenovated",
+        "parkingSpaces"
+      ],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 20
+    },
+    {
+      "model": "Unit",
+      "numericColumns": [
+        "floorNumber",
+        "sizeSqm",
+        "sizeSqft",
+        "rooms",
+        "bathrooms",
+        "laundryRooms",
+        "kitchens",
+        "monthlyRent",
+        "dailyRent",
+        "weeklyRent",
+        "biAnnualRent",
+        "annualRent",
+        "serviceChargeOverride"
+      ],
+      "mongoRows": 48,
+      "postgresRows": 48,
+      "valuesCompared": 624
+    },
+    {
+      "model": "StaffAssignment",
+      "numericColumns": [],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Entitlement",
+      "numericColumns": [],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 0
+    },
+    {
+      "model": "EntitlementChange",
+      "numericColumns": [],
+      "mongoRows": 5,
+      "postgresRows": 5,
+      "valuesCompared": 0
+    },
+    {
+      "model": "UserModuleAccess",
+      "numericColumns": [],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "AuditLog",
+      "numericColumns": [],
+      "mongoRows": 60,
+      "postgresRows": 60,
+      "valuesCompared": 0
+    },
+    {
+      "model": "UserInvitation",
+      "numericColumns": [],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "ReservationLink",
+      "numericColumns": [
+        "depositMinor"
+      ],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 1
+    }
+  ],
+  "mismatches": [],
+  "unpaired": [],
+  "staleDeclarations": [],
+  "verdict": "PASS",
+  "valuesCompared": 670
+}

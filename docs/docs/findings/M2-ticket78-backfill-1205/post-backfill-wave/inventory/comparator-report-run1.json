@@ -1,0 +1,1791 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-05T20:38:44.500Z",
+  "lane": "m2-inventory",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_inventory_mongo",
+      "endpoint": "127.0.0.1:27311",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_inventory_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "MaintenanceRequest": 4,
+      "Account": 4,
+      "AccountTransaction": 173,
+      "OwnerLedgerTransaction": 178,
+      "UnitOfMeasure": 10,
+      "Supplier": 5,
+      "InventoryCategory": 3,
+      "InventoryItem": 3,
+      "SaleProductCategory": 2,
+      "SaleProduct": 4,
+      "StockBatch": 12,
+      "InventoryUsage": 4,
+      "InventoryStockReceipt": 3,
+      "StockAdjustment": 2,
+      "StockBatchDraw": 25
+    },
+    "postgres": {
+      "Company": 1,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "MaintenanceRequest": 4,
+      "Account": 4,
+      "AccountTransaction": 173,
+      "OwnerLedgerTransaction": 178,
+      "UnitOfMeasure": 10,
+      "Supplier": 5,
+      "InventoryCategory": 3,
+      "InventoryItem": 3,
+      "SaleProductCategory": 2,
+      "SaleProduct": 4,
+      "StockBatch": 12,
+      "InventoryUsage": 4,
+      "InventoryStockReceipt": 3,
+      "StockAdjustment": 2,
+      "StockBatchDraw": 25
+    }
+  },
+  "routeTable": {
+    "registrations": 42,
+    "readRoutes": [
+      "/api/v1/admin/inventory/categories",
+      "/api/v1/admin/inventory/categories/:categoryId",
+      "/api/v1/admin/inventory/items",
+      "/api/v1/admin/inventory/items/:itemId",
+      "/api/v1/admin/inventory/items/:itemId/batches",
+      "/api/v1/admin/inventory/items/:itemId/history",
+      "/api/v1/admin/inventory/items/:itemId/usages",
+      "/api/v1/admin/inventory/items/export",
+      "/api/v1/admin/inventory/items/low-stock",
+      "/api/v1/manager/inventory/categories",
+      "/api/v1/manager/inventory/categories/:categoryId",
+      "/api/v1/manager/inventory/items",
+      "/api/v1/manager/inventory/items/:itemId",
+      "/api/v1/manager/inventory/items/:itemId/batches",
+      "/api/v1/manager/inventory/items/:itemId/history",
+      "/api/v1/manager/inventory/items/:itemId/usages",
+      "/api/v1/manager/inventory/items/export",
+      "/api/v1/manager/inventory/items/low-stock"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 96
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 506,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/batches/[]/totalCost": "StockBatch.totalCost - MONEY (verdicts.json)",
+      "/data/batches/[]/costPerUnit": "StockBatch.costPerUnit - RATE, a money price per unit",
+      "/data/batches/[]/enteredCostPerUnit": "StockBatch.enteredCostPerUnit - RATE, a money price per unit",
+      "/data/value": "the stock summary's value - MONEY derived from StockBatch costs",
+      "/data/usages/[]/totalCost": "InventoryUsage.totalCost - MONEY (verdicts.json)",
+      "/data/usages/[]/unitCost": "InventoryUsage.unitCost - RATE, a money price per unit",
+      "/data/rows/[]/value": "a history row's value - MONEY derived from batch costs",
+      "/data/rows/[]/costPerUnit": "a history row's cost per unit - RATE",
+      "/data/rows/[]/newCostPerUnit": "StockAdjustment.newCostPerUnit - RATE",
+      "/data/rows/[]/batches/[]/costPerUnit": "StockBatchDraw.costPerUnit - RATE",
+      "/data/rows/[]/batches/[]/cost": "a draw's cost - MONEY derived from StockBatchDraw"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/0/id",
+      "contentSha": "d85ce71e400becc87ec59cb3b01f7a40dcf8ab96a5f9c224467949c1cbcf001d",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "LOSS:6afd5969f58987cef2a92ce8",
+      "right": "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/0/sourceId",
+      "contentSha": "3b8255c78b66260fbec44cc3b47b6c3d27762405ef80b04fdc60dc5bf07d9d3f",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce8",
+      "right": "cwj4zz6vw6y00eb6mptnpgn90"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/1/id",
+      "contentSha": "41919a7988210c17ae0ceae824e656a0ab227ee56687a306e6a0ca9787b0c318",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "USE:6afd5969f58987cef2a92ce7",
+      "right": "USE:cdo7cmzyls32f5w1gcr40zkcs"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/1/sourceId",
+      "contentSha": "f915988542b0aa8afef823eca4017b2703c195e2b0ec931476194cf7580088be",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce7",
+      "right": "cdo7cmzyls32f5w1gcr40zkcs"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/2/id",
+      "contentSha": "dcd08f39985f968fc1cc49e575fdc3885a8f07eaa6044535d73fa8f7286e81be",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "USE:6afd5948f58987cef2a92cde",
+      "right": "USE:car4tz7zgag8n2xhn8zttj5va"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/2/sourceId",
+      "contentSha": "311eb5eee16e4be83b957acf160ba25781afa49289ed7bd20dde0a048ae1db37",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd5948f58987cef2a92cde",
+      "right": "car4tz7zgag8n2xhn8zttj5va"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/3/id",
+      "contentSha": "78f19ec54657e50c32a474a3ba4627ba6e5d79ac15156955b6facdcb677f8ea3",
+      "pointer": "/data/rows/3/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd5948f58987cef2a92cdd",
+      "right": "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/3/sourceId",
+      "contentSha": "c3dbfe8d387a49397c0e4dcea97e39f9394a267a68adea87ab0c21a65841700b",
+      "pointer": "/data/rows/3/sourceId",
+      "kind": "value",
+      "left": "6afd5948f58987cef2a92cdd",
+      "right": "cbpmhrtn4we1nlynfavjjyceh"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/4/id",
+      "contentSha": "2c50b479228b0a2fed01b4d44685cfc097a67fa76b835ebbba7e4986353a2de4",
+      "pointer": "/data/rows/4/id",
+      "kind": "value",
+      "left": "OPENING:6afd5939cb73743928a01f40",
+      "right": "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/4/sourceId",
+      "contentSha": "dfc5053cd28d686664d01852eda6e6c81737acf8d684fa7070eb8e1c8af6b15e",
+      "pointer": "/data/rows/4/sourceId",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f40",
+      "right": "c6gw17bb56yk9ytcnm5ym4vv4"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id",
+      "contentSha": "27e0a37cc0c0f89029d18bf8906328f58b2f7a0154088766d89dca315219c3cd",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "USE:6afd5969f58987cef2a92ce6",
+      "right": "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId",
+      "contentSha": "71bb4a15e3c2f49b8510bd41555bfac4d1760231c5f45c412784f570a7d5188d",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce6",
+      "right": "cxm2gf2llwo1v8ogrrnrrogxw"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id",
+      "contentSha": "50088128e86d45a7d36cda74b5e7e4d0e0c19830836b5502fcb0eaf191a6c810",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd5969f58987cef2a92ce5",
+      "right": "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId",
+      "contentSha": "c0082cfb470e60159232be30333c82e54258d36487fcd16a0b893b0095bb5f82",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce5",
+      "right": "cq7mcbeo75cpddnyb1dslmfm7"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id",
+      "contentSha": "159e08d2fa51e7b5b1269a1e36cfddad35e3b5517df60f523be069f939d06996",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "OPENING:6afd5939cb73743928a01f42",
+      "right": "OPENING:c52jalx6k6cw094t9phr9gu2r"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId",
+      "contentSha": "37c285b36b4ada6a585c7cb6bb294300a286b079b4634e200400e2c17c2a2b17",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f42",
+      "right": "c52jalx6k6cw094t9phr9gu2r"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/0/id",
+      "contentSha": "cb3963e61e71aba11f2fc353783cdd65623354761e990e9f0224ac1de0be7332",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "WRITE_DOWN:6afd598df58987cef2a92cf4",
+      "right": "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/0/sourceId",
+      "contentSha": "2d7e84eb852c60edd93eda8735dbed6affba29de482007db5912fa533cecc1c9",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf4",
+      "right": "cc4x6rt1rs8ye3v679o21s8bv"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/1/id",
+      "contentSha": "b93ae3fc19bbe6470c50c0f723db15099d4282f991ba86a4be98eec73262dcdb",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "USE:6afd598df58987cef2a92cf3",
+      "right": "USE:c6msykkv219u6dmqwz480zkjs"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/1/sourceId",
+      "contentSha": "6840662f71ffc954f47a36888504f1e2af4b2219caa31385a920a4de76b6fe38",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf3",
+      "right": "c6msykkv219u6dmqwz480zkjs"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/2/id",
+      "contentSha": "8160cf9082fbce7caa7986c9e09d0cac8d54c1c5e85766cc62a474ff65ee188d",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd598df58987cef2a92cf2",
+      "right": "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/2/sourceId",
+      "contentSha": "0c27c6501450a7c478089ecde60e1cf99e883609d6ad9acf2ce14031c09e9096",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf2",
+      "right": "cdmogxqqq870bizowt5vmslli"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/3/id",
+      "contentSha": "aadceec040ba430ecfd7bd00725fbda1e5feea7c6d31d1fe9683998e568544db",
+      "pointer": "/data/rows/3/id",
+      "kind": "value",
+      "left": "OPENING:6afd593acb73743928a01f44",
+      "right": "OPENING:cxm0bqal9hsidry392hed099h"
+    },
+    {
+      "key": "GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/3/sourceId",
+      "contentSha": "fb8a99843992c41cd87f9c1279b3835441894a40760021e8acb2f8928a1ecb3d",
+      "pointer": "/data/rows/3/sourceId",
+      "kind": "value",
+      "left": "6afd593acb73743928a01f44",
+      "right": "cxm0bqal9hsidry392hed099h"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/0/id",
+      "contentSha": "d85ce71e400becc87ec59cb3b01f7a40dcf8ab96a5f9c224467949c1cbcf001d",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "LOSS:6afd5969f58987cef2a92ce8",
+      "right": "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/0/sourceId",
+      "contentSha": "3b8255c78b66260fbec44cc3b47b6c3d27762405ef80b04fdc60dc5bf07d9d3f",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce8",
+      "right": "cwj4zz6vw6y00eb6mptnpgn90"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/1/id",
+      "contentSha": "41919a7988210c17ae0ceae824e656a0ab227ee56687a306e6a0ca9787b0c318",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "USE:6afd5969f58987cef2a92ce7",
+      "right": "USE:cdo7cmzyls32f5w1gcr40zkcs"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/1/sourceId",
+      "contentSha": "f915988542b0aa8afef823eca4017b2703c195e2b0ec931476194cf7580088be",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce7",
+      "right": "cdo7cmzyls32f5w1gcr40zkcs"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/2/id",
+      "contentSha": "dcd08f39985f968fc1cc49e575fdc3885a8f07eaa6044535d73fa8f7286e81be",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "USE:6afd5948f58987cef2a92cde",
+      "right": "USE:car4tz7zgag8n2xhn8zttj5va"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/2/sourceId",
+      "contentSha": "311eb5eee16e4be83b957acf160ba25781afa49289ed7bd20dde0a048ae1db37",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd5948f58987cef2a92cde",
+      "right": "car4tz7zgag8n2xhn8zttj5va"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/3/id",
+      "contentSha": "78f19ec54657e50c32a474a3ba4627ba6e5d79ac15156955b6facdcb677f8ea3",
+      "pointer": "/data/rows/3/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd5948f58987cef2a92cdd",
+      "right": "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/3/sourceId",
+      "contentSha": "c3dbfe8d387a49397c0e4dcea97e39f9394a267a68adea87ab0c21a65841700b",
+      "pointer": "/data/rows/3/sourceId",
+      "kind": "value",
+      "left": "6afd5948f58987cef2a92cdd",
+      "right": "cbpmhrtn4we1nlynfavjjyceh"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/4/id",
+      "contentSha": "2c50b479228b0a2fed01b4d44685cfc097a67fa76b835ebbba7e4986353a2de4",
+      "pointer": "/data/rows/4/id",
+      "kind": "value",
+      "left": "OPENING:6afd5939cb73743928a01f40",
+      "right": "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/4/sourceId",
+      "contentSha": "dfc5053cd28d686664d01852eda6e6c81737acf8d684fa7070eb8e1c8af6b15e",
+      "pointer": "/data/rows/4/sourceId",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f40",
+      "right": "c6gw17bb56yk9ytcnm5ym4vv4"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id",
+      "contentSha": "27e0a37cc0c0f89029d18bf8906328f58b2f7a0154088766d89dca315219c3cd",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "USE:6afd5969f58987cef2a92ce6",
+      "right": "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId",
+      "contentSha": "71bb4a15e3c2f49b8510bd41555bfac4d1760231c5f45c412784f570a7d5188d",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce6",
+      "right": "cxm2gf2llwo1v8ogrrnrrogxw"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id",
+      "contentSha": "50088128e86d45a7d36cda74b5e7e4d0e0c19830836b5502fcb0eaf191a6c810",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd5969f58987cef2a92ce5",
+      "right": "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId",
+      "contentSha": "c0082cfb470e60159232be30333c82e54258d36487fcd16a0b893b0095bb5f82",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce5",
+      "right": "cq7mcbeo75cpddnyb1dslmfm7"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id",
+      "contentSha": "159e08d2fa51e7b5b1269a1e36cfddad35e3b5517df60f523be069f939d06996",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "OPENING:6afd5939cb73743928a01f42",
+      "right": "OPENING:c52jalx6k6cw094t9phr9gu2r"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId",
+      "contentSha": "37c285b36b4ada6a585c7cb6bb294300a286b079b4634e200400e2c17c2a2b17",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f42",
+      "right": "c52jalx6k6cw094t9phr9gu2r"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/0/id",
+      "contentSha": "cb3963e61e71aba11f2fc353783cdd65623354761e990e9f0224ac1de0be7332",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "WRITE_DOWN:6afd598df58987cef2a92cf4",
+      "right": "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/0/sourceId",
+      "contentSha": "2d7e84eb852c60edd93eda8735dbed6affba29de482007db5912fa533cecc1c9",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf4",
+      "right": "cc4x6rt1rs8ye3v679o21s8bv"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/1/id",
+      "contentSha": "b93ae3fc19bbe6470c50c0f723db15099d4282f991ba86a4be98eec73262dcdb",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "USE:6afd598df58987cef2a92cf3",
+      "right": "USE:c6msykkv219u6dmqwz480zkjs"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/1/sourceId",
+      "contentSha": "6840662f71ffc954f47a36888504f1e2af4b2219caa31385a920a4de76b6fe38",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf3",
+      "right": "c6msykkv219u6dmqwz480zkjs"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/2/id",
+      "contentSha": "8160cf9082fbce7caa7986c9e09d0cac8d54c1c5e85766cc62a474ff65ee188d",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd598df58987cef2a92cf2",
+      "right": "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/2/sourceId",
+      "contentSha": "0c27c6501450a7c478089ecde60e1cf99e883609d6ad9acf2ce14031c09e9096",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf2",
+      "right": "cdmogxqqq870bizowt5vmslli"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/3/id",
+      "contentSha": "aadceec040ba430ecfd7bd00725fbda1e5feea7c6d31d1fe9683998e568544db",
+      "pointer": "/data/rows/3/id",
+      "kind": "value",
+      "left": "OPENING:6afd593acb73743928a01f44",
+      "right": "OPENING:cxm0bqal9hsidry392hed099h"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/3/sourceId",
+      "contentSha": "fb8a99843992c41cd87f9c1279b3835441894a40760021e8acb2f8928a1ecb3d",
+      "pointer": "/data/rows/3/sourceId",
+      "kind": "value",
+      "left": "6afd593acb73743928a01f44",
+      "right": "cxm0bqal9hsidry392hed099h"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/0/id",
+      "contentSha": "d85ce71e400becc87ec59cb3b01f7a40dcf8ab96a5f9c224467949c1cbcf001d",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "LOSS:6afd5969f58987cef2a92ce8",
+      "right": "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/0/sourceId",
+      "contentSha": "3b8255c78b66260fbec44cc3b47b6c3d27762405ef80b04fdc60dc5bf07d9d3f",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce8",
+      "right": "cwj4zz6vw6y00eb6mptnpgn90"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/1/id",
+      "contentSha": "41919a7988210c17ae0ceae824e656a0ab227ee56687a306e6a0ca9787b0c318",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "USE:6afd5969f58987cef2a92ce7",
+      "right": "USE:cdo7cmzyls32f5w1gcr40zkcs"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/1/sourceId",
+      "contentSha": "f915988542b0aa8afef823eca4017b2703c195e2b0ec931476194cf7580088be",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce7",
+      "right": "cdo7cmzyls32f5w1gcr40zkcs"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/2/id",
+      "contentSha": "dcd08f39985f968fc1cc49e575fdc3885a8f07eaa6044535d73fa8f7286e81be",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "USE:6afd5948f58987cef2a92cde",
+      "right": "USE:car4tz7zgag8n2xhn8zttj5va"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/2/sourceId",
+      "contentSha": "311eb5eee16e4be83b957acf160ba25781afa49289ed7bd20dde0a048ae1db37",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd5948f58987cef2a92cde",
+      "right": "car4tz7zgag8n2xhn8zttj5va"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/3/id",
+      "contentSha": "78f19ec54657e50c32a474a3ba4627ba6e5d79ac15156955b6facdcb677f8ea3",
+      "pointer": "/data/rows/3/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd5948f58987cef2a92cdd",
+      "right": "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/3/sourceId",
+      "contentSha": "c3dbfe8d387a49397c0e4dcea97e39f9394a267a68adea87ab0c21a65841700b",
+      "pointer": "/data/rows/3/sourceId",
+      "kind": "value",
+      "left": "6afd5948f58987cef2a92cdd",
+      "right": "cbpmhrtn4we1nlynfavjjyceh"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/4/id",
+      "contentSha": "2c50b479228b0a2fed01b4d44685cfc097a67fa76b835ebbba7e4986353a2de4",
+      "pointer": "/data/rows/4/id",
+      "kind": "value",
+      "left": "OPENING:6afd5939cb73743928a01f40",
+      "right": "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/4/sourceId",
+      "contentSha": "dfc5053cd28d686664d01852eda6e6c81737acf8d684fa7070eb8e1c8af6b15e",
+      "pointer": "/data/rows/4/sourceId",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f40",
+      "right": "c6gw17bb56yk9ytcnm5ym4vv4"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id",
+      "contentSha": "27e0a37cc0c0f89029d18bf8906328f58b2f7a0154088766d89dca315219c3cd",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "USE:6afd5969f58987cef2a92ce6",
+      "right": "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId",
+      "contentSha": "71bb4a15e3c2f49b8510bd41555bfac4d1760231c5f45c412784f570a7d5188d",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce6",
+      "right": "cxm2gf2llwo1v8ogrrnrrogxw"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id",
+      "contentSha": "50088128e86d45a7d36cda74b5e7e4d0e0c19830836b5502fcb0eaf191a6c810",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd5969f58987cef2a92ce5",
+      "right": "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId",
+      "contentSha": "c0082cfb470e60159232be30333c82e54258d36487fcd16a0b893b0095bb5f82",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd5969f58987cef2a92ce5",
+      "right": "cq7mcbeo75cpddnyb1dslmfm7"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id",
+      "contentSha": "159e08d2fa51e7b5b1269a1e36cfddad35e3b5517df60f523be069f939d06996",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "OPENING:6afd5939cb73743928a01f42",
+      "right": "OPENING:c52jalx6k6cw094t9phr9gu2r"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId",
+      "contentSha": "37c285b36b4ada6a585c7cb6bb294300a286b079b4634e200400e2c17c2a2b17",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f42",
+      "right": "c52jalx6k6cw094t9phr9gu2r"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/0/id",
+      "contentSha": "cb3963e61e71aba11f2fc353783cdd65623354761e990e9f0224ac1de0be7332",
+      "pointer": "/data/rows/0/id",
+      "kind": "value",
+      "left": "WRITE_DOWN:6afd598df58987cef2a92cf4",
+      "right": "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/0/sourceId",
+      "contentSha": "2d7e84eb852c60edd93eda8735dbed6affba29de482007db5912fa533cecc1c9",
+      "pointer": "/data/rows/0/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf4",
+      "right": "cc4x6rt1rs8ye3v679o21s8bv"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/1/id",
+      "contentSha": "b93ae3fc19bbe6470c50c0f723db15099d4282f991ba86a4be98eec73262dcdb",
+      "pointer": "/data/rows/1/id",
+      "kind": "value",
+      "left": "USE:6afd598df58987cef2a92cf3",
+      "right": "USE:c6msykkv219u6dmqwz480zkjs"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/1/sourceId",
+      "contentSha": "6840662f71ffc954f47a36888504f1e2af4b2219caa31385a920a4de76b6fe38",
+      "pointer": "/data/rows/1/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf3",
+      "right": "c6msykkv219u6dmqwz480zkjs"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/2/id",
+      "contentSha": "8160cf9082fbce7caa7986c9e09d0cac8d54c1c5e85766cc62a474ff65ee188d",
+      "pointer": "/data/rows/2/id",
+      "kind": "value",
+      "left": "STOCK_IN:6afd598df58987cef2a92cf2",
+      "right": "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/2/sourceId",
+      "contentSha": "0c27c6501450a7c478089ecde60e1cf99e883609d6ad9acf2ce14031c09e9096",
+      "pointer": "/data/rows/2/sourceId",
+      "kind": "value",
+      "left": "6afd598df58987cef2a92cf2",
+      "right": "cdmogxqqq870bizowt5vmslli"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/3/id",
+      "contentSha": "aadceec040ba430ecfd7bd00725fbda1e5feea7c6d31d1fe9683998e568544db",
+      "pointer": "/data/rows/3/id",
+      "kind": "value",
+      "left": "OPENING:6afd593acb73743928a01f44",
+      "right": "OPENING:cxm0bqal9hsidry392hed099h"
+    },
+    {
+      "key": "GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/3/sourceId",
+      "contentSha": "fb8a99843992c41cd87f9c1279b3835441894a40760021e8acb2f8928a1ecb3d",
+      "pointer": "/data/rows/3/sourceId",
+      "kind": "value",
+      "left": "6afd593acb73743928a01f44",
+      "right": "cxm0bqal9hsidry392hed099h"
+    }
+  ],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/id": {
+        "members": 12,
+        "reason": "The stock-history service builds each row's id as `<KIND>:<source row id>` (OPENING, STOCK_IN, USE, LOSS, WRITE_DOWN), so the id half is a MongoDB ObjectId on one side and the derived PostgreSQL id on the other. A resolve-id rule cannot apply to a composite string. Verified for every member of the recording run: the KIND prefix is equal on both sides and the id half resolves through legacy_id to the same record (OPENING/STOCK_IN -> StockBatch, USE -> InventoryUsage, LOSS/WRITE_DOWN -> StockAdjustment; 36 of 36). The id format is the migration's id change, not a different record."
+      },
+      "GET /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/sourceId": {
+        "members": 12,
+        "reason": "sourceId names a StockBatch, an InventoryUsage or a StockAdjustment depending on the row kind, and a resolve-id rule names exactly one model, so it is declared instead. Verified for every member of the recording run: the PostgreSQL value resolves through legacy_id to a row of one of those three models whose legacy_id EQUALS the MongoDB value (36 of 36). Same record, different id format."
+      },
+      "GET /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/id": {
+        "members": 24,
+        "reason": "The stock-history service builds each row's id as `<KIND>:<source row id>` (OPENING, STOCK_IN, USE, LOSS, WRITE_DOWN), so the id half is a MongoDB ObjectId on one side and the derived PostgreSQL id on the other. A resolve-id rule cannot apply to a composite string. Verified for every member of the recording run: the KIND prefix is equal on both sides and the id half resolves through legacy_id to the same record (OPENING/STOCK_IN -> StockBatch, USE -> InventoryUsage, LOSS/WRITE_DOWN -> StockAdjustment; 36 of 36). The id format is the migration's id change, not a different record."
+      },
+      "GET /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/sourceId": {
+        "members": 24,
+        "reason": "sourceId names a StockBatch, an InventoryUsage or a StockAdjustment depending on the row kind, and a resolve-id rule names exactly one model, so it is declared instead. Verified for every member of the recording run: the PostgreSQL value resolves through legacy_id to a row of one of those three models whose legacy_id EQUALS the MongoDB value (36 of 36). Same record, different id format."
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/inventory/categories",
+      "name": "admin ahmed@gmail.com: categories",
+      "left": "/api/v1/admin/inventory/categories",
+      "right": "/api/v1/admin/inventory/categories",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/categories",
+      "name": "admin ahmed@gmail.com: categories incl. inactive",
+      "left": "/api/v1/admin/inventory/categories?includeInactive=true",
+      "right": "/api/v1/admin/inventory/categories?includeInactive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/categories",
+      "name": "admin ahmed@gmail.com: categories search",
+      "left": "/api/v1/admin/inventory/categories?search=pl",
+      "right": "/api/v1/admin/inventory/categories?search=pl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/categories/:categoryId",
+      "name": "admin ahmed@gmail.com: category Electrical",
+      "left": "/api/v1/admin/inventory/categories/6afd5939cb73743928a01f3c",
+      "right": "/api/v1/admin/inventory/categories/c6v0mif13txfvfkn0oml472pp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/categories/:categoryId",
+      "name": "admin ahmed@gmail.com: category Plumbing",
+      "left": "/api/v1/admin/inventory/categories/6afd5939cb73743928a01f3d",
+      "right": "/api/v1/admin/inventory/categories/crtlkokxj3g1eiwuev0kplfjn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/categories/:categoryId",
+      "name": "admin ahmed@gmail.com: category Cleaning",
+      "left": "/api/v1/admin/inventory/categories/6afd5939cb73743928a01f3e",
+      "right": "/api/v1/admin/inventory/categories/claptbxdlrl2md7ki2hrdm4is",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items",
+      "name": "admin ahmed@gmail.com: items",
+      "left": "/api/v1/admin/inventory/items",
+      "right": "/api/v1/admin/inventory/items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items",
+      "name": "admin ahmed@gmail.com: items by quantity desc",
+      "left": "/api/v1/admin/inventory/items?sortBy=quantityOnHand&sortOrder=desc",
+      "right": "/api/v1/admin/inventory/items?sortBy=quantityOnHand&sortOrder=desc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items",
+      "name": "admin ahmed@gmail.com: items low stock",
+      "left": "/api/v1/admin/inventory/items?lowStock=true",
+      "right": "/api/v1/admin/inventory/items?lowStock=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items",
+      "name": "admin ahmed@gmail.com: items paged",
+      "left": "/api/v1/admin/inventory/items?skip=1&take=1",
+      "right": "/api/v1/admin/inventory/items?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items",
+      "name": "admin ahmed@gmail.com: items search",
+      "left": "/api/v1/admin/inventory/items?search=pipe",
+      "right": "/api/v1/admin/inventory/items?search=pipe",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items",
+      "name": "admin ahmed@gmail.com: items in category Electrical",
+      "left": "/api/v1/admin/inventory/items?categoryId=6afd5939cb73743928a01f3c",
+      "right": "/api/v1/admin/inventory/items?categoryId=c6v0mif13txfvfkn0oml472pp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items",
+      "name": "admin ahmed@gmail.com: items in category Plumbing",
+      "left": "/api/v1/admin/inventory/items?categoryId=6afd5939cb73743928a01f3d",
+      "right": "/api/v1/admin/inventory/items?categoryId=crtlkokxj3g1eiwuev0kplfjn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items",
+      "name": "admin ahmed@gmail.com: items in category Cleaning",
+      "left": "/api/v1/admin/inventory/items?categoryId=6afd5939cb73743928a01f3e",
+      "right": "/api/v1/admin/inventory/items?categoryId=claptbxdlrl2md7ki2hrdm4is",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/low-stock",
+      "name": "admin ahmed@gmail.com: low-stock items",
+      "left": "/api/v1/admin/inventory/items/low-stock",
+      "right": "/api/v1/admin/inventory/items/low-stock",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/export",
+      "name": "admin ahmed@gmail.com: export CSV",
+      "left": "/api/v1/admin/inventory/items/export",
+      "right": "/api/v1/admin/inventory/items/export",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/export",
+      "name": "admin ahmed@gmail.com: export CSV low stock",
+      "left": "/api/v1/admin/inventory/items/export?lowStock=true",
+      "right": "/api/v1/admin/inventory/items/export?lowStock=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId",
+      "name": "admin ahmed@gmail.com: item LED bulb 12W",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f3f",
+      "right": "/api/v1/admin/inventory/items/can3ugt8d9kcfckjwpy0xxu94",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/batches",
+      "name": "admin ahmed@gmail.com: batches of LED bulb 12W",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f3f/batches",
+      "right": "/api/v1/admin/inventory/items/can3ugt8d9kcfckjwpy0xxu94/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/history",
+      "name": "admin ahmed@gmail.com: history of LED bulb 12W",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f3f/history",
+      "right": "/api/v1/admin/inventory/items/can3ugt8d9kcfckjwpy0xxu94/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 10
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/usages",
+      "name": "admin ahmed@gmail.com: usages of LED bulb 12W",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f3f/usages",
+      "right": "/api/v1/admin/inventory/items/can3ugt8d9kcfckjwpy0xxu94/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/usages",
+      "name": "admin ahmed@gmail.com: usages of LED bulb 12W, paged",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f3f/usages?skip=1&take=1",
+      "right": "/api/v1/admin/inventory/items/can3ugt8d9kcfckjwpy0xxu94/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId",
+      "name": "admin ahmed@gmail.com: item PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f41",
+      "right": "/api/v1/admin/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/batches",
+      "name": "admin ahmed@gmail.com: batches of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f41/batches",
+      "right": "/api/v1/admin/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/history",
+      "name": "admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f41/history",
+      "right": "/api/v1/admin/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/usages",
+      "name": "admin ahmed@gmail.com: usages of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f41/usages",
+      "right": "/api/v1/admin/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/usages",
+      "name": "admin ahmed@gmail.com: usages of PVC pipe 1/2 inch (3 m), paged",
+      "left": "/api/v1/admin/inventory/items/6afd5939cb73743928a01f41/usages?skip=1&take=1",
+      "right": "/api/v1/admin/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId",
+      "name": "admin ahmed@gmail.com: item Floor cleaner 5 L",
+      "left": "/api/v1/admin/inventory/items/6afd593acb73743928a01f43",
+      "right": "/api/v1/admin/inventory/items/c3k4c1kbkkknwotm0d2quys1q",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/batches",
+      "name": "admin ahmed@gmail.com: batches of Floor cleaner 5 L",
+      "left": "/api/v1/admin/inventory/items/6afd593acb73743928a01f43/batches",
+      "right": "/api/v1/admin/inventory/items/c3k4c1kbkkknwotm0d2quys1q/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/history",
+      "name": "admin ahmed@gmail.com: history of Floor cleaner 5 L",
+      "left": "/api/v1/admin/inventory/items/6afd593acb73743928a01f43/history",
+      "right": "/api/v1/admin/inventory/items/c3k4c1kbkkknwotm0d2quys1q/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 8
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/usages",
+      "name": "admin ahmed@gmail.com: usages of Floor cleaner 5 L",
+      "left": "/api/v1/admin/inventory/items/6afd593acb73743928a01f43/usages",
+      "right": "/api/v1/admin/inventory/items/c3k4c1kbkkknwotm0d2quys1q/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/inventory/items/:itemId/usages",
+      "name": "admin ahmed@gmail.com: usages of Floor cleaner 5 L, paged",
+      "left": "/api/v1/admin/inventory/items/6afd593acb73743928a01f43/usages?skip=1&take=1",
+      "right": "/api/v1/admin/inventory/items/c3k4c1kbkkknwotm0d2quys1q/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): categories",
+      "left": "/api/v1/manager/inventory/categories",
+      "right": "/api/v1/manager/inventory/categories",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): categories incl. inactive",
+      "left": "/api/v1/manager/inventory/categories?includeInactive=true",
+      "right": "/api/v1/manager/inventory/categories?includeInactive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): categories search",
+      "left": "/api/v1/manager/inventory/categories?search=pl",
+      "right": "/api/v1/manager/inventory/categories?search=pl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories/:categoryId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): category Electrical",
+      "left": "/api/v1/manager/inventory/categories/6afd5939cb73743928a01f3c",
+      "right": "/api/v1/manager/inventory/categories/c6v0mif13txfvfkn0oml472pp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories/:categoryId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): category Plumbing",
+      "left": "/api/v1/manager/inventory/categories/6afd5939cb73743928a01f3d",
+      "right": "/api/v1/manager/inventory/categories/crtlkokxj3g1eiwuev0kplfjn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories/:categoryId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): category Cleaning",
+      "left": "/api/v1/manager/inventory/categories/6afd5939cb73743928a01f3e",
+      "right": "/api/v1/manager/inventory/categories/claptbxdlrl2md7ki2hrdm4is",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): items",
+      "left": "/api/v1/manager/inventory/items",
+      "right": "/api/v1/manager/inventory/items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): items by quantity desc",
+      "left": "/api/v1/manager/inventory/items?sortBy=quantityOnHand&sortOrder=desc",
+      "right": "/api/v1/manager/inventory/items?sortBy=quantityOnHand&sortOrder=desc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): items low stock",
+      "left": "/api/v1/manager/inventory/items?lowStock=true",
+      "right": "/api/v1/manager/inventory/items?lowStock=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): items paged",
+      "left": "/api/v1/manager/inventory/items?skip=1&take=1",
+      "right": "/api/v1/manager/inventory/items?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): items search",
+      "left": "/api/v1/manager/inventory/items?search=pipe",
+      "right": "/api/v1/manager/inventory/items?search=pipe",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): items in category Electrical",
+      "left": "/api/v1/manager/inventory/items?categoryId=6afd5939cb73743928a01f3c",
+      "right": "/api/v1/manager/inventory/items?categoryId=c6v0mif13txfvfkn0oml472pp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): items in category Plumbing",
+      "left": "/api/v1/manager/inventory/items?categoryId=6afd5939cb73743928a01f3d",
+      "right": "/api/v1/manager/inventory/items?categoryId=crtlkokxj3g1eiwuev0kplfjn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): items in category Cleaning",
+      "left": "/api/v1/manager/inventory/items?categoryId=6afd5939cb73743928a01f3e",
+      "right": "/api/v1/manager/inventory/items?categoryId=claptbxdlrl2md7ki2hrdm4is",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/low-stock",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): low-stock items",
+      "left": "/api/v1/manager/inventory/items/low-stock",
+      "right": "/api/v1/manager/inventory/items/low-stock",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/export",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): export CSV",
+      "left": "/api/v1/manager/inventory/items/export",
+      "right": "/api/v1/manager/inventory/items/export",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/export",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): export CSV low stock",
+      "left": "/api/v1/manager/inventory/items/export?lowStock=true",
+      "right": "/api/v1/manager/inventory/items/export?lowStock=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): item LED bulb 12W",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/batches",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): batches of LED bulb 12W",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f/batches",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/history",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f/history",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 10
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): usages of LED bulb 12W",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f/usages",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): usages of LED bulb 12W, paged",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f/usages?skip=1&take=1",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): item PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/batches",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): batches of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41/batches",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/history",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41/history",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): usages of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41/usages",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): usages of PVC pipe 1/2 inch (3 m), paged",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41/usages?skip=1&take=1",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): item Floor cleaner 5 L",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/batches",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): batches of Floor cleaner 5 L",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43/batches",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/history",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43/history",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 8
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): usages of Floor cleaner 5 L",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43/usages",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): usages of Floor cleaner 5 L, paged",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43/usages?skip=1&take=1",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): categories",
+      "left": "/api/v1/manager/inventory/categories",
+      "right": "/api/v1/manager/inventory/categories",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): categories incl. inactive",
+      "left": "/api/v1/manager/inventory/categories?includeInactive=true",
+      "right": "/api/v1/manager/inventory/categories?includeInactive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): categories search",
+      "left": "/api/v1/manager/inventory/categories?search=pl",
+      "right": "/api/v1/manager/inventory/categories?search=pl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories/:categoryId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): category Electrical",
+      "left": "/api/v1/manager/inventory/categories/6afd5939cb73743928a01f3c",
+      "right": "/api/v1/manager/inventory/categories/c6v0mif13txfvfkn0oml472pp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories/:categoryId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): category Plumbing",
+      "left": "/api/v1/manager/inventory/categories/6afd5939cb73743928a01f3d",
+      "right": "/api/v1/manager/inventory/categories/crtlkokxj3g1eiwuev0kplfjn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/categories/:categoryId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): category Cleaning",
+      "left": "/api/v1/manager/inventory/categories/6afd5939cb73743928a01f3e",
+      "right": "/api/v1/manager/inventory/categories/claptbxdlrl2md7ki2hrdm4is",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): items",
+      "left": "/api/v1/manager/inventory/items",
+      "right": "/api/v1/manager/inventory/items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): items by quantity desc",
+      "left": "/api/v1/manager/inventory/items?sortBy=quantityOnHand&sortOrder=desc",
+      "right": "/api/v1/manager/inventory/items?sortBy=quantityOnHand&sortOrder=desc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): items low stock",
+      "left": "/api/v1/manager/inventory/items?lowStock=true",
+      "right": "/api/v1/manager/inventory/items?lowStock=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): items paged",
+      "left": "/api/v1/manager/inventory/items?skip=1&take=1",
+      "right": "/api/v1/manager/inventory/items?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): items search",
+      "left": "/api/v1/manager/inventory/items?search=pipe",
+      "right": "/api/v1/manager/inventory/items?search=pipe",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): items in category Electrical",
+      "left": "/api/v1/manager/inventory/items?categoryId=6afd5939cb73743928a01f3c",
+      "right": "/api/v1/manager/inventory/items?categoryId=c6v0mif13txfvfkn0oml472pp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): items in category Plumbing",
+      "left": "/api/v1/manager/inventory/items?categoryId=6afd5939cb73743928a01f3d",
+      "right": "/api/v1/manager/inventory/items?categoryId=crtlkokxj3g1eiwuev0kplfjn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): items in category Cleaning",
+      "left": "/api/v1/manager/inventory/items?categoryId=6afd5939cb73743928a01f3e",
+      "right": "/api/v1/manager/inventory/items?categoryId=claptbxdlrl2md7ki2hrdm4is",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/low-stock",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): low-stock items",
+      "left": "/api/v1/manager/inventory/items/low-stock",
+      "right": "/api/v1/manager/inventory/items/low-stock",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/export",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): export CSV",
+      "left": "/api/v1/manager/inventory/items/export",
+      "right": "/api/v1/manager/inventory/items/export",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/export",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): export CSV low stock",
+      "left": "/api/v1/manager/inventory/items/export?lowStock=true",
+      "right": "/api/v1/manager/inventory/items/export?lowStock=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): item LED bulb 12W",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/batches",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): batches of LED bulb 12W",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f/batches",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/history",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f/history",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 10
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): usages of LED bulb 12W",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f/usages",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): usages of LED bulb 12W, paged",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f3f/usages?skip=1&take=1",
+      "right": "/api/v1/manager/inventory/items/can3ugt8d9kcfckjwpy0xxu94/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): item PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/batches",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): batches of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41/batches",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/history",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41/history",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): usages of PVC pipe 1/2 inch (3 m)",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41/usages",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): usages of PVC pipe 1/2 inch (3 m), paged",
+      "left": "/api/v1/manager/inventory/items/6afd5939cb73743928a01f41/usages?skip=1&take=1",
+      "right": "/api/v1/manager/inventory/items/ckxi8k5a2zpm8mvg7hwtqrxtm/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): item Floor cleaner 5 L",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/batches",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): batches of Floor cleaner 5 L",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43/batches",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/history",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43/history",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 8
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): usages of Floor cleaner 5 L",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43/usages",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/inventory/items/:itemId/usages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): usages of Floor cleaner 5 L, paged",
+      "left": "/api/v1/manager/inventory/items/6afd593acb73743928a01f43/usages?skip=1&take=1",
+      "right": "/api/v1/manager/inventory/items/c3k4c1kbkkknwotm0d2quys1q/usages?skip=1&take=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    }
+  ]
+}

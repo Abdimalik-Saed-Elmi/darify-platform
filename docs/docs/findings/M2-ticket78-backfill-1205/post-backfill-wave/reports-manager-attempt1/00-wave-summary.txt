@@ -1,0 +1,1 @@
+WAVE reports-manager exit 1 | verdict FAIL | undeclared 0 | staleClasses 5 | comparisons 162

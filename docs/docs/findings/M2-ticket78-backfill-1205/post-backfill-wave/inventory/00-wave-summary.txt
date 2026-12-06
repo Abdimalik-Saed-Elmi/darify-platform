@@ -1,0 +1,1 @@
+WAVE inventory exit 0 | verdict PASS | undeclared 0 | staleClasses 0 | comparisons 96
