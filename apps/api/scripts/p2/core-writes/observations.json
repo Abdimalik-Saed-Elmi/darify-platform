@@ -1,0 +1,3804 @@
+{
+  "$comment": "P2-01 (issue #99): one representative request per buildings/core write registration, on Express-on-MongoDB, every collection snapshotted (count + sha256 per document) before and after. Written by scripts/p2/core-writes/observe.ts; ids of created rows are not recorded, so a re-run on the same fixture writes this file byte-identical.",
+  "fixture": {
+    "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+    "collections": 85,
+    "documents": 3923
+  },
+  "actors": {
+    "admin": "ahmed@gmail.com (ADMIN)",
+    "manager": "hassan.manager@hamarhomes.test (MANAGER; Hodan Towers, Waberi Heights)"
+  },
+  "controls": {
+    "idle": [],
+    "getAdminFacilities": {
+      "status": 200,
+      "changed": []
+    }
+  },
+  "stepsWhoseOutcomeWasNotTheOneStated": [],
+  "observations": {
+    "POST /api/v1/admin/buildings": {
+      "order": 1,
+      "as": "admin",
+      "request": {
+        "name": "P2-01 Tower A",
+        "city": "Mogadishu",
+        "floors": 1,
+        "pin": {
+          "latitude": 2.04,
+          "longitude": 45.34
+        },
+        "autoGenerate": {
+          "enabled": true,
+          "unitPrefix": "PA",
+          "numberingScheme": "sequential",
+          "unitsPerFloor": [
+            1
+          ],
+          "defaultMonthlyRent": 500
+        }
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "address",
+            "addressId",
+            "amenities",
+            "buildingKind",
+            "city",
+            "code",
+            "companyId",
+            "country",
+            "createdAt",
+            "description",
+            "email",
+            "floors",
+            "isActive",
+            "isDeleted",
+            "isHeadOffice",
+            "location",
+            "managerEmail",
+            "managerPhone",
+            "name",
+            "notes",
+            "parkingSpaces",
+            "phone",
+            "postalCode",
+            "propertyId",
+            "propertyManager",
+            "state",
+            "streetAddress",
+            "totalUnits",
+            "updatedAt",
+            "yearBuilt",
+            "yearRenovated"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "floorNumber",
+            "isDeleted",
+            "monthlyRent",
+            "propertyId",
+            "status",
+            "unitNumber",
+            "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Address",
+          "collection": "core_addresses",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "city",
+            "companyId",
+            "coordinateAccuracyM",
+            "coordinateDecimals",
+            "country",
+            "createdAt",
+            "isDeleted",
+            "latitude",
+            "line",
+            "locality",
+            "longitude",
+            "postalCode",
+            "state",
+            "street",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Property",
+          "collection": "core_properties",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "annualRent",
+            "biAnnualRent",
+            "companyId",
+            "createdAt",
+            "dailyRent",
+            "monthlyRent",
+            "serviceChargeOverride",
+            "status",
+            "unitId",
+            "updatedAt",
+            "weeklyRent"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/buildings/upload/:buildingId/image": {
+      "order": 2,
+      "as": "admin",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "imageUrl",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/buildings/upload/:buildingId/gallery": {
+      "order": 3,
+      "as": "admin",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/buildings/:buildingId": {
+      "order": 4,
+      "as": "admin",
+      "request": {
+        "description": "observed",
+        "city": "Hargeisa"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "city",
+            "description",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Address",
+          "collection": "core_addresses",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "city",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/admin/buildings/:buildingId/toggle-status": {
+      "order": 5,
+      "as": "admin",
+      "request": {},
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId": {
+      "order": 6,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/buildings/:buildingId": {
+      "order": 7,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Address",
+          "collection": "core_addresses",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Property",
+          "collection": "core_properties",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/branches": {
+      "order": 8,
+      "as": "admin",
+      "request": {
+        "name": "P2-01 Tower B",
+        "city": "Mogadishu",
+        "floors": 1,
+        "pin": {
+          "latitude": 2.04,
+          "longitude": 45.34
+        },
+        "autoGenerate": {
+          "enabled": true,
+          "unitPrefix": "PB",
+          "numberingScheme": "sequential",
+          "unitsPerFloor": [
+            1
+          ],
+          "defaultMonthlyRent": 500
+        }
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "address",
+            "addressId",
+            "amenities",
+            "buildingKind",
+            "city",
+            "code",
+            "companyId",
+            "country",
+            "createdAt",
+            "description",
+            "email",
+            "floors",
+            "isActive",
+            "isDeleted",
+            "isHeadOffice",
+            "location",
+            "managerEmail",
+            "managerPhone",
+            "name",
+            "notes",
+            "parkingSpaces",
+            "phone",
+            "postalCode",
+            "propertyId",
+            "propertyManager",
+            "state",
+            "streetAddress",
+            "totalUnits",
+            "updatedAt",
+            "yearBuilt",
+            "yearRenovated"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "floorNumber",
+            "isDeleted",
+            "monthlyRent",
+            "propertyId",
+            "status",
+            "unitNumber",
+            "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Address",
+          "collection": "core_addresses",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "city",
+            "companyId",
+            "coordinateAccuracyM",
+            "coordinateDecimals",
+            "country",
+            "createdAt",
+            "isDeleted",
+            "latitude",
+            "line",
+            "locality",
+            "longitude",
+            "postalCode",
+            "state",
+            "street",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Property",
+          "collection": "core_properties",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "annualRent",
+            "biAnnualRent",
+            "companyId",
+            "createdAt",
+            "dailyRent",
+            "monthlyRent",
+            "serviceChargeOverride",
+            "status",
+            "unitId",
+            "updatedAt",
+            "weeklyRent"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/branches/upload/:buildingId/image": {
+      "order": 9,
+      "as": "admin",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "imageUrl",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/branches/upload/:buildingId/gallery": {
+      "order": 10,
+      "as": "admin",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/branches/:branchId": {
+      "order": 11,
+      "as": "admin",
+      "request": {
+        "description": "observed",
+        "city": "Hargeisa"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "city",
+            "description",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Address",
+          "collection": "core_addresses",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "city",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/admin/branches/:branchId/toggle-status": {
+      "order": 12,
+      "as": "admin",
+      "request": {},
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/branches/:branchId/units/:unitId": {
+      "order": 13,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/branches/:branchId": {
+      "order": 14,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Address",
+          "collection": "core_addresses",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Property",
+          "collection": "core_properties",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/buildings/:buildingId/units/bulk": {
+      "order": 15,
+      "as": "admin",
+      "request": {
+        "pattern": {
+          "prefix": "P21-",
+          "startNumber": 1,
+          "count": 2
+        },
+        "defaults": {
+          "floorNumber": 1,
+          "monthlyRent": 300,
+          "serviceChargeOverride": 5
+        }
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "propertyId"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "floorNumber",
+            "isDeleted",
+            "monthlyRent",
+            "propertyId",
+            "serviceChargeOverride",
+            "status",
+            "unitNumber",
+            "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Property",
+          "collection": "core_properties",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "annualRent",
+            "biAnnualRent",
+            "companyId",
+            "createdAt",
+            "dailyRent",
+            "monthlyRent",
+            "serviceChargeOverride",
+            "status",
+            "unitId",
+            "updatedAt",
+            "weeklyRent"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/buildings/:buildingId/units": {
+      "order": 16,
+      "as": "admin",
+      "request": {
+        "unitNumber": "P2-U1",
+        "floorNumber": 1,
+        "monthlyRent": 450
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "propertyId"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "floorNumber",
+            "isDeleted",
+            "monthlyRent",
+            "propertyId",
+            "status",
+            "unitNumber",
+            "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Property",
+          "collection": "core_properties",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "annualRent",
+            "biAnnualRent",
+            "companyId",
+            "createdAt",
+            "dailyRent",
+            "monthlyRent",
+            "serviceChargeOverride",
+            "status",
+            "unitId",
+            "updatedAt",
+            "weeklyRent"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/buildings/:buildingId/units/:unitId": {
+      "order": 17,
+      "as": "admin",
+      "request": {
+        "monthlyRent": 475
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "monthlyRent",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "monthlyRent",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/branches/:branchId/units/bulk": {
+      "order": 18,
+      "as": "admin",
+      "request": {
+        "pattern": {
+          "prefix": "P22-",
+          "startNumber": 1,
+          "count": 2
+        },
+        "defaults": {
+          "floorNumber": 1,
+          "monthlyRent": 300,
+          "serviceChargeOverride": 5
+        }
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "propertyId"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "floorNumber",
+            "isDeleted",
+            "monthlyRent",
+            "propertyId",
+            "serviceChargeOverride",
+            "status",
+            "unitNumber",
+            "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Property",
+          "collection": "core_properties",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "annualRent",
+            "biAnnualRent",
+            "companyId",
+            "createdAt",
+            "dailyRent",
+            "monthlyRent",
+            "serviceChargeOverride",
+            "status",
+            "unitId",
+            "updatedAt",
+            "weeklyRent"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/branches/:branchId/units": {
+      "order": 19,
+      "as": "admin",
+      "request": {
+        "unitNumber": "P2-U2",
+        "floorNumber": 1,
+        "monthlyRent": 450
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "floorNumber",
+            "isDeleted",
+            "monthlyRent",
+            "propertyId",
+            "status",
+            "unitNumber",
+            "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "annualRent",
+            "biAnnualRent",
+            "companyId",
+            "createdAt",
+            "dailyRent",
+            "monthlyRent",
+            "serviceChargeOverride",
+            "status",
+            "unitId",
+            "updatedAt",
+            "weeklyRent"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/branches/:branchId/units/:unitId": {
+      "order": 20,
+      "as": "admin",
+      "request": {
+        "monthlyRent": 475
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "monthlyRent",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "monthlyRent",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/units/bulk-assign-type": {
+      "order": 21,
+      "as": "admin",
+      "request": {
+        "unitIds": [
+          "<u1>"
+        ],
+        "unitTypeId": "<type21>"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "bathrooms",
+            "kitchens",
+            "rooms",
+            "sizeSqft",
+            "sizeSqm",
+            "unitType",
+            "unitTypeId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/units/upload/:unitId/image": {
+      "order": 22,
+      "as": "admin",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "unitId",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "imageUrl",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/units/upload/:unitId/gallery": {
+      "order": 23,
+      "as": "admin",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "unitId",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/unit-types": {
+      "order": 24,
+      "as": "admin",
+      "request": {
+        "name": "P2 Type A",
+        "serviceChargeRate": 2
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitType",
+          "collection": "UnitType",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "bathrooms",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isDeleted",
+            "kitchens",
+            "laundryRooms",
+            "name",
+            "rooms",
+            "serviceChargeRate",
+            "unitSizeSm",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/unit-types/bulk": {
+      "order": 25,
+      "as": "admin",
+      "request": {
+        "items": [
+          {
+            "name": "P2 Type B",
+            "serviceChargeRate": 3
+          }
+        ]
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitType",
+          "collection": "UnitType",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "bathrooms",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isDeleted",
+            "kitchens",
+            "laundryRooms",
+            "name",
+            "rooms",
+            "serviceChargeRate",
+            "unitSizeSm",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/unit-types/:unitTypeId": {
+      "order": 26,
+      "as": "admin",
+      "request": {
+        "serviceChargeRate": 2.5
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitType",
+          "collection": "UnitType",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "serviceChargeRate",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/unit-types/:unitTypeId": {
+      "order": 27,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitType",
+          "collection": "UnitType",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/facilities": {
+      "order": 28,
+      "as": "admin",
+      "request": {
+        "name": "P2 Pool"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Facility",
+          "collection": "Facility",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/facilities/bulk": {
+      "order": 29,
+      "as": "admin",
+      "request": {
+        "items": [
+          {
+            "name": "P2 Gym"
+          }
+        ]
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Facility",
+          "collection": "Facility",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/facilities/:facilityId": {
+      "order": 30,
+      "as": "admin",
+      "request": {
+        "description": "observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Facility",
+          "collection": "Facility",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "description",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/facilities/:facilityId": {
+      "order": 31,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Facility",
+          "collection": "Facility",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/persons": {
+      "order": 32,
+      "as": "admin",
+      "request": {
+        "kind": "INDIVIDUAL",
+        "name": "P2-01 Observed Person",
+        "phone": "+252610000001"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "emailNeedsReview",
+            "isCompanySelf",
+            "isDeleted",
+            "kind",
+            "name",
+            "origin",
+            "phone",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/ownerships/:ownershipId": {
+      "order": 33,
+      "as": "admin",
+      "request": {
+        "endDate": "2026-11-30T00:00:00.000Z"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "endDate",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "endDate",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/units/:unitId/ownerships": {
+      "order": 34,
+      "as": "admin",
+      "request": {
+        "ownerId": "<owner2>",
+        "startDate": "2026-12-01T00:00:00.000Z"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "isActive",
+            "isDeleted",
+            "occupancyType",
+            "ownerId",
+            "ownerShare",
+            "personId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/ownerships/:ownershipId": {
+      "order": 35,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/units/:unitId/handover": {
+      "order": 36,
+      "as": "admin",
+      "request": {
+        "saleRef": "000000000000000000000000",
+        "to": "none",
+        "transferDate": "2026-12-01T00:00:00.000Z"
+      },
+      "status": 403,
+      "outcome": "refused",
+      "refusal": {
+        "code": "MODULE_DISABLED",
+        "error": "This needs the Real Estate module."
+      },
+      "whyNoSuccess": "impossible on this fixture: its Company does not hold the Real Estate (sales) Module (MODULE_DISABLED) and it holds no sales_deals (0 documents). A handover needs a closed sale, which is sales data the fixture does not have; recording one is Phase-3 work (the plan classes H1 MONEY)",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/buildings": {
+      "order": 37,
+      "as": "manager",
+      "request": {
+        "name": "P2-01 Manager Tower"
+      },
+      "status": 403,
+      "outcome": "refused",
+      "refusal": {
+        "code": "MANAGER_CREATE_BUILDING_FORBIDDEN",
+        "error": "Building managers cannot create buildings"
+      },
+      "whyNoSuccess": "by design: the manager router's POST / is the inline 403 stub MANAGER_CREATE_BUILDING_FORBIDDEN (Building.Routes.ts:50-57); refusing IS its representative answer",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/buildings/upload/:buildingId/image": {
+      "order": 38,
+      "as": "manager",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "imageUrl",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/buildings/upload/:buildingId/gallery": {
+      "order": 39,
+      "as": "manager",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/buildings/:buildingId": {
+      "order": 40,
+      "as": "manager",
+      "request": {
+        "description": "observed by manager"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "addressId",
+            "description",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Address",
+          "collection": "core_addresses",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "city",
+            "companyId",
+            "country",
+            "createdAt",
+            "isDeleted",
+            "line",
+            "locality",
+            "postalCode",
+            "state",
+            "street",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/manager/buildings/:buildingId/toggle-status": {
+      "order": 41,
+      "as": "manager",
+      "request": {},
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/buildings/:buildingId/units/bulk": {
+      "order": 42,
+      "as": "manager",
+      "request": {
+        "pattern": {
+          "prefix": "P2M-",
+          "startNumber": 1,
+          "count": 2
+        },
+        "defaults": {
+          "floorNumber": 1,
+          "monthlyRent": 300,
+          "serviceChargeOverride": 5
+        }
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "floorNumber",
+            "isDeleted",
+            "monthlyRent",
+            "propertyId",
+            "serviceChargeOverride",
+            "status",
+            "unitNumber",
+            "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "annualRent",
+            "biAnnualRent",
+            "companyId",
+            "createdAt",
+            "dailyRent",
+            "monthlyRent",
+            "serviceChargeOverride",
+            "status",
+            "unitId",
+            "updatedAt",
+            "weeklyRent"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/buildings/:buildingId/units": {
+      "order": 43,
+      "as": "manager",
+      "request": {
+        "unitNumber": "P2-M1",
+        "floorNumber": 1,
+        "monthlyRent": 450
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "floorNumber",
+            "isDeleted",
+            "monthlyRent",
+            "propertyId",
+            "status",
+            "unitNumber",
+            "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "annualRent",
+            "biAnnualRent",
+            "companyId",
+            "createdAt",
+            "dailyRent",
+            "monthlyRent",
+            "serviceChargeOverride",
+            "status",
+            "unitId",
+            "updatedAt",
+            "weeklyRent"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/buildings/:buildingId/units/:unitId": {
+      "order": 44,
+      "as": "manager",
+      "request": {
+        "monthlyRent": 475
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "monthlyRent",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "RentalProfile",
+          "collection": "pm_rental_profiles",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "monthlyRent",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/units/bulk-assign-type": {
+      "order": 45,
+      "as": "manager",
+      "request": {
+        "unitIds": [
+          "<m1>"
+        ],
+        "unitTypeId": "<type21>"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "bathrooms",
+            "kitchens",
+            "rooms",
+            "sizeSqft",
+            "sizeSqm",
+            "unitType",
+            "unitTypeId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/units/upload/:unitId/image": {
+      "order": 46,
+      "as": "manager",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "unitId",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "imageUrl",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/units/upload/:unitId/gallery": {
+      "order": 47,
+      "as": "manager",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "unitId",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/unit-types": {
+      "order": 48,
+      "as": "manager",
+      "request": {
+        "name": "P2 Type MA",
+        "serviceChargeRate": 2
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitType",
+          "collection": "UnitType",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "bathrooms",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isDeleted",
+            "kitchens",
+            "laundryRooms",
+            "name",
+            "rooms",
+            "serviceChargeRate",
+            "unitSizeSm",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/unit-types/bulk": {
+      "order": 49,
+      "as": "manager",
+      "request": {
+        "items": [
+          {
+            "name": "P2 Type MB",
+            "serviceChargeRate": 3
+          }
+        ]
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitType",
+          "collection": "UnitType",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "bathrooms",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isDeleted",
+            "kitchens",
+            "laundryRooms",
+            "name",
+            "rooms",
+            "serviceChargeRate",
+            "unitSizeSm",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/unit-types/:unitTypeId": {
+      "order": 50,
+      "as": "manager",
+      "request": {
+        "serviceChargeRate": 2.5
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitType",
+          "collection": "UnitType",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "serviceChargeRate",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/unit-types/:unitTypeId": {
+      "order": 51,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitType",
+          "collection": "UnitType",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/facilities": {
+      "order": 52,
+      "as": "manager",
+      "request": {
+        "name": "P2 M Pool"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Facility",
+          "collection": "Facility",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/facilities/bulk": {
+      "order": 53,
+      "as": "manager",
+      "request": {
+        "items": [
+          {
+            "name": "P2 M Gym"
+          }
+        ]
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Facility",
+          "collection": "Facility",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/facilities/:facilityId": {
+      "order": 54,
+      "as": "manager",
+      "request": {
+        "description": "observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Facility",
+          "collection": "Facility",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "description",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/facilities/:facilityId": {
+      "order": 55,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Facility",
+          "collection": "Facility",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/ownerships/:ownershipId": {
+      "order": 56,
+      "as": "manager",
+      "request": {
+        "endDate": "2026-11-30T00:00:00.000Z"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "endDate",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "endDate",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/units/:unitId/ownerships": {
+      "order": 57,
+      "as": "manager",
+      "request": {
+        "ownerId": "<owner2>",
+        "startDate": "2026-12-01T00:00:00.000Z"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "isActive",
+            "isDeleted",
+            "occupancyType",
+            "ownerId",
+            "ownerShare",
+            "personId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/ownerships/:ownershipId": {
+      "order": 58,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId": {
+      "order": 59,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Unit",
+          "collection": "Unit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/buildings/:buildingId": {
+      "order": 60,
+      "as": "manager",
+      "request": null,
+      "status": 400,
+      "outcome": "refused",
+      "refusal": {
+        "code": null,
+        "error": "Cannot delete building: remove dependencies first (staff assignments: 1, units: 15, maintenance: 1)."
+      },
+      "whyNoSuccess": "no manager can delete a building successfully: his scope IS his StaffAssignments, deleteBuilding refuses any building with a live StaffAssignment (BuildingController.ts:883-905), and a manager cannot create one (the 403 stub) - so every building he may touch has an assignment",
+      "changed": [],
+      "outboundCallsRefused": []
+    }
+  }
+}

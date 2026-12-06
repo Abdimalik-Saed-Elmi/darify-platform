@@ -1,0 +1,358 @@
+{
+  "$comment": "P2-01 (issue #99): the JUDGEMENTS the inventory joins to the walk - each plan id's money class with its reason and the evidence rule that the observed delta must satisfy, the plan's first-reading model set (docs/docs/plans/phase-2/01-buildings-core.md section 1.2), and which plan id each write registration is. A write the walk finds and this file does not name fails the gate. Evidence rules: none = no MONEY-verdict column and no MONEY_MODELS model observed; column = at least one MONEY-verdict column written (docs/scripts/money-verdicts/verdicts.json), no MONEY_MODELS model; consequence = TERM by what the column decides, stated in the reason, no MONEY_MODELS model; money-model = a MONEY_MODELS model (src/architecture/money-writers.ts) observed written; mandate-observer = ManagementMandate observed written; unobserved = no successful request is possible on this fixture (the observation says why). conditionalModels = models a plan id writes only in some data states, with the state named; the inventory says whether this route's representative request met that state.",
+  "ids": {
+    "B1": {
+      "what": "create a building",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes Unit.monthlyRent and the pm RentalProfile rents (MONEY in MONEY-VERDICTS.md) through autoGenerate.defaultMonthlyRent; creates no money record and does no arithmetic on them (plan 1.2)",
+      "planModels": [
+        "Address",
+        "AuditLog",
+        "Building",
+        "Property",
+        "RentalProfile",
+        "Unit"
+      ]
+    },
+    "B1-manager": {
+      "what": "the manager's create-building stub (403 MANAGER_CREATE_BUILDING_FORBIDDEN, Building.Routes.ts:50-57)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes nothing: an inline 403",
+      "planModels": []
+    },
+    "B2": {
+      "what": "upload the building's image",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "a Document and the Building's image URL",
+      "planModels": [
+        "Building",
+        "Document"
+      ]
+    },
+    "B3": {
+      "what": "upload to the building's gallery",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "a Document",
+      "planModels": [
+        "Building",
+        "Document"
+      ]
+    },
+    "B4": {
+      "what": "toggle the building's status",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "Building.isActive",
+      "planModels": [
+        "AuditLog",
+        "Building"
+      ]
+    },
+    "B5": {
+      "what": "update the building",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "Building and its Address",
+      "planModels": [
+        "Address",
+        "AuditLog",
+        "Building"
+      ]
+    },
+    "B6": {
+      "what": "delete the building (soft)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "soft delete of Building, Property flag, Address",
+      "planModels": [
+        "Address",
+        "AuditLog",
+        "Building",
+        "Property"
+      ]
+    },
+    "U1": {
+      "what": "bulk-create units in a building",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes Unit rents and serviceChargeOverride and the RentalProfile rents (MONEY-VERDICTS.md:511-516); no money record",
+      "planModels": [
+        "AuditLog",
+        "RentalProfile",
+        "Unit"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "Building",
+            "Property"
+          ],
+          "when": "the FIRST unit write to a building that has no Property: ensureBuildingProperty (src/controller/admin/building/BuildingUnitController.ts:476 create, :804 bulk) creates the building's Property and sets Building.propertyId. Data-dependent: a later unit write to the same building writes neither."
+        }
+      ]
+    },
+    "U2": {
+      "what": "create a unit in a building",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes Unit.monthlyRent and the RentalProfile rents; no money record",
+      "planModels": [
+        "AuditLog",
+        "RentalProfile",
+        "Unit"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "Building",
+            "Property"
+          ],
+          "when": "the FIRST unit write to a building that has no Property: ensureBuildingProperty (src/controller/admin/building/BuildingUnitController.ts:476 create, :804 bulk) creates the building's Property and sets Building.propertyId. Data-dependent: a later unit write to the same building writes neither."
+        }
+      ]
+    },
+    "U3": {
+      "what": "update a unit in a building",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes Unit.monthlyRent and RentalProfile.monthlyRent (handRentalFieldsToPm); no money record",
+      "planModels": [
+        "AuditLog",
+        "RentalProfile",
+        "Unit"
+      ]
+    },
+    "U4": {
+      "what": "delete a unit (soft)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "Unit.isDeleted",
+      "planModels": [
+        "AuditLog",
+        "Unit"
+      ]
+    },
+    "C1": {
+      "what": "bulk-assign a unit type",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes no MONEY-verdict column, but Unit.unitTypeId decides the resolved service charge (services/service-charge-rate.service.ts:49-61): a TERM by consequence, as the plan classes it",
+      "planModels": [
+        "AuditLog",
+        "Unit"
+      ]
+    },
+    "C2": {
+      "what": "upload the unit's image",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "a Document and the Unit's image URL",
+      "planModels": [
+        "Document",
+        "Unit"
+      ]
+    },
+    "C3": {
+      "what": "upload to the unit's gallery",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "a Document",
+      "planModels": [
+        "Document",
+        "Unit"
+      ]
+    },
+    "T1": {
+      "what": "bulk-create unit types",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes UnitType.serviceChargeRate (MONEY-VERDICTS.md:80); no money record",
+      "planModels": [
+        "AuditLog",
+        "UnitType"
+      ]
+    },
+    "T2": {
+      "what": "create a unit type",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes UnitType.serviceChargeRate; no money record",
+      "planModels": [
+        "AuditLog",
+        "UnitType"
+      ]
+    },
+    "T3": {
+      "what": "update a unit type",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes UnitType.serviceChargeRate; no money record",
+      "planModels": [
+        "AuditLog",
+        "UnitType"
+      ]
+    },
+    "T4": {
+      "what": "delete a unit type (soft)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "soft delete; the plan measured that a soft-deleted type still charges the same (service-charge-rate.service.ts:27-30)",
+      "planModels": [
+        "AuditLog",
+        "UnitType"
+      ]
+    },
+    "F1": {
+      "what": "bulk-create facilities",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "Facility",
+      "planModels": [
+        "AuditLog",
+        "Facility"
+      ]
+    },
+    "F2": {
+      "what": "create a facility",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "Facility",
+      "planModels": [
+        "AuditLog",
+        "Facility"
+      ]
+    },
+    "F3": {
+      "what": "update a facility",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "Facility",
+      "planModels": [
+        "AuditLog",
+        "Facility"
+      ]
+    },
+    "F4": {
+      "what": "delete a facility (soft)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "Facility",
+      "planModels": [
+        "AuditLog",
+        "Facility"
+      ]
+    },
+    "P1": {
+      "what": "record a person",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "Person",
+      "planModels": [
+        "Person"
+      ]
+    },
+    "O1": {
+      "what": "open an ownership",
+      "class": "MONEY",
+      "evidenceRule": "money-model",
+      "reason": "the Ownership observers (ownership.service.ts:69,92) close and open Management Mandates (closedFeeTerms, MONEY-VERDICTS.md:117) and re-point UnitFeeSettings, a MONEY_MODELS model (money-writers.ts); Phase 3",
+      "planModels": [
+        "Ownership"
+      ]
+    },
+    "O2": {
+      "what": "change an ownership",
+      "class": "MONEY",
+      "evidenceRule": "mandate-observer",
+      "reason": "changeOwnership notifies the observers; the observed request ends the Management Mandate with the Ownership (its endDate decides the fee periods); Phase 3",
+      "planModels": [
+        "Ownership",
+        "Unit"
+      ]
+    },
+    "O3": {
+      "what": "delete an ownership",
+      "class": "MONEY",
+      "evidenceRule": "money-model",
+      "reason": "as O1: closes the Mandate (closedFeeTerms) and re-points UnitFeeSettings, a MONEY_MODELS model; Phase 3",
+      "planModels": [
+        "Ownership"
+      ]
+    },
+    "H1": {
+      "what": "hand a sold unit over (sale -> pm/assoc/none)",
+      "class": "MONEY",
+      "evidenceRule": "unobserved",
+      "reason": "the pm port reads invoices and rent-bearing leases to refuse a transfer that would move rent between owners (areas/pm/unit-handover.ts:88-110) and transfers Ownership (ownership.service.ts:180-267); Phase 3",
+      "planModels": [
+        "Ownership"
+      ]
+    }
+  },
+  "routes": {
+    "DELETE /api/v1/admin/branches/:branchId": "B6",
+    "DELETE /api/v1/admin/branches/:branchId/units/:unitId": "U4",
+    "DELETE /api/v1/admin/buildings/:buildingId": "B6",
+    "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId": "U4",
+    "DELETE /api/v1/admin/facilities/:facilityId": "F4",
+    "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
+    "DELETE /api/v1/admin/unit-types/:unitTypeId": "T4",
+    "DELETE /api/v1/manager/buildings/:buildingId": "B6",
+    "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId": "U4",
+    "DELETE /api/v1/manager/facilities/:facilityId": "F4",
+    "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
+    "DELETE /api/v1/manager/unit-types/:unitTypeId": "T4",
+    "PATCH /api/v1/admin/branches/:branchId/toggle-status": "B4",
+    "PATCH /api/v1/admin/buildings/:buildingId/toggle-status": "B4",
+    "PATCH /api/v1/manager/buildings/:buildingId/toggle-status": "B4",
+    "POST /api/v1/admin/branches": "B1",
+    "POST /api/v1/admin/branches/:branchId/units": "U2",
+    "POST /api/v1/admin/branches/:branchId/units/bulk": "U1",
+    "POST /api/v1/admin/branches/upload/:buildingId/gallery": "B3",
+    "POST /api/v1/admin/branches/upload/:buildingId/image": "B2",
+    "POST /api/v1/admin/buildings": "B1",
+    "POST /api/v1/admin/buildings/:buildingId/units": "U2",
+    "POST /api/v1/admin/buildings/:buildingId/units/bulk": "U1",
+    "POST /api/v1/admin/buildings/upload/:buildingId/gallery": "B3",
+    "POST /api/v1/admin/buildings/upload/:buildingId/image": "B2",
+    "POST /api/v1/admin/facilities": "F2",
+    "POST /api/v1/admin/facilities/bulk": "F1",
+    "POST /api/v1/admin/persons": "P1",
+    "POST /api/v1/admin/unit-types": "T2",
+    "POST /api/v1/admin/unit-types/bulk": "T1",
+    "POST /api/v1/admin/units/:unitId/handover": "H1",
+    "POST /api/v1/admin/units/:unitId/ownerships": "O1",
+    "POST /api/v1/admin/units/bulk-assign-type": "C1",
+    "POST /api/v1/admin/units/upload/:unitId/gallery": "C3",
+    "POST /api/v1/admin/units/upload/:unitId/image": "C2",
+    "POST /api/v1/manager/buildings": "B1-manager",
+    "POST /api/v1/manager/buildings/:buildingId/units": "U2",
+    "POST /api/v1/manager/buildings/:buildingId/units/bulk": "U1",
+    "POST /api/v1/manager/buildings/upload/:buildingId/gallery": "B3",
+    "POST /api/v1/manager/buildings/upload/:buildingId/image": "B2",
+    "POST /api/v1/manager/facilities": "F2",
+    "POST /api/v1/manager/facilities/bulk": "F1",
+    "POST /api/v1/manager/unit-types": "T2",
+    "POST /api/v1/manager/unit-types/bulk": "T1",
+    "POST /api/v1/manager/units/:unitId/ownerships": "O1",
+    "POST /api/v1/manager/units/bulk-assign-type": "C1",
+    "POST /api/v1/manager/units/upload/:unitId/gallery": "C3",
+    "POST /api/v1/manager/units/upload/:unitId/image": "C2",
+    "PUT /api/v1/admin/branches/:branchId": "B5",
+    "PUT /api/v1/admin/branches/:branchId/units/:unitId": "U3",
+    "PUT /api/v1/admin/buildings/:buildingId": "B5",
+    "PUT /api/v1/admin/buildings/:buildingId/units/:unitId": "U3",
+    "PUT /api/v1/admin/facilities/:facilityId": "F3",
+    "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
+    "PUT /api/v1/admin/unit-types/:unitTypeId": "T3",
+    "PUT /api/v1/manager/buildings/:buildingId": "B5",
+    "PUT /api/v1/manager/buildings/:buildingId/units/:unitId": "U3",
+    "PUT /api/v1/manager/facilities/:facilityId": "F3",
+    "PUT /api/v1/manager/ownerships/:ownershipId": "O2",
+    "PUT /api/v1/manager/unit-types/:unitTypeId": "T3"
+  }
+}
