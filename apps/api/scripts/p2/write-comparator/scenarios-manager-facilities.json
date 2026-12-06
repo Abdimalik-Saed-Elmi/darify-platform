@@ -1,0 +1,800 @@
+{
+  "$comment": "#104 (follow-up of the #132 review): the write scenarios of POST /api/v1/manager/facilities - the admin file's scenarios on the manager mount, its guard chain's refusals (checkRole([MANAGER]) and requireManagerScope) in place of the admin mount's. Data, not code: coverage, the inventory, exclusions and auxiliaries are pinned in bindings.ts.",
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/manager/facilities",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Facility": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "create-name-only",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Pool"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-trimmed-with-description",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "name and description are trimmed by the zod schema; the stored row and the audit image carry the trimmed values on both arms",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "  Rooftop Gym  ",
+            "description": "  open 6-22  "
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-blank-description-stored-null",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Laundry",
+            "description": "   "
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-case-differs-from-existing",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the unique index is (companyId, name), case-sensitive on both databases (PostgreSQL name is COLLATE \"C\", ticket 64)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "p2 pool"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-html-significant-characters",
+      "covers": [
+        "handler:2xx",
+        "handler:text-is-sanitised"
+      ],
+      "why": "sanitizeAll HTML-escapes the body before the handler",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "A & B's <Gym>",
+            "description": "\"quoted\" & <b>bold</b>"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-with-allowed-origin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the CORS response headers are compared",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Sauna"
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-duplicate-name",
+      "covers": [
+        "handler:2xx",
+        "handler:unique-violation-409"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Dup"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Dup",
+            "description": "second"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "No Token"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Bad Token"
+          },
+          "token": "bad-signature",
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "why": "a token that expired a day before the arms' frozen clock answers TOKEN_EXPIRED (issue #125)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Expired Token"
+          },
+          "token": "expired",
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Revoked Token"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Deleted User"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Inactive User"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Auth Error"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Disabled Company"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Deleted Company"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the arms' clock is frozen at 2026-12-01T12:00:00Z (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Expired Membership"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "ADMIN Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "GLOBAL_ADMIN Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "PROPERTY_OWNER Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "TENANT Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "UTILITY_ADMIN Pool"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-no-building",
+      "covers": [],
+      "why": "requireManagerScope: the manager's one StaffAssignment is made inactive on both arms, so authenticate resolves no building and the guard answers 403 MANAGER_NO_BUILDING (pins guard:manager-scope:MANAGER_NO_BUILDING, bindings.ts)",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "No Building"
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-building-not-found",
+      "covers": [],
+      "why": "requireManagerScope: the manager's one assigned Building is soft-deleted on both arms, so the guard finds none and answers 404 BUILDING_NOT_FOUND (pins guard:manager-scope:BUILDING_NOT_FOUND, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Bakara Plaza"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Building Gone"
+          },
+          "expect": {
+            "status": 404,
+            "code": "BUILDING_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [
+        "validation:name:missing"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "description": "no name"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-not-a-string",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": 42
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-blank-after-trim",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-name-at-the-cap",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "Issue #117: a name of exactly 200 characters is accepted on both arms",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "At the cap xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-over-the-cap",
+      "covers": [],
+      "why": "Issue #117: 201 characters are refused with the house 400 and \"Name must be 200 characters or fewer\"; no tag kind for too-long exists, so the expectation and the identical-response rule judge it",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Over the cap yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-description-not-a-string",
+      "covers": [
+        "validation:description:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Typed Description",
+            "description": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "why": "sanitizeAll turns an array body into an object keyed by index before zod sees it, so the answer is the missing-name body",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": [
+            "P2 Array"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [
+        "handler:audit-write-fails-after-row"
+      ],
+      "why": "the Facility, THEN the AuditLog, no transaction: a failing audit write leaves the row and answers 500",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "Half Written"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}
