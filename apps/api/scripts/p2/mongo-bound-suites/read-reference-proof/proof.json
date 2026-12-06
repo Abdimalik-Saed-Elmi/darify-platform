@@ -1,0 +1,83 @@
+{
+  "proof": "p2-04-read-reference",
+  "verdict": "AS-STATED",
+  "pinnedRef": "db37b02c1cdb6afad24133bf086e81f755717799",
+  "mainRef": "db37b02c1cdb6afad24133bf086e81f755717799",
+  "pinnedIdentity": {
+    "provider": "mongodb",
+    "serverVersion": "MongoDB 8.2.5",
+    "database": "sukaan_ab_mongo",
+    "endpoint": "localhost:27017",
+    "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+  },
+  "results": [
+    {
+      "arm": "arm-pinned",
+      "A": "pinned db37b02c1cdb6afad24133bf086e81f755717799 on mongo",
+      "B": "main db37b02c1cdb6afad24133bf086e81f755717799 on postgres",
+      "want": "exit 0, PASS",
+      "gotExit": 0,
+      "report": {
+        "verdict": "PASS",
+        "lane": "m1c",
+        "readRoutes": 6,
+        "comparisons": 66,
+        "undeclared": 0,
+        "reason": null
+      },
+      "asStated": true
+    },
+    {
+      "arm": "plant-landed",
+      "want": "main's route table lacks /location, the pinned one has it",
+      "asStated": true
+    },
+    {
+      "arm": "deleted",
+      "A": "pinned db37b02c1cdb6afad24133bf086e81f755717799 on mongo",
+      "B": "main, location deleted, on postgres",
+      "want": "exit != 0, /location named",
+      "gotExit": 2,
+      "report": null,
+      "namesLocation": true,
+      "asStated": true
+    },
+    {
+      "arm": "control-main",
+      "A": "main, location deleted, on mongo",
+      "B": "main, location deleted, on postgres",
+      "want": "exit 1, FAIL, coverage.foreign names the location route (main has no answer to be the reference)",
+      "gotExit": 1,
+      "report": {
+        "verdict": "FAIL",
+        "lane": "m1c",
+        "readRoutes": 5,
+        "comparisons": 66,
+        "undeclared": 4,
+        "reason": null
+      },
+      "coverageForeign": [
+        "/api/v1/admin/buildings/:buildingId/location"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "reverted",
+      "want": "Building.Routes.ts back to its committed blob",
+      "asStated": true
+    },
+    {
+      "arm": "mongo-read-only",
+      "want": "sukaan_ab_mongo dbHash unchanged",
+      "before": {
+        "md5": "06411cdccd7fc8661f7e805a435c1988",
+        "collections": 4
+      },
+      "after": {
+        "md5": "06411cdccd7fc8661f7e805a435c1988",
+        "collections": 4
+      },
+      "asStated": true
+    }
+  ]
+}

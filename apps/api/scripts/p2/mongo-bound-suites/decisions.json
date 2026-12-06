@@ -1,0 +1,245 @@
+{
+  "$comment": "P2-04 (issue #102). ONE WRITTEN DECISION PER FILE THAT reach.mjs MEASURES REACHING THE buildings/core EXPRESS SURFACE. Hand-written; the gate (reach.mjs) fails on a reaching file with no entry here, on an entry for a file that no longer reaches, and on a decision its rules refuse (a 'retire' of a unit-level test; a 'stays' of a file that imports the surface or calls a module route without a whyNotACall). Decisions: move = re-pointed at the NestJS module (or the gateway) IN THE PR THAT DELETES what it reaches; keep-pinned = runs against the pinned ref's legacy app served from its own worktree (pinnedHow); retire = its assertions are a comparator scenario (coveredBy); stays = unaffected by the deletion (whyNotACall when it names module routes). Reasoning per file: docs/docs/plans/phase-2/02-mongo-bound-suites.md.",
+  "files": {
+    "../../apps/web/harness/dom-snapshot.mjs": {
+      "decision": "move",
+      "reason": "Process-level: signs in and reads seeded ids through the served API (/units, /buildings, /facilities lists) at HARNESS_API_URL. No code change: after a port the served API is the gateway, so its calls reach the NestJS reads. Its page diff is the web's proof, not the API's.",
+      "size": "none"
+    },
+    "scripts/ab-comparator/normalisation-rules.test.ts": {
+      "decision": "stays",
+      "reason": "Unit tests of the comparator's normalisation rules. No server is started and no handler is loaded.",
+      "whyNotACall": "The 14 module paths are KEYS of rule tables fed to pure functions (normalisePointer, tiedOrder); the same rules keep judging the module's reads when arm A is the pinned ref."
+    },
+    "scripts/ab-comparator/run.ts": {
+      "decision": "keep-pinned",
+      "reason": "The A/B read comparator. Unchanged code; after a module's deletion its lanes (m1c, m2-core-admin, m2-core-manager, m2-tenancy-people, m2-hrm-branches' branch units) take arm A from the pinned ref's harness and arm B from main.",
+      "pinnedHow": "AB_MONGO_BASE = the pinned worktree's serve-aggregate on MongoDB (the comparators' reference arm, owner ruling Q2); AB_POSTGRES_BASE = main. Proven by prove-read-reference.mjs (read-reference-proof.json). Main's arm must answer /__harness/identity and /__harness/route-table once it is the gateway: slice 5 work, named in the doc."
+    },
+    "scripts/golden-master/run.ts": {
+      "decision": "move",
+      "reason": "scenario.ts calls OwnershipController.createOwnershipForUnit three times (a module WRITE, POST /units/:unitId/ownerships) and UnitCompanyController.listCompanyUnits / makeGetCompanyUnitById (the unit list and detail screens). The plan's 'its scenario has no building write' is true of Building only. When OwnershipController / UnitCompanyController are deleted, the scenario's calls are re-pointed at the NestJS units/ownership handlers, and the golden master's canonical output must stay byte-identical - that is the proof. It is Mongo-only, so the NestJS handler must run on the Mongo Prisma client the golden master gives src/lib/prisma.ts; if a port uses PostgreSQL-only code, the fallback is the core service the handler delegates to (areas/core/ownership.service openOwnership) with the difference declared in golden-master/expected-differences.json, never a silent re-baseline.",
+      "size": "large"
+    },
+    "scripts/m2/measure-by-name-band-routes.ts": {
+      "decision": "keep-pinned",
+      "reason": "An M2 measurement (by-name band reads) that walks every mount's real router; its committed evidence names its ref. Re-measuring the module's routes is done where they exist.",
+      "pinnedHow": "Run in the pinned worktree for the module's routes; on main it keeps walking the remaining legacy mounts."
+    },
+    "scripts/m2/narrow-by-name-band-routes.ts": {
+      "decision": "keep-pinned",
+      "reason": "The by-name band narrowing step of the same M2 measurement; walks every mount's real router.",
+      "pinnedHow": "Run in the pinned worktree for the module's routes, as measure-by-name-band-routes.ts."
+    },
+    "scripts/m2/plant-tenancy-people.sh": {
+      "decision": "keep-pinned",
+      "reason": "The m2-tenancy-people lane's plant (on unit-type routes): its lane mounts the module's facility, unit-type and person routers (lane-mounts.ts m2-tenancy-people).",
+      "pinnedHow": "The lane's arm A is the pinned worktree's harness; the plant still lands on the PostgreSQL side and must still redden the comparator."
+    },
+    "scripts/m2/prove-m1c-unmoved.sh": {
+      "decision": "keep-pinned",
+      "reason": "Proves the m1c lane (six admin/buildings reads) still passes; m1c is the module.",
+      "pinnedHow": "Its mongo-side server (4601) is booted from the pinned worktree once buildings reads are deleted from main."
+    },
+    "scripts/m2/retake-associations.sh": {
+      "decision": "stays",
+      "reason": "The m2-associations lane from nothing. It reaches the module only because serve-aggregate.ts imports Building.Routes at the top for every lane.",
+      "whyNotACall": "Its lane (lane-mounts.ts m2-associations) mounts no module router; the 35 hits are run.ts's lane plans for OTHER lanes. The deletion PR removes the module imports from serve-aggregate.ts / lane-mounts.ts so this lane keeps compiling on main."
+    },
+    "scripts/m2/retake-auth-audit.sh": {
+      "decision": "stays",
+      "reason": "The m2-auth-audit lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/retake-core-admin.sh": {
+      "decision": "keep-pinned",
+      "reason": "The m2-core-admin lane: the module's 22 admin reads (lane-mounts.ts m2-core-admin mounts buildings, units, ownerships, history, businesses).",
+      "pinnedHow": "Retaken with arm A served from the pinned worktree; arm B = main."
+    },
+    "scripts/m2/retake-global-platform.sh": {
+      "decision": "stays",
+      "reason": "The m2-global-platform lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/retake-inventory.sh": {
+      "decision": "stays",
+      "reason": "The m2-inventory lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/retake-leases.sh": {
+      "decision": "stays",
+      "reason": "The m2-leases lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/retake-m1c.sh": {
+      "decision": "keep-pinned",
+      "reason": "The m1c lane from nothing: six admin/buildings reads, the module.",
+      "pinnedHow": "Retaken with arm A served from the pinned worktree; arm B = main."
+    },
+    "scripts/m2/retake-maintenance-suppliers.sh": {
+      "decision": "stays",
+      "reason": "The m2-maintenance-suppliers lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/retake-messaging-webhooks.sh": {
+      "decision": "stays",
+      "reason": "The m2-messaging-webhooks lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/retake-owner-tenant-financials.sh": {
+      "decision": "stays",
+      "reason": "The m2-owner-tenant-financials lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/retake-port66-lane.sh": {
+      "decision": "keep-pinned",
+      "reason": "The driver of the eight ticket-66 lanes; two of them are the module's (m2-core-admin; m2-hrm-branches mounts buildingUnitsRoutes at /branches/:branchId/units). The other six stay on main unchanged.",
+      "pinnedHow": "With P66_LANE=m2-core-admin or m2-hrm-branches, arm A is served from the pinned worktree; every other P66_LANE runs as today."
+    },
+    "scripts/m2/retake-settings.sh": {
+      "decision": "stays",
+      "reason": "The m2-settings lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/retake-tenancy-people.sh": {
+      "decision": "keep-pinned",
+      "reason": "The m2-tenancy-people lane mounts the module's facility, unit-type and person routers (admin and manager).",
+      "pinnedHow": "Retaken with arm A served from the pinned worktree; arm B = main."
+    },
+    "scripts/m2/retake-utility-billing.sh": {
+      "decision": "stays",
+      "reason": "The m2-utility-billing lane from nothing; names run.ts and the harness by path.",
+      "whyNotACall": "Its lane mounts no module router; the 35 hits are run.ts's lane plans for other lanes."
+    },
+    "scripts/m2/route-inventory.ts": {
+      "decision": "move",
+      "reason": "Writes scripts/m2/route-inventory.json - the 452 reads the coverage gate counts - by walking every mount's real Express router. After a deletion the walk would lose the module's routes and the denominator would SHRINK SILENTLY. The deletion PR makes it walk the NestJS-registered routes too (by name, from the gateway), so a route moved to NestJS stays counted and a route deleted without a port is a missing route.",
+      "size": "medium"
+    },
+    "scripts/m2/run-comparator-core-manager.sh": {
+      "decision": "keep-pinned",
+      "reason": "The m2-core-manager lane: the module's 13 manager reads.",
+      "pinnedHow": "AB_MONGO_BASE = the pinned worktree's harness; AB_POSTGRES_BASE = main."
+    },
+    "scripts/m2/serve-both.sh": {
+      "decision": "keep-pinned",
+      "reason": "Brings up both sides of the m2-core-admin lane (its default HARNESS_MOUNTS).",
+      "pinnedHow": "Its mongo side is started from the pinned worktree (cd into the pinned apps/api); its postgres side from main."
+    },
+    "scripts/m2/sweep-whole-row-routes.ts": {
+      "decision": "keep-pinned",
+      "reason": "An M2 measurement (whole-row reads) that walks every mount's real router; its committed evidence names its ref.",
+      "pinnedHow": "Run in the pinned worktree for the module's routes; on main it keeps walking the remaining legacy mounts."
+    },
+    "scripts/objectid-sweep/probe-harness-location.js": {
+      "decision": "keep-pinned",
+      "reason": "Ticket 54's proof that GET /buildings/:buildingId/location answers a cuid; it records the git blob of BuildingController.ts, so it can only run where that file exists.",
+      "pinnedHow": "Run in a worktree at its own ref or at the pinned ref; its committed verdict stands for that ref. The NestJS location read's cuid handling is proven by the read comparator."
+    },
+    "scripts/p2/core-writes/inventory.ts": {
+      "decision": "move",
+      "reason": "P2-01's write inventory walks the module's Express routers (module.ts MODULE_ROUTERS). Plan slice 5: 'slice 1's pin moves by exactly this route' - each deletion PR removes exactly its registrations from inventory.json and its router from MODULE_ROUTERS when the file goes. The 60-row pin itself is kept at the pinned ref as the write comparator's list.",
+      "size": "small"
+    },
+    "scripts/p2/core-writes/observe.sh": {
+      "decision": "keep-pinned",
+      "reason": "Observes what each module write changes on Express-on-MongoDB, on its own mongod. That is the reference arm's behaviour.",
+      "pinnedHow": "Re-observation runs in the pinned worktree; observations.json carries the ref it was taken at."
+    },
+    "scripts/p2/core-writes/observe.ts": {
+      "decision": "keep-pinned",
+      "reason": "The observer observe.sh runs: it drives the 60 module writes through the module's Express routers.",
+      "pinnedHow": "As observe.sh: run in the pinned worktree."
+    },
+    "scripts/p2/core-writes/prove-gate.sh": {
+      "decision": "move",
+      "reason": "Its plants are aimed at FacilityCompany.Routes.ts and the facility DELETE registration; slice 5 deletes POST /facilities first. In that PR its plants are re-aimed at a module router that still exists (or at the NestJS registration list), and the gate-proof.json is regenerated.",
+      "size": "small"
+    },
+    "scripts/postgres-boot/serve-aggregate.ts": {
+      "decision": "keep-pinned",
+      "reason": "The comparator's server. It imports Building.Routes at the top (the coverage plant) and lane-mounts.ts imports ten module routers for every lane, so on main the deletion PR must remove those imports and the module lanes, or no lane compiles.",
+      "pinnedHow": "The module lanes are served by the pinned worktree's serve-aggregate.ts (proven: read-reference-proof.json); main's copy keeps the non-module lanes."
+    },
+    "src/architecture/brief11-s5-kernel.test.ts": {
+      "decision": "move",
+      "reason": "Asserts BY PATH that UnitCompany.Routes.ts is a composition root and UnitCompanyController.ts resolves to area core (K-C6). Deleting either makes real()/resolve() fail. Re-pointed at the NestJS units module files: the same two claims must hold of them."
+    },
+    "src/architecture/composition-root.test.ts": {
+      "decision": "move",
+      "reason": "Reads Building.Routes.ts and Branch.Routes.ts by path to prove the composition root wires and is never a hop. The NestJS buildings module that registers the company-country reader becomes the composition root; the test is re-pointed at it."
+    },
+    "src/areas/core/ownership-single-writer.test.ts": {
+      "decision": "stays",
+      "reason": "Scans every production file for writes to Ownership; names scripts/p2/core-writes/observe.ts as a read-only exception. It will scan the NestJS files automatically.",
+      "whyNotACall": "It reads source text only; the 56 hits are observe.ts's and the core-writes helpers' route literals reached through its exception path, not calls."
+    },
+    "src/areas/core/unit-handover.mongo.test.ts": {
+      "decision": "move",
+      "reason": "Imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts (the composition of the sales/pm/assoc handover ports). The port moves that composition into the NestJS units module's provider; this import is re-pointed there. Its assertions (handover across the three businesses on a real mongod, skipIf no local mongod) are unchanged and are not the comparator's to express."
+    },
+    "src/areas/platform/access/pm-write-gate.test.ts": {
+      "decision": "stays",
+      "reason": "Planted failures for the pure judge judgePmGating over synthetic route lists.",
+      "whyNotACall": "The 12 module paths are synthetic ListedForGating rows built in the test; no router is loaded and no route is called."
+    },
+    "src/areas/platform/owner-login/owner-login.mongo.test.ts": {
+      "decision": "move",
+      "reason": "Imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts, as unit-handover.mongo.test.ts; re-pointed at the NestJS module's provider. Its subject is platform's owner login, unchanged."
+    },
+    "src/areas/pm/rental-profile/unit-creators.test.ts": {
+      "decision": "move",
+      "reason": "The static half of the one-RentalProfile-per-Unit gate: it expects BuildingUnitController.ts and BuildingController.ts among the Unit creators and reads BuildingController's text. A unit-level invariant (ledger review S7) - never retired. The deletion PR names the NestJS buildings/units service files in their place, and the scan must still find every Unit creator."
+    },
+    "src/controller/admin/building/BuildingController.photo.test.ts": {
+      "decision": "move",
+      "reason": "Unit tests of the building photo handlers (stored key -> browser URL, FakePrisma). Moved with the handler into the NestJS buildings module; the URL rule is not visible to a comparator with object storage faked."
+    },
+    "src/controller/admin/building/BuildingController.pin.test.ts": {
+      "decision": "move",
+      "reason": "Unit tests of the building map pin (company country reader, coordinates validation; 9 cases). Moved with the handler into the NestJS buildings module."
+    },
+    "src/controller/admin/sales/TitleController.private-acl.test.ts": {
+      "decision": "move",
+      "reason": "Sales' private-ACL test also drives UnitCompanyController's document handlers to prove a unit document and a title deed get the same private URL treatment. The unit half is re-pointed at the NestJS units handler when UnitCompanyController is deleted; the sales half is unchanged."
+    },
+    "src/controller/admin/unit/UnitCompanyController.photo.test.ts": {
+      "decision": "move",
+      "reason": "Unit tests of the unit photo handlers and that they share BuildingController's URL rule. Moved with the handlers into the NestJS units module."
+    },
+    "src/controller/manager/manager-pm-scope.b17.test.ts": {
+      "decision": "move",
+      "reason": "20 cases proving a MANAGER sees only his assigned buildings' rows in listCompanyUnits, listUnits, getAllBuildings, getBuildingById and getBuildingReport (and four pm/report handlers). WHICH ROWS a scoped list returns is a unit-level invariant over FakePrisma; the comparator's 'manager outside scope' refusal scenario does not express it. Re-pointed at the NestJS handlers in the PRs that delete each.",
+      "size": "large"
+    },
+    "src/gateway/gateway-fall-through.test.ts": {
+      "decision": "move",
+      "reason": "Its CORS, auth and rate-limit scenarios use GET /api/v1/admin/buildings as the probe. Once /buildings is Nest-routed they stop testing fall-through: the scenarios are re-aimed at a legacy route, and their /buildings versions become the ported route's entry-condition proofs (issue #103 comment: helmet, CORS preflight + real request, 401/403/429 byte-identical)."
+    },
+    "src/gateway/gateway-read-sweep.test.ts": {
+      "decision": "move",
+      "reason": "Sweeps every legacy GET BEFORE/AFTER the gateway and requires all 452 of route-inventory.json. After a port the module's reads are Nest-routed: the sweep subtracts the NestJS-registered set BY NAME (and requires that set to be exactly the ported routes), so the 452 is still accounted for; the Nest-routed reads are judged by the read comparator against the pinned arm."
+    },
+    "src/routes/admin/module-switch-proof.test.ts": {
+      "decision": "move",
+      "reason": "Imports unitHandoverRoutes/unitHistoryRoutes to prove the handover and history routes are not switched off with a module (and walks the real admin router for switched routers). Re-pointed at the NestJS units controllers' guards when the handover routes are ported."
+    },
+    "src/routes/admin/pm-routes-characterisation.test.ts": {
+      "decision": "move",
+      "reason": "Drives EVERY non-assoc, non-sales admin route through the real admin router and compares status and body with a recorded fixture (452 rows; 97 under the module's prefixes). After a deletion the admin router no longer holds those routes. The walk is re-pointed at the gateway (NestJS + legacy fallback), so the module's recorded Express answers keep being compared - with the NestJS ones. Its fixture is itself a recording of Express behaviour and is not re-recorded.",
+      "size": "medium"
+    },
+    "src/routes/admin/pm-write-route-count.test.ts": {
+      "decision": "move",
+      "reason": "Walks the real admin router to judge PM write gating, including the overreach check 'a gated core route' over /buildings, /units, /unit-types, /facilities and the /branches structure writes. After a deletion those writes leave the admin router and the overreach check would cover them no longer; the walk adds the NestJS-registered routes."
+    },
+    "src/routes/admin/unit/unit-handover-company-seller.test.ts": {
+      "decision": "move",
+      "reason": "Uses unitHandoverSchema (the handler's zod schema) for the company-as-seller handover cases. Validation is unit-level; when the handler's validation becomes the DTO (ADR-051), these cases assert the DTO, and the zod fieldErrors body stays frozen."
+    },
+    "src/validation/admin/association/quota-lower-bound.test.ts": {
+      "decision": "move",
+      "reason": "One of its cases parses with unitHandoverSchema; re-pointed at the DTO with the rest of UnitHandoverValidation.ts, as unit-handover-company-seller.test.ts."
+    }
+  }
+}
