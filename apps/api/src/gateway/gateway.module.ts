@@ -1,6 +1,9 @@
-import { IncomingMessage, ServerResponse } from "http";
-import { Inject, Module, type DynamicModule, type OnModuleInit } from "@nestjs/common";
-import { HttpAdapterHost } from "@nestjs/core";
+import type { IncomingMessage, ServerResponse } from "http";
+import { Inject, Module, type DynamicModule, type OnModuleInit, type Provider } from "@nestjs/common";
+import { APP_FILTER, HttpAdapterHost } from "@nestjs/core";
+import { handBackAsNodeMadeIt } from "./hand-back";
+import { handoverOf } from "./handover";
+import { LEGACY_ERROR_HANDLER, LegacyErrorFilter } from "./legacy-error.filter";
 
 /**
  * The legacy Express app as the gateway sees it: a plain Node request handler.
@@ -14,8 +17,12 @@ export type LegacyRequestHandler = (req: IncomingMessage, res: ServerResponse) =
 export const LEGACY_REQUEST_HANDLER = Symbol("LEGACY_REQUEST_HANDLER");
 
 /**
- * THE GATEWAY'S ROOT MODULE (P2-03). It registers no controller, no middleware, no global pipe, guard,
- * interceptor or filter: zero routes are moved.
+ * THE GATEWAY'S ROOT MODULE (P2-03). It registers no controller and no middleware of its own.
+ *
+ * Since #103 it imports the modules the legacy app HANDED OVER (handover.ts): the routes NestJS now
+ * serves, each behind the legacy chain its composition root puts in front of it. With a handover it also
+ * installs one global filter, LegacyErrorFilter, so an error escaping a Nest route answers what the legacy
+ * global error handler answered. Without a handover (a bare probe app) it is the P2-03 shell exactly.
  *
  * Its one job is to put the legacy app BEHIND every route Nest will ever register and IN FRONT OF
  * Nest's own 404 and exception handlers. NestApplication.init() runs, in this order (Nest 11,
@@ -30,7 +37,12 @@ export const LEGACY_REQUEST_HANDLER = Symbol("LEGACY_REQUEST_HANDLER");
 @Module({})
 export class GatewayModule implements OnModuleInit {
   static forLegacyApp(legacy: LegacyRequestHandler): DynamicModule {
-    return { module: GatewayModule, providers: [{ provide: LEGACY_REQUEST_HANDLER, useValue: legacy }] };
+    const handover = handoverOf(legacy);
+    const providers: Provider[] = [{ provide: LEGACY_REQUEST_HANDLER, useValue: legacy }];
+    if (handover) {
+      providers.push({ provide: LEGACY_ERROR_HANDLER, useValue: handover.errorHandler }, { provide: APP_FILTER, useClass: LegacyErrorFilter });
+    }
+    return { module: GatewayModule, imports: handover?.modules ?? [], providers };
   }
 
   constructor(
@@ -47,32 +59,4 @@ export class GatewayModule implements OnModuleInit {
   }
 }
 
-/**
- * The own properties Express 5's `app.handle` and router put on a request and response before any
- * middleware runs (express 5 application.js `handle`, router 2 `handle`/`trim_prefix`), and that Node's
- * http server never sets.
- */
-const EXPRESS5_REQUEST_PROPS = ["res", "next", "baseUrl", "originalUrl", "params", "route"] as const;
-const EXPRESS5_RESPONSE_PROPS = ["req", "locals"] as const;
-
-/**
- * Give the legacy app the request and response exactly as `http.createServer` hands them over.
- *
- * Measured, not assumed (P2-03, gateway-fall-through.test.ts): Nest 11's outer Express 5 app has already
- * set the request's prototype to EXPRESS 5's request, whose `query` is a getter. The legacy Express 4
- * app runs its `query` middleware BEFORE its own `expressInit` (express 4 application.js `lazyrouter`),
- * and that middleware only parses when `!req.query` - so it read Express 5's getter, skipped, and then
- * expressInit swapped the prototype to Express 4's, leaving `req.query` UNDEFINED in every handler.
- * Every list read with a query string answered 400 through the gateway and 200 without it.
- *
- * So the prototypes go back to Node's own, and the properties Express 5 added are removed, before the
- * legacy app sees either object: from the legacy app's side the gateway is then not there at all.
- */
-export function handBackAsNodeMadeIt(req: IncomingMessage, res: ServerResponse): void {
-  Object.setPrototypeOf(req, IncomingMessage.prototype);
-  Object.setPrototypeOf(res, ServerResponse.prototype);
-  const rq = req as unknown as Record<string, unknown>;
-  const rs = res as unknown as Record<string, unknown>;
-  for (const k of EXPRESS5_REQUEST_PROPS) delete rq[k];
-  for (const k of EXPRESS5_RESPONSE_PROPS) delete rs[k];
-}
+export { handBackAsNodeMadeIt } from "./hand-back";

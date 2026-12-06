@@ -13,7 +13,8 @@ export interface GatewayOptions {
  * THE NESTJS GATEWAY, WITH THE LEGACY EXPRESS APP AS ITS FALLBACK (P2-03; plan phase-2/01 §3.2).
  *
  * One process. A path Nest registers wins; everything else falls through to the legacy app unchanged.
- * Today Nest registers nothing, so every request falls through.
+ * Since #103 Nest registers the routes the legacy app handed over (handover.ts) - first POST /facilities on
+ * both mounts - each behind the legacy chain; every other request falls through.
  *
  * What keeps the fall-through byte-identical, each one a decision:
  *
@@ -32,7 +33,9 @@ export interface GatewayOptions {
  *   (trust proxy, etag, query parser) and Express 4's path syntax, exactly as before.
  * - `x-powered-by` is disabled on the outer Express 5 instance: the legacy app decides that header
  *   itself (helmet removes it), and the outer app must not add one the legacy app never sent.
- * - No global prefix, pipe, guard, interceptor, filter or CORS: Nest adds nothing to a fall-through.
+ * - No global prefix, pipe, guard, interceptor or CORS: Nest adds nothing to a fall-through. The one global
+ *   filter (LegacyErrorFilter, #103) answers only errors a Nest route lets escape; a fall-through never
+ *   reaches it, because the legacy app is called without `next`.
  *
  * The caller serves `gateway.getHttpAdapter().getInstance()` with its own http.Server (src/index.ts
  * keeps its socket.io wiring), or calls `gateway.listen`.

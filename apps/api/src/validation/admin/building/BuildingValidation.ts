@@ -6,6 +6,7 @@ import {
 } from "@prisma/client";
 import { toOccupancy } from "@/utils/occupancy";
 import { optionalNonNegRate } from "@/validation/admin/unit-type/UnitTypeValidation";
+import { FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG } from "@/areas/core/facility/domain/facility";
 
 /**
  * Occupancy filter for unit lists (rented / owner-occupied / vacant, or
@@ -293,8 +294,9 @@ export const unitUpdateSchema = z
  * PostgreSQL (a btree entry is capped near 2,704 bytes); the cap is a deliberate, recorded product
  * change, the same on the live Express app (docs/docs/findings/ISSUE-117-name-cap/LIVE-PATCH.md).
  */
-export const FACILITY_NAME_MAX = 200;
-export const FACILITY_NAME_TOO_LONG = `Name must be ${FACILITY_NAME_MAX} characters or fewer`;
+// One source for the cap: the facility domain (src/areas/core/facility/domain/facility.ts), which the
+// NestJS create service checks again for callers that pass no request schema.
+export { FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG };
 
 export const facilityCreateSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG),

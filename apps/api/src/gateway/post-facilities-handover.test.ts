@@ -267,6 +267,19 @@ describe("#103: POST /facilities through the gateway answers its Express recordi
   });
 });
 
+describe("#103: the route left Express - nothing is live twice", () => {
+  it.skipIf(RECORD)("the legacy app alone answers its 404 to POST /facilities on both mounts; the gateway's router holds the Nest routes", () => {
+    const at = (name: string) => SCENARIOS.findIndex((s) => s.name === name);
+    for (const name of ["admin 201, allowed Origin: helmet + CORS on the real request", "manager 201, assigned building"]) {
+      expect(legacyAnswers[at(name)].answer.status, name).toBe(404);
+      expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, name).toBe("Route not found");
+    }
+    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+    const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
+    expect(routes.filter((r) => r.startsWith("post /api/v1/"))).toEqual(expect.arrayContaining(["post /api/v1/admin/facilities", "post /api/v1/manager/facilities"]));
+  });
+});
+
 describe("#103: the rate limiter counts Nest-routed and legacy requests in one window", () => {
   it("after the scenarios, ported-route requests meet the 429 at the request number the recording met it", async () => {
     // Every scenario above went to this gateway instance once. Three never reach the limiter's count for
@@ -290,4 +303,67 @@ describe("#103: the rate limiter counts Nest-routed and legacy requests in one w
     expect({ refusedAtRequest: n, answer }).toEqual(recording.rateLimit);
     expect(last.body.toString("utf8")).toBe("Too many requests from this IP, please try again later.");
   }, 120_000);
+});
+
+describe("#103 entry condition 2: an error escaping a Nest route answers what the legacy global error handler answered", () => {
+  it("a 400, a 404, a 500 and a malformed param - raw bytes equal, CORS headers included, and each went through the filter", async () => {
+    const { Controller, Get, Module, Param, BadRequestException, NotFoundException } = await import("@nestjs/common");
+    const { createLegacyExpressApp } = await import("@/legacy-express-app");
+    const { handoverOf, registerHandover } = await import("@/gateway/handover");
+    const { createGateway } = await import("@/gateway/create-gateway");
+    const { default: express4 } = await import("express");
+    // The REAL legacy global error handler, as the legacy app hands it over.
+    const legacyHandler = handoverOf(createLegacyExpressApp().app)!.errorHandler;
+    const thrown: Record<string, () => Error> = {
+      "bad-request": () => new BadRequestException("bad input"),
+      "not-found": () => new NotFoundException("no such thing"),
+      boom: () => new Error("boom"),
+    };
+    let viaFilter = 0;
+    let nestServed = 0;
+    @Controller()
+    class Throwing {
+      @Get("e/:kind")
+      e(@Param("kind") kind: string) {
+        nestServed++;
+        throw thrown[kind]();
+      }
+    }
+    @Module({ controllers: [Throwing] })
+    class ThrowingModule {}
+    const build = () => {
+      // The reference: Express 4 serving the same paths, ending in the same handler, as the legacy app did.
+      const app = express4();
+      app.set("trust proxy", 1);
+      app.get("/e/:kind", (req) => {
+        throw thrown[req.params.kind]();
+      });
+      app.use(legacyHandler as unknown as express4.ErrorRequestHandler);
+      registerHandover(app, {
+        modules: [ThrowingModule],
+        errorHandler: (err, req, res, next) => {
+          viaFilter++;
+          legacyHandler(err, req, res, next);
+        },
+      });
+      return app as never;
+    };
+    const p = await startArms(build, (legacy) => createGateway(legacy, { logger: false }));
+    try {
+      const cases = ["/e/bad-request", "/e/not-found", "/e/boom", "/e/%E0%A4%A"];
+      for (const path of cases) {
+        const r = { method: "GET", path, headers: { origin: ORIGIN } };
+        const before = await send(p.before, r);
+        const after = await send(p.after, r);
+        expect(comparable(after), path).toEqual(comparable(before));
+        expect(before.status, path).toBe(500);
+        expect(JSON.parse(before.body.toString("utf8")), path).toEqual({ error: "Something went wrong!", message: "Internal server error" });
+        expect(before.headers.find(([k]) => k.toLowerCase() === "access-control-allow-origin")?.[1], path).toBe(ORIGIN);
+      }
+      expect(nestServed).toBe(3); // the malformed param never reaches the handler: Express 5 refuses to decode it
+      expect(viaFilter).toBe(4); // every one of the four was answered through LegacyErrorFilter, not by a fall-through
+    } finally {
+      await p.close();
+    }
+  });
 });
