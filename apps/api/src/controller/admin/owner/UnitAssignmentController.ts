@@ -389,7 +389,13 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
       prisma.unit.findMany({
         where: unitWhere,
         ...slice,
-        orderBy: [{ building: { name: "asc" } }, { unitNumber: "asc" }],
+        // Ticket 70 review: building name + unitNumber is not total (building-less Units, and Units in
+        // same-named buildings, can tie). With LIMIT/OFFSET in PostgreSQL a top-N sort may split a tie
+        // differently per page, so the PostgreSQL arm ends on the row's id (5 Dec: determinism wins).
+        // The MongoDB arm sends the orderBy it always sent.
+        orderBy: usePostgres
+          ? [{ building: { name: "asc" } }, { unitNumber: "asc" }, { id: "asc" }]
+          : [{ building: { name: "asc" } }, { unitNumber: "asc" }],
         select: {
           id: true,
           unitNumber: true,

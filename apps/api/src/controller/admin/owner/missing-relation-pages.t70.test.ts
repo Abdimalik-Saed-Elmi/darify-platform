@@ -210,3 +210,55 @@ describe("ticket 70: the paginated missing-relation sites read O(page) rows on P
     }
   }
 });
+
+/*
+ * Ticket 70 review follow-up (ticket 95's PR): `building.name asc, unitNumber asc` is NOT a total
+ * order. Two building-less Units can share a unitNumber, and so can two Units in two buildings that
+ * share a name. With LIMIT/OFFSET pushed into PostgreSQL, a top-N heapsort may split such ties
+ * differently from one page's query to the next - a row repeated on two pages, another on none.
+ * The PostgreSQL arm's sorted reads therefore end with the row's own `id` (the 5 Dec ruling:
+ * determinism wins where MongoDB's own order cannot be reproduced). The overlay sorts STABLY in
+ * insertion order, so the tied rows below are seeded in the OPPOSITE of id order: without the
+ * tie-break the pages come back in insertion order and this is red.
+ */
+describe("ticket 70 review: the PostgreSQL arm's sorted reads are total (an id tie-break)", () => {
+  const ALPHA2 = hex(0xb3);
+  const TIED_NO_BUILDING = hex(0x100); // ties -/N1 (0x102), seeded after it
+  const TIED_ALPHA = hex(0x0ff); // in a SECOND building named "Alpha"; ties Alpha/1 (0x106), seeded after it
+  function worldWithTies() {
+    world();
+    h.db.seed("building", { id: ALPHA2, companyId: C, name: "Alpha", isDeleted: false, isActive: true });
+    let o = 0;
+    for (const [id, buildingId] of [[TIED_NO_BUILDING, null], [TIED_ALPHA, ALPHA2]] as const) {
+      h.db.seed("unit", { id, companyId: C, buildingId, unitNumber: buildingId ? "1" : "N1", floorNumber: 1, unitType: "Other", isDeleted: false });
+      h.db.seed("rentalProfile", { companyId: C, unitId: id, status: "AVAILABLE", monthlyRent: 400 });
+      // ownership ids BELOW every generated one, so the Ownership site's own id tie-break is tested too
+      h.db.seed("ownership", { id: hex(++o), companyId: C, unitId: id, ownerId: OWNER, startDate: new Date("2026-08-10T00:00:00.000Z"), endDate: null, isActive: true, isDeleted: false });
+    }
+  }
+  // building-less by unitNumber, then building name, then unitNumber, ties by id
+  const EXPECTED = [hex(0x100), hex(0x102), hex(0x101), hex(0x103), hex(0x0ff), hex(0x106), hex(0x108), hex(0x107), hex(0x105), hex(0x104)];
+  const unitIds = [(b: Body) => b.data.map((u) => u.id as string), (b: Body) => b.data.map((r) => r.unit.id as string)];
+
+  SITES.forEach((site, i) => {
+    it(`${site.name}: one row per page, every tie split by id, no row repeated or lost`, async () => {
+      const seen: string[] = [];
+      for (let page = 1; page <= EXPECTED.length; page++) {
+        worldWithTies();
+        const r = await site.run({ page: String(page), limit: "1" });
+        expect(r.status).toBe(200);
+        expect(r.body.pagination.totalItems).toBe(EXPECTED.length);
+        seen.push(...unitIds[i](r.body));
+      }
+      expect(seen).toEqual(EXPECTED);
+    });
+
+    it(`${site.name}: every sorted read ends with { id: "asc" }`, async () => {
+      worldWithTies();
+      await site.run({ page: "1", limit: "5" });
+      const sorted = (h.orderBys as Array<{ orderBy: unknown }>).filter((o) => JSON.stringify(o.orderBy ?? null).includes('"building"'));
+      expect(sorted.length).toBeGreaterThan(0);
+      for (const o of sorted) expect((o.orderBy as unknown[]).at(-1)).toEqual({ id: "asc" });
+    });
+  });
+});

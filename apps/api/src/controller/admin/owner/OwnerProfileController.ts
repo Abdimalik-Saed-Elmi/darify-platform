@@ -271,10 +271,13 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
       prisma.ownership.findMany({
         where: ownershipWhere,
         ...slice,
-        orderBy: [
-          { unit: { building: { name: "asc" } } },
-          { unit: { unitNumber: "asc" } },
-        ],
+        // Ticket 70 review: building name + unitNumber is not total (building-less Units, Units in
+        // same-named buildings, and two Ownerships of one Unit can tie). With LIMIT/OFFSET in
+        // PostgreSQL a top-N sort may split a tie differently per page, so the PostgreSQL arm ends on
+        // the Ownership's id (5 Dec: determinism wins). The MongoDB arm sends the orderBy it always sent.
+        orderBy: usePostgres
+          ? [{ unit: { building: { name: "asc" } } }, { unit: { unitNumber: "asc" } }, { id: "asc" }]
+          : [{ unit: { building: { name: "asc" } } }, { unit: { unitNumber: "asc" } }],
         select: {
           id: true,
           startDate: true,
