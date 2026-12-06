@@ -1,0 +1,141 @@
+{
+  "proof": "p2-01-core-write-inventory-gate",
+  "ref": "fee251bd7816c62f52a1b2fbe0d4b24513c4cd43",
+  "allAsStated": true,
+  "arms": [
+    {
+      "arm": "clean",
+      "cwd": "",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "PASS",
+      "asStated": true
+    },
+    {
+      "arm": "clean",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "PASS",
+      "asStated": true
+    },
+    {
+      "arm": "plant-add",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "addedSincePinned",
+      "value": [
+        "POST /api/v1/admin/facilities/planted-unlisted-write",
+        "POST /api/v1/manager/facilities/planted-unlisted-write"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-add",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "addedSincePinned",
+      "value": [
+        "POST /api/v1/admin/facilities/planted-unlisted-write",
+        "POST /api/v1/manager/facilities/planted-unlisted-write"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "regenerate-with-plant",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "verdict",
+      "value": "FAIL",
+      "asStated": true
+    },
+    {
+      "arm": "plant-remove",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "removedSincePinned",
+      "value": [
+        "DELETE /api/v1/admin/facilities/:facilityId",
+        "DELETE /api/v1/manager/facilities/:facilityId"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-remove",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "removedSincePinned",
+      "value": [
+        "DELETE /api/v1/admin/facilities/:facilityId",
+        "DELETE /api/v1/manager/facilities/:facilityId"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-beside",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "neighboursAdded",
+      "value": [
+        "POST /api/v1/admin/buildings/:buildingId/planted-beside"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-beside",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "neighboursAdded",
+      "value": [
+        "POST /api/v1/admin/buildings/:buildingId/planted-beside"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "rewrite-1",
+      "cwd": "",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "WRITTEN",
+      "asStated": true
+    },
+    {
+      "arm": "rewrite-1-byte-identical",
+      "inventorySha256": "078ff2f2f7fd7860728ea513673689337ea2d4bb7d791d054b1fbdb0cf7dfd48",
+      "equalsCommittedBlob": true
+    },
+    {
+      "arm": "rewrite-2",
+      "cwd": "",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "WRITTEN",
+      "asStated": true
+    },
+    {
+      "arm": "rewrite-2-byte-identical",
+      "inventorySha256": "078ff2f2f7fd7860728ea513673689337ea2d4bb7d791d054b1fbdb0cf7dfd48",
+      "equalsCommittedBlob": true
+    },
+    {
+      "arm": "clean-after",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "PASS",
+      "asStated": true
+    }
+  ]
+}
