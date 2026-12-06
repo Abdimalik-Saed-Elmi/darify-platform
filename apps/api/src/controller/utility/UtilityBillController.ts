@@ -29,7 +29,10 @@ import {
   getUnitPreviousReading,
   getUnitPreviousBalance,
 } from "@/services/utility/utility-unit.service";
-import { sendUtilityBillToTenant } from "@/services/utility/utility-bill-reminder.service";
+import {
+  markUtilityBillSentIfStillSendable,
+  sendUtilityBillToTenant,
+} from "@/services/utility/utility-bill-reminder.service";
 
 export const billSelect = {
   id: true,
@@ -621,7 +624,7 @@ export const sendUtilityBill = async (req: AuthRequest, res: Response) => {
         });
       }
 
-      const { results } = await sendUtilityBillToTenant({
+      const { results, statusWritten } = await sendUtilityBillToTenant({
         utilityCompanyId: existing.utilityCompanyId,
         parentCompanyId: existing.parentCompanyId,
         billId: existing.id,
@@ -655,6 +658,20 @@ export const sendUtilityBill = async (req: AuthRequest, res: Response) => {
         select: billSelect,
       });
 
+      // Ticket 90: the bill was cancelled while its messages were out. What was sent cannot be
+      // recalled, so the results say so; the status was NOT written back to SENT, and the bill stays
+      // cancelled.
+      if (!statusWritten) {
+        return res.status(409).json({
+          success: false,
+          code: "BILL_CANCELLED_DURING_SEND",
+          error:
+            "This bill was cancelled while it was being sent. It stays cancelled. Any message listed " +
+            "as sent below had already gone out.",
+          data: { bill, results },
+        });
+      }
+
       return res.status(200).json({
         success: true,
         data: { bill, results },
@@ -672,14 +689,17 @@ export const sendUtilityBill = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const bill = await prisma.utilityBill.update({
-      where: { id: existing.id },
-      data: {
-        status: UtilityBillStatus.SENT,
-        sentAt: new Date(),
-      },
-      select: billSelect,
-    });
+    // Ticket 90: the same conditional write as the channel send - a cancel that landed after the
+    // check above makes this match nothing instead of overwriting CANCELLED with SENT.
+    const sent = await markUtilityBillSentIfStillSendable(existing.id);
+    if (!sent) {
+      return res.status(409).json({
+        success: false,
+        code: "BILL_CANCELLED_DURING_SEND",
+        error: "This bill was cancelled a moment ago, so it was not sent. Nothing was changed.",
+      });
+    }
+    const bill = await prisma.utilityBill.findFirst({ where: { id: existing.id }, select: billSelect });
 
     return res.status(200).json({
       success: true,
