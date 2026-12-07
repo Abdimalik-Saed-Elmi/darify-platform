@@ -1,0 +1,43 @@
+{
+  "allRedAndLanded": true,
+  "plants": [
+    {
+      "plant": "param-mongo-id-on-both",
+      "report": "report-plant-param-mongo-id-on-both.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [],
+        "postgres": [
+          "plant:param-mongo-id-on-both"
+        ]
+      },
+      "failedScenarios": [
+        "update-rename",
+        "update-description-and-deactivate",
+        "refuse-rename-onto-existing"
+      ],
+      "red": true
+    },
+    {
+      "plant": "omitted-column",
+      "report": "report-plant-omitted-column.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [],
+        "postgres": [
+          "plant:omitted-column"
+        ]
+      },
+      "failedScenarios": [
+        "update-rename",
+        "update-description-and-deactivate",
+        "refuse-rename-onto-existing"
+      ],
+      "red": true
+    }
+  ]
+}
