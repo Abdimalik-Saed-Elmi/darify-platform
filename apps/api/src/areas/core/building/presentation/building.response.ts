@@ -37,3 +37,12 @@ export const buildingHasDependencies = (label: BuildingLabel, d: BuildingDepende
   buildingRefused(
     `Cannot delete ${label.toLowerCase()}: remove dependencies first (staff assignments: ${d.staffAssignments}, units: ${d.units}, maintenance: ${d.maintenanceRequests}).`,
   );
+
+/** 200: the edited row, in the label's words. */
+export type BuildingUpdatedResponse = { success: true; data: BuildingRecord; message: string };
+export const buildingUpdated = (data: BuildingRecord, label: BuildingLabel): BuildingUpdatedResponse => ({ success: true, data, message: `${label} updated successfully` });
+export const BUILDING_UPDATE_FAILED = "Failed to update building";
+
+/** 400: the request schema's refusal, its field errors as zod's flatten() names them. */
+export type BuildingValidationRefusalResponse = { success: false; error: Record<string, string[] | undefined> };
+export const buildingValidationRefused = (error: Record<string, string[] | undefined>): BuildingValidationRefusalResponse => ({ success: false, error });

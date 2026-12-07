@@ -1,0 +1,1 @@
+[{"route":"PUT /api/v1/admin/buildings/:buildingId","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0},{"route":"PUT /api/v1/admin/branches/:branchId","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0},{"route":"PUT /api/v1/manager/buildings/:buildingId","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0}]

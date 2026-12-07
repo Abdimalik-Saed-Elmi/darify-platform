@@ -323,12 +323,9 @@
     "POST /api/v1/manager/units/bulk-assign-type": "C1",
     "POST /api/v1/manager/units/upload/:unitId/gallery": "C3",
     "POST /api/v1/manager/units/upload/:unitId/image": "C2",
-    "PUT /api/v1/admin/branches/:branchId": "B5",
     "PUT /api/v1/admin/branches/:branchId/units/:unitId": "U3",
-    "PUT /api/v1/admin/buildings/:buildingId": "B5",
     "PUT /api/v1/admin/buildings/:buildingId/units/:unitId": "U3",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/manager/buildings/:buildingId": "B5",
     "PUT /api/v1/manager/buildings/:buildingId/units/:unitId": "U3",
     "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
   }

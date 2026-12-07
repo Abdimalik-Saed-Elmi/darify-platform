@@ -20,17 +20,14 @@ import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import {
   buildingCreateSchema,
   buildingListQuerySchema,
-  buildingUpdateSchema,
 } from "@/validation/admin/building/BuildingValidation";
 import { getDashboardFinancials } from "@/services/report/dashboard-financials.service";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import { createPropertyForBuildingTx } from "@/areas/core/property/property.service";
-import type { BackfillClient } from "@/areas/core/property/property-backfill";
-import { createBuildingAddressTx, syncBuildingAddress } from "@/areas/core/address/address.service";
+import { createBuildingAddressTx } from "@/areas/core/address/address.service";
 // ----- brief 17 -----
 import { BuildingNotFoundError } from "@/areas/core/building-role.service";
 import {
-  applyBuildingPin,
   readBuildingLocation,
   setAddressPin,
   validateBuildingPin,
@@ -624,195 +621,6 @@ export const createBuilding = async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       error: "Failed to create building",
-    });
-  }
-};
-
-export const updateBuilding = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-
-    const buildingId = resolveBuildingId(req);
-    if (!buildingId) {
-      return res.status(400).json({ success: false, error: "ID required" });
-    }
-    if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
-
-    const parsed = buildingUpdateSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        error: parsed.error.flatten().fieldErrors,
-      });
-    }
-
-    const body = parsed.data;
-    const label = resourceLabel(req);
-
-    const existing = await prisma.building.findFirst({
-      where: {
-        id: buildingId,
-        companyId,
-        isDeleted: false,
-      },
-    });
-
-    if (!existing) {
-      return res.status(404).json({
-        success: false,
-        error: `${label} not found`,
-      });
-    }
-
-    if (body.isHeadOffice === true) {
-      const otherHead = await prisma.building.findFirst({
-        where: {
-          companyId,
-          isHeadOffice: true,
-          isDeleted: false,
-          id: { not: buildingId },
-        },
-      });
-      if (otherHead) {
-        return res.status(400).json({
-          success: false,
-          error: "Company already has a head office building",
-        });
-      }
-    }
-
-    // ----- brief 17 -----
-    // A refused pin is refused before anything is saved. The country it is checked against is the one
-    // the building will have after this call.
-    if (body.pin) {
-      try {
-        await validateBuildingPin(companyId, body.pin as BuildingPinInput, body.country !== undefined ? body.country : existing.country);
-      } catch (e) {
-        const refused = pinRefusal(e, res);
-        if (refused) return refused;
-        throw e;
-      }
-    }
-    // ----- end brief 17 -----
-
-    const emailPatch =
-      body.email !== undefined
-        ? body.email === "" || body.email === undefined
-          ? null
-          : String(body.email).trim()
-        : undefined;
-
-    const managerEmailPatch =
-      body.managerEmail !== undefined
-        ? body.managerEmail === "" || body.managerEmail === undefined
-          ? null
-          : String(body.managerEmail).trim()
-        : undefined;
-
-    const streetPatch =
-      body.streetAddress !== undefined
-        ? body.streetAddress
-        : body.address !== undefined
-          ? body.address
-          : undefined;
-
-    const updated = await prisma.building.update({
-      where: { id: buildingId },
-      data: {
-        ...(body.name !== undefined && { name: body.name }),
-        ...(body.code !== undefined && { code: body.code ?? null }),
-        ...(body.description !== undefined && {
-          description: body.description ?? null,
-        }),
-        ...(body.buildingKind !== undefined && {
-          buildingKind: body.buildingKind,
-        }),
-        ...(body.location !== undefined && { location: body.location ?? null }),
-        ...(streetPatch !== undefined && {
-          address: streetPatch ?? null,
-          streetAddress: streetPatch ?? null,
-        }),
-        ...(body.city !== undefined && { city: body.city ?? null }),
-        ...(body.state !== undefined && { state: body.state ?? null }),
-        ...(body.postalCode !== undefined && {
-          postalCode: body.postalCode ?? null,
-        }),
-        ...(body.country !== undefined && { country: body.country ?? null }),
-        ...(body.phone !== undefined && { phone: body.phone ?? null }),
-        ...(emailPatch !== undefined && { email: emailPatch }),
-        ...(body.floors !== undefined && { floors: body.floors }),
-        ...(body.totalUnits !== undefined && {
-          totalUnits: body.totalUnits ?? null,
-        }),
-        ...(body.yearBuilt !== undefined && {
-          yearBuilt: body.yearBuilt ?? null,
-        }),
-        ...(body.yearRenovated !== undefined && {
-          yearRenovated: body.yearRenovated ?? null,
-        }),
-        ...(body.parkingSpaces !== undefined && {
-          parkingSpaces: body.parkingSpaces ?? null,
-        }),
-        ...(body.propertyManager !== undefined && {
-          propertyManager: body.propertyManager ?? null,
-        }),
-        ...(body.managerPhone !== undefined && {
-          managerPhone: body.managerPhone ?? null,
-        }),
-        ...(managerEmailPatch !== undefined && {
-          managerEmail: managerEmailPatch,
-        }),
-        ...(body.notes !== undefined && { notes: body.notes ?? null }),
-        ...(body.amenities !== undefined && { amenities: body.amenities }),
-        ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl ?? null }),
-        ...(body.isActive !== undefined && { isActive: body.isActive }),
-        ...(body.isHeadOffice !== undefined && {
-          isHeadOffice: body.isHeadOffice,
-        }),
-      },
-      omit: BUILDING_ADDRESS_ID_OMIT,
-    });
-    // The old address fields are written above as before; the Address is kept equal to them
-    // (ADR-029), and the response reads it back through the ADR-018 shim.
-    await syncBuildingAddress(prisma as unknown as BackfillClient, buildingId);
-    await rebuildBuildingAddressFields(prisma, [updated]);
-    // brief 17: a pin in the body sets, replaces (a reading) or clears (null) the pin on the Address; absent changes nothing.
-    const pinChange =
-      body.pin !== undefined
-        ? await applyBuildingPin(prisma, { companyId, buildingId, pin: body.pin as BuildingPinInput | null, scope: req.managerScope })
-        : null;
-
-    await createAuditLog({
-      action: "UPDATE",
-      entityType: "BUILDING",
-      entityId: buildingId,
-      oldData: existing,
-      newData: updated,
-      description: `Updated building: ${existing.name}`,
-      ipAddress: req.ip,
-      userAgent: req.get("User-Agent"),
-      userId: req.user?.id,
-      userName: req.user?.name,
-      userEmail: req.user?.email,
-      userRole: req.user?.role,
-      companyId,
-      metadata: {
-        updatedFields: Object.keys(req.body),
-        ...(pinChange ? { pin: pinChange } : {}),
-      },
-    });
-
-    return res.status(200).json({
-      success: true,
-      data: updated,
-      message: `${label} updated successfully`,
-    });
-  } catch (error) {
-    logger.error("Error updating building:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Failed to update building",
     });
   }
 };

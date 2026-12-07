@@ -9,7 +9,6 @@ import {
   getBuildingById,
   getBuildingLocation,
   getBuildingReport,
-  updateBuilding,
   uploadBuildingGallery,
   uploadBuildingImage,
 } from "@/controller/admin/building/BuildingController";
@@ -65,7 +64,7 @@ function buildCoreRoutes(
   // #107: PATCH /:id/toggle-status left all three routers this factory builds for NestJS
   // (src/areas/core/building, wired in src/routes/nest/ported-routes.ts).
   router.get(`/${id}`, getBuildingById);
-  router.put(`/${id}`, updateBuilding);
+  // #107: PUT /:id left all three routers this factory builds for NestJS (src/areas/core/building).
   // #107: DELETE /:id left all three routers this factory builds for NestJS (src/areas/core/building).
 
   return router;

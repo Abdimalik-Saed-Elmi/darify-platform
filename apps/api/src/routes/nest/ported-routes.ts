@@ -180,6 +180,8 @@ export class PortedRoutesModule implements NestModule {
       { path: BUILDING_TOGGLE_STATUS_ROUTES.branches, method: RequestMethod.PATCH },
       { path: BUILDING_BY_ID_ROUTES.admin, method: RequestMethod.DELETE },
       { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.DELETE },
+      { path: BUILDING_BY_ID_ROUTES.admin, method: RequestMethod.PUT },
+      { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.PUT },
       // #105: every unit-type route of the admin mount.
       ...unitTypeRoutesOf("admin"),
     );
@@ -189,6 +191,7 @@ export class PortedRoutesModule implements NestModule {
         ...facilityRoutesOf("manager"),
         { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH },
         { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.DELETE },
+        { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.PUT },
         ...unitTypeRoutesOf("manager"),
       );
   }

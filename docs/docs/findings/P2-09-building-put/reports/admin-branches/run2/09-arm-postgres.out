@@ -1,0 +1,71 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w107c_put port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git cc54818117fd9db53f300b7a76daddbf188e5e32 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 200 502.474ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 24.463ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 20.834ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating building:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w107c\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/branches/ccwwmoe4l09mbf6a3kjqwx3tt 500 256.210ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cju1xrebi86apfbde6j8in4d2 404 22.844ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 13.084ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 15.052ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.278ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 13.528ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 13.987ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 11.944ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.268ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 17.071ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 13.232ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.054ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 11.782ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 11.574ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 13.128ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.331ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 11.848ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.550ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 11.678ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.584ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.052ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.563ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.260ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.717ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 13.589ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.076ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.687ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 14.509ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.096ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 11.823ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 11.806ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7 400 12.259ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 401 0.451ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 401 1.548ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 401 1.431ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.389ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 401 0.604ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 401 4.515ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 4.783ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 500 2.013ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 9.157ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 10.634ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 11.665ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 6.174ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 13.671ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 12.553ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 10.358ms
+[12:00:00 PM] PUT /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah 403 11.736ms
