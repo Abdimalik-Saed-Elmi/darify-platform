@@ -447,6 +447,11 @@
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
         "how": "Before a deletion: run on the pinned worktree for the full table. After: run on main to show only the module lanes are gone."
       }
+    },
+    "src/controller/manager/manager-tenant-scope.i26.test.ts": {
+      "decision": "stays",
+      "reason": "SECURITY #26 (PR #123) unit tests of manager tenant scope. Drives tenant-document, payment-context, POS, company-user and report handlers directly on a FakePrisma; it imports Manager.Routes.ts only to find the four POS route-guard layers that router registers.",
+      "whyNotACall": "No buildings/core module route is called: the only routes it touches are the four /pos guard layers (requireManagerTenantVisible), which are shop code, not the buildings/core surface; deleting a buildings/core Express route leaves every assertion here intact."
     }
   }
 }
