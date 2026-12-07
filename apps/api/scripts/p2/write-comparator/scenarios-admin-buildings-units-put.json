@@ -979,24 +979,12 @@
     {
       "name": "refuse-unit-soft-deleted",
       "covers": [],
-      "why": "the Unit is soft-deleted on both arms: 404 'Unit not found' (pins handler:unit-not-found-404, bindings.ts)",
+      "why": "the Unit (the one fixture Unit numbered 404) is soft-deleted on both arms: 404 'Unit not found' (pins handler:unit-not-found-404, bindings.ts)",
       "setup": [
         {
           "model": "Unit",
           "where": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Hodan Towers"
-              }
-            },
-            "unitNumber": "201"
+            "unitNumber": "404"
           },
           "set": {
             "isDeleted": true
@@ -1036,7 +1024,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "404"
               }
             }
           },

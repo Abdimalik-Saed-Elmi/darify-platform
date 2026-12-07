@@ -231,19 +231,7 @@
         {
           "model": "Unit",
           "where": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            },
-            "unitNumber": "201"
+            "unitNumber": "306"
           },
           "set": {
             "isDeleted": true
@@ -271,7 +259,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "306"
               }
             }
           },

@@ -418,24 +418,12 @@
     {
       "name": "refuse-unit-soft-deleted",
       "covers": [],
-      "why": "pins handler:unit-not-found-404 (bindings.ts)",
+      "why": "the one fixture Unit numbered G04 is soft-deleted on both arms (pins handler:unit-not-found-404, bindings.ts)",
       "setup": [
         {
           "model": "Unit",
           "where": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            },
-            "unitNumber": "101"
+            "unitNumber": "G04"
           },
           "set": {
             "isDeleted": true
@@ -475,7 +463,7 @@
                     "name": "Bakara Plaza"
                   }
                 },
-                "unitNumber": "101"
+                "unitNumber": "G04"
               }
             }
           },

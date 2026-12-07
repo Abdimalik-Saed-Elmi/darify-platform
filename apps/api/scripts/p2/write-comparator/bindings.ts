@@ -512,7 +512,7 @@ function unitBindings(): Record<string, Binding> {
   };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a Unit", pinnedBy: "partial-failure-audit-write" };
-  const planLimit: Exclusion = { reason: "the fixture's subscription plan sets no unit limit, and its limits are resolved from plan versions, features and overrides no single setup edit reaches; the plan-limit 403 is recorded in src/gateway/units-handover.test.ts" };
+  const planLimit: Exclusion = { reason: "UNREACHABLE ON BOTH ARMS: checkPlanLimit(companyId, 'units') returns without refusing whatever the plan holds (owner un-record ruling 4, 16 Nov 2026: units are never counted - utils/plan-limits.ts). The branch stays in the handler; src/gateway/units-handover.test.ts records a Company whose plan caps units at ONE creating units with no refusal" };
   const bodyIds = (what: string): Exclusion => ({ reason: `${what}: the request names rows BY ID in its body, which the comparator sends verbatim while the ids differ by design across the arms (ADR-055); compared in src/gateway/units-handover.test.ts` });
   const H = "BuildingUnitController.ts at the pinned ref; NestJS UnitController at HEAD";
   const C = "UnitCompanyController.ts at the pinned ref; NestJS UnitController at HEAD";
@@ -550,7 +550,7 @@ function unitBindings(): Record<string, Binding> {
           "handler:2xx": `createUnit answers 201 after ONE transaction writes the Unit and its pm RentalProfile, the Building's Property first created when it has none (${H})`,
           "handler:unique-violation-409": "P2002 on (buildingId, unitNumber) answers 409 (isUniqueConstraintViolation)",
           "handler:audit-write-fails-after-row": "the transaction commits, THEN createAuditLog, outside it: a failing audit write leaves the Unit and answers 500",
-          "handler:plan-limit-403": "checkPlanLimit(companyId, 'units') refuses 403 { code, limit, current, planName, requested } before the Building is read",
+          "handler:plan-limit-403": "checkPlanLimit(companyId, 'units') would refuse 403 { code, limit, current, planName, requested } before the Building is read; it never does (units are never counted)",
           "handler:floor-400": "validateUnitFloor: a floor outside 1..floors answers 400",
           "handler:facility-400": "assertFacilityInCompany: no live Facility of the Company answers 400",
           "handler:unit-type-400": "assertUnitTypeInCompany: no live, active Unit Type of the Company answers 400",
@@ -578,7 +578,7 @@ function unitBindings(): Record<string, Binding> {
           "handler:floor-400": "a row's floor outside 1..floors answers 400 'Row n: floor must be between 1 and N'",
           "handler:facility-400": "a row's facility not live in the Company answers 400",
           "handler:unit-type-400": "a row's Unit Type not live and active in the Company answers 400",
-          "handler:plan-limit-403": "checkPlanLimit(companyId, 'units', toCreate.length) refuses 403 after the rows are resolved",
+          "handler:plan-limit-403": "checkPlanLimit(companyId, 'units', toCreate.length) would refuse 403 after the rows are resolved; it never does (units are never counted)",
           "handler:audit-write-fails-after-row": "the transaction commits, THEN the one audit row, outside it: a failing audit write leaves the Units and answers 500",
           ...scopeB,
         },

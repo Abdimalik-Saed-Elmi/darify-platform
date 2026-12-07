@@ -231,19 +231,7 @@
         {
           "model": "Unit",
           "where": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Hodan Towers"
-              }
-            },
-            "unitNumber": "201"
+            "unitNumber": "404"
           },
           "set": {
             "isDeleted": true
@@ -271,7 +259,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "404"
               }
             }
           },

@@ -329,24 +329,12 @@
     {
       "name": "refuse-unit-soft-deleted",
       "covers": [],
-      "why": "pins handler:unit-not-found-404 (bindings.ts)",
+      "why": "the one fixture Unit numbered 306 is soft-deleted on both arms (pins handler:unit-not-found-404, bindings.ts)",
       "setup": [
         {
           "model": "Unit",
           "where": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            },
-            "unitNumber": "301"
+            "unitNumber": "306"
           },
           "set": {
             "isDeleted": true
@@ -386,7 +374,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "301"
+                "unitNumber": "306"
               }
             }
           },
