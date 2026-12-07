@@ -248,7 +248,8 @@ adminRoutes.use("/sales/title", salesTitleRoutes);
 adminRoutes.use("/module-access", moduleAccessRoutes);
 // ----- end brief 9 SW -----
 // ----- brief 15 B -----
-// The Company's Persons (search, record with no login) and "give this Person an owner login".
+// #106: search, record and read one Person are served by NestJS (src/routes/nest/ported-routes.ts);
+// "give this Person an owner login" (platform's) stays on this router.
 adminRoutes.use("/persons", personRoutes);
 // ----- end brief 15 B -----
 

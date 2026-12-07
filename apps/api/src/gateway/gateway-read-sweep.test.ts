@@ -195,6 +195,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     expect(reads.filter((p) => nestGets.includes(p)).sort()).toEqual([
       "/api/v1/admin/facilities",
       "/api/v1/admin/facilities/:facilityId",
+      // #106: the two Persons reads (persons-handover.test.ts).
+      "/api/v1/admin/persons",
+      "/api/v1/admin/persons/:personId",
       "/api/v1/manager/facilities",
       "/api/v1/manager/facilities/:facilityId",
     ]);
@@ -220,8 +223,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       fs.writeFileSync(process.env.P2_03_SWEEP_OUT, `${JSON.stringify({ routes: gets.length, statuses, differing: differ.length, answered }, null, 1)}\n`);
     }
     console.info(`[gateway sweep] ${gets.length} GET registrations; statuses ${JSON.stringify(statuses)}; differing ${differ.length}`);
-    // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452).
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4);
+    // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452);
+    // #106: and the two Persons reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });
