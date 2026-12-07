@@ -1,0 +1,103 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27806/p202_src?replicaSet=p202",
+    "database": "p202_src",
+    "takenAt": "2026-12-07T09:35:20.223Z"
+  },
+  "mongoSide": {
+    "database": "p202_mongo",
+    "counts": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "Entitlement": 3,
+      "User": 14,
+      "Person": 8,
+      "CompanyMembership": 1,
+      "PlatformIntegrationSettings": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "StaffAssignment": 3,
+      "Unit": 48,
+      "Ownership": 48,
+      "RentalProfile": 48,
+      "Facility": 0,
+      "AuditLog": 60,
+      "Document": 3
+    }
+  },
+  "postgresSide": {
+    "database": "p202_w105",
+    "counts": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "Entitlement": 3,
+      "User": 14,
+      "Person": 8,
+      "CompanyMembership": 1,
+      "PlatformIntegrationSettings": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "StaffAssignment": 3,
+      "Unit": 48,
+      "Ownership": 48,
+      "RentalProfile": 48,
+      "Facility": 0,
+      "AuditLog": 60,
+      "Document": 3
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "backfilledForeignKeys": [
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    }
+  ],
+  "linkLists": [
+    {
+      "model": "User",
+      "field": "utilityCompanyIds",
+      "joinModel": "UserUtilityCompany",
+      "farModel": "UtilityCompany",
+      "rows": 0,
+      "elementsOutsideTheFixture": 0
+    }
+  ],
+  "idMapSha256": "99deab6c86445585ea6c54525eb69f4aa38a102ef0d876823c8f48b704c93ee1",
+  "idMapRows": 314,
+  "embeddedIds": [],
+  "polymorphicIds": [
+    {
+      "column": "AuditLog.entityId",
+      "translated": 18,
+      "carriedUnchanged": 42
+    }
+  ]
+}

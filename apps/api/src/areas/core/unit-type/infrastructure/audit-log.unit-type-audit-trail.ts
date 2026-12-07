@@ -1,0 +1,68 @@
+import { Injectable } from "@nestjs/common";
+import { createAuditLog } from "@/lib/audit-log-writer";
+import type { UnitTypeRecord } from "../domain/unit-type";
+import type { AuditContext } from "../application/unit-type-access";
+import type { UnitTypeAuditTrail } from "../application/unit-type-ports";
+
+/**
+ * The audit rows of the unit-type writes, written by the kernel's one audit writer with exactly the fields the
+ * Express handlers wrote (action, entity UNIT_TYPE, the rows, the description, the request's IP and User-Agent,
+ * and the acting user). The rate is in the rows, so every change of a Management Charge rate is in the trail.
+ */
+@Injectable()
+export class AuditLogUnitTypeTrail implements UnitTypeAuditTrail {
+  /** createCompanyUnitType's row, and each created item's in createCompanyUnitTypesBulk: the row as newData. */
+  async unitTypeCreated(unitType: UnitTypeRecord, ctx: AuditContext): Promise<void> {
+    await createAuditLog({
+      action: "CREATE",
+      entityType: "UNIT_TYPE",
+      entityId: unitType.id,
+      newData: unitType,
+      description: `Created unit type ${unitType.name}`,
+      ipAddress: ctx.ipAddress,
+      userAgent: ctx.userAgent,
+      userId: ctx.actor.userId,
+      userName: ctx.actor.name,
+      userEmail: ctx.actor.email,
+      userRole: ctx.actor.role,
+      companyId: ctx.companyId,
+    });
+  }
+
+  /** updateCompanyUnitType's row: the id from the path, the row before and after, the new name in the description. */
+  async unitTypeUpdated(before: UnitTypeRecord, after: UnitTypeRecord, unitTypeId: string, ctx: AuditContext): Promise<void> {
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "UNIT_TYPE",
+      entityId: unitTypeId,
+      oldData: before,
+      newData: after,
+      description: `Updated unit type ${after.name}`,
+      ipAddress: ctx.ipAddress,
+      userAgent: ctx.userAgent,
+      userId: ctx.actor.userId,
+      userName: ctx.actor.name,
+      userEmail: ctx.actor.email,
+      userRole: ctx.actor.role,
+      companyId: ctx.companyId,
+    });
+  }
+
+  /** deleteCompanyUnitType's row: the id from the path and the row as it was before it was marked deleted. */
+  async unitTypeDeleted(before: UnitTypeRecord, unitTypeId: string, ctx: AuditContext): Promise<void> {
+    await createAuditLog({
+      action: "DELETE",
+      entityType: "UNIT_TYPE",
+      entityId: unitTypeId,
+      oldData: before,
+      description: `Deleted unit type ${before.name}`,
+      ipAddress: ctx.ipAddress,
+      userAgent: ctx.userAgent,
+      userId: ctx.actor.userId,
+      userName: ctx.actor.name,
+      userEmail: ctx.actor.email,
+      userRole: ctx.actor.role,
+      companyId: ctx.companyId,
+    });
+  }
+}

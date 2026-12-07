@@ -25,6 +25,8 @@ import { companyWritability } from "@/areas/platform/access/company-writability"
 import { pmBuildingDependents } from "@/areas/pm/building-dependents";
 import { PersonModule } from "@/areas/core/person/person.module";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
+import { UnitTypeModule } from "@/areas/core/unit-type/unit-type.module";
+import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -108,6 +110,21 @@ function personRoutes(): Array<{ path: string; method: RequestMethod }> {
   ];
 }
 
+/**
+ * #105: every unit-type route of one mount (UnitTypeCompany.Routes.ts served both). Each pair bound EXACTLY ONCE,
+ * HEAD not of its own - as facilityRoutesOf says.
+ */
+function unitTypeRoutesOf(mount: "admin" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: UNIT_TYPE_ROUTES[mount], method: RequestMethod.GET },
+    { path: UNIT_TYPE_BULK_ROUTES[mount], method: RequestMethod.POST },
+    { path: UNIT_TYPE_ROUTES[mount], method: RequestMethod.POST },
+    { path: UNIT_TYPE_BY_ID_ROUTES[mount], method: RequestMethod.GET },
+    { path: UNIT_TYPE_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+    { path: UNIT_TYPE_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+  ];
+}
+
 /** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
@@ -118,6 +135,7 @@ export class PortedRoutesModule implements NestModule {
         FacilityModule.register({ companyWritability }),
         BuildingModule.register({ companyWritability, pmDependents: pmBuildingDependents }),
         PersonModule.register({ companyWritability }),
+        UnitTypeModule.register({ companyWritability }),
       ],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
@@ -156,6 +174,8 @@ export class PortedRoutesModule implements NestModule {
         BUILDING_BY_ID_ROUTES.admin,
         BUILDING_BY_ID_ROUTES.branches,
         PERSON_BY_ID_ROUTE,
+        // #105: /unit-types/<raw> (recorded in unit-types-handover.test.ts).
+        UNIT_TYPE_BY_ID_ROUTES.admin,
         // #107 (B2/B3): the decode failed at the route's match, before its multer - so the mount's chain alone runs.
         BUILDING_PICTURE_ROUTES.cover.admin,
         BUILDING_PICTURE_ROUTES.cover.branches,
@@ -168,6 +188,7 @@ export class PortedRoutesModule implements NestModule {
         FACILITY_BY_ID_ROUTES.manager,
         BUILDING_TOGGLE_STATUS_ROUTES.manager,
         BUILDING_BY_ID_ROUTES.manager,
+        UNIT_TYPE_BY_ID_ROUTES.manager,
         BUILDING_PICTURE_ROUTES.cover.manager,
         BUILDING_PICTURE_ROUTES.gallery.manager,
       ]),
@@ -182,6 +203,8 @@ export class PortedRoutesModule implements NestModule {
       { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.DELETE },
       { path: BUILDING_BY_ID_ROUTES.admin, method: RequestMethod.PUT },
       { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.PUT },
+      // #105: every unit-type route of the admin mount.
+      ...unitTypeRoutesOf("admin"),
     );
     consumer
       .apply(manager)
@@ -190,6 +213,7 @@ export class PortedRoutesModule implements NestModule {
         { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH },
         { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.DELETE },
         { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.PUT },
+        ...unitTypeRoutesOf("manager"),
       );
     consumer.apply(adminUpload).forRoutes(
       { path: BUILDING_PICTURE_ROUTES.cover.admin, method: RequestMethod.POST },

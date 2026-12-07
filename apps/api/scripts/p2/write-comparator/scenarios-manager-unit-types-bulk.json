@@ -1,0 +1,1430 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/manager/unit-types/bulk",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "UnitType": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "bulk-create-two",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "two rows created one by one, each with its own audit row, answered 201 with { created, errors: [] }",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Bulk A",
+                "serviceChargeRate": 10
+              },
+              {
+                "name": "  P2 Bulk B  ",
+                "rooms": 2,
+                "serviceChargeRate": "12.345"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-create-one-every-field",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "one item with every field, the Management Charge rate among them; message in the singular",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Bulk Full",
+                "rooms": 3,
+                "bathrooms": 2,
+                "laundryRooms": 1,
+                "kitchens": 1,
+                "unitSizeSm": 99.5,
+                "serviceChargeRate": 45.25,
+                "isActive": false
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-rate-coercions",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): per item, '' stores null, true stores 1, [] stores 0, [5] stores 5",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Coerce Empty",
+                "serviceChargeRate": ""
+              },
+              {
+                "name": "P2 Coerce True",
+                "serviceChargeRate": true
+              },
+              {
+                "name": "P2 Coerce EmptyArray",
+                "serviceChargeRate": []
+              },
+              {
+                "name": "P2 Coerce Five",
+                "serviceChargeRate": [
+                  5
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-html-significant-characters",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "sanitizeAll HTML-escapes inside items[] before the handler (pins handler:text-is-sanitised-in-items, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "A & B's <Bulk>"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-with-allowed-origin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the CORS response headers are compared",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Bulk Origin"
+              }
+            ]
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-partial-207",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "one name already stored (the fixture's '2+1') and one new: the new one is created, the stored one refused by the handler's own pre-read, 207 (pins handler:partial-207, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "2+1"
+              },
+              {
+                "name": "P2 Bulk Fresh"
+              }
+            ]
+          },
+          "expect": {
+            "status": 207
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-duplicate-in-batch-case-insensitive",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the handler folds names (trim, lower case) before comparing them inside the batch: 'P2 Twin' then 'p2 twin' - the second is refused 'Duplicate name in this batch (same as row 1)', 207, although the database's unique index is case-sensitive (pins handler:batch-duplicate, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Twin"
+              },
+              {
+                "name": "p2 twin"
+              }
+            ]
+          },
+          "expect": {
+            "status": 207
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-every-name-stored",
+      "covers": [
+        "handler:unique-violation-409"
+      ],
+      "why": "nothing created: 409 { success:false, data: { created: [], errors }, error: <the first error> }; the pre-read folds case, so 'SHOP' is refused beside the fixture's 'Shop'",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "SHOP"
+              },
+              {
+                "name": "3+1"
+              }
+            ]
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-of-a-soft-deleted-type",
+      "covers": [
+        "handler:unique-violation-409"
+      ],
+      "why": "the handler's pre-read has NO isDeleted filter, so a name only a soft-deleted Unit Type holds is refused (409) on both databases - although PostgreSQL's unique index is partial on is_deleted = false (ADR-055) and would take it (pins handler:existing-includes-soft-deleted, bindings.ts)",
+      "setup": [
+        {
+          "model": "UnitType",
+          "where": {
+            "name": "4+1"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "4+1"
+              }
+            ]
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-at-the-upper-bound",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "items.max(50): fifty rows, each created and audited in turn",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Fifty 01",
+                "serviceChargeRate": 0
+              },
+              {
+                "name": "P2 Fifty 02",
+                "serviceChargeRate": 1
+              },
+              {
+                "name": "P2 Fifty 03",
+                "serviceChargeRate": 2
+              },
+              {
+                "name": "P2 Fifty 04",
+                "serviceChargeRate": 3
+              },
+              {
+                "name": "P2 Fifty 05",
+                "serviceChargeRate": 4
+              },
+              {
+                "name": "P2 Fifty 06",
+                "serviceChargeRate": 5
+              },
+              {
+                "name": "P2 Fifty 07",
+                "serviceChargeRate": 6
+              },
+              {
+                "name": "P2 Fifty 08",
+                "serviceChargeRate": 7
+              },
+              {
+                "name": "P2 Fifty 09",
+                "serviceChargeRate": 8
+              },
+              {
+                "name": "P2 Fifty 10",
+                "serviceChargeRate": 9
+              },
+              {
+                "name": "P2 Fifty 11",
+                "serviceChargeRate": 10
+              },
+              {
+                "name": "P2 Fifty 12",
+                "serviceChargeRate": 11
+              },
+              {
+                "name": "P2 Fifty 13",
+                "serviceChargeRate": 12
+              },
+              {
+                "name": "P2 Fifty 14",
+                "serviceChargeRate": 13
+              },
+              {
+                "name": "P2 Fifty 15",
+                "serviceChargeRate": 14
+              },
+              {
+                "name": "P2 Fifty 16",
+                "serviceChargeRate": 15
+              },
+              {
+                "name": "P2 Fifty 17",
+                "serviceChargeRate": 16
+              },
+              {
+                "name": "P2 Fifty 18",
+                "serviceChargeRate": 17
+              },
+              {
+                "name": "P2 Fifty 19",
+                "serviceChargeRate": 18
+              },
+              {
+                "name": "P2 Fifty 20",
+                "serviceChargeRate": 19
+              },
+              {
+                "name": "P2 Fifty 21",
+                "serviceChargeRate": 20
+              },
+              {
+                "name": "P2 Fifty 22",
+                "serviceChargeRate": 21
+              },
+              {
+                "name": "P2 Fifty 23",
+                "serviceChargeRate": 22
+              },
+              {
+                "name": "P2 Fifty 24",
+                "serviceChargeRate": 23
+              },
+              {
+                "name": "P2 Fifty 25",
+                "serviceChargeRate": 24
+              },
+              {
+                "name": "P2 Fifty 26",
+                "serviceChargeRate": 25
+              },
+              {
+                "name": "P2 Fifty 27",
+                "serviceChargeRate": 26
+              },
+              {
+                "name": "P2 Fifty 28",
+                "serviceChargeRate": 27
+              },
+              {
+                "name": "P2 Fifty 29",
+                "serviceChargeRate": 28
+              },
+              {
+                "name": "P2 Fifty 30",
+                "serviceChargeRate": 29
+              },
+              {
+                "name": "P2 Fifty 31",
+                "serviceChargeRate": 30
+              },
+              {
+                "name": "P2 Fifty 32",
+                "serviceChargeRate": 31
+              },
+              {
+                "name": "P2 Fifty 33",
+                "serviceChargeRate": 32
+              },
+              {
+                "name": "P2 Fifty 34",
+                "serviceChargeRate": 33
+              },
+              {
+                "name": "P2 Fifty 35",
+                "serviceChargeRate": 34
+              },
+              {
+                "name": "P2 Fifty 36",
+                "serviceChargeRate": 35
+              },
+              {
+                "name": "P2 Fifty 37",
+                "serviceChargeRate": 36
+              },
+              {
+                "name": "P2 Fifty 38",
+                "serviceChargeRate": 37
+              },
+              {
+                "name": "P2 Fifty 39",
+                "serviceChargeRate": 38
+              },
+              {
+                "name": "P2 Fifty 40",
+                "serviceChargeRate": 39
+              },
+              {
+                "name": "P2 Fifty 41",
+                "serviceChargeRate": 40
+              },
+              {
+                "name": "P2 Fifty 42",
+                "serviceChargeRate": 41
+              },
+              {
+                "name": "P2 Fifty 43",
+                "serviceChargeRate": 42
+              },
+              {
+                "name": "P2 Fifty 44",
+                "serviceChargeRate": 43
+              },
+              {
+                "name": "P2 Fifty 45",
+                "serviceChargeRate": 44
+              },
+              {
+                "name": "P2 Fifty 46",
+                "serviceChargeRate": 45
+              },
+              {
+                "name": "P2 Fifty 47",
+                "serviceChargeRate": 46
+              },
+              {
+                "name": "P2 Fifty 48",
+                "serviceChargeRate": 47
+              },
+              {
+                "name": "P2 Fifty 49",
+                "serviceChargeRate": 48
+              },
+              {
+                "name": "P2 Fifty 50",
+                "serviceChargeRate": 49
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-items-empty",
+      "covers": [],
+      "why": "items.min(1): an empty array is the house 400 (pins validation:items:too-short, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": []
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-items-over-fifty",
+      "covers": [],
+      "why": "items.max(50): 51 items are the house 400 and nothing is written",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Over 0"
+              },
+              {
+                "name": "P2 Over 1"
+              },
+              {
+                "name": "P2 Over 2"
+              },
+              {
+                "name": "P2 Over 3"
+              },
+              {
+                "name": "P2 Over 4"
+              },
+              {
+                "name": "P2 Over 5"
+              },
+              {
+                "name": "P2 Over 6"
+              },
+              {
+                "name": "P2 Over 7"
+              },
+              {
+                "name": "P2 Over 8"
+              },
+              {
+                "name": "P2 Over 9"
+              },
+              {
+                "name": "P2 Over 10"
+              },
+              {
+                "name": "P2 Over 11"
+              },
+              {
+                "name": "P2 Over 12"
+              },
+              {
+                "name": "P2 Over 13"
+              },
+              {
+                "name": "P2 Over 14"
+              },
+              {
+                "name": "P2 Over 15"
+              },
+              {
+                "name": "P2 Over 16"
+              },
+              {
+                "name": "P2 Over 17"
+              },
+              {
+                "name": "P2 Over 18"
+              },
+              {
+                "name": "P2 Over 19"
+              },
+              {
+                "name": "P2 Over 20"
+              },
+              {
+                "name": "P2 Over 21"
+              },
+              {
+                "name": "P2 Over 22"
+              },
+              {
+                "name": "P2 Over 23"
+              },
+              {
+                "name": "P2 Over 24"
+              },
+              {
+                "name": "P2 Over 25"
+              },
+              {
+                "name": "P2 Over 26"
+              },
+              {
+                "name": "P2 Over 27"
+              },
+              {
+                "name": "P2 Over 28"
+              },
+              {
+                "name": "P2 Over 29"
+              },
+              {
+                "name": "P2 Over 30"
+              },
+              {
+                "name": "P2 Over 31"
+              },
+              {
+                "name": "P2 Over 32"
+              },
+              {
+                "name": "P2 Over 33"
+              },
+              {
+                "name": "P2 Over 34"
+              },
+              {
+                "name": "P2 Over 35"
+              },
+              {
+                "name": "P2 Over 36"
+              },
+              {
+                "name": "P2 Over 37"
+              },
+              {
+                "name": "P2 Over 38"
+              },
+              {
+                "name": "P2 Over 39"
+              },
+              {
+                "name": "P2 Over 40"
+              },
+              {
+                "name": "P2 Over 41"
+              },
+              {
+                "name": "P2 Over 42"
+              },
+              {
+                "name": "P2 Over 43"
+              },
+              {
+                "name": "P2 Over 44"
+              },
+              {
+                "name": "P2 Over 45"
+              },
+              {
+                "name": "P2 Over 46"
+              },
+              {
+                "name": "P2 Over 47"
+              },
+              {
+                "name": "P2 Over 48"
+              },
+              {
+                "name": "P2 Over 49"
+              },
+              {
+                "name": "P2 Over 50"
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-items-missing",
+      "covers": [
+        "validation:items:missing"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "name": "no items"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-items-not-an-array",
+      "covers": [
+        "validation:items:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-an-item-rate-negative",
+      "covers": [],
+      "why": "one item's rate below 0 refuses the whole batch with the house 400 before anything is written: zod's nested issue flattens to formErrors, so fieldErrors carries only `items`",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Fine"
+              },
+              {
+                "name": "P2 Negative",
+                "serviceChargeRate": -1
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-an-item-without-a-name",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "rooms": 1
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-an-item-name-over-100",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "why": "owner ruling 6 Dec: a refused role answers 403 before the body is validated - the body here is invalid too",
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": []
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "token": "bad-signature",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "why": "a token that expired a day before the arms' frozen clock answers TOKEN_EXPIRED (issue #125)",
+      "requests": [
+        {
+          "actor": "manager",
+          "token": "expired",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-no-building",
+      "covers": [],
+      "why": "requireManagerScope: the manager's one StaffAssignment is made inactive on both arms, so the guard answers 403 MANAGER_NO_BUILDING (pins guard:manager-scope:MANAGER_NO_BUILDING, bindings.ts)",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-building-not-found",
+      "covers": [],
+      "why": "requireManagerScope: the manager's one assigned Building is soft-deleted on both arms, so the guard answers 404 BUILDING_NOT_FOUND (pins guard:manager-scope:BUILDING_NOT_FOUND, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Bakara Plaza"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Refused"
+              }
+            ]
+          },
+          "expect": {
+            "status": 404,
+            "code": "BUILDING_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-scope-before-validation",
+      "covers": [],
+      "why": "owner ruling 6 Dec: the manager-scope 403 comes before the body is validated - the body here is invalid too",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": []
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": [
+            "P2 Array"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): each item's row is created and pushed to `created` BEFORE its audit write; a failing audit write is caught per item, so the item is ALSO listed under `errors` ('Failed to create this unit type') and the batch answers 207 - the row stays, with no audit row (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Half Bulk",
+                "serviceChargeRate": 7
+              }
+            ]
+          },
+          "expect": {
+            "status": 207
+          }
+        }
+      ]
+    }
+  ]
+}

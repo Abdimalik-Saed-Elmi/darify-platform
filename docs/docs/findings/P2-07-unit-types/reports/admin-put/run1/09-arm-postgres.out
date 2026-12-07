@@ -1,0 +1,90 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w105 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git bcb5c3e8fcc44498d5aa495f3dd6fbf28276c196 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4854
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cfabrmppcs6wbl5dtm24ub6p3 200 148.531ms
+[12:00:00 PM] GET /api/v1/admin/owners/cujltrsid771cktzgnkvsvxxg/units?limit=50 200 111.704ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cfabrmppcs6wbl5dtm24ub6p3 400 31.943ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/c8iw2mhlnxg6fikwbaoampeqw 200 81.906ms
+[12:00:00 PM] GET /api/v1/admin/owners/c8ila6kdosocpha5isboz1bda/units?limit=50 200 65.824ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/c8iw2mhlnxg6fikwbaoampeqw 400 18.538ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 200 46.897ms
+[12:00:00 PM] GET /api/v1/admin/owners/clyfw9jaag5sixx565s88ab6d/units?limit=50 200 44.660ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 21.384ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cj5sl8sb74docsuljotac4s98 200 47.947ms
+[12:00:00 PM] GET /api/v1/admin/owners/cxtv3kkrlhd8q4ehcqqc581cl/units?limit=50 200 47.946ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cj5sl8sb74docsuljotac4s98 400 15.514ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 47.528ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxd0k5yi0004up1kmfjmopqd 200 44.821ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 35.780ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxd0k7t30007up1kuen0q0ey 200 39.850ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 34.535ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxd0k9rx000aup1k7p1vku6u 200 46.788ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 51.400ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxd0kbr3000dup1kkwfjt00d 200 51.050ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 55.144ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxd0kdtb000gup1kwlceijrc 409 59.039ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 404 43.591ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 14.671ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 15.710ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 12.119ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 11.397ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 11.672ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 0.456ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 1.463ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 1.505ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.179ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 0.623ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 5.009ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 7.041ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 500 2.397ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 7.971ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 15.627ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 14.499ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 6.940ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 12.139ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 11.181ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 10.686ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 12.233ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 13.148ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 11.746ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 12.115ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 12.678ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 12.023ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 11.955ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 11.825ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 12.843ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating unit type:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w105head\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/unit-types 500 27.461ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating unit type:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w105head\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxd0m1qu000iup1kxgymg40k 500 27.598ms
