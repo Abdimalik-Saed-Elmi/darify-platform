@@ -27,6 +27,7 @@ import path from "path";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { facilityBulkCreateSchema, facilityCompanyCreateSchema, facilityUpdateSchema } from "@/validation/admin/building/BuildingValidation";
+import { personRecordSchema } from "@/validation/admin/person/PersonValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 export const INVENTORY = "scripts/p2/core-writes/inventory.json";
@@ -71,6 +72,7 @@ export const BINDINGS: Record<string, Binding> = {
    * their scenario files are now the gate files: every derived cover tag has its scenario.
    */
   ...facilityByIdBindingsOnBothMounts(),
+  ...personBindings(),
 };
 
 /*
@@ -176,6 +178,61 @@ function facilityByIdBindingsOnBothMounts(): Record<string, Binding> {
   const out: Record<string, Binding> = {};
   for (const verb of ["PUT", "DELETE"] as const) for (const mount of ["admin", "manager"] as const) out[`${verb} /api/v1/${mount}/facilities/:facilityId`] = bind(verb, mount);
   return out;
+}
+
+/*
+ * #106 (P2-08, P1): POST /persons, on the admin mount only (src/routes/admin/index.ts mounts Person.Routes.ts; the
+ * manager mount has no /persons). The schema is the route's own (PersonValidation.ts, moved verbatim out of the
+ * Express controller). Every branch the frozen tag vocabulary (run.ts tagMet) cannot judge is excluded WITH THE
+ * SCENARIO THAT PINS IT, as #104 and #107 did.
+ *
+ * BACKLOG ITEM 1 - THE OWNER FIELD ON THE THREE DOORS (plan 01-buildings-core.md section 5; owner ruling Q4).
+ * POST /persons is the inline "add them here" of the building owner field: each door refuses an attachment that
+ * names no owner with core's OWNER_REQUIRED (building-owner.ts assertOwnerGiven, 409), and the form then records the
+ * owner here. Each door is an AUXILIARY request of a scenario that ends by recording that owner, so the refusal of
+ * each door is compared on both arms, byte for byte, in this route's report. The doors themselves stay on Express
+ * (slice 12 classifies and ports them); the assoc and sales doors stand behind their Module switch (layer 0
+ * ENABLED_MODULES, set for both arms by the as-run script; layer 1 the Entitlement, made active by a setup edit).
+ */
+function personBindings(): Record<string, Binding> {
+  const route = "POST /api/v1/admin/persons";
+  const doorPinned = (door: string, pinnedBy: string): Exclusion => ({
+    reason: `no tag kind for a door's refusal in run.ts tagMet (frozen); the ${door} door is an auxiliary request of the scenario that pins it`,
+    pinnedBy,
+  });
+  return {
+    [route]: {
+      route,
+      scenarios: "scripts/p2/write-comparator/scenarios-admin-persons.json",
+      admits: { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" },
+      zod: personRecordSchema,
+      handlerBranches: {
+        "handler:2xx": "recordPersonHandler answers 201 { success, data: <the Person row>, warnings: { possibleDuplicates } } (person-directory.controller.ts at the pinned ref; NestJS PersonController at HEAD)",
+        "handler:needs-contact-400": "recordPerson refuses a Person with neither a phone nor an email after trimming: 400 PERSON_NEEDS_CONTACT (R10-B11 (a))",
+        "handler:possible-duplicates-warning": "a Person with the same phone, ID or passport number in the Company is reported under warnings.possibleDuplicates and never blocks (R10-B10 (a))",
+        "handler:audit-write-fails-after-row": "the Person is created, THEN createAuditLog, no transaction: a failing audit write leaves the Person and answers 500",
+        "handler:text-is-sanitised": "sanitizeAll (legacy-express-app.ts) rewrites HTML-significant characters before the handler stores them",
+        "door:pm:OWNER_REQUIRED": "POST /api/v1/admin/pm/buildings/:buildingId/attachment with no owner answers 409 OWNER_REQUIRED (building-owner.ts assertOwnerGiven)",
+        "door:assoc:OWNER_REQUIRED": "POST /api/v1/admin/associations/buildings/:buildingId/attachment with no head owner answers 409 OWNER_REQUIRED",
+        "door:sales:OWNER_REQUIRED": "POST /api/v1/admin/sales/buildings/:buildingId/attachment with no seller answers 409 OWNER_REQUIRED",
+      },
+      exclusions: {
+        "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+        "handler:needs-contact-400": { reason: "no tag kind for a service rule's 400 in run.ts tagMet (frozen)", pinnedBy: "refuse-no-phone-or-email" },
+        "handler:possible-duplicates-warning": { reason: "no tag kind for a 2xx body's warning in run.ts tagMet (frozen)", pinnedBy: "create-duplicate-phone-warns" },
+        "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write inserts a Person", pinnedBy: "partial-failure-audit-write" },
+        "door:pm:OWNER_REQUIRED": doorPinned("pm", "door-pm-owner-required-then-record"),
+        "door:assoc:OWNER_REQUIRED": doorPinned("assoc", "door-assoc-owner-required-then-record"),
+        "door:sales:OWNER_REQUIRED": doorPinned("sales", "door-sales-owner-required-then-record"),
+      },
+      auxiliary: {
+        "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+        "POST /api/v1/admin/pm/buildings/:buildingId/attachment": "the pm door, refused OWNER_REQUIRED before anything is written; its owner is then recorded here",
+        "POST /api/v1/admin/associations/buildings/:buildingId/attachment": "the assoc door, refused OWNER_REQUIRED before anything is written; its head owner is then recorded here",
+        "POST /api/v1/admin/sales/buildings/:buildingId/attachment": "the sales door, refused OWNER_REQUIRED before anything is written; its seller is then recorded here",
+      },
+    },
+  };
 }
 
 // ---- the derivations ------------------------------------------------------------------------------------

@@ -5,10 +5,9 @@
  * for the request's shape here, the rules (permission, R10-B11) in the service.
  */
 import type { Request, Response } from "express";
-import { z } from "zod";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
-import { RECORD_ID_PATTERN } from "@/utils/record-id";
+import { personIdSchema, personRecordSchema, personSearchQuerySchema } from "@/validation/admin/person/PersonValidation";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { PersonDirectoryRuleError, readPerson, recordPerson, searchPersons, type DirectoryActor } from "./person-directory.service";
 
@@ -16,29 +15,10 @@ type User = { id: string; role: string; companyId?: string; email?: string; name
 const userOf = (req: Request) => (req as Request & { user?: User }).user;
 const actorOf = (u: User): DirectoryActor => ({ userId: u.id, role: u.role, companyId: u.companyId ?? null });
 
-// The id shape of THIS process's database (utils/record-id.ts): MongoDB's ObjectId regex unchanged,
-// PostgreSQL's cuid() - the ObjectId regex refused every real row there (M2 m2-tenancy-people).
-const objectId = z.string().regex(RECORD_ID_PATTERN, "must be an id");
-const optionalText = z.string().trim().max(200).nullable().optional();
-
-const searchQuery = z.object({
-  q: z.string().trim().max(100).optional(),
-  kind: z.enum(["INDIVIDUAL", "ORGANISATION"]).optional(),
-  limit: z.coerce.number().int().min(1).max(50).optional(),
-});
-
-const recordBody = z.object({
-  kind: z.enum(["INDIVIDUAL", "ORGANISATION"]).optional(),
-  name: z.string().trim().min(1, "Name is required").max(200),
-  phone: optionalText,
-  email: z.union([z.string().trim().email("Valid email is required"), z.literal(""), z.null()]).optional(),
-  title: optionalText,
-  gender: optionalText,
-  idType: optionalText,
-  nationalId: optionalText,
-  passportNumber: optionalText,
-  nationality: optionalText,
-});
+// The schemas live in src/validation/admin/person/PersonValidation.ts (issue #106), unchanged.
+const objectId = personIdSchema;
+const searchQuery = personSearchQuerySchema;
+const recordBody = personRecordSchema;
 
 function answer(res: Response, err: unknown, what: string) {
   if (err instanceof PersonDirectoryRuleError) {

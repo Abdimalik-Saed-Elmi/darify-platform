@@ -247,6 +247,8 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/building/**",
     "src/validation/admin/unit/**",
     "src/validation/admin/unit-type/**",
+    // #106: the request schemas of /admin/persons, moved out of core's person-directory.controller.ts.
+    "src/validation/admin/person/**",
   ),
   ...r("pm",
     "src/services/financial/**",
