@@ -23,8 +23,8 @@
 # own active StaffAssignment puts it in scope and the handler counts it as a dependency. That twin is proved by
 # src/gateway/__recordings__/building-delete.json (the handover recording), not here.
 #
-# Per route: a fresh mongod and PostgreSQL database, the fixture loaded, run 1; a fresh load and fresh arms,
-# run 2; the two reports must be byte-identical (cmp). Every PID started is recorded and stopped by PID; the
+# Per route: a fresh mongod and PostgreSQL database, the fixture loaded, run 1; then ANOTHER fresh mongod (a new
+# dbpath) and PostgreSQL database, the fixture loaded, and fresh arms, run 2; the two reports must be byte-identical (cmp). Every PID started is recorded and stopped by PID; the
 # database is dropped. THE VERDICT IS THE EXIT CODE: 0 = for every route run 1 PASS, run 2 PASS, cmp 0.
 set -u
 export MSYS_NO_PATHCONV=1
@@ -83,25 +83,28 @@ VERDICTS="$OUT/verdicts.json"; printf '[' > "$VERDICTS"; SEP=""
 
 one_route() { # slug route lane-tree arm-a-tree
   local slug="$1" route="$2" lane_tree="$3" arm_a="$4" R1 R2 rc
-  local LANE="$lane_tree/apps/api/scripts/p2/write-comparator/run-lane.sh" D="$DBP-$slug"
+  local LANE="$lane_tree/apps/api/scripts/p2/write-comparator/run-lane.sh" D="$DBP-$slug" D2="$DBP-$slug-run2"
   R1="$OUT/$slug/run1"; R2="$OUT/$slug/run2"; mkdir -p "$R1" "$R2"
   export P2_ROUTE="$route"
-  lane() { bash "$LANE" "$@"; rc=$?; [ "$rc" -eq 0 ] || { say "run-lane.sh $2 ($route) exit $rc"; arms_down; bash "$LANE" "$R1" "$D" stop dropdbs; exit "$rc"; }; }
+  lane() { bash "$LANE" "$@"; rc=$?; [ "$rc" -eq 0 ] || { say "run-lane.sh $2 ($route) exit $rc"; arms_down; bash "$LANE" "$1" "$2" stop dropdbs; exit "$rc"; }; }
   lane "$R1" "$D" mongod replset source pgdb ddl load
   arms_up "$R1" "$arm_a"
   lane "$R1" "$D" compare
   say "$route run 1: $(verdict "$R1/report-run1.json")"
   arms_down
-  cp "$R1/03-collections.txt" "$R2/03-collections.txt"
-  lane "$R2" "$D" load
+  # Run 2 starts from NOTHING, as run 1 did: a new mongod on a new dbpath and the PostgreSQL database
+  # re-created. A re-load alone (P2-06's sequence) restores only the lane's copied collections, and this
+  # route's 2xx CREATES rows outside them (an Address for the deleted Building), which a re-load would leave.
+  bash "$LANE" "$R1" "$D" stop dropdbs
+  lane "$R2" "$D2" mongod replset source pgdb ddl load
   arms_up "$R2" "$arm_a"
-  lane "$R2" "$D" compare
+  lane "$R2" "$D2" compare
   mv "$R2/report-run1.json" "$R2/report-run2.json"; mv "$R2/report-run1.log" "$R2/report-run2.log"
   say "$route run 2: $(verdict "$R2/report-run2.json")"
   arms_down
   cmp "$R1/report-run1.json" "$R2/report-run2.json" > "$OUT/$slug/cmp-run1-run2.txt" 2>&1; local CMP=$?
   printf 'cmp run1/report-run1.json run2/report-run2.json -> exit %s\n' "$CMP" >> "$OUT/$slug/cmp-run1-run2.txt"
-  bash "$LANE" "$R1" "$D" stop dropdbs
+  bash "$LANE" "$R2" "$D2" stop dropdbs
   local V1 V2; V1="$(verdict "$R1/report-run1.json")"; V2="$(verdict "$R2/report-run2.json")"
   printf '%s{"route":"%s","run1":"%s","run2":"%s","cmpExit":%s}' "$SEP" "$route" "$V1" "$V2" "$CMP" >> "$VERDICTS"; SEP=","
   [ "$V1" = "PASS exit=0" ] && [ "$V2" = "PASS exit=0" ] && [ "$CMP" -eq 0 ] || ALL=1
