@@ -294,13 +294,10 @@
     }
   },
   "routes": {
-    "DELETE /api/v1/admin/branches/:branchId": "B6",
     "DELETE /api/v1/admin/branches/:branchId/units/:unitId": "U4",
-    "DELETE /api/v1/admin/buildings/:buildingId": "B6",
     "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId": "U4",
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
     "DELETE /api/v1/admin/unit-types/:unitTypeId": "T4",
-    "DELETE /api/v1/manager/buildings/:buildingId": "B6",
     "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId": "U4",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
     "DELETE /api/v1/manager/unit-types/:unitTypeId": "T4",

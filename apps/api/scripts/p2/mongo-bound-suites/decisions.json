@@ -395,6 +395,10 @@
       "decision": "move",
       "reason": "Issue #107 (P2-09, B4): the proof for PATCH .../toggle-status on admin /buildings, manager /buildings and the admin /branches alias, now served by NestJS - the shape of post-facilities-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/building-toggle-status.json, recorded from the Express route at the pinned ref 329003a8 (the last commit with it) and never re-recorded after the deletion; its neighbour scenarios (GET/PUT /buildings/:buildingId, GET /branches/:branchId, the legacy 404s) are re-aimed when those routes move."
     },
+    "src/gateway/building-delete-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #107 (P2-09, B6): the proof for DELETE /buildings/:buildingId on admin /buildings, manager /buildings and the admin /branches alias, now served by NestJS - the shape of building-toggle-status-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/building-delete.json, recorded from the Express route at the pinned ref 59a0f90d (the last commit with it) and never re-recorded after the deletion; it is also the manager twin proof, which the frozen write comparator cannot run (an empty observed model set). Its neighbour scenarios (GET/PUT /buildings/:buildingId, GET /branches/:branchId, malformed ids on GET and PUT, the legacy 404s) are re-aimed when those routes move."
+    },
     "src/gateway/undecodable-param.test.ts": {
       "decision": "stays",
       "reason": "#107: a unit test of a pure gateway step (src/gateway/undecodable-param.ts). It builds no app, legacy or NestJS, so no deletion changes what it runs.",
