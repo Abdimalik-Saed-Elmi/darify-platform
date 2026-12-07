@@ -27,7 +27,7 @@
       "gotExit": 1,
       "field": "undecided",
       "value": [
-        "src/controller/admin/unit-type/UnitTypeCompanyController.p204plant.test.ts"
+        "src/controller/admin/unit/UnitCompanyController.p204plant.test.ts"
       ],
       "asStated": true
     },
@@ -38,7 +38,7 @@
       "gotExit": 1,
       "field": "addedSincePinned",
       "value": [
-        "src/controller/admin/unit-type/UnitTypeCompanyController.p204plant.test.ts"
+        "src/controller/admin/unit/UnitCompanyController.p204plant.test.ts"
       ],
       "asStated": true
     },
@@ -49,7 +49,7 @@
       "gotExit": 1,
       "field": "undecided",
       "value": [
-        "src/controller/admin/unit-type/UnitTypeCompanyController.p204plant.test.ts"
+        "src/controller/admin/unit/UnitCompanyController.p204plant.test.ts"
       ],
       "asStated": true
     },

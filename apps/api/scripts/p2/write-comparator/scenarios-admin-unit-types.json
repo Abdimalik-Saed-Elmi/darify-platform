@@ -1,0 +1,1075 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/unit-types",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "UnitType": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "create-name-only",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "every optional field absent: the handler writes rooms..serviceChargeRate as null and isActive true",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Studio"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-every-field",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "every field the schema reads, the Management Charge rate (serviceChargeRate, MONEY-VERDICTS.md:80) among them; the stored row is compared column by column, the rate included",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "  P2 Penthouse  ",
+            "rooms": 4,
+            "bathrooms": 3,
+            "laundryRooms": 1,
+            "kitchens": 2,
+            "unitSizeSm": 210.75,
+            "serviceChargeRate": 85.5,
+            "isActive": false
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-numbers-as-strings",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "z.coerce.number(): numeric strings are stored as numbers - the rate '12.345' is stored as 12.345, unrounded (no two-decimal rule on this money field; reproduced, a finding of the PR)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Coerced",
+            "rooms": "2",
+            "bathrooms": "1",
+            "unitSizeSm": "64.5",
+            "serviceChargeRate": "12.345"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-empty-string-is-null",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "optionalNonNegRate: an empty string (and a blank one, which sanitizeAll trims to empty) is stored as null - the Unit Type then has NO rate (resolveServiceChargeRate answers NONE)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 No Rate",
+            "serviceChargeRate": "   "
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-zero",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a rate of 0 is a rate (min(0)); resolveServiceChargeRate treats it as UNIT_TYPE 0, not NONE",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Zero Rate",
+            "serviceChargeRate": 0
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-boolean-true-stored-as-one",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): z.coerce.number() turns a boolean true into 1, so a Management Charge rate of 1 is stored",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Bool Rate",
+            "serviceChargeRate": true
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-one-element-array",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): z.coerce.number() turns [7] into 7, and [] into 0",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Array Rate",
+            "serviceChargeRate": [
+              7
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-large",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a large rate is stored as the double it is on both databases (double precision on PostgreSQL, a BSON double on MongoDB)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Large Rate",
+            "serviceChargeRate": 123456789.125
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-case-differs-from-existing",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the unique index is (companyId, name), case-sensitive on both databases (PostgreSQL's name is COLLATE \"C\", ticket 64): 'shop' beside the fixture's 'Shop' is a new row",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "shop"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-html-significant-characters",
+      "covers": [
+        "handler:2xx",
+        "handler:text-is-sanitised"
+      ],
+      "why": "sanitizeAll (legacy-express-app.ts) HTML-escapes the body before the handler: the stored name, the audit image and the response all carry the escaped text",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "A & B's <Loft>"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-with-allowed-origin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a browser request from the whitelisted origin: the CORS response headers are compared",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Origin"
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-name-at-the-cap",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "unitTypeCreateSchema caps the name at 100 characters (its own .max(100), unchanged; #117's 200 is the facility cap): exactly 100 is accepted",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-duplicate-name",
+      "covers": [
+        "handler:2xx",
+        "handler:unique-violation-409"
+      ],
+      "why": "P2002 on @@unique([companyId, name]) answers 409; the second request writes nothing",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Dup"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Dup",
+            "serviceChargeRate": 99
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-duplicate-of-fixture-type",
+      "covers": [
+        "handler:unique-violation-409"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "2+1",
+            "serviceChargeRate": 1
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "why": "owner ruling 6 Dec: a refused role answers 403 before the body is validated - the body here is invalid too",
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": 42
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "bad-signature",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "why": "a token that expired a day before the arms' frozen clock answers TOKEN_EXPIRED (issue #125)",
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "expired",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [
+        "validation:name:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "rooms": 2
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-not-a-string",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": 42
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-blank-after-trim",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-over-100",
+      "covers": [],
+      "why": "unitTypeCreateSchema's own .max(100): 101 characters are the house 400 (no tag kind for too-long in run.ts tagMet; the identical 400 is the judgement)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rate-negative",
+      "covers": [
+        "validation:serviceChargeRate:wrong-type"
+      ],
+      "why": "optionalNonNegRate: below 0 answers 'Must be 0 or more'",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Negative",
+            "serviceChargeRate": -0.01
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rate-not-a-number",
+      "covers": [
+        "validation:serviceChargeRate:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 NaN Rate",
+            "serviceChargeRate": {
+              "n": 1
+            }
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rate-infinite",
+      "covers": [],
+      "why": "'1e400' coerces to Infinity, which zod's number refuses: a rate cannot be infinite",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Infinite Rate",
+            "serviceChargeRate": "1e400"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rooms-not-an-integer",
+      "covers": [
+        "validation:rooms:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 rooms",
+            "rooms": 1.5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-bathrooms-not-an-integer",
+      "covers": [
+        "validation:bathrooms:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 bathrooms",
+            "bathrooms": 1.5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-laundryRooms-not-an-integer",
+      "covers": [
+        "validation:laundryRooms:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 laundryRooms",
+            "laundryRooms": 1.5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-kitchens-not-an-integer",
+      "covers": [
+        "validation:kitchens:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 kitchens",
+            "kitchens": 1.5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rooms-negative",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Neg Rooms",
+            "rooms": -1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unitSizeSm-not-positive",
+      "covers": [
+        "validation:unitSizeSm:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Zero Size",
+            "unitSizeSm": 0
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-isActive-not-a-boolean",
+      "covers": [
+        "validation:isActive:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Bad Active",
+            "isActive": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "why": "in production sanitizeAll turns an array body into an object keyed by index before zod sees it, so the answer is the missing-name body - compared as production emits it",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": [
+            "P2 Array"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "createCompanyUnitType writes the UnitType, THEN the AuditLog, with no transaction: a failing audit write leaves the row and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Half Written",
+            "serviceChargeRate": 33
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}

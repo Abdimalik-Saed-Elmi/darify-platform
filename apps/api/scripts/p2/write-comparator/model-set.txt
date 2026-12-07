@@ -12,6 +12,10 @@
 # #141: Document - the building picture uploads (B2/B3) write it. Loaded (with the fixture's three embedded
 # pictures, compared by fingerprint) so every load resets it on BOTH arms: a model outside this set is
 # truncated on PostgreSQL (CASCADE from Building) but never cleared on MongoDB, and run 2 then refuses.
+# #105 (P2-07): Unit, Ownership and RentalProfile - the unit-type writes' read-back. UnitType.serviceChargeRate is the
+# Management Charge rate every Unit of the type resolves to (resolveServiceChargeRate), and an Owner's Units tab
+# (GET /owners/:ownerId/units) answers each Unit's resolved charge: it reads the Owner's live Ownerships, their Units
+# with unitTypeCatalog, and each Unit's pm RentalProfile (the override; a Unit with none is a 500). Nothing writes them.
 SubscriptionFeatureDefinition
 SubscriptionPlan
 SubscriptionPlanVersion
@@ -25,6 +29,9 @@ PlatformIntegrationSettings
 UnitType
 Building
 StaffAssignment
+Unit
+Ownership
+RentalProfile
 Facility
 AuditLog
 Document

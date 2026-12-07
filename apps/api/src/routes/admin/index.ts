@@ -25,7 +25,6 @@ import {
   feeSettingsRouter as unitFeeSettingsRoutes,
 } from "./owner/UnitOwnerExtras.Routes";
 import { ownerPaymentsRouter } from "./owner/UnitAssignment.Routes";
-import unitTypeCompanyRoutes from "./unit-type/UnitTypeCompany.Routes";
 import maintenanceCompanyRoutes from "./maintenance/MaintenanceCompany.Routes";
 import expenseRoutes from "./expense/Expense.Routes";
 import inventoryRoutes from "./inventory/Inventory.Routes";
@@ -170,7 +169,7 @@ adminRoutes.use("/leases", requirePmForWrites("/leases"), leaseRoutes);
 adminRoutes.use("/reservations", requirePmForWrites("/reservations"), reservationRoutes);
 adminRoutes.use("/tenants", requirePmForWrites("/tenants"), tenantRoutes);
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
-adminRoutes.use("/unit-types", unitTypeCompanyRoutes);
+// #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 adminRoutes.use("/maintenance-requests", requirePmForWrites("/maintenance-requests"), maintenanceCompanyRoutes);
 adminRoutes.use("/sms", smsAdminRoutes);
 adminRoutes.use("/messages", outboundMessageRoutes);

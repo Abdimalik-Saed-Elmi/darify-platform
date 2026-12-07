@@ -28,6 +28,7 @@ import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import { buildingUpdateSchema, facilityBulkCreateSchema, facilityCompanyCreateSchema, facilityUpdateSchema } from "@/validation/admin/building/BuildingValidation";
 import { personRecordSchema } from "@/validation/admin/person/PersonValidation";
+import { unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 export const INVENTORY = "scripts/p2/core-writes/inventory.json";
@@ -77,6 +78,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...facilityByIdBindingsOnBothMounts(),
   ...personBindings(),
   ...buildingPictureUploadBindings(),
+  ...unitTypeBindings(),
 };
 
 /*
@@ -423,6 +425,104 @@ function buildingPictureUploadBindings(): Record<string, Binding> {
       "uploadBuildingGallery answers 200 { success, data: [{ id, url, name }], message }, one BUILDING_GALLERY Document per file part (BuildingController.ts)",
     ),
   };
+}
+
+/*
+ * #105 (P2-07, T1-T4): THE UNIT-TYPE WRITES, ON BOTH MOUNTS. One Express router served both
+ * (UnitTypeCompany.Routes.ts), so a route's two bindings differ only in the mount's guard chain, as the facility
+ * bindings do. The schemas are the routes' own (UnitTypeValidation.ts, unchanged by the port).
+ *
+ * THE MONEY TERM. UnitType.serviceChargeRate is the Management Charge rate (MONEY-VERDICTS.md:80) that
+ * resolveServiceChargeRate (services/service-charge-rate.service.ts) charges every Unit of the type that has no
+ * override. Each PUT and DELETE file carries scenarios whose auxiliary read is an Owner's Units tab
+ * (GET /owners/:ownerId/units, Express on both arms), which answers each Unit's RESOLVED serviceCharge - so the
+ * resolution after the write is compared on both arms, not only the stored rate. The stored rate itself is a
+ * column of the declared model UnitType, compared in every changed row (R2-R6).
+ *
+ * Every branch the frozen tag vocabulary (run.ts tagMet) cannot judge is excluded WITH THE SCENARIO THAT PINS IT.
+ */
+function unitTypeBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const managerScopePinned = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
+    "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
+  };
+  const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a UnitType", pinnedBy: "partial-failure-audit-write" };
+  const notFoundPinned = (pinnedBy: string): Exclusion => ({ reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy });
+  const branches = {
+    create: {
+      "handler:2xx": "createCompanyUnitType answers 201 (UnitTypeCompanyController.ts at the pinned ref; NestJS UnitTypeController at HEAD)",
+      "handler:unique-violation-409": "P2002 on @@unique([companyId, name]) answers 409 (isUniqueConstraintViolation)",
+      "handler:audit-write-fails-after-row": "prisma.unitType.create, THEN createAuditLog, no transaction: a failing audit write leaves the row and answers 500",
+      "handler:text-is-sanitised": "sanitizeAll (legacy-express-app.ts) rewrites HTML-significant characters before the handler stores them",
+    },
+    bulk: {
+      "handler:2xx": "createCompanyUnitTypesBulk answers 201 { success, data: { created, errors: [] } } when every item is created",
+      "handler:partial-207": "some items created, some refused: 207 { success, data: { created, errors }, message: 'Created n ...; m failed' }",
+      "handler:batch-duplicate": "a name twice in the batch, compared trimmed and lower-cased, refuses the later item: 'Duplicate name in this batch (same as row k)'",
+      "handler:existing-includes-soft-deleted": "the pre-read of the Company's names has no isDeleted filter, so a name only a soft-deleted type holds is refused",
+      "handler:unique-violation-409": "nothing created: 409 { success: false, data: { created: [], errors }, error: <the first error> }",
+      "handler:audit-write-fails-after-row": "each item's row is created and listed under `created` BEFORE its audit write; a failing audit write is caught per item, so the item is listed under `errors` too and the batch answers 207",
+      "handler:text-is-sanitised-in-items": "sanitizeAll rewrites HTML-significant characters inside items[] before the handler stores them",
+    },
+    put: {
+      "handler:2xx": "updateCompanyUnitType answers 200 (UnitTypeCompanyController.ts at the pinned ref; NestJS UnitTypeController at HEAD)",
+      "handler:not-found-404": "no live UnitType of the actor's company has that id (findFirst with isDeleted: false) answers 404",
+      "handler:unique-violation-409": "P2002 on @@unique([companyId, name]) answers 409 (isUniqueConstraintViolation)",
+      "handler:audit-write-fails-after-row": "prisma.unitType.update, THEN createAuditLog, no transaction: a failing audit write leaves the change and answers 500",
+    },
+    delete: {
+      "handler:2xx": "deleteCompanyUnitType answers 200 after setting isDeleted true and isActive false (UnitTypeCompanyController.ts at the pinned ref; NestJS UnitTypeController at HEAD)",
+      "handler:not-found-404": "no live UnitType of the actor's company has that id (findFirst with isDeleted: false) answers 404",
+      "handler:audit-write-fails-after-row": "prisma.unitType.update (isDeleted, isActive), THEN createAuditLog, no transaction: a failing audit write leaves the row deleted and answers 500",
+    },
+  };
+  const exclusions = {
+    create: { "handler:audit-write-fails-after-row": auditPinned } as Record<string, Exclusion>,
+    bulk: {
+      "validation:items:too-short": { reason: "items is an array: its min(1) refusal is an EMPTY ARRAY, which run.ts tagMet's too-short kind (a string) cannot read", pinnedBy: "refuse-items-empty" },
+      "handler:partial-207": { reason: "no tag kind for a 207 in run.ts tagMet (frozen)", pinnedBy: "bulk-partial-207" },
+      "handler:batch-duplicate": { reason: "no tag kind for a per-item refusal in run.ts tagMet (frozen)", pinnedBy: "bulk-duplicate-in-batch-case-insensitive" },
+      "handler:existing-includes-soft-deleted": { reason: "no tag kind for a per-item refusal in run.ts tagMet (frozen)", pinnedBy: "refuse-name-of-a-soft-deleted-type" },
+      "handler:audit-write-fails-after-row": auditPinned,
+      "handler:text-is-sanitised-in-items": { reason: "run.ts tagMet reads a top-level `name`; the bulk body carries the names in items[]", pinnedBy: "bulk-html-significant-characters" },
+    } as Record<string, Exclusion>,
+    put: { "handler:not-found-404": notFoundPinned("refuse-soft-deleted-row"), "handler:audit-write-fails-after-row": auditPinned } as Record<string, Exclusion>,
+    delete: { "handler:not-found-404": notFoundPinned("refuse-already-deleted"), "handler:audit-write-fails-after-row": auditPinned } as Record<string, Exclusion>,
+  };
+  const zod = { create: unitTypeCreateSchema, bulk: unitTypeBulkCreateSchema, put: unitTypeUpdateSchema, delete: null };
+  const ownerUnits = (mount: "admin" | "manager") => ({
+    [`GET /api/v1/${mount}/owners/:ownerId/units?limit=50`]:
+      "the Owner's Units tab (OwnerProfileController.listOwnerUnits, Express on both arms): each Unit's RESOLVED Management Charge (resolveServiceChargeRate) after the unit-type write - the read-back of the money term",
+  });
+  const aux = (kind: "create" | "bulk" | "put" | "delete", mount: "admin" | "manager"): Record<string, string> => ({
+    "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+    ...(kind === "put" || kind === "delete" ? { [`POST /api/v1/${mount}/unit-types`]: "creates the UnitType the scenario then addresses" } : {}),
+    ...(kind === "put" || kind === "delete" ? ownerUnits(mount) : {}),
+  });
+  const out: Record<string, Binding> = {};
+  for (const mount of ["admin", "manager"] as const) {
+    for (const kind of ["create", "bulk", "put", "delete"] as const) {
+      const base = `/api/v1/${mount}/unit-types`;
+      const route = { create: `POST ${base}`, bulk: `POST ${base}/bulk`, put: `PUT ${base}/:unitTypeId`, delete: `DELETE ${base}/:unitTypeId` }[kind];
+      const slug = { create: "", bulk: "-bulk", put: "-put", delete: "-delete" }[kind];
+      out[route] = {
+        route,
+        scenarios: `scripts/p2/write-comparator/scenarios-${mount}-unit-types${slug}.json`,
+        admits: mount === "admin" ? ADMIN : MANAGER,
+        zod: zod[kind],
+        handlerBranches: { ...branches[kind], ...(mount === "manager" ? managerScope : {}) },
+        exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...exclusions[kind], ...(mount === "manager" ? managerScopePinned : {}) },
+        auxiliary: aux(kind, mount),
+      };
+    }
+  }
+  return out;
 }
 
 // ---- the derivations ------------------------------------------------------------------------------------

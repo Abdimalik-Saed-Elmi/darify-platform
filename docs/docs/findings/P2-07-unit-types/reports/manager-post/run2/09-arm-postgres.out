@@ -1,0 +1,71 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w105 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git bcb5c3e8fcc44498d5aa495f3dd6fbf28276c196 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4854
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 122.300ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 37.741ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 42.884ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 55.130ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 96.031ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 39.309ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 30.986ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 36.746ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 39.909ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 38.511ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 34.298ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 49.627ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 29.434ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 409 36.941ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 409 21.323ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 11.841ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 401 0.722ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 401 1.578ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 401 2.895ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.858ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 401 0.523ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 401 5.631ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 4.255ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 500 4.936ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 7.530ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 10.284ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 17.703ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 4.933ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 11.462ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 13.734ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 11.225ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 11.719ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 14.957ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 404 13.880ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 403 16.160ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 14.420ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 15.656ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 15.404ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 16.331ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 14.947ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 13.464ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 19.347ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 15.536ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 12.408ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 14.349ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 13.626ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 21.886ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 13.823ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 12.797ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 400 13.806ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating unit type:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w105head\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/manager/unit-types 500 30.866ms

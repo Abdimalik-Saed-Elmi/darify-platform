@@ -34,7 +34,6 @@ import unitCompanyRoutes from "@/routes/admin/unit/UnitCompany.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
 import { unitHandoverRoutes, unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
-import unitTypeCompanyRoutes from "@/routes/admin/unit-type/UnitTypeCompany.Routes";
 import personRoutes from "@/routes/admin/person/Person.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
@@ -52,7 +51,7 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/unit/OwnershipById.Routes.ts#default", ownershipByIdRoutes],
   ["routes/admin/unit/UnitHandover.Routes.ts#unitHandoverRoutes", unitHandoverRoutes],
   ["routes/admin/unit/UnitHandover.Routes.ts#unitHistoryRoutes", unitHistoryRoutes],
-  ["routes/admin/unit-type/UnitTypeCompany.Routes.ts#default", unitTypeCompanyRoutes],
+  // #105: the unit-type router is deleted - every unit-type route is served by NestJS (src/areas/core/unit-type).
   // #104: the facility router is deleted - every facility route is served by NestJS (src/areas/core/facility).
   ["routes/admin/person/Person.Routes.ts#default", personRoutes],
 ];
