@@ -70,20 +70,40 @@ async function shot(page, name, what) {
   steps.push({ step: name, what, url: new URL(page.url()).pathname });
   console.log(`  ${name}: ${what}`);
 }
+// Text typed before React hydrates the page is reset by hydration (the inputs are plain useState), so a
+// value is typed, given a second, and read back; it is typed again until it holds.
+async function fillAndHold(page, selector, value) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    await page.locator(selector).fill(value);
+    await new Promise((r) => setTimeout(r, 1000));
+    const now = await page.$eval(selector, (el) => el.value).catch(() => null);
+    if (now === value) return;
+  }
+  throw new Error(`${selector} would not hold "${value}"`);
+}
 async function findInList(page, name) {
   await settle(page);
   await page.goto(`${WEB_URL}/dashboard/admin/facilities`, { waitUntil: "load" });
   await settle(page);
-  // A locator re-finds the element if the page re-renders it between the wait and the input
-  // (an ElementHandle goes stale: "Node is either not clickable or not an Element").
-  await page.locator('input[placeholder="Name or description..."]').fill(name);
-  await page.waitForFunction((n) => document.body.innerText.includes(n), { timeout: 60000 }, name);
+  // The list's own search request is the proof the typed text reached React's state: retried if not.
+  for (let attempt = 1; ; attempt++) {
+    await fillAndHold(page, 'input[placeholder="Name or description..."]', name);
+    const found = await page
+      .waitForFunction((n) => document.body.innerText.includes(n), { timeout: 20000 }, name)
+      .then(
+        () => true,
+        () => false,
+      );
+    if (found) return;
+    if (attempt === 3) throw new Error(`"${name}" never appeared in the list`);
+    await page.locator('input[placeholder="Name or description..."]').fill("");
+  }
 }
 async function createThroughForm(page, names) {
   await settle(page);
   await page.goto(`${WEB_URL}/dashboard/admin/facilities/new`, { waitUntil: "load" });
   await settle(page);
-  for (const [i, n] of names.entries()) await page.locator(`#name-${i}`).fill(n);
+  for (const [i, n] of names.entries()) await fillAndHold(page, `#name-${i}`, n);
   const want = names.length === 1 ? "/api/v1/admin/facilities" : "/api/v1/admin/facilities/bulk";
   const [res] = await Promise.all([
     page.waitForResponse(
