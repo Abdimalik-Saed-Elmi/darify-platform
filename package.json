@@ -16,7 +16,8 @@
     "gate": "turbo run lint type-check test --force",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prove:no-cached-gates": "node scripts/prove-no-cached-gates.mjs"
+    "prove:no-cached-gates": "node scripts/prove-no-cached-gates.mjs",
+    "dev:newstack": "node scripts/dev-newstack.mjs"
   },
   "pnpm": {
     "patchedDependencies": {},
