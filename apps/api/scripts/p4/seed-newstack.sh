@@ -16,6 +16,9 @@
 #   load             fixture-lane.ts: the copied rows into PostgreSQL (and the scratch mongod's own arm DB)
 #   stop             the scratch mongod stopped BY ITS RECORDED PID; its dbpath is then removed
 #
+# Then (P4, the buildings screens) three empty buildings for that login's company, so a delete has something to
+# delete while creating a building waits on #109 - see the block at the end.
+#
 # THE MINIMUM ADDED FOR A BROWSER LOGIN (there is no other seed path for one on PostgreSQL): the fixture is
 # anonymised, so nobody knows any password in it. The comparator never logs in - it mints tokens. This sets
 # the password of ONE user, the comparator's own admin actor (ahmed@gmail.com), to NEWSTACK_PASSWORD
@@ -67,5 +70,18 @@ USER_TABLE="$(docker exec sukaan-pg psql -U sukaan -d "$PG_DB" -Atc "SELECT tabl
 n="$(docker exec sukaan-pg psql -U sukaan -d "$PG_DB" -v ON_ERROR_STOP=1 -qAtc \
   "UPDATE \"$USER_TABLE\" SET password = '$HASH', two_factor_enabled = false WHERE email = '$LOGIN_EMAIL' RETURNING id" | grep -c .)"
 [ "$n" = "1" ] || { echo "seed: expected exactly one $LOGIN_EMAIL in $PG_DB, updated $n" >&2; exit 2; }
+
+# THE MINIMUM ADDED FOR THE BUILDINGS SCREENS (P4): a building can only be deleted when nothing is on it, and every
+# fixture building has units. Creating one through the screen (POST /buildings) answers 500 on PostgreSQL until
+# #109, so THREE EMPTY BUILDINGS are added here for that login's company - one per delete, three harness runs per
+# seed. Fixed ids (cuid-shaped, as Prisma's @default(cuid())), so a re-run of this block adds nothing twice.
+n="$(docker exec sukaan-pg psql -U sukaan -d "$PG_DB" -v ON_ERROR_STOP=1 -qAtc "
+  INSERT INTO building (id, name, building_kind, city, country, is_active, updated_at, company_id)
+  SELECT 'cp4sparebuilding00000000' || i, 'Spare building ' || i, 'RESIDENTIAL', 'Mogadishu', 'Somalia', true, now(), u.company_id
+  FROM \"$USER_TABLE\" u, generate_series(1, 3) AS i
+  WHERE u.email = '$LOGIN_EMAIL' AND u.company_id IS NOT NULL
+  ON CONFLICT (id) DO NOTHING
+  RETURNING id" | grep -c .)"
+echo "seed: $n empty building(s) added for the buildings screens" >&2
 echo "seed: $PG_DB ready; login $LOGIN_EMAIL / $LOGIN_PASSWORD" >&2
 exit 0

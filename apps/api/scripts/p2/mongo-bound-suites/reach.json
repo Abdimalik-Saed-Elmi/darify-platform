@@ -49,13 +49,13 @@
     }
   },
   "totals": {
-    "entries": 87,
+    "entries": 88,
     "vitest": 37,
     "harness": 47,
-    "outsideApi": 3,
+    "outsideApi": 4,
     "direct": 19,
     "mount": 51,
-    "http": 16,
+    "http": 17,
     "path": 1,
     "mountNamingModuleRoutes": 43,
     "mountNamingNoModuleRoute": 8,
@@ -607,6 +607,27 @@
       ],
       "moduleSegments": [
         "facilities"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "../../apps/web/harness/m4-buildings-screens.mjs",
+      "kind": "outside-api",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/unit-types/:unitTypeId"
+      ],
+      "moduleSegments": [
+        "branches",
+        "buildings",
+        "unit-types"
       ],
       "walksRoutes": false,
       "ownLanes": [],
