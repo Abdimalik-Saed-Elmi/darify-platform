@@ -26,7 +26,7 @@ import fs from "fs";
 import path from "path";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
-import { facilityBulkCreateSchema, facilityCompanyCreateSchema } from "@/validation/admin/building/BuildingValidation";
+import { facilityBulkCreateSchema, facilityCompanyCreateSchema, facilityUpdateSchema } from "@/validation/admin/building/BuildingValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 export const INVENTORY = "scripts/p2/core-writes/inventory.json";
@@ -37,7 +37,8 @@ export type Binding = {
   scenarios: string;
   /** The roles the route's authorize(...) admits, and where that is written. */
   admits: { roles: string[]; file: string; text: string };
-  zod: z.ZodTypeAny;
+  /** The route's request-body schema, or null for a route that reads no body (#134: DELETE). */
+  zod: z.ZodTypeAny | null;
   handlerBranches: Record<string, string>;
   exclusions: Record<string, Exclusion>;
   auxiliary: Record<string, string>;
@@ -65,6 +66,50 @@ export const BINDINGS: Record<string, Binding> = {
     },
   },
   ...facilityBindingsOnBothMounts(),
+  /*
+   * #134: the first :param routes. Their scenario files hold the scenarios that PROVED per-arm :param
+   * resolution (evidence-134/); the port of these routes adds the scenarios every remaining cover tag
+   * needs, so until then a run of either answers FAIL on coverage, by name, and never PASS.
+   */
+  "PUT /api/v1/admin/facilities/:facilityId": {
+    route: "PUT /api/v1/admin/facilities/:facilityId",
+    scenarios: "scripts/p2/write-comparator/scenarios-admin-facilities-put.json",
+    admits: { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" },
+    zod: facilityUpdateSchema,
+    handlerBranches: {
+      "handler:2xx": "updateCompanyFacility answers 200 (FacilityCompanyController.ts)",
+      "handler:not-found-404": "no live Facility of the actor's company has that id (findFirst with isDeleted: false) answers 404",
+      "handler:unique-violation-409": "P2002 on @@unique([companyId, name]) answers 409 (isUniqueConstraintViolation)",
+      "handler:audit-write-fails-after-row": "prisma.facility.update, THEN createAuditLog, no transaction: a failing audit write leaves the change and answers 500",
+    },
+    exclusions: {
+      "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+      "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy: "refuse-soft-deleted-row" },
+    },
+    auxiliary: {
+      "POST /api/v1/admin/facilities": "creates the Facility the scenario then addresses: the fixture holds none",
+      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+    },
+  },
+  "DELETE /api/v1/admin/facilities/:facilityId": {
+    route: "DELETE /api/v1/admin/facilities/:facilityId",
+    scenarios: "scripts/p2/write-comparator/scenarios-admin-facilities-delete.json",
+    admits: { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" },
+    zod: null,
+    handlerBranches: {
+      "handler:2xx": "deleteCompanyFacility answers 200 after setting isDeleted (FacilityCompanyController.ts)",
+      "handler:not-found-404": "no live Facility of the actor's company has that id (findFirst with isDeleted: false) answers 404",
+      "handler:audit-write-fails-after-row": "prisma.facility.update (isDeleted), THEN createAuditLog, no transaction: a failing audit write leaves the row deleted and answers 500",
+    },
+    exclusions: {
+      "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+      "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy: "refuse-already-deleted" },
+    },
+    auxiliary: {
+      "POST /api/v1/admin/facilities": "creates the Facility the scenario then addresses: the fixture holds none",
+      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+    },
+  },
 };
 
 /*
@@ -167,7 +212,7 @@ export function requiredCovers(b: Binding): { required: string[]; excluded: Reco
     ...authenticateCodes().map((c) => `guard:authenticate:${c}`),
     ...readOnlyReasons().map((r) => `guard:writable-company:${r}`),
     ...refusedRoles(b).map((r) => `guard:role:${r}`),
-    ...validationTags(b.zod),
+    ...(b.zod ? validationTags(b.zod) : []),
     ...Object.keys(b.handlerBranches),
   ];
   for (const k of Object.keys(b.exclusions)) if (!all.includes(k)) throw new Error(`stale exclusion ${k}: no derivation produces it any more`);

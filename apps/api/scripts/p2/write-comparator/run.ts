@@ -23,6 +23,8 @@
  * expected status / code / reason), the tags it claims, optional setup edits applied identically to
  * both arms before it and reverted (and the revert proven) after it, and optionally a declared fault
  * (arm-hooks.ts). A claimed tag counts only when both arms answered as the tag demands (tagMet).
+ * #134: a request's path is the route's TEMPLATE; each `:param` is declared in its `params` as the row it
+ * means ({ model, where }, path-params.ts) and looked up on each arm, so each arm is sent its own id.
  *
  * PER SCENARIO, ON EACH ARM: a snapshot of EVERY table / collection (a sha256 per row computed INSIDE
  * PostgreSQL over to_jsonb(row); a sha256 per document of canonical EJSON on MongoDB), first compared
@@ -64,6 +66,7 @@ import {
 } from "./judge";
 import { HOOK_HEADERS, PLANTS } from "./arm-hooks";
 import { BINDINGS, INVENTORY, requiredCovers } from "./bindings";
+import { fillPath, isRowRef, paramProblems, type PathParams, type RowRef } from "./path-params";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -84,7 +87,14 @@ const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`
 const ROUTE = arg("route");
 const REPORT = arg("report");
 const PLANT = arg("plant") ?? null;
-const ALL_PLANTS = [...PLANTS, "5xx-both"];
+/*
+ * #134: a plant THIS runner makes, not an arm hook. param-mongo-id-on-both sends the MongoDB arm's id for
+ * every :param to BOTH arms - exactly what sending a path literally did before #134 - so a run of it
+ * proves the per-arm resolution is what makes a :param route comparable. It lands only on a request with
+ * a :param; anywhere else the run answers PLANT DID NOT LAND.
+ */
+const RUNNER_PLANTS = ["param-mongo-id-on-both"];
+const ALL_PLANTS = [...PLANTS, "5xx-both", ...RUNNER_PLANTS];
 
 function cannot(why: string): never {
   process.stderr.write(`p2-write-comparator: CANNOT ANSWER - ${why}\n`);
@@ -119,7 +129,10 @@ type RequestSpec = {
   /** valid (default); bad-signature: signed with another secret; expired: exp before the arms' frozen clock. */
   token?: "valid" | "bad-signature" | "expired";
   method: string;
+  /** The route's own template (e.g. /api/v1/admin/facilities/:facilityId); never an arm's id. */
   path: string;
+  /** #134: per :param, the row it means, looked up on each arm by natural key (path-params.ts). */
+  params?: PathParams;
   body?: unknown;
   /** Extra request headers (e.g. Origin, so the CORS headers are compared). */
   headers?: Record<string, string>;
@@ -159,6 +172,9 @@ for (const s of file.scenarios) {
   for (const r of s.requests) {
     const key = `${r.method} ${r.path}`;
     if (key !== BINDING.route && !BINDING.auxiliary[key]) cannot(`scenario ${s.name} sends ${key}: neither ${BINDING.route} nor an auxiliary request bindings.ts allows`);
+    let problems: string[];
+    try { problems = paramProblems(r.path, r.params); } catch (e) { problems = [(e as Error).message]; }
+    if (problems.length) cannot(`scenario ${s.name} sends ${key}: ${problems.join("; ")}`);
   }
   if (`${s.requests[s.requests.length - 1]?.method} ${s.requests[s.requests.length - 1]?.path}` !== BINDING.route) cannot(`scenario ${s.name} must end with a request to ${BINDING.route}`);
 }
@@ -374,6 +390,45 @@ async function applyEdit(arms: Arms, e: Edit): Promise<() => Promise<void>> {
   };
 }
 
+// ---- #134: a :param's row, looked up on ONE arm by natural key ------------------------------------------
+/*
+ * The id of the one row `ref` names on `arm`: MongoDB's raw _id (so a nested reference matches an ObjectId
+ * field as stored), PostgreSQL's id. The where's fields and values are mapped exactly as applyEdit maps a
+ * setup edit's; a value that is itself { model, where } is resolved on the same arm first. Anything but
+ * exactly one row is CANNOT ANSWER: a scenario that cannot say which row it means compares nothing.
+ */
+async function resolveRef(arms: Arms, arm: ArmName, ref: RowRef, at: string): Promise<unknown> {
+  const models = arm === "mongo" ? mongoModels : pgModels;
+  const m = models.find((x) => x.name === ref.model) ?? cannot(`${at} names unknown model ${ref.model}`);
+  const terms: Array<{ col: string; type: string; v: unknown }> = [];
+  for (const [k, v] of Object.entries(ref.where)) {
+    const f = scalars(m).find((x) => x.name === k) ?? cannot(`${at} names unknown field ${ref.model}.${k}`);
+    terms.push({ col: f.dbName || f.name, type: f.type, v: isRowRef(v) ? await resolveRef(arms, arm, v, `${at}.where.${k}`) : typed(f.type, v) });
+  }
+  if (arm === "mongo") {
+    const docs = await arms.mongo.collection(m.dbName || m.name).find(Object.fromEntries(terms.map((t) => [t.col, t.v]))).limit(2).toArray();
+    if (docs.length !== 1) cannot(`${at} ${JSON.stringify(ref.where)} matches ${docs.length === 2 ? "more than one" : "no"} ${ref.model} on the MongoDB arm, not exactly 1`);
+    return docs[0]._id;
+  }
+  const wh = terms.map((t, i) => (t.type === "DateTime" ? `"${t.col}" = $${i + 1}` : `"${t.col}"::text = $${i + 1}::text`));
+  const rows = await arms.pg.$queryRawUnsafe<Array<{ id: string }>>(
+    `SELECT x."id"::text AS id FROM "${m.dbName || m.name}" x WHERE ${wh.join(" AND ")} LIMIT 2`,
+    ...terms.map((t) => (t.v instanceof ObjectId ? t.v.toHexString() : t.v)),
+  );
+  if (rows.length !== 1) cannot(`${at} ${JSON.stringify(ref.where)} matches ${rows.length === 2 ? "more than one" : "no"} ${ref.model} on the PostgreSQL arm, not exactly 1`);
+  return rows[0].id;
+}
+
+/** Each :param of a request as `arm`'s own id (a MongoDB _id as its hex string). */
+async function armParams(arms: Arms, arm: ArmName, r: RequestSpec, scenario: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const [name, ref] of Object.entries(r.params ?? {})) {
+    const id = await resolveRef(arms, arm, ref, `scenario ${scenario}, :${name}`);
+    out[name] = id instanceof ObjectId ? id.toHexString() : String(id);
+  }
+  return out;
+}
+
 // ---- the requests -------------------------------------------------------------------------------------
 type Actor = { id: string; email: string; role: string; companyId: string | null };
 async function actorOn(arms: Arms, arm: ArmName, email: string): Promise<Actor> {
@@ -400,7 +455,7 @@ function mint(actor: Actor, kind: RequestSpec["token"]): string {
   return jwt.sign(payload, SECRET, { expiresIn: "1h" });
 }
 
-async function send(base: string, r: RequestSpec, token: string | null, extra: Record<string, string>): Promise<ArmResponse> {
+async function send(base: string, urlPath: string, r: RequestSpec, token: string | null, extra: Record<string, string>): Promise<ArmResponse> {
   const headers: Record<string, string> = { "User-Agent": "p2-write-comparator", ...(r.headers ?? {}), ...extra };
   if (token) headers.Authorization = `Bearer ${token}`;
   let body: string | undefined;
@@ -408,7 +463,7 @@ async function send(base: string, r: RequestSpec, token: string | null, extra: R
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(r.body);
   }
-  const res = await fetch(base + r.path, { method: r.method, headers, body });
+  const res = await fetch(base + urlPath, { method: r.method, headers, body });
   const text = await res.text();
   let parsed: unknown = text;
   try { parsed = JSON.parse(text); } catch { /* not JSON: compared as text */ }
@@ -521,11 +576,19 @@ async function main() {
     const tokens = new Map<string, string>();
     const from = Date.now();
     for (const r of sc.requests) {
+      // #134: each arm's own ids for the request's :params, looked up immediately before ITS request.
+      let mongoIds: Record<string, string> = {};
       for (const arm of ARMS) {
         const extra: Record<string, string> = {};
         if (sc.fault) extra[HOOK_HEADERS.fault] = sc.fault;
         else if (PLANT === "5xx-both") extra[HOOK_HEADERS.fault] = "Facility.create";
-        if (PLANT && PLANT !== "5xx-both" && arm === "postgres") extra[HOOK_HEADERS.plant] = PLANT;
+        if (PLANT && PLANT !== "5xx-both" && !RUNNER_PLANTS.includes(PLANT) && arm === "postgres") extra[HOOK_HEADERS.plant] = PLANT;
+        let ids = await armParams(arms, arm, r, sc.name);
+        if (arm === "mongo") mongoIds = ids;
+        else if (PLANT === "param-mongo-id-on-both" && r.params && Object.keys(r.params).length) {
+          ids = mongoIds;
+          plantFired.postgres.push(`plant:${PLANT}`);
+        }
         let token: string | null = null;
         const who = await actor(arm, r.actor);
         if (who) {
@@ -533,7 +596,7 @@ async function main() {
           if (!tokens.has(k)) tokens.set(k, mint(who, r.token));
           token = tokens.get(k)!;
         }
-        const res = await send(arm === "mongo" ? MONGO_BASE : PG_BASE, r, token, extra);
+        const res = await send(arm === "mongo" ? MONGO_BASE : PG_BASE, fillPath(r.path, ids), r, token, extra);
         responses[arm].push(res);
         plantFired[arm].push(...res.hooksFired);
       }
@@ -672,7 +735,7 @@ function tagMet(tag: string, sc: Scenario, obs: Record<ArmName, ArmObservation>,
     return shaped && both((r) => errorHas(r, field));
   }
   if (tag === "handler:2xx") return j.twoXxWithDelta;
-  if (tag === "handler:unique-violation-409") return j.requests.some((r) => r.status.mongo === 409 && r.status.postgres === 409);
+  if (tag === "handler:unique-violation-409")return j.requests.some((r) => r.status.mongo === 409 && r.status.postgres === 409);
   if (tag === "handler:audit-write-fails-after-row") {
     return j.requests.some((r) => r.response === "declared-fault-5xx") && (j.delta.declared.Facility?.inserted.length ?? 0) === 1 && (j.delta.declared.AuditLog?.inserted.length ?? 0) === 0;
   }
