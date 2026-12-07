@@ -26,7 +26,17 @@ export type FacilityRecord = {
 /** What a create writes. Nothing else is written: isActive and isDeleted take their defaults. */
 export type NewFacility = { companyId: string; name: string; description: string | null };
 
-export type FacilityRuleCode = "NOT_PERMITTED" | "COMPANY_READ_ONLY" | "NAME_REQUIRED" | "NAME_TOO_LONG" | "DUPLICATE_NAME" | "BATCH_SIZE";
+export type FacilityRuleCode =
+  | "NOT_PERMITTED"
+  | "COMPANY_READ_ONLY"
+  | "NAME_REQUIRED"
+  | "NAME_TOO_LONG"
+  | "DUPLICATE_NAME"
+  | "BATCH_SIZE"
+  /* #104: edit, delete and the reads */
+  | "NOT_FOUND"
+  | "EMPTY_PATCH"
+  | "BAD_PAGE";
 
 /** A refusal by rule, with the HTTP status a caller that speaks HTTP answers it with. */
 export class FacilityRuleError extends Error {
@@ -55,3 +65,9 @@ export function facilityDescription(raw: string | null | undefined): string | nu
   const s = String(raw).trim();
   return s ? s : null;
 }
+
+/** #104: what an edit may change. A key that is absent is left alone. */
+export type FacilityPatch = { name?: string; description?: string; isActive?: boolean };
+
+/** #104: the refusal for an id that is not a live Facility of the Company, in the Express handlers' words. */
+export const facilityNotFound = (): FacilityRuleError => new FacilityRuleError("NOT_FOUND", "Facility not found", 404);
