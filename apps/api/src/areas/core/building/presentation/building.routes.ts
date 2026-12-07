@@ -12,3 +12,10 @@ export const BUILDING_TOGGLE_STATUS_ROUTES = {
   manager: "api/v1/manager/buildings/:buildingId/toggle-status",
   branches: "api/v1/admin/branches/:branchId/toggle-status",
 } as const;
+
+/** DELETE /buildings/:buildingId (B6), on the same three routers. */
+export const BUILDING_BY_ID_ROUTES = {
+  admin: "api/v1/admin/buildings/:buildingId",
+  manager: "api/v1/manager/buildings/:buildingId",
+  branches: "api/v1/admin/branches/:branchId",
+} as const;

@@ -1,4 +1,4 @@
-import type { BuildingRecord } from "../domain/building";
+import type { BuildingDependencies, BuildingRecord } from "../domain/building";
 
 /**
  * THE FROZEN RESPONSE SHAPES of the Building edits (ADR-018: every existing response is frozen; ADR-057:
@@ -26,3 +26,14 @@ export const buildingRefused = (error: string, code?: string): BuildingRefusalRe
 export const buildingNotFound = (label: BuildingLabel): BuildingRefusalResponse => buildingRefused(`${label} not found`);
 export const BUILDING_ID_REQUIRED = "ID required";
 export const BUILDING_TOGGLE_FAILED = "Failed to toggle building status";
+export const BUILDING_DELETE_FAILED = "Failed to delete building";
+
+/** 200: a deleted Building, in the label's words. */
+export type BuildingDeletedResponse = { success: true; message: string };
+export const buildingDeleted = (label: BuildingLabel): BuildingDeletedResponse => ({ success: true, message: `${label} deleted successfully` });
+
+/** 400: something still stands on the Building; the counts, in the handler's words. */
+export const buildingHasDependencies = (label: BuildingLabel, d: BuildingDependencies): BuildingRefusalResponse =>
+  buildingRefused(
+    `Cannot delete ${label.toLowerCase()}: remove dependencies first (staff assignments: ${d.staffAssignments}, units: ${d.units}, maintenance: ${d.maintenanceRequests}).`,
+  );

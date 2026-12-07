@@ -3,13 +3,14 @@ import { createAuditLog } from "@/lib/audit-log-writer";
 import type { BuildingRecord } from "../domain/building";
 import type { BuildingAuditContext } from "../application/building-access";
 import type { BuildingStatusAuditTrail } from "../application/toggle-building-status";
+import type { BuildingDeletionAuditTrail } from "../application/delete-building";
 
 /**
  * The audit rows of the Building edits, written by the kernel's one audit writer with exactly the fields
  * the Express handlers wrote (BuildingController.ts at the pinned ref).
  */
 @Injectable()
-export class AuditLogBuildingTrail implements BuildingStatusAuditTrail {
+export class AuditLogBuildingTrail implements BuildingStatusAuditTrail, BuildingDeletionAuditTrail {
   async buildingStatusToggled(before: BuildingRecord, after: BuildingRecord, ctx: BuildingAuditContext): Promise<void> {
     await createAuditLog({
       action: "UPDATE",
@@ -25,6 +26,26 @@ export class AuditLogBuildingTrail implements BuildingStatusAuditTrail {
       userEmail: ctx.actor.email,
       userRole: ctx.actor.role,
       companyId: ctx.companyId,
+    });
+  }
+
+  async buildingDeleted(before: BuildingRecord, ctx: BuildingAuditContext): Promise<void> {
+    await createAuditLog({
+      action: "DELETE",
+      entityType: "BUILDING",
+      entityId: before.id,
+      oldData: before,
+      description: `Deleted building: ${before.name}`,
+      ipAddress: ctx.ipAddress,
+      userAgent: ctx.userAgent,
+      userId: ctx.actor.userId,
+      userName: ctx.actor.name,
+      userEmail: ctx.actor.email,
+      userRole: ctx.actor.role,
+      companyId: ctx.companyId,
+      metadata: {
+        deletedBuildingName: before.name,
+      },
     });
   }
 }

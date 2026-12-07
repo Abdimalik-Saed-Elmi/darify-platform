@@ -1,13 +1,17 @@
-import { Controller, Inject, Patch, Req, Res } from "@nestjs/common";
+import { Controller, Delete, Inject, Patch, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { BuildingRuleError } from "../domain/building";
+import { BuildingHasDependenciesError, BuildingRuleError } from "../domain/building";
 import type { BuildingActor } from "../application/building-access";
 import { TOGGLE_BUILDING_STATUS, type ToggleBuildingStatus } from "../application/toggle-building-status";
-import { BUILDING_TOGGLE_STATUS_ROUTES } from "./building.routes";
+import { DELETE_BUILDING, type DeleteBuilding } from "../application/delete-building";
+import { BUILDING_BY_ID_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "./building.routes";
 import {
+  BUILDING_DELETE_FAILED,
   BUILDING_ID_REQUIRED,
+  buildingDeleted,
+  buildingHasDependencies,
   BUILDING_TOGGLE_FAILED,
   buildingNotFound,
   buildingRefused,
@@ -32,7 +36,10 @@ type GuardedRequest = Request & { user?: RequestUser; managerScope?: { buildingI
  */
 @Controller()
 export class BuildingController {
-  constructor(@Inject(TOGGLE_BUILDING_STATUS) private readonly toggleBuildingStatus: ToggleBuildingStatus) {}
+  constructor(
+    @Inject(TOGGLE_BUILDING_STATUS) private readonly toggleBuildingStatus: ToggleBuildingStatus,
+    @Inject(DELETE_BUILDING) private readonly deleteBuilding: DeleteBuilding,
+  ) {}
 
   /**
    * PATCH .../:buildingId/toggle-status (B4), answering what toggleBuildingStatus answered:
@@ -72,6 +79,52 @@ export class BuildingController {
       }
       logger.error("Error toggling building status:", error);
       res.status(500).json(buildingRefused(BUILDING_TOGGLE_FAILED));
+    }
+  }
+
+  /**
+   * DELETE .../:buildingId (B6), answering what deleteBuilding answered:
+   *
+   *   no Company on the user            -> 400 "Company ID required" (the kernel's getCompanyIdOrRespond)
+   *   no id                             -> 400 "ID required"
+   *   a manager's Building out of scope -> 403 BUILDING_ACCESS_DENIED, before any read
+   *   no live Building of the Company   -> 404 "<Building|Branch> not found"
+   *   anything still on it             -> 400 "Cannot delete <building|branch>: remove dependencies first (...)"
+   *   soft-deleted                      -> 200 { success, message: "<label> deleted successfully" }
+   *   anything else                     -> 500 "Failed to delete building", logged as before.
+   */
+  @Delete([BUILDING_BY_ID_ROUTES.admin, BUILDING_BY_ID_ROUTES.manager, BUILDING_BY_ID_ROUTES.branches])
+  async deleteOne(@Req() req: GuardedRequest, @Res() res: Response): Promise<void> {
+    const label = labelOf(req);
+    try {
+      const companyId = getCompanyIdOrRespond(req, res);
+      if (!companyId) return;
+
+      const buildingId = buildingIdOf(req);
+      if (!buildingId) {
+        res.status(400).json(buildingRefused(BUILDING_ID_REQUIRED));
+        return;
+      }
+
+      await this.deleteBuilding.execute({
+        actor: actorOf(req),
+        companyId,
+        buildingId,
+        ipAddress: req.ip,
+        userAgent: req.get("User-Agent"),
+      });
+      res.status(200).json(buildingDeleted(label));
+    } catch (error) {
+      if (error instanceof BuildingHasDependenciesError) {
+        res.status(400).json(buildingHasDependencies(label, error.dependencies));
+        return;
+      }
+      if (error instanceof BuildingRuleError) {
+        answerRule(res, error, label);
+        return;
+      }
+      logger.error("Error deleting building:", error);
+      res.status(500).json(buildingRefused(BUILDING_DELETE_FAILED));
     }
   }
 }

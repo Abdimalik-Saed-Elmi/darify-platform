@@ -13,7 +13,7 @@
  */
 export type BuildingRecord = Record<string, unknown> & { id: string; name: string; isActive: boolean };
 
-export type BuildingRuleCode = "NOT_PERMITTED" | "BUILDING_ACCESS_DENIED" | "COMPANY_READ_ONLY" | "NOT_FOUND";
+export type BuildingRuleCode = "NOT_PERMITTED" | "BUILDING_ACCESS_DENIED" | "COMPANY_READ_ONLY" | "NOT_FOUND" | "HAS_DEPENDENCIES";
 
 /** A refusal by rule, with the HTTP status a caller that speaks HTTP answers it with. */
 export class BuildingRuleError extends Error {
@@ -34,4 +34,20 @@ export const BUILDING_ACCESS_DENIED = "Building not in your assignments";
 /** Toggling flips the status, and nothing else: an inactive Building becomes active and an active one inactive. */
 export function toggledStatus(isActive: boolean): boolean {
   return !isActive;
+}
+
+/** What still stands on a Building: the live rows that keep it from being deleted (#107, B6). */
+export type BuildingDependencies = { staffAssignments: number; units: number; maintenanceRequests: number };
+
+/** A Building may be deleted only when nothing stands on it: no active staff assignment, no live unit, no live maintenance request. */
+export function hasDependencies(d: BuildingDependencies): boolean {
+  return d.staffAssignments > 0 || d.units > 0 || d.maintenanceRequests > 0;
+}
+
+/** The refusal of a delete while something stands on the Building, carrying the counts the answer names. */
+export class BuildingHasDependenciesError extends BuildingRuleError {
+  constructor(readonly dependencies: BuildingDependencies) {
+    super("HAS_DEPENDENCIES", "remove dependencies first", 400);
+    this.name = "BuildingHasDependenciesError";
+  }
 }

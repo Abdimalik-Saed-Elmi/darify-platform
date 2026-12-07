@@ -6,6 +6,13 @@ import {
   type BuildingStatusAuditTrail,
   type BuildingStatusRepository,
 } from "./application/toggle-building-status";
+import {
+  DELETE_BUILDING,
+  DeleteBuilding,
+  type BuildingDeletionAuditTrail,
+  type BuildingDeletionRepository,
+  type BuildingPmDependents,
+} from "./application/delete-building";
 import { AuditLogBuildingTrail } from "./infrastructure/audit-log.building-audit-trail";
 import { PrismaBuildingRepository } from "./infrastructure/prisma-building.repository";
 import { BuildingController } from "./presentation/building.controller";
@@ -15,8 +22,9 @@ import { BuildingController } from "./presentation/building.controller";
  * wires its own layers: the controller (presentation) gets the application services by token, never an
  * infrastructure class; each service gets its ports bound here to the infrastructure that implements them.
  *
- * One port is NOT core's to implement: whether a Company may write is platform's answer, and core reads
- * only kernel (src/architecture/areas.ts). The composition root passes it in (register's argument).
+ * Two ports are NOT core's to implement: whether a Company may write is platform's answer, and what pm
+ * still has on a Building (staff, maintenance) is pm's; core reads only kernel (src/architecture/areas.ts).
+ * The composition root passes both in (register's argument).
  *
  * The module registers the routes and nothing in front of them: the guard chain is the composition root's,
  * exactly as the Express router files (src/routes/admin/index.ts, Manager.Routes.ts) - not the controller -
@@ -24,7 +32,7 @@ import { BuildingController } from "./presentation/building.controller";
  */
 @Module({})
 export class BuildingModule {
-  static register(ports: { companyWritability: BuildingCompanyWritability }): DynamicModule {
+  static register(ports: { companyWritability: BuildingCompanyWritability; pmDependents: BuildingPmDependents }): DynamicModule {
     return {
       module: BuildingModule,
       controllers: [BuildingController],
@@ -35,6 +43,11 @@ export class BuildingModule {
         {
           provide: TOGGLE_BUILDING_STATUS,
           useFactory: (r: BuildingStatusRepository, a: BuildingStatusAuditTrail, w: BuildingCompanyWritability) => new ToggleBuildingStatus(r, a, w),
+          inject: [BUILDING_REPOSITORY, BUILDING_AUDIT_TRAIL, BUILDING_COMPANY_WRITABILITY],
+        },
+        {
+          provide: DELETE_BUILDING,
+          useFactory: (r: BuildingDeletionRepository, a: BuildingDeletionAuditTrail, w: BuildingCompanyWritability) => new DeleteBuilding(r, a, w, ports.pmDependents),
           inject: [BUILDING_REPOSITORY, BUILDING_AUDIT_TRAIL, BUILDING_COMPANY_WRITABILITY],
         },
       ],
