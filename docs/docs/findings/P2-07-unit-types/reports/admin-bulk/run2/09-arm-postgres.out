@@ -1,0 +1,56 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w105 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git bcb5c3e8fcc44498d5aa495f3dd6fbf28276c196 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4854
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 158.033ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 75.138ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 390.589ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 227.564ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 151.174ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 207 126.656ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 207 161.764ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 409 34.587ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 409 31.683ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 4436.263ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 20.172ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 17.520ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 15.906ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 16.317ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 14.518ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 16.570ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 18.451ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 20.588ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 0.717ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 3.000ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 1.974ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.058ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 0.932ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 4.603ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 5.786ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 500 3.675ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 14.333ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 15.037ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 18.468ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 6.483ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 19.628ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 16.797ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 11.514ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 15.755ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 16.448ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating unit type in bulk:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w105head\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 207 56.469ms
