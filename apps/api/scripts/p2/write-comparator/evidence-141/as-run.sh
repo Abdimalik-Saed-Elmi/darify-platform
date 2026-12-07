@@ -54,3 +54,14 @@ fs.writeFileSync(path.join(E, "verdict.json"), JSON.stringify({ proven: ok, rout
 process.stdout.write(JSON.stringify({ proven: ok }) + "\n");
 process.exit(ok ? 0 : 1);
 ' "$(cygpath -w "$E")"
+
+# THE EXISTING JSON SCENARIO FILE, UNCHANGED (persons-at-pin/). Every write route bound before #141 is NestJS's at
+# main and gone from core-writes/inventory.json, so no JSON scenario file can run Express-vs-Express on this tree.
+# The run therefore took the last tree where POST /persons is Express - 8c2224c1, whose write-comparator directory
+# is identical to main's - with THIS PR's comparator commit cherry-picked onto it (8d999e8a, a local scratch branch,
+# not pushed: run.ts, multipart.ts, large-fields.ts, Document in the model set), and ran that tree's own lane:
+#   cd <8c2224c1 + the #141 comparator commit>
+#   P2_MONGO_PORT=27828 P2_ARM_MONGO_PORT=4943 P2_ARM_PG_PORT=4944 P2_PG_DB=p202_w141persons ENABLED_MODULES=assoc,sales \
+#   P2_ROUTE="POST /api/v1/admin/persons" bash apps/api/scripts/p2/write-comparator/run-lane.sh <out> <dbpath> \
+#     mongod replset source pgdb ddl load serve compare compare2 stop dropdbs
+# -> lane exit 0: run 1 PASS, run 2 PASS (47/47 scenarios, coverage missing none), cmp 0; both arms 8d999e8a, clean.
