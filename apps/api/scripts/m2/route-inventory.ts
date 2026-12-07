@@ -20,10 +20,20 @@
  * verdict and a route left out of the inventory would be unreachable and invisible at once.
  *
  * Exit 0 = the inventory was taken. 2 = it could not be taken; never 0 with an empty table.
+ *
+ * #104 - A READ THAT MOVED TO NESTJS IS STILL A READ. Once GET routes leave Express (src/routes/nest/
+ * ported-routes.ts), the Express walk alone would shrink the read set - the coverage gate's denominator -
+ * by every read ported, as if the route had been deleted. So the gateway is booted on a bare app with the
+ * production handover (PortedRoutesModule) and ITS registrations are read too, never listed: each GET it
+ * serves is a read here, with `servedBy: "nest"` in `nestServed`. Writes keep their meaning (the Express
+ * walk: core-writes/inventory.ts cross-checks writesExcluded against its own Express walk); the writes Nest
+ * serves are listed in `nestServed` beside the reads.
  */
 import fs from "fs";
 import path from "path";
+import express from "express";
 import { listRoutes, type ListedRoute } from "@/test-support/express-routes";
+import { enumerateRouteTable, type RouteRegistration } from "../ab-comparator/route-table";
 
 type Row = { method: string; path: string; mount: string; group: string };
 
@@ -69,6 +79,23 @@ function aggregateOf(mount: string, routePath: string): string {
   return first ? `${area}/${first}` : `${area}/_root`;
 }
 
+/** #104: what the NestJS gateway serves, read from its own router after booting it with the production handover. */
+async function nestServedRoutes(): Promise<RouteRegistration[]> {
+  const { registerHandover } = await import("@/gateway/handover");
+  const { PortedRoutesModule } = await import("@/routes/nest/ported-routes");
+  const { createGateway } = await import("@/gateway/create-gateway");
+  const bare = express();
+  registerHandover(bare, { modules: [PortedRoutesModule.register({ front: [] })], errorHandler: (err, _req, _res, next) => next(err) });
+  const gateway = await createGateway(bare as never, { logger: false });
+  try {
+    // Distinct METHOD + path: Express 5's router holds some of Nest's registrations twice over (serve-aggregate.ts).
+    const table = enumerateRouteTable(gateway.getHttpAdapter().getInstance() as never);
+    return [...new Map(table.map((r) => [`${r.method} ${r.path}`, r])).values()].sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method));
+  } finally {
+    await gateway.close();
+  }
+}
+
 async function main(): Promise<void> {
   const rows: Row[] = [];
   const failures: Array<{ mount: string; module: string; why: string }> = [];
@@ -91,11 +118,33 @@ async function main(): Promise<void> {
     }
     for (const r of listed) {
       const full = `${mount}${r.path === "/" ? "" : r.path}` || "/";
-      rows.push({ method: r.method.toUpperCase(), path: full, mount, group: aggregateOf(mount, full) });
+      const method = r.method.toUpperCase();
+      // ONE ROUTE PER METHOD + PATH. Security #26 (Manager.Routes.ts) registers a guard on four POS paths ahead
+      // of the router that serves them - GET /pos/tenant-units/:tenantId, GET and POST /pos/ledger/:tenantId...,
+      // POST /pos/sales: the same route twice in Express's stack, one request. Counted twice, the read set (the
+      // coverage gate's denominator) would hold a path twice; the 452 is distinct reads.
+      if (rows.some((x) => x.method === method && x.path === full)) continue;
+      rows.push({ method, path: full, mount, group: aggregateOf(mount, full) });
     }
   }
 
   if (!rows.length) die("no routes enumerated at all, so the inventory would be empty and wrong", failures);
+
+  // #104: the reads NestJS serves. One also registered on Express would be live twice - a refusal, not a count.
+  let nest: RouteRegistration[];
+  try {
+    nest = await nestServedRoutes();
+  } catch (e) {
+    die(`the NestJS gateway could not be booted to read its routes: ${(e as Error).message.split(String.fromCharCode(10))[0]}`);
+  }
+  const onExpress = new Set(rows.map((r) => `${r.method} ${r.path}`));
+  const twice = nest.filter((r) => onExpress.has(`${r.method} ${r.path}`));
+  if (twice.length) die(`registered on Express AND served by NestJS: ${twice.map((r) => `${r.method} ${r.path}`).join(", ")}`);
+  for (const r of nest.filter((x) => x.method === "GET")) {
+    const mount = MOUNTS.map(([m]) => m).filter((m) => r.path.startsWith(`${m}/`) || r.path === m).sort((a, b) => b.length - a.length)[0];
+    if (!mount) die(`NestJS serves ${r.method} ${r.path}, under no mount this inventory knows`);
+    rows.push({ method: "GET", path: r.path, mount, group: aggregateOf(mount, r.path) });
+  }
 
   /*
    * THE MOUNT LIST IS CHECKED AGAINST index.ts, because a router mounted there and missing here
@@ -139,6 +188,7 @@ async function main(): Promise<void> {
     mountsThatFailedToLoad: failures,
     groups: groupRows,
     writesExcluded: writes.map((r) => `${r.method} ${r.path}`).sort(),
+    nestServed: nest.map((r) => ({ route: `${r.method} ${r.path}`, servedBy: "nest", counted: r.method === "GET" ? "reads" : "not in writesExcluded (Express walk only)" })),
   };
 
   if (OUT) {

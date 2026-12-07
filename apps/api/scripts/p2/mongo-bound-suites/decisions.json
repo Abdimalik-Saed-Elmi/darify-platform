@@ -278,7 +278,7 @@
     },
     "scripts/p2/core-writes/prove-gate.sh": {
       "decision": "move",
-      "reason": "Its plants are aimed at FacilityCompany.Routes.ts and the facility DELETE registration; slice 5 deletes POST /facilities first. In that PR its plants are re-aimed at a module router that still exists (or at the NestJS registration list), and the gate-proof.json is regenerated.",
+      "reason": "Its plants are aimed at FacilityCompany.Routes.ts and the facility DELETE registration; slice 5 deletes POST /facilities first. In that PR its plants are re-aimed at a module router that still exists (or at the NestJS registration list), and the gate-proof.json is regenerated. #104's rest deleted the facility router: plant-add and plant-remove are re-aimed at UnitTypeCompany.Routes.ts (PUT/DELETE /unit-types/:unitTypeId), the router of the same shape.",
       "size": "small"
     },
     "scripts/p2/write-comparator/run-lane.sh": {
@@ -381,11 +381,15 @@
     },
     "src/gateway/post-facilities-bulk-handover.test.ts": {
       "decision": "move",
-      "reason": "Issue #104's proof for POST /facilities/bulk on both mounts, now served by NestJS: the shape of post-facilities-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/post-facilities-bulk.json, recorded from the Express route at the pinned ref (the last commit with it) and never re-recorded after the deletion; its neighbour scenarios (GET /facilities, PUT /facilities/:facilityId, the legacy 404) are re-aimed when those routes move."
+      "reason": "Issue #104's proof for POST /facilities/bulk on both mounts, now served by NestJS: the shape of post-facilities-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/post-facilities-bulk.json, recorded from the Express route at the pinned ref (the last commit with it) and never re-recorded after the deletion; its neighbour scenarios (GET /facilities, PUT /facilities/:facilityId, the legacy 404) moved with #104's rest: NestJS answers them now, and each still equals the Express answer recorded at the pin (their names keep the pinned wording, as the recording is keyed by name)."
+    },
+    "src/gateway/facilities-rest-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #104's proof for GET /facilities and GET, PUT, DELETE /facilities/:facilityId on both mounts, now served by NestJS: the shape of post-facilities-bulk-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/facilities-rest.json, recorded from the Express routes at the pinned ref 296bfc88 (the last commit with them) and never re-recorded after the deletion; its one neighbour still on Express is GET /unit-types."
     },
     "src/gateway/post-facilities-handover.test.ts": {
       "decision": "move",
-      "reason": "Issue #103's entry-condition proof for POST /facilities on both mounts, now served by NestJS. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/post-facilities.json, recorded from the Express route at the pinned ref (the last commit with it) and never re-recorded after the deletion; its neighbour scenarios (POST /facilities/bulk, GET /facilities, the legacy 404s) are re-aimed when those routes move, as gateway-fall-through's are."
+      "reason": "Issue #103's entry-condition proof for POST /facilities on both mounts, now served by NestJS. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/post-facilities.json, recorded from the Express route at the pinned ref (the last commit with it) and never re-recorded after the deletion; its neighbour scenarios (POST /facilities/bulk, GET /facilities, the legacy 404s) moved with #104: NestJS answers them now, and each still equals the Express answer recorded at the pin (their names keep the pinned wording, as the recording is keyed by name); gateway-fall-through's write was re-aimed at PUT /unit-types/:unitTypeId."
     },
     "src/lib/digitalocean-spaces.private.test.ts": {
       "decision": "stays",
@@ -469,7 +473,7 @@
     },
     "scripts/p2/write-comparator/evidence-134/as-run.sh": {
       "decision": "move",
-      "reason": "#134 evidence: the commands that produced the committed PUT/DELETE /facilities/:facilityId proof at efbcaa0e, with the read lane m2-tenancy-people-module. The facilities PUT/DELETE/GET port (#104) re-points it (arm B = NestJS) in the PR that deletes those Express routes; until then it records a past run on a pinned clean tree."
+      "reason": "#134 evidence: the commands that produced the committed PUT/DELETE /facilities/:facilityId proof at efbcaa0e, with the read lane m2-tenancy-people-module. The facilities PUT/DELETE/GET port (#104) re-pointed it in the PR that deleted those Express routes: it now states that it runs only on its own tree, and the same proof with arm B = NestJS (lane and arm A at the pin 296bfc88, arm B at the port) is docs/docs/findings/P2-06-facilities-rest/as-run.sh."
     },
     "../../apps/web/harness/m3-first-screen.mjs": {
       "decision": "move",
