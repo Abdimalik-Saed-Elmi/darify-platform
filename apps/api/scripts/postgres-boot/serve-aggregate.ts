@@ -219,7 +219,8 @@ async function main() {
   const gateway = await createGateway(app);
   const gatewayHandler = gateway.getHttpAdapter().getInstance();
   // #134: what NestJS registered, read from the gateway's own router - never from a list.
-  const nestTable = enumerateRouteTable(gatewayHandler as never);
+  // Distinct METHOD + path: Express 5's router holds some of Nest's registrations twice over.
+  const nestTable = [...new Map(enumerateRouteTable(gatewayHandler as never).map((r) => [`${r.method} ${r.path}`, r])).values()];
   try {
     routeTable = routeTableWithPorted(enumerateRouteTable(app as never), nestTable, portedClaims);
   } catch (e) {
