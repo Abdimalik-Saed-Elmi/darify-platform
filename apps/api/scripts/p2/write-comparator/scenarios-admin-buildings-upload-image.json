@@ -1,0 +1,100 @@
+{
+  "$comment": "Issue #141: the proof scenarios of POST /api/v1/admin/buildings/upload/:buildingId/image (uploadBuildingImage, Express; B2 of #107). Each request sends a multipart body (multipart.ts): the parts in the order written, the files from fixtures/, the same bytes to both arms. :buildingId is named by the row it means (#134). The stored picture - a data URL on the Document and on the Building's imageUrl, and in the response's url - is compared by fingerprint (large-fields.ts, owner ruling of 6 Dec, #122). Afgooye Homes is never MODIFIED: the lane loads its addressId and propertyId on the MongoDB arm and nulls them on the PostgreSQL arm (opaque-ids.json), so a modified row would differ in its starting state (found by #107 too). The cover tags of the route's guards are #107's to add: a run answers FAIL on coverage by name until then (bindings.ts).",
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/buildings/upload/:buildingId/image",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    }
+  },
+  "naturalKeys": {
+    "Building": [
+      "companyId",
+      "name"
+    ],
+    "Document": [
+      "buildingId",
+      "type",
+      "fileName"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "upload-cover-picture",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a text field and a picture in one form; the picture becomes a BUILDING_COVER Document and the Building's imageUrl, both data URLs, and the response returns it",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/upload/:buildingId/image",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "multipart": [
+            {
+              "name": "caption",
+              "value": "Front, from the road"
+            },
+            {
+              "name": "image",
+              "file": "building-cover.png",
+              "contentType": "image/png"
+            }
+          ],
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-form-with-no-picture",
+      "covers": [],
+      "why": "a form with a text field only: the handler finds no image part and answers 400, writing nothing",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/upload/:buildingId/image",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "multipart": [
+            {
+              "name": "caption",
+              "value": "no picture attached"
+            }
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}
