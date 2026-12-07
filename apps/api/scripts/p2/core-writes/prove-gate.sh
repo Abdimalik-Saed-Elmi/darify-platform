@@ -8,14 +8,14 @@
 # file checked back to its committed blob with git hash-object):
 #   clean          the committed tree                            -> exit 0 from root and from apps/api/src/routes
 #   plant-add      a POST added to the unit router (module)      -> exit 1, named in addedSincePinned
-#   plant-remove   the unit bulk-assign-type POST removed        -> exit 1, named in removedSincePinned
+#   plant-remove   the Ownership-under-Unit POST removed        -> exit 1, named in removedSincePinned
 #   plant-beside   a POST mounted under /buildings on a router
 #                  that is NOT a module router (admin index)     -> exit 1, named in neighboursAdded
 #   regenerate     --write while plant-add is in place           -> exit 1 (refuses: the route is unlisted)
 #   plant-class    classes.json: O1 relabelled NO, rule left
 #                  money-model (the PR #112 review's plant)      -> exit 1, problems name the rule/class clash; --write refuses
 #   plant-no-money observations.json: a money column (Unit.monthlyRent) added to what the NO route
-#                  DELETE .../units/:unitId wrote               -> exit 1, problems say the NO row WRITES MONEY; --write refuses
+#                  PUT /buildings/:buildingId wrote (#108: DELETE .../units/:unitId is NestJS's) -> exit 1, problems say the NO row WRITES MONEY; --write refuses
 #   rewrite        --write twice on the clean tree               -> both byte-identical to the committed file
 #                  (inventory.json's original bytes are put back afterwards, so a CRLF checkout is left unmodified)
 # The verdict of each arm is the gate's EXIT CODE plus the field of its JSON that names the route.
@@ -28,8 +28,10 @@ OUT="${1:-}"
 GATE="$HERE/gate.mjs"
 # #104: every facility route is served by NestJS and FacilityCompany.Routes.ts is deleted, so the router plants
 # were aimed at the unit-type router. #105: every unit-type route is NestJS's too and UnitTypeCompany.Routes.ts is
-# deleted, so they are aimed at the unit router (UnitCompany.Routes.ts), a module router still on Express with a write.
-FAC="$API/src/routes/admin/unit/UnitCompany.Routes.ts"
+# deleted, so they were aimed at the unit router. #108: every unit route is NestJS's and UnitCompany.Routes.ts is
+# deleted, so they are aimed at the Ownership-under-Unit router (OwnershipUnderUnit.Routes.ts), a module router still
+# on Express with a write (POST /units/:unitId/ownerships, class MONEY, Phase 3).
+FAC="$API/src/routes/admin/unit/OwnershipUnderUnit.Routes.ts"
 IDX="$API/src/routes/admin/index.ts"
 CLS="$HERE/classes.json"
 OBS="$HERE/observations.json"
@@ -64,20 +66,20 @@ done
 
 # ---- plant-add ----
 cp "$FAC" "$TMP/fac.bak"
-sed -i 's|^router.post("/bulk-assign-type", bulkAssignUnitType);|router.post("/bulk-assign-type", bulkAssignUnitType);\nrouter.post("/planted-unlisted-write", bulkAssignUnitType);|' "$FAC"
+sed -i 's|^router.post("/", createOwnershipForUnit);|router.post("/", createOwnershipForUnit);\nrouter.post("/planted-unlisted-write", createOwnershipForUnit);|' "$FAC"
 grep -q 'planted-unlisted-write' "$FAC" || { cp "$TMP/fac.bak" "$FAC"; echo "plant-add did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
-  rc=$(run_gate "$cwd"); arm plant-add "${cwd#$REPO}" 1 addedSincePinned "units/planted-unlisted-write" "$rc"
+  rc=$(run_gate "$cwd"); arm plant-add "${cwd#$REPO}" 1 addedSincePinned "ownerships/planted-unlisted-write" "$rc"
 done
 rc=$(run_gate "$REPO" --write); arm regenerate-with-plant "" 1 verdict FAIL "$rc"
 committed "$INV" || { bad=1; echo "--write with a plant CHANGED inventory.json" >&2; }
 cp "$TMP/fac.bak" "$FAC"; committed "$FAC" || { echo "plant-add did not revert" >&2; exit 2; }
 
 # ---- plant-remove ----
-sed -i 's|^router.post("/bulk-assign-type", bulkAssignUnitType);|// planted removal|' "$FAC"
+sed -i 's|^router.post("/", createOwnershipForUnit);|// planted removal|' "$FAC"
 grep -q 'planted removal' "$FAC" || { cp "$TMP/fac.bak" "$FAC"; echo "plant-remove did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
-  rc=$(run_gate "$cwd"); arm plant-remove "${cwd#$REPO}" 1 removedSincePinned "POST /api/v1/admin/units/bulk-assign-type" "$rc"
+  rc=$(run_gate "$cwd"); arm plant-remove "${cwd#$REPO}" 1 removedSincePinned "POST /api/v1/admin/units/:unitId/ownerships" "$rc"
 done
 cp "$TMP/fac.bak" "$FAC"; committed "$FAC" || { echo "plant-remove did not revert" >&2; exit 2; }
 
@@ -103,7 +105,7 @@ cp "$TMP/cls.bak" "$CLS"; committed "$CLS" || { echo "plant-class did not revert
 
 # ---- plant-no-money: a NO route observed writing a MONEY-verdict column ----
 cp "$OBS" "$TMP/obs.bak"
-node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));const o=j.observations['DELETE /api/v1/admin/buildings/:buildingId/units/:unitId'];const u=o.changed.find(c=>c.model==='Unit');u.fieldsWritten.push('monthlyRent');fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$OBS"
+node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));const o=j.observations['PUT /api/v1/admin/buildings/:buildingId'];o.changed.push({model:'Unit',collection:'Unit',inserted:0,deleted:0,modified:1,fieldsWritten:['monthlyRent']});fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$OBS"
 grep -q '"monthlyRent"' "$OBS" && ! committed "$OBS" || { cp "$TMP/obs.bak" "$OBS"; echo "plant-no-money did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
   rc=$(run_gate "$cwd"); arm plant-no-money "${cwd#$REPO}" 1 problems "WRITES MONEY: columns [Unit.monthlyRent]" "$rc"
