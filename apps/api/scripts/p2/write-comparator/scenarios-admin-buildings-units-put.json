@@ -307,7 +307,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "101"
+                "unitNumber": "102"
               }
             }
           },
@@ -366,7 +366,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "101"
+                "unitNumber": "102"
               }
             }
           },
@@ -380,11 +380,11 @@
       ]
     },
     {
-      "name": "update-override-cleared-reads-back",
+      "name": "update-override-empty-reads-back",
       "covers": [
         "handler:2xx"
       ],
-      "why": "an empty override clears it (null): the Unit goes back to its Unit Type's rate (UNIT_TYPE) in its Owner's Units tab",
+      "why": "an empty override is written as null (a Unit with none keeps none): the Unit resolves to its Unit Type's rate, or NONE, in its Owner's Units tab",
       "requests": [
         {
           "actor": "admin",
@@ -418,7 +418,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "101"
+                "unitNumber": "103"
               }
             }
           },
@@ -477,7 +477,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "101"
+                "unitNumber": "103"
               }
             }
           },
@@ -529,7 +529,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "104"
               }
             }
           },
@@ -551,35 +551,8 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "every field the schema reads on a Unit created in this scenario; numbers as strings; nulls clear",
+      "why": "every field the schema reads, on a fixture Unit; numbers as strings; nulls clear; the Unit is renumbered",
       "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Hodan Towers"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-EDIT",
-            "floorNumber": 1,
-            "monthlyRent": 100
-          },
-          "expect": {
-            "status": 201
-          }
-        },
         {
           "actor": "admin",
           "method": "PUT",
@@ -612,7 +585,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "P2-EDIT"
+                "unitNumber": "202"
               }
             }
           },
@@ -650,32 +623,6 @@
       "requests": [
         {
           "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Hodan Towers"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-PLAIN",
-            "floorNumber": 1
-          },
-          "expect": {
-            "status": 201
-          }
-        },
-        {
-          "actor": "admin",
           "method": "PUT",
           "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
           "params": {
@@ -706,7 +653,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "P2-PLAIN"
+                "unitNumber": "203"
               }
             }
           },
@@ -757,7 +704,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "204"
               }
             }
           },
@@ -1186,7 +1133,7 @@
                     "name": "Hodan Towers"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "301"
               }
             }
           },

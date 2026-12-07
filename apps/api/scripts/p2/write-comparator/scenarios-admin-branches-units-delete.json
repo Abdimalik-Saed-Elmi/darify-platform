@@ -138,114 +138,23 @@
       ]
     },
     {
-      "name": "delete-a-new-unit",
+      "name": "delete-a-body-is-ignored-with-origin",
       "covers": [
         "handler:2xx"
       ],
-      "why": "a Unit created in this scenario (with a rent and an override) is marked deleted; its RentalProfile stays",
-      "requests": [
+      "why": "Unit 104's Ownership is soft-deleted by a setup edit; the DELETE carries a body (ignored) and an allowed Origin",
+      "setup": [
         {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/branches/:branchId/units",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            }
+          "model": "Ownership",
+          "where": {
+            "createdAt": "2026-11-18T07:52:24.551Z"
           },
-          "body": {
-            "unitNumber": "P2-DEL",
-            "floorNumber": 1,
-            "monthlyRent": 10,
-            "serviceChargeOverride": 1
-          },
-          "expect": {
-            "status": 201
-          }
-        },
-        {
-          "actor": "admin",
-          "method": "DELETE",
-          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            },
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "companyId": {
-                      "model": "Company",
-                      "where": {
-                        "name": "Hamar Homes"
-                      }
-                    },
-                    "name": "Bakara Plaza"
-                  }
-                },
-                "unitNumber": "P2-DEL"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
+          "set": {
+            "isDeleted": true
           }
         }
-      ]
-    },
-    {
-      "name": "delete-a-body-is-ignored",
-      "covers": [
-        "handler:2xx"
       ],
       "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/branches/:branchId/units",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-DEL-BODY",
-            "floorNumber": 1
-          },
-          "expect": {
-            "status": 201
-          }
-        },
         {
           "actor": "admin",
           "method": "DELETE",
@@ -278,86 +187,12 @@
                     "name": "Bakara Plaza"
                   }
                 },
-                "unitNumber": "P2-DEL-BODY"
+                "unitNumber": "104"
               }
             }
           },
           "body": {
             "unitNumber": "ignored"
-          },
-          "expect": {
-            "status": 200
-          }
-        }
-      ]
-    },
-    {
-      "name": "delete-with-allowed-origin",
-      "covers": [
-        "handler:2xx"
-      ],
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/branches/:branchId/units",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-DEL-ORIGIN",
-            "floorNumber": 1
-          },
-          "expect": {
-            "status": 201
-          }
-        },
-        {
-          "actor": "admin",
-          "method": "DELETE",
-          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            },
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "companyId": {
-                      "model": "Company",
-                      "where": {
-                        "name": "Hamar Homes"
-                      }
-                    },
-                    "name": "Bakara Plaza"
-                  }
-                },
-                "unitNumber": "P2-DEL-ORIGIN"
-              }
-            }
           },
           "headers": {
             "Origin": "http://localhost:3000"
@@ -476,35 +311,20 @@
     {
       "name": "partial-failure-audit-write",
       "covers": [],
-      "why": "deleteUnit marks the Unit deleted, THEN writes the AuditLog, no transaction: a failing audit write leaves it deleted and answers 500. The fault holds for every request of the scenario, so the Unit's own create fails its audit write too (500, the Unit stays) (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "why": "deleteUnit marks the Unit deleted, THEN writes the AuditLog, no transaction: a failing audit write leaves it deleted and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts). Unit 204's Ownership is soft-deleted by a setup edit",
+      "setup": [
+        {
+          "model": "Ownership",
+          "where": {
+            "createdAt": "2026-11-18T07:52:24.842Z"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
       "fault": "AuditLog.create",
       "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/branches/:branchId/units",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-DEL-HALF",
-            "floorNumber": 1
-          },
-          "expect": {
-            "status": 500
-          }
-        },
         {
           "actor": "admin",
           "method": "DELETE",
@@ -537,7 +357,7 @@
                     "name": "Bakara Plaza"
                   }
                 },
-                "unitNumber": "P2-DEL-HALF"
+                "unitNumber": "204"
               }
             }
           },

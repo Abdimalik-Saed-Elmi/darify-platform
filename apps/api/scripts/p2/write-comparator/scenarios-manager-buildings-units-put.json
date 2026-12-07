@@ -307,7 +307,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "306"
+                "unitNumber": "101"
               }
             }
           },
@@ -326,7 +326,7 @@
             "ownerId": {
               "model": "User",
               "where": {
-                "email": "khadija.owner@hamarhomes.test"
+                "email": "abdirahman.owner@hamarhomes.test"
               }
             }
           },
@@ -366,7 +366,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "306"
+                "unitNumber": "101"
               }
             }
           },
@@ -380,11 +380,11 @@
       ]
     },
     {
-      "name": "update-override-cleared-reads-back",
+      "name": "update-override-empty-reads-back",
       "covers": [
         "handler:2xx"
       ],
-      "why": "an empty override clears it (null): the Unit goes back to its Unit Type's rate (UNIT_TYPE) in its Owner's Units tab",
+      "why": "an empty override is written as null (a Unit with none keeps none): the Unit resolves to its Unit Type's rate, or NONE, in its Owner's Units tab",
       "requests": [
         {
           "actor": "manager",
@@ -418,7 +418,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "306"
+                "unitNumber": "102"
               }
             }
           },
@@ -437,7 +437,7 @@
             "ownerId": {
               "model": "User",
               "where": {
-                "email": "khadija.owner@hamarhomes.test"
+                "email": "abdirahman.owner@hamarhomes.test"
               }
             }
           },
@@ -477,7 +477,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "306"
+                "unitNumber": "102"
               }
             }
           },
@@ -529,7 +529,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "103"
               }
             }
           },
@@ -551,35 +551,8 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "every field the schema reads on a Unit created in this scenario; numbers as strings; nulls clear",
+      "why": "every field the schema reads, on a fixture Unit; numbers as strings; nulls clear; the Unit is renumbered",
       "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-EDIT",
-            "floorNumber": 1,
-            "monthlyRent": 100
-          },
-          "expect": {
-            "status": 201
-          }
-        },
         {
           "actor": "manager",
           "method": "PUT",
@@ -612,7 +585,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "P2-EDIT"
+                "unitNumber": "104"
               }
             }
           },
@@ -650,32 +623,6 @@
       "requests": [
         {
           "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-PLAIN",
-            "floorNumber": 1
-          },
-          "expect": {
-            "status": 201
-          }
-        },
-        {
-          "actor": "manager",
           "method": "PUT",
           "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
           "params": {
@@ -706,7 +653,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "P2-PLAIN"
+                "unitNumber": "202"
               }
             }
           },
@@ -757,7 +704,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "203"
               }
             }
           },
@@ -1175,7 +1122,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "201"
+                "unitNumber": "204"
               }
             }
           },

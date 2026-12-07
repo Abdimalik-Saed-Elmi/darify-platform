@@ -49,40 +49,23 @@
   },
   "scenarios": [
     {
-      "name": "delete-a-new-unit",
+      "name": "delete-a-unit-whose-ownership-ended",
       "covers": [
         "handler:2xx"
       ],
-      "why": "a Unit created in this scenario (with a rent and an override) is marked deleted; its RentalProfile stays",
-      "requests": [
+      "why": "every fixture Unit of Waberi Heights has an Ownership: Unit 302's is soft-deleted by a setup edit (named by its createdAt, the one fixture Ownership with it), so the Unit is MARKED deleted (nothing removed) and the audit row written; a second DELETE answers 404. The setup is reverted; the Unit stays deleted",
+      "setup": [
         {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
+          "model": "Ownership",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.578Z"
           },
-          "body": {
-            "unitNumber": "P2-DEL",
-            "floorNumber": 1,
-            "monthlyRent": 10,
-            "serviceChargeOverride": 1
-          },
-          "expect": {
-            "status": 201
+          "set": {
+            "isDeleted": true
           }
-        },
+        }
+      ],
+      "requests": [
         {
           "actor": "manager",
           "method": "DELETE",
@@ -115,47 +98,13 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "P2-DEL"
+                "unitNumber": "302"
               }
             }
           },
           "expect": {
             "status": 200
           }
-        }
-      ]
-    },
-    {
-      "name": "delete-a-body-is-ignored",
-      "covers": [
-        "handler:2xx"
-      ],
-      "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-DEL-BODY",
-            "floorNumber": 1
-          },
-          "expect": {
-            "status": 201
-          }
         },
         {
           "actor": "manager",
@@ -189,86 +138,72 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "P2-DEL-BODY"
+                "unitNumber": "302"
+              }
+            }
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete-a-body-is-ignored-with-origin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "Unit 303's Ownership is soft-deleted by a setup edit; the DELETE carries a body (ignored) and an allowed Origin",
+      "setup": [
+        {
+          "model": "Ownership",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.652Z"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Waberi Heights"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "303"
               }
             }
           },
           "body": {
             "unitNumber": "ignored"
-          },
-          "expect": {
-            "status": 200
-          }
-        }
-      ]
-    },
-    {
-      "name": "delete-with-allowed-origin",
-      "covers": [
-        "handler:2xx"
-      ],
-      "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-DEL-ORIGIN",
-            "floorNumber": 1
-          },
-          "expect": {
-            "status": 201
-          }
-        },
-        {
-          "actor": "manager",
-          "method": "DELETE",
-          "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            },
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "companyId": {
-                      "model": "Company",
-                      "where": {
-                        "name": "Hamar Homes"
-                      }
-                    },
-                    "name": "Waberi Heights"
-                  }
-                },
-                "unitNumber": "P2-DEL-ORIGIN"
-              }
-            }
           },
           "headers": {
             "Origin": "http://localhost:3000"
@@ -434,35 +369,20 @@
     {
       "name": "partial-failure-audit-write",
       "covers": [],
-      "why": "deleteUnit marks the Unit deleted, THEN writes the AuditLog, no transaction: a failing audit write leaves it deleted and answers 500. The fault holds for every request of the scenario, so the Unit's own create fails its audit write too (500, the Unit stays) (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "why": "deleteUnit marks the Unit deleted, THEN writes the AuditLog, no transaction: a failing audit write leaves it deleted and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts). Unit 304's Ownership is soft-deleted by a setup edit",
+      "setup": [
+        {
+          "model": "Ownership",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.724Z"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
       "fault": "AuditLog.create",
       "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-DEL-HALF",
-            "floorNumber": 1
-          },
-          "expect": {
-            "status": 500
-          }
-        },
         {
           "actor": "manager",
           "method": "DELETE",
@@ -495,7 +415,7 @@
                     "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "P2-DEL-HALF"
+                "unitNumber": "304"
               }
             }
           },
