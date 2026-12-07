@@ -1,0 +1,22 @@
+{
+  "allRedAndLanded": true,
+  "plants": [
+    {
+      "plant": "upload-byte-flipped",
+      "report": "report-plant-upload-byte-flipped.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [],
+        "postgres": [
+          "plant:upload-byte-flipped"
+        ]
+      },
+      "failedScenarios": [
+        "upload-two-gallery-pictures"
+      ],
+      "red": true
+    }
+  ]
+}

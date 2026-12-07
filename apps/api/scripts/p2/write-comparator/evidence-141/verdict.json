@@ -1,0 +1,36 @@
+{
+  "proven": true,
+  "routes": {
+    "image": {
+      "run1Clean": true,
+      "run2Clean": true,
+      "failsOnlyOnGuardCoverage": true,
+      "reportsByteIdentical": true,
+      "plantLandedAndRed": true,
+      "plantFailedScenarios": [
+        "upload-cover-picture"
+      ],
+      "plantFingerprintDifferences": [
+        "request[0].body.url",
+        "row Building:6afd5936cb73743928a01e2f.imageUrl",
+        "row Document{buildingId=\"Building:6afd5936cb73743928a01e2f\",type=\"BUILDING_COVER\",fileName=\"building-cover.png\"}.url"
+      ],
+      "proven": true
+    },
+    "gallery": {
+      "run1Clean": true,
+      "run2Clean": true,
+      "failsOnlyOnGuardCoverage": true,
+      "reportsByteIdentical": true,
+      "plantLandedAndRed": true,
+      "plantFailedScenarios": [
+        "upload-two-gallery-pictures"
+      ],
+      "plantFingerprintDifferences": [
+        "request[0].body.data[0].url",
+        "row Document{buildingId=\"Building:6afd5936cb73743928a01e2e\",type=\"BUILDING_GALLERY\",fileName=\"building-gallery-1.png\"}.url"
+      ],
+      "proven": true
+    }
+  }
+}

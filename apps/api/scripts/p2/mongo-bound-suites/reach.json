@@ -54,15 +54,15 @@
     }
   },
   "totals": {
-    "entries": 79,
+    "entries": 80,
     "vitest": 31,
-    "harness": 45,
+    "harness": 46,
     "outsideApi": 3,
     "direct": 19,
-    "mount": 44,
+    "mount": 45,
     "http": 15,
     "path": 1,
-    "mountNamingModuleRoutes": 36,
+    "mountNamingModuleRoutes": 37,
     "mountNamingNoModuleRoute": 8,
     "walksRoutes": 35,
     "mountNamingNoneAndWalkingNone": 3,
@@ -2332,6 +2332,8 @@
         "/api/v1/admin/buildings/:buildingId/report",
         "/api/v1/admin/buildings/:buildingId/units",
         "/api/v1/admin/buildings/:buildingId/units/:unitId",
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/admin/persons",
@@ -2369,6 +2371,32 @@
       ]
     },
     {
+      "file": "scripts/p2/write-comparator/evidence-141/as-run.sh",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/p2/write-comparator/run-lane.sh",
+        "-path-> scripts/p2/write-comparator/serve-arm.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId",
+        "/api/v1/admin/persons",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/facilities/:facilityId"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
       "file": "scripts/p2/write-comparator/path-params.test.ts",
       "kind": "vitest",
       "reach": "http",
@@ -2395,6 +2423,8 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/admin/persons",
@@ -2417,6 +2447,8 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/admin/persons",
@@ -2457,6 +2489,8 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/admin/persons",
