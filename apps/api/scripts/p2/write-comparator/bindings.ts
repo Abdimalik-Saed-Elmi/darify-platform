@@ -703,7 +703,9 @@ function unitBindings(): Record<string, Binding> {
         exclusions: {
           "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
           "handler:no-picture-400": noTag("a handler 400", image ? "refuse-form-with-no-picture" : "refuse-form-with-no-gallery-picture"),
-          "handler:unit-not-found-404": noTag("a 404", "refuse-unit-soft-deleted"),
+          "handler:unit-not-found-404": manager
+            ? { reason: "UNREACHABLE ON THE MANAGER MOUNT, both arms: denyIfManagerUnitDenied reads the Unit's Building through the LIVE Unit before the Company's Unit is read, so a Unit that is not live answers 403 BUILDING_ACCESS_DENIED, and a live Unit in scope is always the Company's; refuse-unit-soft-deleted pins the 403 that answers instead", pinnedBy: "refuse-unit-soft-deleted" }
+            : noTag("a 404", "refuse-unit-soft-deleted"),
           "handler:too-large-400": { reason: "fixtures/ holds no picture over 2 MB (the tooling's fixtures are frozen with it); recorded in src/gateway/units-handover.test.ts" },
           "handler:storage-fails-500": { reason: "the arms run with no object store configured (uploadFile's fallback:// store cannot fail); recorded in src/gateway/units-handover.test.ts" },
           ...(manager ? { "handler:unit-outside-scope-403": noTag("a 403", "refuse-unit-outside-scope") } : {}),

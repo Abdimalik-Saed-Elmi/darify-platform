@@ -232,7 +232,7 @@
     {
       "name": "refuse-unit-soft-deleted",
       "covers": [],
-      "why": "the Unit is soft-deleted on both arms: 404 'Unit not found' (pins handler:unit-not-found-404, bindings.ts)",
+      "why": "EXPRESS BEHAVIOUR REPRODUCED (a finding of the PR): the Unit, in hassan's own Building, is soft-deleted on both arms; denyIfManagerUnitDenied reads the Unit's Building through the LIVE Unit only, finds none, and answers 403 BUILDING_ACCESS_DENIED before the Company's Unit is read - so a manager never meets the 404 (found by the comparator run; the admin mount answers 404)",
       "setup": [
         {
           "model": "Unit",
@@ -277,7 +277,8 @@
             }
           ],
           "expect": {
-            "status": 404
+            "status": 403,
+            "code": "BUILDING_ACCESS_DENIED"
           }
         }
       ]
