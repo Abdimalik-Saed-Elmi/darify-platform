@@ -1,0 +1,40 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27822 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 59a0f90d1f75af3a3793e1112df6b11f6bd9f6c9 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4883
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2f 200 233.534ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2f 404 69.938ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError deleting building:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w107-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w107-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e30 500 150.611ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 400 220.899ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 401 0.672ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 401 3.279ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 401 4.106ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.391ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 401 1.890ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 401 48.056ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 9.342ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 500 3.095ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 12.077ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 67.847ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 81.581ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 18.523ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 155.446ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 71.138ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 101.115ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e 403 22.749ms

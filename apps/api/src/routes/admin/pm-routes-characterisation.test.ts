@@ -70,6 +70,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
 import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROUTES, FACILITY_LIST_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
+import { BUILDING_BY_ID_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 
 /**
@@ -133,6 +134,10 @@ const HANDED_OVER_TO_NEST = [
   `GET ${relative(FACILITY_BY_ID_ROUTES.admin)}`,
   `PUT ${relative(FACILITY_BY_ID_ROUTES.admin)}`,
   `DELETE ${relative(FACILITY_BY_ID_ROUTES.admin)}`,
+  // #107: toggle-status left the canonical /buildings router and its legacy /branches alias together.
+  ...[BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches].map((p) => `PATCH ${relative(p)}`),
+  // #107 (B6): DELETE /buildings/:buildingId left the same two admin routers.
+  ...[BUILDING_BY_ID_ROUTES.admin, BUILDING_BY_ID_ROUTES.branches].map((p) => `DELETE ${relative(p)}`),
   /* #106: GET /persons, POST /persons and GET /persons/:personId left too (persons-handover.test.ts). */
   `GET ${relative(PERSON_LIST_ROUTE)}`,
   `POST ${relative(PERSON_CREATE_ROUTE)}`,

@@ -176,12 +176,15 @@ function signed(body: Buffer, secret = h.webhookSecret) {
 }
 
 describe("P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte", () => {
-  it("the gateway registers only the routes the legacy app handed over (#103, #104, #106): every facility route on both mounts, the Persons search, record and read, nothing else", () => {
+  it("the gateway registers only the routes the legacy app handed over (#103, #104, #106, #107): every facility route on both mounts, the Persons search, record and read, PATCH toggle-status and DELETE /buildings/:id on their three registrations, nothing else", () => {
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = new Set(stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`));
     // Each path appears as its legacy-chain middleware layer and its controller layer; the set holds each once.
     expect([...routes].sort()).toEqual([
+      "delete /api/v1/admin/branches/:branchId",
+      "delete /api/v1/admin/buildings/:buildingId",
       "delete /api/v1/admin/facilities/:facilityId",
+      "delete /api/v1/manager/buildings/:buildingId",
       "delete /api/v1/manager/facilities/:facilityId",
       "get /api/v1/admin/facilities",
       "get /api/v1/admin/facilities/:facilityId",
@@ -189,6 +192,9 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "get /api/v1/admin/persons/:personId",
       "get /api/v1/manager/facilities",
       "get /api/v1/manager/facilities/:facilityId",
+      "patch /api/v1/admin/branches/:branchId/toggle-status",
+      "patch /api/v1/admin/buildings/:buildingId/toggle-status",
+      "patch /api/v1/manager/buildings/:buildingId/toggle-status",
       "post /api/v1/admin/facilities",
       "post /api/v1/admin/facilities/bulk",
       "post /api/v1/admin/persons",

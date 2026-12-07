@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-07T04:25:26.769Z",
+  "takenAt": "2026-12-07T05:46:53.858Z",
   "totals": {
-    "registrations": 971,
+    "registrations": 965,
     "byMethod": {
       "GET": 452,
       "POST": 318,
       "PUT": 100,
-      "DELETE": 74,
-      "PATCH": 27
+      "DELETE": 71,
+      "PATCH": 24
     },
     "reads": 452,
-    "writes": 519,
+    "writes": 513,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1071,11 +1071,9 @@
     }
   ],
   "writesExcluded": [
-    "DELETE /api/v1/admin/branches/:branchId",
     "DELETE /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
     "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
     "DELETE /api/v1/admin/branches/:branchId/users/:userId",
-    "DELETE /api/v1/admin/buildings/:buildingId",
     "DELETE /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
     "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
     "DELETE /api/v1/admin/expenses/:expenseId",
@@ -1118,7 +1116,6 @@
     "DELETE /api/v1/global/promo-codes/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
-    "DELETE /api/v1/manager/buildings/:buildingId",
     "DELETE /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
     "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
     "DELETE /api/v1/manager/expenses/:expenseId",
@@ -1148,8 +1145,6 @@
     "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
     "PATCH /api/v1/admin/associations/:associationId",
     "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
-    "PATCH /api/v1/admin/branches/:branchId/toggle-status",
-    "PATCH /api/v1/admin/buildings/:buildingId/toggle-status",
     "PATCH /api/v1/admin/inventory/items/:itemId/batches/:batchId/cost",
     "PATCH /api/v1/admin/leases/:leaseId/archive",
     "PATCH /api/v1/admin/leases/:leaseId/unarchive",
@@ -1163,7 +1158,6 @@
     "PATCH /api/v1/admin/users/:userId/two-factor",
     "PATCH /api/v1/global/company/toggle-status/:id",
     "PATCH /api/v1/global/notifications/messages/:threadId/read",
-    "PATCH /api/v1/manager/buildings/:buildingId/toggle-status",
     "PATCH /api/v1/manager/inventory/items/:itemId/batches/:batchId/cost",
     "PATCH /api/v1/manager/leases/:leaseId/archive",
     "PATCH /api/v1/manager/leases/:leaseId/unarchive",
@@ -1593,6 +1587,26 @@
   ],
   "nestServed": [
     {
+      "route": "DELETE /api/v1/admin/branches/:branchId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/admin/branches/:branchId/toggle-status",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/buildings/:buildingId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/admin/buildings/:buildingId/toggle-status",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/facilities",
       "servedBy": "nest",
       "counted": "reads"
@@ -1636,6 +1650,16 @@
       "route": "GET /api/v1/admin/persons/:personId",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "DELETE /api/v1/manager/buildings/:buildingId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PATCH /api/v1/manager/buildings/:buildingId/toggle-status",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/manager/facilities",

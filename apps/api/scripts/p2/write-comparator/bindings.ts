@@ -67,6 +67,8 @@ export const BINDINGS: Record<string, Binding> = {
     },
   },
   ...facilityBindingsOnBothMounts(),
+  ...buildingToggleStatusBindings(),
+  ...buildingDeleteBindings(),
   /*
    * #134 made :param routes comparable; #104 ports PUT and DELETE /facilities/:facilityId on both mounts, so
    * their scenario files are now the gate files: every derived cover tag has its scenario.
@@ -124,6 +126,105 @@ function facilityBindingsOnBothMounts(): Record<string, Binding> {
     "POST /api/v1/manager/facilities": bind("POST /api/v1/manager/facilities", "scripts/p2/write-comparator/scenarios-manager-facilities.json", MANAGER, facilityCompanyCreateSchema, { ...createBranches, ...managerScope }, managerScopePinned),
     "POST /api/v1/admin/facilities/bulk": bind("POST /api/v1/admin/facilities/bulk", "scripts/p2/write-comparator/scenarios-admin-facilities-bulk.json", ADMIN, facilityBulkCreateSchema, bulkBranches, bulkExclusions),
     "POST /api/v1/manager/facilities/bulk": bind("POST /api/v1/manager/facilities/bulk", "scripts/p2/write-comparator/scenarios-manager-facilities-bulk.json", MANAGER, facilityBulkCreateSchema, { ...bulkBranches, ...managerScope }, { ...bulkExclusions, ...managerScopePinned }),
+  };
+}
+
+/*
+ * #107 (P2-09, B4): PATCH .../toggle-status ON ITS THREE REGISTRATIONS - the canonical /buildings router on
+ * the admin and manager mounts, and the legacy /branches alias on the admin mount (Building.Routes.ts
+ * buildCoreRoutes: one handler, toggleBuildingStatus, under :buildingId or :branchId). It reads no body, so
+ * no validation tag is derived. Every branch the frozen tag vocabulary (run.ts tagMet) cannot judge is
+ * excluded WITH THE SCENARIO THAT PINS IT, as #104 did.
+ */
+function buildingToggleStatusBindings(): Record<string, Binding> {
+  const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const branches = {
+    "handler:2xx": "toggleBuildingStatus answers 200 with the toggled row (BuildingController.ts at the pinned ref; NestJS BuildingController at HEAD)",
+    "handler:not-found-404": "no live Building of the actor's company has that id (findFirst with isDeleted: false) answers 404 \"<Building|Branch> not found\"",
+    "handler:audit-write-fails-after-row": "prisma.building.update, THEN createAuditLog, no transaction: a failing audit write leaves the Building toggled and answers 500",
+  };
+  const pinned = {
+    "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write MODIFIES a Building", pinnedBy: "partial-failure-audit-write" },
+  };
+  const adminPinned = {
+    ...pinned,
+    "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy: "refuse-not-found-soft-deleted" },
+  };
+  const managerBranches = {
+    ...branches,
+    "handler:building-outside-scope-403": "denyIfManagerBuildingDenied answers 403 BUILDING_ACCESS_DENIED for a Building outside the manager's scope, before any read",
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const managerPinned = {
+    ...pinned,
+    "handler:not-found-404": { reason: "unreachable on the manager mount: requireManagerScope keeps only LIVE Buildings in req.managerScope, so a deleted or unknown id is refused 403 BUILDING_ACCESS_DENIED by denyIfManagerBuildingDenied before the handler's findFirst (pinned by refuse-building-outside-scope)" },
+    "handler:building-outside-scope-403": { reason: "no tag kind for a handler 403 in run.ts tagMet (frozen)", pinnedBy: "refuse-building-outside-scope" },
+    "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
+    "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
+  };
+  const bind = (route: string, scenarios: string, admits: Binding["admits"], b: Record<string, string>, x: Record<string, Exclusion>): Binding => ({
+    route, scenarios, admits, zod: null, handlerBranches: b, exclusions: { ...AUTH_EXCLUSION, ...x }, auxiliary: LOGOUT,
+  });
+  const W = "scripts/p2/write-comparator";
+  return {
+    "PATCH /api/v1/admin/buildings/:buildingId/toggle-status": bind("PATCH /api/v1/admin/buildings/:buildingId/toggle-status", `${W}/scenarios-admin-buildings-toggle-status.json`, ADMIN, branches, adminPinned),
+    "PATCH /api/v1/admin/branches/:branchId/toggle-status": bind("PATCH /api/v1/admin/branches/:branchId/toggle-status", `${W}/scenarios-admin-branches-toggle-status.json`, ADMIN, branches, adminPinned),
+    "PATCH /api/v1/manager/buildings/:buildingId/toggle-status": bind("PATCH /api/v1/manager/buildings/:buildingId/toggle-status", `${W}/scenarios-manager-buildings-toggle-status.json`, MANAGER, managerBranches, managerPinned),
+  };
+}
+
+/*
+ * #107 (P2-09, B6): DELETE /buildings/:buildingId ON ITS THREE REGISTRATIONS - the same three routers as
+ * toggle-status (Building.Routes.ts buildCoreRoutes: one handler, deleteBuilding). It reads no body, so no
+ * validation tag is derived. The fixture's Buildings all carry dependencies, so an admin scenario that
+ * deletes one clears them by setup first (one row per edit, restored after). On the manager mount
+ * no DELETE can pass the handler: the manager's own active StaffAssignment is what puts a Building in scope,
+ * and the handler counts it as a dependency - so the 2xx and the audit failure are unreachable there.
+ */
+function buildingDeleteBindings(): Record<string, Binding> {
+  const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const branches = {
+    "handler:2xx": "deleteBuilding answers 200 after setting isDeleted and flagging its Property and Address (BuildingController.ts at the pinned ref; NestJS BuildingController at HEAD)",
+    "handler:not-found-404": "no live Building of the actor's company has that id (findFirst with isDeleted: false) answers 404 \"<Building|Branch> not found\"",
+    "handler:has-dependencies-400": "an active staff assignment, a live unit or a live maintenance request on the Building answers 400 \"Cannot delete <building|branch>: remove dependencies first (...)\"",
+    "handler:audit-write-fails-after-row": "prisma.building.update (isDeleted), the Property and Address synced, THEN createAuditLog, no transaction: a failing audit write leaves the Building deleted and answers 500",
+  };
+  const adminPinned = {
+    "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy: "refuse-already-deleted" },
+    "handler:has-dependencies-400": { reason: "no tag kind for a handler 400 in run.ts tagMet (frozen)", pinnedBy: "refuse-has-dependencies" },
+    "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write MODIFIES a Building", pinnedBy: "partial-failure-audit-write" },
+  };
+  const managerBranches = {
+    ...branches,
+    "handler:building-outside-scope-403": "denyIfManagerBuildingDenied answers 403 BUILDING_ACCESS_DENIED for a Building outside the manager's scope, before any read",
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const UNREACHABLE_PAST_DEPENDENCIES = "unreachable on the manager mount: a Building is in the manager's scope only through the manager's own active StaffAssignment (resolveStaffBuildingIdsForUser), which the handler counts as a dependency, so every DELETE that passes the guards answers 400 (pinned by refuse-has-dependencies)";
+  const managerPinned = {
+    "handler:2xx": { reason: UNREACHABLE_PAST_DEPENDENCIES },
+    "handler:audit-write-fails-after-row": { reason: UNREACHABLE_PAST_DEPENDENCIES },
+    "handler:not-found-404": { reason: "unreachable on the manager mount: requireManagerScope keeps only LIVE Buildings in req.managerScope, so a deleted or unknown id is refused 403 BUILDING_ACCESS_DENIED by denyIfManagerBuildingDenied before the handler's findFirst (pinned by refuse-building-outside-scope)" },
+    "handler:has-dependencies-400": { reason: "no tag kind for a handler 400 in run.ts tagMet (frozen)", pinnedBy: "refuse-has-dependencies" },
+    "handler:building-outside-scope-403": { reason: "no tag kind for a handler 403 in run.ts tagMet (frozen)", pinnedBy: "refuse-building-outside-scope" },
+    "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
+    "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
+  };
+  const bind = (route: string, scenarios: string, admits: Binding["admits"], b: Record<string, string>, x: Record<string, Exclusion>): Binding => ({
+    route, scenarios, admits, zod: null, handlerBranches: b, exclusions: { ...AUTH_EXCLUSION, ...x }, auxiliary: LOGOUT,
+  });
+  const W = "scripts/p2/write-comparator";
+  return {
+    "DELETE /api/v1/admin/buildings/:buildingId": bind("DELETE /api/v1/admin/buildings/:buildingId", `${W}/scenarios-admin-buildings-delete.json`, ADMIN, branches, adminPinned),
+    "DELETE /api/v1/admin/branches/:branchId": bind("DELETE /api/v1/admin/branches/:branchId", `${W}/scenarios-admin-branches-delete.json`, ADMIN, branches, adminPinned),
+    "DELETE /api/v1/manager/buildings/:buildingId": bind("DELETE /api/v1/manager/buildings/:buildingId", `${W}/scenarios-manager-buildings-delete.json`, MANAGER, managerBranches, managerPinned),
   };
 }
 
