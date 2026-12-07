@@ -84,10 +84,12 @@ describe("K-C6: the Unit page's currency is composed at the route (design §3.4)
     expect(result.failures).toEqual([expect.stringMatching(/probe\.ts:1 \(core\) imports src\/services\/company-currency\.ts \(platform\)\. core may not read platform\./)]);
   });
 
+  // #108: the Unit page is NestJS's (src/areas/core/unit); the composition root that hands it the lookup is
+  // src/routes/nest/ported-routes.ts, as UnitCompany.Routes.ts did before it was deleted.
   it("the route that wires the lookup is a composition root; the lookup is platform and the handler is core", () => {
-    expect(isCompositionRoot("src/routes/admin/unit/UnitCompany.Routes.ts")).toBe(true);
+    expect(isCompositionRoot("src/routes/nest/ported-routes.ts")).toBe(true);
     expect(resolve("src/services/company-currency.ts")).toBe("platform");
-    expect(resolve("src/controller/admin/unit/UnitCompanyController.ts")).toBe("core");
+    expect(resolve("src/areas/core/unit/application/read-units.ts")).toBe("core");
   });
 });
 

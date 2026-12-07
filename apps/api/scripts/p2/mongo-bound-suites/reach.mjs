@@ -72,7 +72,7 @@ const ROUTE_INVENTORY_JSON = path.join(API, "scripts/m2/route-inventory.json");
 export const MODULE_ROUTER_FILES = [
   "src/routes/admin/building/Building.Routes.ts",
   "src/routes/admin/building/BuildingBusinesses.Routes.ts",
-  "src/routes/admin/unit/UnitCompany.Routes.ts",
+  // #108: src/routes/admin/unit/UnitCompany.Routes.ts is deleted; the unit routes are NestJS's.
   "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts",
   "src/routes/admin/unit/OwnershipById.Routes.ts",
   "src/routes/admin/unit/UnitHandover.Routes.ts",
@@ -83,9 +83,8 @@ export const MODULE_ROUTER_FILES = [
 
 /** WHICH EXPORTS of the router files are the module's routers (core-writes/module.ts MODULE_ROUTERS). #121 moved pm's buildingMaintenanceRoutes out of Building.Routes.ts into BuildingMaintenance.Routes.ts; a lane is judged by the FILES it loads too (laneTable), so an export that is not the module's, taken from a module router file, still makes the lane load that file. */
 export const MODULE_ROUTER_EXPORTS = {
-  "src/routes/admin/building/Building.Routes.ts": ["buildingCoreRoutes", "managerBuildingCoreRoutes", "branchCoreRoutes", "buildingUnitsRoutes"],
+  "src/routes/admin/building/Building.Routes.ts": ["buildingCoreRoutes", "managerBuildingCoreRoutes", "branchCoreRoutes"],
   "src/routes/admin/building/BuildingBusinesses.Routes.ts": ["default"],
-  "src/routes/admin/unit/UnitCompany.Routes.ts": ["default"],
   "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts": ["default"],
   "src/routes/admin/unit/OwnershipById.Routes.ts": ["default"],
   "src/routes/admin/unit/UnitHandover.Routes.ts": ["unitHandoverRoutes", "unitHistoryRoutes"],

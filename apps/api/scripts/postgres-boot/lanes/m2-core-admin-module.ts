@@ -8,11 +8,21 @@
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import type { Express } from "express";
-import { buildingCoreRoutes, buildingUnitsRoutes } from "@/routes/admin/building/Building.Routes";
-import unitCompanyRoutes from "@/routes/admin/unit/UnitCompany.Routes";
+import { buildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
 import buildingBusinessesRoutes from "@/routes/admin/building/BuildingBusinesses.Routes";
 import { unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
+
+/**
+ * #108: the unit reads of this lane are served by NestJS (src/areas/core/unit, through src/routes/nest/ported-routes.ts);
+ * their Express routers (Building.Routes.ts buildUnitsRoutes, UnitCompany.Routes.ts) are deleted.
+ */
+export const ported = [
+  "GET /api/v1/admin/units",
+  "GET /api/v1/admin/units/:unitId",
+  "GET /api/v1/admin/buildings/:buildingId/units",
+  "GET /api/v1/admin/buildings/:buildingId/units/:unitId",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -22,9 +32,9 @@ export function mount(app: Express): void {
    */
   app.use("/api/v1/admin/units/:unitId/ownerships", ownershipUnderUnitRoutes);
   app.use("/api/v1/admin/units/:unitId/history", unitHistoryRoutes);
-  app.use("/api/v1/admin/units", unitCompanyRoutes);
+  // #108: /units is served by NestJS; see `ported`.
 
   app.use("/api/v1/admin/buildings/:buildingId/businesses", buildingBusinessesRoutes);
   app.use("/api/v1/admin/buildings", buildingCoreRoutes);
-  app.use("/api/v1/admin/buildings/:buildingId/units", buildingUnitsRoutes);
+  // #108: /buildings/:buildingId/units is served by NestJS; see `ported`.
 }

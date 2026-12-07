@@ -73,6 +73,16 @@ import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROU
 import { BUILDING_BY_ID_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
+import {
+  BUILDING_UNIT_BY_ID_ROUTES,
+  BUILDING_UNITS_BULK_ROUTES,
+  BUILDING_UNITS_ROUTES,
+  COMPANY_UNIT_BY_ID_ROUTES,
+  COMPANY_UNITS_ROUTES,
+  UNIT_GALLERY_UPLOAD_ROUTES,
+  UNIT_IMAGE_UPLOAD_ROUTES,
+  UNITS_BULK_ASSIGN_TYPE_ROUTES,
+} from "@/areas/core/unit/presentation/unit.routes";
 
 /**
  * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
@@ -150,6 +160,20 @@ const HANDED_OVER_TO_NEST = [
   `GET ${relative(UNIT_TYPE_BY_ID_ROUTES.admin)}`,
   `PUT ${relative(UNIT_TYPE_BY_ID_ROUTES.admin)}`,
   `DELETE ${relative(UNIT_TYPE_BY_ID_ROUTES.admin)}`,
+  /* #108: every unit route of the admin mount left too - the building units, their /branches alias, and /units (units-handover.test.ts). */
+  ...(["admin", "branches"] as const).flatMap((m) => [
+    `GET ${relative(BUILDING_UNITS_ROUTES[m])}`,
+    `POST ${relative(BUILDING_UNITS_BULK_ROUTES[m])}`,
+    `POST ${relative(BUILDING_UNITS_ROUTES[m])}`,
+    `GET ${relative(BUILDING_UNIT_BY_ID_ROUTES[m])}`,
+    `PUT ${relative(BUILDING_UNIT_BY_ID_ROUTES[m])}`,
+    `DELETE ${relative(BUILDING_UNIT_BY_ID_ROUTES[m])}`,
+  ]),
+  `GET ${relative(COMPANY_UNITS_ROUTES.admin)}`,
+  `POST ${relative(UNITS_BULK_ASSIGN_TYPE_ROUTES.admin)}`,
+  `POST ${relative(UNIT_IMAGE_UPLOAD_ROUTES.admin)}`,
+  `POST ${relative(UNIT_GALLERY_UPLOAD_ROUTES.admin)}`,
+  `GET ${relative(COMPANY_UNIT_BY_ID_ROUTES.admin)}`,
 ];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };

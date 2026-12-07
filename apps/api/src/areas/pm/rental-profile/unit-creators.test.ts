@@ -56,7 +56,8 @@ describe("every Unit creator gives the Unit its RentalProfile (Phase 0 step 9; l
 
   it("finds the known creators", () => {
     const creators = files.filter((f) => CREATES.test(read(f)));
-    expect(creators).toContain("src/controller/admin/building/BuildingUnitController.ts");
+    // #108: the unit creates moved from BuildingUnitController.ts to the NestJS unit repository.
+    expect(creators).toContain("src/areas/core/unit/infrastructure/prisma-unit.repository.ts");
     expect(creators).toContain("src/controller/admin/building/BuildingController.ts");
     expect(creators).toContain("src/prisma/demo-company.ts");
   });

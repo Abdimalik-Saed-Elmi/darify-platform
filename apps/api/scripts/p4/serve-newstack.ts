@@ -11,7 +11,7 @@
  * (scripts/p2/write-comparator/serve-arm.ts): `createLegacyExpressApp()` behind `createGateway()`. The
  * routes handed over to NestJS (src/gateway/handover.ts - every facility route on both mounts since #104:
  * GET/POST /facilities, POST /facilities/bulk, GET/PUT/DELETE /facilities/:facilityId; the Persons reads and
- * POST /persons since #106; every unit-type route on both mounts since #105) answer from NestJS; every other request falls through to the legacy app, which reads and
+ * POST /persons since #106; every unit-type route on both mounts since #105; every unit route of the three building-unit registrations and of /units on both mounts since #108) answer from NestJS; every other request falls through to the legacy app, which reads and
  * writes PostgreSQL through the same Prisma client.
  *
  * WHAT DIFFERS FROM src/index.ts, each for a reason:

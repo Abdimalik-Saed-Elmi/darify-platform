@@ -12,9 +12,19 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
-import { buildingUnitsRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
-import unitCompanyRoutes from "@/routes/admin/unit/UnitCompany.Routes";
+import { managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
+
+/**
+ * #108: the unit reads of this lane are served by NestJS (src/areas/core/unit, through src/routes/nest/ported-routes.ts);
+ * their Express routers (Building.Routes.ts buildUnitsRoutes, UnitCompany.Routes.ts) are deleted.
+ */
+export const ported = [
+  "GET /api/v1/manager/units",
+  "GET /api/v1/manager/units/:unitId",
+  "GET /api/v1/manager/buildings/:buildingId/units",
+  "GET /api/v1/manager/buildings/:buildingId/units/:unitId",
+] as const;
 
 export function mount(app: Express): void {
   // ---- the manager portal, in Manager.Routes.ts's own middleware order and mount order -----
@@ -24,8 +34,8 @@ export function mount(app: Express): void {
   manager.use(requireManagerScope);
   // Manager.Routes.ts:71-74 - the specific /units/:unitId/* mounts come BEFORE /units.
   manager.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
-  manager.use("/units", unitCompanyRoutes);
+  // #108: /units is served by NestJS; see `ported`.
   manager.use("/buildings", managerBuildingCoreRoutes);
-  manager.use("/buildings/:buildingId/units", buildingUnitsRoutes);
+  // #108: /buildings/:buildingId/units is served by NestJS; see `ported`.
   app.use("/api/v1/manager", manager);
 }

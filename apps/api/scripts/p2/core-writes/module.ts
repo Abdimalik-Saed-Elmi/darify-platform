@@ -26,11 +26,9 @@ import managerRoutes from "@/routes/manager/Manager.Routes";
 import {
   branchCoreRoutes,
   buildingCoreRoutes,
-  buildingUnitsRoutes,
   managerBuildingCoreRoutes,
 } from "@/routes/admin/building/Building.Routes";
 import buildingBusinessesRoutes from "@/routes/admin/building/BuildingBusinesses.Routes";
-import unitCompanyRoutes from "@/routes/admin/unit/UnitCompany.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
 import { unitHandoverRoutes, unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
@@ -44,13 +42,13 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/building/Building.Routes.ts#buildingCoreRoutes", buildingCoreRoutes],
   ["routes/admin/building/Building.Routes.ts#managerBuildingCoreRoutes", managerBuildingCoreRoutes],
   ["routes/admin/building/Building.Routes.ts#branchCoreRoutes", branchCoreRoutes],
-  ["routes/admin/building/Building.Routes.ts#buildingUnitsRoutes", buildingUnitsRoutes],
   ["routes/admin/building/BuildingBusinesses.Routes.ts#default", buildingBusinessesRoutes],
-  ["routes/admin/unit/UnitCompany.Routes.ts#default", unitCompanyRoutes],
   ["routes/admin/unit/OwnershipUnderUnit.Routes.ts#default", ownershipUnderUnitRoutes],
   ["routes/admin/unit/OwnershipById.Routes.ts#default", ownershipByIdRoutes],
   ["routes/admin/unit/UnitHandover.Routes.ts#unitHandoverRoutes", unitHandoverRoutes],
   ["routes/admin/unit/UnitHandover.Routes.ts#unitHistoryRoutes", unitHistoryRoutes],
+  // #108: the units router (Building.Routes.ts#buildingUnitsRoutes) and UnitCompany.Routes.ts are deleted - every
+  // unit route is served by NestJS (src/areas/core/unit).
   // #105: the unit-type router is deleted - every unit-type route is served by NestJS (src/areas/core/unit-type).
   // #104: the facility router is deleted - every facility route is served by NestJS (src/areas/core/facility).
   ["routes/admin/person/Person.Routes.ts#default", personRoutes],

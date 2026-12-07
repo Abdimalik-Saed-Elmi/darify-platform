@@ -62,12 +62,13 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     import("../../src/controller/admin/owner/OwnerFinanceController"),
     import("../../src/controller/admin/accounting/AccountingController"),
   ]);
-  const [ownershipCtl, feeCtl, ownerProfileCtl, ownerAdminCtl, unitCompanyCtl, assignmentCtl, leaseCtl, ownerInvoiceCtl] = await Promise.all([
+  const [ownershipCtl, feeCtl, ownerProfileCtl, ownerAdminCtl, unitModule, assignmentCtl, leaseCtl, ownerInvoiceCtl] = await Promise.all([
     import("../../src/controller/admin/unit/OwnershipController"),
     import("../../src/controller/admin/owner/UnitFeeSettingsController"),
     import("../../src/controller/admin/owner/OwnerProfileController"),
     import("../../src/controller/admin/owner/OwnerController"),
-    import("../../src/controller/admin/unit/UnitCompanyController"),
+    // #108: the unit list and unit detail screens are NestJS's (src/areas/core/unit); the Express handlers are deleted.
+    import("./unit-screens"),
     import("../../src/controller/admin/owner/UnitAssignmentController"),
     import("../../src/controller/admin/lease/LeaseController"),
     import("../../src/controller/admin/financial/OwnerInvoiceController"),
@@ -79,9 +80,11 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     import("../../src/controller/public/WaafiPayWebhookController"),
   ]);
   const accountCtl = await import("../../src/controller/admin/financial/AccountController");
-  // Kernel split K-C6: the Unit detail handler is composed as the route composes it, with platform's currency lookup.
-  const { activeCompanyCurrency } = await import("../../src/services/company-currency");
-  const getCompanyUnitById = unitCompanyCtl.makeGetCompanyUnitById({ companyCurrency: activeCompanyCurrency });
+  // #108 (owner ruling: re-pointed IN THE SAME PR that deletes the Express unit reads, so the screen check never goes
+  // dark): the unit list and unit detail screens are answered by the NestJS UnitController, composed as the
+  // composition root composes it (kernel split K-C6: platform's currency lookup handed in) - see ./unit-screens.ts.
+  const unitCompanyCtl = { listCompanyUnits: unitModule.listCompanyUnits };
+  const getCompanyUnitById = unitModule.getCompanyUnitById;
   // As src/index.ts does: the books' module ports (P2-1), needed by the health check and the Opening Balances.
   (await import("../../src/routes/books-module-ports")).registerBooksModulePorts();
 

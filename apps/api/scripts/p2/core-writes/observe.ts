@@ -208,7 +208,7 @@ const STEPS: Step[] = [
     ];
   }),
   // ======================= admin: units =======================================================
-  // ensureBuildingProperty (BuildingUnitController.ts:476, :804) creates the building's Property and
+  // ensureBuildingProperty (BuildingUnitController.ts:476, :804 at the #108 pin; the NestJS unit repository since) creates the building's Property and
   // sets Building.propertyId on the FIRST unit write to a building that has none - a data-dependent
   // write (classes.json conditionalModels). So /buildings bulk-creates on Hodan Towers and creates
   // one unit on Waberi Heights, each the first unit write to its building, and both show it; the
