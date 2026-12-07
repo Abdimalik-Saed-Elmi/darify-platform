@@ -45,7 +45,8 @@ import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } fro
 import { mountLane } from "./lane-mounts";
 import { measureServingTree, servingTreeLine, type ServingTree } from "./serving-tree";
 import { enumerateRouteTable, type RouteRegistration } from "../ab-comparator/route-table";
-import { registerHandover } from "@/gateway/handover";
+import { registerHandover, type LegacyErrorHandler } from "@/gateway/handover";
+import { createLegacyGlobalErrorHandler } from "@/legacy-global-error-handler";
 import { PortedRoutesModule } from "@/routes/nest/ported-routes";
 import { routeTableWithPorted } from "./ported-claims";
 
@@ -150,11 +151,13 @@ async function main() {
    *     app's (helmet, CORS, the rate limiter ...), which this harness has never mounted;
    *   - `authenticate` is the header authentication above, not the JWT check.
    * Every other guard (requireWritableCompany, authorize / checkRole, requireManagerScope) is the module's
-   * own. An error a Nest route lets escape goes on to Express's default handler, as it would on this app.
+   * own. #104 (the #135 review): an error a Nest route lets escape is answered by THE LEGACY GLOBAL ERROR
+   * HANDLER (src/legacy-global-error-handler.ts), the one production hands the gateway - not by Express's
+   * default HTML handler - now that reads have moved. Its CORS whitelist is empty: this harness mounts no CORS.
    */
   registerHandover(app, {
     modules: [PortedRoutesModule.register({ front: [jsonBody, servedFromLine], authenticate: harnessAuthenticate })],
-    errorHandler: (err, _req, _res, next) => next(err),
+    errorHandler: createLegacyGlobalErrorHandler([]) as unknown as LegacyErrorHandler,
   });
 
   // ---- the application's own routers, at the application's own paths -------------------------
