@@ -176,10 +176,12 @@ for (const s of file.scenarios) {
 // The declared model set: P2-01's pinned inventory, observed models plus conditional ones.
 const inventoryPath = path.resolve(API_ROOT, INVENTORY);
 const inventory = JSON.parse(fs.readFileSync(inventoryPath, "utf8")) as { writes?: unknown[]; registrations?: unknown[] } & Record<string, unknown>;
-type InvEntry = { key: string; observed?: { models: string[] }; conditionalModels?: string[] };
+// #108: P2-01's inventory writes a conditional set as an object ({ models, when, metByThisRequest }) on the unit
+// creates; until then every entry was a model name. Both forms are read as the model names they declare.
+type InvEntry = { key: string; observed?: { models: string[] }; conditionalModels?: Array<string | { models: string[] }> };
 const invEntries = (Object.values(inventory).find((v) => Array.isArray(v) && (v as InvEntry[]).some((e) => e && (e as InvEntry).key === file.route)) ?? []) as InvEntry[];
 const invEntry = invEntries.find((e) => e.key === file.route) ?? cannot(`${file.route} is not in ${INVENTORY}`);
-const DECLARED = [...new Set([...(invEntry.observed?.models ?? []), ...(invEntry.conditionalModels ?? [])])].sort();
+const DECLARED = [...new Set([...(invEntry.observed?.models ?? []), ...(invEntry.conditionalModels ?? []).flatMap((c) => (typeof c === "string" ? [c] : c.models))])].sort();
 if (!DECLARED.length) cannot(`${file.route} has no observed model set in ${INVENTORY}`);
 for (const m of DECLARED) if (!file.naturalKeys[m]) cannot(`declared model ${m} has no natural key in ${SCENARIOS}`);
 for (const s of file.scenarios) {

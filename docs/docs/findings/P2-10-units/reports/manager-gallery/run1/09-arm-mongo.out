@@ -1,0 +1,78 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27808 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 5676a21d182520de2f380a1aa8c0c1526879e919 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4863
+uploadFile called with: {
+  fileName: 'building-gallery-1.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Lobby.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ee8/gallery 200 139.059ms
+uploadFile called with: {
+  fileName: 'Roof.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Stairs.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ee2/gallery 200 83.600ms
+uploadFile called with: {
+  fileName: 'Hall.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5938cb73743928a01edc/gallery 200 56.492ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5938cb73743928a01ed6/gallery 400 33.709ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd598fcb73743928a02bb3/gallery 403 18.067ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5938cb73743928a01ea4/gallery 403 82.712ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 401 0.520ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 401 3.062ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 401 1.806ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.381ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 401 0.533ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 401 4.666ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 5.803ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 500 1.832ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 14.876ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 12.629ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 10.983ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 5.716ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 44.696ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 11.876ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 13.743ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 13.408ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 403 11.968ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/gallery 404 24.319ms

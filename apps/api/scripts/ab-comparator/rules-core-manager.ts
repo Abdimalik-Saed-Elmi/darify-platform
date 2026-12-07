@@ -196,7 +196,7 @@ export const CORE_MANAGER_RULES: NormalisationRule[] = [
    * differences and buries whatever else is there.
    *
    * reportOrder is set on every one of them, because every one of these lists comes from a
-   * handler that orders it EXPLICITLY (BuildingUnitController.ts:343, BuildingController.ts:286,
+   * handler that orders it EXPLICITLY (BuildingUnitController.ts:343 - since #108 the NestJS unit repository -, BuildingController.ts:286,
    * BuildingMaintenanceController.ts:78, UnitCompanyController.ts:198,
    * OwnerFinanceController.ts:206, UnitAssignmentController.ts:50/232/388/649/662,
    * OwnerProfileController.ts:94/269, OwnerController.ts:45/136/199, OwnershipController.ts:63,

@@ -6,7 +6,7 @@
  *
  *     app.use("/api/v1/admin", adminRoutes)
  *     adminRoutes.use("/buildings", buildingCoreRoutes)                       (admin/index.ts:197)
- *     adminRoutes.use("/buildings/:buildingId/units", buildingUnitsRoutes)    (admin/index.ts:198)
+ *     adminRoutes.use("/buildings/:buildingId/units", buildingUnitsRoutes)    (admin/index.ts:198; NestJS since #108)
  *
  * so the handlers, the validation and the services under them are the real ones. ONE handler set
  * serves both sides; the only thing that differs between the two runs is which client

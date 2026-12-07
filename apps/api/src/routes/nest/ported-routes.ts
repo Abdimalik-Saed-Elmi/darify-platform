@@ -27,6 +27,21 @@ import { PersonModule } from "@/areas/core/person/person.module";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 import { UnitTypeModule } from "@/areas/core/unit-type/unit-type.module";
 import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
+import { UnitModule } from "@/areas/core/unit/unit.module";
+import type { UnitPlanLimits } from "@/areas/core/unit/application/unit-ports";
+import {
+  BUILDING_UNIT_BY_ID_ROUTES,
+  BUILDING_UNITS_BULK_ROUTES,
+  BUILDING_UNITS_ROUTES,
+  COMPANY_UNIT_BY_ID_ROUTES,
+  COMPANY_UNITS_ROUTES,
+  UNIT_GALLERY_UPLOAD_ROUTES,
+  UNIT_IMAGE_UPLOAD_ROUTES,
+  UNITS_BULK_ASSIGN_TYPE_ROUTES,
+} from "@/areas/core/unit/presentation/unit.routes";
+import { pmUnitFacts } from "@/areas/pm/unit-facts";
+import { activeCompanyCurrency } from "@/services/company-currency";
+import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -125,6 +140,67 @@ function unitTypeRoutesOf(mount: "admin" | "manager"): Array<{ path: string; met
   ];
 }
 
+/**
+ * #108: the unit routes of the three building-unit registrations (Building.Routes.ts buildUnitsRoutes, mounted at
+ * /admin/buildings/:buildingId/units, its alias /admin/branches/:branchId/units, and /manager/buildings/:buildingId/units)
+ * and of /units on both mounts (UnitCompany.Routes.ts) - except the two picture uploads, which have a chain of their
+ * own (unitUploadRoutesOf). Each pair bound EXACTLY ONCE, HEAD not of its own - as facilityRoutesOf says.
+ */
+function buildingUnitRoutesOf(mount: "admin" | "branches" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: BUILDING_UNITS_ROUTES[mount], method: RequestMethod.GET },
+    { path: BUILDING_UNITS_BULK_ROUTES[mount], method: RequestMethod.POST },
+    { path: BUILDING_UNITS_ROUTES[mount], method: RequestMethod.POST },
+    { path: BUILDING_UNIT_BY_ID_ROUTES[mount], method: RequestMethod.GET },
+    { path: BUILDING_UNIT_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+    { path: BUILDING_UNIT_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+  ];
+}
+function companyUnitRoutesOf(mount: "admin" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: COMPANY_UNITS_ROUTES[mount], method: RequestMethod.GET },
+    { path: UNITS_BULK_ASSIGN_TYPE_ROUTES[mount], method: RequestMethod.POST },
+    { path: COMPANY_UNIT_BY_ID_ROUTES[mount], method: RequestMethod.GET },
+  ];
+}
+/**
+ * #108 C2, C3: the picture uploads. UnitCompany.Routes.ts ran multer (companyDocumentsUpload) and the content check
+ * AFTER the mount's guards, on these two paths only; so their chain is the mount's with those two after it - bound
+ * instead of the mount's chain, not beside it, so the rate limiter still counts once. A multer or content-check
+ * error goes to next(err) and LegacyErrorFilter, the legacy global handler, as it went on Express (the upload error
+ * middleware sat ahead of the routes there too, and never saw it).
+ */
+function unitUploadRoutesOf(mount: "admin" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: UNIT_IMAGE_UPLOAD_ROUTES[mount], method: RequestMethod.POST },
+    { path: UNIT_GALLERY_UPLOAD_ROUTES[mount], method: RequestMethod.POST },
+  ];
+}
+
+/** #108: the building-unit templates with a :param (the list and bulk paths carry :buildingId too). */
+function unitParamTemplatesOf(mount: "admin" | "branches" | "manager"): string[] {
+  return [BUILDING_UNITS_ROUTES[mount], BUILDING_UNITS_BULK_ROUTES[mount], BUILDING_UNIT_BY_ID_ROUTES[mount]];
+}
+
+/**
+ * #108: the subscription's unit limit, for core's unit module. utils/plan-limits is billing's, which core may not
+ * read (areas.ts), so the root adapts it: the PlanLimitError the Express handlers caught becomes the refusal they
+ * answered; any other error is thrown on, as they threw it on.
+ */
+const unitPlanLimits: UnitPlanLimits = {
+  async refusal(companyId, requested) {
+    try {
+      await checkPlanLimit(companyId, "units", requested);
+      return null;
+    } catch (e) {
+      if (e instanceof PlanLimitError) {
+        return { message: e.message, code: e.code, limit: e.limit, current: e.current, planName: e.planName, requested: e.requested };
+      }
+      throw e;
+    }
+  },
+};
+
 /** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
@@ -136,6 +212,7 @@ export class PortedRoutesModule implements NestModule {
         BuildingModule.register({ companyWritability, pmDependents: pmBuildingDependents }),
         PersonModule.register({ companyWritability }),
         UnitTypeModule.register({ companyWritability }),
+        UnitModule.register({ companyWritability, pmFacts: pmUnitFacts, planLimits: unitPlanLimits, companyCurrency: activeCompanyCurrency }),
       ],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
@@ -155,6 +232,7 @@ export class PortedRoutesModule implements NestModule {
     // (Building.Routes.ts: router.post("/upload/:buildingId/image", companyDocumentsUpload,
     // validateUploadedFileContent, handler)), so their chain is the mount's with those two appended. A multer
     // error goes on to LegacyErrorFilter - the legacy global handler - as it went there from the router.
+    // #108 (C2/C3): the unit picture uploads' chains are the same - the mount's guards, then that multer and content check.
     const ROUTE_UPLOAD = [companyDocumentsUpload, validateUploadedFileContent] as express.RequestHandler[];
     const adminUpload = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN), ...ROUTE_UPLOAD]);
     const managerUpload = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope, ...ROUTE_UPLOAD]);
@@ -176,6 +254,13 @@ export class PortedRoutesModule implements NestModule {
         PERSON_BY_ID_ROUTE,
         // #105: /unit-types/<raw> (recorded in unit-types-handover.test.ts).
         UNIT_TYPE_BY_ID_ROUTES.admin,
+        // #108: a raw :buildingId / :branchId failed the units mount's decode, a raw :unitId the router's
+        // (recorded in units-handover.test.ts).
+        ...unitParamTemplatesOf("admin"),
+        ...unitParamTemplatesOf("branches"),
+        COMPANY_UNIT_BY_ID_ROUTES.admin,
+        UNIT_IMAGE_UPLOAD_ROUTES.admin,
+        UNIT_GALLERY_UPLOAD_ROUTES.admin,
         // #107 (B2/B3): the decode failed at the route's match, before its multer - so the mount's chain alone runs.
         BUILDING_PICTURE_ROUTES.cover.admin,
         BUILDING_PICTURE_ROUTES.cover.branches,
@@ -189,6 +274,10 @@ export class PortedRoutesModule implements NestModule {
         BUILDING_TOGGLE_STATUS_ROUTES.manager,
         BUILDING_BY_ID_ROUTES.manager,
         UNIT_TYPE_BY_ID_ROUTES.manager,
+        ...unitParamTemplatesOf("manager"),
+        COMPANY_UNIT_BY_ID_ROUTES.manager,
+        UNIT_IMAGE_UPLOAD_ROUTES.manager,
+        UNIT_GALLERY_UPLOAD_ROUTES.manager,
         BUILDING_PICTURE_ROUTES.cover.manager,
         BUILDING_PICTURE_ROUTES.gallery.manager,
       ]),
@@ -205,7 +294,12 @@ export class PortedRoutesModule implements NestModule {
       { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.PUT },
       // #105: every unit-type route of the admin mount.
       ...unitTypeRoutesOf("admin"),
+      // #108: the units of a Building (and its /branches alias), and the Company's units.
+      ...buildingUnitRoutesOf("admin"),
+      ...buildingUnitRoutesOf("branches"),
+      ...companyUnitRoutesOf("admin"),
     );
+    consumer.apply(adminUpload).forRoutes(...unitUploadRoutesOf("admin"));
     consumer
       .apply(manager)
       .forRoutes(
@@ -214,7 +308,10 @@ export class PortedRoutesModule implements NestModule {
         { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.DELETE },
         { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.PUT },
         ...unitTypeRoutesOf("manager"),
+        ...buildingUnitRoutesOf("manager"),
+        ...companyUnitRoutesOf("manager"),
       );
+    consumer.apply(managerUpload).forRoutes(...unitUploadRoutesOf("manager"));
     consumer.apply(adminUpload).forRoutes(
       { path: BUILDING_PICTURE_ROUTES.cover.admin, method: RequestMethod.POST },
       { path: BUILDING_PICTURE_ROUTES.cover.branches, method: RequestMethod.POST },

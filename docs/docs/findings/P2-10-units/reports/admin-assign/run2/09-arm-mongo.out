@@ -1,0 +1,29 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27808 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 675ea01ee5b396b82de5b6ead2a99155ccf66d6b clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4863
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 404 108.898ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 404 15.921ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 11.915ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 400 17.181ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 400 14.361ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 400 12.588ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 400 12.351ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 400 13.014ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 400 13.415ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 401 0.702ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 401 1.581ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 401 1.572ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.282ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 401 0.812ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 401 5.121ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 10.563ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 500 1.763ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 6.743ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 10.636ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 14.025ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 9.952ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 18.019ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 14.230ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 11.743ms
+[12:00:00 PM] POST /api/v1/admin/units/bulk-assign-type 403 20.877ms

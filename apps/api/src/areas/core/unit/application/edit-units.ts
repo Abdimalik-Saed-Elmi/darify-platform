@@ -1,0 +1,173 @@
+import {
+  DUPLICATE_UNIT_NUMBER,
+  buildingNotFound,
+  isUniqueConstraintViolation,
+  refused,
+  unitAttributesFromType,
+  unitNotFound,
+  unitScalarUpdateData,
+  UnitRuleError,
+  validateUnitFloor,
+  validationRefused,
+  type Parser,
+  type UnitScalarPatchInput,
+} from "../domain/unit";
+import { assertBuildingInScope, assertMayUseUnits, assertWritable, isScoped, type CompanyWritability, type UnitActor } from "./unit-access";
+import type { UnitAuditTrail, UnitPmFacts, UnitRepository, UnitRow } from "./unit-ports";
+
+/**
+ * EDIT, DELETE AND RE-TYPE UNITS - the application services behind PUT and DELETE .../units/:unitId on the three
+ * building-unit registrations, and POST /units/bulk-assign-type on both mounts (issue #108).
+ *
+ * Extracted from the Express handlers updateUnit, deleteUnit (BuildingUnitController.ts) and bulkAssignUnitType
+ * (UnitCompanyController.ts), deleted with their registrations in the same PR, with their ORDER kept:
+ *   update  the manager's Building, the request schema (BEFORE the Unit is read), the live Unit (404), the live
+ *           Building (404), the floor the Unit will have, the facility, the catalogue type; then ONE transaction
+ *           writing the Unit and handing the changed rental values to pm; the audit row after it; a unit number
+ *           taken answers 409.
+ *   delete  the manager's Building, the live Unit (404), its live Ownerships and maintenance requests (400 while
+ *           any stands); then the Unit is MARKED deleted - nothing is removed - and the audit row written.
+ *   re-type the request schema, the live, active Unit Type (404), the live Units among the ids (404 none, 400 when
+ *           any is not the Company's), the manager's Building of EACH, then one updateMany and the audit row.
+ *
+ * THE MONEY TERM. A Unit's unitTypeId decides the Management Charge it resolves to when it has no override of its
+ * own (services/service-charge-rate.service.ts): bulk-assign-type changes it for every Unit it touches, so the next
+ * owner invoice run charges the new type's rate. The rate itself is not copied (unitAttributesFromType copies the
+ * type's name, rooms and size); serviceChargeOverride and the rents are written exactly as given on update. No money
+ * behaviour moves (#108).
+ *
+ * THE RULES ARE CHECKED HERE AS WELL AS IN THE ROUTE: permission and the manager's Building, the Company's
+ * writability through a port, and the request schema (the caller's parser).
+ */
+
+export const UPDATE_UNIT = Symbol("UPDATE_UNIT");
+export const DELETE_UNIT = Symbol("DELETE_UNIT");
+export const BULK_ASSIGN_UNIT_TYPE = Symbol("BULK_ASSIGN_UNIT_TYPE");
+
+type Request = { actor: UnitActor; companyId: string; ipAddress?: string; userAgent?: string };
+
+/** The fields updateUnit read from the parsed body (unitUpdateSchema's output). */
+export type UpdateUnitFields = UnitScalarPatchInput & { facilityId?: string | null; unitTypeId?: string | null };
+export type UpdateUnitInput = Request & { buildingId: string; unitId: string; body: unknown; parse: Parser<UpdateUnitFields> };
+
+export class UpdateUnit {
+  constructor(
+    private readonly units: UnitRepository,
+    private readonly audit: UnitAuditTrail,
+    private readonly companies: CompanyWritability,
+    private readonly pm: UnitPmFacts,
+  ) {}
+
+  async execute(input: UpdateUnitInput): Promise<UnitRow> {
+    const { actor, companyId, buildingId, unitId } = input;
+    assertMayUseUnits(actor, companyId);
+    assertBuildingInScope(actor, buildingId);
+    await assertWritable(this.companies, companyId);
+
+    const parsed = input.parse(input.body);
+    if (!parsed.ok) throw validationRefused(parsed.fieldErrors);
+
+    const existing = await this.units.findLiveInBuilding(companyId, buildingId, unitId);
+    if (!existing) throw unitNotFound();
+
+    const building = await this.units.liveBuilding(companyId, buildingId);
+    if (!building) throw buildingNotFound();
+
+    const body = parsed.data;
+    const floorToApply = body.floorNumber !== undefined ? body.floorNumber : (existing.floorNumber as number);
+    const floorError = validateUnitFloor(floorToApply, building.floors);
+    if (floorError) throw refused(floorError);
+
+    if (body.facilityId !== undefined && body.facilityId !== null && !(await this.units.facilityInCompany(body.facilityId, companyId))) {
+      throw refused("Facility not found, inactive, or not part of your company.");
+    }
+
+    let catalogTypeName: string | undefined;
+    if (body.unitTypeId) {
+      const type = await this.units.activeUnitType(body.unitTypeId, companyId);
+      if (!type) throw refused("Unit type not found, inactive, or not part of your company.");
+      catalogTypeName = type.name;
+    }
+
+    try {
+      const scalars = unitScalarUpdateData({ ...body, ...(catalogTypeName && body.unitType === undefined ? { unitType: catalogTypeName } : {}) });
+      const updated = await this.units.updateUnit(unitId, {
+        ...scalars,
+        ...(body.facilityId !== undefined && { facilityId: body.facilityId }),
+        ...(body.unitTypeId !== undefined && { unitTypeId: body.unitTypeId }),
+      });
+      await this.audit.unitUpdated(existing, updated, unitId, buildingId, { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent });
+      return this.pm.withDerivedOccupancy(updated);
+    } catch (e) {
+      if (isUniqueConstraintViolation(e)) throw new UnitRuleError("DUPLICATE_NUMBER", DUPLICATE_UNIT_NUMBER, 409);
+      throw e;
+    }
+  }
+}
+
+export type DeleteUnitInput = Request & { buildingId: string; unitId: string };
+
+export class DeleteUnit {
+  constructor(
+    private readonly units: UnitRepository,
+    private readonly audit: UnitAuditTrail,
+    private readonly companies: CompanyWritability,
+    private readonly pm: UnitPmFacts,
+  ) {}
+
+  async execute(input: DeleteUnitInput): Promise<void> {
+    const { actor, companyId, buildingId, unitId } = input;
+    assertMayUseUnits(actor, companyId);
+    assertBuildingInScope(actor, buildingId);
+    await assertWritable(this.companies, companyId);
+
+    const existing = await this.units.findLiveInBuilding(companyId, buildingId, unitId);
+    if (!existing) throw unitNotFound();
+
+    const ownershipCount = await this.units.liveOwnershipCount(unitId);
+    const maintenanceCount = await this.pm.liveMaintenanceCount(unitId);
+    if (ownershipCount > 0 || maintenanceCount > 0) {
+      throw refused(`Cannot delete unit: active ownerships (${ownershipCount}) or maintenance records (${maintenanceCount}).`);
+    }
+
+    await this.units.softDelete(unitId);
+    await this.audit.unitDeleted(existing, unitId, buildingId, { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent });
+  }
+}
+
+export type BulkAssignFields = { unitIds: string[]; unitTypeId: string };
+export type BulkAssignInput = Request & { body: unknown; parse: Parser<BulkAssignFields> };
+export type BulkAssignResult = { updatedCount: number; unitTypeId: string; unitTypeName: string };
+
+export class BulkAssignUnitType {
+  constructor(
+    private readonly units: UnitRepository,
+    private readonly audit: UnitAuditTrail,
+    private readonly companies: CompanyWritability,
+  ) {}
+
+  async execute(input: BulkAssignInput): Promise<BulkAssignResult> {
+    const { actor, companyId } = input;
+    assertMayUseUnits(actor, companyId);
+    await assertWritable(this.companies, companyId);
+
+    const parsed = input.parse(input.body);
+    if (!parsed.ok) throw validationRefused(parsed.fieldErrors);
+    const { unitIds, unitTypeId } = parsed.data;
+
+    const unitType = await this.units.activeUnitTypeRow(unitTypeId, companyId);
+    if (!unitType) throw new UnitRuleError("UNIT_TYPE_NOT_FOUND", "Unit type not found", 404);
+
+    const uniqueIds = [...new Set(unitIds)];
+    const units = await this.units.liveUnitsAmong(companyId, uniqueIds);
+    if (units.length === 0) throw new UnitRuleError("NO_MATCHING_UNITS", "No matching units found", 404);
+    if (units.length !== uniqueIds.length) throw refused("One or more units were not found in your company");
+
+    if (isScoped(actor)) for (const unit of units) assertBuildingInScope(actor, unit.buildingId);
+
+    const attrs = unitAttributesFromType(unitType);
+    const updatedCount = await this.units.assignUnitType(companyId, uniqueIds, unitType.id, attrs);
+    await this.audit.unitTypeBulkAssigned(unitType, uniqueIds, updatedCount, attrs, { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent });
+    return { updatedCount, unitTypeId: unitType.id, unitTypeName: unitType.name };
+  }
+}

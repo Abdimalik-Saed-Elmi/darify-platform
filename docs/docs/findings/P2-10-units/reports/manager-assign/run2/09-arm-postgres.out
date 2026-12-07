@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w108 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git b492c7cd8326bca37df3770f06cfc96fe42991a7 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4864
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 404 135.804ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 404 29.591ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 17.296ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 400 22.510ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 400 22.463ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 400 23.921ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 400 21.930ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 400 22.242ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 400 25.487ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 401 0.836ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 401 1.753ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 401 2.880ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.627ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 401 1.219ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 401 5.338ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 6.129ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 500 2.139ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 7.812ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 12.341ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 18.263ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 5.698ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 12.736ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 13.143ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 13.721ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 13.228ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 403 14.023ms
+[12:00:00 PM] POST /api/v1/manager/units/bulk-assign-type 404 14.678ms

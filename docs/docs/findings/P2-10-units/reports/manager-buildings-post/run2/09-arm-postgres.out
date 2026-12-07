@@ -1,0 +1,60 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w108 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git b492c7cd8326bca37df3770f06cfc96fe42991a7 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4864
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 195.933ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 97.692ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 60.023ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 219.734ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 254.698ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 211.995ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 189.434ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 206.432ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 201 173.594ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 409 52.023ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 24.048ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 31.849ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 26.012ms
+[12:00:00 PM] POST /api/v1/manager/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/units 403 14.477ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating unit:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w108\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w108\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 500 101.093ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 10.655ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 28.715ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 23.424ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 23.987ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 24.732ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 37.113ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 400 35.940ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 401 0.480ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 401 2.790ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 401 2.168ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.671ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 401 0.525ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 401 5.336ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 4.733ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 500 1.363ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 6.062ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 10.622ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 15.594ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 5.303ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 11.552ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 13.569ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 10.638ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 12.195ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 403 15.974ms
+[12:00:00 PM] POST /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units 404 19.348ms

@@ -7,7 +7,7 @@
 # Arms (each plant is applied, checked to have LANDED, judged, then reverted; a planted new file is
 # removed and checked gone; an edited file is checked back to its committed blob with git hash-object):
 #   clean           the committed tree                                   -> exit 0 from root and from apps/api/src/routes
-#   plant-import    a NEW test importing UnitCompanyController           -> exit 1, named in undecided and addedSincePinned
+#   plant-import    a NEW test importing OwnershipController             -> exit 1, named in undecided and addedSincePinned
 #   plant-http      a NEW scripts/ test that only names a module path    -> exit 1, named in undecided
 #   plant-walk      a NEW test that walks the real admin router          -> exit 1, named in undecided
 #   regenerate      --write while plant-import is in place               -> exit 1 (refuses: a reaching file is undecided)
@@ -40,8 +40,9 @@ REACH="$HERE/reach.json"
 BACKFILL="$API/src/areas/core/property/property-backfill.ts"
 MLANE="$API/scripts/postgres-boot/lanes/m2-hrm-branches-module.ts"
 # #105: UnitTypeCompanyController.ts is deleted (every unit-type route is NestJS's); the import and source-read
-# plants are aimed at the unit controller, a module controller still on Express.
-P_IMPORT="$API/src/controller/admin/unit/UnitCompanyController.p204plant.test.ts"
+# plants were aimed at the unit controller. #108: UnitCompanyController.ts is deleted too (every unit route is
+# NestJS's); they are aimed at OwnershipController.ts, a module controller still on Express (Phase 3).
+P_IMPORT="$API/src/controller/admin/unit/OwnershipController.p204plant.test.ts"
 P_HTTP="$API/scripts/p2/p204plant-http.test.ts"
 P_WALK="$API/src/routes/admin/p204plant-walk.test.ts"
 P_JOIN="$API/scripts/p2/p204plant-joined.test.ts"
@@ -84,13 +85,13 @@ done
 # ---- plant-import: a new test importing a module controller ----
 cat > "$P_IMPORT" <<'TS'
 import { describe, expect, it } from "vitest";
-import * as C from "./UnitCompanyController";
+import * as C from "./OwnershipController";
 describe("P2-04 plant", () => { it("reaches the handler", () => { expect(C).toBeTruthy(); }); });
 TS
 landed "$P_IMPORT"
-rc=$(run_gate "$REPO"); arm plant-import "" 1 undecided "UnitCompanyController.p204plant.test.ts" "$rc"
-arm plant-import-added "" 1 addedSincePinned "UnitCompanyController.p204plant.test.ts" "$rc"
-rc=$(run_gate "$API/src/routes"); arm plant-import /apps/api/src/routes 1 undecided "UnitCompanyController.p204plant.test.ts" "$rc"
+rc=$(run_gate "$REPO"); arm plant-import "" 1 undecided "OwnershipController.p204plant.test.ts" "$rc"
+arm plant-import-added "" 1 addedSincePinned "OwnershipController.p204plant.test.ts" "$rc"
+rc=$(run_gate "$API/src/routes"); arm plant-import /apps/api/src/routes 1 undecided "OwnershipController.p204plant.test.ts" "$rc"
 
 # ---- regenerate refuses while a reaching file is undecided ----
 rc=$(run_gate "$REPO" --write); arm regenerate "" 1 verdict REFUSED "$rc"
@@ -139,7 +140,7 @@ cat > "$P_READ" <<'TS'
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-describe("P2-04 plant", () => { it("scans a handler's source", () => { const t = fs.readFileSync(path.join(__dirname, "..", "..", "controller", "admin", "unit", "UnitCompanyController.ts"), "utf8"); expect(t.length).toBeGreaterThan(0); }); });
+describe("P2-04 plant", () => { it("scans a handler's source", () => { const t = fs.readFileSync(path.join(__dirname, "..", "..", "controller", "admin", "unit", "OwnershipController.ts"), "utf8"); expect(t.length).toBeGreaterThan(0); }); });
 TS
 landed "$P_READ"
 rc=$(run_gate "$REPO"); arm plant-joined-source-read "" 1 undecided "src/architecture/p204plant-read.test.ts" "$rc"

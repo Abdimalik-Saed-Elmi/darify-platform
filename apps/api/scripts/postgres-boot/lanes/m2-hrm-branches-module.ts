@@ -10,10 +10,15 @@
 import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
-import { buildingUnitsRoutes } from "@/routes/admin/building/Building.Routes";
 import { authorize } from "@/middlewares/auth";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import branchRoutes from "@/routes/admin/branch/Branch.Routes";
+
+/**
+ * #108: the two unit reads of the /branches alias are served by NestJS (src/areas/core/unit, through
+ * src/routes/nest/ported-routes.ts); their Express router (Building.Routes.ts buildUnitsRoutes) is deleted.
+ */
+export const ported = ["GET /api/v1/admin/branches/:branchId/units", "GET /api/v1/admin/branches/:branchId/units/:unitId"] as const;
 
 export function mount(app: Express): void {
   /*
@@ -28,7 +33,7 @@ export function mount(app: Express): void {
   const admin = Router();
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
-  admin.use("/branches/:branchId/units", buildingUnitsRoutes); // admin/index.ts:206
+  // #108: /branches/:branchId/units (admin/index.ts:206) is served by NestJS; see `ported`.
   admin.use("/branches", branchRoutes); // admin/index.ts:210
   app.use("/api/v1/admin", admin);
 }

@@ -1,0 +1,75 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w108 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git b492c7cd8326bca37df3770f06cfc96fe42991a7 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4864
+uploadFile called with: {
+  fileName: 'building-gallery-1.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Lobby.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/admin/units/upload/cmbvrx78lu93zdm7gpwa7fmzs/gallery 200 132.522ms
+uploadFile called with: {
+  fileName: 'Roof.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Stairs.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/admin/units/upload/cy6gwziqd4evhbo1qht0wzin6/gallery 200 47.735ms
+uploadFile called with: {
+  fileName: 'Hall.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/admin/units/upload/cu6islcam22mpo9u11iquv4gv/gallery 200 29.686ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/csufeiihx3t74r88mfkntqx6s/gallery 400 22.637ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/cu5de940fc4n7a42fpjq2546o/gallery 404 21.966ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 401 0.468ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 401 2.727ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 401 1.597ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.934ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 401 1.069ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 401 5.181ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 4.495ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 500 3.321ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 6.255ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 9.935ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 12.816ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 10.880ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 13.506ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 11.060ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 11.860ms
+[12:00:00 PM] POST /api/v1/admin/units/upload/c1ufni64hi92p50ekse26vgx4/gallery 403 15.881ms
