@@ -18,17 +18,21 @@ import { readCompanyCountry } from "@/areas/platform/company-country";
 import * as C from "./BuildingController";
 import { BuildingController as NestBuildingController } from "@/areas/core/building/presentation/building.controller";
 import { UpdateBuilding } from "@/areas/core/building/application/update-building";
+import { CreateBuilding } from "@/areas/core/building/application/create-building";
 import { PrismaBuildingRepository } from "@/areas/core/building/infrastructure/prisma-building.repository";
 import { AuditLogBuildingTrail } from "@/areas/core/building/infrastructure/audit-log.building-audit-trail";
 
 // #107 (B5): PUT /buildings/:buildingId is NestJS's now; the edit calls go through its controller and service,
 // wired as building.module.ts wires them (the Company writable: its guard is the route's, not under test here).
+// #109 (B1): so is POST /buildings - the registration calls go through CreateBuilding, the plan never refusing here.
+const companies = { readOnlyReason: async () => null };
 const nest = new NestBuildingController(
   undefined as never,
   undefined as never,
-  new UpdateBuilding(new PrismaBuildingRepository(), new AuditLogBuildingTrail(), { readOnlyReason: async () => null }),
+  new UpdateBuilding(new PrismaBuildingRepository(), new AuditLogBuildingTrail(), companies),
   undefined as never,
   undefined as never,
+  new CreateBuilding(new PrismaBuildingRepository(), new AuditLogBuildingTrail(), companies, { refusal: async () => null }),
 );
 const updateBuilding = (req: never, res: never) => nest.update(req, res);
 
@@ -55,7 +59,7 @@ function call(handler: (req: never, res: never) => Promise<unknown> | unknown, p
 const MOGADISHU = { latitude: 2.0371, longitude: 45.3438, accuracyM: 8 };
 
 async function register(body: Record<string, unknown> = {}) {
-  const r = await call(C.createBuilding, {}, { name: "Waberi Heights", ...body });
+  const r = await call((req: never, res: never) => nest.create(req, res), {}, { name: "Waberi Heights", ...body });
   return r;
 }
 

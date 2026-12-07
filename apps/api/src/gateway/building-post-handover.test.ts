@@ -485,7 +485,7 @@ describe("#109: POST /branches is retired - the ownerless registration door answ
     }
     const now = (i: number) => ({ status: retiredGateway[i].answer.status, body: JSON.parse(retiredGateway[i].answer.body.toString("utf8") || "null") });
     // An administrator now meets the legacy 404; the admin mount's guards still answer first.
-    for (const i of [0, 1, 2, 5]) expect(now(i), RETIRED[i].name).toEqual({ status: 404, body: expect.objectContaining({ success: false, error: "Route not found" }) });
+    for (const i of [0, 1, 2, 5]) expect(now(i), RETIRED[i].name).toEqual({ status: 404, body: { error: "Route not found", path: RETIRED[i].path } });
     expect(now(3).status).toBe(401);
     expect(now(4)).toMatchObject({ status: 403, body: { code: "INSUFFICIENT_PERMISSIONS" } });
   });

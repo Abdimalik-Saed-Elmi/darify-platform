@@ -2,15 +2,27 @@ import { Controller, Delete, Inject, Patch, Post, Put, Req, Res } from "@nestjs/
 import type { Request, Response } from "express";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { buildingUpdateSchema } from "@/validation/admin/building/BuildingValidation";
-import { BuildingHasDependenciesError, BuildingRuleError, type BuildingEdit, type BuildingPicture } from "../domain/building";
+import { buildingCreateSchema, buildingUpdateSchema } from "@/validation/admin/building/BuildingValidation";
+import {
+  BuildingHasDependenciesError,
+  BuildingPlanLimitError,
+  BuildingRuleError,
+  MANAGER_CREATE_FORBIDDEN,
+  type BuildingEdit,
+  type BuildingPicture,
+  type BuildingRegistration,
+} from "../domain/building";
 import { assertMayEditBuilding, type BuildingActor } from "../application/building-access";
 import { UPDATE_BUILDING, type UpdateBuilding } from "../application/update-building";
 import { UPLOAD_BUILDING_COVER, UPLOAD_BUILDING_GALLERY, type UploadBuildingCover, type UploadBuildingGallery } from "../application/upload-building-pictures";
 import { TOGGLE_BUILDING_STATUS, type ToggleBuildingStatus } from "../application/toggle-building-status";
 import { DELETE_BUILDING, type DeleteBuilding } from "../application/delete-building";
-import { BUILDING_BY_ID_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "./building.routes";
+import { CREATE_BUILDING, type CreateBuilding } from "../application/create-building";
+import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "./building.routes";
 import {
+  BUILDING_CREATE_FAILED,
+  buildingCreated,
+  buildingPlanLimitRefused,
   BUILDING_COVER_FAILED,
   BUILDING_DELETE_FAILED,
   BUILDING_GALLERY_FAILED,
@@ -53,7 +65,69 @@ export class BuildingController {
     @Inject(UPDATE_BUILDING) private readonly updateBuilding: UpdateBuilding,
     @Inject(UPLOAD_BUILDING_COVER) private readonly uploadBuildingCover: UploadBuildingCover,
     @Inject(UPLOAD_BUILDING_GALLERY) private readonly uploadBuildingGallery: UploadBuildingGallery,
+    @Inject(CREATE_BUILDING) private readonly createBuilding: CreateBuilding,
   ) {}
+
+  /**
+   * POST /api/v1/admin/buildings (B1, #109), answering what createBuilding answered, in its order:
+   *
+   *   no Company on the user            -> 400 "Company ID required" (the kernel's getCompanyIdOrRespond)
+   *   the request schema refuses        -> 400 { success:false, error: <zod fieldErrors> } (buildingCreateSchema)
+   *   the plan's Buildings are all used -> 403 { success:false, error, code: PLAN_LIMIT_EXCEEDED, limit, current, planName, requested }
+   *   a second head office              -> 400 "Company already has a head office building"
+   *   a refused pin                     -> 400 { success:false, error, code: PIN_INVALID | PIN_OUT_OF_COUNTRY }
+   *   Units asked for without counts,
+   *   without floors, or over 500       -> 400 { success:false, error } in the handler's words
+   *   registered                        -> 201 { success, data: <row>, message: "<label> created successfully", unitsCreated }
+   *   anything else - a failure after the Building is saved included -> 500 "Failed to create building", logged as before.
+   *
+   * The legacy /branches alias's POST is retired (the owner's ruling of 6 Dec) and not served here; the label stays
+   * resourceLabel's, which reads the whole originalUrl (a /buildings path whose query names /branches says Branch).
+   */
+  @Post(BUILDING_CREATE_ROUTES.admin)
+  async create(@Req() req: GuardedRequest, @Res() res: Response): Promise<void> {
+    const label = labelOf(req);
+    try {
+      const companyId = getCompanyIdOrRespond(req, res);
+      if (!companyId) return;
+
+      const parsed = buildingCreateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json(buildingValidationRefused(parsed.error.flatten().fieldErrors));
+        return;
+      }
+
+      const { building, unitsCreated } = await this.createBuilding.execute({
+        actor: actorOf(req),
+        companyId,
+        registration: parsed.data as BuildingRegistration,
+        ipAddress: req.ip,
+        userAgent: req.get("User-Agent"),
+      });
+      res.status(201).json(buildingCreated(building, label, unitsCreated));
+    } catch (error) {
+      if (error instanceof BuildingPlanLimitError) {
+        res.status(403).json(buildingPlanLimitRefused(error.refusal));
+        return;
+      }
+      if (error instanceof BuildingRuleError) {
+        answerRule(res, error, label);
+        return;
+      }
+      logger.error("Error creating building:", error);
+      res.status(500).json(buildingRefused(BUILDING_CREATE_FAILED));
+    }
+  }
+
+  /**
+   * POST /api/v1/manager/buildings (#109): the manager router's create stub - behind the manager mount's guards, an
+   * inline 403 that reads nothing, the body included (Building.Routes.ts at the pinned ref). CreateBuilding refuses
+   * a manager with the same words and code for a caller that passes no route.
+   */
+  @Post(BUILDING_CREATE_ROUTES.manager)
+  refuseManagerRegistration(@Res() res: Response): void {
+    res.status(403).json(buildingRefused(MANAGER_CREATE_FORBIDDEN, "MANAGER_CREATE_BUILDING_FORBIDDEN"));
+  }
 
   /**
    * PATCH .../:buildingId/toggle-status (B4), answering what toggleBuildingStatus answered:
@@ -323,16 +397,19 @@ function actorOf(req: GuardedRequest): BuildingActor {
 
 /**
  * A rule refusal. On the HTTP path only BUILDING_ACCESS_DENIED (a manager's Building out of scope, the
- * Express handler's own refusal), NOT_FOUND and the edit's own refusals (HEAD_OFFICE_TAKEN, PIN_*) can reach
- * here: the guards and the request schema refuse the rest first.
+ * Express handler's own refusal), NOT_FOUND and the edit's and the registration's own refusals (HEAD_OFFICE_TAKEN,
+ * PIN_*, AUTO_GENERATE_REFUSED) can reach here: the guards and the request schema refuse the rest first.
+ * MANAGER_CREATE_BUILDING_FORBIDDEN and NOT_PERMITTED are a caller without a route's (CreateBuilding asks again).
  */
 function answerRule(res: Response, e: BuildingRuleError, label: BuildingLabel): void {
   if (e.code === "NOT_FOUND") {
     res.status(404).json(buildingNotFound(label));
   } else if (e.code === "BUILDING_ACCESS_DENIED") {
     res.status(403).json(buildingRefused(e.message, e.code));
-  } else if (e.code === "HEAD_OFFICE_TAKEN") {
+  } else if (e.code === "HEAD_OFFICE_TAKEN" || e.code === "AUTO_GENERATE_REFUSED") {
     res.status(400).json(buildingRefused(e.message));
+  } else if (e.code === "MANAGER_CREATE_BUILDING_FORBIDDEN") {
+    res.status(403).json(buildingRefused(e.message, e.code));
   } else if (e.code === "PIN_INVALID" || e.code === "PIN_OUT_OF_COUNTRY") {
     // pinRefusal (BuildingController.ts at the pinned ref): the words and the code.
     res.status(400).json(buildingRefused(e.message, e.code));

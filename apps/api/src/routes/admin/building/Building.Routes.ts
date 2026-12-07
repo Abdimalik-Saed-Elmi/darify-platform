@@ -2,7 +2,6 @@ import { Router } from "express";
 import { registerCompanyCountryReader } from "@/areas/core/address/company-country-port";
 import { readCompanyCountry } from "@/areas/platform/company-country";
 import {
-  createBuilding,
   getAllBuildings,
   getBuildingById,
   getBuildingLocation,
@@ -14,26 +13,14 @@ import {
 registerCompanyCountryReader(readCompanyCountry);
 // ----- end brief 17 -----
 
-function buildCoreRoutes(
-  useBranchId: boolean,
-  options: { allowCreate?: boolean } = {},
-): Router {
+function buildCoreRoutes(useBranchId: boolean): Router {
   const router = Router();
   const id = useBranchId ? ":branchId" : ":buildingId";
-  const allowCreate = options.allowCreate !== false;
 
   router.get("/", getAllBuildings);
-  if (allowCreate) {
-    router.post("/", createBuilding);
-  } else {
-    router.post("/", (_req, res) => {
-      res.status(403).json({
-        success: false,
-        error: "Building managers cannot create buildings",
-        code: "MANAGER_CREATE_BUILDING_FORBIDDEN",
-      });
-    });
-  }
+  // #109: POST / left the canonical /buildings router and the manager router (its inline 403 stub) for NestJS
+  // (src/areas/core/building, wired in src/routes/nest/ported-routes.ts); on the legacy /branches alias it is
+  // RETIRED by the owner's ruling of 6 Dec - the ownerless registration door - and nothing serves it.
   // #107: POST /upload/:buildingId/image and /gallery left all three routers this factory builds for NestJS
   // (src/areas/core/building), with the route's own multer and content check (src/routes/nest/ported-routes.ts).
   router.get(`/${id}/report`, getBuildingReport);
@@ -51,10 +38,8 @@ function buildCoreRoutes(
 /** Canonical `/api/v1/admin/buildings` routes */
 export const buildingCoreRoutes = buildCoreRoutes(false);
 
-/** Manager portal: same building APIs without POST create */
-export const managerBuildingCoreRoutes = buildCoreRoutes(false, {
-  allowCreate: false,
-});
+/** Manager portal: the same building reads (#109: its POST create stub is NestJS's) */
+export const managerBuildingCoreRoutes = buildCoreRoutes(false);
 
 /** Legacy `/api/v1/admin/branches` routes (same handlers, `:branchId` param) */
 export const branchCoreRoutes = buildCoreRoutes(true);

@@ -61,3 +61,25 @@ export const buildingGalleryUploaded = (data: Array<{ id: string; url: string; n
   message: `${data.length} gallery image(s) uploaded successfully`,
 });
 export const BUILDING_GALLERY_FAILED = "Failed to upload gallery images";
+
+/** 201: the registered row and how many Units were generated, in the label's words (#109, B1). */
+export type BuildingCreatedResponse = { success: true; data: BuildingRecord; message: string; unitsCreated: number };
+export const buildingCreated = (data: BuildingRecord, label: BuildingLabel, unitsCreated: number): BuildingCreatedResponse => ({
+  success: true,
+  data,
+  message: `${label} created successfully`,
+  unitsCreated,
+});
+export const BUILDING_CREATE_FAILED = "Failed to create building";
+
+/** 403: the subscription's limit, every field of it, in the order createBuilding answered them. */
+export type BuildingPlanLimitResponse = { success: false; error: string; code: string; limit: number; current: number; planName: string | null; requested: number };
+export const buildingPlanLimitRefused = (r: { message: string; code: string; limit: number; current: number; planName: string | null; requested: number }): BuildingPlanLimitResponse => ({
+  success: false,
+  error: r.message,
+  code: r.code,
+  limit: r.limit,
+  current: r.current,
+  planName: r.planName,
+  requested: r.requested,
+});

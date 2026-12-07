@@ -30,6 +30,7 @@ const nest = new NestBuildingController(
   undefined as never,
   new UploadBuildingCover(new PrismaBuildingRepository(), new ObjectStoreBuildingPictures(), writable),
   new UploadBuildingGallery(new PrismaBuildingRepository(), new ObjectStoreBuildingPictures(), writable),
+  undefined as never,
 );
 const uploadBuildingImage = (req: never, res: never) => nest.uploadCover(req, res);
 const uploadBuildingGallery = (req: never, res: never) => nest.uploadGallery(req, res);

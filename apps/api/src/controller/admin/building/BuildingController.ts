@@ -1,5 +1,4 @@
 import { Request as ExpressRequest, Response } from "express";
-import { createRentalProfileForNewUnit } from "@/areas/core/unit-rental-compat";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import {
@@ -12,38 +11,19 @@ import {
   UserRole,
 } from "@prisma/client";
 import logger from "@/utils/logger";
-import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { resolveBuildingId } from "@/utils/building-access";
 import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
-import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
-import {
-  buildingCreateSchema,
-  buildingListQuerySchema,
-} from "@/validation/admin/building/BuildingValidation";
+import { buildingListQuerySchema } from "@/validation/admin/building/BuildingValidation";
 import { getDashboardFinancials } from "@/services/report/dashboard-financials.service";
-import { createPropertyForBuildingTx } from "@/areas/core/property/property.service";
-import { createBuildingAddressTx } from "@/areas/core/address/address.service";
 // ----- brief 17 -----
 import { BuildingNotFoundError } from "@/areas/core/building-role.service";
-import {
-  readBuildingLocation,
-  setAddressPin,
-  validateBuildingPin,
-  PinInvalidError,
-  PinOutOfCountryError,
-  type BuildingPinInput,
-} from "@/areas/core/address/building-pin.service";
+import { readBuildingLocation } from "@/areas/core/address/building-pin.service";
 // ----- end brief 17 -----
 import {
   BUILDING_ADDRESS_ID_OMIT,
   rebuildBuildingAddressFields,
 } from "@/areas/core/address/building-address-compat";
-import {
-  generateUnitsFromConfig,
-  totalUnitsFromPerFloor,
-  type UnitNumberingScheme,
-} from "@/utils/unit-numbering";
 
 // ----- brief 17 (owner's ruling: uploaded building photographs render as broken images) -----
 // The function now lives in src/utils/uploaded-image-url.ts (the unit photographs use it too); it is
@@ -53,133 +33,12 @@ import { recordIdPattern } from "@/utils/record-id";
 export { browserUrlForUploadedImage };
 // ----- end brief 17 -----
 
-async function autoGenerateBuildingUnits(
-  buildingId: string,
-  propertyId: string,
-  companyId: string,
-  floors: number,
-  config: {
-    unitPrefix?: string;
-    numberingScheme?: UnitNumberingScheme;
-    startNumber?: number;
-    padLength?: number;
-    unitsPerFloor?: number[];
-    totalUnits?: number;
-    defaultFloor?: number;
-    defaultSizeSqft?: number;
-    defaultMonthlyRent?: number;
-  },
-) {
-  let unitsPerFloor: number[];
-
-  if (config.unitsPerFloor && config.unitsPerFloor.length > 0) {
-    unitsPerFloor = [...config.unitsPerFloor.slice(0, floors)];
-    while (unitsPerFloor.length < floors) unitsPerFloor.push(0);
-  } else if (config.totalUnits && config.totalUnits > 0) {
-    const defaultFloor = config.defaultFloor ?? 1;
-    if (defaultFloor < 1 || defaultFloor > floors) {
-      throw new Error(`Default floor must be between 1 and ${floors}`);
-    }
-    unitsPerFloor = Array(floors).fill(0);
-    unitsPerFloor[defaultFloor - 1] = config.totalUnits;
-  } else {
-    throw new Error("No units to generate — set per-floor unit counts or total units");
-  }
-
-  const generated = generateUnitsFromConfig({
-    numberingScheme: config.numberingScheme ?? "sequential",
-    unitPrefix: config.unitPrefix?.trim() ?? "",
-    startNumber: config.startNumber ?? 1,
-    padLength: config.padLength ?? 0,
-    unitsPerFloor,
-  });
-
-  if (generated.length === 0) {
-    throw new Error("No units to generate — set per-floor unit counts");
-  }
-  if (generated.length > 500) {
-    throw new Error("Maximum 500 units per auto-generation batch");
-  }
-
-  const sizeSqm = config.defaultSizeSqft;
-  const monthlyRent = config.defaultMonthlyRent;
-
-  const rows = generated.map((unit) => ({
-    unitNumber: unit.unitNumber,
-    floorNumber: unit.floorNumber,
-    unitType: "Other",
-    companyId,
-    buildingId,
-    propertyId,
-    ...(sizeSqm != null ? { sizeSqm } : {}),
-    ...(monthlyRent != null ? { monthlyRent } : {}),
-  }));
-
-  // Phase 0 step 9 (ADR-005): every new Unit gets its pm RentalProfile, in the same transaction as
-  // the Units (ledger review S7, D4), so no Unit can exist without one. The monthlyRent column is
-  // the ADR-018 mirror (unit-rental-compat.ts).
-  await prisma.$transaction(async (tx) => {
-    await tx.unit.createMany({ data: rows });
-    const created = await tx.unit.findMany({
-      where: { companyId, buildingId, unitNumber: { in: rows.map((r) => r.unitNumber) } },
-      select: { id: true, companyId: true },
-    });
-    for (const unit of created) {
-      await createRentalProfileForNewUnit(tx, unit, monthlyRent != null ? { monthlyRent } : {});
-    }
-  });
-  return generated.length;
-}
-
-function buildingDataFromBody(body: ReturnType<typeof buildingCreateSchema.parse>) {
-  const street = body.streetAddress ?? body.address;
-  const floors =
-    body.floors ??
-    (body.autoGenerate?.defaultFloor != null
-      ? Math.max(body.autoGenerate.defaultFloor, 1)
-      : 1);
-
-  return {
-    name: body.name,
-    code: body.code ?? null,
-    description: body.description ?? null,
-    buildingKind: body.buildingKind ?? undefined,
-    location: body.location ?? null,
-    address: street ?? null,
-    streetAddress: body.streetAddress ?? body.address ?? null,
-    city: body.city ?? null,
-    state: body.state ?? null,
-    postalCode: body.postalCode ?? null,
-    country: body.country ?? null,
-    phone: body.phone ?? null,
-    email:
-      body.email === undefined || body.email === ""
-        ? null
-        : String(body.email).trim(),
-    floors,
-    totalUnits: body.totalUnits ?? null,
-    yearBuilt: body.yearBuilt ?? null,
-    yearRenovated: body.yearRenovated ?? null,
-    parkingSpaces: body.parkingSpaces ?? null,
-    propertyManager: body.propertyManager ?? null,
-    managerPhone: body.managerPhone ?? null,
-    managerEmail: body.managerEmail ?? null,
-    notes: body.notes ?? null,
-    amenities: body.amenities ?? [],
-    isHeadOffice: body.isHeadOffice ?? false,
-  };
-}
+// #109: autoGenerateBuildingUnits and buildingDataFromBody left with createBuilding for NestJS
+// (src/areas/core/building: PrismaBuildingRepository.generateUnits, domain registrationColumns).
 
 // ----- brief 17 -----
 const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);
-
-/** A refused pin as the 400 it is (the words and the code); null when the error is not a pin refusal. */
-function pinRefusal(e: unknown, res: Response) {
-  if (e instanceof PinOutOfCountryError || e instanceof PinInvalidError) {
-    return res.status(400).json({ success: false, error: e.message, code: e.code });
-  }
-  return null;
-}
+// #109: pinRefusal (the create's pin refusal) left with createBuilding.
 // ----- end brief 17 -----
 
 interface Request extends ExpressRequest {
@@ -401,218 +260,8 @@ export const getBuildingById = async (req: Request, res: Response) => {
   }
 };
 
-export const createBuilding = async (req: Request, res: Response) => {
-  try {
-    if (req.managerScope) {
-      return res.status(403).json({
-        success: false,
-        error: "Building managers cannot create buildings",
-        code: "MANAGER_CREATE_BUILDING_FORBIDDEN",
-      });
-    }
-
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-
-    const parsed = buildingCreateSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        error: parsed.error.flatten().fieldErrors,
-      });
-    }
-
-    const body = parsed.data;
-    const label = resourceLabel(req);
-
-    try {
-      await checkPlanLimit(companyId, "buildings");
-    } catch (e) {
-      if (e instanceof PlanLimitError) {
-        return res.status(403).json({
-          success: false,
-          error: e.message,
-          code: e.code,
-          limit: e.limit,
-          current: e.current,
-        planName: e.planName,
-        requested: e.requested,
-        });
-      }
-      throw e;
-    }
-
-    if (body.isHeadOffice) {
-      const existingHeadOffice = await prisma.building.findFirst({
-        where: {
-          companyId,
-          isHeadOffice: true,
-          isDeleted: false,
-        },
-      });
-
-      if (existingHeadOffice) {
-        return res.status(400).json({
-          success: false,
-          error: "Company already has a head office building",
-        });
-      }
-    }
-
-    // ----- brief 17 -----
-    // A refused pin is refused before anything is saved.
-    if (body.pin) {
-      try {
-        await validateBuildingPin(companyId, body.pin as BuildingPinInput, body.country);
-      } catch (e) {
-        const refused = pinRefusal(e, res);
-        if (refused) return refused;
-        throw e;
-      }
-    }
-    // ----- end brief 17 -----
-
-    const emailClean =
-      body.email === undefined || body.email === ""
-        ? null
-        : String(body.email).trim();
-
-    if (body.autoGenerate?.enabled) {
-      const floors =
-        body.floors ??
-        (body.autoGenerate.unitsPerFloor?.length
-          ? body.autoGenerate.unitsPerFloor.length
-          : body.autoGenerate.defaultFloor != null
-            ? Math.max(body.autoGenerate.defaultFloor, 1)
-            : 1);
-
-      const perFloorTotal = body.autoGenerate.unitsPerFloor
-        ? totalUnitsFromPerFloor(body.autoGenerate.unitsPerFloor)
-        : 0;
-
-      if (!body.totalUnits && perFloorTotal < 1) {
-        return res.status(400).json({
-          success: false,
-          error:
-            "Total units or per-floor unit counts are required to auto-generate apartments",
-        });
-      }
-
-      if (!body.floors || body.floors < 1) {
-        return res.status(400).json({
-          success: false,
-          error: "Building floor count is required for auto-generation",
-        });
-      }
-
-      const unitCount = perFloorTotal > 0 ? perFloorTotal : (body.totalUnits ?? 0);
-      if (unitCount > 500) {
-        return res.status(400).json({
-          success: false,
-          error: "Maximum 500 units per auto-generation batch",
-        });
-      }
-
-      try {
-        await checkPlanLimit(companyId, "units", unitCount);
-      } catch (e) {
-        if (e instanceof PlanLimitError) {
-          return res.status(403).json({
-            success: false,
-            error: e.message,
-            code: e.code,
-            limit: e.limit,
-            current: e.current,
-          planName: e.planName,
-          requested: e.requested,
-          });
-        }
-        throw e;
-      }
-    }
-
-    const buildingData = buildingDataFromBody(body);
-
-    // Phase 0 step 3 (ADR-006): a new Building gets its own Property, as the backfill gave every
-    // existing one. propertyId is not in the response (FROZEN_RESPONSE_OMIT, ADR-018).
-    // Phase 0 step 4 (ADR-029): and its Address, from the same values as its old address fields.
-    const { building, propertyId } = await prisma.$transaction(async (tx) => {
-      const propertyId = await createPropertyForBuildingTx(tx, { companyId, name: buildingData.name });
-      const addressId = await createBuildingAddressTx(tx, { companyId, ...buildingData });
-      // brief 17: the pin goes on the Address, in the same transaction.
-      if (body.pin) await setAddressPin(tx, companyId, addressId, body.pin as BuildingPinInput);
-      const building = await tx.building.create({
-        data: {
-          ...buildingData,
-          buildingKind: body.buildingKind ?? undefined,
-          email: emailClean,
-          isActive: true,
-          companyId,
-          propertyId,
-          addressId,
-        },
-        omit: BUILDING_ADDRESS_ID_OMIT,
-      });
-      return { building, propertyId };
-    });
-    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
-    await rebuildBuildingAddressFields(prisma, [building]);
-
-    let unitsCreated = 0;
-    if (body.autoGenerate?.enabled) {
-      unitsCreated = await autoGenerateBuildingUnits(
-        building.id,
-        propertyId,
-        companyId,
-        buildingData.floors ?? 1,
-        {
-          unitPrefix: body.autoGenerate.unitPrefix,
-          numberingScheme: body.autoGenerate.numberingScheme,
-          startNumber: body.autoGenerate.startNumber,
-          padLength: body.autoGenerate.padLength,
-          unitsPerFloor: body.autoGenerate.unitsPerFloor,
-          totalUnits: body.totalUnits,
-          defaultFloor: body.autoGenerate.defaultFloor,
-          defaultSizeSqft: body.autoGenerate.defaultSizeSqft,
-          defaultMonthlyRent: body.autoGenerate.defaultMonthlyRent,
-        },
-      );
-    }
-
-    await createAuditLog({
-      action: "CREATE",
-      entityType: "BUILDING",
-      entityId: building.id,
-      newData: building,
-      description: `Created building: ${building.name}`,
-      ipAddress: req.ip,
-      userAgent: req.get("User-Agent"),
-      userId: req.user?.id,
-      userName: req.user?.name,
-      userEmail: req.user?.email,
-      userRole: req.user?.role,
-      companyId,
-      metadata: {
-        buildingName: building.name,
-        isHeadOffice: building.isHeadOffice,
-        unitsAutoGenerated: unitsCreated,
-      },
-    });
-
-    return res.status(201).json({
-      success: true,
-      data: building,
-      message: `${label} created successfully`,
-      unitsCreated,
-    });
-  } catch (error) {
-    logger.error("Error creating building:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Failed to create building",
-    });
-  }
-};
+// #109: createBuilding (POST /buildings) is served by NestJS (src/areas/core/building, CreateBuilding); its
+// registration on the legacy /branches alias is retired by the owner's ruling of 6 Dec.
 
 // ----- brief 17 -----
 /**

@@ -176,7 +176,7 @@ function signed(body: Buffer, secret = h.webhookSecret) {
 }
 
 describe("P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte", () => {
-  it("the gateway registers only the routes the legacy app handed over (#103, #104, #105, #106, #107, #108): every facility, unit-type and unit route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, nothing else", () => {
+  it("the gateway registers only the routes the legacy app handed over (#103, #104, #105, #106, #107, #108, #109): every facility, unit-type and unit route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, POST /buildings on both mounts, nothing else", () => {
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = new Set(stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`));
     // Each path appears as its legacy-chain middleware layer and its controller layer; the set holds each once.
@@ -253,6 +253,9 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "get /api/v1/manager/units/:unitId",
       "post /api/v1/manager/units/upload/:unitId/image",
       "post /api/v1/manager/units/upload/:unitId/gallery",
+      // #109: POST /buildings on the admin mount and the manager router's create stub (the /branches twin is retired)
+      "post /api/v1/admin/buildings",
+      "post /api/v1/manager/buildings",
     ].sort());
   });
 

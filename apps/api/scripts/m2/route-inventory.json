@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-07T18:02:02.500Z",
+  "takenAt": "2026-12-07T21:17:41.361Z",
   "totals": {
-    "registrations": 930,
+    "registrations": 927,
     "byMethod": {
       "GET": 452,
-      "POST": 296,
+      "POST": 293,
       "PUT": 92,
       "DELETE": 66,
       "PATCH": 24
     },
     "reads": 452,
-    "writes": 478,
+    "writes": 475,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1187,10 +1187,8 @@
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
     "POST /api/v1/admin/associations/quota-preview",
     "POST /api/v1/admin/automation/run/:jobName",
-    "POST /api/v1/admin/branches",
     "POST /api/v1/admin/branches/:branchId/maintenance-requests",
     "POST /api/v1/admin/branches/:branchId/users",
-    "POST /api/v1/admin/buildings",
     "POST /api/v1/admin/buildings/:buildingId/maintenance-requests",
     "POST /api/v1/admin/bulk-utility-bills",
     "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
@@ -1370,7 +1368,6 @@
     "POST /api/v1/global/settings/integrations/whatsapp/web/disconnect",
     "POST /api/v1/global/user/invite/:id",
     "POST /api/v1/global/user/setup",
-    "POST /api/v1/manager/buildings",
     "POST /api/v1/manager/buildings/:buildingId/maintenance-requests",
     "POST /api/v1/manager/expenses",
     "POST /api/v1/manager/expenses/:expenseId/cancel",
@@ -1607,6 +1604,11 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "POST /api/v1/admin/buildings",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "DELETE /api/v1/admin/buildings/:buildingId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
@@ -1758,6 +1760,11 @@
     },
     {
       "route": "POST /api/v1/admin/units/upload/:unitId/image",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/buildings",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
