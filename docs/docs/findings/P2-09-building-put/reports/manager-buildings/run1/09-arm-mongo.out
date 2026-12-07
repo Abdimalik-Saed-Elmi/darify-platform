@@ -1,0 +1,73 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27829 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 8559d2f100c06a1debe74b07db7925833101fac3 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 200 1027.181ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e30 400 21.025ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e30 400 17.044ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating building:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w107c-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w107c-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e30 500 72.177ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2f 403 14.638ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 17.972ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 15.282ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 15.577ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 14.953ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 23.623ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 14.183ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.751ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 14.674ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 14.550ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 25.069ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.939ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 20.720ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.378ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.470ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 15.648ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 14.057ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.327ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 17.352ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 17.471ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 14.571ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.542ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 14.573ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 16.069ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 15.345ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 14.253ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.068ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.272ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.390ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.125ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 400 13.084ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 401 0.463ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 401 1.353ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 401 1.387ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.227ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 401 0.556ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 401 4.995ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 4.472ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 500 1.851ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 7.113ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 11.087ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 13.178ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 14.441ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 5.279ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 11.673ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 11.686ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2e 403 11.145ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2f 403 12.247ms
+[12:00:00 PM] PUT /api/v1/manager/buildings/6afd5936cb73743928a01e2f 404 15.559ms
