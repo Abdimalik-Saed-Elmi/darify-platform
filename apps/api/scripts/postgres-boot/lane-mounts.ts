@@ -88,7 +88,12 @@ import type { Express } from "express";
 export const LANES = ["m1c", "m2-core-manager-module", "m2-core-manager-rest", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-tenancy-people-module", "m2-tenancy-people-rest", "m2-utility-billing", "m2-owner-tenant-financials", "m2-global-platform", "m2-messaging-webhooks", "m2-maintenance-suppliers", "m2-auth-audit", "m2-accounting", "m2-core-admin-module", "m2-core-admin-rest", "m2-financial-admin", "m2-financial-manager", "m2-admin-reports", "m2-reports-manager", "m2-hrm-branches-module", "m2-hrm-branches-rest", "m2-pos"] as const;
 export type Lane = (typeof LANES)[number];
 
-type LaneFile = { mount: (app: Express, lane: string) => void };
+/*
+ * #134: `ported` - the routes this lane compares that NestJS now serves (src/routes/nest/ported-routes.ts),
+ * as "METHOD /path". serve-aggregate.ts serves every ported route through that composition root and adds
+ * the lane's claims to its route table (ported-claims.ts), so a read that moves stays compared.
+ */
+type LaneFile = { mount: (app: Express, lane: string) => void; ported?: readonly string[] };
 
 /*
  * THE LANE -> FILE MAP. Each entry is a function, so nothing is loaded until mountLane() calls it, and
@@ -134,7 +139,8 @@ export const SPLIT_LANES = {
   "m2-hrm-branches": ["m2-hrm-branches-module", "m2-hrm-branches-rest"],
 } as const;
 
-export function mountLane(app: Express, lane: string): void {
+/** Mounts the lane's routers on `app`; returns the routes it claims NestJS serves (#134; no lane claims one yet). */
+export function mountLane(app: Express, lane: string): readonly string[] {
   const load = (LANE_FILES as Record<string, (() => LaneFile) | undefined>)[lane];
   if (!load) {
     const split = (SPLIT_LANES as Record<string, readonly string[]>)[lane];
@@ -158,4 +164,5 @@ export function mountLane(app: Express, lane: string): void {
     // left dangling) throws HERE - by name too.
     throw new Error(`harness lane ${lane} cannot mount its routers (scripts/postgres-boot/lanes/): ${(e as Error).message.split("\n")[0]}`);
   }
+  return file.ported ?? [];
 }

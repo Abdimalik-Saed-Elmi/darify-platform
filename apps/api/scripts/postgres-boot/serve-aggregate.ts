@@ -44,7 +44,10 @@ import prisma from "@/lib/prisma";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
 import { mountLane } from "./lane-mounts";
 import { measureServingTree, servingTreeLine, type ServingTree } from "./serving-tree";
-import { enumerateRouteTable } from "../ab-comparator/route-table";
+import { enumerateRouteTable, type RouteRegistration } from "../ab-comparator/route-table";
+import { registerHandover } from "@/gateway/handover";
+import { PortedRoutesModule } from "@/routes/nest/ported-routes";
+import { routeTableWithPorted } from "./ported-claims";
 
 const PORT = Number(process.env.HARNESS_PORT || 4601);
 const ASKED_FOR = (process.env.SUKAAN_DB || "mongo").toLowerCase() === "postgres" ? "postgresql" : "mongodb";
@@ -94,10 +97,11 @@ async function main() {
   }
 
   const app = express();
-  app.use(express.json());
+  const jsonBody = express.json();
+  app.use(jsonBody);
 
   // ---- harness authentication (declared harness) --------------------------------------------
-  app.use((req: Request, _res: Response, next: NextFunction) => {
+  const harnessAuthenticate = (req: Request, _res: Response, next: NextFunction) => {
     const companyId = (req.header("x-harness-company-id") || COMPANY_ID) || undefined;
     /*
      * `x-harness-building-ids` is the manager's assigned Buildings, which the real `authenticate`
@@ -117,10 +121,11 @@ async function main() {
       ...(buildingIds ? { buildingIds } : {}),
     };
     next();
-  });
+  };
+  app.use(harnessAuthenticate);
 
   // ---- one line per request, proving which database THAT request read -----------------------
-  app.use((req: Request, res: Response, next: NextFunction) => {
+  const servedFromLine = (req: Request, res: Response, next: NextFunction) => {
     res.on("finish", () => {
       void readLiveDatabaseIdentity(prisma as never)
         .then((id) =>
@@ -132,11 +137,30 @@ async function main() {
         .catch((e) => log(`${req.method} ${req.originalUrl} -> ${res.statusCode} | DATABASE IDENTITY UNKNOWN: ${(e as Error).message}`));
     });
     next();
+  };
+  app.use(servedFromLine);
+
+  /*
+   * #134: THE ROUTES NESTJS SERVES, THROUGH THE PRODUCTION COMPOSITION ROOT. src/legacy-express-app.ts hands
+   * PortedRoutesModule to the gateway against the app it builds (src/gateway/handover.ts); this hands the
+   * SAME module against this harness's app, so a route that moved to NestJS is served here by the same
+   * controller, service and guard chain as in production - on both sides, as a read moves with its writes.
+   * Two inputs differ, each the substitution this harness already makes for the Express routers:
+   *   - `front` is this harness's front (the JSON body parser and the served-from line), not the legacy
+   *     app's (helmet, CORS, the rate limiter ...), which this harness has never mounted;
+   *   - `authenticate` is the header authentication above, not the JWT check.
+   * Every other guard (requireWritableCompany, authorize / checkRole, requireManagerScope) is the module's
+   * own. An error a Nest route lets escape goes on to Express's default handler, as it would on this app.
+   */
+  registerHandover(app, {
+    modules: [PortedRoutesModule.register({ front: [jsonBody, servedFromLine], authenticate: harnessAuthenticate })],
+    errorHandler: (err, _req, _res, next) => next(err),
   });
 
   // ---- the application's own routers, at the application's own paths -------------------------
+  let portedClaims: readonly string[] = [];
   try {
-    mountLane(app, LANE);
+    portedClaims = mountLane(app, LANE);
   } catch (e) {
     // #121: a lane whose routers are gone (a deleted module router) refuses BY NAME; no other lane loads them.
     log(`REFUSING TO SERVE: ${(e as Error).message}`);
@@ -179,8 +203,10 @@ async function main() {
       res.status(503).json({ error: (e as Error).message });
     }
   });
+  // #134: the lane's Express registrations plus the routes it claims NestJS serves (set once the gateway is built).
+  let routeTable: RouteRegistration[] = [];
   app.get("/__harness/route-table", (_req: Request, res: Response) => {
-    res.status(200).json({ routes: enumerateRouteTable(app) });
+    res.status(200).json({ routes: routeTable });
   });
 
   /*
@@ -192,6 +218,18 @@ async function main() {
    */
   const gateway = await createGateway(app);
   const gatewayHandler = gateway.getHttpAdapter().getInstance();
+  // #134: what NestJS registered, read from the gateway's own router - never from a list.
+  const nestTable = enumerateRouteTable(gatewayHandler as never);
+  try {
+    routeTable = routeTableWithPorted(enumerateRouteTable(app as never), nestTable, portedClaims);
+  } catch (e) {
+    log(`REFUSING TO SERVE: ${(e as Error).message}`);
+    process.exit(2);
+  }
+  log(
+    `NESTJS SERVES ${nestTable.length} route(s) through src/routes/nest/ported-routes.ts: ${nestTable.map((r) => `${r.method} ${r.path}`).join(", ") || "none"}; ` +
+      `this lane claims ${portedClaims.length}${portedClaims.length ? `: ${portedClaims.join(", ")}` : ""}`,
+  );
   const server = http.createServer(gatewayHandler);
   server.listen(PORT, () => {
     const requestListener = server.listeners("request")[0];
@@ -199,7 +237,7 @@ async function main() {
       `GATEWAY: the request handler is ${requestListener === gatewayHandler ? "the NestJS gateway (legacy app as its fallback)" : requestListener === app ? "THE BARE EXPRESS APP" : "UNKNOWN"}; ` +
         `@nestjs/core ${require("@nestjs/core/package.json").version}`,
     );
-    const table = enumerateRouteTable(app);
+    const table = routeTable;
     log(`route table: ${table.length} registrations, ${table.filter((r) => r.method === "GET").length} of them GET`);
     log(`LISTENING on http://127.0.0.1:${PORT}`);
   });

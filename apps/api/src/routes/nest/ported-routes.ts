@@ -48,6 +48,14 @@ function legacyChain(front: readonly express.RequestHandler[], guards: readonly 
 export type PortedRoutesInput = {
   /** The legacy app's front middleware instances, in its order (createLegacyExpressApp). */
   front: readonly express.RequestHandler[];
+  /**
+   * The authentication step at the head of each mount's guards. Production passes none and gets the real
+   * `authenticate` (a JWT check that hydrates req.user from the database). Issue #134: the read harness
+   * (scripts/postgres-boot/serve-aggregate.ts) passes its declared header authentication - the one
+   * substitution every harness lane makes for the Express routers it mounts - so a route NestJS serves is
+   * compared through this same composition root, behind every other guard unchanged.
+   */
+  authenticate?: express.RequestHandler;
 };
 
 const PORTED_ROUTES_INPUT = Symbol("PORTED_ROUTES_INPUT");
@@ -67,8 +75,9 @@ export class PortedRoutesModule implements NestModule {
 
   configure(consumer: MiddlewareConsumer): void {
     const input = this.input;
-    const admin = legacyChain(input.front, [authenticate, requireWritableCompany, authorize(UserRole.ADMIN)]);
-    const manager = legacyChain(input.front, [authenticate, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]);
+    const authn = input.authenticate ?? authenticate;
+    const admin = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN)]);
+    const manager = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]);
     consumer.apply(admin).forRoutes({ path: FACILITY_CREATE_ROUTES.admin, method: RequestMethod.POST });
     consumer.apply(manager).forRoutes({ path: FACILITY_CREATE_ROUTES.manager, method: RequestMethod.POST });
   }
