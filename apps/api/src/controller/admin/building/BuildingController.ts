@@ -24,10 +24,7 @@ import {
 } from "@/validation/admin/building/BuildingValidation";
 import { getDashboardFinancials } from "@/services/report/dashboard-financials.service";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
-import {
-  createPropertyForBuildingTx,
-  syncBuildingPropertyDeletedFlag,
-} from "@/areas/core/property/property.service";
+import { createPropertyForBuildingTx } from "@/areas/core/property/property.service";
 import type { BackfillClient } from "@/areas/core/property/property-backfill";
 import { createBuildingAddressTx, syncBuildingAddress } from "@/areas/core/address/address.service";
 // ----- brief 17 -----
@@ -852,161 +849,9 @@ export const getBuildingLocation = async (req: Request, res: Response) => {
 };
 // ----- end brief 17 -----
 
-export const deleteBuilding = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
+// #107: deleteBuilding moved to NestJS - src/areas/core/building/application/delete-building.ts.
 
-    const buildingId = resolveBuildingId(req);
-    if (!buildingId) {
-      return res.status(400).json({ success: false, error: "ID required" });
-    }
-    if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
-
-    const label = resourceLabel(req);
-
-    const building = await prisma.building.findFirst({
-      where: {
-        id: buildingId,
-        companyId,
-        isDeleted: false,
-      },
-    });
-
-    if (!building) {
-      return res.status(404).json({
-        success: false,
-        error: `${label} not found`,
-      });
-    }
-
-    const [userCount, unitCount, maintenanceCount] = await Promise.all([
-      prisma.staffAssignment.count({
-        where: {
-          buildingId,
-          isDeleted: false,
-          isActive: true,
-        },
-      }),
-      prisma.unit.count({
-        where: { buildingId, isDeleted: false },
-      }),
-      prisma.maintenanceRequest.count({
-        where: { buildingId, isDeleted: false },
-      }),
-    ]);
-
-    if (userCount > 0 || unitCount > 0 || maintenanceCount > 0) {
-      return res.status(400).json({
-        success: false,
-        error: `Cannot delete ${label.toLowerCase()}: remove dependencies first (staff assignments: ${userCount}, units: ${unitCount}, maintenance: ${maintenanceCount}).`,
-      });
-    }
-
-    await prisma.building.update({
-      where: { id: buildingId },
-      data: { isDeleted: true },
-    });
-    // Its Property and Address carry the deleted flag (ADR-030), as the backfills do.
-    await syncBuildingPropertyDeletedFlag(prisma, buildingId);
-    await syncBuildingAddress(prisma as unknown as BackfillClient, buildingId);
-
-    await createAuditLog({
-      action: "DELETE",
-      entityType: "BUILDING",
-      entityId: buildingId,
-      oldData: building,
-      description: `Deleted building: ${building.name}`,
-      ipAddress: req.ip,
-      userAgent: req.get("User-Agent"),
-      userId: req.user?.id,
-      userName: req.user?.name,
-      userEmail: req.user?.email,
-      userRole: req.user?.role,
-      companyId,
-      metadata: {
-        deletedBuildingName: building.name,
-      },
-    });
-
-    return res.status(200).json({
-      success: true,
-      message: `${label} deleted successfully`,
-    });
-  } catch (error) {
-    logger.error("Error deleting building:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Failed to delete building",
-    });
-  }
-};
-
-export const toggleBuildingStatus = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-
-    const buildingId = resolveBuildingId(req);
-    if (!buildingId) {
-      return res.status(400).json({ success: false, error: "ID required" });
-    }
-    if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
-
-    const label = resourceLabel(req);
-
-    const building = await prisma.building.findFirst({
-      where: {
-        id: buildingId,
-        companyId,
-        isDeleted: false,
-      },
-    });
-
-    if (!building) {
-      return res.status(404).json({
-        success: false,
-        error: `${label} not found`,
-      });
-    }
-
-    const updated = await prisma.building.update({
-      where: { id: buildingId },
-      data: { isActive: !building.isActive },
-      omit: BUILDING_ADDRESS_ID_OMIT,
-    });
-    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
-    await rebuildBuildingAddressFields(prisma, [updated]);
-
-    await createAuditLog({
-      action: "UPDATE",
-      entityType: "BUILDING",
-      entityId: buildingId,
-      oldData: building,
-      newData: updated,
-      description: `Toggled building status: ${building.name}`,
-      ipAddress: req.ip,
-      userAgent: req.get("User-Agent"),
-      userId: req.user?.id,
-      userName: req.user?.name,
-      userEmail: req.user?.email,
-      userRole: req.user?.role,
-      companyId,
-    });
-
-    return res.status(200).json({
-      success: true,
-      data: updated,
-      message: `${label} ${updated.isActive ? "activated" : "deactivated"}`,
-    });
-  } catch (error) {
-    logger.error("Error toggling building status:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Failed to toggle building status",
-    });
-  }
-};
+// #107: toggleBuildingStatus moved to NestJS - src/areas/core/building/application/toggle-building-status.ts.
 
 export const getBuildingReport = async (req: Request, res: Response) => {
   try {

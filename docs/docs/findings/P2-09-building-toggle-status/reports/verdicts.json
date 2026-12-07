@@ -1,0 +1,1 @@
+[{"route":"PATCH /api/v1/admin/buildings/:buildingId/toggle-status","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0},{"route":"PATCH /api/v1/admin/branches/:branchId/toggle-status","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0},{"route":"PATCH /api/v1/manager/buildings/:buildingId/toggle-status","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0}]

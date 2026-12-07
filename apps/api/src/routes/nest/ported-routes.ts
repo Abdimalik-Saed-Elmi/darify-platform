@@ -16,7 +16,11 @@ import {
   FACILITY_CREATE_ROUTES,
   FACILITY_LIST_ROUTES,
 } from "@/areas/core/facility/presentation/facility.routes";
+import { undecodableParamOf } from "@/gateway/undecodable-param";
+import { BuildingModule } from "@/areas/core/building/building.module";
+import { BUILDING_BY_ID_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { companyWritability } from "@/areas/platform/access/company-writability";
+import { pmBuildingDependents } from "@/areas/pm/building-dependents";
 import { PersonModule } from "@/areas/core/person/person.module";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 import { UnitTypeModule } from "@/areas/core/unit-type/unit-type.module";
@@ -119,44 +123,18 @@ function unitTypeRoutesOf(mount: "admin" | "manager"): Array<{ path: string; met
   ];
 }
 
-/**
- * #104: A MALFORMED PERCENT-ESCAPE WHERE :facilityId STANDS. In the legacy app helmet, CORS and the rate limiter
- * ran at app level and the mount's guards at mount level, BEFORE the facility router's `/:facilityId` layer
- * failed to decode the segment (Express 4 decode_param: URIError "Failed to decode param '<raw>'", status 400,
- * for every method) and the global handler answered 500. Express 5 fails the same decode when it MATCHES the
- * first `:facilityId` layer - before any chain bound to it runs - so the 500 would lose helmet's headers and the
- * request its rate-limiter count (the recordings of #103 and #104 caught both). This step decodes nothing
- * itself until it has the one-segment path under the mount's /facilities: if the segment does not decode it runs the mount's
- * chain, then hands on Express 4's own error; otherwise it does nothing at all. Bound path-less (configure()).
- */
-function undecodableIdOf(chain: NodeMiddleware, prefix: string): NodeMiddleware {
-  const head = `/${prefix.toLowerCase()}/`;
-  return (req, res, next) => {
-    const pathname = ((req as { originalUrl?: string }).originalUrl ?? req.url ?? "").split("?")[0];
-    if (!pathname.toLowerCase().startsWith(head)) return next();
-    const rest = pathname.slice(head.length);
-    if (!/^[^/]+\/?$/.test(rest)) return next();
-    const raw = rest.replace(/\/$/, "");
-    try {
-      decodeURIComponent(raw);
-      return next();
-    } catch {
-      chain(req, res, (err) => {
-        if (err) return next(err);
-        const decodeError = Object.assign(new URIError(`Failed to decode param '${raw}'`), { status: 400, statusCode: 400 });
-        next(decodeError);
-      });
-    }
-  };
-}
-
 /** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
   static register(input: PortedRoutesInput): DynamicModule {
     return {
       module: PortedRoutesModule,
-      imports: [FacilityModule.register({ companyWritability }), PersonModule.register({ companyWritability }), UnitTypeModule.register({ companyWritability })],
+      imports: [
+        FacilityModule.register({ companyWritability }),
+        BuildingModule.register({ companyWritability, pmDependents: pmBuildingDependents }),
+        PersonModule.register({ companyWritability }),
+        UnitTypeModule.register({ companyWritability }),
+      ],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
   }
@@ -171,19 +149,47 @@ export class PortedRoutesModule implements NestModule {
     const authn = input.authenticate ?? authenticate;
     const admin = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN)]);
     const manager = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]);
-    // Path-less, on the gateway's own Express instance, ahead of every layer the consumer binds below: Nest binds
-    // a plain path EXACTLY (an all() route), so a step that must see /facilities/<raw> before any `:facilityId`
-    // layer is matched cannot be bound through the consumer. configure() runs before Nest registers a layer.
+    // #104, #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
+    // (src/gateway/undecodable-param.ts, the one implementation for every ported route). Path-less, on the
+    // gateway's own Express instance, ahead of every layer the consumer binds below: Nest binds a plain path
+    // EXACTLY (an all() route), so a step that must see the raw segment before any `:param` layer is matched
+    // cannot be bound through the consumer. configure() runs before Nest registers a layer.
     const gateway = this.adapterHost.httpAdapter.getInstance() as { use: (step: NodeMiddleware) => void };
-    gateway.use(undecodableIdOf(admin, FACILITY_LIST_ROUTES.admin));
-    gateway.use(undecodableIdOf(manager, FACILITY_LIST_ROUTES.manager));
-    // #106: the same step for /persons/<raw> - the legacy Person router's `/:personId` layer failed the decode for
-    // every method after the admin mount's chain, as the facility router's did (recorded in persons-handover.test.ts).
-    gateway.use(undecodableIdOf(admin, PERSON_LIST_ROUTE));
-    // #105: and for /unit-types/<raw> on both mounts (recorded in unit-types-handover.test.ts).
-    gateway.use(undecodableIdOf(admin, UNIT_TYPE_ROUTES.admin));
-    gateway.use(undecodableIdOf(manager, UNIT_TYPE_ROUTES.manager));
-    consumer.apply(admin).forRoutes(...facilityRoutesOf("admin"), ...personRoutes(), ...unitTypeRoutesOf("admin"));
-    consumer.apply(manager).forRoutes(...facilityRoutesOf("manager"), ...unitTypeRoutesOf("manager"));
+    // #106: /persons/<raw> too - the legacy Person router's `/:personId` layer failed the decode for every
+    // method after the admin mount's chain, as the facility router's did (recorded in persons-handover.test.ts).
+    gateway.use(
+      undecodableParamOf(admin, [
+        FACILITY_BY_ID_ROUTES.admin,
+        BUILDING_TOGGLE_STATUS_ROUTES.admin,
+        BUILDING_TOGGLE_STATUS_ROUTES.branches,
+        BUILDING_BY_ID_ROUTES.admin,
+        BUILDING_BY_ID_ROUTES.branches,
+        PERSON_BY_ID_ROUTE,
+        // #105: /unit-types/<raw> (recorded in unit-types-handover.test.ts).
+        UNIT_TYPE_BY_ID_ROUTES.admin,
+      ]),
+    );
+    gateway.use(
+      undecodableParamOf(manager, [FACILITY_BY_ID_ROUTES.manager, BUILDING_TOGGLE_STATUS_ROUTES.manager, BUILDING_BY_ID_ROUTES.manager, UNIT_TYPE_BY_ID_ROUTES.manager]),
+    );
+    consumer.apply(admin).forRoutes(
+      ...facilityRoutesOf("admin"),
+      ...personRoutes(),
+      // #107: the canonical /buildings router and its legacy /branches alias sat behind the same admin guards.
+      { path: BUILDING_TOGGLE_STATUS_ROUTES.admin, method: RequestMethod.PATCH },
+      { path: BUILDING_TOGGLE_STATUS_ROUTES.branches, method: RequestMethod.PATCH },
+      { path: BUILDING_BY_ID_ROUTES.admin, method: RequestMethod.DELETE },
+      { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.DELETE },
+      // #105: every unit-type route of the admin mount.
+      ...unitTypeRoutesOf("admin"),
+    );
+    consumer
+      .apply(manager)
+      .forRoutes(
+        ...facilityRoutesOf("manager"),
+        { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH },
+        { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.DELETE },
+        ...unitTypeRoutesOf("manager"),
+      );
   }
 }

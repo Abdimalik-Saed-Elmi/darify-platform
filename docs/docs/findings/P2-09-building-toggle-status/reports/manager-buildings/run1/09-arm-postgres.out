@@ -1,0 +1,41 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w107_a port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 66820f2d5fd11cdff81588d5f65826cc7bc9834e clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4872
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 200 113.297ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/toggle-status 403 15.103ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError toggling building status:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w107\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PATCH /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/toggle-status 500 42.622ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 0.463ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 1.809ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 3.103ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.753ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 0.580ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 12.693ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 4.907ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 500 1.677ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 7.901ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 12.437ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 12.650ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 12.004ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 5.882ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 12.683ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 12.181ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 11.465ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/toggle-status 403 13.200ms
+[12:00:00 PM] PATCH /api/v1/manager/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/toggle-status 404 15.618ms
