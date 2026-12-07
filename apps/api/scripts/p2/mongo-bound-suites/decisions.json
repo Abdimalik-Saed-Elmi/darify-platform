@@ -447,6 +447,20 @@
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
         "how": "Before a deletion: run on the pinned worktree for the full table. After: run on main to show only the module lanes are gone."
       }
+    },
+    "scripts/p2/write-comparator/path-params.test.ts": {
+      "decision": "stays",
+      "reason": "#134: unit tests of the write comparator's :param template handling (path-params.ts). No server is started and no handler is loaded.",
+      "whyNotACall": "/api/v1/admin/facilities/:facilityId and its kin are route TEMPLATES fed to pure functions (pathParamNames, paramProblems, fillPath); no request is sent."
+    },
+    "scripts/postgres-boot/ported-claims.test.ts": {
+      "decision": "stays",
+      "reason": "#134: unit tests of the read harness's route table with lane-claimed NestJS routes (ported-claims.ts). No server is started and no handler is loaded.",
+      "whyNotACall": "The facilities paths are route-table ROWS fed to a pure function (routeTableWithPorted); no request is sent."
+    },
+    "src/routes/nest/ported-routes.test.ts": {
+      "decision": "move",
+      "reason": "#134: proves the NestJS composition root (src/routes/nest/ported-routes.ts) runs the authenticate step it is given, and the real one by default. It already targets the NestJS side: its POST /facilities requests go to a gateway whose legacy app is a stub, and each is answered by the authentication step before any handler, so no Express handler is reached now or after a deletion."
     }
   }
 }
