@@ -14,8 +14,11 @@
 #   regenerate     --write while plant-add is in place           -> exit 1 (refuses: the route is unlisted)
 #   plant-class    classes.json: O1 relabelled NO, rule left
 #                  money-model (the PR #112 review's plant)      -> exit 1, problems name the rule/class clash; --write refuses
-#   plant-no-money observations.json: a money column (Unit.monthlyRent) added to what the NO route
-#                  POST /manager/buildings wrote (#108: DELETE .../units/:unitId, then #147: PUT /buildings/:buildingId are NestJS's) -> exit 1, problems say the NO row WRITES MONEY; --write refuses
+#   plant-no-money observations.json: a money column (Unit.monthlyRent) added to what a NO route wrote
+#                  (#108: DELETE .../units/:unitId, then #147: PUT /buildings/:buildingId, then #109: POST
+#                  /manager/buildings are NestJS's; no NO route is left on Express, so the plant also relabels
+#                  H1 NO with rule none - a pair the class/rule check accepts - and aims at its handover route)
+#                  -> exit 1, problems say the NO row WRITES MONEY; --write refuses
 #   rewrite        --write twice on the clean tree               -> both byte-identical to the committed file
 #                  (inventory.json's original bytes are put back afterwards, so a CRLF checkout is left unmodified)
 # The verdict of each arm is the gate's EXIT CODE plus the field of its JSON that names the route.
@@ -104,15 +107,21 @@ committed "$INV" || { bad=1; echo "--write with plant-class CHANGED inventory.js
 cp "$TMP/cls.bak" "$CLS"; committed "$CLS" || { echo "plant-class did not revert" >&2; exit 2; }
 
 # ---- plant-no-money: a NO route observed writing a MONEY-verdict column ----
+# #109: the last NO route on Express (POST /manager/buildings) is NestJS's, so H1 is relabelled NO with rule none
+# (a pair the class/rule check accepts, so only the WRITES MONEY check can fire) and its observation is planted.
 cp "$OBS" "$TMP/obs.bak"
-node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));const o=j.observations['POST /api/v1/manager/buildings'];o.changed.push({model:'Unit',collection:'Unit',inserted:0,deleted:0,modified:1,fieldsWritten:['monthlyRent']});fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$OBS"
-grep -q '"monthlyRent"' "$OBS" && ! committed "$OBS" || { cp "$TMP/obs.bak" "$OBS"; echo "plant-no-money did not land" >&2; exit 2; }
+cp "$CLS" "$TMP/cls.bak"
+node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.ids.H1.class='NO';j.ids.H1.evidenceRule='none';fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$CLS"
+node -e "process.exit(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).ids.H1.class==='NO'?0:1)" "$CLS" || { cp "$TMP/cls.bak" "$CLS"; echo "plant-no-money (class) did not land" >&2; exit 2; }
+node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));const o=j.observations['POST /api/v1/admin/units/:unitId/handover'];o.changed.push({model:'Unit',collection:'Unit',inserted:0,deleted:0,modified:1,fieldsWritten:['monthlyRent']});fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$OBS"
+grep -q '"monthlyRent"' "$OBS" && ! committed "$OBS" || { cp "$TMP/obs.bak" "$OBS"; cp "$TMP/cls.bak" "$CLS"; echo "plant-no-money did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
   rc=$(run_gate "$cwd"); arm plant-no-money "${cwd#$REPO}" 1 problems "WRITES MONEY: columns [Unit.monthlyRent]" "$rc"
 done
 rc=$(run_gate "$REPO" --write); arm plant-no-money-write "" 1 problems "WRITES MONEY: columns [Unit.monthlyRent]" "$rc"
 committed "$INV" || { bad=1; echo "--write with plant-no-money CHANGED inventory.json" >&2; }
 cp "$TMP/obs.bak" "$OBS"; committed "$OBS" || { echo "plant-no-money did not revert" >&2; exit 2; }
+cp "$TMP/cls.bak" "$CLS"; committed "$CLS" || { echo "plant-no-money (class) did not revert" >&2; exit 2; }
 
 # ---- rewrite twice: byte-identical ----
 cp "$INV" "$TMP/inv.bak"
