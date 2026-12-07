@@ -1,0 +1,1857 @@
+{
+  "$comment": "Issue #107 (P2-09, B5): the write scenarios of PUT /api/v1/admin/buildings/:buildingId (updateBuilding, BuildingController.ts, on Express at the pinned ref; the NestJS BuildingController at HEAD) - its guard chain's refusals, the handler's branches, the request schema's refusals (buildingUpdateSchema), and a 2xx with a non-empty delta. Data, not code: coverage, the inventory, exclusions and auxiliaries are pinned in bindings.ts. :buildingId is named by the row it means (#134). Afgooye Homes is never MODIFIED (its addressId and propertyId are loaded on the MongoDB arm and nulled on the PostgreSQL arm, opaque-ids.json). Each Building is written at most once per run (R4 masks a database-clock instant only inside the scenario that wrote it, and the audit row's oldData carries the Building's updatedAt): Hodan Towers by the 2xx, Waberi Heights by the half-failed edit; every other scenario is a refusal that writes nothing. The 2xx creates an Address (the sync), a collection outside the lane's copied set, so run 2 starts from a new mongod (as-run.sh).",
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/admin/buildings/:buildingId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Building": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "Address": [
+      "companyId",
+      "line"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "update-fields-and-pin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a live Building of the actor's company is edited: the sent fields written as the handler patches them (trimmed, an empty email not written, a numeric string coerced, a null count not written), its Address synced from them and the pin set on it, one AuditLog UPDATE whose metadata names every key of the body and the pin change. The Building stays its company's head office (the head-office check excludes itself).",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "code": "  HT-01  ",
+            "description": "Twelve floors on Maka Al Mukarama",
+            "streetAddress": "Maka Al Mukarama Road",
+            "city": "Hodan",
+            "phone": " +252 61 000 0000 ",
+            "email": "",
+            "managerEmail": "  ops@hamarhomes.test ",
+            "floors": "12",
+            "totalUnits": null,
+            "yearBuilt": 2015,
+            "parkingSpaces": 0,
+            "amenities": [
+              "Lift",
+              "Generator"
+            ],
+            "notes": "repainted in November",
+            "isHeadOffice": true,
+            "pin": {
+              "latitude": 2.0371,
+              "longitude": 45.3438,
+              "accuracyM": 8
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-second-head-office",
+      "covers": [],
+      "why": "Hodan Towers is the company's head office, so another live Building cannot become one: 400 \"Company already has a head office building\", nothing written (pins handler:head-office-taken-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "isHeadOffice": true
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-pin-out-of-country",
+      "covers": [],
+      "why": "latitude and longitude swapped: outside Somalia, the Building's country, so validateBuildingPin refuses 400 PIN_OUT_OF_COUNTRY before anything is saved, the notes sent with it included (pins handler:pin-refused-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "notes": "not saved",
+            "pin": {
+              "latitude": 45.3438,
+              "longitude": 2.0371
+            }
+          },
+          "expect": {
+            "status": 400,
+            "code": "PIN_OUT_OF_COUNTRY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "prisma.building.update and the Address sync, THEN createAuditLog, no transaction: a failing audit write leaves the Building edited and answers 500 \"Failed to update building\" (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "notes": "half edited"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-not-found-soft-deleted",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Afgooye Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "why": "the handler's findFirst asks for isDeleted: false, so a soft-deleted Building answers 404 \"Building not found\" (pins handler:not-found-404, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Afgooye Homes"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 revived"
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-empty-body",
+      "covers": [],
+      "why": "buildingUpdateSchema's refine: at least one field; the root refusal has no field, so the answer is 400 with error {}",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "why": "a JSON array is not the object the schema reads: 400",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": [
+            "P2 Array"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-blank-after-trim",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "why": "the name is trimmed before its min(1)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "name": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-wrong-type",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "why": "name sent as 5: the schema refuses it, 400 naming name",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "name": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-code-wrong-type",
+      "covers": [
+        "validation:code:wrong-type"
+      ],
+      "why": "code sent as 7: the schema refuses it, 400 naming code",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "code": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-description-wrong-type",
+      "covers": [
+        "validation:description:wrong-type"
+      ],
+      "why": "description sent as 7: the schema refuses it, 400 naming description",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "description": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-buildingKind-wrong-type",
+      "covers": [
+        "validation:buildingKind:wrong-type"
+      ],
+      "why": "buildingKind sent as 5: the schema refuses it, 400 naming buildingKind",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "buildingKind": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-location-wrong-type",
+      "covers": [
+        "validation:location:wrong-type"
+      ],
+      "why": "location sent as 7: the schema refuses it, 400 naming location",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "location": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-address-wrong-type",
+      "covers": [
+        "validation:address:wrong-type"
+      ],
+      "why": "address sent as 7: the schema refuses it, 400 naming address",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "address": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-streetAddress-wrong-type",
+      "covers": [
+        "validation:streetAddress:wrong-type"
+      ],
+      "why": "streetAddress sent as 7: the schema refuses it, 400 naming streetAddress",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "streetAddress": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-city-wrong-type",
+      "covers": [
+        "validation:city:wrong-type"
+      ],
+      "why": "city sent as 7: the schema refuses it, 400 naming city",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "city": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-state-wrong-type",
+      "covers": [
+        "validation:state:wrong-type"
+      ],
+      "why": "state sent as 7: the schema refuses it, 400 naming state",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "state": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-postalCode-wrong-type",
+      "covers": [
+        "validation:postalCode:wrong-type"
+      ],
+      "why": "postalCode sent as 7: the schema refuses it, 400 naming postalCode",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "postalCode": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-country-wrong-type",
+      "covers": [
+        "validation:country:wrong-type"
+      ],
+      "why": "country sent as 7: the schema refuses it, 400 naming country",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "country": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-phone-wrong-type",
+      "covers": [
+        "validation:phone:wrong-type"
+      ],
+      "why": "phone sent as 7: the schema refuses it, 400 naming phone",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "phone": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-wrong-type",
+      "covers": [
+        "validation:email:wrong-type"
+      ],
+      "why": "email sent as 7: the schema refuses it, 400 naming email",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "email": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-floors-wrong-type",
+      "covers": [
+        "validation:floors:wrong-type"
+      ],
+      "why": "floors sent as {}: the schema refuses it, 400 naming floors",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "floors": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-totalUnits-wrong-type",
+      "covers": [
+        "validation:totalUnits:wrong-type"
+      ],
+      "why": "totalUnits sent as {}: the schema refuses it, 400 naming totalUnits",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "totalUnits": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-yearBuilt-wrong-type",
+      "covers": [
+        "validation:yearBuilt:wrong-type"
+      ],
+      "why": "yearBuilt sent as {}: the schema refuses it, 400 naming yearBuilt",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "yearBuilt": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-yearRenovated-wrong-type",
+      "covers": [
+        "validation:yearRenovated:wrong-type"
+      ],
+      "why": "yearRenovated sent as {}: the schema refuses it, 400 naming yearRenovated",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "yearRenovated": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-parkingSpaces-wrong-type",
+      "covers": [
+        "validation:parkingSpaces:wrong-type"
+      ],
+      "why": "parkingSpaces sent as {}: the schema refuses it, 400 naming parkingSpaces",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "parkingSpaces": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-propertyManager-wrong-type",
+      "covers": [
+        "validation:propertyManager:wrong-type"
+      ],
+      "why": "propertyManager sent as 7: the schema refuses it, 400 naming propertyManager",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "propertyManager": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-managerPhone-wrong-type",
+      "covers": [
+        "validation:managerPhone:wrong-type"
+      ],
+      "why": "managerPhone sent as 7: the schema refuses it, 400 naming managerPhone",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "managerPhone": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-managerEmail-wrong-type",
+      "covers": [
+        "validation:managerEmail:wrong-type"
+      ],
+      "why": "managerEmail sent as 7: the schema refuses it, 400 naming managerEmail",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "managerEmail": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-notes-wrong-type",
+      "covers": [
+        "validation:notes:wrong-type"
+      ],
+      "why": "notes sent as 7: the schema refuses it, 400 naming notes",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "notes": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-amenities-wrong-type",
+      "covers": [
+        "validation:amenities:wrong-type"
+      ],
+      "why": "amenities sent as 7: the schema refuses it, 400 naming amenities",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "amenities": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-imageUrl-wrong-type",
+      "covers": [
+        "validation:imageUrl:wrong-type"
+      ],
+      "why": "imageUrl sent as 7: the schema refuses it, 400 naming imageUrl",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "imageUrl": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-isActive-wrong-type",
+      "covers": [
+        "validation:isActive:wrong-type"
+      ],
+      "why": "isActive sent as 7: the schema refuses it, 400 naming isActive",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "isActive": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-isHeadOffice-wrong-type",
+      "covers": [
+        "validation:isHeadOffice:wrong-type"
+      ],
+      "why": "isHeadOffice sent as 7: the schema refuses it, 400 naming isHeadOffice",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "isHeadOffice": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-pin-wrong-type",
+      "covers": [
+        "validation:pin:wrong-type"
+      ],
+      "why": "pin sent as 7: the schema refuses it, 400 naming pin",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "pin": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "bad-signature",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "why": "a token that expired a day before the arms' frozen clock answers TOKEN_EXPIRED (issue #125)",
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "expired",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "fault": "User.findUnique",
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "why": "the arms' clock is frozen at 2026-12-01T12:00:00Z (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}
