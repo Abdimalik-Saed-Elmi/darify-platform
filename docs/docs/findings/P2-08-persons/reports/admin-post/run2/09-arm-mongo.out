@@ -1,0 +1,71 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27816 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 8c2224c1322efa385d93dfc3e9dca98a7f78ea67 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4886
+[12:00:00 PM] POST /api/v1/admin/persons 201 98.707ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 50.398ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 42.279ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 48.264ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 41.904ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 33.905ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 45.723ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 55.182ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 17.428ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 12.609ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 0.602ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 1.731ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 1.461ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.411ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 0.911ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 4.234ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 4.246ms
+[12:00:00 PM] POST /api/v1/admin/persons 500 1.531ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 6.021ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 14.256ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 16.933ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 6.782ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 19.211ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 15.228ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 15.017ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 13.189ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 13.110ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 13.630ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 12.729ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 37.494ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 12.391ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 25.824ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 16.633ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 23.601ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 16.161ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 13.357ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 12.355ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 26.125ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 13.034ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 20.468ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 11.944ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 11.885ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 13.299ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 13.113ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError recording the person:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w106-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w106-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/admin/persons 500 56.238ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment 409 23.555ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 43.827ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment 409 29.643ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 41.221ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6b0323b5616ad62493fb7857/attachment 409 27.653ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 36.313ms

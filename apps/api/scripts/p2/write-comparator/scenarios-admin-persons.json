@@ -1,0 +1,1188 @@
+{
+  "$comment": "P2-08 (issue #106): the write scenarios of POST /api/v1/admin/persons (recordPersonHandler), and backlog item 1's OWNER_REQUIRED refusal on the three doors. Data, not code: it says what requests to send. What they must COVER, the inventory that declares the route's model set, the exclusions and the auxiliary requests allowed are pinned in bindings.ts and derived from the code where they can be; run.ts refuses a scenario file that declares them. Scenarios run in order on one evolving state.",
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/persons",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Person": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "create-individual-phone-only",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the least a Person needs: a name and one way to reach them (R10-B11 (a)); kind defaults to INDIVIDUAL",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Sahra Cali",
+            "phone": "+252615550101"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-every-identity-field-trimmed",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "every identity field ADR-026 moved to Person, trimmed by the schema; the row, the response and the audit image carry the trimmed values on both arms",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "kind": "INDIVIDUAL",
+            "name": "  P2 Xasan Cumar  ",
+            "phone": " +252615550102 ",
+            "email": "  xasan.cumar@example.test ",
+            "title": " Mr ",
+            "gender": " male ",
+            "idType": " NATIONAL_ID ",
+            "nationalId": " SO-P2-1001 ",
+            "passportNumber": " P2P1001 ",
+            "nationality": " Somali "
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-organisation-email-only",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "an organisation Person with an email and no phone",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "kind": "ORGANISATION",
+            "name": "P2 Jazeera Holdings",
+            "email": "office@jazeera.example.test"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-blank-optionals-left-absent",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a blank or null optional is not written at all (recordPerson writes only the details given); absent and null are one value (R2)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Faadumo Blank",
+            "phone": "+252615550103",
+            "email": "",
+            "title": "   ",
+            "gender": null,
+            "nationalId": null
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-duplicate-phone-warns",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the phone of a fixture Person: the Person is still recorded (201) and the fixture Person is named under warnings.possibleDuplicates (R10-B10 (a)), never blocking",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Same Phone",
+            "phone": "+252617828260"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-duplicate-national-id-warns",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the ID number of the Person create-every-identity-field-trimmed recorded: warned, not blocked",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Same National Id",
+            "email": "same.id@example.test",
+            "nationalId": "SO-P2-1001"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-html-significant-characters",
+      "covers": [
+        "handler:2xx",
+        "handler:text-is-sanitised"
+      ],
+      "why": "sanitizeAll rewrites HTML-significant characters before the handler sees them",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Cali <b>&</b> Sons",
+            "phone": "+252615550104"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-with-allowed-origin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "CORS's headers on a real request are compared",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Origin Person",
+            "phone": "+252615550105"
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-phone-or-email",
+      "covers": [],
+      "why": "R10-B11 (a): a name and nothing to reach them by - the service's rule, not the schema's",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Nobody Reachable"
+          },
+          "expect": {
+            "status": 400,
+            "code": "PERSON_NEEDS_CONTACT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-blank-phone-and-email",
+      "covers": [],
+      "why": "a phone of spaces and an empty email pass the schema and are blank to the rule",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Blank Contacts",
+            "phone": "   ",
+            "email": ""
+          },
+          "expect": {
+            "status": 400,
+            "code": "PERSON_NEEDS_CONTACT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "bad-signature",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "expired",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Refused Anyway",
+            "phone": "+252615550199"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [
+        "validation:name:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "phone": "+252615550106"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-not-a-string",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": 42,
+            "phone": "+252615550106"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-blank-after-trim",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "   ",
+            "phone": "+252615550106"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-name-at-the-cap",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "200 characters is accepted",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+            "phone": "+252615550107"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-over-the-cap",
+      "covers": [],
+      "why": "201 characters is refused by the schema's max(200)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+            "phone": "+252615550107"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-kind-not-a-string",
+      "covers": [
+        "validation:kind:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "kind": 1,
+            "name": "P2 Kind",
+            "phone": "+252615550108"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-kind-not-an-option",
+      "covers": [],
+      "why": "kind is INDIVIDUAL or ORGANISATION",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "kind": "ROBOT",
+            "name": "P2 Kind",
+            "phone": "+252615550108"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-not-a-string",
+      "covers": [
+        "validation:email:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Mail",
+            "email": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-malformed",
+      "covers": [],
+      "why": "the schema's own words: Valid email is required",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Mail",
+            "email": "not-an-email"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-phone-not-a-string",
+      "covers": [
+        "validation:phone:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Wrong Type",
+            "phone": 9
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-title-not-a-string",
+      "covers": [
+        "validation:title:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Wrong Type",
+            "phone": "+252615550109",
+            "title": 9
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-gender-not-a-string",
+      "covers": [
+        "validation:gender:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Wrong Type",
+            "phone": "+252615550109",
+            "gender": 9
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-idtype-not-a-string",
+      "covers": [
+        "validation:idType:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Wrong Type",
+            "phone": "+252615550109",
+            "idType": 9
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-nationalid-not-a-string",
+      "covers": [
+        "validation:nationalId:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Wrong Type",
+            "phone": "+252615550109",
+            "nationalId": 9
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-passportnumber-not-a-string",
+      "covers": [
+        "validation:passportNumber:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Wrong Type",
+            "phone": "+252615550109",
+            "passportNumber": 9
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-nationality-not-a-string",
+      "covers": [
+        "validation:nationality:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Wrong Type",
+            "phone": "+252615550109",
+            "nationality": 9
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-phone-over-the-cap",
+      "covers": [],
+      "why": "an optional text is at most 200 characters",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Long Phone",
+            "phone": "999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": [
+            "P2 Array"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "the Person is created, then the audit write fails: the Person stays and the answer is 500 (no transaction)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Audit Fails",
+            "phone": "+252615550110"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "door-pm-owner-required-then-record",
+      "covers": [],
+      "why": "backlog item 1: the pm door refuses an attachment that names no owner (OWNER_REQUIRED, before any write); the owner is then recorded inline here",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/pm/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-12-01",
+            "unitIds": [
+              "6afd5936cb73743928a01e99"
+            ]
+          },
+          "expect": {
+            "status": 409,
+            "code": "OWNER_REQUIRED"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Pm Owner",
+            "phone": "+252615550111"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "door-assoc-owner-required-then-record",
+      "covers": [],
+      "why": "backlog item 1: the association door refuses an attachment that names no head owner; the Module is switched on for the scenario (layer 0 by the arms' ENABLED_MODULES, layer 1 by this setup edit, reverted after)",
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-12-01",
+            "votingRule": "ONE_PER_UNIT"
+          },
+          "expect": {
+            "status": 409,
+            "code": "OWNER_REQUIRED"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Assoc Head Owner",
+            "phone": "+252615550112"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "door-sales-owner-required-then-record",
+      "covers": [],
+      "why": "backlog item 1: the sales door refuses an attachment that names no seller; the Module is switched on for the scenario as for assoc",
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Afgooye Homes"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-12-01",
+            "sellMode": "UNIT_BY_UNIT",
+            "capacity": "AGENT"
+          },
+          "expect": {
+            "status": 409,
+            "code": "OWNER_REQUIRED"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/persons",
+          "body": {
+            "name": "P2 Sales Seller",
+            "phone": "+252615550113"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    }
+  ]
+}

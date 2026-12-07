@@ -71,6 +71,7 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
 import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROUTES, FACILITY_LIST_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
 import { BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
+import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 
 /**
  * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
@@ -135,6 +136,10 @@ const HANDED_OVER_TO_NEST = [
   `DELETE ${relative(FACILITY_BY_ID_ROUTES.admin)}`,
   // #107: toggle-status left the canonical /buildings router and its legacy /branches alias together.
   ...[BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches].map((p) => `PATCH ${relative(p)}`),
+  /* #106: GET /persons, POST /persons and GET /persons/:personId left too (persons-handover.test.ts). */
+  `GET ${relative(PERSON_LIST_ROUTE)}`,
+  `POST ${relative(PERSON_CREATE_ROUTE)}`,
+  `GET ${relative(PERSON_BY_ID_ROUTE)}`,
 ];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };

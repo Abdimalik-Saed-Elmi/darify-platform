@@ -314,7 +314,6 @@
     "POST /api/v1/admin/buildings/:buildingId/units/bulk": "U1",
     "POST /api/v1/admin/buildings/upload/:buildingId/gallery": "B3",
     "POST /api/v1/admin/buildings/upload/:buildingId/image": "B2",
-    "POST /api/v1/admin/persons": "P1",
     "POST /api/v1/admin/unit-types": "T2",
     "POST /api/v1/admin/unit-types/bulk": "T1",
     "POST /api/v1/admin/units/:unitId/handover": "H1",

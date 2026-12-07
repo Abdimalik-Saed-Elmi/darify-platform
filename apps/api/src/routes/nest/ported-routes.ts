@@ -20,6 +20,8 @@ import { undecodableParamOf } from "@/gateway/undecodable-param";
 import { BuildingModule } from "@/areas/core/building/building.module";
 import { BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { companyWritability } from "@/areas/platform/access/company-writability";
+import { PersonModule } from "@/areas/core/person/person.module";
+import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -90,13 +92,30 @@ function facilityRoutesOf(mount: "admin" | "manager"): Array<{ path: string; met
   ];
 }
 
+/**
+ * #106: the Company's Persons, on the admin mount only (src/routes/admin/index.ts mounts /persons there and
+ * nowhere else). Each pair bound EXACTLY ONCE, HEAD not of its own - as facilityRoutesOf says. POST
+ * /persons/:personId/owner-login is platform's and stays on Express: it is not bound here, so it falls through.
+ */
+function personRoutes(): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: PERSON_LIST_ROUTE, method: RequestMethod.GET },
+    { path: PERSON_CREATE_ROUTE, method: RequestMethod.POST },
+    { path: PERSON_BY_ID_ROUTE, method: RequestMethod.GET },
+  ];
+}
+
 /** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
   static register(input: PortedRoutesInput): DynamicModule {
     return {
       module: PortedRoutesModule,
-      imports: [FacilityModule.register({ companyWritability }), BuildingModule.register({ companyWritability })],
+      imports: [
+        FacilityModule.register({ companyWritability }),
+        BuildingModule.register({ companyWritability }),
+        PersonModule.register({ companyWritability }),
+      ],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
   }
@@ -117,10 +136,13 @@ export class PortedRoutesModule implements NestModule {
     // EXACTLY (an all() route), so a step that must see the raw segment before any `:param` layer is matched
     // cannot be bound through the consumer. configure() runs before Nest registers a layer.
     const gateway = this.adapterHost.httpAdapter.getInstance() as { use: (step: NodeMiddleware) => void };
-    gateway.use(undecodableParamOf(admin, [FACILITY_BY_ID_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches]));
+    // #106: /persons/<raw> too - the legacy Person router's `/:personId` layer failed the decode for every
+    // method after the admin mount's chain, as the facility router's did (recorded in persons-handover.test.ts).
+    gateway.use(undecodableParamOf(admin, [FACILITY_BY_ID_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches, PERSON_BY_ID_ROUTE]));
     gateway.use(undecodableParamOf(manager, [FACILITY_BY_ID_ROUTES.manager, BUILDING_TOGGLE_STATUS_ROUTES.manager]));
     consumer.apply(admin).forRoutes(
       ...facilityRoutesOf("admin"),
+      ...personRoutes(),
       // #107: the canonical /buildings router and its legacy /branches alias sat behind the same admin guards.
       { path: BUILDING_TOGGLE_STATUS_ROUTES.admin, method: RequestMethod.PATCH },
       { path: BUILDING_TOGGLE_STATUS_ROUTES.branches, method: RequestMethod.PATCH },
