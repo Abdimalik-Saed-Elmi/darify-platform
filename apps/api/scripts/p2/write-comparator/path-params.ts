@@ -38,10 +38,31 @@ export function pathParamNames(template: string): string[] {
   return names;
 }
 
+/*
+ * #104 (the #135 review): a where value is a SCALAR or another { model, where } - nothing else. run.ts hands a
+ * value to MongoDB's find() as it stands, where an object such as { $ne: null } or { $regex: "." } is an
+ * operator, not a value: a reference that meant "the row named X" would match whatever the operator does.
+ */
+const isScalar = (x: unknown) => x === null || ["string", "number", "boolean"].includes(typeof x);
+
 function refProblems(at: string, v: unknown): string[] {
   if (!isRowRef(v)) return [`${at} is not { model, where }`];
   if (!Object.keys(v.where).length) return [`${at} has an empty where: it would match any row`];
-  return Object.entries(v.where).flatMap(([k, x]) => (x && typeof x === "object" && "model" in (x as object) ? refProblems(`${at}.where.${k}`, x) : []));
+  return Object.entries(v.where).flatMap(([k, x]) => {
+    if (isRowRef(x)) return refProblems(`${at}.where.${k}`, x);
+    if (isScalar(x)) return [];
+    return [`${at}.where.${k} is neither a scalar nor { model, where }`];
+  });
+}
+
+/**
+ * #104 (the #135 review): what resolveRef answers for a reference that does not name exactly one row on an
+ * arm - null when it does. `count` is what the arm's lookup read, at most 2 (it reads LIMIT 2), so 2 means
+ * "more than one". run.ts makes any non-null answer CANNOT ANSWER.
+ */
+export function rowCountRefusal(at: string, ref: RowRef, count: number, arm: "MongoDB" | "PostgreSQL"): string | null {
+  if (count === 1) return null;
+  return `${at} ${JSON.stringify(ref.where)} matches ${count >= 2 ? "more than one" : "no"} ${ref.model} on the ${arm} arm, not exactly 1`;
 }
 
 /** Everything wrong between a template and its params; empty when every :param is declared and every declaration used. */
