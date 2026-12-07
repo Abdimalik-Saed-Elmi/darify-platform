@@ -138,6 +138,8 @@ const HANDED_OVER_TO_NEST = [
   ...[BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches].map((p) => `PATCH ${relative(p)}`),
   // #107 (B6): DELETE /buildings/:buildingId left the same two admin routers.
   ...[BUILDING_BY_ID_ROUTES.admin, BUILDING_BY_ID_ROUTES.branches].map((p) => `DELETE ${relative(p)}`),
+  // #107 (B5): PUT /buildings/:buildingId left the same two admin routers.
+  ...[BUILDING_BY_ID_ROUTES.admin, BUILDING_BY_ID_ROUTES.branches].map((p) => `PUT ${relative(p)}`),
   /* #106: GET /persons, POST /persons and GET /persons/:personId left too (persons-handover.test.ts). */
   `GET ${relative(PERSON_LIST_ROUTE)}`,
   `POST ${relative(PERSON_CREATE_ROUTE)}`,

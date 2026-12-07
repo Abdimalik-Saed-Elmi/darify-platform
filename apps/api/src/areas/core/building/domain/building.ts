@@ -13,7 +13,16 @@
  */
 export type BuildingRecord = Record<string, unknown> & { id: string; name: string; isActive: boolean };
 
-export type BuildingRuleCode = "NOT_PERMITTED" | "BUILDING_ACCESS_DENIED" | "COMPANY_READ_ONLY" | "NOT_FOUND" | "HAS_DEPENDENCIES";
+export type BuildingRuleCode =
+  | "NOT_PERMITTED"
+  | "BUILDING_ACCESS_DENIED"
+  | "COMPANY_READ_ONLY"
+  | "NOT_FOUND"
+  | "HAS_DEPENDENCIES"
+  | "EMPTY_EDIT"
+  | "HEAD_OFFICE_TAKEN"
+  | "PIN_INVALID"
+  | "PIN_OUT_OF_COUNTRY";
 
 /** A refusal by rule, with the HTTP status a caller that speaks HTTP answers it with. */
 export class BuildingRuleError extends Error {
@@ -51,3 +60,100 @@ export class BuildingHasDependenciesError extends BuildingRuleError {
     this.name = "BuildingHasDependenciesError";
   }
 }
+
+/** A map pin reading as an edit carries it (brief 17, R10-C5): set or replaced by a reading, cleared by null. */
+export type BuildingPinReading = { latitude: number; longitude: number; accuracyM?: number | null; decimals?: number | null };
+
+/**
+ * AN EDIT OF A BUILDING (#107, B5): the request schema's output (buildingUpdateSchema) - every key optional,
+ * a key present only when the request sent it. Strings arrive trimmed, a blank one as undefined.
+ */
+export type BuildingEdit = {
+  name?: string;
+  code?: string;
+  description?: string;
+  buildingKind?: string;
+  location?: string;
+  address?: string;
+  streetAddress?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
+  phone?: string;
+  email?: string;
+  floors?: number;
+  totalUnits?: number;
+  yearBuilt?: number;
+  yearRenovated?: number;
+  parkingSpaces?: number;
+  propertyManager?: string;
+  managerPhone?: string;
+  managerEmail?: string;
+  notes?: string;
+  amenities?: string[];
+  imageUrl?: string;
+  isActive?: boolean;
+  isHeadOffice?: boolean;
+  pin?: BuildingPinReading | null;
+};
+
+/** The columns an edit writes, keyed as the Building row's. */
+export type BuildingEditColumns = Record<string, unknown>;
+
+/** An edit must carry at least one field (the schema's refine, stated once more for callers without it). */
+export function isEmptyEdit(edit: BuildingEdit): boolean {
+  return Object.keys(edit).length === 0;
+}
+
+const blankToNull = (v: string | undefined): string | null | undefined => (v !== undefined ? (v === "" || v === undefined ? null : String(v).trim()) : undefined);
+
+/**
+ * The columns an edit writes - updateBuilding's patch (BuildingController.ts at the pinned ref), key for key:
+ * a field is written only when the edit carries a value for it; the street is written to both `address` and
+ * `streetAddress` (streetAddress winning over address); the emails are trimmed; the pin is NOT a column (it
+ * is kept on the Building's Address, applied after).
+ */
+export function buildingEditColumns(body: BuildingEdit): BuildingEditColumns {
+  const emailPatch = blankToNull(body.email);
+  const managerEmailPatch = blankToNull(body.managerEmail);
+  const streetPatch = body.streetAddress !== undefined ? body.streetAddress : body.address !== undefined ? body.address : undefined;
+  return {
+    ...(body.name !== undefined && { name: body.name }),
+    ...(body.code !== undefined && { code: body.code ?? null }),
+    ...(body.description !== undefined && { description: body.description ?? null }),
+    ...(body.buildingKind !== undefined && { buildingKind: body.buildingKind }),
+    ...(body.location !== undefined && { location: body.location ?? null }),
+    ...(streetPatch !== undefined && { address: streetPatch ?? null, streetAddress: streetPatch ?? null }),
+    ...(body.city !== undefined && { city: body.city ?? null }),
+    ...(body.state !== undefined && { state: body.state ?? null }),
+    ...(body.postalCode !== undefined && { postalCode: body.postalCode ?? null }),
+    ...(body.country !== undefined && { country: body.country ?? null }),
+    ...(body.phone !== undefined && { phone: body.phone ?? null }),
+    ...(emailPatch !== undefined && { email: emailPatch }),
+    ...(body.floors !== undefined && { floors: body.floors }),
+    ...(body.totalUnits !== undefined && { totalUnits: body.totalUnits ?? null }),
+    ...(body.yearBuilt !== undefined && { yearBuilt: body.yearBuilt ?? null }),
+    ...(body.yearRenovated !== undefined && { yearRenovated: body.yearRenovated ?? null }),
+    ...(body.parkingSpaces !== undefined && { parkingSpaces: body.parkingSpaces ?? null }),
+    ...(body.propertyManager !== undefined && { propertyManager: body.propertyManager ?? null }),
+    ...(body.managerPhone !== undefined && { managerPhone: body.managerPhone ?? null }),
+    ...(managerEmailPatch !== undefined && { managerEmail: managerEmailPatch }),
+    ...(body.notes !== undefined && { notes: body.notes ?? null }),
+    ...(body.amenities !== undefined && { amenities: body.amenities }),
+    ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl ?? null }),
+    ...(body.isActive !== undefined && { isActive: body.isActive }),
+    ...(body.isHeadOffice !== undefined && { isHeadOffice: body.isHeadOffice }),
+  };
+}
+
+/** The words of the head-office refusal: a Company has at most one live head office Building. */
+export const HEAD_OFFICE_TAKEN = "Company already has a head office building";
+
+/** The country a pin is checked against: the one the Building will have after the edit. */
+export function countryAfterEdit(edit: BuildingEdit, current: string | null | undefined): string | null | undefined {
+  return edit.country !== undefined ? edit.country : current;
+}
+
+/** A pin change as the audit row's metadata records it: the reading before and after. */
+export type BuildingPinChange = { before: { latitude: number; longitude: number; accuracyM: number | null } | null; after: { latitude: number; longitude: number; accuracyM: number | null } | null };
