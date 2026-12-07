@@ -27,6 +27,7 @@ import path from "path";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import {
+  buildingCreateSchema,
   buildingUpdateSchema,
   bulkUnitCreateSchema,
   facilityBulkCreateSchema,
@@ -88,6 +89,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...buildingPictureUploadBindings(),
   ...unitTypeBindings(),
   ...unitBindings(),
+  ...buildingRegistrationBindings(),
 };
 
 /*
@@ -814,6 +816,75 @@ function unitBindings(): Record<string, Binding> {
 
 // ---- the derivations ------------------------------------------------------------------------------------
 const read = (rel: string) => fs.readFileSync(path.join(API_ROOT, rel), "utf8");
+
+/*
+ * #109 (P2-11, B1): POST /buildings - the registration, on the admin mount, and the manager router's create stub
+ * (an inline 403, Building.Routes.ts managerBuildingCoreRoutes). The legacy /branches alias's POST is RETIRED by
+ * the owner's ruling of 6 Dec (RUN.md section 4: the ownerless registration door), not ported: it has no binding,
+ * and src/gateway/building-post-handover.test.ts records its Express answer at the pin and its legacy 404 after.
+ *
+ * The handler's own refusals (the plan limit, a second head office, a refused pin, the auto-generation refusals)
+ * have no tag kind in run.ts tagMet (frozen), so each is excluded WITH THE SCENARIO THAT PINS IT. Both partial
+ * failures are declared faults: the unit generation's own transaction failing after the Building's committed
+ * (RentalProfile.create), and the audit write failing after both (AuditLog.create). The manager stub reads no
+ * body, so it has no schema and no 2xx.
+ */
+function buildingRegistrationBindings(): Record<string, Binding> {
+  const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const H = "BuildingController.ts createBuilding at the pinned ref; NestJS BuildingController at HEAD";
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const admin: Binding = {
+    route: "POST /api/v1/admin/buildings",
+    scenarios: "scripts/p2/write-comparator/scenarios-admin-buildings-post.json",
+    admits: ADMIN,
+    zod: buildingCreateSchema,
+    handlerBranches: {
+      "handler:2xx": `createBuilding answers 201 after ONE transaction writes the Property, the Address (the pin on it) and the Building, then generates its Units with their pm RentalProfiles in a second, then writes the audit row (${H})`,
+      "handler:plan-limit-403": "checkPlanLimit(companyId, 'buildings') refuses 403 PLAN_LIMIT_EXCEEDED { limit, current, planName, requested } when the live Buildings fill the plan, before anything is written",
+      "handler:head-office-taken-400": "isHeadOffice: true while a live Building of the company is its head office answers 400 'Company already has a head office building'",
+      "handler:pin-refused-400": "a pin outside the country sent (validateBuildingPin) answers 400 { error, code: PIN_OUT_OF_COUNTRY } before anything is saved",
+      "handler:auto-generate-400": "autoGenerate enabled without unit counts, without floors, or over 500 Units answers 400 before anything is saved",
+      "handler:units-plan-limit-403": "checkPlanLimit(companyId, 'units', n) would refuse 403 before anything is saved; it never does (units are never counted)",
+      "handler:units-fail-after-building": "the Building's transaction commits, THEN the unit generation's own transaction: a failure there rolls the Units back, leaves the Building, its Property and Address, writes no audit row and answers 500",
+      "handler:audit-write-fails-after-row": "both transactions commit, THEN createAuditLog, outside them: a failing audit write leaves the Building and its Units and answers 500",
+    },
+    exclusions: {
+      ...AUTH_EXCLUSION,
+      "handler:plan-limit-403": noTag("a handler 403", "refuse-plan-limit"),
+      "handler:head-office-taken-400": noTag("a handler 400", "refuse-second-head-office"),
+      "handler:pin-refused-400": noTag("a handler 400", "refuse-pin-out-of-country"),
+      "handler:auto-generate-400": noTag("a handler 400", "refuse-auto-generate-without-counts"),
+      "handler:units-plan-limit-403": {
+        reason: "UNREACHABLE ON BOTH ARMS: checkPlanLimit(companyId, 'units') returns without refusing whatever the plan holds (owner un-record ruling 4, 16 Nov 2026: units are never counted - utils/plan-limits.ts). The branch stays in the handler; src/gateway/building-post-handover.test.ts records a plan capping units at one registering a Building with two generated Units",
+      },
+      "handler:units-fail-after-building": { reason: "no tag kind for a failure after the first of two transactions in run.ts tagMet (frozen)", pinnedBy: "partial-failure-unit-generation" },
+      "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write inserts a Building", pinnedBy: "partial-failure-audit-write" },
+    },
+    auxiliary: LOGOUT,
+  };
+  const manager: Binding = {
+    route: "POST /api/v1/manager/buildings",
+    scenarios: "scripts/p2/write-comparator/scenarios-manager-buildings-post.json",
+    admits: MANAGER,
+    zod: null,
+    handlerBranches: {
+      "handler:manager-create-forbidden-403": "the manager router's create stub answers 403 MANAGER_CREATE_BUILDING_FORBIDDEN 'Building managers cannot create buildings' and reads no body (Building.Routes.ts at the pinned ref; NestJS BuildingController at HEAD)",
+      "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+      "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+    },
+    exclusions: {
+      ...AUTH_EXCLUSION,
+      "handler:manager-create-forbidden-403": noTag("a handler 403", "refuse-manager-create-forbidden"),
+      "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
+      "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
+    },
+    auxiliary: LOGOUT,
+  };
+  return { [admin.route]: admin, [manager.route]: manager };
+}
 
 export function authenticateCodes(): string[] {
   const src = read("src/middlewares/auth.ts");
