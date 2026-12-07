@@ -1,5 +1,5 @@
 {
-  "$comment": "Issue #107 (P2-09, B6): the write scenarios of DELETE /api/v1/admin/branches/:branchId (deleteBuilding, BuildingController.ts) - its guard chain's refusals and the handler's branches, and a 2xx with a non-empty delta. Data, not code: coverage, the inventory, exclusions and auxiliaries are pinned in bindings.ts. The fixture's Buildings all carry dependencies (units, staff) and their Address and Property rows are outside it (opaque-ids.json), so a Building that is deleted is created in the run, by the admin's POST /api/v1/admin/branches (still Express on both arms).",
+  "$comment": "Issue #107 (P2-09, B6): the write scenarios of DELETE /api/v1/admin/branches/:branchId (deleteBuilding, BuildingController.ts) - its guard chain's refusals and the handler's branches, and a 2xx with a non-empty delta. Data, not code: coverage, the inventory, exclusions and auxiliaries are pinned in bindings.ts. The fixture's Buildings all carry dependencies (units, staff, maintenance), and the lane copies only its model set, in which the one dependency is the StaffAssignment (Unit and MaintenanceRequest are not copied, so both count 0 on both arms): a scenario that deletes a Building makes its staff assignment inactive by setup first, named by its createdAt, restored after. Afgooye Homes is never deleted: the lane loads its addressId and propertyId on the MongoDB arm and nulls them on the PostgreSQL arm (opaque-ids.json), so its Address sync would differ in its starting state. A Building cannot be created as an auxiliary request: POST /buildings answers 500 on the PostgreSQL arm (checkPlanLimit's CompanyOverride query, outside this route).",
   "lane": "p2-core-writes",
   "route": "DELETE /api/v1/admin/branches/:branchId",
   "actors": {
@@ -50,20 +50,19 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "the fixture's Buildings carry units and staff, and their Address and Property rows are outside it: the scenario creates a Building with no dependencies (POST /api/v1/admin/branches, still Express on both arms), then deletes it - Building.isDeleted, its Property and Address flagged deleted, one AuditLog DELETE. The CORS response headers are compared.",
-      "requests": [
+      "setup": [
         {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/branches",
-          "body": {
-            "name": "P2 Doomed Branch",
-            "address": "P2 Doomed Branch Road"
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
           },
-          "expect": {
-            "status": 201
+          "set": {
+            "isActive": false
           }
-        },
+        }
+      ],
+      "why": "every fixture Building carries dependencies, so the setup clears Bakara Plaza's on both arms - in the lane its one dependency is its staff assignment (Unit and MaintenanceRequest are outside the lane's model set, so both count 0), made inactive, named by its createdAt - and the DELETE then finds nothing on it: Building.isDeleted, an Address created for it (it had none) and flagged deleted, one AuditLog DELETE. The setup rows are not the request's; they are restored after. The CORS response headers are compared.",
+      "requests": [
         {
           "actor": "admin",
           "method": "DELETE",
@@ -78,7 +77,7 @@
                     "name": "Hamar Homes"
                   }
                 },
-                "name": "P2 Doomed Branch"
+                "name": "Bakara Plaza"
               }
             }
           },
@@ -94,7 +93,7 @@
     {
       "name": "refuse-already-deleted",
       "covers": [],
-      "why": "the lookup finds the soft-deleted row on each arm; the handler's findFirst asks for isDeleted: false and answers 404 \"Branch not found\" (pins handler:not-found-404, bindings.ts)",
+      "why": "the lookup finds the Building deleted by delete-a-building on each arm; the handler's findFirst asks for isDeleted: false and answers 404 \"Branch not found\" (pins handler:not-found-404, bindings.ts)",
       "requests": [
         {
           "actor": "admin",
@@ -110,7 +109,7 @@
                     "name": "Hamar Homes"
                   }
                 },
-                "name": "P2 Doomed Branch"
+                "name": "Bakara Plaza"
               }
             }
           },
@@ -121,54 +120,21 @@
       ]
     },
     {
-      "name": "refuse-no-token",
-      "covers": [
-        "guard:authenticate:NO_TOKEN"
-      ],
-      "why": "creates the Building the partial-failure scenario deletes; the DELETE without a token changes nothing",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/branches",
-          "body": {
-            "name": "P2 Kept Branch",
-            "address": "P2 Kept Branch Road"
-          },
-          "expect": {
-            "status": 201
-          }
-        },
-        {
-          "actor": null,
-          "method": "DELETE",
-          "path": "/api/v1/admin/branches/:branchId",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "P2 Kept Branch"
-              }
-            }
-          },
-          "expect": {
-            "status": 401,
-            "code": "NO_TOKEN"
-          }
-        }
-      ]
-    },
-    {
       "name": "partial-failure-audit-write",
       "covers": [],
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.798Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
       "fault": "AuditLog.create",
-      "why": "prisma.building.update (isDeleted), its Property and Address synced, THEN createAuditLog, no transaction: a failing audit write leaves the Building deleted and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts). The Building was created by refuse-no-token, so the fault touches only this DELETE.",
+      "why": "Waberi Heights' dependencies cleared as Bakara Plaza's are; prisma.building.update (isDeleted), its Address synced, THEN createAuditLog, no transaction: a failing audit write leaves the Building deleted and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts)",
       "requests": [
         {
           "actor": "admin",
@@ -184,7 +150,7 @@
                     "name": "Hamar Homes"
                   }
                 },
-                "name": "P2 Kept Branch"
+                "name": "Waberi Heights"
               }
             }
           },
@@ -219,6 +185,37 @@
           },
           "expect": {
             "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "DELETE",
+          "path": "/api/v1/admin/branches/:branchId",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
           }
         }
       ]

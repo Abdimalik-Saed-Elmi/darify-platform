@@ -176,8 +176,8 @@ function buildingToggleStatusBindings(): Record<string, Binding> {
 /*
  * #107 (P2-09, B6): DELETE /buildings/:buildingId ON ITS THREE REGISTRATIONS - the same three routers as
  * toggle-status (Building.Routes.ts buildCoreRoutes: one handler, deleteBuilding). It reads no body, so no
- * validation tag is derived. The fixture's Buildings all carry dependencies, so the admin scenarios create
- * the Building they delete (POST /buildings or /branches, still Express on both arms). On the manager mount
+ * validation tag is derived. The fixture's Buildings all carry dependencies, so an admin scenario that
+ * deletes one clears them by setup first (one row per edit, restored after). On the manager mount
  * no DELETE can pass the handler: the manager's own active StaffAssignment is what puts a Building in scope,
  * and the handler counts it as a dependency - so the 2xx and the audit failure are unreachable there.
  */
@@ -213,15 +213,14 @@ function buildingDeleteBindings(): Record<string, Binding> {
     "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
     "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
   };
-  const create = (path: string) => ({ [`POST ${path}`]: "creates the dependency-free Building the scenario then deletes: every fixture Building has units and staff" });
-  const bind = (route: string, scenarios: string, admits: Binding["admits"], b: Record<string, string>, x: Record<string, Exclusion>, aux: Record<string, string>): Binding => ({
-    route, scenarios, admits, zod: null, handlerBranches: b, exclusions: { ...AUTH_EXCLUSION, ...x }, auxiliary: { ...aux, ...LOGOUT },
+  const bind = (route: string, scenarios: string, admits: Binding["admits"], b: Record<string, string>, x: Record<string, Exclusion>): Binding => ({
+    route, scenarios, admits, zod: null, handlerBranches: b, exclusions: { ...AUTH_EXCLUSION, ...x }, auxiliary: LOGOUT,
   });
   const W = "scripts/p2/write-comparator";
   return {
-    "DELETE /api/v1/admin/buildings/:buildingId": bind("DELETE /api/v1/admin/buildings/:buildingId", `${W}/scenarios-admin-buildings-delete.json`, ADMIN, branches, adminPinned, create("/api/v1/admin/buildings")),
-    "DELETE /api/v1/admin/branches/:branchId": bind("DELETE /api/v1/admin/branches/:branchId", `${W}/scenarios-admin-branches-delete.json`, ADMIN, branches, adminPinned, create("/api/v1/admin/branches")),
-    "DELETE /api/v1/manager/buildings/:buildingId": bind("DELETE /api/v1/manager/buildings/:buildingId", `${W}/scenarios-manager-buildings-delete.json`, MANAGER, managerBranches, managerPinned, {}),
+    "DELETE /api/v1/admin/buildings/:buildingId": bind("DELETE /api/v1/admin/buildings/:buildingId", `${W}/scenarios-admin-buildings-delete.json`, ADMIN, branches, adminPinned),
+    "DELETE /api/v1/admin/branches/:branchId": bind("DELETE /api/v1/admin/branches/:branchId", `${W}/scenarios-admin-branches-delete.json`, ADMIN, branches, adminPinned),
+    "DELETE /api/v1/manager/buildings/:buildingId": bind("DELETE /api/v1/manager/buildings/:buildingId", `${W}/scenarios-manager-buildings-delete.json`, MANAGER, managerBranches, managerPinned),
   };
 }
 
