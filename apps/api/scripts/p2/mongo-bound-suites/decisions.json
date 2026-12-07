@@ -206,6 +206,16 @@
         "how": "As retake-tenancy-people.sh: generates the module half's recording at the pinned worktree (RETAKE_LANE=m2-tenancy-people-module)."
       }
     },
+    "scripts/postgres-boot/evidence-106/m2-tenancy-people-module/as-run.sh": {
+      "decision": "keep-pinned",
+      "reason": "#106 evidence: the commands that produced the committed read-lane reports beside it (m2-tenancy-people-module at the port's HEAD, the facility reads and the two Persons reads on NestJS) and the decode-error probe. It runs retake-tenancy-people.sh, so it is pinned as that script is: the lane still mounts the module's unit-type router and Person.Routes.ts (the owner login).",
+      "pinned": {
+        "lane": "m2-tenancy-people-module",
+        "recording": "scripts/p2/recordings/reads/m2-tenancy-people-module/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "As retake-tenancy-people.sh: generates the module half's recording at the pinned worktree (RETAKE_LANE=m2-tenancy-people-module)."
+      }
+    },
     "scripts/m2/retake-utility-billing.sh": {
       "decision": "stays",
       "reason": "The m2-utility-billing lane from nothing; names run.ts and the harness by path.",
@@ -405,6 +415,10 @@
     "src/gateway/facilities-rest-handover.test.ts": {
       "decision": "move",
       "reason": "Issue #104's proof for GET /facilities and GET, PUT, DELETE /facilities/:facilityId on both mounts, now served by NestJS: the shape of post-facilities-bulk-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/facilities-rest.json, recorded from the Express routes at the pinned ref 296bfc88 (the last commit with them) and never re-recorded after the deletion; its one neighbour still on Express is GET /unit-types."
+    },
+    "src/gateway/persons-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #106's proof for GET /persons, POST /persons and GET /persons/:personId (the admin mount, the only one with /persons), now served by NestJS: the shape of facilities-rest-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/persons.json, recorded from the Express routes at the pinned ref 8c2224c1 (the last commit with them) and never re-recorded after the deletion; its neighbours still on Express are POST /persons/:personId/owner-login (platform's) and GET /unit-types."
     },
     "src/gateway/post-facilities-handover.test.ts": {
       "decision": "move",

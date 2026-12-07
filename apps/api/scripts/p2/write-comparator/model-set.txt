@@ -6,12 +6,17 @@
 # Company and is loaded with fixture-lane.ts's `backfill` (Company.currentMembershipId), as
 # m2-global-platform loads it, so the membership branch of requireWritableCompany is reached on BOTH
 # arms. The Subscription* rows are CompanyMembership's required parents.
+# #106 (P2-08): Person - POST /admin/persons writes it and the Persons reads read it (a Person's login is a
+# User, loaded before it); Entitlement - the assoc and sales doors stand behind their Module switch, whose
+# layer 1 reads it, so backlog item 1's OWNER_REQUIRED scenarios can reach the doors' own refusal.
 SubscriptionFeatureDefinition
 SubscriptionPlan
 SubscriptionPlanVersion
 SubscriptionPlanFeature
 Company
+Entitlement
 User
+Person
 CompanyMembership
 PlatformIntegrationSettings
 UnitType

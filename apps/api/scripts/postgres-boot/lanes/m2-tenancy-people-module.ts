@@ -28,12 +28,16 @@ export const ported = [
   "GET /api/v1/admin/facilities/:facilityId",
   "GET /api/v1/manager/facilities",
   "GET /api/v1/manager/facilities/:facilityId",
+  // #106: the two Persons reads, served by NestJS (src/areas/core/person); Person.Routes.ts keeps only the
+  // owner login (a POST, which this read lane does not compare).
+  "GET /api/v1/admin/persons",
+  "GET /api/v1/admin/persons/:personId",
 ] as const;
 
 export function mount(app: Express): void {
   /*
    * M2 lane `m2-tenancy-people` (tickets 46 and 61), its module half: facilities, unit types and
-   * persons (facilities served by NestJS since #104: `ported`). admin: src/routes/admin/index.ts:100-108 - (authenticate: harness), requireWritableCompany,
+   * persons (facilities served by NestJS since #104, the Persons reads since #106: `ported`). admin: src/routes/admin/index.ts:100-108 - (authenticate: harness), requireWritableCompany,
    * authorize(ADMIN), then the mounts in that file's own order (none of the three has a
    * requirePmForWrites in front of it there). manager: Manager.Routes.ts:59-62 then :87-89.
    */

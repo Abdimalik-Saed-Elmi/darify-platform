@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-07T04:09:06.692Z",
+  "takenAt": "2026-12-07T05:32:12.222Z",
   "totals": {
-    "registrations": 969,
+    "registrations": 968,
     "byMethod": {
       "GET": 452,
-      "POST": 319,
+      "POST": 318,
       "PUT": 100,
       "DELETE": 74,
       "PATCH": 24
     },
     "reads": 452,
-    "writes": 517,
+    "writes": 516,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1274,7 +1274,6 @@
     "POST /api/v1/admin/owners/:ownerId/payout",
     "POST /api/v1/admin/owners/:ownerId/top-up",
     "POST /api/v1/admin/owners/:ownerId/withdraw",
-    "POST /api/v1/admin/persons",
     "POST /api/v1/admin/persons/:personId/owner-login",
     "POST /api/v1/admin/pm/buildings/:buildingId/attachment",
     "POST /api/v1/admin/pm/buildings/:buildingId/attachment/end",
@@ -1629,6 +1628,21 @@
       "route": "POST /api/v1/admin/facilities/bulk",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/persons",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/persons",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/persons/:personId",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "PATCH /api/v1/manager/buildings/:buildingId/toggle-status",
