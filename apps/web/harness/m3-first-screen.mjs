@@ -33,7 +33,8 @@ if (outArg < 0 || !process.argv[outArg + 1]) {
 const OUT = path.resolve(process.argv[outArg + 1]);
 fs.mkdirSync(OUT, { recursive: true });
 
-const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 12);
+// To the second: a facility name is unique per company, and two runs in one minute must not collide.
+const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
 const SINGLE = `M3 gym ${stamp}`;
 const BULK = [`M3 shop ${stamp}`, `M3 storage ${stamp}`];
 const steps = [];
