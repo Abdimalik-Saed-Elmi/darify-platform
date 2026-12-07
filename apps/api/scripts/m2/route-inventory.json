@@ -3,16 +3,16 @@
   "ran": true,
   "takenAt": "2026-12-06T22:50:38.233Z",
   "totals": {
-    "registrations": 976,
+    "registrations": 973,
     "byMethod": {
       "GET": 452,
       "POST": 319,
       "PUT": 102,
       "DELETE": 76,
-      "PATCH": 27
+      "PATCH": 24
     },
     "reads": 452,
-    "writes": 524,
+    "writes": 521,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1150,8 +1150,6 @@
     "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
     "PATCH /api/v1/admin/associations/:associationId",
     "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
-    "PATCH /api/v1/admin/branches/:branchId/toggle-status",
-    "PATCH /api/v1/admin/buildings/:buildingId/toggle-status",
     "PATCH /api/v1/admin/inventory/items/:itemId/batches/:batchId/cost",
     "PATCH /api/v1/admin/leases/:leaseId/archive",
     "PATCH /api/v1/admin/leases/:leaseId/unarchive",
@@ -1165,7 +1163,6 @@
     "PATCH /api/v1/admin/users/:userId/two-factor",
     "PATCH /api/v1/global/company/toggle-status/:id",
     "PATCH /api/v1/global/notifications/messages/:threadId/read",
-    "PATCH /api/v1/manager/buildings/:buildingId/toggle-status",
     "PATCH /api/v1/manager/inventory/items/:itemId/batches/:batchId/cost",
     "PATCH /api/v1/manager/leases/:leaseId/archive",
     "PATCH /api/v1/manager/leases/:leaseId/unarchive",
