@@ -16,6 +16,21 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 import { registerCompanyCountryReader } from "@/areas/core/address/company-country-port";
 import { readCompanyCountry } from "@/areas/platform/company-country";
 import * as C from "./BuildingController";
+import { BuildingController as NestBuildingController } from "@/areas/core/building/presentation/building.controller";
+import { UpdateBuilding } from "@/areas/core/building/application/update-building";
+import { PrismaBuildingRepository } from "@/areas/core/building/infrastructure/prisma-building.repository";
+import { AuditLogBuildingTrail } from "@/areas/core/building/infrastructure/audit-log.building-audit-trail";
+
+// #107 (B5): PUT /buildings/:buildingId is NestJS's now; the edit calls go through its controller and service,
+// wired as building.module.ts wires them (the Company writable: its guard is the route's, not under test here).
+const nest = new NestBuildingController(
+  undefined as never,
+  undefined as never,
+  new UpdateBuilding(new PrismaBuildingRepository(), new AuditLogBuildingTrail(), { readOnlyReason: async () => null }),
+  undefined as never,
+  undefined as never,
+);
+const updateBuilding = (req: never, res: never) => nest.update(req, res);
 
 const COMPANY = "0000000000000000000000c0";
 const OTHER_COMPANY = "0000000000000000000000c1";
@@ -72,7 +87,7 @@ describe("a building's map pin (R10-C5)", () => {
   it("no existing response gains a field: the create, edit, get and list answers carry no pin", async () => {
     const created = await register({ pin: MOGADISHU });
     const id = created.json.data.id as string;
-    const edited = await call(C.updateBuilding, { buildingId: id }, { notes: "n", pin: MOGADISHU });
+    const edited = await call(updateBuilding, { buildingId: id }, { notes: "n", pin: MOGADISHU });
     const got = await call(C.getBuildingById, { buildingId: id });
     const list = await call(C.getAllBuildings, {});
     for (const r of [created.json.data, edited.json.data, got.json.data, list.json.data[0]]) {
@@ -102,16 +117,16 @@ describe("a building's map pin (R10-C5)", () => {
     const pinOf = async () => (await call(C.getBuildingLocation, { buildingId: id })).json.data.pin;
 
     // Editing the address text and other fields keeps the pin (the Address is re-synced from the old fields).
-    expect((await call(C.updateBuilding, { buildingId: id }, { city: "Hodan", streetAddress: "Maka Al Mukarama Rd", notes: "x" })).status).toBe(200);
+    expect((await call(updateBuilding, { buildingId: id }, { city: "Hodan", streetAddress: "Maka Al Mukarama Rd", notes: "x" })).status).toBe(200);
     expect(await pinOf()).toEqual({ latitude: 2.0371, longitude: 45.3438, accuracyM: 8 });
 
     // A pin on its own is a valid edit and replaces the reading.
-    expect((await call(C.updateBuilding, { buildingId: id }, { pin: { latitude: "2.05", longitude: "45.35" } })).status).toBe(200);
+    expect((await call(updateBuilding, { buildingId: id }, { pin: { latitude: "2.05", longitude: "45.35" } })).status).toBe(200);
     expect(await pinOf()).toEqual({ latitude: 2.05, longitude: 45.35, accuracyM: null });
 
-    expect((await call(C.updateBuilding, { buildingId: id }, { pin: null })).status).toBe(200);
+    expect((await call(updateBuilding, { buildingId: id }, { pin: null })).status).toBe(200);
     expect(await pinOf()).toBeNull();
-    expect((await call(C.updateBuilding, { buildingId: id }, { pin: null })).status).toBe(200);
+    expect((await call(updateBuilding, { buildingId: id }, { pin: null })).status).toBe(200);
     expect(await pinOf()).toBeNull();
   });
 
@@ -123,7 +138,7 @@ describe("a building's map pin (R10-C5)", () => {
     expect(await h.db.asGlobalClient.building.count({ where: { companyId: COMPANY } })).toBe(0);
 
     const id = (await register({ pin: MOGADISHU })).json.data.id as string;
-    const edit = await call(C.updateBuilding, { buildingId: id }, { notes: "changed", pin: { latitude: 45.3, longitude: 2.0 } });
+    const edit = await call(updateBuilding, { buildingId: id }, { notes: "changed", pin: { latitude: 45.3, longitude: 2.0 } });
     expect([edit.status, edit.json.code]).toEqual([400, "PIN_OUT_OF_COUNTRY"]);
     expect((await call(C.getBuildingById, { buildingId: id })).json.data.notes).not.toBe("changed");
     expect((await call(C.getBuildingLocation, { buildingId: id })).json.data.pin).toEqual({ latitude: 2.0371, longitude: 45.3438, accuracyM: 8 });
@@ -133,7 +148,7 @@ describe("a building's map pin (R10-C5)", () => {
     const r = await register({ country: "Kenya", pin: { latitude: -1.2921, longitude: 36.8219 } });
     expect(r.status).toBe(201);
     // ...and when the edit changes the country to Somalia in the same call, the Somalia box applies.
-    const edit = await call(C.updateBuilding, { buildingId: r.json.data.id }, { country: "Somalia", pin: { latitude: -1.2921, longitude: 36.8219 } });
+    const edit = await call(updateBuilding, { buildingId: r.json.data.id }, { country: "Somalia", pin: { latitude: -1.2921, longitude: 36.8219 } });
     expect(edit.json.code).toBe("PIN_OUT_OF_COUNTRY");
   });
 

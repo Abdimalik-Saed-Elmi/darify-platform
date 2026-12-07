@@ -7,6 +7,8 @@ import { authenticate, authorize } from "@/middlewares/auth";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import fileUploadErrorHandler from "@/middlewares/fileUploadErrorHandler";
+import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
+import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { handBackAsNodeMadeIt } from "@/gateway/hand-back";
 import { FacilityModule } from "@/areas/core/facility/facility.module";
@@ -18,7 +20,7 @@ import {
 } from "@/areas/core/facility/presentation/facility.routes";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
 import { BuildingModule } from "@/areas/core/building/building.module";
-import { BUILDING_BY_ID_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
+import { BUILDING_BY_ID_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { companyWritability } from "@/areas/platform/access/company-writability";
 import { pmBuildingDependents } from "@/areas/pm/building-dependents";
 import { PersonModule } from "@/areas/core/person/person.module";
@@ -40,8 +42,6 @@ import {
 import { pmUnitFacts } from "@/areas/pm/unit-facts";
 import { activeCompanyCurrency } from "@/services/company-currency";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
-import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
-import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -228,10 +228,14 @@ export class PortedRoutesModule implements NestModule {
     const authn = input.authenticate ?? authenticate;
     const admin = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN)]);
     const manager = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]);
-    // #108: the unit picture uploads' chains - the mount's guards, then multer and the content check.
-    const upload = [companyDocumentsUpload, validateUploadedFileContent] as express.RequestHandler[];
-    const adminUpload = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN), ...upload]);
-    const managerUpload = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope, ...upload]);
+    // #107 (B2/B3): the picture uploads ran the route's own multer and content check AFTER the mount's guards
+    // (Building.Routes.ts: router.post("/upload/:buildingId/image", companyDocumentsUpload,
+    // validateUploadedFileContent, handler)), so their chain is the mount's with those two appended. A multer
+    // error goes on to LegacyErrorFilter - the legacy global handler - as it went there from the router.
+    // #108 (C2/C3): the unit picture uploads' chains are the same - the mount's guards, then that multer and content check.
+    const ROUTE_UPLOAD = [companyDocumentsUpload, validateUploadedFileContent] as express.RequestHandler[];
+    const adminUpload = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN), ...ROUTE_UPLOAD]);
+    const managerUpload = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope, ...ROUTE_UPLOAD]);
     // #104, #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
     // (src/gateway/undecodable-param.ts, the one implementation for every ported route). Path-less, on the
     // gateway's own Express instance, ahead of every layer the consumer binds below: Nest binds a plain path
@@ -257,6 +261,11 @@ export class PortedRoutesModule implements NestModule {
         COMPANY_UNIT_BY_ID_ROUTES.admin,
         UNIT_IMAGE_UPLOAD_ROUTES.admin,
         UNIT_GALLERY_UPLOAD_ROUTES.admin,
+        // #107 (B2/B3): the decode failed at the route's match, before its multer - so the mount's chain alone runs.
+        BUILDING_PICTURE_ROUTES.cover.admin,
+        BUILDING_PICTURE_ROUTES.cover.branches,
+        BUILDING_PICTURE_ROUTES.gallery.admin,
+        BUILDING_PICTURE_ROUTES.gallery.branches,
       ]),
     );
     gateway.use(
@@ -269,6 +278,8 @@ export class PortedRoutesModule implements NestModule {
         COMPANY_UNIT_BY_ID_ROUTES.manager,
         UNIT_IMAGE_UPLOAD_ROUTES.manager,
         UNIT_GALLERY_UPLOAD_ROUTES.manager,
+        BUILDING_PICTURE_ROUTES.cover.manager,
+        BUILDING_PICTURE_ROUTES.gallery.manager,
       ]),
     );
     consumer.apply(admin).forRoutes(
@@ -279,6 +290,8 @@ export class PortedRoutesModule implements NestModule {
       { path: BUILDING_TOGGLE_STATUS_ROUTES.branches, method: RequestMethod.PATCH },
       { path: BUILDING_BY_ID_ROUTES.admin, method: RequestMethod.DELETE },
       { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.DELETE },
+      { path: BUILDING_BY_ID_ROUTES.admin, method: RequestMethod.PUT },
+      { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.PUT },
       // #105: every unit-type route of the admin mount.
       ...unitTypeRoutesOf("admin"),
       // #108: the units of a Building (and its /branches alias), and the Company's units.
@@ -293,10 +306,20 @@ export class PortedRoutesModule implements NestModule {
         ...facilityRoutesOf("manager"),
         { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH },
         { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.DELETE },
+        { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.PUT },
         ...unitTypeRoutesOf("manager"),
         ...buildingUnitRoutesOf("manager"),
         ...companyUnitRoutesOf("manager"),
       );
     consumer.apply(managerUpload).forRoutes(...unitUploadRoutesOf("manager"));
+    consumer.apply(adminUpload).forRoutes(
+      { path: BUILDING_PICTURE_ROUTES.cover.admin, method: RequestMethod.POST },
+      { path: BUILDING_PICTURE_ROUTES.cover.branches, method: RequestMethod.POST },
+      { path: BUILDING_PICTURE_ROUTES.gallery.admin, method: RequestMethod.POST },
+      { path: BUILDING_PICTURE_ROUTES.gallery.branches, method: RequestMethod.POST },
+    );
+    consumer
+      .apply(managerUpload)
+      .forRoutes({ path: BUILDING_PICTURE_ROUTES.cover.manager, method: RequestMethod.POST }, { path: BUILDING_PICTURE_ROUTES.gallery.manager, method: RequestMethod.POST });
   }
 }

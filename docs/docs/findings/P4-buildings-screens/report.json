@@ -1,0 +1,448 @@
+{
+  "verdict": "PASS",
+  "exitCode": 0,
+  "error": null,
+  "webUrl": "http://localhost:3000",
+  "apiUrl": "http://localhost:4000",
+  "login": "ahmed@gmail.com",
+  "names": {
+    "editedBuilding": "P4 edited 20261207160438",
+    "unitType": "P4 2+1 20261207160438",
+    "unitTypeRenamed": "P4 3+1 20261207160438"
+  },
+  "targets": {
+    "edited": {
+      "id": "cju1xrebi86apfbde6j8in4d2",
+      "nameBefore": "Afgooye Homes",
+      "nameAfter": "P4 edited 20261207160438"
+    },
+    "deleted": {
+      "id": "cp4sparebuilding000000001",
+      "name": "Spare building 1"
+    },
+    "unitType": {
+      "id": "cmxdgpk2z0007up3syhh9d5vc",
+      "created": "P4 2+1 20261207160438",
+      "renamed": "P4 3+1 20261207160438"
+    }
+  },
+  "steps": [
+    {
+      "step": "01-sign-in",
+      "what": "the sign-in page, ahmed@gmail.com entered",
+      "url": "/auth/sign-in"
+    },
+    {
+      "step": "02-signed-in",
+      "what": "signed in: the admin dashboard",
+      "url": "/dashboard/admin"
+    },
+    {
+      "step": "03-buildings-list",
+      "what": "the buildings list (7), read from PostgreSQL",
+      "url": "/dashboard/admin/buildings"
+    },
+    {
+      "step": "04-edit-form",
+      "what": "the edit form of \"Afgooye Homes\": new name typed, cover picture chosen",
+      "url": "/dashboard/admin/buildings/cju1xrebi86apfbde6j8in4d2/edit"
+    },
+    {
+      "step": "05-edit-saved",
+      "what": "saved through PUT /buildings/:id and POST /buildings/upload/:id/image (NestJS)",
+      "url": "/dashboard/admin/buildings/cju1xrebi86apfbde6j8in4d2/edit"
+    },
+    {
+      "step": "06-edited-listed",
+      "what": "\"P4 edited 20261207160438\" in the list, with its new cover",
+      "url": "/dashboard/admin/buildings"
+    },
+    {
+      "step": "07-branch-menu",
+      "what": "the branch screen's menu on \"P4 edited 20261207160438\"",
+      "url": "/dashboard/admin/branch"
+    },
+    {
+      "step": "08-deactivated",
+      "what": "deactivated through PATCH /branches/:id/toggle-status (NestJS)",
+      "url": "/dashboard/admin/branch"
+    },
+    {
+      "step": "09-inactive-listed",
+      "what": "\"P4 edited 20261207160438\" listed Inactive",
+      "url": "/dashboard/admin/buildings"
+    },
+    {
+      "step": "10-delete-confirm",
+      "what": "the delete confirmation for \"Spare building 1\"",
+      "url": "/dashboard/admin/buildings"
+    },
+    {
+      "step": "11-deleted",
+      "what": "\"Spare building 1\" deleted through DELETE /buildings/:id (NestJS)",
+      "url": "/dashboard/admin/buildings"
+    },
+    {
+      "step": "12-buildings-after",
+      "what": "the list without \"Spare building 1\" (6)",
+      "url": "/dashboard/admin/buildings"
+    },
+    {
+      "step": "13-unit-types",
+      "what": "the unit types list, read through NestJS (GET /unit-types)",
+      "url": "/dashboard/admin/unit-types"
+    },
+    {
+      "step": "14-unit-type-new",
+      "what": "the New unit types dialog, \"P4 2+1 20261207160438\" entered",
+      "url": "/dashboard/admin/unit-types"
+    },
+    {
+      "step": "15-unit-type-created",
+      "what": "\"P4 2+1 20261207160438\" created through POST /unit-types/bulk (NestJS) and listed",
+      "url": "/dashboard/admin/unit-types"
+    },
+    {
+      "step": "16-unit-type-edit",
+      "what": "the Edit unit type dialog: renamed \"P4 3+1 20261207160438\", 3 rooms",
+      "url": "/dashboard/admin/unit-types"
+    },
+    {
+      "step": "17-unit-type-edited",
+      "what": "\"P4 3+1 20261207160438\" saved through PUT /unit-types/:id (NestJS) and listed",
+      "url": "/dashboard/admin/unit-types"
+    },
+    {
+      "step": "18-unit-type-deleted",
+      "what": "\"P4 3+1 20261207160438\" deleted through DELETE /unit-types/:id (NestJS), gone from the list",
+      "url": "/dashboard/admin/unit-types"
+    }
+  ],
+  "writes": [
+    {
+      "what": "edit the building",
+      "method": "PUT",
+      "path": "/api/v1/admin/buildings/cju1xrebi86apfbde6j8in4d2",
+      "status": 200
+    },
+    {
+      "what": "upload its cover picture",
+      "method": "POST",
+      "path": "/api/v1/admin/buildings/upload/cju1xrebi86apfbde6j8in4d2/image",
+      "status": 200
+    },
+    {
+      "what": "deactivate the building",
+      "method": "PATCH",
+      "path": "/api/v1/admin/branches/cju1xrebi86apfbde6j8in4d2/toggle-status",
+      "status": 200
+    },
+    {
+      "what": "delete a building",
+      "method": "DELETE",
+      "path": "/api/v1/admin/buildings/cp4sparebuilding000000001",
+      "status": 200
+    },
+    {
+      "what": "create a unit type",
+      "method": "POST",
+      "path": "/api/v1/admin/unit-types/bulk",
+      "status": 201
+    },
+    {
+      "what": "edit the unit type",
+      "method": "PUT",
+      "path": "/api/v1/admin/unit-types/cmxdgpk2z0007up3syhh9d5vc",
+      "status": 200
+    },
+    {
+      "what": "delete the unit type",
+      "method": "DELETE",
+      "path": "/api/v1/admin/unit-types/cmxdgpk2z0007up3syhh9d5vc",
+      "status": 200
+    }
+  ],
+  "apiCallsAtOrAbove400": 0,
+  "apiCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/expenses?take=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reports/dashboard-financials?periodMode=all",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings/cju1xrebi86apfbde6j8in4d2",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/pm/buildings/cju1xrebi86apfbde6j8in4d2/attachments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings/cju1xrebi86apfbde6j8in4d2/location",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/units?page=1&limit=100",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/buildings/cju1xrebi86apfbde6j8in4d2",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/buildings/upload/cju1xrebi86apfbde6j8in4d2/image",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/units?page=1&limit=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings/cju1xrebi86apfbde6j8in4d2",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/branches",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/branches/cju1xrebi86apfbde6j8in4d2/toggle-status",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/branches",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/buildings/cp4sparebuilding000000001",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/unit-types?page=1&limit=50",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/unit-types/bulk",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/unit-types?page=1&limit=50",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/unit-types/cmxdgpk2z0007up3syhh9d5vc",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/unit-types?page=1&limit=50",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/unit-types/cmxdgpk2z0007up3syhh9d5vc",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/unit-types?page=1&limit=50",
+      "status": 200
+    }
+  ]
+}

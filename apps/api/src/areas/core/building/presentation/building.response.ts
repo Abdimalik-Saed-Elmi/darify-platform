@@ -37,3 +37,27 @@ export const buildingHasDependencies = (label: BuildingLabel, d: BuildingDepende
   buildingRefused(
     `Cannot delete ${label.toLowerCase()}: remove dependencies first (staff assignments: ${d.staffAssignments}, units: ${d.units}, maintenance: ${d.maintenanceRequests}).`,
   );
+
+/** 200: the edited row, in the label's words. */
+export type BuildingUpdatedResponse = { success: true; data: BuildingRecord; message: string };
+export const buildingUpdated = (data: BuildingRecord, label: BuildingLabel): BuildingUpdatedResponse => ({ success: true, data, message: `${label} updated successfully` });
+export const BUILDING_UPDATE_FAILED = "Failed to update building";
+
+/** 400: the request schema's refusal, its field errors as zod's flatten() names them. */
+export type BuildingValidationRefusalResponse = { success: false; error: Record<string, string[] | undefined> };
+export const buildingValidationRefused = (error: Record<string, string[] | undefined>): BuildingValidationRefusalResponse => ({ success: false, error });
+
+/** 200: the cover's URL (B2). */
+export type BuildingCoverUploadedResponse = { success: true; url: string; message: string };
+export const buildingCoverUploaded = (url: string): BuildingCoverUploadedResponse => ({ success: true, url, message: "Building image uploaded successfully" });
+export const BUILDING_PICTURE_ID_REQUIRED = "Building ID required";
+export const BUILDING_COVER_FAILED = "Failed to upload building image";
+
+/** 200: each gallery picture's Document (B3). */
+export type BuildingGalleryUploadedResponse = { success: true; data: Array<{ id: string; url: string; name: string }>; message: string };
+export const buildingGalleryUploaded = (data: Array<{ id: string; url: string; name: string }>): BuildingGalleryUploadedResponse => ({
+  success: true,
+  data,
+  message: `${data.length} gallery image(s) uploaded successfully`,
+});
+export const BUILDING_GALLERY_FAILED = "Failed to upload gallery images";

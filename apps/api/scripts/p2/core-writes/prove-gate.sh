@@ -15,7 +15,7 @@
 #   plant-class    classes.json: O1 relabelled NO, rule left
 #                  money-model (the PR #112 review's plant)      -> exit 1, problems name the rule/class clash; --write refuses
 #   plant-no-money observations.json: a money column (Unit.monthlyRent) added to what the NO route
-#                  PUT /buildings/:buildingId wrote (#108: DELETE .../units/:unitId is NestJS's) -> exit 1, problems say the NO row WRITES MONEY; --write refuses
+#                  POST /manager/buildings wrote (#108: DELETE .../units/:unitId, then #147: PUT /buildings/:buildingId are NestJS's) -> exit 1, problems say the NO row WRITES MONEY; --write refuses
 #   rewrite        --write twice on the clean tree               -> both byte-identical to the committed file
 #                  (inventory.json's original bytes are put back afterwards, so a CRLF checkout is left unmodified)
 # The verdict of each arm is the gate's EXIT CODE plus the field of its JSON that names the route.
@@ -105,7 +105,7 @@ cp "$TMP/cls.bak" "$CLS"; committed "$CLS" || { echo "plant-class did not revert
 
 # ---- plant-no-money: a NO route observed writing a MONEY-verdict column ----
 cp "$OBS" "$TMP/obs.bak"
-node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));const o=j.observations['PUT /api/v1/admin/buildings/:buildingId'];o.changed.push({model:'Unit',collection:'Unit',inserted:0,deleted:0,modified:1,fieldsWritten:['monthlyRent']});fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$OBS"
+node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));const o=j.observations['POST /api/v1/manager/buildings'];o.changed.push({model:'Unit',collection:'Unit',inserted:0,deleted:0,modified:1,fieldsWritten:['monthlyRent']});fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$OBS"
 grep -q '"monthlyRent"' "$OBS" && ! committed "$OBS" || { cp "$TMP/obs.bak" "$OBS"; echo "plant-no-money did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
   rc=$(run_gate "$cwd"); arm plant-no-money "${cwd#$REPO}" 1 problems "WRITES MONEY: columns [Unit.monthlyRent]" "$rc"

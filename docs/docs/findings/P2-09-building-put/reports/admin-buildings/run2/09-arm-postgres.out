@@ -1,0 +1,71 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w107c_put port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git cc54818117fd9db53f300b7a76daddbf188e5e32 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 200 178.125ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 33.297ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 38.479ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating building:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w107c\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w107c\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/buildings/ccwwmoe4l09mbf6a3kjqwx3tt 500 71.243ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cju1xrebi86apfbde6j8in4d2 404 31.573ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 18.344ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 16.786ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 22.547ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 24.400ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 21.547ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 18.006ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 20.122ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 18.968ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 17.334ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 17.034ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 14.646ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 17.172ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 19.647ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 18.336ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 17.380ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 14.204ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 19.516ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 16.828ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 16.976ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 16.237ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 15.237ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 15.023ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 16.158ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 17.040ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 19.603ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 16.597ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 15.810ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 14.838ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 14.706ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7 400 19.039ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 401 0.619ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 401 3.133ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 401 1.859ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.030ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 401 1.005ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 401 7.175ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 7.222ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 500 2.012ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 7.984ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 12.012ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 12.384ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 6.965ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 15.276ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 15.439ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 15.217ms
+[12:00:00 PM] PUT /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah 403 14.509ms

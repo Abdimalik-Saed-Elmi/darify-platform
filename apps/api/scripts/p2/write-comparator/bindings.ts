@@ -27,6 +27,7 @@ import path from "path";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import {
+  buildingUpdateSchema,
   bulkUnitCreateSchema,
   facilityBulkCreateSchema,
   facilityCompanyCreateSchema,
@@ -77,6 +78,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...facilityBindingsOnBothMounts(),
   ...buildingToggleStatusBindings(),
   ...buildingDeleteBindings(),
+  ...buildingPutBindings(),
   /*
    * #134 made :param routes comparable; #104 ports PUT and DELETE /facilities/:facilityId on both mounts, so
    * their scenario files are now the gate files: every derived cover tag has its scenario.
@@ -239,6 +241,59 @@ function buildingDeleteBindings(): Record<string, Binding> {
 }
 
 /*
+ * #107 (P2-09, B5): PUT /buildings/:buildingId ON ITS THREE REGISTRATIONS - the same three routers as
+ * toggle-status and DELETE (Building.Routes.ts buildCoreRoutes: one handler, updateBuilding). Its body is
+ * read by buildingUpdateSchema, so the validation tags are derived from that schema. The handler's own
+ * 400s (a second head office, a refused pin) and its 404 have no tag kind in run.ts tagMet (frozen), so each
+ * is excluded WITH THE SCENARIO THAT PINS IT, as B4 and B6 did. On the manager mount the out-of-scope 403
+ * comes BEFORE the schema (denyIfManagerBuildingDenied, then safeParse): its scenario sends an invalid body.
+ */
+function buildingPutBindings(): Record<string, Binding> {
+  const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const branches = {
+    "handler:2xx": "updateBuilding answers 200 with the edited row after writing the patch, syncing the Address and applying the pin (BuildingController.ts at the pinned ref; NestJS BuildingController at HEAD)",
+    "handler:not-found-404": "no live Building of the actor's company has that id (findFirst with isDeleted: false) answers 404 \"<Building|Branch> not found\"",
+    "handler:head-office-taken-400": "isHeadOffice: true while another live Building of the company is its head office answers 400 \"Company already has a head office building\"",
+    "handler:pin-refused-400": "a pin outside the Building's country (validateBuildingPin) answers 400 { error, code: PIN_OUT_OF_COUNTRY } before anything is saved",
+    "handler:audit-write-fails-after-row": "prisma.building.update and the Address sync, THEN createAuditLog, no transaction: a failing audit write leaves the Building edited and answers 500",
+  };
+  const pinned = {
+    "handler:head-office-taken-400": { reason: "no tag kind for a handler 400 in run.ts tagMet (frozen)", pinnedBy: "refuse-second-head-office" },
+    "handler:pin-refused-400": { reason: "no tag kind for a handler 400 in run.ts tagMet (frozen)", pinnedBy: "refuse-pin-out-of-country" },
+    "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write MODIFIES a Building", pinnedBy: "partial-failure-audit-write" },
+  };
+  const adminPinned = {
+    ...pinned,
+    "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy: "refuse-not-found-soft-deleted" },
+  };
+  const managerBranches = {
+    ...branches,
+    "handler:building-outside-scope-403": "denyIfManagerBuildingDenied answers 403 BUILDING_ACCESS_DENIED for a Building outside the manager's scope, before the body is validated and before any read",
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const managerPinned = {
+    ...pinned,
+    "handler:not-found-404": { reason: "unreachable on the manager mount: requireManagerScope keeps only LIVE Buildings in req.managerScope, so a deleted or unknown id is refused 403 BUILDING_ACCESS_DENIED by denyIfManagerBuildingDenied before the handler's findFirst (pinned by refuse-building-outside-scope)" },
+    "handler:building-outside-scope-403": { reason: "no tag kind for a handler 403 in run.ts tagMet (frozen)", pinnedBy: "refuse-building-outside-scope" },
+    "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
+    "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
+  };
+  const bind = (route: string, scenarios: string, admits: Binding["admits"], b: Record<string, string>, x: Record<string, Exclusion>): Binding => ({
+    route, scenarios, admits, zod: buildingUpdateSchema, handlerBranches: b, exclusions: { ...AUTH_EXCLUSION, ...x }, auxiliary: LOGOUT,
+  });
+  const W = "scripts/p2/write-comparator";
+  return {
+    "PUT /api/v1/admin/buildings/:buildingId": bind("PUT /api/v1/admin/buildings/:buildingId", `${W}/scenarios-admin-buildings-put.json`, ADMIN, branches, adminPinned),
+    "PUT /api/v1/admin/branches/:branchId": bind("PUT /api/v1/admin/branches/:branchId", `${W}/scenarios-admin-branches-put.json`, ADMIN, branches, adminPinned),
+    "PUT /api/v1/manager/buildings/:buildingId": bind("PUT /api/v1/manager/buildings/:buildingId", `${W}/scenarios-manager-buildings-put.json`, MANAGER, managerBranches, managerPinned),
+  };
+}
+
+/*
  * #104: PUT AND DELETE /facilities/:facilityId ON BOTH MOUNTS. One Express router served both (FacilityCompany.Routes.ts),
  * so a route's two bindings differ only in the mount's guard chain, exactly as facilityBindingsOnBothMounts' do.
  * The 404 a missing or soft-deleted row answers has no tag kind in run.ts tagMet, so it is excluded WITH the
@@ -348,37 +403,76 @@ function personBindings(): Record<string, Binding> {
 }
 
 /*
- * #141: THE BUILDING PICTURE UPLOADS (B2 image, B3 gallery, #107), admin mount. They read multer's form-data, so
- * their scenarios send a `multipart` body (multipart.ts) and the stored pictures - data URLs while no object
- * store is configured (uploaded-image-url.ts; owner ruling of 6 Dec, #122) - are compared by fingerprint
- * (large-fields.ts). Neither route has a request-body schema: multer reads the parts, the handler picks them by
- * field name. THEIR SCENARIO FILES HOLD THE #141 PROOF SCENARIOS ONLY, so a run answers FAIL on coverage by name
- * until #107's port adds the rest - as #134 left PUT and DELETE /facilities/:facilityId.
+ * #141: THE BUILDING PICTURE UPLOADS (B2 image, B3 gallery, #107). They read multer's form-data, so their
+ * scenarios send a `multipart` body (multipart.ts) and the stored pictures - data URLs while no object store is
+ * configured (uploaded-image-url.ts; owner ruling of 6 Dec, #122) - are compared by fingerprint (large-fields.ts).
+ * Neither route has a request-body schema: multer reads the parts, the handler picks them by field name.
+ *
+ * #107 (P2-09, B2/B3): ON THEIR THREE REGISTRATIONS - the same three routers as the other Building edits
+ * (Building.Routes.ts buildCoreRoutes; the /branches alias kept `:buildingId` for these two). A branch the frozen
+ * tag vocabulary (run.ts tagMet) cannot judge is excluded WITH THE SCENARIO THAT PINS IT; a branch no scenario can
+ * reach on this lane is excluded with the reason and the test that holds it instead.
  */
 function buildingPictureUploadBindings(): Record<string, Binding> {
+  const AUTH_EXCLUSION = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
   const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
-  const bind = (kind: "image" | "gallery", branch: string): Binding => {
-    const route = `POST /api/v1/admin/buildings/upload/:buildingId/${kind}`;
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const HELD_BY_HANDOVER = "src/gateway/building-pictures-handover.test.ts (raw bytes against the Express recording at the pin)";
+  const branchesOf = (kind: "image" | "gallery"): Record<string, string> =>
+    kind === "image"
+      ? {
+          "handler:2xx": "uploadBuildingImage answers 200 { success, url, message } after a BUILDING_COVER Document and Building.imageUrl are written (BuildingController.ts at the pinned ref; NestJS BuildingController at HEAD)",
+          "handler:not-found-404": "no live Building of the actor's company has that id (findFirst with isDeleted: false) answers 404 \"Building not found\" - on every mount",
+          "handler:no-picture-400": "no part named image, file or logo answers 400 \"No image file uploaded\", writing nothing",
+          "handler:too-large-400": "a cover over 5 MB answers 400 \"Building image must be 5MB or smaller\", writing nothing",
+          "handler:not-stored-500": "the object store refusing the picture answers 500 with its error",
+        }
+      : {
+          "handler:2xx": "uploadBuildingGallery answers 200 { success, data: [{ id, url, name }], message }, one BUILDING_GALLERY Document per gallery part (BuildingController.ts at the pinned ref; NestJS BuildingController at HEAD)",
+          "handler:not-found-404": "no live Building of the actor's company has that id (findFirst with isDeleted: false) answers 404 \"Building not found\" - on every mount",
+          "handler:no-picture-400": "no part named gallery or file, or starting gallery_ or document_, answers 400 \"No gallery files uploaded\", writing nothing",
+          "handler:too-large-400": "a gallery picture over 2 MB answers 400 \"Each gallery image must be 2MB or smaller (<name>)\", writing nothing",
+          "handler:not-stored-500": "the object store refusing a picture answers 500 with its error, the pictures before it left recorded",
+          "handler:no-uploader-401": "no req.user.id answers 401 \"Authenticated user is required to upload gallery images\"",
+        };
+  const pinnedOf = (kind: "image" | "gallery"): Record<string, Exclusion> => ({
+    "handler:no-picture-400": { reason: "no tag kind for a handler 400 in run.ts tagMet (frozen)", pinnedBy: kind === "image" ? "refuse-form-with-no-picture" : "refuse-form-with-no-gallery-picture" },
+    "handler:too-large-400": { reason: `multipart.ts sends committed fixtures/ files only, and the limit needs a picture over ${kind === "image" ? "5" : "2"} MB in the repository; held by ${HELD_BY_HANDOVER}, which builds one in memory, and by the service's unit test` },
+    "handler:not-stored-500": { reason: "unreachable on this lane: the arms run with no object store configured (DO_SPACES_* empty), and uploadFile's fallback then always succeeds; held by the service's unit test (a refusing store)" },
+    ...(kind === "gallery" ? { "handler:no-uploader-401": { reason: "unreachable behind authenticate, which sets req.user.id on every request it lets through; held by the service's unit test" } } : {}),
+  });
+  const managerScope = {
+    "handler:building-outside-scope-403": "denyIfManagerBuildingDenied answers 403 BUILDING_ACCESS_DENIED for a Building outside the manager's scope, before any read",
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const managerPinned = {
+    "handler:not-found-404": { reason: "unreachable on the manager mount: requireManagerScope keeps only LIVE Buildings in req.managerScope, so a deleted or unknown id is refused 403 BUILDING_ACCESS_DENIED by denyIfManagerBuildingDenied before the handler's findFirst (pinned by refuse-building-outside-scope)" },
+    "handler:building-outside-scope-403": { reason: "no tag kind for a handler 403 in run.ts tagMet (frozen)", pinnedBy: "refuse-building-outside-scope" },
+    "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
+    "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
+  };
+  const bind = (mount: "admin" | "branches" | "manager", kind: "image" | "gallery"): Binding => {
+    const base = { admin: "/api/v1/admin/buildings", branches: "/api/v1/admin/branches", manager: "/api/v1/manager/buildings" }[mount];
+    const file = { admin: "admin-buildings", branches: "admin-branches", manager: "manager-buildings" }[mount];
     return {
-      route,
-      scenarios: `scripts/p2/write-comparator/scenarios-admin-buildings-upload-${kind}.json`,
-      admits: ADMIN,
+      route: `POST ${base}/upload/:buildingId/${kind}`,
+      scenarios: `scripts/p2/write-comparator/scenarios-${file}-upload-${kind}.json`,
+      admits: mount === "manager" ? MANAGER : ADMIN,
       zod: null,
-      handlerBranches: { "handler:2xx": branch },
-      exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR },
-      auxiliary: {},
+      handlerBranches: { ...branchesOf(kind), ...(mount === "manager" ? managerScope : {}) },
+      exclusions: {
+        ...AUTH_EXCLUSION,
+        ...pinnedOf(kind),
+        ...(mount === "manager" ? managerPinned : { "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy: "refuse-not-found-soft-deleted" } }),
+      },
+      auxiliary: LOGOUT,
     };
   };
-  return {
-    "POST /api/v1/admin/buildings/upload/:buildingId/image": bind(
-      "image",
-      "uploadBuildingImage answers 200 { success, url, message } after a BUILDING_COVER Document and Building.imageUrl are written (BuildingController.ts)",
-    ),
-    "POST /api/v1/admin/buildings/upload/:buildingId/gallery": bind(
-      "gallery",
-      "uploadBuildingGallery answers 200 { success, data: [{ id, url, name }], message }, one BUILDING_GALLERY Document per file part (BuildingController.ts)",
-    ),
-  };
+  const out: Record<string, Binding> = {};
+  for (const mount of ["admin", "branches", "manager"] as const) for (const kind of ["image", "gallery"] as const) { const b = bind(mount, kind); out[b.route] = b; }
+  return out;
 }
 
 /*

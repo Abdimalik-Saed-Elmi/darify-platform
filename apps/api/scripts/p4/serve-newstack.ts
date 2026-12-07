@@ -96,8 +96,20 @@ async function main() {
     .flatMap((l) =>
       Object.keys(l.route!.methods).map((m) => ({ method: m.toUpperCase(), path: l.route!.path })),
     );
+  // A parameterised route (/buildings/:buildingId) matches any one path segment in the parameter's place.
+  // An exact string compare called every parameterised NestJS route "legacy" (found driving the buildings
+  // screens, P4); only this log line changes, never a response.
+  const nestMatchers = nestRoutes.map((r) => ({
+    method: r.method,
+    re: new RegExp(
+      `^${r.path
+        .split("/")
+        .map((s) => (s.startsWith(":") ? "[^/]+" : s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+        .join("/")}/?$`,
+    ),
+  }));
   const servedBy = (method: string, url: string) =>
-    nestRoutes.some((r) => r.method === method && r.path === url.replace(/\?.*$/, ""))
+    nestMatchers.some((r) => r.method === method && r.re.test(url.replace(/\?.*$/, "")))
       ? "NestJS"
       : "legacy";
   // One line per request, so the terminal shows which stack answered each click. It changes no response.

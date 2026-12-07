@@ -383,11 +383,11 @@
     },
     "src/controller/admin/building/BuildingController.photo.test.ts": {
       "decision": "move",
-      "reason": "Unit tests of the building photo handlers (stored key -> browser URL, FakePrisma). Moved with the handler into the NestJS buildings module; the URL rule is not visible to a comparator with object storage faked."
+      "reason": "Unit tests of the building photo handlers (stored key -> browser URL, FakePrisma). Moved with the handler into the NestJS buildings module: since #107 B2/B3 its upload calls go through the NestJS BuildingController, UploadBuildingCover and UploadBuildingGallery; the URL rule (browserUrlForUploadedImage, still re-exported by BuildingController.ts) is not visible to a comparator with object storage faked."
     },
     "src/controller/admin/building/BuildingController.pin.test.ts": {
       "decision": "move",
-      "reason": "Unit tests of the building map pin (company country reader, coordinates validation; 9 cases). Moved with the handler into the NestJS buildings module."
+      "reason": "Unit tests of the building map pin (company country reader, coordinates validation; 9 cases). Moved with the handler into the NestJS buildings module: since #107 B5 its edit calls go through the NestJS BuildingController and UpdateBuilding; its create and location calls still reach the Express handlers and move when those do."
     },
     "src/controller/admin/sales/TitleController.private-acl.test.ts": {
       "decision": "move",
@@ -411,6 +411,14 @@
     "src/gateway/building-delete-handover.test.ts": {
       "decision": "move",
       "reason": "Issue #107 (P2-09, B6): the proof for DELETE /buildings/:buildingId on admin /buildings, manager /buildings and the admin /branches alias, now served by NestJS - the shape of building-toggle-status-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/building-delete.json, recorded from the Express route at the pinned ref 59a0f90d (the last commit with it) and never re-recorded after the deletion; it is also the manager twin proof, which the frozen write comparator cannot run (an empty observed model set). Its neighbour scenarios (GET/PUT /buildings/:buildingId, GET /branches/:branchId, malformed ids on GET and PUT, the legacy 404s) are re-aimed when those routes move."
+    },
+    "src/gateway/building-pictures-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #107 (P2-09, B2/B3): the proof for POST /buildings/upload/:buildingId/image and /gallery on admin /buildings, manager /buildings and the admin /branches alias, now served by NestJS - the shape of building-put-handover.test.ts, with multipart bodies (pictures over each size limit built in memory, a content-check refusal, a multer filter refusal). It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/building-pictures.json, recorded from the Express routes at the pinned ref 71617e45 (the last commit with them) and never re-recorded after the deletion; the write comparator proves the six registrations against MongoDB as well. Its neighbour scenario (GET /buildings/:buildingId) is re-aimed when that route moves."
+    },
+    "src/gateway/building-put-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #107 (P2-09, B5): the proof for PUT /buildings/:buildingId on admin /buildings, manager /buildings and the admin /branches alias, now served by NestJS - the shape of building-delete-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/building-put.json, recorded from the Express route at the pinned ref 8559d2f1 (the last commit with it) and never re-recorded after the deletion; the write comparator proves the three registrations against MongoDB as well. Its neighbour scenarios (GET /buildings/:buildingId, GET /branches/:branchId, the legacy 404s) are re-aimed when those routes move."
     },
     "src/gateway/undecodable-param.test.ts": {
       "decision": "stays",
@@ -540,6 +548,10 @@
     "../../apps/web/harness/m3-first-screen.mjs": {
       "decision": "move",
       "reason": "Browser harness: drives apps/web against the served API URL (the gateway). M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
+    },
+    "../../apps/web/harness/m4-buildings-screens.mjs": {
+      "decision": "move",
+      "reason": "Browser harness: drives apps/web (the buildings, branch and unit types screens) against the served API URL (the gateway). Phase 4 (P4-buildings-screens), on the M3 dev stack: already points at the gateway (createGateway) - NestJS for the ported building and unit-type writes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
     },
     "../../scripts/dev-newstack.mjs": {
       "decision": "move",
