@@ -1,0 +1,40 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w107_a port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 66820f2d5fd11cdff81588d5f65826cc7bc9834e clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4872
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 200 120.699ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/toggle-status 200 82.911ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cju1xrebi86apfbde6j8in4d2/toggle-status 404 34.638ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError toggling building status:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w107\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w107\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PATCH /api/v1/admin/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/toggle-status 500 72.675ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 1.345ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 2.931ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 3.553ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.415ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 2.917ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 401 8.486ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 9.560ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 500 3.979ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 10.526ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 17.553ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 19.565ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 7.294ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 12.198ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 13.380ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 18.760ms
+[12:00:00 PM] PATCH /api/v1/admin/buildings/cly3qbwqh7s4uxqlvis1gg9ah/toggle-status 403 18.237ms
