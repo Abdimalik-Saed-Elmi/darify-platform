@@ -1,4 +1,0 @@
-The run was stopped by the session host for low system memory during manager-bulk run 1 (not a comparator failure).
-Complete: admin-post, admin-bulk, admin-put, admin-delete, manager-post (run1 PASS, run2 PASS, cmp 0, money checksums equal).
-Not yet run to completion: manager-bulk, manager-put, manager-delete. verdicts.json is therefore unterminated (no closing bracket).
-Left-over PIDs 9944 (arm-mongo), 11168 (arm-postgres), 16524 (mongod) were stopped by PID; p202_w105 dropped.

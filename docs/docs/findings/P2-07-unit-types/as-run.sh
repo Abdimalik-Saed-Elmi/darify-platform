@@ -105,6 +105,8 @@ VERDICTS="$OUT/verdicts.json"; printf '[' > "$VERDICTS"; SEP=""
 
 one_route() { # slug route lane-tree arm-a-tree
   local slug="$1" route="$2" lane_tree="$3" arm_a="$4" R1 R2 rc
+  # Resume (#105): ONLY="slug slug ..." runs just those routes, the same sequence; unset runs all eight.
+  if [ -n "${ONLY:-}" ]; then case " $ONLY " in *" $slug "*) ;; *) return 0 ;; esac; fi
   local LANE="$lane_tree/apps/api/scripts/p2/write-comparator/run-lane.sh" D="$DBP-$slug"
   R1="$OUT/$slug/run1"; R2="$OUT/$slug/run2"; mkdir -p "$R1" "$R2"
   export P2_ROUTE="$route"

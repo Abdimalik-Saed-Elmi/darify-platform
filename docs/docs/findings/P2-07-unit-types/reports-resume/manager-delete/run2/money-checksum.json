@@ -1,0 +1,1 @@
+{"table":"UnitType (every row, every company)","line":"<company name>|<name>|<serviceChargeRate>|<isActive>|<isDeleted>, bytewise by company name then name","postgres":"bd175efa63c4c72946b09f43adbd8216ce6de67d8bbe44341c1c50596bbb71aa 8","mongo":"bd175efa63c4c72946b09f43adbd8216ce6de67d8bbe44341c1c50596bbb71aa 8","equal":true}
