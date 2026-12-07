@@ -1,0 +1,89 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27816/p202_src?replicaSet=p202",
+    "database": "p202_src",
+    "takenAt": "2026-12-07T04:33:24.710Z"
+  },
+  "mongoSide": {
+    "database": "p202_mongo",
+    "counts": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "Entitlement": 3,
+      "User": 14,
+      "Person": 8,
+      "CompanyMembership": 1,
+      "PlatformIntegrationSettings": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "StaffAssignment": 3,
+      "Facility": 0,
+      "AuditLog": 60
+    }
+  },
+  "postgresSide": {
+    "database": "p202_w106",
+    "counts": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "Entitlement": 3,
+      "User": 14,
+      "Person": 8,
+      "CompanyMembership": 1,
+      "PlatformIntegrationSettings": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "StaffAssignment": 3,
+      "Facility": 0,
+      "AuditLog": 60
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    }
+  ],
+  "backfilledForeignKeys": [
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    }
+  ],
+  "linkLists": [
+    {
+      "model": "User",
+      "field": "utilityCompanyIds",
+      "joinModel": "UserUtilityCompany",
+      "farModel": "UtilityCompany",
+      "rows": 0,
+      "elementsOutsideTheFixture": 0
+    }
+  ],
+  "idMapSha256": "2dc3c89d06c8dcfc457dd1ddf55d5f74da638ea885b3b637bc3252dea7fd6842",
+  "idMapRows": 167,
+  "embeddedIds": [],
+  "polymorphicIds": [
+    {
+      "column": "AuditLog.entityId",
+      "translated": 10,
+      "carriedUnchanged": 50
+    }
+  ]
+}
