@@ -1,5 +1,5 @@
 {
-  "note": "P2-02 (issue #100) p2-core-writes: every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(any row of the fixture, by its id)' = polymorphic. Taken unchanged from m2-global-platform's declarations (scripts/m2/global-platform-opaque-ids.json) for the columns this set shares, except Building.addressId, which is null here because Address is not loaded (it is hidden from responses by FROZEN_RESPONSE_OMIT, and no compared write reads it). PlatformIntegrationSettings smsSenderId, whatsappPhoneNumberId, whatsappBusinessAccountId, whatsappWebClientId and apiUserId are provider-side identifiers (a sender name, WhatsApp/WaafiPay account ids), not references to a row: carried unchanged. #106 (P2-08): Entitlement.companyId, loaded for the assoc and sales doors' Module switch, is declared as m2-global-platform declares it (Company); Person.companyId, Person.userId and Person.nationalId (a national ID number, not a reference) as m2-tenancy-people declares them.",
+  "note": "P2-02 (issue #100) p2-core-writes: every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(any row of the fixture, by its id)' = polymorphic. Taken unchanged from m2-global-platform's declarations (scripts/m2/global-platform-opaque-ids.json) for the columns this set shares, except Building.addressId, which is null here because Address is not loaded (it is hidden from responses by FROZEN_RESPONSE_OMIT, and no compared write reads it). PlatformIntegrationSettings smsSenderId, whatsappPhoneNumberId, whatsappBusinessAccountId, whatsappWebClientId and apiUserId are provider-side identifiers (a sender name, WhatsApp/WaafiPay account ids), not references to a row: carried unchanged. #106 (P2-08): Entitlement.companyId, loaded for the assoc and sales doors' Module switch, is declared as m2-global-platform declares it (Company); Person.companyId, Person.userId and Person.nationalId (a national ID number, not a reference) as m2-tenancy-people declares them. #141: Document.companyId and Document.uploadedById, loaded for the building picture uploads, are declared as core-admin and m2-leases declare them (Company, User).",
   "columns": {
     "Building.propertyId": null,
     "Building.addressId": null,
@@ -16,7 +16,9 @@
     "PlatformIntegrationSettings.whatsappPhoneNumberId": "(not a reference to a row)",
     "PlatformIntegrationSettings.whatsappBusinessAccountId": "(not a reference to a row)",
     "PlatformIntegrationSettings.whatsappWebClientId": "(not a reference to a row)",
-    "PlatformIntegrationSettings.apiUserId": "(not a reference to a row)"
+    "PlatformIntegrationSettings.apiUserId": "(not a reference to a row)",
+    "Document.companyId": "Company",
+    "Document.uploadedById": "User"
   },
   "backfill": {
     "Company.currentMembershipId": "CompanyMembership"

@@ -25,6 +25,11 @@
  * (arm-hooks.ts). A claimed tag counts only when both arms answered as the tag demands (tagMet).
  * #134: a request's path is the route's TEMPLATE; each `:param` is declared in its `params` as the row it
  * means ({ model, where }, path-params.ts) and looked up on each arm, so each arm is sent its own id.
+ * #141: a request may carry `multipart` parts (text fields and committed files under fixtures/,
+ * multipart.ts) instead of a JSON `body`; the body is built ONCE and both arms are sent the same bytes -
+ * same boundary, same part order. Every response body and every row read passes through
+ * large-fields.ts first: a data URL (an embedded picture, owner ruling of 6 Dec, #122) or any string of
+ * 64 KiB or more is compared and reported as its fingerprint (bytes, sha256), never as its bytes.
  *
  * PER SCENARIO, ON EACH ARM: a snapshot of EVERY table / collection (a sha256 per row computed INSIDE
  * PostgreSQL over to_jsonb(row); a sha256 per document of canonical EJSON on MongoDB), first compared
@@ -67,6 +72,8 @@ import {
 import { HOOK_HEADERS, PLANTS } from "./arm-hooks";
 import { BINDINGS, INVENTORY, requiredCovers } from "./bindings";
 import { fillPath, isRowRef, paramProblems, rowCountRefusal, type PathParams, type RowRef } from "./path-params";
+import { FIXTURES_DIR, boundaryFor, encodeMultipart, flipLastByteOfFirstFile, multipartContentType, multipartProblems, type MultipartPart, type ResolvedPart } from "./multipart";
+import { LARGE_FIELD_RULE, fingerprintLarge } from "./large-fields";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -93,7 +100,12 @@ const PLANT = arg("plant") ?? null;
  * proves the per-arm resolution is what makes a :param route comparable. It lands only on a request with
  * a :param; anywhere else the run answers PLANT DID NOT LAND.
  */
-const RUNNER_PLANTS = ["param-mongo-id-on-both"];
+/*
+ * #141: upload-byte-flipped sends the PostgreSQL arm the request's multipart body with ONE byte of its first
+ * file part changed (multipart.ts flipLastByteOfFirstFile), same boundary, same length; the MongoDB arm gets
+ * the scenario's own bytes. It lands only on a request with a file part.
+ */
+const RUNNER_PLANTS = ["param-mongo-id-on-both", "upload-byte-flipped"];
 const ALL_PLANTS = [...PLANTS, "5xx-both", ...RUNNER_PLANTS];
 
 function cannot(why: string): never {
@@ -134,6 +146,8 @@ type RequestSpec = {
   /** #134: per :param, the row it means, looked up on each arm by natural key (path-params.ts). */
   params?: PathParams;
   body?: unknown;
+  /** #141: a multipart/form-data body instead of `body`: its parts in the order sent (multipart.ts). */
+  multipart?: MultipartPart[];
   /** Extra request headers (e.g. Origin, so the CORS headers are compared). */
   headers?: Record<string, string>;
   expect: { status: number; code?: string; reason?: string };
@@ -175,9 +189,34 @@ for (const s of file.scenarios) {
     let problems: string[];
     try { problems = paramProblems(r.path, r.params); } catch (e) { problems = [(e as Error).message]; }
     if (problems.length) cannot(`scenario ${s.name} sends ${key}: ${problems.join("; ")}`);
+    if (r.multipart !== undefined) {
+      if (r.body !== undefined) cannot(`scenario ${s.name} sends ${key} with both a body and multipart parts`);
+      const mp = multipartProblems(r.multipart);
+      if (mp.length) cannot(`scenario ${s.name} sends ${key}: ${mp.join("; ")}`);
+    }
   }
   if (`${s.requests[s.requests.length - 1]?.method} ${s.requests[s.requests.length - 1]?.path}` !== BINDING.route) cannot(`scenario ${s.name} must end with a request to ${BINDING.route}`);
 }
+// #141: every fixture file a multipart part names, read ONCE: both arms are sent these bytes, and the report
+// carries each one's fingerprint, so a changed fixture is a changed report.
+const FIXTURE_ROOT = path.join(__dirname, FIXTURES_DIR);
+const fixtureBytes = new Map<string, Buffer>();
+for (const s of file.scenarios) {
+  for (const r of s.requests) {
+    for (const p of r.multipart ?? []) {
+      if (!("file" in p) || fixtureBytes.has(p.file)) continue;
+      const at = path.join(FIXTURE_ROOT, p.file);
+      if (path.dirname(at) !== FIXTURE_ROOT || !fs.existsSync(at) || !fs.statSync(at).isFile()) cannot(`scenario ${s.name}: ${p.file} is not a file in ${path.relative(API_ROOT, FIXTURE_ROOT)}`);
+      fixtureBytes.set(p.file, fs.readFileSync(at));
+    }
+  }
+}
+const resolvedParts = (parts: MultipartPart[]): ResolvedPart[] =>
+  parts.map((p) => ("file" in p ? { name: p.name, value: fixtureBytes.get(p.file)!, filename: p.filename ?? p.file, contentType: p.contentType } : { name: p.name, value: Buffer.from(p.value, "utf8") }));
+const FIXTURE_FILES = Object.fromEntries(
+  [...fixtureBytes.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([f, b]) => [`${path.relative(API_ROOT, FIXTURE_ROOT).split(path.sep).join("/")}/${f}`, { bytes: b.length, sha256: crypto.createHash("sha256").update(b).digest("hex") }]),
+);
+
 // The legacy app's rate limiter admits 100 requests per IP per window; the arms are restarted per run.
 const REQUESTS_PER_ARM = file.scenarios.reduce((n, s) => n + s.requests.length, 0);
 if (REQUESTS_PER_ARM > 90) cannot(`${REQUESTS_PER_ARM} requests per arm would run into the legacy app's rate limiter (100 per window)`);
@@ -243,7 +282,7 @@ function mongoRow(model: DmmfModel, doc: Record<string, unknown>): Row {
   }
   // A key the client does not name is kept under its own name, so it is compared and never dropped.
   for (const k of Object.keys(doc)) if (!seen.has(k)) row[k] = plain(doc[k]);
-  return row;
+  return fingerprintLarge(row) as Row;
 }
 const pgInstant = (v: unknown) => (typeof v === "string" ? new Date(/(Z|[+-]\d\d:?\d\d)$/.test(v) ? v : `${v}Z`).toISOString() : v);
 function pgRow(model: DmmfModel, json: Record<string, unknown>): Row {
@@ -257,7 +296,7 @@ function pgRow(model: DmmfModel, json: Record<string, unknown>): Row {
     row[f.name] = f.type === "DateTime" && v !== null ? (f.isList ? (v as unknown[]).map(pgInstant) : pgInstant(v)) : v;
   }
   for (const k of Object.keys(json)) if (!seen.has(k)) row[k] = json[k];
-  return row;
+  return fingerprintLarge(row) as Row;
 }
 
 // ---- snapshots -------------------------------------------------------------------------------------------
@@ -275,7 +314,7 @@ async function mongoSnapshot(db: Db): Promise<Snap> {
     // absent field becoming an explicit null, which changes MongoDB's document hash and nothing else.
     for (const d of await db.collection(name).find({}).toArray()) {
       const id = d._id instanceof ObjectId ? d._id.toHexString() : canonEjson(d._id);
-      rows.set(id, { sha: crypto.createHash("sha256").update(canonEjson(d)).digest("hex"), row: model ? mongoRow(model, d as Record<string, unknown>) : (plain(d) as Row) });
+      rows.set(id, { sha: crypto.createHash("sha256").update(canonEjson(d)).digest("hex"), row: model ? mongoRow(model, d as Record<string, unknown>) : (fingerprintLarge(plain(d)) as Row) });
     }
     snap.set(key, rows);
   }
@@ -457,11 +496,16 @@ function mint(actor: Actor, kind: RequestSpec["token"]): string {
   return jwt.sign(payload, SECRET, { expiresIn: "1h" });
 }
 
-async function send(base: string, urlPath: string, r: RequestSpec, token: string | null, extra: Record<string, string>): Promise<ArmResponse> {
+/** #141: a multipart request's body as sent - built once per request, the same bytes to both arms (bar a plant). */
+type Multipart = { boundary: string; body: Buffer };
+async function send(base: string, urlPath: string, r: RequestSpec, token: string | null, extra: Record<string, string>, multipart: Multipart | null): Promise<ArmResponse> {
   const headers: Record<string, string> = { "User-Agent": "p2-write-comparator", ...(r.headers ?? {}), ...extra };
   if (token) headers.Authorization = `Bearer ${token}`;
-  let body: string | undefined;
-  if (r.body !== undefined) {
+  let body: string | Buffer | undefined;
+  if (multipart) {
+    headers["Content-Type"] = multipartContentType(multipart.boundary);
+    body = multipart.body;
+  } else if (r.body !== undefined) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(r.body);
   }
@@ -469,6 +513,7 @@ async function send(base: string, urlPath: string, r: RequestSpec, token: string
   const text = await res.text();
   let parsed: unknown = text;
   try { parsed = JSON.parse(text); } catch { /* not JSON: compared as text */ }
+  parsed = fingerprintLarge(parsed);
   const fired = res.headers.get(HOOK_HEADERS.fired);
   const responseHeaders: Record<string, string> = {};
   res.headers.forEach((v, k) => { responseHeaders[k.toLowerCase()] = v; });
@@ -578,6 +623,16 @@ async function main() {
     const tokens = new Map<string, string>();
     const from = Date.now();
     for (const r of sc.requests) {
+      // #141: the multipart body, built ONCE for both arms; the boundary is the scenario parts' own.
+      let multipart: Multipart | null = null;
+      let plantedMultipart: Multipart | null = null;
+      if (r.multipart) {
+        const parts = resolvedParts(r.multipart);
+        const boundary = boundaryFor(parts);
+        multipart = { boundary, body: encodeMultipart(parts, boundary) };
+        const flipped = PLANT === "upload-byte-flipped" ? flipLastByteOfFirstFile(parts) : null;
+        if (flipped) plantedMultipart = { boundary, body: encodeMultipart(flipped, boundary) };
+      }
       // #134: each arm's own ids for the request's :params, looked up immediately before ITS request.
       let mongoIds: Record<string, string> = {};
       for (const arm of ARMS) {
@@ -598,7 +653,12 @@ async function main() {
           if (!tokens.has(k)) tokens.set(k, mint(who, r.token));
           token = tokens.get(k)!;
         }
-        const res = await send(arm === "mongo" ? MONGO_BASE : PG_BASE, fillPath(r.path, ids), r, token, extra);
+        let sent = multipart;
+        if (arm === "postgres" && plantedMultipart) {
+          sent = plantedMultipart;
+          plantFired.postgres.push(`plant:${PLANT}`);
+        }
+        const res = await send(arm === "mongo" ? MONGO_BASE : PG_BASE, fillPath(r.path, ids), r, token, extra, sent);
         responses[arm].push(res);
         plantFired[arm].push(...res.hooksFired);
       }
@@ -691,8 +751,11 @@ async function main() {
       R7: { rule: "every response header is compared except this register", notCompared: HEADERS_NOT_COMPARED },
       R8: { rule: "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last", finalQuietMs: FINAL_QUIET_MS },
       checksums: "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
+      R9: LARGE_FIELD_RULE,
       maskedOtherwise: "nothing",
     },
+    // #141: the committed files the scenario file's multipart parts send, by fingerprint (only when it sends any).
+    ...(Object.keys(FIXTURE_FILES).length ? { fixtureFiles: FIXTURE_FILES } : {}),
     startingPoint,
     coverage: {
       source: "bindings.ts (derived from src/middlewares/auth.ts, src/utils/company-access.ts, the UserRole enum, the route's zod schema, and the handler branches named there)",
