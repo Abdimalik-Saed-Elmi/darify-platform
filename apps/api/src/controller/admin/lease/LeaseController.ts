@@ -50,6 +50,7 @@ import {
   applyLeaseOccupancyUpdate,
   applyLeaseStatusSideEffects,
   changeLeaseUnit,
+  findOwnerOccupierTenantProfile,
   hasLeaseOccupancyInput,
   releaseUnitIfNoActiveLease,
   resolveLeaseBillingFields,
@@ -378,6 +379,24 @@ async function denyIfManagerLeaseTenantsDenied(
   return false;
 }
 
+/**
+ * SECURITY #150 item 1 (the third door, 7 Dec 2026): an owner-occupier lease (`occupantType: "OWNER"`
+ * or `occupancyType: "OWNER_OCCUPIED"`) makes PRIMARY whatever existing Tenant has the owner's email as
+ * its `contactEmail` (`ensureTenantProfileForOwner`). A manager could therefore put a tenant from outside
+ * his buildings onto his own lease without naming it in `tenants[]`. Refused with the tenant check's own
+ * 403 before anything is written. A fresh profile (no Tenant with that email) is not refused - it has no
+ * lease anywhere, so it is in scope - and an unknown owner is left to the lease's own validation.
+ */
+async function denyIfManagerOwnerOccupierProfileDenied(
+  req: Request,
+  res: Response,
+  params: Parameters<typeof findOwnerOccupierTenantProfile>[0],
+): Promise<boolean> {
+  if (!req.managerScope) return false;
+  const reused = await findOwnerOccupierTenantProfile(params);
+  return !!reused && (await denyIfManagerTenantDenied(req, res, reused.id));
+}
+
 export const createLeaseForUnit = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
@@ -402,6 +421,7 @@ export const createLeaseForUnit = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
     if (await denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)) return;
+    if (await denyIfManagerOwnerOccupierProfileDenied(req, res, { companyId, unitId, input: parsed.data })) return;
 
     const created = await runCreateLeaseTransaction({
       companyId,
@@ -475,6 +495,16 @@ export const updateLease = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, existing.unit.buildingId)) return;
     if (await denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)) return;
+    if (
+      hasLeaseOccupancyInput(parsed.data) &&
+      (await denyIfManagerOwnerOccupierProfileDenied(req, res, {
+        companyId,
+        unitId: existing.unitId,
+        input: parsed.data,
+        current: existing.occupantType,
+      }))
+    )
+      return;
 
     const body = parsed.data;
     const prevStatus = existing.status;

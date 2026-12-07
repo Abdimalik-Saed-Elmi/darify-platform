@@ -3,7 +3,7 @@ import { authenticate } from "@/middlewares/auth";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { UserRole } from "@prisma/client";
-import { requireManagerScope, requireManagerTenantVisible } from "@/utils/manager-scope";
+import { requireManagerScope, requireManagerTenantVisible, requireManagerVisibleTenantIds } from "@/utils/manager-scope";
 import {
   getManagerCommunication,
   getManagerDashboard,
@@ -105,6 +105,9 @@ router.get("/pos/tenant-units/:tenantId", posTenantInPath);
 router.get("/pos/ledger/:tenantId", posTenantInPath);
 router.post("/pos/ledger/:tenantId/payments", posTenantInPath);
 router.post("/pos/sales", requireManagerTenantVisible((req) => req.body?.tenantId));
+// SECURITY #150 item 3: the Shop Accounts list is filtered to the Tenants the manager may see. The sales
+// reads (GET /pos/sales, /pos/sales/:saleId) are scoped in the handler by the sale's Unit's Building.
+router.get("/pos/ledger", requireManagerVisibleTenantIds);
 router.use("/pos", posRoutes);
 router.use("/financial/owner-payments", ownerPaymentsRouter);
 router.use("/financial", financialRoutes);
