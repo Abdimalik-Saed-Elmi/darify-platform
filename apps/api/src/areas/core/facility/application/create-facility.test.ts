@@ -24,12 +24,18 @@ function harness(opts: { readOnly?: string | null; duplicate?: boolean; auditFai
       const at = new Date("2026-12-06T09:00:00.000Z");
       return { id: "f-1", name: input.name, description: input.description, isActive: true, isDeleted: false, createdAt: at, updatedAt: at, companyId: input.companyId };
     },
+    async createMany() {
+      throw new Error("one create never writes a batch");
+    },
   };
   const audit: FacilityAuditTrail = {
     async facilityCreated(facility, ctx) {
       order.push("audit");
       if (opts.auditFails) throw new Error("audit store down");
       audited.push({ facility, companyId: ctx.companyId });
+    },
+    async facilitiesBulkCreated() {
+      throw new Error("one create never audits a batch");
     },
   };
   const writability: CompanyWritability = { async readOnlyReason() { order.push("writability"); return opts.readOnly ?? null; } };

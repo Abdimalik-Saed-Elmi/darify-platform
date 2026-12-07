@@ -1,0 +1,2 @@
+RETAKE-POS-PASS: mongod replset dropdbs source pgdb ddl lane readback serve compare compare2 drift moneytables stop
+LANE pos r2 EXIT 0

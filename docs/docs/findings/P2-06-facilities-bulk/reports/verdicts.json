@@ -1,0 +1,1 @@
+[{"route":"POST /api/v1/admin/facilities/bulk","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0},{"route":"POST /api/v1/manager/facilities/bulk","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0},{"route":"POST /api/v1/manager/facilities","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0}]

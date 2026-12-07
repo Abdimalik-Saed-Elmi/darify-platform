@@ -69,7 +69,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
-import { FACILITY_CREATE_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
+import { FACILITY_BULK_CREATE_ROUTES, FACILITY_CREATE_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
 
 /**
  * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
@@ -123,8 +123,8 @@ const canon = (v: unknown) => JSON.stringify(sortKeys(v));
  * So: if these two cases fail on settings routes, check for a `.env` before you check the code.
  */
 const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-b12-integration.json");
-/** #103: admin routes served by NestJS since, named as this sweep names them (relative to /api/v1/admin). */
-const HANDED_OVER_TO_NEST = [`POST /${FACILITY_CREATE_ROUTES.admin.replace(/^api\/v1\/admin\//, "")}`];
+/** #103, #104: admin routes served by NestJS since, named as this sweep names them (relative to /api/v1/admin). */
+const HANDED_OVER_TO_NEST = [FACILITY_CREATE_ROUTES.admin, FACILITY_BULK_CREATE_ROUTES.admin].map((p) => `POST /${p.replace(/^api\/v1\/admin\//, "")}`);
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const IDS = {

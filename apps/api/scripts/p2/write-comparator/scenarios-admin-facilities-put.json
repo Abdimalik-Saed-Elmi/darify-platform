@@ -175,6 +175,49 @@
       ]
     },
     {
+      "name": "refuse-soft-deleted-row",
+      "covers": [],
+      "why": "pins handler:not-found-404 (bindings.ts): the row is soft-deleted by a setup edit on both arms, the lookup still finds it on each, and the handler refuses it",
+      "setup": [
+        {
+          "model": "Facility",
+          "where": {
+            "name": "P2 Gym"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Spa"
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
       "name": "refuse-name-not-a-string",
       "covers": [
         "validation:name:wrong-type"

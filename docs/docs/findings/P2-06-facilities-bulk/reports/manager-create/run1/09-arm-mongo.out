@@ -1,0 +1,54 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27825 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git f4eee62ae6072d1325300b967d9459371bc9766f clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4851
+[12:00:00 PM] POST /api/v1/manager/facilities 201 432.228ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 100.453ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 340.880ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 52.266ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 51.044ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 106.104ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 35.204ms
+[12:00:00 PM] POST /api/v1/manager/facilities 409 59.770ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 1.297ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 1.890ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 1.720ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.479ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 1.166ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 4.801ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 4.702ms
+[12:00:00 PM] POST /api/v1/manager/facilities 500 1.744ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 6.322ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 9.298ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 11.932ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 11.776ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 5.367ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 12.028ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 11.074ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 11.691ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 11.867ms
+[12:00:00 PM] POST /api/v1/manager/facilities 404 13.416ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 14.935ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 13.592ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 13.598ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 28.533ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 13.296ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 13.439ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 13.655ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating facility:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\dp-104-pin103\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\dp-104-pin103\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/manager/facilities 500 29.050ms

@@ -5,7 +5,6 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {
-  facilityBulkCreateSchema,
   facilityListQuerySchema,
   facilityUpdateSchema,
 } from "@/validation/admin/building/BuildingValidation";
@@ -116,76 +115,7 @@ export const getCompanyFacilityById = async (req: Request, res: Response) => {
 
 /* POST /admin/facilities and /manager/facilities moved to NestJS (#103): src/areas/core/facility. */
 
-/** POST /admin/facilities/bulk */
-export const createCompanyFacilitiesBulk = async (
-  req: Request,
-  res: Response,
-) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-
-    const parsed = facilityBulkCreateSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        error: parsed.error.flatten().fieldErrors,
-      });
-    }
-
-    const { items } = parsed.data;
-
-    try {
-      const created = await prisma.$transaction(
-        items.map((item) =>
-          prisma.facility.create({
-            data: {
-              name: item.name,
-              description: item.description ?? null,
-              companyId,
-            },
-          }),
-        ),
-      );
-
-      await createAuditLog({
-        action: "CREATE",
-        entityType: "FACILITY",
-        entityId: created[0]?.id ?? "",
-        newData: { count: created.length, names: created.map((f) => f.name) },
-        description: `Bulk created ${created.length} facilities`,
-        ipAddress: req.ip,
-        userAgent: req.get("User-Agent"),
-        userId: req.user?.id,
-        userName: req.user?.name,
-        userEmail: req.user?.email,
-        userRole: req.user?.role,
-        companyId,
-      });
-
-      return res.status(201).json({
-        success: true,
-        data: created,
-        message: `${created.length} facilities created`,
-      });
-    } catch (e: unknown) {
-      if (isUniqueConstraintViolation(e)) {
-        return res.status(409).json({
-          success: false,
-          error:
-            "One or more facility names already exist for your company. Remove duplicates and try again.",
-        });
-      }
-      throw e;
-    }
-  } catch (error) {
-    logger.error("Error bulk creating facilities:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Failed to create facilities",
-    });
-  }
-};
+/* POST /admin/facilities/bulk and /manager/facilities/bulk moved to NestJS (#104): src/areas/core/facility. */
 
 /** PUT /admin/facilities/:facilityId */
 export const updateCompanyFacility = async (req: Request, res: Response) => {

@@ -1,0 +1,16 @@
+# MongoDB arm, the lease's own tenants[] door. scripts/m2/probe-security-26-lease-tenants.ts through the application's handlers on a fresh copy of the shared fixture (lane mongod 27641, db m2_p66_reports_manager_src). BEFORE = LeaseController.ts at 989dcb51.
+{"manager":"hassan.manager@hamarhomes.test","buildings":2,"lease":"6afd593acb73743928a01f5a","outsideTenant":"6afd593acb73743928a01fab","vacantUnit":"6afd5937cb73743928a01e74"}
+{"step":"1 GET documents of the outside tenant","status":403,"body":"{\"success\":false,\"error\":\"Tenant is not in your assigned buildings\",\"code\":\"BUILDING_ACCESS_DENIED\"}"}
+{"step":"2 PUT his lease tenants:[outside PRIMARY]","status":200,"body":"{\"success\":true,\"data\":{\"id\":\"6afd593acb73743928a01f5a\",\"contractNumber\":\"HH-2026-001\",\"startDate\":\"2026-08-01T00:00:00.000Z\",\"endDate\":\"202"}
+{"step":"  outside tenant now on his lease (LeaseTenant rows)","count":1}
+{"step":"3 GET documents of the outside tenant again","status":200,"body":"{\"success\":true,\"data\":[]}"}
+{"step":"4 POST his vacant unit's leases tenants:[outside PRIMARY]","status":201,"body":"{\"success\":true,\"data\":{\"id\":\"6b1580c242370fa5567bef0a\",\"contractNumber\":null,\"startDate\":\"2026-12-01T00:00:00.000Z\",\"endDate\":\"2027-11-30T0"}
+{"step":"  leases on the vacant unit","before":0,"after":1}
+# AFTER = this branch (fresh copy).
+{"manager":"hassan.manager@hamarhomes.test","buildings":2,"lease":"6afd593acb73743928a01f5a","outsideTenant":"6afd593acb73743928a01fab","vacantUnit":"6afd5937cb73743928a01e74"}
+{"step":"1 GET documents of the outside tenant","status":403,"body":"{\"success\":false,\"error\":\"Tenant is not in your assigned buildings\",\"code\":\"BUILDING_ACCESS_DENIED\"}"}
+{"step":"2 PUT his lease tenants:[outside PRIMARY]","status":403,"body":"{\"success\":false,\"error\":\"Tenant is not in your assigned buildings\",\"code\":\"BUILDING_ACCESS_DENIED\"}"}
+{"step":"  outside tenant now on his lease (LeaseTenant rows)","count":0}
+{"step":"3 GET documents of the outside tenant again","status":403,"body":"{\"success\":false,\"error\":\"Tenant is not in your assigned buildings\",\"code\":\"BUILDING_ACCESS_DENIED\"}"}
+{"step":"4 POST his vacant unit's leases tenants:[outside PRIMARY]","status":403,"body":"{\"success\":false,\"error\":\"Tenant is not in your assigned buildings\",\"code\":\"BUILDING_ACCESS_DENIED\"}"}
+{"step":"  leases on the vacant unit","before":0,"after":0}

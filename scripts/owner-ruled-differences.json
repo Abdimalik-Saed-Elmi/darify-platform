@@ -12,21 +12,6 @@
       "note": "Live MongoDB answers 500 for 10 of 14 users; owner ruled (a)."
     },
     {
-      "route": "/api/v1/manager/tenants",
-      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
-      "note": "Live MongoDB answers 500 via managerTenantVisibleWhere; owner ruled (a)."
-    },
-    {
-      "route": "/api/v1/manager/tenants/:tenantId",
-      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
-      "note": "Live MongoDB answers 500 via denyIfManagerTenantDenied; owner ruled (a)."
-    },
-    {
-      "route": "/api/v1/manager/tenants/:tenantId/leases",
-      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
-      "note": "Live MongoDB answers 500 via the same OR shape in LeaseController; owner ruled (a)."
-    },
-    {
       "route": "/api/v1/global/company/analytics",
       "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/33",
       "note": "501 on both providers - an unbuilt feature (backlog item 4); ruled covered-as-preserved 2 Dec."

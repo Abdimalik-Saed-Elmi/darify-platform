@@ -13,6 +13,7 @@ import {
   denyIfManagerBuildingDenied,
   denyIfManagerUnitDenied,
   managerBuildingIdFilter,
+  denyIfManagerTenantDenied,
 } from "@/utils/manager-scope";
 import { ReceiptNumberTakenError, resolveReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
@@ -1216,6 +1217,8 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
     if (!tenant) {
       return res.status(404).json({ success: false, error: "Tenant not found" });
     }
+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
+    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     const openInvoices = await prisma.invoice.findMany({
       where: {

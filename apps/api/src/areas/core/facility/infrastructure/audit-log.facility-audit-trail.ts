@@ -26,4 +26,22 @@ export class AuditLogFacilityTrail implements FacilityAuditTrail {
       companyId: ctx.companyId,
     });
   }
+
+  /** #104: one row for the batch - the first row's id, the count and the names, as the Express handler wrote it. */
+  async facilitiesBulkCreated(facilities: FacilityRecord[], ctx: AuditContext): Promise<void> {
+    await createAuditLog({
+      action: "CREATE",
+      entityType: "FACILITY",
+      entityId: facilities[0]?.id ?? "",
+      newData: { count: facilities.length, names: facilities.map((f) => f.name) },
+      description: `Bulk created ${facilities.length} facilities`,
+      ipAddress: ctx.ipAddress,
+      userAgent: ctx.userAgent,
+      userId: ctx.actor.userId,
+      userName: ctx.actor.name,
+      userEmail: ctx.actor.email,
+      userRole: ctx.actor.role,
+      companyId: ctx.companyId,
+    });
+  }
 }

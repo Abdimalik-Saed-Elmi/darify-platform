@@ -1,0 +1,4 @@
+pin104 00efa19d549f6b1d9ec7ca97277b0fcbddaece13
+pin103 f4eee62ae6072d1325300b967d9459371bc9766f
+cmp103 f4eee62ae6072d1325300b967d9459371bc9766f + overlay of bindings.ts and scenarios-manager-facilities.json from pin104
+head c2012fe46c1846bb09c56efb31c6daee74179bb9

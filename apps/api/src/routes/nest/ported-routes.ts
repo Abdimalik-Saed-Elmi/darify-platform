@@ -9,7 +9,7 @@ import fileUploadErrorHandler from "@/middlewares/fileUploadErrorHandler";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { handBackAsNodeMadeIt } from "@/gateway/hand-back";
 import { FacilityModule } from "@/areas/core/facility/facility.module";
-import { FACILITY_CREATE_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
+import { FACILITY_BULK_CREATE_ROUTES, FACILITY_CREATE_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
 import { companyWritability } from "@/areas/platform/access/company-writability";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
@@ -78,7 +78,13 @@ export class PortedRoutesModule implements NestModule {
     const authn = input.authenticate ?? authenticate;
     const admin = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN)]);
     const manager = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]);
-    consumer.apply(admin).forRoutes({ path: FACILITY_CREATE_ROUTES.admin, method: RequestMethod.POST });
-    consumer.apply(manager).forRoutes({ path: FACILITY_CREATE_ROUTES.manager, method: RequestMethod.POST });
+    consumer.apply(admin).forRoutes(
+      { path: FACILITY_CREATE_ROUTES.admin, method: RequestMethod.POST },
+      { path: FACILITY_BULK_CREATE_ROUTES.admin, method: RequestMethod.POST },
+    );
+    consumer.apply(manager).forRoutes(
+      { path: FACILITY_CREATE_ROUTES.manager, method: RequestMethod.POST },
+      { path: FACILITY_BULK_CREATE_ROUTES.manager, method: RequestMethod.POST },
+    );
   }
 }

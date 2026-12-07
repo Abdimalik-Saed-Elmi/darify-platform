@@ -65,10 +65,8 @@
     },
     {
       "name": "refuse-already-deleted",
-      "covers": [
-        "handler:not-found-404"
-      ],
-      "why": "the lookup finds the soft-deleted row on each arm; the handler refuses it",
+      "covers": [],
+      "why": "pins handler:not-found-404 (bindings.ts): the lookup finds the soft-deleted row on each arm; the handler refuses it",
       "requests": [
         {
           "actor": "admin",

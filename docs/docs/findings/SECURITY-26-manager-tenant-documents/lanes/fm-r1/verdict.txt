@@ -1,0 +1,2 @@
+RETAKE-FINANCIAL-MANAGER-PASS: mongod replset dropdbs source pgdb ddl lane readback serve compare compare2 drift moneytables stop
+LANE fm r1 EXIT 0

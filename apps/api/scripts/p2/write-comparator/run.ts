@@ -735,7 +735,6 @@ function tagMet(tag: string, sc: Scenario, obs: Record<ArmName, ArmObservation>,
     return shaped && both((r) => errorHas(r, field));
   }
   if (tag === "handler:2xx") return j.twoXxWithDelta;
-  if (tag === "handler:not-found-404") return both((r) => r.status === 404);
   if (tag === "handler:unique-violation-409")return j.requests.some((r) => r.status.mongo === 409 && r.status.postgres === 409);
   if (tag === "handler:audit-write-fails-after-row") {
     return j.requests.some((r) => r.response === "declared-fault-5xx") && (j.delta.declared.Facility?.inserted.length ?? 0) === 1 && (j.delta.declared.AuditLog?.inserted.length ?? 0) === 0;
