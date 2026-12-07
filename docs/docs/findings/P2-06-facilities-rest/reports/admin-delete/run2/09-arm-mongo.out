@@ -1,0 +1,60 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27827 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 296bfc8835421c838aa8569c566a16eddca23863 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4863
+[12:00:00 PM] POST /api/v1/admin/facilities 201 81.052ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624540237bbe4f90ff421 200 37.620ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624540237bbe4f90ff421 404 15.710ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 47.635ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 401 0.704ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 38.264ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624590237bbe4f90ff426 200 38.428ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 401 1.702ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 401 4.205ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.616ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 401 0.595ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 401 5.256ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 5.505ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 500 5.839ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 10.929ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 10.650ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 12.293ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 8.207ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 13.856ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 11.960ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 30.814ms
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b1624580237bbe4f90ff424 403 12.735ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating facility:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w104-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/admin/facilities 500 39.272ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError deleting facility:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w104-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w104-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] DELETE /api/v1/admin/facilities/6b16247c0237bbe4f90ff429 500 34.435ms

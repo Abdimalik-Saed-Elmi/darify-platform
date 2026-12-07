@@ -1,0 +1,842 @@
+{
+  "$comment": "Issue #104: the write scenarios of DELETE /api/v1/manager/facilities/:facilityId (deleteCompanyFacility on Express at the pinned ref; the NestJS FacilityController at HEAD). Each :facilityId is named by the row it means - its company (by name) and its own name - and run.ts looks it up on each arm, so each arm is sent its own id (#134). The fixture holds no Facility: a scenario that CHANGES a row creates it in the same scenario (R4 masks a database-clock instant only inside the scenario that wrote it); a refusal, which changes nothing, addresses a row an earlier scenario created. Data, not code: what the scenarios must cover, the exclusions and the auxiliary requests are pinned in bindings.ts.",
+  "lane": "p2-core-writes",
+  "route": "DELETE /api/v1/manager/facilities/:facilityId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Facility": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "delete-a-facility",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Doomed"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Doomed"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-already-deleted",
+      "covers": [],
+      "why": "pins handler:not-found-404 (bindings.ts): the lookup finds the soft-deleted row on each arm; the handler refuses it",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Doomed"
+              }
+            }
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Kept"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": null,
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "delete-a-body-is-ignored",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "deleteCompanyFacility reads no body: one sent is ignored",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Body"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Body"
+              }
+            }
+          },
+          "body": {
+            "name": "ignored"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "token": "bad-signature",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "token": "expired",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis, as src/lib/redis.ts falls back); the same token is then refused",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-no-building",
+      "covers": [],
+      "why": "requireManagerScope: the manager's one StaffAssignment is made inactive on both arms, so authenticate resolves no building and the guard answers 403 MANAGER_NO_BUILDING (pins guard:manager-scope:MANAGER_NO_BUILDING, bindings.ts)",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-building-not-found",
+      "covers": [],
+      "why": "requireManagerScope: the manager's one assigned Building is soft-deleted on both arms, so the guard finds none and answers 404 BUILDING_NOT_FOUND (pins guard:manager-scope:BUILDING_NOT_FOUND, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Bakara Plaza"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Kept"
+              }
+            }
+          },
+          "expect": {
+            "status": 404,
+            "code": "BUILDING_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [
+        "handler:audit-write-fails-after-row"
+      ],
+      "why": "deleteCompanyFacility changes the Facility, THEN writes the AuditLog, with no transaction: a failing audit write leaves the change and answers 500. The fault (AuditLog.create, arm-hooks.ts) holds for every request of the scenario, so the row it addresses is created here too and its own audit row fails as well: the scenario ends with the Facility inserted (and marked deleted) and no AuditLog, which is what the tag reads",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Half Deleted"
+          },
+          "expect": {
+            "status": 500
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Half Deleted"
+              }
+            }
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}

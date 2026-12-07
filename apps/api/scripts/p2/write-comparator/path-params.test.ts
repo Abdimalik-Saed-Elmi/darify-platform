@@ -6,7 +6,7 @@
  * param-mongo-id-on-both plant (scripts/p2/write-comparator/evidence-134/).
  */
 import { describe, expect, it } from "vitest";
-import { fillPath, isRowRef, paramProblems, pathParamNames } from "./path-params";
+import { fillPath, isRowRef, paramProblems, pathParamNames, rowCountRefusal } from "./path-params";
 
 const facility = { model: "Facility", where: { name: "P2 Sauna" } };
 
@@ -42,6 +42,43 @@ describe("paramProblems", () => {
     expect(paramProblems("/f/:facilityId", { facilityId: { model: "Facility", where: { companyId: { model: "Company", where: {} } } } })).toEqual([
       "params.facilityId.where.companyId has an empty where: it would match any row",
     ]);
+  });
+});
+
+describe("paramProblems refuses a non-scalar where value (#104, the #135 review: Mongo operator injection)", () => {
+  // run.ts hands a where value to MongoDB's find() as it stands: { $ne: null } there is an OPERATOR, so a
+  // reference that meant "the row named X" would match any row. Only a scalar or a nested { model, where }.
+  it("names an operator object", () => {
+    expect(paramProblems("/f/:facilityId", { facilityId: { model: "Facility", where: { name: { $ne: null } } } })).toEqual([
+      "params.facilityId.where.name is neither a scalar nor { model, where }",
+    ]);
+  });
+  it("names an array, and an object that is almost a reference", () => {
+    expect(paramProblems("/f/:facilityId", { facilityId: { model: "Facility", where: { name: ["a", "b"], companyId: { model: "Company" } } } })).toEqual([
+      "params.facilityId.where.name is neither a scalar nor { model, where }",
+      "params.facilityId.where.companyId is neither a scalar nor { model, where }",
+    ]);
+  });
+  it("names one inside a nested reference", () => {
+    expect(paramProblems("/f/:facilityId", { facilityId: { model: "Facility", where: { companyId: { model: "Company", where: { name: { $regex: "." } } } } } })).toEqual([
+      "params.facilityId.where.companyId.where.name is neither a scalar nor { model, where }",
+    ]);
+  });
+  it("accepts strings, numbers, booleans and null", () => {
+    expect(paramProblems("/f/:facilityId", { facilityId: { model: "Facility", where: { name: "P2 Sauna", isActive: true, n: 3, description: null } } })).toEqual([]);
+  });
+});
+
+describe("rowCountRefusal: a :param must name exactly one row on each arm (#104, the #135 review)", () => {
+  const ref = { model: "Facility", where: { name: "P2 Sauna" } };
+  it("refuses no row", () => {
+    expect(rowCountRefusal("scenario s, :facilityId", ref, 0, "MongoDB")).toBe('scenario s, :facilityId {"name":"P2 Sauna"} matches no Facility on the MongoDB arm, not exactly 1');
+  });
+  it("refuses more than one row (resolveRef reads at most two)", () => {
+    expect(rowCountRefusal("scenario s, :facilityId", ref, 2, "PostgreSQL")).toBe('scenario s, :facilityId {"name":"P2 Sauna"} matches more than one Facility on the PostgreSQL arm, not exactly 1');
+  });
+  it("accepts exactly one", () => {
+    expect(rowCountRefusal("x", ref, 1, "MongoDB")).toBeNull();
   });
 });
 

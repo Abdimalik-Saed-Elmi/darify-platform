@@ -66,7 +66,7 @@ import {
 } from "./judge";
 import { HOOK_HEADERS, PLANTS } from "./arm-hooks";
 import { BINDINGS, INVENTORY, requiredCovers } from "./bindings";
-import { fillPath, isRowRef, paramProblems, type PathParams, type RowRef } from "./path-params";
+import { fillPath, isRowRef, paramProblems, rowCountRefusal, type PathParams, type RowRef } from "./path-params";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -407,7 +407,8 @@ async function resolveRef(arms: Arms, arm: ArmName, ref: RowRef, at: string): Pr
   }
   if (arm === "mongo") {
     const docs = await arms.mongo.collection(m.dbName || m.name).find(Object.fromEntries(terms.map((t) => [t.col, t.v]))).limit(2).toArray();
-    if (docs.length !== 1) cannot(`${at} ${JSON.stringify(ref.where)} matches ${docs.length === 2 ? "more than one" : "no"} ${ref.model} on the MongoDB arm, not exactly 1`);
+    const refused = rowCountRefusal(at, ref, docs.length, "MongoDB");
+    if (refused) cannot(refused);
     return docs[0]._id;
   }
   const wh = terms.map((t, i) => (t.type === "DateTime" ? `"${t.col}" = $${i + 1}` : `"${t.col}"::text = $${i + 1}::text`));
@@ -415,7 +416,8 @@ async function resolveRef(arms: Arms, arm: ArmName, ref: RowRef, at: string): Pr
     `SELECT x."id"::text AS id FROM "${m.dbName || m.name}" x WHERE ${wh.join(" AND ")} LIMIT 2`,
     ...terms.map((t) => (t.v instanceof ObjectId ? t.v.toHexString() : t.v)),
   );
-  if (rows.length !== 1) cannot(`${at} ${JSON.stringify(ref.where)} matches ${rows.length === 2 ? "more than one" : "no"} ${ref.model} on the PostgreSQL arm, not exactly 1`);
+  const refused = rowCountRefusal(at, ref, rows.length, "PostgreSQL");
+  if (refused) cannot(refused);
   return rows[0].id;
 }
 

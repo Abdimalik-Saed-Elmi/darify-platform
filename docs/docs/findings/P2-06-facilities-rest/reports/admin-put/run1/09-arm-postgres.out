@@ -1,0 +1,74 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w104r port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c24e791a01ecb7a6f1d24250c32a1a759e68aafb clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4864
+[12:00:00 PM] POST /api/v1/admin/facilities 201 422.053ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod3xp0000upr0r9sebqeu 200 92.712ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 77.039ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod62k0003upr002mne215 200 114.951ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 82.003ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 409 75.107ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 157.591ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcodd8f0008upr0asdfg9hw 200 103.315ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 58.413ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcodf2m000bupr00kqgew37 200 56.019ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 51.575ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcodgsg000eupr0y0mdw5hq 200 56.691ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 400 19.119ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 400 20.522ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 400 19.928ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 400 20.658ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 400 22.071ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 400 19.857ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 400 20.620ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 404 31.206ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 401 0.935ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 401 1.842ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 401 3.375ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.345ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 401 1.245ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 401 6.504ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 5.190ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 500 1.993ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 10.698ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 15.485ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 18.732ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 5.576ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 11.513ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 19.173ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 19.404ms
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcod87n0006upr0z5v490vk 403 12.345ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating facility:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w104b\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/facilities 500 62.396ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating facility:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w104b\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w104b\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/facilities/cmxcoeyk5000hupr02i3j8807 500 123.646ms

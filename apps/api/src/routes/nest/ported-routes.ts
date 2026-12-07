@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "http";
 import express from "express";
 import { Inject, Module, RequestMethod, type DynamicModule, type MiddlewareConsumer, type NestModule } from "@nestjs/common";
+import { HttpAdapterHost } from "@nestjs/core";
 import { UserRole } from "@prisma/client";
 import { authenticate, authorize } from "@/middlewares/auth";
 import { requireWritableCompany } from "@/middlewares/company-access";
@@ -9,8 +10,12 @@ import fileUploadErrorHandler from "@/middlewares/fileUploadErrorHandler";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { handBackAsNodeMadeIt } from "@/gateway/hand-back";
 import { FacilityModule } from "@/areas/core/facility/facility.module";
-import { FACILITY_BULK_CREATE_ROUTES, FACILITY_CREATE_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
-import { HttpAdapterHost } from "@nestjs/core";
+import {
+  FACILITY_BULK_CREATE_ROUTES,
+  FACILITY_BY_ID_ROUTES,
+  FACILITY_CREATE_ROUTES,
+  FACILITY_LIST_ROUTES,
+} from "@/areas/core/facility/presentation/facility.routes";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
 import { BuildingModule } from "@/areas/core/building/building.module";
 import { BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
@@ -64,6 +69,27 @@ export type PortedRoutesInput = {
 
 const PORTED_ROUTES_INPUT = Symbol("PORTED_ROUTES_INPUT");
 
+/**
+ * Every facility route of one mount, with the method its chain is bound to (#103, #104). Each pair is bound
+ * EXACTLY ONCE, so the chain - the one rate limiter among it - runs once per request.
+ *
+ * HEAD IS NOT BOUND OF ITS OWN. Express answers HEAD from a GET route (as the legacy router did, behind its
+ * guards), and Nest 11 runs a middleware bound to GET for a HEAD request too (@nestjs/core middleware-module:
+ * "actualRequestMethod === HEAD && requestMethod === GET"). A HEAD binding beside it would run the chain - and
+ * count the rate limiter - twice on every HEAD that passes it. ported-routes.test.ts holds both halves: HEAD
+ * meets the real authenticate, and the chain runs once.
+ */
+function facilityRoutesOf(mount: "admin" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: FACILITY_CREATE_ROUTES[mount], method: RequestMethod.POST },
+    { path: FACILITY_BULK_CREATE_ROUTES[mount], method: RequestMethod.POST },
+    { path: FACILITY_LIST_ROUTES[mount], method: RequestMethod.GET },
+    { path: FACILITY_BY_ID_ROUTES[mount], method: RequestMethod.GET },
+    { path: FACILITY_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+    { path: FACILITY_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+  ];
+}
+
 /** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
@@ -85,23 +111,20 @@ export class PortedRoutesModule implements NestModule {
     const authn = input.authenticate ?? authenticate;
     const admin = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN)]);
     const manager = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]);
-    // #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
-    // (src/gateway/undecodable-param.ts). Path-less, on the gateway's own Express instance, ahead of every layer the
-    // consumer binds below - configure() runs before Nest registers a layer.
-    const gateway = this.adapterHost.httpAdapter.getInstance() as { use: (step: ReturnType<typeof undecodableParamOf>) => void };
-    gateway.use(undecodableParamOf(admin, [BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches]));
-    gateway.use(undecodableParamOf(manager, [BUILDING_TOGGLE_STATUS_ROUTES.manager]));
+    // #104, #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
+    // (src/gateway/undecodable-param.ts, the one implementation for every ported route). Path-less, on the
+    // gateway's own Express instance, ahead of every layer the consumer binds below: Nest binds a plain path
+    // EXACTLY (an all() route), so a step that must see the raw segment before any `:param` layer is matched
+    // cannot be bound through the consumer. configure() runs before Nest registers a layer.
+    const gateway = this.adapterHost.httpAdapter.getInstance() as { use: (step: NodeMiddleware) => void };
+    gateway.use(undecodableParamOf(admin, [FACILITY_BY_ID_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches]));
+    gateway.use(undecodableParamOf(manager, [FACILITY_BY_ID_ROUTES.manager, BUILDING_TOGGLE_STATUS_ROUTES.manager]));
     consumer.apply(admin).forRoutes(
-      { path: FACILITY_CREATE_ROUTES.admin, method: RequestMethod.POST },
-      { path: FACILITY_BULK_CREATE_ROUTES.admin, method: RequestMethod.POST },
+      ...facilityRoutesOf("admin"),
       // #107: the canonical /buildings router and its legacy /branches alias sat behind the same admin guards.
       { path: BUILDING_TOGGLE_STATUS_ROUTES.admin, method: RequestMethod.PATCH },
       { path: BUILDING_TOGGLE_STATUS_ROUTES.branches, method: RequestMethod.PATCH },
     );
-    consumer.apply(manager).forRoutes(
-      { path: FACILITY_CREATE_ROUTES.manager, method: RequestMethod.POST },
-      { path: FACILITY_BULK_CREATE_ROUTES.manager, method: RequestMethod.POST },
-      { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH },
-    );
+    consumer.apply(manager).forRoutes(...facilityRoutesOf("manager"), { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH });
   }
 }

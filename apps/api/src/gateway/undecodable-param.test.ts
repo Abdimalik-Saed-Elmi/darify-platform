@@ -35,6 +35,20 @@ describe("#107 undecodableParamOf", () => {
     }
   });
 
+  it("#104's shape too: /facilities/:facilityId, for any method's path, and nothing deeper", () => {
+    const step = (url: string) => {
+      let handed: unknown = "not called";
+      undecodableParamOf((_q, _s, next) => next(), ["api/v1/admin/facilities/:facilityId"])({ url, originalUrl: url } as unknown as IncomingMessage, {} as ServerResponse, (err) => {
+        handed = err;
+      });
+      return handed;
+    };
+    expect(step("/api/v1/admin/facilities/%E0%A4%A")).toMatchObject({ message: "Failed to decode param '%E0%A4%A'", status: 400 });
+    expect(step("/api/v1/admin/facilities/%E0%A4%A/")).toBeInstanceOf(URIError);
+    expect(step("/api/v1/admin/facilities")).toBeUndefined();
+    expect(step("/api/v1/admin/facilities/%E0%A4%A/more")).toBeUndefined();
+  });
+
   it("a chain that answers (a guard's refusal) ends the request there: no error is handed on", () => {
     const { seen, handed } = drive("/api/v1/admin/buildings/%E0%A4%A/toggle-status", true);
     expect(seen).toEqual(["chain"]);
