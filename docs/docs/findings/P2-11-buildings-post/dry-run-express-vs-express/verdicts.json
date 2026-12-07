@@ -1,0 +1,1 @@
+[{"route":"POST /api/v1/admin/buildings","run1":"PASS exit=0","moneyChecksumEqual":{"run1":true}}
