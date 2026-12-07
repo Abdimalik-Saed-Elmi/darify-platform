@@ -186,7 +186,18 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     const reads = inventory.groups.flatMap((g) => g.paths).filter((p) => p.startsWith("GET ")).map((p) => p.slice(4));
     expect(reads.length).toBe(452);
     expect(inventory.totals.reads).toBe(452);
-    expect(reads.filter((p) => !gets.includes(p))).toEqual([]);
+    // #104: a read NestJS serves left the legacy app's router; it is swept by its own recording
+    // (facilities-rest-handover.test.ts), and it is still one of the 452 - read off the gateway's own router.
+    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
+    const nestGets = [...new Set(stack.filter((l) => l.route?.methods.get).map((l) => l.route!.path))];
+    expect(nestGets.filter((p) => gets.includes(p))).toEqual([]);
+    expect(reads.filter((p) => !gets.includes(p) && !nestGets.includes(p))).toEqual([]);
+    expect(reads.filter((p) => nestGets.includes(p)).sort()).toEqual([
+      "/api/v1/admin/facilities",
+      "/api/v1/admin/facilities/:facilityId",
+      "/api/v1/manager/facilities",
+      "/api/v1/manager/facilities/:facilityId",
+    ]);
   });
 
   it("every GET registration: same status, headers and body bytes on both arms", async () => {
@@ -209,7 +220,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       fs.writeFileSync(process.env.P2_03_SWEEP_OUT, `${JSON.stringify({ routes: gets.length, statuses, differing: differ.length, answered }, null, 1)}\n`);
     }
     console.info(`[gateway sweep] ${gets.length} GET registrations; statuses ${JSON.stringify(statuses)}; differing ${differ.length}`);
-    expect(gets.length).toBeGreaterThanOrEqual(452);
+    // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452).
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

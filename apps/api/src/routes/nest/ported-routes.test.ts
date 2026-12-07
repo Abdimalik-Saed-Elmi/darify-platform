@@ -11,7 +11,7 @@ import type { AddressInfo } from "net";
  * (POST /api/v1/admin/facilities and its manager twin):
  *   - given an `authenticate`, that step runs at the head of each mount's guards, after `front`;
  *   - given none, the REAL authenticate runs: a request with no token answers its 401 NO_TOKEN.
- * Nothing here reaches a database: both answers are made before the first read.
+ * Nothing here reaches a database: every answer is made before the first read.
  */
 vi.hoisted(() => {
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "ported-routes-test-secret-at-least-32-characters";
@@ -50,7 +50,18 @@ async function serve(input: (order: string[]) => PortedRoutesInput): Promise<Ser
 describe("PortedRoutesModule's authenticate input (#134)", () => {
   let given: Served;
   let real: Served;
+  let passing: Served;
   beforeAll(async () => {
+    // A chain every guard of the admin mount lets through: authenticate makes an ADMIN, so the request reaches
+    // the handler (which meets this file's database stub and ends in the error path). A chain run twice shows here.
+    passing = await serve((order) => ({
+      front: [(_req, _res, next) => { order.push("front"); next(); }],
+      authenticate: (req, _res, next) => {
+        order.push(`authenticate ${req.method} ${req.originalUrl}`);
+        (req as unknown as { user: object }).user = { id: "u-1", role: "ADMIN", companyId: "c-1" };
+        next();
+      },
+    }));
     given = await serve((order) => ({
       front: [(_req, _res, next) => { order.push("front"); next(); }],
       authenticate: (req, res) => { order.push(`authenticate ${req.method} ${req.originalUrl}`); res.status(418).json({ harnessAuthenticate: true }); },
@@ -60,6 +71,7 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
   afterAll(async () => {
     await given?.close();
     await real?.close();
+    await passing?.close();
   });
 
   it("runs the given step at the head of the admin mount's guards, after front", async () => {
@@ -75,11 +87,61 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
     expect(given.order.at(-1)).toBe("authenticate POST /api/v1/manager/facilities");
   });
 
-  it("leaves a path NestJS does not serve to the legacy app", async () => {
-    const before = given.order.length;
-    const res = await fetch(`${given.base}/api/v1/admin/facilities`, { method: "GET" });
-    expect(res.status).toBe(299);
-    expect(given.order.length).toBe(before);
+  it("leaves a path NestJS does not serve to the legacy app, its chain not run", async () => {
+    for (const [method, path] of [["GET", "/api/v1/admin/unit-types"], ["POST", "/api/v1/admin/facilities/f-1"], ["PATCH", "/api/v1/manager/facilities/f-1"], ["GET", "/api/v1/admin/facilities/f-1/units"]]) {
+      const before = given.order.length;
+      const res = await fetch(`${given.base}${path}`, { method });
+      expect(res.status, `${method} ${path}`).toBe(299);
+      expect(given.order.length, `${method} ${path}`).toBe(before);
+    }
+  });
+
+  /*
+   * #104: every facility route of both mounts, behind its mount's chain EXACTLY ONCE (one rate limiter count).
+   * HEAD is the trap both ways: Express answers HEAD from a GET route, so HEAD must meet the guards; and Nest
+   * runs a GET-bound middleware for HEAD too, so a HEAD binding beside it would run the chain twice on a HEAD
+   * that passes it (the recording's rate-limit counter caught exactly that).
+   */
+  it("#104: GET, HEAD, PUT and DELETE on /facilities and /facilities/:facilityId run the chain once, on both mounts", async () => {
+    for (const mount of ["admin", "manager"]) {
+      for (const [method, path] of [["GET", `/api/v1/${mount}/facilities`], ["HEAD", `/api/v1/${mount}/facilities`], ["GET", `/api/v1/${mount}/facilities/f-1`], ["HEAD", `/api/v1/${mount}/facilities/f-1`], ["PUT", `/api/v1/${mount}/facilities/f-1`], ["DELETE", `/api/v1/${mount}/facilities/f-1`]]) {
+        const before = given.order.length;
+        const res = await fetch(`${given.base}${path}`, { method });
+        expect(res.status, `${method} ${path}`).toBe(418);
+        expect(given.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+      }
+    }
+  });
+
+  it("#104: a request the guards let through runs the chain once too - HEAD included", async () => {
+    for (const [method, path] of [["GET", "/api/v1/admin/facilities"], ["HEAD", "/api/v1/admin/facilities"], ["GET", "/api/v1/admin/facilities/f-1"], ["HEAD", "/api/v1/admin/facilities/f-1"]]) {
+      const before = passing.order.length;
+      await fetch(`${passing.base}${path}`, { method });
+      expect(passing.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+    }
+  });
+
+  it("#104: a malformed percent-escape where :facilityId stands meets the mount's chain once, before the decode error", async () => {
+    for (const mount of ["admin", "manager"]) {
+      for (const method of ["GET", "PUT", "DELETE", "POST"]) {
+        const path = `/api/v1/${mount}/facilities/%E0%A4%A`;
+        const before = given.order.length;
+        const res = await fetch(`${given.base}${path}`, { method });
+        expect(res.status, `${method} ${path}`).toBe(418);
+        expect(given.order.slice(before), `${method} ${path}`).toEqual(["front", `authenticate ${method} ${path}`]);
+      }
+    }
+    const before = passing.order.length;
+    const res = await fetch(`${passing.base}/api/v1/admin/facilities/%E0%A4%A`);
+    expect(res.status).not.toBe(200);
+    expect(passing.order.slice(before)).toEqual(["front", "authenticate GET /api/v1/admin/facilities/%E0%A4%A"]);
+  });
+
+  it("#104: given none, HEAD on a ported read answers the real authenticate's 401, never the handler", async () => {
+    for (const path of ["/api/v1/admin/facilities", "/api/v1/manager/facilities/f-1"]) {
+      const res = await fetch(`${real.base}${path}`, { method: "HEAD" });
+      expect(res.status, path).toBe(401);
+    }
   });
 
   it("given none, runs the real authenticate: no token answers 401 NO_TOKEN", async () => {

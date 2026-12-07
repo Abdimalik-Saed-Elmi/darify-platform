@@ -69,7 +69,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
-import { FACILITY_BULK_CREATE_ROUTES, FACILITY_CREATE_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
+import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROUTES, FACILITY_LIST_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
 
 /**
  * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
@@ -124,7 +124,15 @@ const canon = (v: unknown) => JSON.stringify(sortKeys(v));
  */
 const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-b12-integration.json");
 /** #103, #104: admin routes served by NestJS since, named as this sweep names them (relative to /api/v1/admin). */
-const HANDED_OVER_TO_NEST = [FACILITY_CREATE_ROUTES.admin, FACILITY_BULK_CREATE_ROUTES.admin].map((p) => `POST /${p.replace(/^api\/v1\/admin\//, "")}`);
+const relative = (p: string) => `/${p.replace(/^api\/v1\/admin\//, "")}`;
+/* #104's rest: GET /facilities and GET, PUT, DELETE /facilities/:facilityId left too (facilities-rest-handover.test.ts). */
+const HANDED_OVER_TO_NEST = [
+  ...[FACILITY_CREATE_ROUTES.admin, FACILITY_BULK_CREATE_ROUTES.admin].map((p) => `POST ${relative(p)}`),
+  `GET ${relative(FACILITY_LIST_ROUTES.admin)}`,
+  `GET ${relative(FACILITY_BY_ID_ROUTES.admin)}`,
+  `PUT ${relative(FACILITY_BY_ID_ROUTES.admin)}`,
+  `DELETE ${relative(FACILITY_BY_ID_ROUTES.admin)}`,
+];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const IDS = {
