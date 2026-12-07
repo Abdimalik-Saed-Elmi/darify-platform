@@ -74,14 +74,23 @@ export async function getCompanyPlanLimits(
         },
       },
     }),
+    /*
+     * #108: the Company's overrides, the kind compared in JS by its MongoDB spelling. On PostgreSQL `kind` is an enum
+     * (CompanyOverrideKind, client value EXTRA_BUILDINGS, stored @map("extra_buildings")) and the ADR-018 shim does not
+     * translate enum values, so `where: { kind: "extra_buildings" }` was refused by the client - every unit and
+     * building create answered 500 on PostgreSQL before this (found by the #108 Express-vs-Express dry run). On MongoDB
+     * the answer is unchanged: the same rows survive the filter.
+     */
     prisma.companyOverride.findMany({
-      where: { companyId, kind: "extra_buildings" },
+      where: { companyId },
       select: { kind: true, amount: true, percent: true, buildings: true, startsOn: true, endsOn: true, revokedAt: true },
     }),
   ]);
 
   const at = new Date();
-  const live = overrides.filter((o) => overrideIsLive(o, at));
+  const live = overrides
+    .map((o) => ({ ...o, kind: String(o.kind).toLowerCase() }))
+    .filter((o) => o.kind === "extra_buildings" && overrideIsLive(o, at));
   return resolvePlanLimits(company, grantedExtraBuildings(live));
 }
 
