@@ -4,6 +4,10 @@
 # databases p202_t134* (each dropped after its run). The shared fixture (27017) is only read.
 # Write lanes and the read lane served tree efbcaa0e (clean). 74cc840b after it only de-duplicates
 # the harness's NestJS boot line.
+#
+# #104 RE-POINTED IT: PUT/DELETE /facilities/:facilityId (and the GETs) are NestJS's and their Express
+# registrations are deleted, so this sequence runs only on its own tree, efbcaa0e. The same proof with arm B =
+# NestJS - lane and arm A at the pin, arm B at the port - is docs/docs/findings/P2-06-facilities-rest/as-run.sh.
 set -u
 LANE=apps/api/scripts/p2/write-comparator/run-lane.sh
 S=/c/dev/t134-scratch

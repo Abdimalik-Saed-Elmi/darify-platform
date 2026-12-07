@@ -25,6 +25,7 @@ import waafipayWebhookRoutes from "./routes/public/waafipayWebhook.routes";
 import waafipayPlatformWebhookRoutes from "./routes/public/waafipayPlatformWebhook.routes";
 import { registerHandover, type LegacyErrorHandler } from "./gateway/handover";
 import { PortedRoutesModule } from "./routes/nest/ported-routes";
+import { createLegacyGlobalErrorHandler } from "./legacy-global-error-handler";
 
 /*
  * THE LEGACY EXPRESS APP, BUILT WITHOUT LISTENING (P2-03, the gateway shell).
@@ -284,32 +285,8 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
     });
   });
 
-  // Global error handler - ensure CORS headers are set
-  const globalErrorHandler = (
-    err: any,
-    req: express.Request,
-    res: express.Response,
-    next: express.NextFunction,
-  ) => {
-    // Set CORS headers for error responses
-    const origin = req.headers.origin;
-    if (origin && whitelist.indexOf(origin) !== -1) {
-      res.header("Access-Control-Allow-Origin", origin);
-      res.header("Access-Control-Allow-Credentials", "true");
-    }
-
-    logger.error("Unhandled error:", err.message);
-    if (process.env.NODE_ENV === "development") {
-      logger.debug("Error stack:", err.stack);
-    }
-    res.status(500).json({
-      error: "Something went wrong!",
-      message:
-        process.env.NODE_ENV === "development"
-          ? err.message
-          : "Internal server error",
-    });
-  };
+  // Global error handler - ensure CORS headers are set (src/legacy-global-error-handler.ts, #104)
+  const globalErrorHandler = createLegacyGlobalErrorHandler(whitelist);
   app.use(globalErrorHandler);
 
   // #103: hand the routes NestJS now serves, and this error handler, to the gateway (src/gateway/handover.ts).

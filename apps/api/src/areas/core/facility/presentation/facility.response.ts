@@ -1,7 +1,7 @@
 import type { FacilityRecord } from "../domain/facility";
 
 /**
- * THE FROZEN RESPONSE SHAPES of POST /facilities (ADR-018: every existing response is frozen; ADR-057:
+ * THE FROZEN RESPONSE SHAPES of the facility routes (ADR-018: every existing response is frozen; ADR-057:
  * the response DTO declares the frozen shape, and the presentation layer's mappers build it).
  *
  * Key order is part of the wire bytes, so each body is built in the order Express built it. `data` is
@@ -23,3 +23,19 @@ export const FACILITY_CREATE_FAILED = "Failed to create facility";
 export type FacilitiesCreatedResponse = { success: true; data: FacilityRecord[]; message: string };
 export const facilitiesCreated = (data: FacilityRecord[]): FacilitiesCreatedResponse => ({ success: true, data, message: `${data.length} facilities created` });
 export const FACILITY_BULK_CREATE_FAILED = "Failed to create facilities";
+
+/* #104: GET /facilities, GET, PUT and DELETE /facilities/:facilityId - each body in the order its Express handler built it. */
+export type FacilitiesListedResponse = { success: true; data: FacilityRecord[] };
+export type FacilityFoundResponse = { success: true; data: FacilityRecord };
+export type FacilityUpdatedResponse = { success: true; data: FacilityRecord; message: "Facility updated successfully" };
+export type FacilityDeletedResponse = { success: true; message: "Facility deleted successfully" };
+export const facilitiesListed = (data: FacilityRecord[]): FacilitiesListedResponse => ({ success: true, data });
+export const facilityFound = (data: FacilityRecord): FacilityFoundResponse => ({ success: true, data });
+export const facilityUpdated = (data: FacilityRecord): FacilityUpdatedResponse => ({ success: true, data, message: "Facility updated successfully" });
+export const facilityDeleted = (): FacilityDeletedResponse => ({ success: true, message: "Facility deleted successfully" });
+export const FACILITY_LIST_FAILED = "Failed to list facilities";
+export const FACILITY_FETCH_FAILED = "Failed to fetch facility";
+export const FACILITY_UPDATE_FAILED = "Failed to update facility";
+export const FACILITY_DELETE_FAILED = "Failed to delete facility";
+/** The Express handlers' guard for an absent :facilityId - unreachable through a route that has the segment, kept as they had it. */
+export const FACILITY_ID_REQUIRED = "ID required";

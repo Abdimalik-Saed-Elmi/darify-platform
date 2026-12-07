@@ -1,0 +1,17 @@
+{
+  "request": "GET /api/v1/admin/facilities/%E0%A4%A as ADMIN ahmed@gmail.com (x-harness-* headers), harness still up after compare2",
+  "side": "postgres",
+  "statusLine": "HTTP/1.1 500 Internal Server Error",
+  "headers": [
+    "X-Powered-By: Express",
+    "Content-Type: application/json; charset=utf-8",
+    "Content-Length: 67",
+    "ETag: W/\"43-i229qyhaJH0kyoGiVC5V+EsYyus\"",
+    "Connection: keep-alive",
+    "Keep-Alive: timeout=5"
+  ],
+  "body": {
+    "error": "Something went wrong!",
+    "message": "Internal server error"
+  }
+}

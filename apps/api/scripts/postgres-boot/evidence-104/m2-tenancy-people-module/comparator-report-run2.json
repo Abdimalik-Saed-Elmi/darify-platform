@@ -1,0 +1,709 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-07T02:58:53.047Z",
+  "lane": "m2-tenancy-people-module",
+  "splitFrom": "m2-tenancy-people",
+  "splitHalf": "module",
+  "declarationsSetAside": {
+    "differences": 0,
+    "classes": 8
+  },
+  "trees": {
+    "mongo": {
+      "sha": "c24e791a01ecb7a6f1d24250c32a1a759e68aafb",
+      "dirty": false
+    },
+    "postgres": {
+      "sha": "c24e791a01ecb7a6f1d24250c32a1a759e68aafb",
+      "dirty": false
+    }
+  },
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_tenancy_mongo",
+      "endpoint": "127.0.0.1:27829",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }",
+      "lane": "m2-tenancy-people-module",
+      "servingTree": {
+        "sha": "c24e791a01ecb7a6f1d24250c32a1a759e68aafb",
+        "dirty": false,
+        "dirtyPaths": [],
+        "dirtyPathCount": 0,
+        "scope": [
+          "apps/api",
+          "package.json",
+          "pnpm-lock.yaml"
+        ],
+        "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+        "measuredAt": "2026-12-01T12:00:00.000Z"
+      }
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "p202_w104ten",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+      "lane": "m2-tenancy-people-module",
+      "servingTree": {
+        "sha": "c24e791a01ecb7a6f1d24250c32a1a759e68aafb",
+        "dirty": false,
+        "dirtyPaths": [],
+        "dirtyPathCount": 0,
+        "scope": [
+          "apps/api",
+          "package.json",
+          "pnpm-lock.yaml"
+        ],
+        "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+        "measuredAt": "2026-12-01T12:00:00.000Z"
+      }
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "User": 14,
+      "Address": 1,
+      "Person": 8,
+      "Building": 4,
+      "UnitType": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 56,
+      "UnitFeeSettings": 41,
+      "RentalProfile": 48,
+      "RentalUnit": 22,
+      "PmBuildingAttachment": 2,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "OwnerLedgerTransaction": 178,
+      "Document": 3
+    },
+    "postgres": {
+      "Company": 1,
+      "User": 14,
+      "Address": 1,
+      "Person": 8,
+      "Building": 4,
+      "UnitType": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 56,
+      "UnitFeeSettings": 41,
+      "RentalProfile": 48,
+      "RentalUnit": 22,
+      "PmBuildingAttachment": 2,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "OwnerLedgerTransaction": 178,
+      "Document": 3
+    }
+  },
+  "routeTable": {
+    "registrations": 22,
+    "readRoutes": [
+      "/api/v1/admin/facilities",
+      "/api/v1/admin/facilities/:facilityId",
+      "/api/v1/admin/persons",
+      "/api/v1/admin/persons/:personId",
+      "/api/v1/admin/unit-types",
+      "/api/v1/admin/unit-types/:unitTypeId",
+      "/api/v1/manager/facilities",
+      "/api/v1/manager/facilities/:facilityId",
+      "/api/v1/manager/unit-types",
+      "/api/v1/manager/unit-types/:unitTypeId"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 46
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 1166,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/[]/rentAmount": "Lease.rentAmount - MONEY (tenant's leases)",
+      "/data/[]/securityDeposit": "Lease.securityDeposit - MONEY (tenant's leases)",
+      "/data/[]/discountAmount": "Lease.discountAmount - MONEY (tenant's leases)",
+      "/data/[]/depositDeductionCleaning": "Lease.depositDeductionCleaning - MONEY (tenant's leases)",
+      "/data/[]/depositDeductionDamages": "Lease.depositDeductionDamages - MONEY (tenant's leases)",
+      "/data/[]/depositDeductionUnpaidRent": "Lease.depositDeductionUnpaidRent - MONEY (tenant's leases)",
+      "/data/[]/depositDeductionOther": "Lease.depositDeductionOther - MONEY (tenant's leases)",
+      "/data/[]/refundAmount": "Lease.refundAmount - MONEY (tenant's leases)",
+      "/data/financialSummary/rentAmount": "getTenant financialSummary.rentAmount - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/securityDeposit": "getTenant financialSummary.securityDeposit - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/totalPaid": "getTenant financialSummary.totalPaid - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/totalOutstanding": "getTenant financialSummary.totalOutstanding - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/totalInvoiced": "getTenant financialSummary.totalInvoiced - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/amountApplied": "getTenant financialSummary.amountApplied - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/rentOutstanding": "getTenant financialSummary.rentOutstanding - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/depositOutstanding": "getTenant financialSummary.depositOutstanding - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/invoiceTotal": "getTenant financialSummary.invoiceTotal - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/invoicePaid": "getTenant financialSummary.invoicePaid - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/invoiceBalance": "getTenant financialSummary.invoiceBalance - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/financialSummary/invoiceDepositBilled": "getTenant financialSummary.invoiceDepositBilled - MONEY (computed; rentAmount/securityDeposit sum the STATUS-LITERAL ACTIVE leases)",
+      "/data/leases/[]/rentAmount": "Lease.rentAmount - MONEY (getTenant leases)",
+      "/data/leases/[]/securityDeposit": "Lease.securityDeposit - MONEY (getTenant leases)",
+      "/data/leases/[]/discountAmount": "Lease.discountAmount - MONEY (getTenant leases)",
+      "/data/leases/[]/refundAmount": "Lease.refundAmount - MONEY (getTenant leases)",
+      "/data/recentPayments/[]/amount": "FinancialPayment.amount - MONEY (getTenant recentPayments)",
+      "/data/recentPayments/[]/billedAmount": "FinancialPayment.billedAmount - MONEY (getTenant recentPayments)",
+      "/data/recentPayments/[]/discountValue": "FinancialPayment.discountValue - MONEY (getTenant recentPayments)",
+      "/data/recentPayments/[]/allocatedRent": "FinancialPayment.allocatedRent - MONEY (getTenant recentPayments)",
+      "/data/recentPayments/[]/allocatedDeposit": "FinancialPayment.allocatedDeposit - MONEY (getTenant recentPayments)"
+    }
+  },
+  "differences": [],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/unit-types",
+      "name": "admin ahmed@gmail.com: unit types",
+      "left": "/api/v1/admin/unit-types",
+      "right": "/api/v1/admin/unit-types",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types",
+      "name": "admin ahmed@gmail.com: unit types active only",
+      "left": "/api/v1/admin/unit-types?isActive=true",
+      "right": "/api/v1/admin/unit-types?isActive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types",
+      "name": "admin ahmed@gmail.com: unit types page 2 limit 2",
+      "left": "/api/v1/admin/unit-types?page=2&limit=2",
+      "right": "/api/v1/admin/unit-types?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types",
+      "name": "admin ahmed@gmail.com: unit types search",
+      "left": "/api/v1/admin/unit-types?search=bed",
+      "right": "/api/v1/admin/unit-types?search=bed",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types/:unitTypeId",
+      "name": "admin ahmed@gmail.com: unit type 2+1",
+      "left": "/api/v1/admin/unit-types/6afd5936cb73743928a01e2a",
+      "right": "/api/v1/admin/unit-types/c8iw2mhlnxg6fikwbaoampeqw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types/:unitTypeId",
+      "name": "admin ahmed@gmail.com: unit type 3+1",
+      "left": "/api/v1/admin/unit-types/6afd5936cb73743928a01e2b",
+      "right": "/api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types/:unitTypeId",
+      "name": "admin ahmed@gmail.com: unit type 4+1",
+      "left": "/api/v1/admin/unit-types/6afd5936cb73743928a01e2c",
+      "right": "/api/v1/admin/unit-types/cfabrmppcs6wbl5dtm24ub6p3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types/:unitTypeId",
+      "name": "admin ahmed@gmail.com: unit type Shop",
+      "left": "/api/v1/admin/unit-types/6afd5936cb73743928a01e2d",
+      "right": "/api/v1/admin/unit-types/cj5sl8sb74docsuljotac4s98",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/facilities",
+      "name": "admin ahmed@gmail.com: facilities",
+      "left": "/api/v1/admin/facilities",
+      "right": "/api/v1/admin/facilities",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/facilities",
+      "name": "admin ahmed@gmail.com: facilities search",
+      "left": "/api/v1/admin/facilities?search=gym",
+      "right": "/api/v1/admin/facilities?search=gym",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/facilities/:facilityId",
+      "name": "admin ahmed@gmail.com: facility by a non-facility id",
+      "left": "/api/v1/admin/facilities/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/facilities/ccahlpnpxrisdr59plrc3z68r",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons",
+      "left": "/api/v1/admin/persons",
+      "right": "/api/v1/admin/persons",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons of kind INDIVIDUAL",
+      "left": "/api/v1/admin/persons?kind=INDIVIDUAL",
+      "right": "/api/v1/admin/persons?kind=INDIVIDUAL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons limit 2",
+      "left": "/api/v1/admin/persons?limit=2",
+      "right": "/api/v1/admin/persons?limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons search",
+      "left": "/api/v1/admin/persons?q=a",
+      "right": "/api/v1/admin/persons?q=a",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons, invalid kind",
+      "left": "/api/v1/admin/persons?kind=NOT_A_KIND",
+      "right": "/api/v1/admin/persons?kind=NOT_A_KIND",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5936cb73743928a01e33",
+      "left": "/api/v1/admin/persons/6afd5936cb73743928a01e33",
+      "right": "/api/v1/admin/persons/cno1jd6yd3r5hcq99ol813t9g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5937cb73743928a01e7c",
+      "left": "/api/v1/admin/persons/6afd5937cb73743928a01e7c",
+      "right": "/api/v1/admin/persons/csn12vd697z0lmzpymyslx9cg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5938cb73743928a01e95",
+      "left": "/api/v1/admin/persons/6afd5938cb73743928a01e95",
+      "right": "/api/v1/admin/persons/c9kq44zt3vho98edf35qpc6fm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5938cb73743928a01ea6",
+      "left": "/api/v1/admin/persons/6afd5938cb73743928a01ea6",
+      "right": "/api/v1/admin/persons/crz9o9xo5hls13zoii7anh1di",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5938cb73743928a01ebf",
+      "left": "/api/v1/admin/persons/6afd5938cb73743928a01ebf",
+      "right": "/api/v1/admin/persons/ccine2idvb9zdef055ldp4ik3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5939cb73743928a01efc",
+      "left": "/api/v1/admin/persons/6afd5939cb73743928a01efc",
+      "right": "/api/v1/admin/persons/c6s269f5ejx1y8e300m7q91c1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6b0326ed616ad62493fb78ac",
+      "left": "/api/v1/admin/persons/6b0326ed616ad62493fb78ac",
+      "right": "/api/v1/admin/persons/cv2g9nk7gpfkw5a7dd77b3vz6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 72103b06701951470d1fdc5d",
+      "left": "/api/v1/admin/persons/72103b06701951470d1fdc5d",
+      "right": "/api/v1/admin/persons/cs79f2ww9x1y92rln3bqv7eex",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit types",
+      "left": "/api/v1/manager/unit-types",
+      "right": "/api/v1/manager/unit-types",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit types active only",
+      "left": "/api/v1/manager/unit-types?isActive=true",
+      "right": "/api/v1/manager/unit-types?isActive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit types page 2 limit 2",
+      "left": "/api/v1/manager/unit-types?page=2&limit=2",
+      "right": "/api/v1/manager/unit-types?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit types search",
+      "left": "/api/v1/manager/unit-types?search=bed",
+      "right": "/api/v1/manager/unit-types?search=bed",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit type 2+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2a",
+      "right": "/api/v1/manager/unit-types/c8iw2mhlnxg6fikwbaoampeqw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit type 3+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2b",
+      "right": "/api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit type 4+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2c",
+      "right": "/api/v1/manager/unit-types/cfabrmppcs6wbl5dtm24ub6p3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit type Shop",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2d",
+      "right": "/api/v1/manager/unit-types/cj5sl8sb74docsuljotac4s98",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): facilities",
+      "left": "/api/v1/manager/facilities",
+      "right": "/api/v1/manager/facilities",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): facilities search",
+      "left": "/api/v1/manager/facilities?search=gym",
+      "right": "/api/v1/manager/facilities?search=gym",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities/:facilityId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): facility by a non-facility id",
+      "left": "/api/v1/manager/facilities/6afd5935cb73743928a01de2",
+      "right": "/api/v1/manager/facilities/ccahlpnpxrisdr59plrc3z68r",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit types",
+      "left": "/api/v1/manager/unit-types",
+      "right": "/api/v1/manager/unit-types",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit types active only",
+      "left": "/api/v1/manager/unit-types?isActive=true",
+      "right": "/api/v1/manager/unit-types?isActive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit types page 2 limit 2",
+      "left": "/api/v1/manager/unit-types?page=2&limit=2",
+      "right": "/api/v1/manager/unit-types?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit types search",
+      "left": "/api/v1/manager/unit-types?search=bed",
+      "right": "/api/v1/manager/unit-types?search=bed",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit type 2+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2a",
+      "right": "/api/v1/manager/unit-types/c8iw2mhlnxg6fikwbaoampeqw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit type 3+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2b",
+      "right": "/api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit type 4+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2c",
+      "right": "/api/v1/manager/unit-types/cfabrmppcs6wbl5dtm24ub6p3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit type Shop",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2d",
+      "right": "/api/v1/manager/unit-types/cj5sl8sb74docsuljotac4s98",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): facilities",
+      "left": "/api/v1/manager/facilities",
+      "right": "/api/v1/manager/facilities",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): facilities search",
+      "left": "/api/v1/manager/facilities?search=gym",
+      "right": "/api/v1/manager/facilities?search=gym",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities/:facilityId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): facility by a non-facility id",
+      "left": "/api/v1/manager/facilities/6afd5935cb73743928a01de2",
+      "right": "/api/v1/manager/facilities/ccahlpnpxrisdr59plrc3z68r",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}

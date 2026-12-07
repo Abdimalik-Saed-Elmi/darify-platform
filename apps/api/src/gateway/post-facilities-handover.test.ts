@@ -335,6 +335,7 @@ describe("#103 entry condition 2: an error escaping a Nest route answers what th
       // The reference: Express 4 serving the same paths, ending in the same handler, as the legacy app did.
       const app = express4();
       app.set("trust proxy", 1);
+      app.disable("x-powered-by"); // #104: as the legacy app answers (helmet, first in its chain, removes it)
       app.get("/e/:kind", (req) => {
         throw thrown[req.params.kind]();
       });

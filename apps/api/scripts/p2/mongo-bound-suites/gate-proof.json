@@ -27,7 +27,7 @@
       "gotExit": 1,
       "field": "undecided",
       "value": [
-        "src/controller/admin/facility/FacilityCompanyController.p204plant.test.ts"
+        "src/controller/admin/unit-type/UnitTypeCompanyController.p204plant.test.ts"
       ],
       "asStated": true
     },
@@ -38,7 +38,7 @@
       "gotExit": 1,
       "field": "addedSincePinned",
       "value": [
-        "src/controller/admin/facility/FacilityCompanyController.p204plant.test.ts"
+        "src/controller/admin/unit-type/UnitTypeCompanyController.p204plant.test.ts"
       ],
       "asStated": true
     },
@@ -49,7 +49,7 @@
       "gotExit": 1,
       "field": "undecided",
       "value": [
-        "src/controller/admin/facility/FacilityCompanyController.p204plant.test.ts"
+        "src/controller/admin/unit-type/UnitTypeCompanyController.p204plant.test.ts"
       ],
       "asStated": true
     },
@@ -146,6 +146,7 @@
       "gotExit": 1,
       "field": "dropped",
       "value": [
+        "src/controller/manager/manager-pm-scope.b17.test.ts: decided at origin/main, and its entry is gone - keep it with movedTo or noLongerReaches",
         "src/controller/manager/manager-pm-scope.b17.test.ts: decided at HEAD, and its entry is gone - keep it with movedTo or noLongerReaches"
       ],
       "asStated": true
@@ -243,6 +244,26 @@
       "gotExit": 2,
       "field": "names",
       "value": "property-backfill.ts",
+      "asStated": true
+    },
+    {
+      "arm": "plant-mixed-lane",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "problems",
+      "value": [
+        "mixed lane m2-hrm-branches-module (scripts/postgres-boot/lanes/m2-hrm-branches-module.ts): module branchRoutes, buildingUnitsRoutes, src/routes/admin/building/Building.Routes.ts beside other routers p204PlantHrm - split it (#121)"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-mixed-lane-write",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "verdict",
+      "value": "REFUSED",
       "asStated": true
     },
     {

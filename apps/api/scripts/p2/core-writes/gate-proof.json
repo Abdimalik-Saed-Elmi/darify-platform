@@ -1,6 +1,6 @@
 {
   "proof": "p2-01-core-write-inventory-gate",
-  "ref": "0f6b91cdc8bd1a5c9b74a76c218df16c2126b14a",
+  "ref": "aa15163ec68c5f43b767079b37c26eaa43605e5b",
   "allAsStated": true,
   "arms": [
     {
@@ -28,8 +28,8 @@
       "gotExit": 1,
       "field": "addedSincePinned",
       "value": [
-        "POST /api/v1/admin/facilities/planted-unlisted-write",
-        "POST /api/v1/manager/facilities/planted-unlisted-write"
+        "POST /api/v1/admin/unit-types/planted-unlisted-write",
+        "POST /api/v1/manager/unit-types/planted-unlisted-write"
       ],
       "asStated": true
     },
@@ -40,8 +40,8 @@
       "gotExit": 1,
       "field": "addedSincePinned",
       "value": [
-        "POST /api/v1/admin/facilities/planted-unlisted-write",
-        "POST /api/v1/manager/facilities/planted-unlisted-write"
+        "POST /api/v1/admin/unit-types/planted-unlisted-write",
+        "POST /api/v1/manager/unit-types/planted-unlisted-write"
       ],
       "asStated": true
     },
@@ -61,8 +61,8 @@
       "gotExit": 1,
       "field": "removedSincePinned",
       "value": [
-        "DELETE /api/v1/admin/facilities/:facilityId",
-        "DELETE /api/v1/manager/facilities/:facilityId"
+        "DELETE /api/v1/admin/unit-types/:unitTypeId",
+        "DELETE /api/v1/manager/unit-types/:unitTypeId"
       ],
       "asStated": true
     },
@@ -73,8 +73,8 @@
       "gotExit": 1,
       "field": "removedSincePinned",
       "value": [
-        "DELETE /api/v1/admin/facilities/:facilityId",
-        "DELETE /api/v1/manager/facilities/:facilityId"
+        "DELETE /api/v1/admin/unit-types/:unitTypeId",
+        "DELETE /api/v1/manager/unit-types/:unitTypeId"
       ],
       "asStated": true
     },
@@ -189,7 +189,7 @@
     },
     {
       "arm": "rewrite-1-byte-identical",
-      "inventorySha256": "7cdb36cc019af7b7a8b58aec27be0f07d8610fd08d1706224491fa743b375dd1",
+      "inventorySha256": "8fd7587fd806c0a70476a147d67b67f5722a903be22742f9b0d7c944626bb36b",
       "equalsCommittedBlob": true
     },
     {
@@ -203,7 +203,7 @@
     },
     {
       "arm": "rewrite-2-byte-identical",
-      "inventorySha256": "7cdb36cc019af7b7a8b58aec27be0f07d8610fd08d1706224491fa743b375dd1",
+      "inventorySha256": "8fd7587fd806c0a70476a147d67b67f5722a903be22742f9b0d7c944626bb36b",
       "equalsCommittedBlob": true
     },
     {

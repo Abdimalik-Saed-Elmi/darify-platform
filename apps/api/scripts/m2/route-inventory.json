@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-06T22:50:38.233Z",
+  "takenAt": "2026-12-07T02:21:57.482Z",
   "totals": {
-    "registrations": 976,
+    "registrations": 972,
     "byMethod": {
       "GET": 452,
       "POST": 319,
-      "PUT": 102,
-      "DELETE": 76,
+      "PUT": 100,
+      "DELETE": 74,
       "PATCH": 27
     },
     "reads": 452,
-    "writes": 524,
+    "writes": 520,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1081,7 +1081,6 @@
     "DELETE /api/v1/admin/expenses/:expenseId",
     "DELETE /api/v1/admin/expenses/:expenseId/permanent",
     "DELETE /api/v1/admin/expenses/categories/:categoryId",
-    "DELETE /api/v1/admin/facilities/:facilityId",
     "DELETE /api/v1/admin/financial/accounts/:accountId",
     "DELETE /api/v1/admin/financial/bank-deposits/:depositId",
     "DELETE /api/v1/admin/financial/invoices/:invoiceId",
@@ -1125,7 +1124,6 @@
     "DELETE /api/v1/manager/expenses/:expenseId",
     "DELETE /api/v1/manager/expenses/:expenseId/permanent",
     "DELETE /api/v1/manager/expenses/categories/:categoryId",
-    "DELETE /api/v1/manager/facilities/:facilityId",
     "DELETE /api/v1/manager/financial/accounts/:accountId",
     "DELETE /api/v1/manager/financial/bank-deposits/:depositId",
     "DELETE /api/v1/manager/financial/invoices/:invoiceId",
@@ -1504,7 +1502,6 @@
     "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
     "PUT /api/v1/admin/expenses/:expenseId",
     "PUT /api/v1/admin/expenses/categories/:categoryId",
-    "PUT /api/v1/admin/facilities/:facilityId",
     "PUT /api/v1/admin/financial/accounts/:accountId",
     "PUT /api/v1/admin/financial/invoices/:invoiceId",
     "PUT /api/v1/admin/financial/payment-methods/:methodId",
@@ -1567,7 +1564,6 @@
     "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
     "PUT /api/v1/manager/expenses/:expenseId",
     "PUT /api/v1/manager/expenses/categories/:categoryId",
-    "PUT /api/v1/manager/facilities/:facilityId",
     "PUT /api/v1/manager/financial/accounts/:accountId",
     "PUT /api/v1/manager/financial/invoices/:invoiceId",
     "PUT /api/v1/manager/financial/payment-methods/:methodId",
@@ -1595,5 +1591,67 @@
     "PUT /api/v1/utility/settings/pdf",
     "PUT /api/v1/utility/settings/sms",
     "PUT /api/v1/utility/settings/whatsapp"
+  ],
+  "nestServed": [
+    {
+      "route": "GET /api/v1/admin/facilities",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/facilities",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/facilities/:facilityId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/facilities/:facilityId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/facilities/:facilityId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/facilities/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/facilities",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/facilities",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/facilities/:facilityId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/facilities/:facilityId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/facilities/:facilityId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/facilities/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    }
   ]
 }

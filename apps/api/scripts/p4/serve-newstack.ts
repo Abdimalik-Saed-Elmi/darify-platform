@@ -9,8 +9,8 @@
  *
  * WHAT IT SERVES is what src/index.ts serves and what the write comparator's PostgreSQL arm serves
  * (scripts/p2/write-comparator/serve-arm.ts): `createLegacyExpressApp()` behind `createGateway()`. The
- * routes handed over to NestJS (src/gateway/handover.ts - POST /facilities and POST /facilities/bulk on
- * both mounts) answer from NestJS; every other request falls through to the legacy app, which reads and
+ * routes handed over to NestJS (src/gateway/handover.ts - every facility route on both mounts since #104:
+ * GET/POST /facilities, POST /facilities/bulk, GET/PUT/DELETE /facilities/:facilityId) answer from NestJS; every other request falls through to the legacy app, which reads and
  * writes PostgreSQL through the same Prisma client.
  *
  * WHAT DIFFERS FROM src/index.ts, each for a reason:

@@ -33,6 +33,9 @@ export class LegacyErrorFilter implements ExceptionFilter {
     handBackAsNodeMadeIt(req, res);
     const once = express();
     once.set("trust proxy", 1);
+    // #104: the legacy app never sent X-Powered-By - helmet, first in its chain, removes the header Express 4's
+    // init sets - and this one-shot app's own init would set it again on a response helmet has already passed.
+    once.disable("x-powered-by");
     once.use((_req: express.Request, _res: express.Response, next: express.NextFunction) => next(exception));
     once.use(this.handler as unknown as express.ErrorRequestHandler);
     once(req as express.Request, res as express.Response);
