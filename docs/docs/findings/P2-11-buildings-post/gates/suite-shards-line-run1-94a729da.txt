@@ -1,0 +1,1 @@
+SUITE SHARDS: FAILED - rest 4/4: exit 1; the JSON reporter says success: false; 2 failed tests; 2 failed suites
