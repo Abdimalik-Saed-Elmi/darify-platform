@@ -512,6 +512,10 @@
       "decision": "move",
       "reason": "#134 evidence: the commands that produced the committed PUT/DELETE /facilities/:facilityId proof at efbcaa0e, with the read lane m2-tenancy-people-module. The facilities PUT/DELETE/GET port (#104) re-pointed it in the PR that deleted those Express routes: it now states that it runs only on its own tree, and the same proof with arm B = NestJS (lane and arm A at the pin 296bfc88, arm B at the port) is docs/docs/findings/P2-06-facilities-rest/as-run.sh."
     },
+    "scripts/p2/write-comparator/evidence-141/as-run.sh": {
+      "decision": "move",
+      "reason": "#141 evidence: the commands that produced the committed multipart proof (POST /buildings/upload/:buildingId/image and /gallery, Express on both arms, twice byte-identical, and the upload-byte-flipped plant) on its own tree. The B2/B3 port (#107) re-points it in the PR that deletes those Express upload handlers, as #104 re-pointed evidence-134/as-run.sh: it then states that it runs only on its own tree, and the same proof with arm B = NestJS runs from the port's own as-run."
+    },
     "../../apps/web/harness/m3-first-screen.mjs": {
       "decision": "move",
       "reason": "Browser harness: drives apps/web against the served API URL (the gateway). M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."

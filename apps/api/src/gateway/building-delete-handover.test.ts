@@ -8,7 +8,7 @@ import jwt from "jsonwebtoken";
  * ISSUE #107 (P2-09, B6): DELETE /buildings/:buildingId, ON ITS THREE REGISTRATIONS, ANSWERS EXACTLY WHAT
  * EXPRESS ANSWERED - RAW BYTES. The admin /buildings router, the manager /buildings router and the legacy
  * admin /branches alias (Building.Routes.ts buildCoreRoutes) all served deleteBuilding; all three left
- * Express in one change, so no twin stays live. The shape of building-delete-handover.test.ts.
+ * Express in one change, so no twin stays live. The shape of building-toggle-status-handover.test.ts.
  *
  * The reference is a RECORDING (ADR-057), not a live twin: `__recordings__/building-delete.json` was
  * written by THIS file at the pinned ref - the last commit with the Express route - from the legacy app

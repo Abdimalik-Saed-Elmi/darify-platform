@@ -53,15 +53,15 @@
     }
   },
   "totals": {
-    "entries": 82,
+    "entries": 83,
     "vitest": 34,
-    "harness": 45,
+    "harness": 46,
     "outsideApi": 3,
     "direct": 19,
-    "mount": 46,
+    "mount": 47,
     "http": 16,
     "path": 1,
-    "mountNamingModuleRoutes": 38,
+    "mountNamingModuleRoutes": 39,
     "mountNamingNoModuleRoute": 8,
     "walksRoutes": 35,
     "mountNamingNoneAndWalkingNone": 3,
@@ -2328,6 +2328,8 @@
         "/api/v1/admin/buildings/:buildingId/report",
         "/api/v1/admin/buildings/:buildingId/units",
         "/api/v1/admin/buildings/:buildingId/units/:unitId",
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/admin/persons",
@@ -2365,6 +2367,35 @@
       ]
     },
     {
+      "file": "scripts/p2/write-comparator/evidence-141/as-run.sh",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/p2/write-comparator/run-lane.sh",
+        "-path-> scripts/p2/write-comparator/serve-arm.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId",
+        "/api/v1/admin/persons",
+        "/api/v1/manager/buildings/:buildingId",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/facilities/:facilityId"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
       "file": "scripts/p2/write-comparator/path-params.test.ts",
       "kind": "vitest",
       "reach": "http",
@@ -2393,6 +2424,8 @@
       "hitPaths": [
         "/api/v1/admin/branches/:branchId",
         "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/admin/persons",
@@ -2418,6 +2451,8 @@
       "hitPaths": [
         "/api/v1/admin/branches/:branchId",
         "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/admin/persons",
@@ -2461,6 +2496,8 @@
       "hitPaths": [
         "/api/v1/admin/branches/:branchId",
         "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/upload/:buildingId/gallery",
+        "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/admin/persons",

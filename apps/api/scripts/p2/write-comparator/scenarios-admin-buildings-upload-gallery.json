@@ -1,0 +1,63 @@
+{
+  "$comment": "Issue #141: the proof scenarios of POST /api/v1/admin/buildings/upload/:buildingId/gallery (uploadBuildingGallery, Express; B3 of #107). Two pictures in one multipart body, in the order written, the same bytes to both arms (multipart.ts); each becomes a BUILDING_GALLERY Document whose url is the picture's data URL, compared by fingerprint (large-fields.ts, owner ruling of 6 Dec, #122). :buildingId is named by the row it means (#134). The cover tags of the route's guards are #107's to add: a run answers FAIL on coverage by name until then (bindings.ts).",
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/buildings/upload/:buildingId/gallery",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    }
+  },
+  "naturalKeys": {
+    "Document": [
+      "buildingId",
+      "type",
+      "fileName"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "upload-two-gallery-pictures",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "two file parts under the gallery field name; one Document each, in part order",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/upload/:buildingId/gallery",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "multipart": [
+            {
+              "name": "gallery",
+              "file": "building-gallery-1.png",
+              "contentType": "image/png"
+            },
+            {
+              "name": "gallery",
+              "file": "building-gallery-2.png",
+              "filename": "Lobby.png",
+              "contentType": "image/png"
+            }
+          ],
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

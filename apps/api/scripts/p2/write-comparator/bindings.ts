@@ -75,6 +75,7 @@ export const BINDINGS: Record<string, Binding> = {
    */
   ...facilityByIdBindingsOnBothMounts(),
   ...personBindings(),
+  ...buildingPictureUploadBindings(),
 };
 
 /*
@@ -333,6 +334,40 @@ function personBindings(): Record<string, Binding> {
         "POST /api/v1/admin/sales/buildings/:buildingId/attachment": "the sales door, refused OWNER_REQUIRED before anything is written; its seller is then recorded here",
       },
     },
+  };
+}
+
+/*
+ * #141: THE BUILDING PICTURE UPLOADS (B2 image, B3 gallery, #107), admin mount. They read multer's form-data, so
+ * their scenarios send a `multipart` body (multipart.ts) and the stored pictures - data URLs while no object
+ * store is configured (uploaded-image-url.ts; owner ruling of 6 Dec, #122) - are compared by fingerprint
+ * (large-fields.ts). Neither route has a request-body schema: multer reads the parts, the handler picks them by
+ * field name. THEIR SCENARIO FILES HOLD THE #141 PROOF SCENARIOS ONLY, so a run answers FAIL on coverage by name
+ * until #107's port adds the rest - as #134 left PUT and DELETE /facilities/:facilityId.
+ */
+function buildingPictureUploadBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const bind = (kind: "image" | "gallery", branch: string): Binding => {
+    const route = `POST /api/v1/admin/buildings/upload/:buildingId/${kind}`;
+    return {
+      route,
+      scenarios: `scripts/p2/write-comparator/scenarios-admin-buildings-upload-${kind}.json`,
+      admits: ADMIN,
+      zod: null,
+      handlerBranches: { "handler:2xx": branch },
+      exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR },
+      auxiliary: {},
+    };
+  };
+  return {
+    "POST /api/v1/admin/buildings/upload/:buildingId/image": bind(
+      "image",
+      "uploadBuildingImage answers 200 { success, url, message } after a BUILDING_COVER Document and Building.imageUrl are written (BuildingController.ts)",
+    ),
+    "POST /api/v1/admin/buildings/upload/:buildingId/gallery": bind(
+      "gallery",
+      "uploadBuildingGallery answers 200 { success, data: [{ id, url, name }], message }, one BUILDING_GALLERY Document per file part (BuildingController.ts)",
+    ),
   };
 }
 

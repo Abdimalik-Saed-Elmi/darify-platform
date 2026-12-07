@@ -9,6 +9,9 @@
 # #106 (P2-08): Person - POST /admin/persons writes it and the Persons reads read it (a Person's login is a
 # User, loaded before it); Entitlement - the assoc and sales doors stand behind their Module switch, whose
 # layer 1 reads it, so backlog item 1's OWNER_REQUIRED scenarios can reach the doors' own refusal.
+# #141: Document - the building picture uploads (B2/B3) write it. Loaded (with the fixture's three embedded
+# pictures, compared by fingerprint) so every load resets it on BOTH arms: a model outside this set is
+# truncated on PostgreSQL (CASCADE from Building) but never cleared on MongoDB, and run 2 then refuses.
 SubscriptionFeatureDefinition
 SubscriptionPlan
 SubscriptionPlanVersion
@@ -24,3 +27,4 @@ Building
 StaffAssignment
 Facility
 AuditLog
+Document
