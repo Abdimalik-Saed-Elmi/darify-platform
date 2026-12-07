@@ -341,13 +341,17 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     ]);
     h.stored = [];
     withPictureUnit = true;
-    const a = await identical({
-      method: "POST",
-      path: `/api/v1/admin/units/upload/${PICTURE_UNIT}/image`,
-      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify(ADMIN) },
-      body: multipart,
-    });
-    withPictureUnit = false;
+    let a: Awaited<ReturnType<typeof identical>>;
+    try {
+      a = await identical({
+        method: "POST",
+        path: `/api/v1/admin/units/upload/${PICTURE_UNIT}/image`,
+        headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify(ADMIN) },
+        body: multipart,
+      });
+    } finally {
+      withPictureUnit = false;
+    }
     expect(a.status).toBe(200);
     expect(h.stored).toEqual([
       { sha256: sha256(png), size: png.length, originalname: "cover.png", mimetype: "image/png" },
