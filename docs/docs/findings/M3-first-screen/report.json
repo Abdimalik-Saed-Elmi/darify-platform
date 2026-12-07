@@ -1,0 +1,319 @@
+{
+  "verdict": "PASS",
+  "exitCode": 0,
+  "error": null,
+  "webUrl": "http://localhost:3000",
+  "apiUrl": "http://localhost:4000",
+  "login": "ahmed@gmail.com",
+  "created": {
+    "single": "M3 gym 20261207005602",
+    "bulk": [
+      "M3 shop 20261207005602",
+      "M3 storage 20261207005602"
+    ]
+  },
+  "steps": [
+    {
+      "step": "01-sign-in",
+      "what": "the sign-in page, ahmed@gmail.com entered",
+      "url": "/auth/sign-in"
+    },
+    {
+      "step": "02-signed-in",
+      "what": "signed in: the admin dashboard",
+      "url": "/dashboard/admin"
+    },
+    {
+      "step": "03-facilities-list",
+      "what": "the facilities list, read from PostgreSQL",
+      "url": "/dashboard/admin/facilities"
+    },
+    {
+      "step": "04-created-one",
+      "what": "\"M3 gym 20261207005602\" saved through POST /api/v1/admin/facilities (NestJS)",
+      "url": "/dashboard/admin/facilities"
+    },
+    {
+      "step": "05-one-listed",
+      "what": "\"M3 gym 20261207005602\" found in the list",
+      "url": "/dashboard/admin/facilities"
+    },
+    {
+      "step": "06-created-two",
+      "what": "M3 shop 20261207005602 and M3 storage 20261207005602 saved through POST /api/v1/admin/facilities/bulk (NestJS)",
+      "url": "/dashboard/admin/facilities"
+    },
+    {
+      "step": "07-all-three-listed",
+      "what": "all three new facilities found in the list",
+      "url": "/dashboard/admin/facilities"
+    }
+  ],
+  "apiCalls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/expenses?take=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/buildings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reports/dashboard-financials?periodMode=all",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 304
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/facilities",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+g",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gy",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+2",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+202",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+2026",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+20261",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+202612",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+2026120",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+20261207",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+202612070",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+2026120700",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+20261207005",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+202612070056",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+2026120700560",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3+gym+20261207005602",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 304
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/facilities/bulk",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/alarms?limit=8",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/bulk-utility-bills/context",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/module-access",
+      "status": 304
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/facilities?page=1&limit=50&search=M3",
+      "status": 304
+    }
+  ]
+}
