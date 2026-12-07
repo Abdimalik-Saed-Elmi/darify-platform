@@ -58,20 +58,20 @@
     }
   },
   "totals": {
-    "entries": 66,
-    "vitest": 25,
-    "harness": 40,
+    "entries": 71,
+    "vitest": 29,
+    "harness": 41,
     "outsideApi": 1,
     "direct": 19,
-    "mount": 36,
-    "http": 11,
+    "mount": 38,
+    "http": 14,
     "path": 0,
-    "mountNamingModuleRoutes": 29,
-    "mountNamingNoModuleRoute": 7,
-    "walksRoutes": 31,
-    "mountNamingNoneAndWalkingNone": 1,
+    "mountNamingModuleRoutes": 30,
+    "mountNamingNoModuleRoute": 8,
+    "walksRoutes": 33,
+    "mountNamingNoneAndWalkingNone": 2,
     "namingOnlySegments": 4,
-    "ownModuleLane": 16,
+    "ownModuleLane": 17,
     "mixedModuleLanes": 0
   },
   "lanes": {
@@ -2272,6 +2272,81 @@
       ]
     },
     {
+      "file": "scripts/p2/write-comparator/evidence-134/as-run.sh",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/retake-tenancy-people.sh",
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/branches/:branchId/report",
+        "/api/v1/admin/branches/:branchId/units",
+        "/api/v1/admin/branches/:branchId/units/:unitId",
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/:buildingId/businesses",
+        "/api/v1/admin/buildings/:buildingId/location",
+        "/api/v1/admin/buildings/:buildingId/report",
+        "/api/v1/admin/buildings/:buildingId/units",
+        "/api/v1/admin/buildings/:buildingId/units/:unitId",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId",
+        "/api/v1/admin/persons",
+        "/api/v1/admin/persons/:personId",
+        "/api/v1/admin/unit-types",
+        "/api/v1/admin/unit-types/:unitTypeId",
+        "/api/v1/admin/units",
+        "/api/v1/admin/units/:unitId",
+        "/api/v1/admin/units/:unitId/history",
+        "/api/v1/admin/units/:unitId/ownerships",
+        "/api/v1/manager/buildings",
+        "/api/v1/manager/buildings/:buildingId",
+        "/api/v1/manager/buildings/:buildingId/location",
+        "/api/v1/manager/buildings/:buildingId/report",
+        "/api/v1/manager/buildings/:buildingId/units",
+        "/api/v1/manager/buildings/:buildingId/units/:unitId",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/facilities/:facilityId",
+        "/api/v1/manager/unit-types",
+        "/api/v1/manager/unit-types/:unitTypeId",
+        "/api/v1/manager/units",
+        "/api/v1/manager/units/:unitId",
+        "/api/v1/manager/units/:unitId/ownerships"
+      ],
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-tenancy-people-module"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m2-tenancy-people-module"
+      ]
+    },
+    {
+      "file": "scripts/p2/write-comparator/path-params.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/buildings/:buildingId/units/:unitId",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
       "file": "scripts/p2/write-comparator/run-lane.sh",
       "kind": "harness",
       "reach": "mount",
@@ -2326,6 +2401,23 @@
       "hitPaths": [],
       "moduleSegments": [],
       "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/postgres-boot/ported-claims.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId",
+        "/api/v1/admin/persons",
+        "/api/v1/admin/unit-types"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": true,
       "ownLanes": [],
       "ownLanesFrom": "none",
       "ownModuleLanes": []
@@ -2629,6 +2721,21 @@
       "ownModuleLanes": []
     },
     {
+      "file": "src/controller/manager/manager-tenant-scope.i26.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/routes/manager/Manager.Routes.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
       "file": "src/gateway/gateway-fall-through.test.ts",
       "kind": "vitest",
       "reach": "mount",
@@ -2804,6 +2911,23 @@
       ],
       "hitPaths": [],
       "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/routes/nest/ported-routes.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/facilities",
+        "/api/v1/manager/facilities"
+      ],
+      "moduleSegments": [
+        "facilities"
+      ],
       "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",
