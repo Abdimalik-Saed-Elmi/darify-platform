@@ -58,18 +58,18 @@
     }
   },
   "totals": {
-    "entries": 71,
+    "entries": 75,
     "vitest": 29,
-    "harness": 41,
-    "outsideApi": 1,
+    "harness": 43,
+    "outsideApi": 3,
     "direct": 19,
-    "mount": 38,
-    "http": 14,
-    "path": 0,
-    "mountNamingModuleRoutes": 30,
-    "mountNamingNoModuleRoute": 8,
+    "mount": 40,
+    "http": 15,
+    "path": 1,
+    "mountNamingModuleRoutes": 31,
+    "mountNamingNoModuleRoute": 9,
     "walksRoutes": 33,
-    "mountNamingNoneAndWalkingNone": 2,
+    "mountNamingNoneAndWalkingNone": 3,
     "namingOnlySegments": 4,
     "ownModuleLane": 17,
     "mixedModuleLanes": 0
@@ -604,6 +604,38 @@
         "facilities",
         "units"
       ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "../../apps/web/harness/m3-first-screen.mjs",
+      "kind": "outside-api",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId"
+      ],
+      "moduleSegments": [
+        "facilities"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "../../scripts/dev-newstack.mjs",
+      "kind": "outside-api",
+      "reach": "path",
+      "chain": [
+        "-path-> scripts/p4/serve-newstack.ts",
+        "-path-> scripts/p4/seed-newstack.sh"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
       "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",
@@ -2391,6 +2423,45 @@
     },
     {
       "file": "scripts/p2/write-comparator/serve-arm.ts",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/p4/seed-newstack.sh",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/p2/write-comparator/run-lane.sh",
+        "-path-> scripts/p2/write-comparator/serve-arm.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/facilities/:facilityId"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/p4/serve-newstack.ts",
       "kind": "harness",
       "reach": "mount",
       "chain": [

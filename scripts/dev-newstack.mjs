@@ -50,9 +50,32 @@ function killTree(pid) {
     }
   }
 }
+// A recorded PID is only ours if the process still has the start time we recorded: Windows reuses PIDs,
+// and a stale pids.json must never kill an unrelated process tree (review of PR #136).
+function startTimeOf(pid) {
+  if (isWin) {
+    const r = spawnSync(
+      "powershell",
+      ["-NoProfile", "-Command", `(Get-CimInstance Win32_Process -Filter "ProcessId=${Number(pid)}").CreationDate`],
+      { encoding: "utf8" },
+    );
+    return r.status === 0 ? r.stdout.trim() || null : null;
+  }
+  const r = spawnSync("ps", ["-o", "lstart=", "-p", String(Number(pid))], { encoding: "utf8" });
+  return r.status === 0 ? r.stdout.trim() || null : null;
+}
 function stopRecorded() {
   if (!fs.existsSync(PIDS)) return say("no recorded servers");
   for (const p of JSON.parse(fs.readFileSync(PIDS, "utf8"))) {
+    const now = startTimeOf(p.pid);
+    if (!now) {
+      say(`${p.label} (PID ${p.pid}) is not running`);
+      continue;
+    }
+    if (!p.startedAt || now !== p.startedAt) {
+      say(`NOT stopping PID ${p.pid}: it is no longer ${p.label} (start time differs - the PID was reused)`);
+      continue;
+    }
     killTree(p.pid);
     say(`stopped ${p.label} (PID ${p.pid})`);
   }
@@ -132,7 +155,7 @@ function start(label, cmd, cmdArgs, cwd, env) {
     shell: isWin && cmd === "pnpm",
     detached: !isWin,
   });
-  started.push({ label, pid: child.pid });
+  started.push({ label, pid: child.pid, startedAt: startTimeOf(child.pid) });
   fs.writeFileSync(PIDS, JSON.stringify(started, null, 2) + "\n");
   say(`started ${label} (PID ${child.pid})`);
   child.on("exit", (code) => {

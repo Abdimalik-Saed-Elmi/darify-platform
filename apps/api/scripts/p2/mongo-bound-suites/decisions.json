@@ -470,6 +470,22 @@
     "scripts/p2/write-comparator/evidence-134/as-run.sh": {
       "decision": "move",
       "reason": "#134 evidence: the commands that produced the committed PUT/DELETE /facilities/:facilityId proof at efbcaa0e, with the read lane m2-tenancy-people-module. The facilities PUT/DELETE/GET port (#104) re-points it (arm B = NestJS) in the PR that deletes those Express routes; until then it records a past run on a pinned clean tree."
+    },
+    "../../apps/web/harness/m3-first-screen.mjs": {
+      "decision": "move",
+      "reason": "Browser harness: drives apps/web against the served API URL (the gateway). M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
+    },
+    "../../scripts/dev-newstack.mjs": {
+      "decision": "move",
+      "reason": "Starts the gateway server and apps/web. M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
+    },
+    "scripts/p4/seed-newstack.sh": {
+      "decision": "move",
+      "reason": "Seeds the scratch database through the lane script, then the gateway serves it. M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
+    },
+    "scripts/p4/serve-newstack.ts": {
+      "decision": "move",
+      "reason": "Serves createGateway on a localhost scratch database. M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
     }
   }
 }
