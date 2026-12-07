@@ -24,7 +24,6 @@ import {
   feeSettingsRouter as unitFeeSettingsRoutes,
 } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
-import unitTypeCompanyRoutes from "@/routes/admin/unit-type/UnitTypeCompany.Routes";
 import maintenanceCompanyRoutes from "@/routes/admin/maintenance/MaintenanceCompany.Routes";
 import expenseRoutes from "@/routes/admin/expense/Expense.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
@@ -82,7 +81,7 @@ router.use("/rent-schedules", rentScheduleByIdRouter);
 router.use("/leases", leaseRoutes);
 router.use("/tenants", tenantRoutes);
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
-router.use("/unit-types", unitTypeCompanyRoutes);
+// #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 router.use("/maintenance-requests", maintenanceCompanyRoutes);
 // Round 10 H2: the SMS section, read-only, scoped to the manager's Buildings.
 router.use("/sms", smsManagerRoutes);

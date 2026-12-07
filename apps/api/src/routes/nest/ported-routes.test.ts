@@ -88,7 +88,7 @@ describe("PortedRoutesModule's authenticate input (#134)", () => {
   });
 
   it("leaves a path NestJS does not serve to the legacy app, its chain not run", async () => {
-    for (const [method, path] of [["GET", "/api/v1/admin/unit-types"], ["POST", "/api/v1/admin/facilities/f-1"], ["PATCH", "/api/v1/manager/facilities/f-1"], ["GET", "/api/v1/admin/facilities/f-1/units"]]) {
+    for (const [method, path] of [["GET", "/api/v1/admin/units"], ["POST", "/api/v1/admin/facilities/f-1"], ["PATCH", "/api/v1/manager/facilities/f-1"], ["GET", "/api/v1/admin/facilities/f-1/units"]]) {
       const before = given.order.length;
       const res = await fetch(`${given.base}${path}`, { method });
       expect(res.status, `${method} ${path}`).toBe(299);

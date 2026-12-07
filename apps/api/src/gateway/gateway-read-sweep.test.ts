@@ -198,8 +198,13 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       // #106: the two Persons reads (persons-handover.test.ts).
       "/api/v1/admin/persons",
       "/api/v1/admin/persons/:personId",
+      // #105: the four unit-type reads, both mounts (unit-types-handover.test.ts).
+      "/api/v1/admin/unit-types",
+      "/api/v1/admin/unit-types/:unitTypeId",
       "/api/v1/manager/facilities",
       "/api/v1/manager/facilities/:facilityId",
+      "/api/v1/manager/unit-types",
+      "/api/v1/manager/unit-types/:unitTypeId",
     ]);
   });
 
@@ -224,8 +229,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     }
     console.info(`[gateway sweep] ${gets.length} GET registrations; statuses ${JSON.stringify(statuses)}; differing ${differ.length}`);
     // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452);
-    // #106: and the two Persons reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2);
+    // #106: and the two Persons reads; #105: and the four unit-type reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

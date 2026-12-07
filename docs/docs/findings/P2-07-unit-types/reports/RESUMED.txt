@@ -1,0 +1,6 @@
+The first run (reports/) was stopped by the session host for low system memory during manager-bulk run 1 - not a comparator verdict.
+Its five complete routes are in reports/ (admin post, bulk, put, delete; manager post).
+The other three (manager bulk, put, delete) were run again from the start, same pin 52ed5fba and head bcb5c3e8, with
+  ONLY="manager-bulk manager-put manager-delete" bash as-run.sh <pin> <head> reports-resume <dbpath-prefix>
+after free RAM was above 5000 MB: reports-resume/verdicts.json - all PASS, cmp 0, money checksums equal.
+reports/verdicts.json is unterminated (no closing bracket) because the first run was stopped.

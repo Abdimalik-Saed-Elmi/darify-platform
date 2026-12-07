@@ -1,0 +1,64 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w105 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git bcb5c3e8fcc44498d5aa495f3dd6fbf28276c196 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4854
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cj5sl8sb74docsuljotac4s98 200 74.925ms
+[12:00:00 PM] GET /api/v1/admin/owners/cxtv3kkrlhd8q4ehcqqc581cl/units?limit=50 200 65.719ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cj5sl8sb74docsuljotac4s98 404 24.279ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 62.763ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cmxd0zcm60001uphg6u37gf71 200 33.377ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 43.757ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cmxd0zeg80004uphgntyf0c77 200 36.411ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 59.985ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cmxd0zguw0007uphgzlfde75i 200 49.337ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 404 58.009ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 0.956ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 3.347ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 3.047ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.181ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 0.780ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 8.477ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 7.337ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 500 2.476ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 8.335ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 10.987ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 13.341ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 5.233ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 14.037ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 12.364ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 13.267ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 12.418ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating unit type:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w105head\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/unit-types 500 43.269ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError deleting unit type:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w105head\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w105head\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/cmxd10szr000auphg494mwjgi 500 31.398ms
