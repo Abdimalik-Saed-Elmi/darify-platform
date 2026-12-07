@@ -71,16 +71,19 @@ async function shot(page, name, what) {
   console.log(`  ${name}: ${what}`);
 }
 async function findInList(page, name) {
+  await settle(page);
   await page.goto(`${WEB_URL}/dashboard/admin/facilities`, { waitUntil: "load" });
-  const search = await page.waitForSelector('input[placeholder="Name or description..."]');
-  await search.click({ clickCount: 3 });
-  await search.type(name, { delay: 5 });
+  await settle(page);
+  // A locator re-finds the element if the page re-renders it between the wait and the input
+  // (an ElementHandle goes stale: "Node is either not clickable or not an Element").
+  await page.locator('input[placeholder="Name or description..."]').fill(name);
   await page.waitForFunction((n) => document.body.innerText.includes(n), { timeout: 60000 }, name);
 }
 async function createThroughForm(page, names) {
+  await settle(page);
   await page.goto(`${WEB_URL}/dashboard/admin/facilities/new`, { waitUntil: "load" });
-  await page.waitForSelector("#name-0");
-  for (const [i, n] of names.entries()) await page.type(`#name-${i}`, n, { delay: 5 });
+  await settle(page);
+  for (const [i, n] of names.entries()) await page.locator(`#name-${i}`).fill(n);
   const want = names.length === 1 ? "/api/v1/admin/facilities" : "/api/v1/admin/facilities/bulk";
   const [res] = await Promise.all([
     page.waitForResponse(
