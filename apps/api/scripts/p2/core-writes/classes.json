@@ -299,11 +299,9 @@
     "DELETE /api/v1/admin/buildings/:buildingId": "B6",
     "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId": "U4",
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
-    "DELETE /api/v1/admin/unit-types/:unitTypeId": "T4",
     "DELETE /api/v1/manager/buildings/:buildingId": "B6",
     "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId": "U4",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
-    "DELETE /api/v1/manager/unit-types/:unitTypeId": "T4",
     "PATCH /api/v1/admin/branches/:branchId/toggle-status": "B4",
     "PATCH /api/v1/admin/buildings/:buildingId/toggle-status": "B4",
     "PATCH /api/v1/manager/buildings/:buildingId/toggle-status": "B4",
@@ -317,8 +315,6 @@
     "POST /api/v1/admin/buildings/:buildingId/units/bulk": "U1",
     "POST /api/v1/admin/buildings/upload/:buildingId/gallery": "B3",
     "POST /api/v1/admin/buildings/upload/:buildingId/image": "B2",
-    "POST /api/v1/admin/unit-types": "T2",
-    "POST /api/v1/admin/unit-types/bulk": "T1",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
     "POST /api/v1/admin/units/bulk-assign-type": "C1",
@@ -329,8 +325,6 @@
     "POST /api/v1/manager/buildings/:buildingId/units/bulk": "U1",
     "POST /api/v1/manager/buildings/upload/:buildingId/gallery": "B3",
     "POST /api/v1/manager/buildings/upload/:buildingId/image": "B2",
-    "POST /api/v1/manager/unit-types": "T2",
-    "POST /api/v1/manager/unit-types/bulk": "T1",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
     "POST /api/v1/manager/units/bulk-assign-type": "C1",
     "POST /api/v1/manager/units/upload/:unitId/gallery": "C3",
@@ -340,10 +334,8 @@
     "PUT /api/v1/admin/buildings/:buildingId": "B5",
     "PUT /api/v1/admin/buildings/:buildingId/units/:unitId": "U3",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/admin/unit-types/:unitTypeId": "T3",
     "PUT /api/v1/manager/buildings/:buildingId": "B5",
     "PUT /api/v1/manager/buildings/:buildingId/units/:unitId": "U3",
-    "PUT /api/v1/manager/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/manager/unit-types/:unitTypeId": "T3"
+    "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
   }
 }

@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-07T04:25:26.769Z",
+  "takenAt": "2026-12-07T07:36:26.568Z",
   "totals": {
-    "registrations": 971,
+    "registrations": 963,
     "byMethod": {
       "GET": 452,
-      "POST": 318,
-      "PUT": 100,
-      "DELETE": 74,
+      "POST": 314,
+      "PUT": 98,
+      "DELETE": 72,
       "PATCH": 27
     },
     "reads": 452,
-    "writes": 519,
+    "writes": 511,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1108,7 +1108,6 @@
     "DELETE /api/v1/admin/rent-schedules/:scheduleId",
     "DELETE /api/v1/admin/settings/email-templates/:id",
     "DELETE /api/v1/admin/tenants/:tenantId",
-    "DELETE /api/v1/admin/unit-types/:unitTypeId",
     "DELETE /api/v1/admin/users/:userId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
@@ -1142,7 +1141,6 @@
     "DELETE /api/v1/manager/pos/sales/:saleId",
     "DELETE /api/v1/manager/rent-schedules/:scheduleId",
     "DELETE /api/v1/manager/tenants/:tenantId",
-    "DELETE /api/v1/manager/unit-types/:unitTypeId",
     "DELETE /api/v1/manager/users/:userId",
     "DELETE /api/v1/utility/bills/:billId",
     "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
@@ -1340,8 +1338,6 @@
     "POST /api/v1/admin/tenants/:tenantId/create-user",
     "POST /api/v1/admin/tenants/:tenantId/documents",
     "POST /api/v1/admin/tenants/import",
-    "POST /api/v1/admin/unit-types",
-    "POST /api/v1/admin/unit-types/bulk",
     "POST /api/v1/admin/units-of-measure",
     "POST /api/v1/admin/units/:unitId/handover",
     "POST /api/v1/admin/units/:unitId/leases",
@@ -1460,8 +1456,6 @@
     "POST /api/v1/manager/tenants/:tenantId/create-user",
     "POST /api/v1/manager/tenants/:tenantId/documents",
     "POST /api/v1/manager/tenants/import",
-    "POST /api/v1/manager/unit-types",
-    "POST /api/v1/manager/unit-types/bulk",
     "POST /api/v1/manager/units-of-measure",
     "POST /api/v1/manager/units/:unitId/leases",
     "POST /api/v1/manager/units/:unitId/owners/bootstrap",
@@ -1535,7 +1529,6 @@
     "PUT /api/v1/admin/settings/waafipay",
     "PUT /api/v1/admin/settings/whatsapp",
     "PUT /api/v1/admin/tenants/:tenantId",
-    "PUT /api/v1/admin/unit-types/:unitTypeId",
     "PUT /api/v1/admin/units/:unitId/assignment",
     "PUT /api/v1/admin/units/:unitId/fee-settings",
     "PUT /api/v1/admin/users/:userId",
@@ -1579,7 +1572,6 @@
     "PUT /api/v1/manager/pos/products/categories/:categoryId",
     "PUT /api/v1/manager/rent-schedules/:scheduleId",
     "PUT /api/v1/manager/tenants/:tenantId",
-    "PUT /api/v1/manager/unit-types/:unitTypeId",
     "PUT /api/v1/manager/units/:unitId/assignment",
     "PUT /api/v1/manager/units/:unitId/fee-settings",
     "PUT /api/v1/manager/users/:userId",
@@ -1638,6 +1630,36 @@
       "counted": "reads"
     },
     {
+      "route": "GET /api/v1/admin/unit-types",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/unit-types",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/unit-types/:unitTypeId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/manager/facilities",
       "servedBy": "nest",
       "counted": "reads"
@@ -1664,6 +1686,36 @@
     },
     {
       "route": "POST /api/v1/manager/facilities/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/unit-types",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/unit-types",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/unit-types/:unitTypeId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/unit-types/bulk",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     }

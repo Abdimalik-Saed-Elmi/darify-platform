@@ -7,8 +7,8 @@
 # Arms (each plant is applied, checked to have LANDED by its own grep, judged, then reverted and the
 # file checked back to its committed blob with git hash-object):
 #   clean          the committed tree                            -> exit 0 from root and from apps/api/src/routes
-#   plant-add      a POST added to the unit-type router (module) -> exit 1, named in addedSincePinned
-#   plant-remove   the unit-type DELETE registration removed     -> exit 1, named in removedSincePinned
+#   plant-add      a POST added to the unit router (module)      -> exit 1, named in addedSincePinned
+#   plant-remove   the unit bulk-assign-type POST removed        -> exit 1, named in removedSincePinned
 #   plant-beside   a POST mounted under /buildings on a router
 #                  that is NOT a module router (admin index)     -> exit 1, named in neighboursAdded
 #   regenerate     --write while plant-add is in place           -> exit 1 (refuses: the route is unlisted)
@@ -27,8 +27,9 @@ REPO="$(cd "$API/../.." && pwd)"
 OUT="${1:-}"
 GATE="$HERE/gate.mjs"
 # #104: every facility route is served by NestJS and FacilityCompany.Routes.ts is deleted, so the router plants
-# are aimed at the unit-type router, the module router of the same shape (list, bulk, create, :id get/put/delete).
-FAC="$API/src/routes/admin/unit-type/UnitTypeCompany.Routes.ts"
+# were aimed at the unit-type router. #105: every unit-type route is NestJS's too and UnitTypeCompany.Routes.ts is
+# deleted, so they are aimed at the unit router (UnitCompany.Routes.ts), a module router still on Express with a write.
+FAC="$API/src/routes/admin/unit/UnitCompany.Routes.ts"
 IDX="$API/src/routes/admin/index.ts"
 CLS="$HERE/classes.json"
 OBS="$HERE/observations.json"
@@ -63,20 +64,20 @@ done
 
 # ---- plant-add ----
 cp "$FAC" "$TMP/fac.bak"
-sed -i 's|^router.put("/:unitTypeId", updateCompanyUnitType);|router.put("/:unitTypeId", updateCompanyUnitType);\nrouter.post("/planted-unlisted-write", updateCompanyUnitType);|' "$FAC"
+sed -i 's|^router.post("/bulk-assign-type", bulkAssignUnitType);|router.post("/bulk-assign-type", bulkAssignUnitType);\nrouter.post("/planted-unlisted-write", bulkAssignUnitType);|' "$FAC"
 grep -q 'planted-unlisted-write' "$FAC" || { cp "$TMP/fac.bak" "$FAC"; echo "plant-add did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
-  rc=$(run_gate "$cwd"); arm plant-add "${cwd#$REPO}" 1 addedSincePinned "unit-types/planted-unlisted-write" "$rc"
+  rc=$(run_gate "$cwd"); arm plant-add "${cwd#$REPO}" 1 addedSincePinned "units/planted-unlisted-write" "$rc"
 done
 rc=$(run_gate "$REPO" --write); arm regenerate-with-plant "" 1 verdict FAIL "$rc"
 committed "$INV" || { bad=1; echo "--write with a plant CHANGED inventory.json" >&2; }
 cp "$TMP/fac.bak" "$FAC"; committed "$FAC" || { echo "plant-add did not revert" >&2; exit 2; }
 
 # ---- plant-remove ----
-sed -i 's|^router.delete("/:unitTypeId", deleteCompanyUnitType);|// planted removal|' "$FAC"
+sed -i 's|^router.post("/bulk-assign-type", bulkAssignUnitType);|// planted removal|' "$FAC"
 grep -q 'planted removal' "$FAC" || { cp "$TMP/fac.bak" "$FAC"; echo "plant-remove did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
-  rc=$(run_gate "$cwd"); arm plant-remove "${cwd#$REPO}" 1 removedSincePinned "DELETE /api/v1/admin/unit-types/:unitTypeId" "$rc"
+  rc=$(run_gate "$cwd"); arm plant-remove "${cwd#$REPO}" 1 removedSincePinned "POST /api/v1/admin/units/bulk-assign-type" "$rc"
 done
 cp "$TMP/fac.bak" "$FAC"; committed "$FAC" || { echo "plant-remove did not revert" >&2; exit 2; }
 
