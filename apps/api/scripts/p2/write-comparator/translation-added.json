@@ -12,6 +12,12 @@
     "Building": {
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
       "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+    },
+    "Address": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "Property": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
     }
   }
 }
