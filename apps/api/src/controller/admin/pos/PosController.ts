@@ -74,6 +74,16 @@ const paymentInclude = {
 const shopErrorMessage = (error: unknown) =>
   shopSaleRuleMessage(error) ?? stockRuleMessage(error) ?? cashAndBankRuleMessage(error);
 
+/**
+ * SECURITY #150 item 3 (7 Dec 2026): a manager's Shop reads are scoped to his Buildings. Shop code may not
+ * import pm (darify-platform's architecture gate), so - as stock does (InventoryController) - it reads the
+ * scope `requireManagerScope` left on the request and answers the manager-scope refusal in the words of
+ * `denyIfManagerBuildingDenied` (LeaseController's "Building not in your assignments"). null for an
+ * administrator (no manager scope): nothing is narrowed.
+ */
+const managerBuildingIdsOf = (req: Request): string[] | null => req.managerScope?.buildingIds ?? null;
+const BUILDING_REFUSAL = { success: false, error: "Building not in your assignments", code: "BUILDING_ACCESS_DENIED" } as const;
+
 /** GET /pos/catalog — categories with sellable items */
 export const getPosCatalog = async (req: Request, res: Response) => {
   try {
@@ -387,6 +397,10 @@ export const listPosSales = async (req: Request, res: Response) => {
       ];
     }
 
+    // SECURITY #150 item 3: a manager lists only the sales made at a Unit in his Buildings.
+    const managerBuildingIds = managerBuildingIdsOf(req);
+    if (managerBuildingIds) and.push({ unit: { buildingId: { in: managerBuildingIds } } });
+
     if (and.length) where.AND = and;
 
     const skipNum = Math.max(0, parseInt(String(skip), 10) || 0);
@@ -444,6 +458,12 @@ export const getPosSaleById = async (req: Request, res: Response) => {
         error: "Sale not found",
       });
     }
+    // SECURITY #150 item 3: a sale made at a Unit outside the manager's Buildings is refused (after the
+    // existence check, as LeaseController.getLease refuses a lease).
+    const managerBuildingIds = managerBuildingIdsOf(req);
+    if (managerBuildingIds && !managerBuildingIds.includes(sale.unit?.building?.id ?? "")) {
+      return res.status(403).json(BUILDING_REFUSAL);
+    }
 
     return res.status(200).json({ success: true, data: sale });
   } catch (error) {
@@ -461,10 +481,20 @@ export const listPosLedgers = async (req: Request, res: Response) => {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
 
+    // SECURITY #150 item 3: a manager sees only the Shop Accounts of the Tenants he may see, worked out by
+    // requireManagerVisibleTenantIds on the manager mount. Without them a manager is never answered the
+    // whole Company: the request fails as a fault does here.
+    let onlyTenantIds: string[] | undefined;
+    if (req.managerScope) {
+      if (!req.managerVisibleTenantIds) throw new Error("listPosLedgers: manager request without managerVisibleTenantIds");
+      onlyTenantIds = req.managerVisibleTenantIds;
+    }
+
     const { search, hasBalance } = req.query;
     const rows = await listShopAccounts(prisma, companyId, {
       search: search ? String(search) : null,
       hasBalance: hasBalance === "true",
+      onlyTenantIds,
     });
     return res.status(200).json({ success: true, data: rows });
   } catch (error) {

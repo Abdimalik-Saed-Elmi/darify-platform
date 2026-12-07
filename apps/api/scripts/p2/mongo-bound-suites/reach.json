@@ -42,18 +42,18 @@
     }
   },
   "totals": {
-    "entries": 88,
-    "vitest": 35,
+    "entries": 89,
+    "vitest": 36,
     "harness": 49,
     "outsideApi": 4,
     "direct": 16,
-    "mount": 54,
+    "mount": 55,
     "http": 17,
     "path": 1,
     "mountNamingModuleRoutes": 46,
-    "mountNamingNoModuleRoute": 8,
+    "mountNamingNoModuleRoute": 9,
     "walksRoutes": 38,
-    "mountNamingNoneAndWalkingNone": 3,
+    "mountNamingNoneAndWalkingNone": 4,
     "namingOnlySegments": 5,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
@@ -3099,6 +3099,21 @@
       "reach": "direct",
       "chain": [
         "-import-> src/controller/admin/building/BuildingController.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/controller/manager/manager-pos-reads-scope.i150.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/routes/manager/Manager.Routes.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
       "moduleSegments": [],

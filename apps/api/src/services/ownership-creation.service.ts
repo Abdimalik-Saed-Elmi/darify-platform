@@ -84,16 +84,10 @@ export async function getActiveOwnershipForUnit(
   });
 }
 
-/**
- * Ensure a Tenant row exists for an owner-occupied lease (no userId link —
- * PROPERTY_OWNER cannot be linked as tenant user). Match by email when possible.
- */
-export async function ensureTenantProfileForOwner(
-  ownerId: string,
-  companyId: string,
-  tx: Prisma.TransactionClient,
-) {
-  const owner = await tx.user.findFirst({
+type TenantProfileDb = Prisma.TransactionClient | typeof prisma;
+
+async function findOwnerForTenantProfile(ownerId: string, companyId: string, db: TenantProfileDb) {
+  return db.user.findFirst({
     where: {
       id: ownerId,
       companyId,
@@ -102,20 +96,54 @@ export async function ensureTenantProfileForOwner(
     },
     select: { id: true, name: true, email: true, phone: true },
   });
+}
+
+async function findTenantByOwnerEmail(email: string | null | undefined, companyId: string, db: TenantProfileDb) {
+  if (!email) return null;
+  return db.tenant.findFirst({
+    where: {
+      companyId,
+      isDeleted: false,
+      contactEmail: email,
+    },
+  });
+}
+
+/**
+ * SECURITY #150 item 1: the EXISTING Tenant that `ensureTenantProfileForOwner` would reuse for this
+ * owner, or null when it would create a fresh one (or the owner is not a live PROPERTY_OWNER of the
+ * Company - the lease's own validation answers that, as before). The same two lookups
+ * `ensureTenantProfileForOwner` makes, so the manager-scope check and the write cannot disagree about
+ * which Tenant becomes PRIMARY on the lease.
+ */
+export async function findReusableTenantProfileForOwner(
+  ownerId: string,
+  companyId: string,
+  db: TenantProfileDb = prisma,
+) {
+  const owner = await findOwnerForTenantProfile(ownerId, companyId, db);
+  if (!owner) return null;
+  return findTenantByOwnerEmail(owner.email, companyId, db);
+}
+
+/**
+ * Ensure a Tenant row exists for an owner-occupied lease (no userId link —
+ * PROPERTY_OWNER cannot be linked as tenant user). Match by email when possible.
+ * SECURITY #150: a manager is refused before this runs when the Tenant it would reuse is outside his
+ * buildings (see `findOwnerOccupierTenantProfile` in lease.service.ts and its callers).
+ */
+export async function ensureTenantProfileForOwner(
+  ownerId: string,
+  companyId: string,
+  tx: Prisma.TransactionClient,
+) {
+  const owner = await findOwnerForTenantProfile(ownerId, companyId, tx);
   if (!owner) {
     throw new Error("Owner not found");
   }
 
-  if (owner.email) {
-    const byEmail = await tx.tenant.findFirst({
-      where: {
-        companyId,
-        isDeleted: false,
-        contactEmail: owner.email,
-      },
-    });
-    if (byEmail) return byEmail;
-  }
+  const byEmail = await findTenantByOwnerEmail(owner.email, companyId, tx);
+  if (byEmail) return byEmail;
 
   return tx.tenant.create({
     data: {
