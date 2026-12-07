@@ -26,9 +26,16 @@ import fs from "fs";
 import path from "path";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
-import { facilityBulkCreateSchema, facilityCompanyCreateSchema, facilityUpdateSchema } from "@/validation/admin/building/BuildingValidation";
+import {
+  bulkUnitCreateSchema,
+  facilityBulkCreateSchema,
+  facilityCompanyCreateSchema,
+  facilityUpdateSchema,
+  unitCreateSchema,
+  unitUpdateSchema,
+} from "@/validation/admin/building/BuildingValidation";
 import { personRecordSchema } from "@/validation/admin/person/PersonValidation";
-import { unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
+import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 export const INVENTORY = "scripts/p2/core-writes/inventory.json";
@@ -78,6 +85,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...personBindings(),
   ...buildingPictureUploadBindings(),
   ...unitTypeBindings(),
+  ...unitBindings(),
 };
 
 /*
@@ -465,6 +473,243 @@ function unitTypeBindings(): Record<string, Binding> {
         handlerBranches: { ...branches[kind], ...(mount === "manager" ? managerScope : {}) },
         exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...exclusions[kind], ...(mount === "manager" ? managerScopePinned : {}) },
         auxiliary: aux(kind, mount),
+      };
+    }
+  }
+  return out;
+}
+
+/*
+ * #108 (P2-10): EVERY UNIT WRITE ON THE THREE BUILDING-UNIT REGISTRATIONS AND ON /units OF BOTH MOUNTS - 18 routes.
+ * Building.Routes.ts built ONE units router (buildUnitsRoutes) and src/routes/admin/index.ts mounted it at
+ * /buildings/:buildingId/units and at the legacy alias /branches/:branchId/units, Manager.Routes.ts at
+ * /buildings/:buildingId/units; UnitCompany.Routes.ts served /units on both mounts. A route's bindings differ only
+ * in the mount's guard chain.
+ *
+ * THE MONEY TERMS. A Unit's five rents and its serviceChargeOverride (the Management Charge override) are written
+ * to the Unit (the ADR-018 mirror) and to its pm RentalProfile in one transaction; unitTypeId decides the rate it
+ * resolves to when it has no override (resolveServiceChargeRate). The PUT files read the Owner's Units tab
+ * (GET /owners/:ownerId/units, Express on both arms) after each override or type write, so the RESOLVED charge is
+ * compared as a response; as-run.sh adds a per-database checksum over every Unit's money columns.
+ *
+ * WHAT THE COMPARATOR CANNOT SEND. It sends a body verbatim, and a row's id differs by design across the arms
+ * (ADR-055): a body naming a row by id (bulk-assign-type's unitIds and unitTypeId; a facilityId or unitTypeId on
+ * a create or update) cannot name the same row on both. So those successes are EXCLUDED here, each with its reason,
+ * and compared instead - with the resolved charge read back - in src/gateway/units-handover.test.ts at the pin.
+ *
+ * Every branch the frozen tag vocabulary (run.ts tagMet) cannot judge is excluded WITH THE SCENARIO THAT PINS IT.
+ */
+function unitBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const managerScopePinned: Record<string, Exclusion> = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
+    "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
+  };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a Unit", pinnedBy: "partial-failure-audit-write" };
+  const planLimit: Exclusion = { reason: "the fixture's subscription plan sets no unit limit, and its limits are resolved from plan versions, features and overrides no single setup edit reaches; the plan-limit 403 is recorded in src/gateway/units-handover.test.ts" };
+  const bodyIds = (what: string): Exclusion => ({ reason: `${what}: the request names rows BY ID in its body, which the comparator sends verbatim while the ids differ by design across the arms (ADR-055); compared in src/gateway/units-handover.test.ts` });
+  const H = "BuildingUnitController.ts at the pinned ref; NestJS UnitController at HEAD";
+  const C = "UnitCompanyController.ts at the pinned ref; NestJS UnitController at HEAD";
+  const scopeOrNotFound = (manager: boolean): [Record<string, string>, Record<string, Exclusion>] =>
+    manager
+      ? [{ "handler:building-outside-scope-403": `a Building outside the manager's assignments answers 403 BUILDING_ACCESS_DENIED before anything else is read (${H})` }, { "handler:building-outside-scope-403": noTag("a 403", "refuse-building-outside-scope") }]
+      : [{ "handler:building-not-found-404": `no live Building of the Company has that id: 404 'Building not found' (${H})` }, { "handler:building-not-found-404": noTag("a 404", "refuse-building-soft-deleted") }];
+
+  const out: Record<string, Binding> = {};
+  const mounts = [
+    { key: "admin", base: "/api/v1/admin/buildings/:buildingId/units", slug: "admin-buildings", admits: ADMIN, owners: "/api/v1/admin/owners/:ownerId/units?limit=50" },
+    { key: "branches", base: "/api/v1/admin/branches/:branchId/units", slug: "admin-branches", admits: ADMIN, owners: "/api/v1/admin/owners/:ownerId/units?limit=50" },
+    { key: "manager", base: "/api/v1/manager/buildings/:buildingId/units", slug: "manager-buildings", admits: MANAGER, owners: "/api/v1/manager/owners/:ownerId/units?limit=50" },
+  ] as const;
+  for (const m of mounts) {
+    const manager = m.key === "manager";
+    const [scopeB, scopeX] = scopeOrNotFound(manager);
+    const common = (kind: string) => ({
+      branches: { ...(manager ? managerScope : {}) } as Record<string, string>,
+      exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...(manager ? managerScopePinned : {}) } as Record<string, Exclusion>,
+      aux: {
+        "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+        ...(kind === "put" || kind === "delete" ? { [`POST ${m.base}`]: "creates the Unit the scenario then addresses" } : {}),
+        ...(kind === "put"
+          ? { [`GET ${m.owners}`]: "the Owner's Units tab (OwnerProfileController.listOwnerUnits, Express on both arms): each Unit's RESOLVED Management Charge after the unit write - the read-back of the money term" }
+          : {}),
+      } as Record<string, string>,
+    });
+    const kinds = {
+      create: {
+        route: `POST ${m.base}`,
+        file: "",
+        zod: unitCreateSchema,
+        branches: {
+          "handler:2xx": `createUnit answers 201 after ONE transaction writes the Unit and its pm RentalProfile, the Building's Property first created when it has none (${H})`,
+          "handler:unique-violation-409": "P2002 on (buildingId, unitNumber) answers 409 (isUniqueConstraintViolation)",
+          "handler:audit-write-fails-after-row": "the transaction commits, THEN createAuditLog, outside it: a failing audit write leaves the Unit and answers 500",
+          "handler:plan-limit-403": "checkPlanLimit(companyId, 'units') refuses 403 { code, limit, current, planName, requested } before the Building is read",
+          "handler:floor-400": "validateUnitFloor: a floor outside 1..floors answers 400",
+          "handler:facility-400": "assertFacilityInCompany: no live Facility of the Company answers 400",
+          "handler:unit-type-400": "assertUnitTypeInCompany: no live, active Unit Type of the Company answers 400",
+          ...scopeB,
+        },
+        exclusions: {
+          "handler:audit-write-fails-after-row": auditPinned,
+          "handler:plan-limit-403": planLimit,
+          "handler:floor-400": noTag("a handler 400", "refuse-floor-above-the-building"),
+          "handler:facility-400": noTag("a handler 400", "refuse-facility-not-found"),
+          "handler:unit-type-400": noTag("a handler 400", "refuse-unit-type-not-found"),
+          ...scopeX,
+        },
+      },
+      bulk: {
+        route: `POST ${m.base}/bulk`,
+        file: "-bulk",
+        zod: bulkUnitCreateSchema,
+        branches: {
+          "handler:2xx": `createUnitsBulk answers 201 { created, skipped } after ONE transaction writes every Unit and its RentalProfile (${H})`,
+          "handler:unique-violation-409": "a number a live Unit holds, without skipExisting: 409 with conflictingUnitNumbers (P2002 in the transaction answers 409 too)",
+          "handler:nothing-to-create-409": "skipExisting with every number taken: 409 'No units to create' with the skipped list",
+          "handler:batch-duplicate-400": "a number twice in the batch answers 400",
+          "handler:floors-not-set-400": "a Building with no floor count answers 400 before the body is validated",
+          "handler:floor-400": "a row's floor outside 1..floors answers 400 'Row n: floor must be between 1 and N'",
+          "handler:facility-400": "a row's facility not live in the Company answers 400",
+          "handler:unit-type-400": "a row's Unit Type not live and active in the Company answers 400",
+          "handler:plan-limit-403": "checkPlanLimit(companyId, 'units', toCreate.length) refuses 403 after the rows are resolved",
+          "handler:audit-write-fails-after-row": "the transaction commits, THEN the one audit row, outside it: a failing audit write leaves the Units and answers 500",
+          ...scopeB,
+        },
+        exclusions: {
+          "handler:nothing-to-create-409": noTag("this 409", "refuse-nothing-left-to-create"),
+          "handler:batch-duplicate-400": noTag("a handler 400", "refuse-duplicate-in-batch"),
+          "handler:floors-not-set-400": noTag("a handler 400", "refuse-building-floors-not-set"),
+          "handler:floor-400": noTag("a handler 400", "refuse-row-floor-out-of-range"),
+          "handler:facility-400": noTag("a handler 400", "refuse-row-facility-not-found"),
+          "handler:unit-type-400": noTag("a handler 400", "refuse-row-unit-type-not-found"),
+          "handler:plan-limit-403": planLimit,
+          "handler:audit-write-fails-after-row": auditPinned,
+          ...scopeX,
+        },
+      },
+      put: {
+        route: `PUT ${m.base}/:unitId`,
+        file: "-put",
+        zod: unitUpdateSchema,
+        branches: {
+          "handler:2xx": `updateUnit answers 200 after ONE transaction writes the Unit and hands its changed rental values to pm (${H})`,
+          "handler:unique-violation-409": "P2002 on (buildingId, unitNumber) answers 409",
+          "handler:unit-not-found-404": "no live Unit of the Building and Company has that id: 404 'Unit not found' (read BEFORE the Building)",
+          "handler:floor-400": "validateUnitFloor on the floor the Unit will have (the body's, else its own) answers 400",
+          "handler:facility-400": "a facility not live in the Company answers 400",
+          "handler:unit-type-400": "a Unit Type not live and active in the Company answers 400",
+          "handler:unit-type-assigned": "a unitTypeId in the body re-points the Unit at that type's rate",
+          "handler:audit-write-fails-after-row": "the transaction commits, THEN createAuditLog, outside it: a failing audit write leaves the change and answers 500",
+          ...scopeB,
+        },
+        exclusions: {
+          "handler:unit-not-found-404": noTag("a 404", "refuse-unit-soft-deleted"),
+          "handler:floor-400": noTag("a handler 400", m.key === "branches" ? "refuse-ground-floor-unit-without-a-floor" : "refuse-floor-above-the-building"),
+          "handler:facility-400": noTag("a handler 400", "refuse-facility-not-found"),
+          "handler:unit-type-400": noTag("a handler 400", "refuse-unit-type-not-found"),
+          "handler:unit-type-assigned": bodyIds("a Unit re-typed by unitTypeId (clearing it, unitTypeId null, IS compared: update-clear-unit-type-reads-back)"),
+          "handler:audit-write-fails-after-row": auditPinned,
+          ...scopeX,
+        },
+      },
+      delete: {
+        route: `DELETE ${m.base}/:unitId`,
+        file: "-delete",
+        zod: null,
+        branches: {
+          "handler:2xx": `deleteUnit answers 200 after marking the Unit deleted - nothing is removed (${H})`,
+          "handler:unit-not-found-404": "no live Unit of the Building and Company has that id: 404",
+          "handler:dependencies-400": "a live Ownership or maintenance request on the Unit answers 400 with both counts",
+          "handler:audit-write-fails-after-row": "the Unit is marked deleted, THEN createAuditLog, no transaction: a failing audit write leaves it deleted and answers 500",
+          ...(manager ? scopeB : {}),
+        },
+        exclusions: {
+          "handler:unit-not-found-404": noTag("a 404", "refuse-unit-soft-deleted"),
+          "handler:dependencies-400": noTag("a handler 400", "refuse-unit-with-an-ownership"),
+          "handler:audit-write-fails-after-row": auditPinned,
+          ...(manager ? scopeX : {}),
+        },
+      },
+    };
+    for (const [kind, k] of Object.entries(kinds)) {
+      const c = common(kind);
+      out[k.route] = {
+        route: k.route,
+        scenarios: `scripts/p2/write-comparator/scenarios-${m.slug}-units${k.file}.json`,
+        admits: m.admits,
+        zod: k.zod,
+        handlerBranches: { ...k.branches, ...c.branches },
+        exclusions: { ...c.exclusions, ...k.exclusions },
+        auxiliary: c.aux,
+      };
+    }
+  }
+
+  for (const mount of ["admin", "manager"] as const) {
+    const manager = mount === "manager";
+    const base = `/api/v1/${mount}/units`;
+    const logout = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+    const scopeBranch = manager ? { "handler:unit-outside-scope-403": "a Unit in a Building outside the manager's assignments answers 403 BUILDING_ACCESS_DENIED (denyIfManagerUnitDenied)" } : {};
+    out[`POST ${base}/bulk-assign-type`] = {
+      route: `POST ${base}/bulk-assign-type`,
+      scenarios: `scripts/p2/write-comparator/scenarios-${mount}-units-bulk-assign-type.json`,
+      admits: manager ? MANAGER : ADMIN,
+      zod: bulkAssignUnitTypeSchema,
+      handlerBranches: {
+        "handler:2xx": `bulkAssignUnitType answers 200 { updatedCount, unitTypeId, unitTypeName } after one updateMany copies the type and its attributes onto every Unit (${C})`,
+        "handler:unit-type-not-found-404": "no live, active Unit Type of the Company has that id: 404 'Unit type not found'",
+        "handler:no-matching-units-404": "none of the ids is a live Unit of the Company: 404 'No matching units found'",
+        "handler:not-all-units-400": "some but not all of the ids are: 400 'One or more units were not found in your company'",
+        ...(manager ? { "handler:unit-outside-scope-403": "a Unit in a Building outside the manager's assignments: 403 BUILDING_ACCESS_DENIED, nothing written" } : {}),
+        ...(manager ? managerScope : {}),
+      },
+      exclusions: {
+        "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+        "validation:unitIds:too-short": { reason: "unitIds is an array: its min(1) refusal is an EMPTY ARRAY, which run.ts tagMet's too-short kind (a string) cannot read", pinnedBy: "refuse-unit-ids-empty" },
+        "handler:2xx": bodyIds("the re-typing itself"),
+        "handler:unit-type-not-found-404": noTag("a 404", "refuse-unit-type-not-found"),
+        "handler:no-matching-units-404": bodyIds("reached only past a Unit Type found by its id"),
+        "handler:not-all-units-400": bodyIds("reached only past a Unit Type found by its id"),
+        ...(manager ? { "handler:unit-outside-scope-403": bodyIds("reached only past a Unit Type and Units found by their ids") } : {}),
+        ...(manager ? managerScopePinned : {}),
+      },
+      auxiliary: logout,
+    };
+    for (const kind of ["image", "gallery"] as const) {
+      const image = kind === "image";
+      out[`POST ${base}/upload/:unitId/${kind}`] = {
+        route: `POST ${base}/upload/:unitId/${kind}`,
+        scenarios: `scripts/p2/write-comparator/scenarios-${mount}-units-upload-${kind}.json`,
+        admits: manager ? MANAGER : ADMIN,
+        zod: null,
+        handlerBranches: {
+          "handler:2xx": image
+            ? `uploadUnitImage answers 200 { success, url, message } after a UNIT_COVER Document and Unit.imageUrl are written (${C})`
+            : `uploadUnitGallery answers 200 { success, data: [{ id, url, name }], message }, one UNIT_GALLERY Document per file part (${C})`,
+          "handler:no-picture-400": image ? "no part named image, file or logo: 400 'No image file uploaded'" : "no gallery part: 400 'No gallery files uploaded'",
+          "handler:unit-not-found-404": "no live Unit of the Company has that id: 404 'Unit not found'",
+          "handler:too-large-400": "a picture over 2 MB answers 400",
+          "handler:storage-fails-500": "the object store refuses the upload: 500 with its error",
+          ...scopeBranch,
+          ...(manager ? managerScope : {}),
+        },
+        exclusions: {
+          "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+          "handler:no-picture-400": noTag("a handler 400", image ? "refuse-form-with-no-picture" : "refuse-form-with-no-gallery-picture"),
+          "handler:unit-not-found-404": noTag("a 404", "refuse-unit-soft-deleted"),
+          "handler:too-large-400": { reason: "fixtures/ holds no picture over 2 MB (the tooling's fixtures are frozen with it); recorded in src/gateway/units-handover.test.ts" },
+          "handler:storage-fails-500": { reason: "the arms run with no object store configured (uploadFile's fallback:// store cannot fail); recorded in src/gateway/units-handover.test.ts" },
+          ...(manager ? { "handler:unit-outside-scope-403": noTag("a 403", "refuse-unit-outside-scope") } : {}),
+          ...(manager ? managerScopePinned : {}),
+        },
+        auxiliary: logout,
       };
     }
   }

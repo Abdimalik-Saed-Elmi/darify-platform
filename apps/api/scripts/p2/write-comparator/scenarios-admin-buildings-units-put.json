@@ -1,0 +1,2372 @@
+{
+  "$comment": "Issue #108 (P2-10): the write scenarios of PUT /api/v1/admin/buildings/:buildingId/units/:unitId (updateUnit, BuildingUnitController.ts, on Express at the pinned ref; the NestJS UnitController at HEAD) - its guard chain's refusals, the handler's branches in their order and a 2xx with a non-empty delta. :buildingId and :unitId are named by the row they mean (#134). The comparator sends a body verbatim, so no scenario can name a row's id in a body (the ids differ by design across the arms): a facilityId or unitTypeId in a body is a well-formed id no row has. Data, not code: coverage, the inventory, exclusions and auxiliaries are pinned in bindings.ts.",
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "Building": [
+      "companyId",
+      "name"
+    ],
+    "Property": [
+      "companyId",
+      "name"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "update-override-reads-back-in-the-owner-units",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "THE MANAGEMENT CHARGE RESOLUTION: the Unit's override is set to 25.5 (to the Unit and, in the same transaction, its pm RentalProfile); the Owner's Units tab (GET /owners/:ownerId/units, Express on both arms) then answers its resolved serviceCharge { amount, source OVERRIDE } - compared on both arms; the scenario ends with a refused PUT (400 before the row is read)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "401"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeOverride": 25.5
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId/units?limit=50",
+          "params": {
+            "ownerId": {
+              "model": "User",
+              "where": {
+                "email": "fadumo.owner@hamarhomes.test"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "401"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeOverride": -1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-clear-unit-type-reads-back",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "THE UNIT TYPE A UNIT RESOLVES TO: unitTypeId null takes the Unit off its catalogue type (the label stays); with no override it then resolves to NONE - read back in the Owner's Units tab on both arms",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "unitTypeId": null
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId/units?limit=50",
+          "params": {
+            "ownerId": {
+              "model": "User",
+              "where": {
+                "email": "abdirahman.owner@hamarhomes.test"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-override-set-reads-back",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "an override as a string is stored unrounded and the Unit resolves to it (OVERRIDE) in its Owner's Units tab",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeOverride": "12.125"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId/units?limit=50",
+          "params": {
+            "ownerId": {
+              "model": "User",
+              "where": {
+                "email": "abdirahman.owner@hamarhomes.test"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "rooms": 1.5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-override-cleared-reads-back",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "an empty override clears it (null): the Unit goes back to its Unit Type's rate (UNIT_TYPE) in its Owner's Units tab",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeOverride": ""
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId/units?limit=50",
+          "params": {
+            "ownerId": {
+              "model": "User",
+              "where": {
+                "email": "abdirahman.owner@hamarhomes.test"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "rooms": 1.5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-rents-to-the-rental-profile",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the rents as strings, unrounded: the Unit's mirror and the pm RentalProfile both take them (handRentalFieldsToPm, one transaction)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": "512.345",
+            "dailyRent": 20,
+            "weeklyRent": null,
+            "biAnnualRent": "3000",
+            "annualRent": 6000.5
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-every-field",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "every field the schema reads on a Unit created in this scenario; numbers as strings; nulls clear",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/:buildingId/units",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-EDIT",
+            "floorNumber": 1,
+            "monthlyRent": 100
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "P2-EDIT"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "  P2-EDITED  ",
+            "floorNumber": "2",
+            "unitType": "Office",
+            "sizeSqm": "55.5",
+            "rooms": 2,
+            "bathrooms": 1,
+            "laundryRooms": 0,
+            "kitchens": 1,
+            "monthlyRent": 250.5,
+            "dailyRent": null,
+            "weeklyRent": 80,
+            "biAnnualRent": null,
+            "annualRent": 2900,
+            "facilityId": "",
+            "usagePurpose": "Commercial",
+            "serviceChargeOverride": 4.5,
+            "electricityMeterSerial": "EM-9",
+            "waterMeterSerial": ""
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-html-significant-characters",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/:buildingId/units",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-PLAIN",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "P2-PLAIN"
+              }
+            }
+          },
+          "body": {
+            "usagePurpose": "Shop & <Office>"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-with-allowed-origin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "kitchens": 2
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rename-onto-existing",
+      "covers": [
+        "handler:unique-violation-409"
+      ],
+      "why": "P2002 on (buildingId, unitNumber) inside the transaction answers 409 and nothing changes",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "401",
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-floor-above-the-building",
+      "covers": [],
+      "why": "pins handler:floor-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "floorNumber": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-facility-not-found",
+      "covers": [],
+      "why": "pins handler:facility-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "facilityId": "aaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-type-not-found",
+      "covers": [],
+      "why": "pins handler:unit-type-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "unitTypeId": "aaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-soft-deleted",
+      "covers": [],
+      "why": "the Unit is soft-deleted on both arms: 404 'Unit not found' (pins handler:unit-not-found-404, bindings.ts)",
+      "setup": [
+        {
+          "model": "Unit",
+          "where": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitNumber": "201"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-of-another-building",
+      "covers": [],
+      "why": "the Unit exists but in another Building of the Company: the handler's lookup is by Building too, so 404 'Unit not found'",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "102"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-building-soft-deleted",
+      "covers": [],
+      "why": "the Building is soft-deleted on both arms; its Unit is not: the Unit is found, then the Building's lookup answers 404 'Building not found' (pins handler:building-not-found-404, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Hodan Towers"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "updateUnit commits the change and pm's rental values, THEN writes the AuditLog outside the transaction: a failing audit write leaves the change and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 777,
+            "serviceChargeOverride": 7
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "why": "owner ruling 6 Dec: 403 before 400",
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "rooms": 1.5
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-empty-body",
+      "covers": [],
+      "why": "the update schema's refine: at least one field",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-every-wrong-type",
+      "covers": [
+        "validation:unitNumber:wrong-type",
+        "validation:floorNumber:wrong-type",
+        "validation:unitType:wrong-type",
+        "validation:unitTypeId:wrong-type",
+        "validation:sizeSqm:wrong-type",
+        "validation:sizeSqft:wrong-type",
+        "validation:rooms:wrong-type",
+        "validation:bathrooms:wrong-type",
+        "validation:laundryRooms:wrong-type",
+        "validation:kitchens:wrong-type",
+        "validation:monthlyRent:wrong-type",
+        "validation:dailyRent:wrong-type",
+        "validation:weeklyRent:wrong-type",
+        "validation:biAnnualRent:wrong-type",
+        "validation:annualRent:wrong-type",
+        "validation:facilityId:wrong-type",
+        "validation:usagePurpose:wrong-type",
+        "validation:serviceChargeOverride:wrong-type",
+        "validation:electricityMeterSerial:wrong-type",
+        "validation:waterMeterSerial:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": 42,
+            "floorNumber": {},
+            "unitType": 5,
+            "unitTypeId": 5,
+            "sizeSqm": {},
+            "sizeSqft": {},
+            "rooms": {},
+            "bathrooms": {},
+            "laundryRooms": {},
+            "kitchens": {},
+            "monthlyRent": {},
+            "dailyRent": {},
+            "weeklyRent": {},
+            "biAnnualRent": {},
+            "annualRent": {},
+            "facilityId": 5,
+            "usagePurpose": 5,
+            "serviceChargeOverride": {},
+            "electricityMeterSerial": 5,
+            "waterMeterSerial": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-number-blank",
+      "covers": [
+        "validation:unitNumber:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "bad-signature",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "why": "a token that expired a day before the arms' frozen clock answers TOKEN_EXPIRED (issue #125)",
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "expired",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

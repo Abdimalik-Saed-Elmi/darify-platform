@@ -1,0 +1,1493 @@
+{
+  "$comment": "Issue #108 (P2-10): the write scenarios of POST /api/v1/admin/branches/:branchId/units (createUnit, BuildingUnitController.ts, on Express at the pinned ref; the NestJS UnitController at HEAD) - its guard chain's refusals, the handler's branches in their order and a 2xx with a non-empty delta. :branchId and :unitId are named by the row they mean (#134). The comparator sends a body verbatim, so no scenario can name a row's id in a body (the ids differ by design across the arms): a facilityId or unitTypeId in a body is a well-formed id no row has. Data, not code: coverage, the inventory, exclusions and auxiliaries are pinned in bindings.ts.",
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/branches/:branchId/units",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "Building": [
+      "companyId",
+      "name"
+    ],
+    "Property": [
+      "companyId",
+      "name"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "create-number-and-floor-only",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the first unit write to a Building with no Property: ensureBuildingProperty creates its Property and points the Building at it (ADR-006), then ONE transaction writes the Unit and its pm RentalProfile (all rents null, no override), then the audit row",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-101",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-every-field",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "every field the schema reads: the five rents and the Management Charge override (serviceChargeOverride) written to the Unit (the ADR-018 mirror) and to its RentalProfile, compared column by column and in the money checksum",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "  P2-102  ",
+            "floorNumber": 3,
+            "unitType": "Penthouse",
+            "sizeSqm": 120.5,
+            "rooms": 4,
+            "bathrooms": 3,
+            "laundryRooms": 1,
+            "kitchens": 2,
+            "monthlyRent": 1250.75,
+            "dailyRent": 60,
+            "weeklyRent": 400.5,
+            "biAnnualRent": 7000,
+            "annualRent": 13500.25,
+            "usagePurpose": "Residential",
+            "serviceChargeOverride": 22.5,
+            "electricityMeterSerial": "EM-1",
+            "waterMeterSerial": "WM-1"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-numbers-as-strings-unrounded",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "z.coerce.number(): numeric strings are stored as numbers, unrounded - monthlyRent '450.555' and the override '7.125' stored as given (no two-decimal rule on these money fields; reproduced)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-103",
+            "floorNumber": "2",
+            "monthlyRent": "450.555",
+            "serviceChargeOverride": "7.125",
+            "rooms": "3"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-size-in-square-feet",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "resolveSizeFields: a size in square feet only is stored with its square-metre conversion as well",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-104",
+            "floorNumber": 1,
+            "sizeSqft": 1000
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-override-empty-string-is-null",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "optionalNonNegRate: an empty override is stored as null - the Unit then resolves to its Unit Type's rate",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-105",
+            "floorNumber": 1,
+            "serviceChargeOverride": ""
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-override-zero",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "an override of 0 is an override (min(0)): the Unit is charged 0, not its type's rate",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-106",
+            "floorNumber": 1,
+            "serviceChargeOverride": 0,
+            "monthlyRent": 0
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-override-boolean-true-stored-as-one",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): coercion turns a boolean true into an override of 1",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-107",
+            "floorNumber": 1,
+            "serviceChargeOverride": true
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-html-significant-characters",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "sanitizeAll HTML-escapes the body before the handler: the stored unit number, the audit image and the response carry the escaped text",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "A&B <1>",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-with-allowed-origin",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a browser request from the whitelisted origin: the CORS response headers are compared",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-108",
+            "floorNumber": 1
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-duplicate-number",
+      "covers": [
+        "handler:unique-violation-409"
+      ],
+      "why": "the fixture's live unit holds the number: P2002 on (buildingId, unitNumber) inside the transaction rolls the Unit and its RentalProfile back and answers 409",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "101",
+            "floorNumber": 1,
+            "monthlyRent": 999
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-floor-above-the-building",
+      "covers": [],
+      "why": "validateUnitFloor: a floor above the Building's floor count answers 400 after the schema (pins handler:floor-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-FLOOR",
+            "floorNumber": 4
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-facility-not-found",
+      "covers": [],
+      "why": "assertFacilityInCompany: a well-formed id no Facility has answers 400 (pins handler:facility-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-FAC",
+            "floorNumber": 1,
+            "facilityId": "aaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-type-not-found",
+      "covers": [],
+      "why": "assertUnitTypeInCompany: a well-formed id no live, active Unit Type has answers 400 (pins handler:unit-type-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-TYPE",
+            "floorNumber": 1,
+            "unitTypeId": "aaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-building-soft-deleted",
+      "covers": [],
+      "why": "the Building is soft-deleted on both arms: the handler's findFirst (isDeleted: false) answers 404 'Building not found' before the body is read - an invalid body here too (pins handler:building-not-found-404, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Waberi Heights"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": 42
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "createUnit commits the Unit and its RentalProfile, THEN writes the AuditLog outside the transaction: a failing audit write leaves both and answers 500 'Failed to create unit' (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-HALF",
+            "floorNumber": 1,
+            "monthlyRent": 333,
+            "serviceChargeOverride": 3
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "why": "owner ruling 6 Dec: a refused role answers 403 before the body is validated - the body here is invalid too",
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": 42
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-number-missing-and-every-wrong-type",
+      "covers": [
+        "validation:unitNumber:missing",
+        "validation:floorNumber:wrong-type",
+        "validation:unitType:wrong-type",
+        "validation:unitTypeId:wrong-type",
+        "validation:sizeSqm:wrong-type",
+        "validation:sizeSqft:wrong-type",
+        "validation:rooms:wrong-type",
+        "validation:bathrooms:wrong-type",
+        "validation:laundryRooms:wrong-type",
+        "validation:kitchens:wrong-type",
+        "validation:monthlyRent:wrong-type",
+        "validation:dailyRent:wrong-type",
+        "validation:weeklyRent:wrong-type",
+        "validation:biAnnualRent:wrong-type",
+        "validation:annualRent:wrong-type",
+        "validation:facilityId:wrong-type",
+        "validation:usagePurpose:wrong-type",
+        "validation:serviceChargeOverride:wrong-type",
+        "validation:electricityMeterSerial:wrong-type",
+        "validation:waterMeterSerial:wrong-type"
+      ],
+      "why": "one request, every refusal at once: zod reports each field's error, and the house 400 carries them all",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "floorNumber": {},
+            "unitType": 5,
+            "unitTypeId": 5,
+            "sizeSqm": {},
+            "sizeSqft": {},
+            "rooms": {},
+            "bathrooms": {},
+            "laundryRooms": {},
+            "kitchens": {},
+            "monthlyRent": {},
+            "dailyRent": {},
+            "weeklyRent": {},
+            "biAnnualRent": {},
+            "annualRent": {},
+            "facilityId": 5,
+            "usagePurpose": 5,
+            "serviceChargeOverride": {},
+            "electricityMeterSerial": 5,
+            "waterMeterSerial": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-number-wrong-type-floor-missing",
+      "covers": [
+        "validation:unitNumber:wrong-type",
+        "validation:floorNumber:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": 42
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-number-blank",
+      "covers": [
+        "validation:unitNumber:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "   ",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-floor-zero",
+      "covers": [],
+      "why": "the create schema's floorNumber.min(1): floor 0 is the house 400 - the fixture's own ground-floor shops could not be created through this route",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-G",
+            "floorNumber": 0
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rent-negative",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-NEG",
+            "floorNumber": 1,
+            "monthlyRent": -1,
+            "serviceChargeOverride": -0.01
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "why": "sanitizeAll turns an array body into an object keyed by index before zod sees it, so the answer is the missing-fields body - compared as production emits it",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": [
+            "P2"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "bad-signature",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "why": "a token that expired a day before the arms' frozen clock answers TOKEN_EXPIRED (issue #125)",
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "expired",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-REFUSED",
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

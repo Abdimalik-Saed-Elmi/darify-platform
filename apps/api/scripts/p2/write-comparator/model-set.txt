@@ -16,6 +16,10 @@
 # Management Charge rate every Unit of the type resolves to (resolveServiceChargeRate), and an Owner's Units tab
 # (GET /owners/:ownerId/units) answers each Unit's resolved charge: it reads the Owner's live Ownerships, their Units
 # with unitTypeCatalog, and each Unit's pm RentalProfile (the override; a Unit with none is a 500). Nothing writes them.
+# #108 (P2-10): the unit writes write Unit, RentalProfile and Document, and the FIRST unit write to a Building with
+# no Property creates its Property (ensureBuildingProperty, ADR-006): Property is loaded (the fixture's one row) so
+# every load resets it on BOTH arms. Building.propertyId stays declared null (opaque-ids.json): every fixture
+# Building starts with none, so each first unit write creates one on both arms alike.
 SubscriptionFeatureDefinition
 SubscriptionPlan
 SubscriptionPlanVersion
@@ -27,6 +31,7 @@ Person
 CompanyMembership
 PlatformIntegrationSettings
 UnitType
+Property
 Building
 StaffAssignment
 Unit
