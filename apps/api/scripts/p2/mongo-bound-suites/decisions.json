@@ -542,6 +542,10 @@
       "decision": "move",
       "reason": "Browser harness: drives apps/web against the served API URL (the gateway). M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
     },
+    "../../apps/web/harness/m4-buildings-screens.mjs": {
+      "decision": "move",
+      "reason": "Browser harness: drives apps/web (the buildings, branch and unit types screens) against the served API URL (the gateway). Phase 4 (P4-buildings-screens), on the M3 dev stack: already points at the gateway (createGateway) - NestJS for the ported building and unit-type writes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
+    },
     "../../scripts/dev-newstack.mjs": {
       "decision": "move",
       "reason": "Starts the gateway server and apps/web. M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
