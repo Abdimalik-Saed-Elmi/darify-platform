@@ -1,0 +1,15 @@
+SubscriptionFeatureDefinition
+SubscriptionPlan
+SubscriptionPlanVersion
+SubscriptionPlanFeature
+Company
+platform_entitlements
+User
+core_persons
+CompanyMembership
+PlatformIntegrationSettings
+UnitType
+Building
+StaffAssignment
+Facility
+AuditLog

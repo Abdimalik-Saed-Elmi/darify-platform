@@ -1,0 +1,71 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w106 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1f466df36cbd20ef10d5620a2f95ccbf4a095a81 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4887
+[12:00:00 PM] POST /api/v1/admin/persons 201 192.701ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 66.716ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 52.477ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 36.983ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 49.822ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 76.108ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 38.629ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 36.042ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 24.817ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 26.458ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 1.413ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 3.747ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 1.603ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.521ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 0.657ms
+[12:00:00 PM] POST /api/v1/admin/persons 401 5.175ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 4.512ms
+[12:00:00 PM] POST /api/v1/admin/persons 500 1.952ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 6.149ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 9.920ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 12.151ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 5.877ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 16.319ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 11.229ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 11.451ms
+[12:00:00 PM] POST /api/v1/admin/persons 403 14.651ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 17.338ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 15.957ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 12.034ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 41.101ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 17.942ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 16.231ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 19.596ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 18.121ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 14.458ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 18.648ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 15.495ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 20.870ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 18.385ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 17.512ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 18.466ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 15.530ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 15.362ms
+[12:00:00 PM] POST /api/v1/admin/persons 400 16.263ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError recording the person:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w106\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w106\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/persons 500 57.327ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment 409 32.353ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 38.809ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment 409 30.820ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 45.930ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/attachment 409 33.605ms
+[12:00:00 PM] POST /api/v1/admin/persons 201 47.237ms

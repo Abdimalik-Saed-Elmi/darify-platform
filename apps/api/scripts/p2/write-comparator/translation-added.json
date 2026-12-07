@@ -8,6 +8,9 @@
     "AuditLog": {
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
       "userNameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(user_name); no application write can set it, and `userName` itself is compared"
+    },
+    "Person": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
     }
   }
 }

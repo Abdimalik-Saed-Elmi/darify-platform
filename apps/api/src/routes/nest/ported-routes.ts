@@ -17,6 +17,8 @@ import {
   FACILITY_LIST_ROUTES,
 } from "@/areas/core/facility/presentation/facility.routes";
 import { companyWritability } from "@/areas/platform/access/company-writability";
+import { PersonModule } from "@/areas/core/person/person.module";
+import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -88,6 +90,19 @@ function facilityRoutesOf(mount: "admin" | "manager"): Array<{ path: string; met
 }
 
 /**
+ * #106: the Company's Persons, on the admin mount only (src/routes/admin/index.ts mounts /persons there and
+ * nowhere else). Each pair bound EXACTLY ONCE, HEAD not of its own - as facilityRoutesOf says. POST
+ * /persons/:personId/owner-login is platform's and stays on Express: it is not bound here, so it falls through.
+ */
+function personRoutes(): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: PERSON_LIST_ROUTE, method: RequestMethod.GET },
+    { path: PERSON_CREATE_ROUTE, method: RequestMethod.POST },
+    { path: PERSON_BY_ID_ROUTE, method: RequestMethod.GET },
+  ];
+}
+
+/**
  * #104: A MALFORMED PERCENT-ESCAPE WHERE :facilityId STANDS. In the legacy app helmet, CORS and the rate limiter
  * ran at app level and the mount's guards at mount level, BEFORE the facility router's `/:facilityId` layer
  * failed to decode the segment (Express 4 decode_param: URIError "Failed to decode param '<raw>'", status 400,
@@ -124,7 +139,7 @@ export class PortedRoutesModule implements NestModule {
   static register(input: PortedRoutesInput): DynamicModule {
     return {
       module: PortedRoutesModule,
-      imports: [FacilityModule.register({ companyWritability })],
+      imports: [FacilityModule.register({ companyWritability }), PersonModule.register({ companyWritability })],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
   }
@@ -145,7 +160,10 @@ export class PortedRoutesModule implements NestModule {
     const gateway = this.adapterHost.httpAdapter.getInstance() as { use: (step: NodeMiddleware) => void };
     gateway.use(undecodableIdOf(admin, FACILITY_LIST_ROUTES.admin));
     gateway.use(undecodableIdOf(manager, FACILITY_LIST_ROUTES.manager));
-    consumer.apply(admin).forRoutes(...facilityRoutesOf("admin"));
+    // #106: the same step for /persons/<raw> - the legacy Person router's `/:personId` layer failed the decode for
+    // every method after the admin mount's chain, as the facility router's did (recorded in persons-handover.test.ts).
+    gateway.use(undecodableIdOf(admin, PERSON_LIST_ROUTE));
+    consumer.apply(admin).forRoutes(...facilityRoutesOf("admin"), ...personRoutes());
     consumer.apply(manager).forRoutes(...facilityRoutesOf("manager"));
   }
 }
