@@ -1,0 +1,398 @@
+[
+  {
+    "slug": "admin-assign",
+    "route": "POST /api/v1/admin/units/bulk-assign-type",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 24,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  },
+  {
+    "slug": "admin-branches-bulk",
+    "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 35,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "fbc2503b6a9b651645c9346ad1d61843a1ef0b1387ef2a8cd99ccacee543d3ae 60",
+        "RentalProfile": "d2a5780005b592d1e275e84499b8c8498f90d3f31863fcc78be73836d50d0ba3 60"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "fbc2503b6a9b651645c9346ad1d61843a1ef0b1387ef2a8cd99ccacee543d3ae 60",
+        "RentalProfile": "d2a5780005b592d1e275e84499b8c8498f90d3f31863fcc78be73836d50d0ba3 60"
+      }
+    }
+  },
+  {
+    "slug": "admin-branches-delete",
+    "route": "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 20,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "4f28aaf53428f61a333164167768f8d51466b63c833fbd8a36271885db9f3801 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "4f28aaf53428f61a333164167768f8d51466b63c833fbd8a36271885db9f3801 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  },
+  {
+    "slug": "admin-branches-post",
+    "route": "POST /api/v1/admin/branches/:branchId/units",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 37,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "e67c9942a6d860da98ae7fdec0af0c0a1810193c3f11382ab061e0ee6254d2fc 58",
+        "RentalProfile": "f7684d5185e272d365d655eeeef45ef1eb0261d95bd978dc105a60a6d63fa9a5 58"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "e67c9942a6d860da98ae7fdec0af0c0a1810193c3f11382ab061e0ee6254d2fc 58",
+        "RentalProfile": "f7684d5185e272d365d655eeeef45ef1eb0261d95bd978dc105a60a6d63fa9a5 58"
+      }
+    }
+  },
+  {
+    "slug": "admin-branches-put",
+    "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 36,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "2d2979b3b32355532cf12b1f27c0d20d2d4f918a2d5c304807010ee7d3b1f653 48",
+        "RentalProfile": "63d5b9a3aa8f201d89da6b31f1dfa45589e716ebe1a9cba182af9a8c529df6a7 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "2d2979b3b32355532cf12b1f27c0d20d2d4f918a2d5c304807010ee7d3b1f653 48",
+        "RentalProfile": "63d5b9a3aa8f201d89da6b31f1dfa45589e716ebe1a9cba182af9a8c529df6a7 48"
+      }
+    }
+  },
+  {
+    "slug": "admin-buildings-bulk",
+    "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 35,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "8a2bfb6b20f317a70d8ca9b762a8517bd20444d60fd4509b691a392fdc3acdd6 60",
+        "RentalProfile": "c12c228bb4629c7e3965b153e452e37d743fe2cd48f9a9deb78cc4b161d21b4c 60"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "8a2bfb6b20f317a70d8ca9b762a8517bd20444d60fd4509b691a392fdc3acdd6 60",
+        "RentalProfile": "c12c228bb4629c7e3965b153e452e37d743fe2cd48f9a9deb78cc4b161d21b4c 60"
+      }
+    }
+  },
+  {
+    "slug": "admin-buildings-delete",
+    "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 20,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "5add6d0bbc30b357fa66ce79e87e32c77567f8cc727281c5a101a94231ab168f 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "5add6d0bbc30b357fa66ce79e87e32c77567f8cc727281c5a101a94231ab168f 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  },
+  {
+    "slug": "admin-buildings-post",
+    "route": "POST /api/v1/admin/buildings/:buildingId/units",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 37,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "717a64b5ce876b79a5e150796d6d7e058251b0ee20e94106956e61aa43b0adf6 58",
+        "RentalProfile": "2f71f24d538e21767b144c373fbb388f7df9d7262ace809041f9d209e2b5bd76 58"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "717a64b5ce876b79a5e150796d6d7e058251b0ee20e94106956e61aa43b0adf6 58",
+        "RentalProfile": "2f71f24d538e21767b144c373fbb388f7df9d7262ace809041f9d209e2b5bd76 58"
+      }
+    }
+  },
+  {
+    "slug": "admin-buildings-put",
+    "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 36,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "f7f412d8ea85100a4ee84e4f326abb78ee176e176a80ed57c0779d8040f911d3 48",
+        "RentalProfile": "46039e1c5423587d3ee8db565fa5b24a744264b1e96e582a72d568ea3c190501 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "f7f412d8ea85100a4ee84e4f326abb78ee176e176a80ed57c0779d8040f911d3 48",
+        "RentalProfile": "46039e1c5423587d3ee8db565fa5b24a744264b1e96e582a72d568ea3c190501 48"
+      }
+    }
+  },
+  {
+    "slug": "admin-gallery",
+    "route": "POST /api/v1/admin/units/upload/:unitId/gallery",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 20,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  },
+  {
+    "slug": "admin-image",
+    "route": "POST /api/v1/admin/units/upload/:unitId/image",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 20,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  },
+  {
+    "slug": "manager-assign",
+    "route": "POST /api/v1/manager/units/bulk-assign-type",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 26,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  },
+  {
+    "slug": "manager-buildings-bulk",
+    "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 37,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "4e66d601861682299718fca4cd3c918ac821749e23ea4e439a0a42201a354253 60",
+        "RentalProfile": "b77a770d36d26e8b71b631b2a49c700f99a776346b8b624b43039e70112b3400 60"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "4e66d601861682299718fca4cd3c918ac821749e23ea4e439a0a42201a354253 60",
+        "RentalProfile": "b77a770d36d26e8b71b631b2a49c700f99a776346b8b624b43039e70112b3400 60"
+      }
+    }
+  },
+  {
+    "slug": "manager-buildings-delete",
+    "route": "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 23,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "f59c25a5234ada208caea455d5aec77261aa1d1c658000cdb19f17836b672a7a 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "f59c25a5234ada208caea455d5aec77261aa1d1c658000cdb19f17836b672a7a 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  },
+  {
+    "slug": "manager-buildings-post",
+    "route": "POST /api/v1/manager/buildings/:buildingId/units",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 39,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "ba2a7842db75c1b4ab3fe255d85c215e6665d2966bd6f711c8987aa1c837fc87 58",
+        "RentalProfile": "a62d4a6abb3f1ead63f480df395330605fe24ee5f3838c6837e0acafa3d3410f 58"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "ba2a7842db75c1b4ab3fe255d85c215e6665d2966bd6f711c8987aa1c837fc87 58",
+        "RentalProfile": "a62d4a6abb3f1ead63f480df395330605fe24ee5f3838c6837e0acafa3d3410f 58"
+      }
+    }
+  },
+  {
+    "slug": "manager-buildings-put",
+    "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+    "pin": "675ea01ee5b396b82de5b6ead2a99155ccf66d6b",
+    "head": "b492c7cd8326bca37df3770f06cfc96fe42991a7",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 38,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "66769adf0d38b8d183c758341452cacd533c6a10b4ca7edebd1131352478a0a5 48",
+        "RentalProfile": "4f4d3624a3d9013f53b6068843a3abdd92bb8f76a86432f76523320ff9ea4d8d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "66769adf0d38b8d183c758341452cacd533c6a10b4ca7edebd1131352478a0a5 48",
+        "RentalProfile": "4f4d3624a3d9013f53b6068843a3abdd92bb8f76a86432f76523320ff9ea4d8d 48"
+      }
+    }
+  },
+  {
+    "slug": "manager-gallery",
+    "route": "POST /api/v1/manager/units/upload/:unitId/gallery",
+    "pin": "5676a21d182520de2f380a1aa8c0c1526879e919",
+    "head": "1057a4116aa85c4a9b171ea689d6decd867ebd7c",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 23,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  },
+  {
+    "slug": "manager-image",
+    "route": "POST /api/v1/manager/units/upload/:unitId/image",
+    "pin": "5676a21d182520de2f380a1aa8c0c1526879e919",
+    "head": "1057a4116aa85c4a9b171ea689d6decd867ebd7c",
+    "run1": "PASS exit=0",
+    "run2": "PASS exit=0",
+    "cmpExit": 0,
+    "scenarios": 23,
+    "moneyChecksum": {
+      "run1": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      },
+      "run2": {
+        "equal": true,
+        "Unit": "873991dfd680db3b70531ff55198394bf9773dcbcffc9be4818d321ab0fdfe14 48",
+        "RentalProfile": "a096d63a586ea58eceac55c7133a4879388c4dbc4cfb6f27031e490fcea6e37d 48"
+      }
+    }
+  }
+]

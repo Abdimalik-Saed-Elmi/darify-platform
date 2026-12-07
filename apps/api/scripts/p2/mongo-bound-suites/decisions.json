@@ -226,6 +226,26 @@
         "how": "As retake-tenancy-people.sh: generates the module half's recording at the pinned worktree (RETAKE_LANE=m2-tenancy-people-module)."
       }
     },
+    "scripts/postgres-boot/evidence-108/m2-core-admin-module/as-run.sh": {
+      "decision": "keep-pinned",
+      "reason": "#108 evidence: the commands that produced the committed read-lane reports beside it (m2-core-admin-module at the port's HEAD, both comparator runs, with the unit reads on NestJS). It runs retake-core-admin.sh, so it is pinned as that script is.",
+      "pinned": {
+        "lane": "m2-core-admin-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-admin-module/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "Run with RETAKE_LANE=m2-core-admin-module against the pinned worktree to (re)generate the module half's recording; on main that half replays it. m2-core-admin-rest runs on main as today."
+      }
+    },
+    "scripts/postgres-boot/evidence-108/m2-core-manager-module/as-run.sh": {
+      "decision": "keep-pinned",
+      "reason": "#108 evidence: the commands that produced the committed read-lane reports beside it (m2-core-manager-module at the port's HEAD, both comparator runs, with the unit reads on NestJS). It runs retake-core-manager.sh, so it is pinned as that script is.",
+      "pinned": {
+        "lane": "m2-core-manager-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-manager-module/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "Run with RETAKE_LANE=m2-core-manager-module against the pinned worktree to (re)generate the module half's recording; m2-core-manager-rest (#121) runs on main."
+      }
+    },
     "scripts/m2/retake-utility-billing.sh": {
       "decision": "stays",
       "reason": "The m2-utility-billing lane from nothing; names run.ts and the harness by path.",

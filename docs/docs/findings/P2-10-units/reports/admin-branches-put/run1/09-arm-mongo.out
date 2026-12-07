@@ -1,0 +1,65 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27808 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 675ea01ee5b396b82de5b6ead2a99155ccf66d6b clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4863
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea4 200 105.783ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01de8/units?limit=50 200 105.625ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea4 400 13.935ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 200 46.004ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01dea/units?limit=50 200 30.233ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 400 13.165ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eab 200 42.545ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01de8/units?limit=50 200 29.029ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eab 400 12.804ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eb1 200 53.536ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01de8/units?limit=50 200 31.064ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eb1 400 11.919ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eb7 200 44.185ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ec4 200 53.741ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eca 200 38.564ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ed0 200 37.892ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 409 191.670ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01e93 400 18.076ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 400 17.630ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 400 21.673ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea2 404 14.242ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5936cb73743928a01e38 404 15.716ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 404 16.023ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating unit:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w108-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w108-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01e9a 500 37.611ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 19.520ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 400 11.373ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 400 12.495ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 400 14.719ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 400 11.118ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 0.667ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 2.259ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 1.357ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.196ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 0.536ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 6.130ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 4.184ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 500 1.448ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 5.952ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 9.472ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 10.711ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 5.893ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 10.958ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 11.037ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 10.950ms
+[12:00:00 PM] PUT /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 10.741ms

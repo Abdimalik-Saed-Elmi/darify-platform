@@ -1,0 +1,58 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w108 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1057a4116aa85c4a9b171ea689d6decd867ebd7c clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4864
+uploadFile called with: {
+  fileName: 'building-cover.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'LOGO',
+  actualDocumentType: 'LOGO',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/c2k1n7zqwyis5mqnp0ghs7ge9/image 200 140.205ms
+uploadFile called with: {
+  fileName: 'Front.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'LOGO',
+  actualDocumentType: 'LOGO',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/ct1yihjmeu8gso1um2ip2ovf2/image 200 67.936ms
+uploadFile called with: {
+  fileName: 'Logo.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'LOGO',
+  actualDocumentType: 'LOGO',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/ccaojez574xus2a24qztmilsi/image 200 46.631ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/c8ks9z3ar1g1wmixxwt595zwu/image 400 33.052ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmw9bepaaqboeydymy3ozpci1/image 403 24.437ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cpnkwwroy9ut4gsm6durg3nn0/image 403 23.928ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 401 0.670ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 401 2.607ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 401 4.269ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.759ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 401 0.496ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 401 4.585ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 5.101ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 500 2.104ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 71.940ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 25.067ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 21.320ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 11.613ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 19.997ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 20.230ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 20.422ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 15.315ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 403 15.282ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/image 404 13.219ms

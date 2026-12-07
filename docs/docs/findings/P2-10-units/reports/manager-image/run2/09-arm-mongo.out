@@ -1,0 +1,58 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27808 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 5676a21d182520de2f380a1aa8c0c1526879e919 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4863
+uploadFile called with: {
+  fileName: 'building-cover.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'LOGO',
+  actualDocumentType: 'LOGO',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ee8/image 200 209.228ms
+uploadFile called with: {
+  fileName: 'Front.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'LOGO',
+  actualDocumentType: 'LOGO',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ee2/image 200 97.516ms
+uploadFile called with: {
+  fileName: 'Logo.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'LOGO',
+  actualDocumentType: 'LOGO',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5938cb73743928a01edc/image 200 165.801ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5938cb73743928a01ed6/image 400 24.579ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd598fcb73743928a02bb3/image 403 18.459ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5938cb73743928a01ea4/image 403 17.791ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 401 0.579ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 401 1.709ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 401 1.770ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.440ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 401 0.461ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 401 4.651ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 4.490ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 500 1.883ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 7.212ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 9.000ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 11.941ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 5.152ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 11.024ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 15.050ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 10.919ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 10.812ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 403 11.474ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/6afd5939cb73743928a01ef4/image 404 14.566ms

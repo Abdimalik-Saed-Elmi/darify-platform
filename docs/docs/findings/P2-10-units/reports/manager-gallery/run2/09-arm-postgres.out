@@ -1,0 +1,78 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w108 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1057a4116aa85c4a9b171ea689d6decd867ebd7c clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4864
+uploadFile called with: {
+  fileName: 'building-gallery-1.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Lobby.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/c2k1n7zqwyis5mqnp0ghs7ge9/gallery 200 470.965ms
+uploadFile called with: {
+  fileName: 'Roof.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Stairs.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/ct1yihjmeu8gso1um2ip2ovf2/gallery 200 149.732ms
+uploadFile called with: {
+  fileName: 'Hall.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/units/upload/ccaojez574xus2a24qztmilsi/gallery 200 111.492ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/c8ks9z3ar1g1wmixxwt595zwu/gallery 400 56.529ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmw9bepaaqboeydymy3ozpci1/gallery 403 18.018ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cpnkwwroy9ut4gsm6durg3nn0/gallery 403 17.265ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 401 0.464ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 401 1.290ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 401 1.798ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.005ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 401 0.697ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 401 21.403ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 4.282ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 500 2.318ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 6.505ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 15.805ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 17.237ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 6.183ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 12.319ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 11.363ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 10.432ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 15.814ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 403 19.292ms
+[12:00:00 PM] POST /api/v1/manager/units/upload/cmr4lbyfx9knll9chx6bcyrlc/gallery 404 17.816ms
