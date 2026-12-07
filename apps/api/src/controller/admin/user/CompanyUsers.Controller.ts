@@ -15,6 +15,7 @@ import { getCompanyOtpChannelAvailability } from "@/services/otp-delivery.servic
 import { z } from "zod";
 import {
   denyIfManagerBuildingDenied,
+  denyIfManagerTenantDenied,
   managerVisibleUsersWhere,
 } from "@/utils/manager-scope";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
@@ -416,6 +417,8 @@ export const createCompanyUser = async (req: Request, res: Response) => {
     if (linkTenantId) {
       const tenant = await assertTenantLinkable(linkTenantId, companyId, res);
       if (!tenant) return;
+      // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
+      if (await denyIfManagerTenantDenied(req, res, linkTenantId)) return;
     }
 
     for (const bid of assignmentIds) {
@@ -757,6 +760,8 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
         userId,
       );
       if (!tenant) return;
+      // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
+      if (await denyIfManagerTenantDenied(req, res, linkTenantId)) return;
     }
 
     if (twoFactorEnabled === true) {

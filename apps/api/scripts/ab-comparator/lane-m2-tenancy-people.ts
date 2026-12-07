@@ -127,7 +127,7 @@ export const m2TenancyPeople: Lane = {
       for (const t of tenants) {
         const tid = id(t._id);
         add("/tenants/:tenantId/leases", `leases of tenant ${tid}`, `/tenants/{Tenant:${tid}}/leases`, "The tenant's leases through LeaseTenant, with unit and building, for every Tenant the fixture holds.");
-        add("/tenants/:tenantId/documents", `documents of tenant ${tid}`, `/tenants/{Tenant:${tid}}/documents`, "The tenant's Document rows and identity-file index. listTenantDocuments has NO manager-scope check (TenantDocumentController.ts:41-60), so the manager form answers for a tenant outside his buildings too - preserved, not changed.");
+        add("/tenants/:tenantId/documents", `documents of tenant ${tid}`, `/tenants/{Tenant:${tid}}/documents`, "The tenant's Document rows and identity-file index. SECURITY #26 (owner's ruling, 6 Dec 2026): listTenantDocuments now calls denyIfManagerTenantDenied, so the manager form REFUSES a tenant outside his buildings - 403 BUILDING_ACCESS_DENIED on both sides since the review round put the `none` arm of managerTenantVisibleWhere first.");
         add("/tenants/:tenantId", `tenant ${tid}`, `/tenants/{Tenant:${tid}}`, "STATUS-LITERAL SITE (ticket 43): the single-tenant read, whose contract rent sums the leases whose status is the literal ACTIVE (TenantController.ts:435). Every Tenant the fixture holds.");
       }
 

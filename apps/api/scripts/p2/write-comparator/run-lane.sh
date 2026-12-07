@@ -30,6 +30,8 @@
 #
 # Environment overrides: P2_MONGO_PORT, P2_PG_DB, P2_ARM_MONGO_PORT (4821), P2_ARM_PG_PORT (4822),
 # P2_ROUTE (default "POST /api/v1/admin/facilities"; its scenario file is the one bindings.ts pins).
+# P2_PLANT_SET (#134): the plants a route's proof consists of, which plants.json is judged over (default:
+# the nine below, POST /facilities' set; a :param route's is e.g. "param-mongo-id-on-both omitted-column").
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 every step crossed, 1 a step answered FAIL, 2 a step could
 # not answer. Each run.ts verdict is read from its JSON report AND its exit code, which must agree.
@@ -223,7 +225,7 @@ if has compare2; then
   say "clean twice: both PASS, reports byte-identical"
 fi
 if has plants; then
-  ALL_PLANTS="omitted-column row-differs-from-response audit-json-content audit-row-dropped extra-model-write delayed-write clock-skew-90s extra-response-header 5xx-both"
+  ALL_PLANTS="${P2_PLANT_SET:-omitted-column row-differs-from-response audit-json-content audit-row-dropped extra-model-write delayed-write clock-skew-90s extra-response-header 5xx-both}"
   # P2_PLANTS re-takes a subset (e.g. one plant whose run could not answer); plants.json is always
   # written from ALL the plants' own committed reports, each read for its verdict, exit code and landing.
   for plant in ${P2_PLANTS:-$ALL_PLANTS}; do

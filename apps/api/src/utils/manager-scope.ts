@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import logger from "@/utils/logger";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import type { ReportScope } from "@/services/report/types";
@@ -234,8 +235,21 @@ export function managerTenantVisibleWhere(
   const ids = req.managerScope?.buildingIds;
   if (!ids?.length) return undefined;
   const buildingId = ids.length === 1 ? ids[0] : { in: ids };
+  // THE ORDER OF THE TWO ARMS IS LOAD-BEARING ON MongoDB (SECURITY #26 review, 6 Dec 2026). Prisma
+  // 6.12's MongoDB connector emits one $lookup per arm into the SAME alias (`LeaseTenantToTenant`), and
+  // the later stage overwrites the earlier. With `some` first, the `none` arm's lookup (which joins no
+  // Unit) won, and the `some` arm's `$size: "$$elem.LeaseToUnit"` read a missing field: every manager
+  // request through this filter answered 500 on MongoDB (issue #25) unless the tenant had no lease.
+  // With `none` first, the `some` arm's lookup - the one that also joins Lease -> Unit - is the one
+  // that survives, and the `none` arm only reads fields that lookup carries too. PostgreSQL does not
+  // care. Pinned by src/utils/manager-scope-arms.mongo.test.ts: do not reorder these arms.
   return {
     OR: [
+      {
+        leaseTenants: {
+          none: { isDeleted: false, lease: { isDeleted: false } },
+        },
+      },
       {
         leaseTenants: {
           some: {
@@ -245,11 +259,6 @@ export function managerTenantVisibleWhere(
               unit: { buildingId, isDeleted: false },
             },
           },
-        },
-      },
-      {
-        leaseTenants: {
-          none: { isDeleted: false, lease: { isDeleted: false } },
         },
       },
     ],
@@ -283,6 +292,41 @@ export async function denyIfManagerTenantDenied(
     return true;
   }
   return false;
+}
+
+/**
+ * SECURITY #26 (the owner's ruling of 6 December 2026): `denyIfManagerTenantDenied` as a ROUTE GUARD,
+ * for handlers whose area may not import this module - the shop's POS handlers
+ * (src/controller/admin/pos/**; "shop may not read pm", src/architecture/code-area-map.ts). Mounted on
+ * the manager mount only (routes/manager/Manager.Routes.ts, a composition root), so an administrator
+ * never meets it. The placement is the in-handler one: a tenant that is not a live Tenant of the
+ * Company is left to the handler, which answers its own 404 / 400 exactly as before; a tenant that is
+ * one, but not in the manager's buildings, gets the siblings' 403.
+ */
+export function requireManagerTenantVisible(pickTenantId: (req: Request) => unknown) {
+  const guard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const scope = req.managerScope;
+      const raw = pickTenantId(req);
+      if (scope && raw !== undefined && raw !== null && String(raw) !== "") {
+        const tenantId = String(raw);
+        const exists = await prisma.tenant.findFirst({
+          where: { id: tenantId, companyId: scope.companyId, isDeleted: false },
+          select: { id: true },
+        });
+        if (exists && (await denyIfManagerTenantDenied(req, res, tenantId))) return;
+      }
+    } catch (fault) {
+      // It stands in for the in-handler call the shop's handlers cannot make, so it fails as those
+      // handlers fail (log, then a readable 500) and writes nothing: no alarm row, because a refused
+      // read must not write - the A/B lanes' drift step measures exactly that.
+      logger.error("requireManagerTenantVisible: the manager tenant check failed", fault);
+      if (!res.headersSent) res.status(500).json({ success: false, error: "Failed to check tenant access" });
+      return;
+    }
+    next();
+  };
+  return Object.assign(guard, { securityGuard26: true as const });
 }
 
 export function managerReportScope(

@@ -447,6 +447,29 @@
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
         "how": "Before a deletion: run on the pinned worktree for the full table. After: run on main to show only the module lanes are gone."
       }
+    },
+    "src/controller/manager/manager-tenant-scope.i26.test.ts": {
+      "decision": "stays",
+      "reason": "SECURITY #26 (PR #123) unit tests of manager tenant scope. Drives tenant-document, payment-context, POS, company-user and report handlers directly on a FakePrisma; it imports Manager.Routes.ts only to find the four POS route-guard layers that router registers.",
+      "whyNotACall": "No buildings/core module route is called: the only routes it touches are the four /pos guard layers (requireManagerTenantVisible), which are shop code, not the buildings/core surface; deleting a buildings/core Express route leaves every assertion here intact."
+    },
+    "scripts/p2/write-comparator/path-params.test.ts": {
+      "decision": "stays",
+      "reason": "#134: unit tests of the write comparator's :param template handling (path-params.ts). No server is started and no handler is loaded.",
+      "whyNotACall": "/api/v1/admin/facilities/:facilityId and its kin are route TEMPLATES fed to pure functions (pathParamNames, paramProblems, fillPath); no request is sent."
+    },
+    "scripts/postgres-boot/ported-claims.test.ts": {
+      "decision": "stays",
+      "reason": "#134: unit tests of the read harness's route table with lane-claimed NestJS routes (ported-claims.ts). No server is started and no handler is loaded.",
+      "whyNotACall": "The facilities paths are route-table ROWS fed to a pure function (routeTableWithPorted); no request is sent."
+    },
+    "src/routes/nest/ported-routes.test.ts": {
+      "decision": "move",
+      "reason": "#134: proves the NestJS composition root (src/routes/nest/ported-routes.ts) runs the authenticate step it is given, and the real one by default. It already targets the NestJS side: its POST /facilities requests go to a gateway whose legacy app is a stub, and each is answered by the authentication step before any handler, so no Express handler is reached now or after a deletion."
+    },
+    "scripts/p2/write-comparator/evidence-134/as-run.sh": {
+      "decision": "move",
+      "reason": "#134 evidence: the commands that produced the committed PUT/DELETE /facilities/:facilityId proof at efbcaa0e, with the read lane m2-tenancy-people-module. The facilities PUT/DELETE/GET port (#104) re-points it (arm B = NestJS) in the PR that deletes those Express routes; until then it records a past run on a pinned clean tree."
     }
   }
 }
