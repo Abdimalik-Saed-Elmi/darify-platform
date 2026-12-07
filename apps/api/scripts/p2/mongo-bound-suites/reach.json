@@ -2132,7 +2132,6 @@
       ],
       "hitPaths": [
         "/api/v1/admin/buildings",
-        "/api/v1/admin/buildings/:buildingId",
         "/api/v1/admin/units/:unitId/ownerships",
         "/api/v1/manager/buildings"
       ],
