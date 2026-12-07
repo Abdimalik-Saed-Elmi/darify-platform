@@ -71,11 +71,21 @@ export async function getShopAccountBalance(
 export async function listShopAccounts(
   db: Prisma.TransactionClient,
   companyId: string,
-  options: { search?: string | null; hasBalance?: boolean } = {},
+  options: {
+    search?: string | null;
+    hasBalance?: boolean;
+    /** SECURITY #150: only these Tenants' Shop Accounts (a manager's visible Tenants); undefined = all. */
+    onlyTenantIds?: readonly string[];
+  } = {},
 ): Promise<ShopAccountRow[]> {
   const saleSums = await db.posSale.groupBy({
     by: ["tenantId"],
-    where: { companyId, isDeleted: false, ...NOT_VOIDED_SALE },
+    where: {
+      companyId,
+      isDeleted: false,
+      ...NOT_VOIDED_SALE,
+      ...(options.onlyTenantIds ? { tenantId: { in: [...options.onlyTenantIds] } } : {}),
+    },
     _sum: { grandTotal: true, amountPaid: true, amountOwed: true },
     _count: { _all: true },
   });

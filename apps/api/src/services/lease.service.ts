@@ -139,6 +139,7 @@ import {
 import {
   createOwnershipRecord,
   ensureTenantProfileForOwner,
+  findReusableTenantProfileForOwner,
   getActiveOwnershipForUnit,
 } from "@/services/ownership-creation.service";
 import {
@@ -480,6 +481,33 @@ export function hasLeaseOccupancyInput(
     input.occupancyType !== undefined ||
     input.tenants !== undefined
   );
+}
+
+/**
+ * SECURITY #150 item 1: the EXISTING Tenant an owner-occupier lease create / occupancy update would
+ * make PRIMARY, or null when none would be reused (a TENANT lease, no owner, or a fresh profile). It
+ * resolves the occupant and the owner exactly as `runCreateLeaseTransaction` (`current` omitted) and
+ * `applyLeaseOccupancyUpdate` (`current` = the lease's occupant) do - the active Ownership's owner wins
+ * over the requested `ownerId` - and then asks `findReusableTenantProfileForOwner`, the same lookups
+ * `ensureTenantProfileForOwner` makes. Read-only; the caller refuses before any write.
+ */
+export async function findOwnerOccupierTenantProfile(params: {
+  companyId: string;
+  unitId: string;
+  input: Pick<LeaseOccupancyUpdateInput, "occupantType" | "occupancyType" | "ownerId">;
+  current?: LeaseOccupantType;
+}): Promise<{ id: string } | null> {
+  const { companyId, unitId, input, current } = params;
+  const occupant = resolveLeaseOccupant({
+    occupantType: input.occupantType,
+    occupancyType: input.occupancyType,
+    current,
+  });
+  if (occupant !== "OWNER") return null;
+  const existingOwnership = await getActiveOwnershipForUnit(unitId, companyId);
+  const ownerId = existingOwnership?.ownerId ?? input.ownerId;
+  if (!ownerId) return null;
+  return findReusableTenantProfileForOwner(ownerId, companyId);
 }
 
 /** Update occupant type, primary tenant, and optional unit ownership on lease edit. */

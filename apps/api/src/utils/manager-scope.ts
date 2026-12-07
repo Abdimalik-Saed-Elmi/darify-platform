@@ -19,6 +19,11 @@ declare global {
   namespace Express {
     interface Request {
       managerScope?: ManagerScope;
+      /**
+       * SECURITY #150 item 3: the ids of the Tenants a manager may see (managerTenantVisibleWhere), set
+       * by `requireManagerVisibleTenantIds` on the manager mount for shop code, which may not import pm.
+       */
+      managerVisibleTenantIds?: string[];
     }
   }
 }
@@ -329,6 +334,33 @@ export function requireManagerTenantVisible(pickTenantId: (req: Request) => unkn
   return Object.assign(guard, { securityGuard26: true as const });
 }
 
+/**
+ * SECURITY #150 item 3 (7 Dec 2026): GET /manager/pos/ledger listed every Tenant's Shop Account in the
+ * Company. The POS handlers are shop code, which may not import pm (darify-platform's architecture gate),
+ * so this ROUTE GUARD on the manager mount works out, once, which Tenants the manager may see - the same
+ * rule as every tenant route (`managerTenantVisibleWhere`, so the list agrees with
+ * GET /manager/pos/ledger/:tenantId) - and leaves the ids on the request. The handler filters by them,
+ * and refuses to answer a manager when they are missing (it never falls back to the whole Company).
+ * An administrator never meets it (no manager scope).
+ */
+export async function requireManagerVisibleTenantIds(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const scope = req.managerScope;
+    if (scope) {
+      const rows = await prisma.tenant.findMany({
+        where: { companyId: scope.companyId, isDeleted: false, ...(managerTenantVisibleWhere(req) ?? {}) },
+        select: { id: true },
+      });
+      req.managerVisibleTenantIds = rows.map((r) => r.id);
+    }
+  } catch (fault) {
+    logger.error("requireManagerVisibleTenantIds: the manager tenant scope failed", fault);
+    if (!res.headersSent) res.status(500).json({ success: false, error: "Failed to check tenant access" });
+    return;
+  }
+  next();
+}
+
 export function managerReportScope(
   req: Request,
   res: Response,
@@ -376,7 +408,14 @@ export function managerVisibleUsersWhere(
         tenantProfiles: {
           some: {
             isDeleted: false,
+            // SECURITY #150 item 2: none FIRST - the same MongoDB $lookup-alias rule as
+            // managerTenantVisibleWhere above. Do not reorder; pinned by manager-visible-users-arms.mongo.test.ts.
             OR: [
+              {
+                leaseTenants: {
+                  none: { isDeleted: false, lease: { isDeleted: false } },
+                },
+              },
               {
                 leaseTenants: {
                   some: {
@@ -388,29 +427,25 @@ export function managerVisibleUsersWhere(
                   },
                 },
               },
-              {
-                leaseTenants: {
-                  none: { isDeleted: false, lease: { isDeleted: false } },
-                },
-              },
             ],
           },
         },
       },
       {
         role: UserRole.PROPERTY_OWNER,
+        // SECURITY #150 item 2: none FIRST (MongoDB $lookup alias, as above). Do not reorder.
         OR: [
+          {
+            ownerships: {
+              none: { isDeleted: false },
+            },
+          },
           {
             ownerships: {
               some: {
                 isDeleted: false,
                 unit: { buildingId, isDeleted: false },
               },
-            },
-          },
-          {
-            ownerships: {
-              none: { isDeleted: false },
             },
           },
         ],

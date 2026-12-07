@@ -1,0 +1,791 @@
+{
+  "pass": true,
+  "noMongo": true,
+  "noPostgres": true,
+  "wholeSuiteTested": false,
+  "declaredSkips": [
+    "src/areas/assoc/assoc-statements-fund.mongo.test.ts",
+    "src/areas/assoc/association.mongo.test.ts",
+    "src/areas/assoc/building-attachment.mongo.test.ts",
+    "src/areas/assoc/levy-payments.mongo.test.ts",
+    "src/areas/assoc/levy-run-cancel-race.mongo.test.ts",
+    "src/areas/assoc/levy-run.mongo.test.ts",
+    "src/areas/assoc/quota-basis.mongo.test.ts",
+    "src/areas/core/person-company-self.mongo.test.ts",
+    "src/areas/core/unit-handover.mongo.test.ts",
+    "src/areas/platform/access/hidden-traces.mongo.test.ts",
+    "src/areas/pm/building-attachment.concurrent.mongo.test.ts",
+    "src/areas/pm/mandate/mandate.mongo.test.ts",
+    "src/areas/pm/reservation/reservation-link.service.mongo.test.ts",
+    "src/areas/pm/reservation/reservation.service.mongo.test.ts",
+    "src/areas/sales/building-attachment.concurrent.mongo.test.ts",
+    "src/areas/sales/building-attachment.mongo.test.ts",
+    "src/areas/sales/deal.service.mongo.test.ts",
+    "src/areas/sales/double-sale.mongo.test.ts",
+    "src/areas/sales/role-tables.mongo.test.ts",
+    "src/areas/utility/bill-index.mongo.test.ts",
+    "src/controller/auth/invitation.mongo.test.ts",
+    "src/controller/global/company/company-delete.mongo.test.ts",
+    "src/controller/global/user/user-delete.mongo.test.ts",
+    "src/controller/utility/cancel-bill.race.mongo.test.ts",
+    "src/lib/counter-floor-survey.mongo.test.ts",
+    "src/services/books/repost-guard.mongo.test.ts",
+    "src/services/financial/bulk-invoice-m14.mongo.test.ts",
+    "src/services/financial/business-day.mongo.test.ts",
+    "src/services/financial/gateway-overpayment-survey.mongo.test.ts",
+    "src/services/utility/utility-bill-reminder.race.mongo.test.ts",
+    "src/utils/manager-scope-arms.mongo.test.ts",
+    "src/utils/manager-visible-users-arms.mongo.test.ts"
+  ],
+  "declaredPostgresSkips": [
+    "src/services/books/ledger-totals.postgres.test.ts"
+  ],
+  "hollowFiles": [
+    {
+      "file": "src/lib/counter-floor-survey.mongo.test.ts",
+      "skipped": 4,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/assoc/association.mongo.test.ts",
+      "skipped": 4,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/assoc/levy-run-cancel-race.mongo.test.ts",
+      "skipped": 2,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/assoc/quota-basis.mongo.test.ts",
+      "skipped": 6,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/core/unit-handover.mongo.test.ts",
+      "skipped": 32,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/pm/building-attachment.concurrent.mongo.test.ts",
+      "skipped": 3,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/pm/mandate/mandate.mongo.test.ts",
+      "skipped": 13,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/controller/global/company/company-delete.mongo.test.ts",
+      "skipped": 7,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/utils/manager-scope-arms.mongo.test.ts",
+      "skipped": 10,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/assoc/levy-payments.mongo.test.ts",
+      "skipped": 2,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/utility/bill-index.mongo.test.ts",
+      "skipped": 14,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/sales/building-attachment.concurrent.mongo.test.ts",
+      "skipped": 3,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/sales/deal.service.mongo.test.ts",
+      "skipped": 4,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/sales/role-tables.mongo.test.ts",
+      "skipped": 3,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/services/financial/business-day.mongo.test.ts",
+      "skipped": 5,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/assoc/building-attachment.mongo.test.ts",
+      "skipped": 3,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/assoc/levy-run.mongo.test.ts",
+      "skipped": 7,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/core/person-company-self.mongo.test.ts",
+      "skipped": 3,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/controller/utility/cancel-bill.race.mongo.test.ts",
+      "skipped": 8,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/services/books/ledger-totals.postgres.test.ts",
+      "skipped": 4,
+      "mongo": false,
+      "postgres": true,
+      "urlVar": "LEDGER_TOTALS_PG_URL",
+      "urlSet": false
+    },
+    {
+      "file": "src/services/utility/utility-bill-reminder.race.mongo.test.ts",
+      "skipped": 14,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/platform/access/hidden-traces.mongo.test.ts",
+      "skipped": 2,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation.service.mongo.test.ts",
+      "skipped": 14,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/controller/global/user/user-delete.mongo.test.ts",
+      "skipped": 2,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/utils/manager-visible-users-arms.mongo.test.ts",
+      "skipped": 8,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/assoc/assoc-statements-fund.mongo.test.ts",
+      "skipped": 11,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/sales/building-attachment.mongo.test.ts",
+      "skipped": 2,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/sales/double-sale.mongo.test.ts",
+      "skipped": 1,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/controller/auth/invitation.mongo.test.ts",
+      "skipped": 7,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/services/books/repost-guard.mongo.test.ts",
+      "skipped": 4,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/services/financial/bulk-invoice-m14.mongo.test.ts",
+      "skipped": 6,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/services/financial/gateway-overpayment-survey.mongo.test.ts",
+      "skipped": 3,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation-link.service.mongo.test.ts",
+      "skipped": 8,
+      "mongo": true,
+      "postgres": false,
+      "urlVar": null
+    }
+  ],
+  "partlySkipped": [
+    {
+      "file": "src/gateway/building-toggle-status-handover.test.ts",
+      "ran": 4,
+      "skipped": 1
+    },
+    {
+      "file": "src/areas/platform/owner-login/owner-login.mongo.test.ts",
+      "ran": 2,
+      "skipped": 6
+    },
+    {
+      "file": "src/gateway/building-delete-handover.test.ts",
+      "ran": 4,
+      "skipped": 1
+    },
+    {
+      "file": "src/gateway/facilities-rest-handover.test.ts",
+      "ran": 4,
+      "skipped": 1
+    },
+    {
+      "file": "src/gateway/persons-handover.test.ts",
+      "ran": 4,
+      "skipped": 1
+    },
+    {
+      "file": "src/gateway/unit-types-handover.test.ts",
+      "ran": 4,
+      "skipped": 1
+    },
+    {
+      "file": "src/lib/partial-unique-indexes.mongo.test.ts",
+      "ran": 5,
+      "skipped": 23
+    },
+    {
+      "file": "src/gateway/building-pictures-handover.test.ts",
+      "ran": 4,
+      "skipped": 1
+    },
+    {
+      "file": "src/gateway/post-facilities-bulk-handover.test.ts",
+      "ran": 4,
+      "skipped": 1
+    },
+    {
+      "file": "src/gateway/building-put-handover.test.ts",
+      "ran": 4,
+      "skipped": 1
+    },
+    {
+      "file": "src/gateway/post-facilities-handover.test.ts",
+      "ran": 5,
+      "skipped": 1
+    }
+  ],
+  "ownShard": [
+    "src/architecture/detached-promises.test.ts"
+  ],
+  "shards": 5,
+  "restBuckets": 4,
+  "expectedFiles": 377,
+  "ranFiles": 377,
+  "totalTests": 3987,
+  "wallMs": 454849,
+  "shardResults": [
+    {
+      "shard": 1,
+      "label": "own  src/architecture/detached-promises.test.ts",
+      "asked": 1,
+      "exit": 0,
+      "ms": 24321,
+      "json": "C:/Users/hp/AppData/Local/Temp/claude/9038ca9e1ad8ef66/652865d3-99e3-4e45-bb6e-12bda5ce00e1/scratchpad/shards150/shard-own-src-architecture-detached-promises-test-ts.json",
+      "success": true,
+      "totalTests": 10,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 0,
+      "assertionMs": 21585,
+      "slowest": [
+        {
+          "file": "src/architecture/detached-promises.test.ts",
+          "ms": 21585
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 1
+    },
+    {
+      "shard": 2,
+      "label": "rest 1/4",
+      "asked": 94,
+      "exit": 0,
+      "ms": 85694,
+      "json": "C:/Users/hp/AppData/Local/Temp/claude/9038ca9e1ad8ef66/652865d3-99e3-4e45-bb6e-12bda5ce00e1/scratchpad/shards150/shard-rest-1-of-4.json",
+      "success": true,
+      "totalTests": 1077,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 78,
+      "assertionMs": 32151,
+      "slowest": [
+        {
+          "file": "src/routes/admin/pm-write-route-count.test.ts",
+          "ms": 8139
+        },
+        {
+          "file": "src/utils/isset-null-arm-sweep.test.ts",
+          "ms": 4489
+        },
+        {
+          "file": "src/architecture/layer-rule.test.ts",
+          "ms": 4110
+        }
+      ],
+      "hollow": [
+        {
+          "file": "src/lib/counter-floor-survey.mongo.test.ts",
+          "skipped": 4,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/assoc/association.mongo.test.ts",
+          "skipped": 4,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/assoc/levy-run-cancel-race.mongo.test.ts",
+          "skipped": 2,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/assoc/quota-basis.mongo.test.ts",
+          "skipped": 6,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/core/unit-handover.mongo.test.ts",
+          "skipped": 32,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/pm/building-attachment.concurrent.mongo.test.ts",
+          "skipped": 3,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/pm/mandate/mandate.mongo.test.ts",
+          "skipped": 13,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/controller/global/company/company-delete.mongo.test.ts",
+          "skipped": 7,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        }
+      ],
+      "partial": [
+        {
+          "file": "src/gateway/building-toggle-status-handover.test.ts",
+          "ran": 4,
+          "skipped": 1
+        },
+        {
+          "file": "src/areas/platform/owner-login/owner-login.mongo.test.ts",
+          "ran": 2,
+          "skipped": 6
+        }
+      ],
+      "fileCount": 94
+    },
+    {
+      "shard": 3,
+      "label": "rest 2/4",
+      "asked": 94,
+      "exit": 0,
+      "ms": 103359,
+      "json": "C:/Users/hp/AppData/Local/Temp/claude/9038ca9e1ad8ef66/652865d3-99e3-4e45-bb6e-12bda5ce00e1/scratchpad/shards150/shard-rest-2-of-4.json",
+      "success": true,
+      "totalTests": 1111,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 68,
+      "assertionMs": 31676,
+      "slowest": [
+        {
+          "file": "src/architecture/user-email-write-sites.test.ts",
+          "ms": 10409
+        },
+        {
+          "file": "src/utils/mongo-filters.test.ts",
+          "ms": 2171
+        },
+        {
+          "file": "src/architecture/architecture-negative.test.ts",
+          "ms": 1874
+        }
+      ],
+      "hollow": [
+        {
+          "file": "src/utils/manager-scope-arms.mongo.test.ts",
+          "skipped": 10,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/assoc/levy-payments.mongo.test.ts",
+          "skipped": 2,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/utility/bill-index.mongo.test.ts",
+          "skipped": 14,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/sales/building-attachment.concurrent.mongo.test.ts",
+          "skipped": 3,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/sales/deal.service.mongo.test.ts",
+          "skipped": 4,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/sales/role-tables.mongo.test.ts",
+          "skipped": 3,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/services/financial/business-day.mongo.test.ts",
+          "skipped": 5,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        }
+      ],
+      "partial": [
+        {
+          "file": "src/gateway/building-delete-handover.test.ts",
+          "ran": 4,
+          "skipped": 1
+        },
+        {
+          "file": "src/gateway/facilities-rest-handover.test.ts",
+          "ran": 4,
+          "skipped": 1
+        },
+        {
+          "file": "src/gateway/persons-handover.test.ts",
+          "ran": 4,
+          "skipped": 1
+        },
+        {
+          "file": "src/gateway/unit-types-handover.test.ts",
+          "ran": 4,
+          "skipped": 1
+        },
+        {
+          "file": "src/lib/partial-unique-indexes.mongo.test.ts",
+          "ran": 5,
+          "skipped": 23
+        }
+      ],
+      "fileCount": 94
+    },
+    {
+      "shard": 4,
+      "label": "rest 3/4",
+      "asked": 94,
+      "exit": 0,
+      "ms": 120924,
+      "json": "C:/Users/hp/AppData/Local/Temp/claude/9038ca9e1ad8ef66/652865d3-99e3-4e45-bb6e-12bda5ce00e1/scratchpad/shards150/shard-rest-3-of-4.json",
+      "success": true,
+      "totalTests": 927,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 59,
+      "assertionMs": 39364,
+      "slowest": [
+        {
+          "file": "src/architecture/composition-root.test.ts",
+          "ms": 10894
+        },
+        {
+          "file": "src/routes/admin/module-switch-proof.test.ts",
+          "ms": 3941
+        },
+        {
+          "file": "src/gateway/gateway-fall-through.test.ts",
+          "ms": 3647
+        }
+      ],
+      "hollow": [
+        {
+          "file": "src/areas/assoc/building-attachment.mongo.test.ts",
+          "skipped": 3,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/assoc/levy-run.mongo.test.ts",
+          "skipped": 7,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/core/person-company-self.mongo.test.ts",
+          "skipped": 3,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/controller/utility/cancel-bill.race.mongo.test.ts",
+          "skipped": 8,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/services/books/ledger-totals.postgres.test.ts",
+          "skipped": 4,
+          "mongo": false,
+          "postgres": true,
+          "urlVar": "LEDGER_TOTALS_PG_URL",
+          "urlSet": false
+        },
+        {
+          "file": "src/services/utility/utility-bill-reminder.race.mongo.test.ts",
+          "skipped": 14,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/platform/access/hidden-traces.mongo.test.ts",
+          "skipped": 2,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/pm/reservation/reservation.service.mongo.test.ts",
+          "skipped": 14,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/controller/global/user/user-delete.mongo.test.ts",
+          "skipped": 2,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        }
+      ],
+      "partial": [
+        {
+          "file": "src/gateway/building-pictures-handover.test.ts",
+          "ran": 4,
+          "skipped": 1
+        },
+        {
+          "file": "src/gateway/post-facilities-bulk-handover.test.ts",
+          "ran": 4,
+          "skipped": 1
+        }
+      ],
+      "fileCount": 94
+    },
+    {
+      "shard": 5,
+      "label": "rest 4/4",
+      "asked": 94,
+      "exit": 0,
+      "ms": 120551,
+      "json": "C:/Users/hp/AppData/Local/Temp/claude/9038ca9e1ad8ef66/652865d3-99e3-4e45-bb6e-12bda5ce00e1/scratchpad/shards150/shard-rest-4-of-4.json",
+      "success": true,
+      "totalTests": 862,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 52,
+      "assertionMs": 62129,
+      "slowest": [
+        {
+          "file": "src/utils/inline-isset-sweep.test.ts",
+          "ms": 17243
+        },
+        {
+          "file": "src/prisma/demo-company.test.ts",
+          "ms": 12973
+        },
+        {
+          "file": "src/gateway/gateway-read-sweep.test.ts",
+          "ms": 6530
+        }
+      ],
+      "hollow": [
+        {
+          "file": "src/utils/manager-visible-users-arms.mongo.test.ts",
+          "skipped": 8,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/assoc/assoc-statements-fund.mongo.test.ts",
+          "skipped": 11,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/sales/building-attachment.mongo.test.ts",
+          "skipped": 2,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/sales/double-sale.mongo.test.ts",
+          "skipped": 1,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/controller/auth/invitation.mongo.test.ts",
+          "skipped": 7,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/services/books/repost-guard.mongo.test.ts",
+          "skipped": 4,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/services/financial/bulk-invoice-m14.mongo.test.ts",
+          "skipped": 6,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/services/financial/gateway-overpayment-survey.mongo.test.ts",
+          "skipped": 3,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        },
+        {
+          "file": "src/areas/pm/reservation/reservation-link.service.mongo.test.ts",
+          "skipped": 8,
+          "mongo": true,
+          "postgres": false,
+          "urlVar": null
+        }
+      ],
+      "partial": [
+        {
+          "file": "src/gateway/building-put-handover.test.ts",
+          "ran": 4,
+          "skipped": 1
+        },
+        {
+          "file": "src/gateway/post-facilities-handover.test.ts",
+          "ran": 5,
+          "skipped": 1
+        }
+      ],
+      "fileCount": 94
+    }
+  ],
+  "missing": [],
+  "duplicated": [],
+  "notInSuite": [],
+  "broken": []
+}
