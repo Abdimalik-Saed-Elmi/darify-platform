@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-07T08:33:30.560Z",
+  "takenAt": "2026-12-07T08:58:59.448Z",
   "totals": {
-    "registrations": 962,
+    "registrations": 956,
     "byMethod": {
       "GET": 452,
-      "POST": 318,
+      "POST": 312,
       "PUT": 97,
       "DELETE": 71,
       "PATCH": 24
     },
     "reads": 452,
-    "writes": 510,
+    "writes": 504,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1197,14 +1197,10 @@
     "POST /api/v1/admin/branches/:branchId/units",
     "POST /api/v1/admin/branches/:branchId/units/bulk",
     "POST /api/v1/admin/branches/:branchId/users",
-    "POST /api/v1/admin/branches/upload/:buildingId/gallery",
-    "POST /api/v1/admin/branches/upload/:buildingId/image",
     "POST /api/v1/admin/buildings",
     "POST /api/v1/admin/buildings/:buildingId/maintenance-requests",
     "POST /api/v1/admin/buildings/:buildingId/units",
     "POST /api/v1/admin/buildings/:buildingId/units/bulk",
-    "POST /api/v1/admin/buildings/upload/:buildingId/gallery",
-    "POST /api/v1/admin/buildings/upload/:buildingId/image",
     "POST /api/v1/admin/bulk-utility-bills",
     "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
     "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
@@ -1392,8 +1388,6 @@
     "POST /api/v1/manager/buildings/:buildingId/maintenance-requests",
     "POST /api/v1/manager/buildings/:buildingId/units",
     "POST /api/v1/manager/buildings/:buildingId/units/bulk",
-    "POST /api/v1/manager/buildings/upload/:buildingId/gallery",
-    "POST /api/v1/manager/buildings/upload/:buildingId/image",
     "POST /api/v1/manager/expenses",
     "POST /api/v1/manager/expenses/:expenseId/cancel",
     "POST /api/v1/manager/expenses/categories",
@@ -1599,6 +1593,16 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "POST /api/v1/admin/branches/upload/:buildingId/gallery",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/branches/upload/:buildingId/image",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "DELETE /api/v1/admin/buildings/:buildingId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
@@ -1610,6 +1614,16 @@
     },
     {
       "route": "PATCH /api/v1/admin/buildings/:buildingId/toggle-status",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/buildings/upload/:buildingId/gallery",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/buildings/upload/:buildingId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -1670,6 +1684,16 @@
     },
     {
       "route": "PATCH /api/v1/manager/buildings/:buildingId/toggle-status",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/buildings/upload/:buildingId/gallery",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/buildings/upload/:buildingId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },

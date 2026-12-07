@@ -19,3 +19,20 @@ export const BUILDING_BY_ID_ROUTES = {
   manager: "api/v1/manager/buildings/:buildingId",
   branches: "api/v1/admin/branches/:branchId",
 } as const;
+
+/**
+ * POST /buildings/upload/:buildingId/image (B2, the cover) and .../gallery (B3), on the same three routers. The
+ * /branches alias kept `:buildingId` for these two (Building.Routes.ts registered them before the id switch).
+ */
+export const BUILDING_PICTURE_ROUTES = {
+  cover: {
+    admin: "api/v1/admin/buildings/upload/:buildingId/image",
+    manager: "api/v1/manager/buildings/upload/:buildingId/image",
+    branches: "api/v1/admin/branches/upload/:buildingId/image",
+  },
+  gallery: {
+    admin: "api/v1/admin/buildings/upload/:buildingId/gallery",
+    manager: "api/v1/manager/buildings/upload/:buildingId/gallery",
+    branches: "api/v1/admin/branches/upload/:buildingId/gallery",
+  },
+} as const;

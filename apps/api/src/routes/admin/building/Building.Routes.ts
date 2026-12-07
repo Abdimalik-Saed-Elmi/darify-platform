@@ -1,16 +1,12 @@
 import { Router } from "express";
 import { registerCompanyCountryReader } from "@/areas/core/address/company-country-port";
 import { readCompanyCountry } from "@/areas/platform/company-country";
-import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
-import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
 import {
   createBuilding,
   getAllBuildings,
   getBuildingById,
   getBuildingLocation,
   getBuildingReport,
-  uploadBuildingGallery,
-  uploadBuildingImage,
 } from "@/controller/admin/building/BuildingController";
 import {
   createUnit,
@@ -46,18 +42,8 @@ function buildCoreRoutes(
       });
     });
   }
-  router.post(
-    "/upload/:buildingId/image",
-    companyDocumentsUpload,
-    validateUploadedFileContent,
-    uploadBuildingImage,
-  );
-  router.post(
-    "/upload/:buildingId/gallery",
-    companyDocumentsUpload,
-    validateUploadedFileContent,
-    uploadBuildingGallery,
-  );
+  // #107: POST /upload/:buildingId/image and /gallery left all three routers this factory builds for NestJS
+  // (src/areas/core/building), with the route's own multer and content check (src/routes/nest/ported-routes.ts).
   router.get(`/${id}/report`, getBuildingReport);
   // brief 17: the map pin read (R10-C5); the canonical and manager routers only, not the legacy /branches alias.
   if (!useBranchId) router.get(`/${id}/location`, getBuildingLocation);

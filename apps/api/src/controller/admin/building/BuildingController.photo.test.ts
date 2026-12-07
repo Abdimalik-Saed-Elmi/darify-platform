@@ -15,6 +15,24 @@ vi.mock("@/lib/audit-log-writer", () => ({ createAuditLog: async () => undefined
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
 
 import * as C from "./BuildingController";
+import { BuildingController as NestBuildingController } from "@/areas/core/building/presentation/building.controller";
+import { UploadBuildingCover, UploadBuildingGallery } from "@/areas/core/building/application/upload-building-pictures";
+import { PrismaBuildingRepository } from "@/areas/core/building/infrastructure/prisma-building.repository";
+import { ObjectStoreBuildingPictures } from "@/areas/core/building/infrastructure/object-store.building-pictures";
+
+// #107 (B2/B3): the picture uploads are NestJS's now; these calls go through its controller and services, wired
+// as building.module.ts wires them (the Company writable: its guard is the route's, not under test here). The URL
+// rule itself (browserUrlForUploadedImage) is still exported from BuildingController for the unit photographs.
+const writable = { readOnlyReason: async () => null };
+const nest = new NestBuildingController(
+  undefined as never,
+  undefined as never,
+  undefined as never,
+  new UploadBuildingCover(new PrismaBuildingRepository(), new ObjectStoreBuildingPictures(), writable),
+  new UploadBuildingGallery(new PrismaBuildingRepository(), new ObjectStoreBuildingPictures(), writable),
+);
+const uploadBuildingImage = (req: never, res: never) => nest.uploadCover(req, res);
+const uploadBuildingGallery = (req: never, res: never) => nest.uploadGallery(req, res);
 
 const COMPANY = "0000000000000000000000c0";
 const USER = "000000000000000000000a5e";
@@ -51,7 +69,7 @@ const DATA_PNG = `data:image/png;base64,${PNG.toString("base64")}`;
 
 describe("uploaded building photographs are loadable by a browser (brief 17)", () => {
   it("with no object store, the cover photograph is kept as a data URL on the building and its Document, never fallback://", async () => {
-    const r = await call(C.uploadBuildingImage, [file()]);
+    const r = await call(uploadBuildingImage, [file()]);
     expect(r.status).toBe(200);
     expect(r.json.url).toBe(DATA_PNG);
     expect((await h.db.asGlobalClient.building.findFirst({ where: { id: BUILDING } }))?.imageUrl).toBe(DATA_PNG);
@@ -59,7 +77,7 @@ describe("uploaded building photographs are loadable by a browser (brief 17)", (
   });
 
   it("gallery photographs are the same", async () => {
-    const r = await call(C.uploadBuildingGallery, [file({ fieldname: "gallery", originalname: "lobby.png" }), file({ fieldname: "gallery_1", originalname: "roof.png" })]);
+    const r = await call(uploadBuildingGallery, [file({ fieldname: "gallery", originalname: "lobby.png" }), file({ fieldname: "gallery_1", originalname: "roof.png" })]);
     expect(r.status).toBe(200);
     expect(r.json.data.map((d: { url: string }) => d.url)).toEqual([DATA_PNG, DATA_PNG]);
   });

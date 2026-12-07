@@ -107,11 +107,13 @@ const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan",
 const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
 
 const UNIT_TYPE = "665f0000000000000000e0f1";
+const UNIT = "665f0000000000000000d001";
 function fresh() {
   h.db = new FakePrisma({ schema: true });
   h.db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   h.db.seed("user", { ...ADMIN, isDeleted: false, isActive: true });
   h.db.seed("building", { id: BUILDING, companyId: C, name: "Waberi Heights", isDeleted: false, isActive: true });
+  h.db.seed("unit", { id: UNIT, companyId: C, buildingId: BUILDING, unitNumber: "A-1", isDeleted: false, isActive: true });
 }
 
 let arms: Arms;
@@ -176,7 +178,7 @@ function signed(body: Buffer, secret = h.webhookSecret) {
 }
 
 describe("P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte", () => {
-  it("the gateway registers only the routes the legacy app handed over (#103, #104, #106, #107): every facility route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id on their three registrations, nothing else", () => {
+  it("the gateway registers only the routes the legacy app handed over (#103, #104, #106, #107): every facility route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, nothing else", () => {
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = new Set(stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`));
     // Each path appears as its legacy-chain middleware layer and its controller layer; the set holds each once.
@@ -195,9 +197,15 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "patch /api/v1/admin/branches/:branchId/toggle-status",
       "patch /api/v1/admin/buildings/:buildingId/toggle-status",
       "patch /api/v1/manager/buildings/:buildingId/toggle-status",
+      "post /api/v1/admin/branches/upload/:buildingId/gallery",
+      "post /api/v1/admin/branches/upload/:buildingId/image",
+      "post /api/v1/admin/buildings/upload/:buildingId/gallery",
+      "post /api/v1/admin/buildings/upload/:buildingId/image",
       "post /api/v1/admin/facilities",
       "post /api/v1/admin/facilities/bulk",
       "post /api/v1/admin/persons",
+      "post /api/v1/manager/buildings/upload/:buildingId/gallery",
+      "post /api/v1/manager/buildings/upload/:buildingId/image",
       "post /api/v1/manager/facilities",
       "post /api/v1/manager/facilities/bulk",
       "put /api/v1/admin/branches/:branchId",
@@ -305,6 +313,8 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     expect(refused.status).toBeGreaterThanOrEqual(400);
   }, 120_000);
 
+  // Re-aimed by #107 (B2/B3): the building cover upload is NestJS's now (building-pictures-handover.test.ts), so the
+  // fall-through multipart write is the unit cover upload (C2), still Express's, behind the same multer.
   it("multipart: an uploaded image reaches storage byte-identical on both arms", async () => {
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.createHash("sha512").update("gateway").digest(), Buffer.alloc(300 * 1024, 7)]);
     const boundary = "----gateway-fall-through-boundary";
@@ -316,7 +326,7 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     h.stored = [];
     const a = await identical({
       method: "POST",
-      path: `/api/v1/admin/buildings/upload/${BUILDING}/image`,
+      path: `/api/v1/admin/units/upload/${UNIT}/image`,
       headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify(ADMIN) },
       body: multipart,
     });

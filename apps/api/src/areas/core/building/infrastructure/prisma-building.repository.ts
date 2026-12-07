@@ -6,10 +6,11 @@ import { syncBuildingPropertyDeletedFlag } from "@/areas/core/property/property.
 import type { BackfillClient } from "@/areas/core/property/property-backfill";
 import { syncBuildingAddress } from "@/areas/core/address/address.service";
 import { applyBuildingPin, PinInvalidError, PinOutOfCountryError, validateBuildingPin } from "@/areas/core/address/building-pin.service";
-import { BuildingRuleError, type BuildingEditColumns, type BuildingPinChange, type BuildingPinReading, type BuildingRecord } from "../domain/building";
+import { BuildingRuleError, type BuildingEditColumns, type BuildingPicture, type BuildingPinChange, type BuildingPinReading, type BuildingRecord } from "../domain/building";
 import type { BuildingStatusRepository } from "../application/toggle-building-status";
 import type { BuildingDeletionRepository } from "../application/delete-building";
 import type { BuildingEditRepository } from "../application/update-building";
+import type { BuildingPictureRepository } from "../application/upload-building-pictures";
 
 /**
  * The Building rows, through the process's ONE Prisma client (src/lib/prisma.ts): on PostgreSQL it
@@ -18,7 +19,7 @@ import type { BuildingEditRepository } from "../application/update-building";
  * Infrastructure is the only layer that reaches a Prisma delegate (layer-rule.ts).
  */
 @Injectable()
-export class PrismaBuildingRepository implements BuildingStatusRepository, BuildingDeletionRepository, BuildingEditRepository {
+export class PrismaBuildingRepository implements BuildingStatusRepository, BuildingDeletionRepository, BuildingEditRepository, BuildingPictureRepository {
   async findLive(companyId: string, buildingId: string): Promise<BuildingRecord | null> {
     return (await prisma.building.findFirst({ where: { id: buildingId, companyId, isDeleted: false } })) as BuildingRecord | null;
   }
@@ -78,5 +79,50 @@ export class PrismaBuildingRepository implements BuildingStatusRepository, Build
   /** A manager's assignments bound the pin's Building too (the address area's own scope check). */
   async applyPin(companyId: string, buildingId: string, pin: BuildingPinReading | null, managerBuildingIds?: string[]): Promise<BuildingPinChange> {
     return applyBuildingPin(prisma, { companyId, buildingId, pin, scope: managerBuildingIds ? { buildingIds: managerBuildingIds } : undefined });
+  }
+
+  /** The cover's Document, as uploadBuildingImage wrote it. */
+  async recordCoverDocument(input: { companyId: string; buildingId: string; buildingName: string; url: string; picture: BuildingPicture; uploadedById: string }): Promise<void> {
+    await prisma.document.create({
+      data: {
+        name: `${input.buildingName} - Cover`,
+        fileName: input.picture.originalname,
+        description: `Cover image for ${input.buildingName}`,
+        type: "BUILDING_COVER",
+        url: input.url,
+        fileSize: input.picture.size,
+        fileType: input.picture.mimetype,
+        status: "APPROVED",
+        isRequired: false,
+        uploadedById: input.uploadedById,
+        companyId: input.companyId,
+        buildingId: input.buildingId,
+      },
+    });
+  }
+
+  async setCover(buildingId: string, url: string): Promise<void> {
+    await prisma.building.update({ where: { id: buildingId }, data: { imageUrl: url } });
+  }
+
+  /** A gallery picture's Document, as uploadBuildingGallery wrote it. */
+  async recordGalleryDocument(input: { companyId: string; buildingId: string; buildingName: string; url: string; picture: BuildingPicture; uploadedById: string }): Promise<{ id: string; url: string; name: string }> {
+    const doc = await prisma.document.create({
+      data: {
+        name: input.picture.originalname,
+        fileName: input.picture.originalname,
+        description: `Gallery image for ${input.buildingName}`,
+        type: "BUILDING_GALLERY",
+        url: input.url,
+        fileSize: input.picture.size,
+        fileType: input.picture.mimetype,
+        status: "APPROVED",
+        isRequired: false,
+        uploadedById: input.uploadedById,
+        companyId: input.companyId,
+        buildingId: input.buildingId,
+      },
+    });
+    return { id: doc.id, url: doc.url, name: doc.name };
   }
 }
