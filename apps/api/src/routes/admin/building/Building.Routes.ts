@@ -5,7 +5,6 @@ import { companyDocumentsUpload } from "@/middlewares/uploadMiddleware";
 import { validateUploadedFileContent } from "@/middlewares/fileContentValidation";
 import {
   createBuilding,
-  deleteBuilding,
   getAllBuildings,
   getBuildingById,
   getBuildingLocation,
@@ -67,7 +66,7 @@ function buildCoreRoutes(
   // (src/areas/core/building, wired in src/routes/nest/ported-routes.ts).
   router.get(`/${id}`, getBuildingById);
   router.put(`/${id}`, updateBuilding);
-  router.delete(`/${id}`, deleteBuilding);
+  // #107: DELETE /:id left all three routers this factory builds for NestJS (src/areas/core/building).
 
   return router;
 }

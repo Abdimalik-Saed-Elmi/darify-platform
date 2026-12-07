@@ -18,8 +18,9 @@ import {
 } from "@/areas/core/facility/presentation/facility.routes";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
 import { BuildingModule } from "@/areas/core/building/building.module";
-import { BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
+import { BUILDING_BY_ID_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { companyWritability } from "@/areas/platform/access/company-writability";
+import { pmBuildingDependents } from "@/areas/pm/building-dependents";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -96,7 +97,7 @@ export class PortedRoutesModule implements NestModule {
   static register(input: PortedRoutesInput): DynamicModule {
     return {
       module: PortedRoutesModule,
-      imports: [FacilityModule.register({ companyWritability }), BuildingModule.register({ companyWritability })],
+      imports: [FacilityModule.register({ companyWritability }), BuildingModule.register({ companyWritability, pmDependents: pmBuildingDependents })],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
   }
@@ -117,14 +118,30 @@ export class PortedRoutesModule implements NestModule {
     // EXACTLY (an all() route), so a step that must see the raw segment before any `:param` layer is matched
     // cannot be bound through the consumer. configure() runs before Nest registers a layer.
     const gateway = this.adapterHost.httpAdapter.getInstance() as { use: (step: NodeMiddleware) => void };
-    gateway.use(undecodableParamOf(admin, [FACILITY_BY_ID_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches]));
-    gateway.use(undecodableParamOf(manager, [FACILITY_BY_ID_ROUTES.manager, BUILDING_TOGGLE_STATUS_ROUTES.manager]));
+    gateway.use(
+      undecodableParamOf(admin, [
+        FACILITY_BY_ID_ROUTES.admin,
+        BUILDING_TOGGLE_STATUS_ROUTES.admin,
+        BUILDING_TOGGLE_STATUS_ROUTES.branches,
+        BUILDING_BY_ID_ROUTES.admin,
+        BUILDING_BY_ID_ROUTES.branches,
+      ]),
+    );
+    gateway.use(undecodableParamOf(manager, [FACILITY_BY_ID_ROUTES.manager, BUILDING_TOGGLE_STATUS_ROUTES.manager, BUILDING_BY_ID_ROUTES.manager]));
     consumer.apply(admin).forRoutes(
       ...facilityRoutesOf("admin"),
       // #107: the canonical /buildings router and its legacy /branches alias sat behind the same admin guards.
       { path: BUILDING_TOGGLE_STATUS_ROUTES.admin, method: RequestMethod.PATCH },
       { path: BUILDING_TOGGLE_STATUS_ROUTES.branches, method: RequestMethod.PATCH },
+      { path: BUILDING_BY_ID_ROUTES.admin, method: RequestMethod.DELETE },
+      { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.DELETE },
     );
-    consumer.apply(manager).forRoutes(...facilityRoutesOf("manager"), { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH });
+    consumer
+      .apply(manager)
+      .forRoutes(
+        ...facilityRoutesOf("manager"),
+        { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH },
+        { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.DELETE },
+      );
   }
 }
