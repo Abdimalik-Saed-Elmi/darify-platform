@@ -206,6 +206,16 @@
         "how": "As retake-tenancy-people.sh: generates the module half's recording at the pinned worktree (RETAKE_LANE=m2-tenancy-people-module)."
       }
     },
+    "scripts/postgres-boot/evidence-105/m2-tenancy-people-module/as-run.sh": {
+      "decision": "keep-pinned",
+      "reason": "#105 evidence: the commands that produced the committed read-lane reports beside it (m2-tenancy-people-module at the port's HEAD, the facility, Persons and now the four unit-type reads on NestJS) and the decode-error probe on /unit-types/:unitTypeId. It runs retake-tenancy-people.sh, so it is pinned as that script is: the lane still mounts Person.Routes.ts (the owner login).",
+      "pinned": {
+        "lane": "m2-tenancy-people-module",
+        "recording": "scripts/p2/recordings/reads/m2-tenancy-people-module/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "As retake-tenancy-people.sh: generates the module half's recording at the pinned worktree (RETAKE_LANE=m2-tenancy-people-module)."
+      }
+    },
     "scripts/postgres-boot/evidence-106/m2-tenancy-people-module/as-run.sh": {
       "decision": "keep-pinned",
       "reason": "#106 evidence: the commands that produced the committed read-lane reports beside it (m2-tenancy-people-module at the port's HEAD, the facility reads and the two Persons reads on NestJS) and the decode-error probe. It runs retake-tenancy-people.sh, so it is pinned as that script is: the lane still mounts the module's unit-type router and Person.Routes.ts (the owner login).",
