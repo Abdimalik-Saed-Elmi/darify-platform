@@ -20,6 +20,7 @@ function partiesChangeRefusal(res: Response, error: unknown) {
 }
 // ----- end brief 15 C -----
 import { assertTenantInCompany } from "@/utils/tenant-access";
+import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied } from "@/utils/manager-scope";
 import {
   leaseTenantCreateSchema,
   leaseTenantUpdateSchema,
@@ -51,6 +52,8 @@ export const listLeaseTenantsForLease = async (req: Request, res: Response) => {
     if (!lease) {
       return res.status(404).json({ success: false, error: "Lease not found" });
     }
+    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
+    if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
 
     const rows = await prisma.leaseTenant.findMany({
       where: { leaseId, isDeleted: false },
@@ -95,6 +98,8 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
     if (!lease) {
       return res.status(404).json({ success: false, error: "Lease not found" });
     }
+    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
+    if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
 
     const body = parsed.data;
     const role = body.role ?? LeaseTenantRole.CO_TENANT;
@@ -106,6 +111,9 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
         error: "Tenant not found in your company",
       });
     }
+    // SECURITY #26 (review round): nor put a tenant from outside his buildings onto his lease - that
+    // tenant would then pass every tenant check through this lease.
+    if (await denyIfManagerTenantDenied(req, res, body.tenantId)) return;
 
     const dup = await prisma.leaseTenant.findFirst({
       where: { leaseId, tenantId: body.tenantId, isDeleted: false },
@@ -178,6 +186,13 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
   }
 };
 
+/** SECURITY #26 (review round): the building check for a route keyed by a LeaseTenant id. */
+async function denyIfManagerLeaseDenied(req: Request, res: Response, leaseId: string): Promise<boolean> {
+  if (!req.managerScope) return false;
+  const lease = await prisma.lease.findFirst({ where: { id: leaseId }, select: { unit: { select: { buildingId: true } } } });
+  return denyIfManagerBuildingDenied(req, res, lease?.unit?.buildingId);
+}
+
 async function loadLeaseTenantForCompany(
   leaseTenantId: string,
   companyId: string,
@@ -218,6 +233,8 @@ export const updateLeaseTenant = async (req: Request, res: Response) => {
         error: "Lease tenant not found",
       });
     }
+    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
+    if (await denyIfManagerLeaseDenied(req, res, existing.leaseId)) return;
 
     const body = parsed.data;
 
@@ -300,6 +317,8 @@ export const deleteLeaseTenant = async (req: Request, res: Response) => {
         error: "Lease tenant not found",
       });
     }
+    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
+    if (await denyIfManagerLeaseDenied(req, res, existing.leaseId)) return;
 
     if (existing.role === LeaseTenantRole.PRIMARY) {
       return res.status(400).json({

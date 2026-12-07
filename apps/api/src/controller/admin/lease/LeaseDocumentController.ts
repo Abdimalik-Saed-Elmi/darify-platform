@@ -4,6 +4,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertLeaseInCompany } from "@/services/lease.service";
+import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 
 interface Request extends ExpressRequest {
@@ -47,6 +48,8 @@ export const listLeaseDocuments = async (req: Request, res: Response) => {
     if (!lease) {
       return res.status(404).json({ success: false, error: "Lease not found" });
     }
+    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
+    if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
 
     const documents = await prisma.document.findMany({
       where: { companyId, leaseId, isDeleted: false },
@@ -78,6 +81,8 @@ export const uploadLeaseDocument = async (req: Request, res: Response) => {
     if (!lease) {
       return res.status(404).json({ success: false, error: "Lease not found" });
     }
+    // SECURITY #26 (review round, 6 Dec 2026): a manager may not touch a lease outside his buildings.
+    if (denyIfManagerBuildingDenied(req, res, lease.unit?.buildingId)) return;
 
     const docFile = getUploadedFiles(req).find(
       (f) => f.fieldname === "file" || f.fieldname.startsWith("document_"),

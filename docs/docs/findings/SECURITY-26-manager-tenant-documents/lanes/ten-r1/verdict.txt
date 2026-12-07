@@ -1,0 +1,2 @@
+RETAKE-TENANCY-PEOPLE-PASS: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop
+LANE ten r1 EXIT 0

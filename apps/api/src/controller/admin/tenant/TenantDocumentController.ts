@@ -4,6 +4,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertTenantInCompany } from "@/utils/tenant-access";
+import { denyIfManagerTenantDenied } from "@/utils/manager-scope";
 import { syncTenantPerson } from "@/areas/pm/person-links";
 import { uploadFile, DocumentType } from "@/lib/digitalocean-spaces";
 import {
@@ -52,6 +53,8 @@ export const listTenantDocuments = async (req: Request, res: Response) => {
     if (!tenant) {
       return res.status(404).json({ success: false, error: "Tenant not found" });
     }
+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
+    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     const [documents, fileIndex] = await Promise.all([
       prisma.document.findMany({
@@ -89,6 +92,8 @@ export const uploadTenantDocument = async (req: Request, res: Response) => {
     if (!tenant) {
       return res.status(404).json({ success: false, error: "Tenant not found" });
     }
+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
+    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     const docFile = getUploadedFiles(req).find(
       (f) => f.fieldname === "file" || f.fieldname.startsWith("document_"),

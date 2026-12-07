@@ -3,7 +3,7 @@ import { authenticate } from "@/middlewares/auth";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { UserRole } from "@prisma/client";
-import { requireManagerScope } from "@/utils/manager-scope";
+import { requireManagerScope, requireManagerTenantVisible } from "@/utils/manager-scope";
 import {
   getManagerCommunication,
   getManagerDashboard,
@@ -100,6 +100,13 @@ router.use("/expenses", expenseRoutes);
 router.use("/inventory", inventoryRoutes);
 router.use("/units-of-measure", unitsOfMeasureRoutes);
 router.use("/suppliers", supplierRoutes);
+// SECURITY #26 (owner's ruling, 6 Dec 2026): the POS routes that name one tenant refuse a tenant outside the
+// manager's buildings. A route guard, not an in-handler call, because shop code may not import pm.
+const posTenantInPath = requireManagerTenantVisible((req) => req.params.tenantId);
+router.get("/pos/tenant-units/:tenantId", posTenantInPath);
+router.get("/pos/ledger/:tenantId", posTenantInPath);
+router.post("/pos/ledger/:tenantId/payments", posTenantInPath);
+router.post("/pos/sales", requireManagerTenantVisible((req) => req.body?.tenantId));
 router.use("/pos", posRoutes);
 router.use("/financial/owner-payments", ownerPaymentsRouter);
 router.use("/financial", financialRoutes);

@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { managerReportScope } from "@/utils/manager-scope";
+import { denyIfManagerTenantDenied, managerReportScope } from "@/utils/manager-scope";
 import {
   dashboardFinancialsQuerySchema,
   reportRangeQuerySchema,
@@ -572,6 +572,8 @@ export const adminReportTenantHistory = async (
         code: "TENANT_NOT_FOUND",
       });
     }
+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
+    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
     if (buildingId && !(await assertBuildingInCompany(buildingId, companyId))) {
       return res.status(404).json({
         success: false,
@@ -629,6 +631,8 @@ export const adminReportTenantStatement = async (
         code: "TENANT_NOT_FOUND",
       });
     }
+    // SECURITY #26 (owner's ruling, 6 Dec 2026): refuse a tenant outside the manager's buildings.
+    if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     const range = resolveReportDateRange(rest, 5, await companyTimeZone(prisma, companyId));
     const data = await getTenantStatementReport(companyId, tenantId, range);

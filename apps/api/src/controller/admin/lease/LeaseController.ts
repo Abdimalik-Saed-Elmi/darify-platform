@@ -358,6 +358,26 @@ export const listLeasesForTenant = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * SECURITY #26 (second review round, 6 Dec 2026): a manager may not put a tenant from outside his
+ * buildings onto a lease through the lease's own `tenants[]` - that tenant would then pass every tenant
+ * check through this lease (the same door addLeaseTenant had). Only a live Tenant of the Company is asked
+ * about; any other id is left to validateTenantsForLease, which answers its own 400 exactly as before.
+ */
+async function denyIfManagerLeaseTenantsDenied(
+  req: Request,
+  res: Response,
+  companyId: string,
+  tenants: ReadonlyArray<{ tenantId: string }> | undefined,
+): Promise<boolean> {
+  if (!req.managerScope || !tenants?.length) return false;
+  for (const tenantId of new Set(tenants.map((t) => t.tenantId))) {
+    const exists = await prisma.tenant.findFirst({ where: { id: tenantId, companyId, isDeleted: false }, select: { id: true } });
+    if (exists && (await denyIfManagerTenantDenied(req, res, tenantId))) return true;
+  }
+  return false;
+}
+
 export const createLeaseForUnit = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
@@ -381,6 +401,7 @@ export const createLeaseForUnit = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Unit not found" });
     }
     if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
+    if (await denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)) return;
 
     const created = await runCreateLeaseTransaction({
       companyId,
@@ -453,6 +474,7 @@ export const updateLease = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "Lease not found" });
     }
     if (denyIfManagerBuildingDenied(req, res, existing.unit.buildingId)) return;
+    if (await denyIfManagerLeaseTenantsDenied(req, res, companyId, parsed.data.tenants)) return;
 
     const body = parsed.data;
     const prevStatus = existing.status;
