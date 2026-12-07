@@ -1,0 +1,64 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w107c_pics port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git f66a1211c0bc803deb374bb74f7b54cd15fd6b47 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+uploadFile called with: {
+  fileName: 'building-gallery-1.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Lobby.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 200 155.911ms
+uploadFile called with: {
+  fileName: 'Roof.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Stairs.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/ccwwmoe4l09mbf6a3kjqwx3tt/gallery 200 40.840ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cr1wjvcbi9b6u9ss4ikml5dv7/gallery 400 23.822ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cju1xrebi86apfbde6j8in4d2/gallery 404 36.369ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 401 0.500ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 401 1.574ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 401 1.633ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.577ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 401 1.037ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 401 5.470ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 5.308ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 500 1.857ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 8.803ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 15.017ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 12.351ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 5.078ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 15.071ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 14.385ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 17.912ms
+[12:00:00 PM] POST /api/v1/admin/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/gallery 403 12.154ms

@@ -1,0 +1,66 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27829 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 71617e457e3ff9373e55e8d1acf8be541280ffac clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+uploadFile called with: {
+  fileName: 'building-gallery-1.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Lobby.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 200 206.202ms
+uploadFile called with: {
+  fileName: 'Roof.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+uploadFile called with: {
+  fileName: 'Stairs.png',
+  ownerId: '6afd5935cb73743928a01de2',
+  documentType: 'OTHER',
+  actualDocumentType: 'OTHER',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e30/gallery 200 42.551ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 400 17.052ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2f/gallery 403 13.224ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 401 0.469ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 401 2.051ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 401 4.000ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.466ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 401 0.915ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 401 4.764ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 4.683ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 500 1.837ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 6.754ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 9.671ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 11.929ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 11.423ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 7.083ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 11.665ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 10.931ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2e/gallery 403 10.677ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2f/gallery 403 10.786ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/6afd5936cb73743928a01e2f/gallery 404 13.304ms

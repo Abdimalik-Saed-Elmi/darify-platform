@@ -1,0 +1,46 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w107c_pics port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git f66a1211c0bc803deb374bb74f7b54cd15fd6b47 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+uploadFile called with: {
+  fileName: 'building-cover.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'LOGO',
+  actualDocumentType: 'LOGO',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 200 89.058ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/ccwwmoe4l09mbf6a3kjqwx3tt/image 400 26.965ms
+uploadFile called with: {
+  fileName: 'Front.png',
+  ownerId: 'ccahlpnpxrisdr59plrc3z68r',
+  documentType: 'LOGO',
+  actualDocumentType: 'LOGO',
+  spacesBucket: 'skyport-documents',
+  spacesEndpoint: 'https://fra1.digitaloceanspaces.com',
+  spacesRegion: 'fra1',
+  spacesConfigured: ''
+}
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/ccwwmoe4l09mbf6a3kjqwx3tt/image 200 49.970ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cr1wjvcbi9b6u9ss4ikml5dv7/image 403 13.473ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 401 0.698ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 401 1.868ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 401 2.624ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.561ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 401 1.040ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 401 5.360ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 9.729ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 500 2.522ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 6.136ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 21.326ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 11.803ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 17.636ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 5.525ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 11.381ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 11.403ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cly3qbwqh7s4uxqlvis1gg9ah/image 403 18.986ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cr1wjvcbi9b6u9ss4ikml5dv7/image 403 11.949ms
+[12:00:00 PM] POST /api/v1/manager/buildings/upload/cr1wjvcbi9b6u9ss4ikml5dv7/image 404 14.007ms
