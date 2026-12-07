@@ -70,7 +70,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
 import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROUTES, FACILITY_LIST_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
-import { BUILDING_BY_ID_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
+import { BUILDING_BY_ID_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
 
@@ -141,6 +141,8 @@ const HANDED_OVER_TO_NEST = [
   ...[BUILDING_BY_ID_ROUTES.admin, BUILDING_BY_ID_ROUTES.branches].map((p) => `DELETE ${relative(p)}`),
   // #107 (B5): PUT /buildings/:buildingId left the same two admin routers.
   ...[BUILDING_BY_ID_ROUTES.admin, BUILDING_BY_ID_ROUTES.branches].map((p) => `PUT ${relative(p)}`),
+  // #107 (B2/B3): the cover and gallery uploads left the same two admin routers.
+  ...[BUILDING_PICTURE_ROUTES.cover.admin, BUILDING_PICTURE_ROUTES.cover.branches, BUILDING_PICTURE_ROUTES.gallery.admin, BUILDING_PICTURE_ROUTES.gallery.branches].map((p) => `POST ${relative(p)}`),
   /* #106: GET /persons, POST /persons and GET /persons/:personId left too (persons-handover.test.ts). */
   `GET ${relative(PERSON_LIST_ROUTE)}`,
   `POST ${relative(PERSON_CREATE_ROUTE)}`,

@@ -27,6 +27,8 @@ const nest = new NestBuildingController(
   undefined as never,
   undefined as never,
   new UpdateBuilding(new PrismaBuildingRepository(), new AuditLogBuildingTrail(), { readOnlyReason: async () => null }),
+  undefined as never,
+  undefined as never,
 );
 const updateBuilding = (req: never, res: never) => nest.update(req, res);
 

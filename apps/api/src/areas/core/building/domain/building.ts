@@ -22,7 +22,11 @@ export type BuildingRuleCode =
   | "EMPTY_EDIT"
   | "HEAD_OFFICE_TAKEN"
   | "PIN_INVALID"
-  | "PIN_OUT_OF_COUNTRY";
+  | "PIN_OUT_OF_COUNTRY"
+  | "NO_PICTURE"
+  | "PICTURE_TOO_LARGE"
+  | "PICTURE_NOT_STORED"
+  | "NO_UPLOADER";
 
 /** A refusal by rule, with the HTTP status a caller that speaks HTTP answers it with. */
 export class BuildingRuleError extends Error {
@@ -157,3 +161,34 @@ export function countryAfterEdit(edit: BuildingEdit, current: string | null | un
 
 /** A pin change as the audit row's metadata records it: the reading before and after. */
 export type BuildingPinChange = { before: { latitude: number; longitude: number; accuracyM: number | null } | null; after: { latitude: number; longitude: number; accuracyM: number | null } | null };
+
+/**
+ * A PICTURE AS A REQUEST CARRIES IT (#107, B2/B3): one file part of the form, as multer read it. The bytes
+ * travel with it, because the store keeps them (or, with no object store, the browser URL is made of them).
+ */
+export type BuildingPicture = { fieldname: string; originalname: string; mimetype: string; size: number; buffer: Buffer };
+
+/** The cover is the first part named image, file or logo (uploadBuildingImage at the pinned ref). */
+export function coverPictureOf(parts: readonly BuildingPicture[]): BuildingPicture | undefined {
+  return parts.find((f) => f.fieldname === "image" || f.fieldname === "file" || f.fieldname === "logo");
+}
+
+/** Gallery pictures are every part named gallery or file, or starting gallery_ or document_, in part order. */
+export function galleryPicturesOf(parts: readonly BuildingPicture[]): BuildingPicture[] {
+  return parts.filter((f) => f.fieldname === "gallery" || f.fieldname === "file" || f.fieldname.startsWith("gallery_") || f.fieldname.startsWith("document_"));
+}
+
+export const COVER_MAX_BYTES = 5 * 1024 * 1024;
+export const GALLERY_PICTURE_MAX_BYTES = 2 * 1024 * 1024;
+export const NO_COVER_PICTURE = "No image file uploaded";
+export const NO_GALLERY_PICTURES = "No gallery files uploaded";
+export const COVER_TOO_LARGE = "Building image must be 5MB or smaller";
+
+export function isCoverTooLarge(p: BuildingPicture): boolean {
+  return p.size > COVER_MAX_BYTES;
+}
+
+/** The first gallery picture over the limit, if any. */
+export function galleryPictureTooLarge(pictures: readonly BuildingPicture[]): BuildingPicture | undefined {
+  return pictures.find((f) => f.size > GALLERY_PICTURE_MAX_BYTES);
+}
