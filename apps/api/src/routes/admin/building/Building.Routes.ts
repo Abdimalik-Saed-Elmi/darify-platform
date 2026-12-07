@@ -10,7 +10,6 @@ import {
   getBuildingById,
   getBuildingLocation,
   getBuildingReport,
-  toggleBuildingStatus,
   updateBuilding,
   uploadBuildingGallery,
   uploadBuildingImage,
@@ -64,7 +63,8 @@ function buildCoreRoutes(
   router.get(`/${id}/report`, getBuildingReport);
   // brief 17: the map pin read (R10-C5); the canonical and manager routers only, not the legacy /branches alias.
   if (!useBranchId) router.get(`/${id}/location`, getBuildingLocation);
-  router.patch(`/${id}/toggle-status`, toggleBuildingStatus);
+  // #107: PATCH /:id/toggle-status left all three routers this factory builds for NestJS
+  // (src/areas/core/building, wired in src/routes/nest/ported-routes.ts).
   router.get(`/${id}`, getBuildingById);
   router.put(`/${id}`, updateBuilding);
   router.delete(`/${id}`, deleteBuilding);

@@ -10,6 +10,10 @@ import { requireManagerScope } from "@/utils/manager-scope";
 import { handBackAsNodeMadeIt } from "@/gateway/hand-back";
 import { FacilityModule } from "@/areas/core/facility/facility.module";
 import { FACILITY_BULK_CREATE_ROUTES, FACILITY_CREATE_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
+import { HttpAdapterHost } from "@nestjs/core";
+import { undecodableParamOf } from "@/gateway/undecodable-param";
+import { BuildingModule } from "@/areas/core/building/building.module";
+import { BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { companyWritability } from "@/areas/platform/access/company-writability";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
@@ -66,25 +70,38 @@ export class PortedRoutesModule implements NestModule {
   static register(input: PortedRoutesInput): DynamicModule {
     return {
       module: PortedRoutesModule,
-      imports: [FacilityModule.register({ companyWritability })],
+      imports: [FacilityModule.register({ companyWritability }), BuildingModule.register({ companyWritability })],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
   }
 
-  constructor(@Inject(PORTED_ROUTES_INPUT) private readonly input: PortedRoutesInput) {}
+  constructor(
+    @Inject(PORTED_ROUTES_INPUT) private readonly input: PortedRoutesInput,
+    @Inject(HttpAdapterHost) private readonly adapterHost: HttpAdapterHost,
+  ) {}
 
   configure(consumer: MiddlewareConsumer): void {
     const input = this.input;
     const authn = input.authenticate ?? authenticate;
     const admin = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN)]);
     const manager = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope]);
+    // #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
+    // (src/gateway/undecodable-param.ts). Path-less, on the gateway's own Express instance, ahead of every layer the
+    // consumer binds below - configure() runs before Nest registers a layer.
+    const gateway = this.adapterHost.httpAdapter.getInstance() as { use: (step: ReturnType<typeof undecodableParamOf>) => void };
+    gateway.use(undecodableParamOf(admin, [BUILDING_TOGGLE_STATUS_ROUTES.admin, BUILDING_TOGGLE_STATUS_ROUTES.branches]));
+    gateway.use(undecodableParamOf(manager, [BUILDING_TOGGLE_STATUS_ROUTES.manager]));
     consumer.apply(admin).forRoutes(
       { path: FACILITY_CREATE_ROUTES.admin, method: RequestMethod.POST },
       { path: FACILITY_BULK_CREATE_ROUTES.admin, method: RequestMethod.POST },
+      // #107: the canonical /buildings router and its legacy /branches alias sat behind the same admin guards.
+      { path: BUILDING_TOGGLE_STATUS_ROUTES.admin, method: RequestMethod.PATCH },
+      { path: BUILDING_TOGGLE_STATUS_ROUTES.branches, method: RequestMethod.PATCH },
     );
     consumer.apply(manager).forRoutes(
       { path: FACILITY_CREATE_ROUTES.manager, method: RequestMethod.POST },
       { path: FACILITY_BULK_CREATE_ROUTES.manager, method: RequestMethod.POST },
+      { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH },
     );
   }
 }

@@ -942,71 +942,7 @@ export const deleteBuilding = async (req: Request, res: Response) => {
   }
 };
 
-export const toggleBuildingStatus = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-
-    const buildingId = resolveBuildingId(req);
-    if (!buildingId) {
-      return res.status(400).json({ success: false, error: "ID required" });
-    }
-    if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
-
-    const label = resourceLabel(req);
-
-    const building = await prisma.building.findFirst({
-      where: {
-        id: buildingId,
-        companyId,
-        isDeleted: false,
-      },
-    });
-
-    if (!building) {
-      return res.status(404).json({
-        success: false,
-        error: `${label} not found`,
-      });
-    }
-
-    const updated = await prisma.building.update({
-      where: { id: buildingId },
-      data: { isActive: !building.isActive },
-      omit: BUILDING_ADDRESS_ID_OMIT,
-    });
-    // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
-    await rebuildBuildingAddressFields(prisma, [updated]);
-
-    await createAuditLog({
-      action: "UPDATE",
-      entityType: "BUILDING",
-      entityId: buildingId,
-      oldData: building,
-      newData: updated,
-      description: `Toggled building status: ${building.name}`,
-      ipAddress: req.ip,
-      userAgent: req.get("User-Agent"),
-      userId: req.user?.id,
-      userName: req.user?.name,
-      userEmail: req.user?.email,
-      userRole: req.user?.role,
-      companyId,
-    });
-
-    return res.status(200).json({
-      success: true,
-      data: updated,
-      message: `${label} ${updated.isActive ? "activated" : "deactivated"}`,
-    });
-  } catch (error) {
-    logger.error("Error toggling building status:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Failed to toggle building status",
-    });
-  }
-};
+// #107: toggleBuildingStatus moved to NestJS - src/areas/core/building/application/toggle-building-status.ts.
 
 export const getBuildingReport = async (req: Request, res: Response) => {
   try {
