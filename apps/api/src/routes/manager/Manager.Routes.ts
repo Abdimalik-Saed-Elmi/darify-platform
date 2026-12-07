@@ -11,9 +11,8 @@ import {
 import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinancialsController";
 
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
-import { managerBuildingCoreRoutes, buildingUnitsRoutes } from "@/routes/admin/building/Building.Routes";
+import { managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
-import unitCompanyRoutes from "@/routes/admin/unit/UnitCompany.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
@@ -85,10 +84,10 @@ router.use("/tenants", tenantRoutes);
 router.use("/maintenance-requests", maintenanceCompanyRoutes);
 // Round 10 H2: the SMS section, read-only, scoped to the manager's Buildings.
 router.use("/sms", smsManagerRoutes);
-router.use("/units", unitCompanyRoutes);
+// #108: /units is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 
 router.use("/buildings", managerBuildingCoreRoutes);
-router.use("/buildings/:buildingId/units", buildingUnitsRoutes);
+// #108: /buildings/:buildingId/units is served by NestJS, every route of it.
 router.use(
   "/buildings/:buildingId/maintenance-requests",
   buildingMaintenanceRoutes,

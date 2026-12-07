@@ -79,7 +79,8 @@ const INVENTABLE_REQUIRED: Readonly<Record<string, Readonly<Record<string, unkno
     /*
      * Checked before it was put here: `floorNumber` is VALIDATED and never branched on. The only
      * production reads are `floorNumber < 1` and `floorNumber > buildingFloors` in
-     * BuildingUnitController, plus two places that pass it straight through to a response. So 1 is a
+     * BuildingUnitController (since #108 the unit domain, src/areas/core/unit/domain/unit.ts), plus two places
+     * that pass it straight through to a response. So 1 is a
      * valid floor and no answer moves.
      *
      * The field this is NOT followed by is `stateChangedAt`, which was the next largest at 54 and

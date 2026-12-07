@@ -409,7 +409,7 @@ export function managerVisibleUsersWhere(
           some: {
             isDeleted: false,
             // SECURITY #150 item 2: none FIRST - the same MongoDB $lookup-alias rule as
-            // managerTenantVisibleWhere above. Do not reorder; pinned by manager-scope-arms.mongo.test.ts.
+            // managerTenantVisibleWhere above. Do not reorder; pinned by manager-visible-users-arms.mongo.test.ts.
             OR: [
               {
                 leaseTenants: {

@@ -4,7 +4,7 @@
  * Ticket 21's first criterion: "The comparator enumerates the route table itself, from the same
  * `router.<verb>` registrations the application registers, and never a chosen sample." So this
  * walks the Express router stack of the running harness server, which mounts the application's own
- * `buildingCoreRoutes` and `buildingUnitsRoutes` at the paths src/routes/admin/index.ts mounts
+ * `buildingCoreRoutes` and (until #108 moved them to NestJS) `buildingUnitsRoutes` at the paths src/routes/admin/index.ts mounts
  * them. Add a route to the application and this enumeration grows by itself; that is what the
  * coverage plant (HARNESS_PLANT_ROUTE=1) exists to prove.
  *

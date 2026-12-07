@@ -1,0 +1,1 @@
+[{"route":"PUT /api/v1/admin/buildings/:buildingId/units/:unitId","run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}}]

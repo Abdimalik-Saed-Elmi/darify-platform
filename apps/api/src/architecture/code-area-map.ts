@@ -195,7 +195,6 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/unit-numbering.ts",
     "src/utils/unit-order.ts",
     "src/utils/unit-place.ts",
-    "src/utils/unit-type-attrs.ts",
     "src/utils/building-access.ts",
   ),
   ...r("platform",

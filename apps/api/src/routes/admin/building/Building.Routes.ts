@@ -8,14 +8,6 @@ import {
   getBuildingLocation,
   getBuildingReport,
 } from "@/controller/admin/building/BuildingController";
-import {
-  createUnit,
-  createUnitsBulk,
-  deleteUnit,
-  getUnitById,
-  listUnits,
-  updateUnit,
-} from "@/controller/admin/building/BuildingUnitController";
 
 // ----- brief 17 -----
 // Core cannot read the Company, so its country (the building pin's default, R10-C3) is handed in here.
@@ -67,15 +59,5 @@ export const managerBuildingCoreRoutes = buildCoreRoutes(false, {
 /** Legacy `/api/v1/admin/branches` routes (same handlers, `:branchId` param) */
 export const branchCoreRoutes = buildCoreRoutes(true);
 
-function buildUnitsRoutes(): Router {
-  const router = Router({ mergeParams: true });
-  router.get("/", listUnits);
-  router.post("/bulk", createUnitsBulk);
-  router.post("/", createUnit);
-  router.get("/:unitId", getUnitById);
-  router.put("/:unitId", updateUnit);
-  router.delete("/:unitId", deleteUnit);
-  return router;
-}
-
-export const buildingUnitsRoutes = buildUnitsRoutes();
+// #108: the units router (buildUnitsRoutes, mounted at /admin/buildings/:buildingId/units, /admin/branches/:branchId/units
+// and /manager/buildings/:buildingId/units) is deleted - every unit route is served by NestJS (src/areas/core/unit).

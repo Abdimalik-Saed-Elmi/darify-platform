@@ -23,7 +23,7 @@
     },
     "scripts/golden-master/run.ts": {
       "decision": "split",
-      "reason": "scenario.ts reaches two module handlers with different fates: OwnershipController's write (class MONEY, Phase 3) and UnitCompanyController's list and detail reads (Phase 2).",
+      "reason": "scenario.ts reaches two module handlers with different fates: OwnershipController's write (class MONEY, Phase 3) and the unit list and detail reads (Phase 2; NestJS since #108).",
       "parts": [
         {
           "part": "ownership-writes",
@@ -41,8 +41,8 @@
             "GET /api/v1/admin/units",
             "GET /api/v1/admin/units/:unitId"
           ],
-          "reason": "scenario.ts:241-244 calls UnitCompanyController.listCompanyUnits and makeGetCompanyUnitById for the unit screens. The NestJS port runs on PostgreSQL only (owner ruling Q2) and the golden master is MongoDB-only, so the golden master cannot call the ported handler. In the PR that deletes these two handlers, the golden master stops calling them.",
-          "fallback": "Named, not silent: the two screens ('unit list', 'unit detail') leave the canonical output in that PR, declared by name in golden-master/expected-differences.json, and those reads are judged by the m2-core-admin-module lane's recording of GET /units and GET /units/:unitId at the pinned ref."
+          "reason": "scenario.ts calls the unit list and unit detail screens. Owner ruling on #108: the golden master's unit list and unit detail screens are re-pointed at the NestJS routes IN THE SAME PR that deletes the Express unit reads, so the screen check never goes dark. #108 did that: scenario.ts now calls the NestJS UnitController (scripts/golden-master/unit-screens.ts), built with the services and ports the unit module and the composition root bind, on whichever Prisma client is active - MongoDB for the golden master. UnitCompanyController.ts is deleted.",
+          "fallback": "None needed: the two screens ('unit list', 'unit detail') stay in the canonical output, answered by NestJS. The reads are judged on PostgreSQL by the m2-core-admin-module lane too (GET /units and GET /units/:unitId, claimed as ported)."
         }
       ]
     },
@@ -226,6 +226,26 @@
         "how": "As retake-tenancy-people.sh: generates the module half's recording at the pinned worktree (RETAKE_LANE=m2-tenancy-people-module)."
       }
     },
+    "scripts/postgres-boot/evidence-108/m2-core-admin-module/as-run.sh": {
+      "decision": "keep-pinned",
+      "reason": "#108 evidence: the commands that produced the committed read-lane reports beside it (m2-core-admin-module at the port's HEAD, both comparator runs, with the unit reads on NestJS). It runs retake-core-admin.sh, so it is pinned as that script is.",
+      "pinned": {
+        "lane": "m2-core-admin-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-admin-module/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "Run with RETAKE_LANE=m2-core-admin-module against the pinned worktree to (re)generate the module half's recording; on main that half replays it. m2-core-admin-rest runs on main as today."
+      }
+    },
+    "scripts/postgres-boot/evidence-108/m2-core-manager-module/as-run.sh": {
+      "decision": "keep-pinned",
+      "reason": "#108 evidence: the commands that produced the committed read-lane reports beside it (m2-core-manager-module at the port's HEAD, both comparator runs, with the unit reads on NestJS). It runs retake-core-manager.sh, so it is pinned as that script is.",
+      "pinned": {
+        "lane": "m2-core-manager-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-manager-module/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "Run with RETAKE_LANE=m2-core-manager-module against the pinned worktree to (re)generate the module half's recording; m2-core-manager-rest (#121) runs on main."
+      }
+    },
     "scripts/m2/retake-utility-billing.sh": {
       "decision": "stays",
       "reason": "The m2-utility-billing lane from nothing; names run.ts and the harness by path.",
@@ -347,7 +367,8 @@
     },
     "src/architecture/brief11-s5-kernel.test.ts": {
       "decision": "move",
-      "reason": "Asserts BY PATH that UnitCompany.Routes.ts is a composition root and UnitCompanyController.ts resolves to area core (K-C6). Deleting either makes real()/resolve() fail. Re-pointed at the NestJS units module files: the same two claims must hold of them."
+      "reason": "Asserts BY PATH that UnitCompany.Routes.ts is a composition root and UnitCompanyController.ts resolves to area core (K-C6). Deleting either makes real()/resolve() fail. Re-pointed at the NestJS units module files: the same two claims must hold of them.",
+      "noLongerReaches": "#108 deleted UnitCompany.Routes.ts and UnitCompanyController.ts and re-pointed this test, as decided: K-C6 is asserted of src/routes/nest/ported-routes.ts (the composition root that binds the units module's ports) and of src/areas/core/unit/application/read-units.ts (which resolves to area core). It reads no Express router or handler of the module any more."
     },
     "src/architecture/composition-root.test.ts": {
       "decision": "move",
@@ -390,11 +411,13 @@
     },
     "src/controller/admin/sales/TitleController.private-acl.test.ts": {
       "decision": "move",
-      "reason": "Sales' private-ACL test also drives UnitCompanyController's document handlers to prove a unit document and a title deed get the same private URL treatment. The unit half is re-pointed at the NestJS units handler when UnitCompanyController is deleted; the sales half is unchanged."
+      "reason": "Sales' private-ACL test also drives UnitCompanyController's document handlers to prove a unit document and a title deed get the same private URL treatment. The unit half is re-pointed at the NestJS units handler when UnitCompanyController is deleted; the sales half is unchanged.",
+      "noLongerReaches": "#108 deleted UnitCompanyController.ts; the unit half of this test now drives the NestJS units module (GetCompanyUnit with PrismaUnitRepository and pmUnitFacts) for the same private-URL claim, so it reaches no Express unit handler. The sales half is unchanged."
     },
     "src/controller/admin/unit/UnitCompanyController.photo.test.ts": {
       "decision": "move",
-      "reason": "Unit tests of the unit photo handlers and that they share BuildingController's URL rule. Moved with the handlers into the NestJS units module."
+      "reason": "Unit tests of the unit photo handlers and that they share BuildingController's URL rule. Moved with the handlers into the NestJS units module.",
+      "movedTo": ["src/areas/core/unit/application/unit-pictures.photo.test.ts"]
     },
     "src/controller/manager/manager-pm-scope.b17.test.ts": {
       "decision": "move",
@@ -442,9 +465,13 @@
       "decision": "move",
       "reason": "Issue #106's proof for GET /persons, POST /persons and GET /persons/:personId (the admin mount, the only one with /persons), now served by NestJS: the shape of facilities-rest-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/persons.json, recorded from the Express routes at the pinned ref 8c2224c1 (the last commit with them) and never re-recorded after the deletion; its neighbours still on Express are POST /persons/:personId/owner-login (platform's) and GET /unit-types. #105 moved GET /unit-types to NestJS; the scenario keeps its pinned name and still equals the Express answer recorded at the pin."
     },
+    "src/gateway/units-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #108's proof for every unit route - the six building-unit routes on their three registrations (/admin/buildings/:buildingId/units, /admin/branches/:branchId/units, /manager/buildings/:buildingId/units) and GET /units, GET /units/:unitId, POST /units/bulk-assign-type and the two picture uploads on both mounts - now served by NestJS: the shape of unit-types-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/units.json, recorded from the Express routes at the pinned ref (the last commit with them) and never re-recorded after the deletion; it carries what the write comparator cannot send (a body naming a Unit or a unit type by id: every bulk-assign 2xx, every create and edit with a unitTypeId), and after each Management Charge write it replays the Owner's Units tab (GET /owners/:ownerId/units, still on Express) on the same database. Its neighbours still on Express are PATCH /units/:unitId (the legacy 404) and GET /units/:unitId/history."
+    },
     "src/gateway/unit-types-handover.test.ts": {
       "decision": "move",
-      "reason": "Issue #105's proof for every unit-type route on both mounts (GET and POST /unit-types, POST /unit-types/bulk, GET, PUT and DELETE /unit-types/:unitTypeId), now served by NestJS: the shape of facilities-rest-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/unit-types.json, recorded from the Express routes at the pinned ref 52ed5fba (the last commit with them) and never re-recorded after the deletion; after each Management Charge rate write it also replays the Owner's Units tab (GET /owners/:ownerId/units, still on Express) on the same database. Its neighbour still on Express is GET /units."
+      "reason": "Issue #105's proof for every unit-type route on both mounts (GET and POST /unit-types, POST /unit-types/bulk, GET, PUT and DELETE /unit-types/:unitTypeId), now served by NestJS: the shape of facilities-rest-handover.test.ts. It reaches the module's surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/unit-types.json, recorded from the Express routes at the pinned ref 52ed5fba (the last commit with them) and never re-recorded after the deletion; after each Management Charge rate write it also replays the Owner's Units tab (GET /owners/:ownerId/units, still on Express) on the same database. Its neighbour GET /units was on Express when it was recorded; since #108 NestJS answers it, and the answer still equals the recording."
     },
     "src/gateway/post-facilities-handover.test.ts": {
       "decision": "move",

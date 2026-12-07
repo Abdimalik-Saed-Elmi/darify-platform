@@ -26,8 +26,10 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { listCompanyUnits } from "@/controller/admin/unit/UnitCompanyController";
-import { listUnits } from "@/controller/admin/building/BuildingUnitController";
+import { UnitController } from "@/areas/core/unit/presentation/unit.controller";
+import { ListBuildingUnits, ListCompanyUnits } from "@/areas/core/unit/application/read-units";
+import { PrismaUnitRepository } from "@/areas/core/unit/infrastructure/prisma-unit.repository";
+import { pmUnitFacts } from "@/areas/pm/unit-facts";
 import { getAllBuildings, getBuildingById, getBuildingReport } from "@/controller/admin/building/BuildingController";
 import { listOwners } from "@/controller/admin/owner/OwnerController";
 import { listUnitAssignments } from "@/controller/admin/owner/UnitAssignmentController";
@@ -54,6 +56,18 @@ const ADMIN = hex(0xad);
 const HASSAN = hex(0xae);
 const D = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const NOW = new Date("2026-11-13T09:00:00Z");
+
+/*
+ * #108: the two unit lists are NestJS's (src/areas/core/unit); their Express handlers are deleted. They are driven
+ * here through the real controller with the services the module binds (the others are not reached by these tests).
+ */
+const unitRepo = new PrismaUnitRepository(pmUnitFacts);
+const unitController = new UnitController(
+  new ListBuildingUnits(unitRepo, pmUnitFacts), undefined as never, undefined as never, undefined as never, undefined as never, undefined as never,
+  new ListCompanyUnits(unitRepo, pmUnitFacts), undefined as never, undefined as never, undefined as never, undefined as never,
+);
+const listCompanyUnits = (req: Request, res: Response) => unitController.listCompany(req as never, res);
+const listUnits = (req: Request, res: Response) => unitController.list(req as never, res);
 
 type Body = { success: boolean; data: any; meta?: any; pagination?: any; error?: unknown; code?: string };
 

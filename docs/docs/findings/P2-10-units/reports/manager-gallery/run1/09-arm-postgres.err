@@ -1,0 +1,8 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+(node:14040) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+DigitalOcean Spaces not configured, using fallback file storage
+DigitalOcean Spaces not configured, using fallback file storage
+DigitalOcean Spaces not configured, using fallback file storage
+DigitalOcean Spaces not configured, using fallback file storage
+DigitalOcean Spaces not configured, using fallback file storage

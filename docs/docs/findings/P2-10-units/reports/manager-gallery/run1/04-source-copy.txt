@@ -1,0 +1,23 @@
+# read mongodb://127.0.0.1:27017/sukaan_b23_test -> write mongodb://127.0.0.1:27808/?replicaSet=p202/p202_src
+SubscriptionFeatureDefinition|read=15|wroteAndReadBack=15|landed
+SubscriptionPlan|read=4|wroteAndReadBack=4|landed
+SubscriptionPlanVersion|read=4|wroteAndReadBack=4|landed
+SubscriptionPlanFeature|read=45|wroteAndReadBack=45|landed
+Company|read=1|wroteAndReadBack=1|landed
+platform_entitlements|read=3|wroteAndReadBack=3|landed
+User|read=14|wroteAndReadBack=14|landed
+core_persons|read=8|wroteAndReadBack=8|landed
+CompanyMembership|read=1|wroteAndReadBack=1|landed
+PlatformIntegrationSettings|read=1|wroteAndReadBack=1|landed
+UnitType|read=4|wroteAndReadBack=4|landed
+core_properties|read=1|wroteAndReadBack=1|landed
+Building|read=4|wroteAndReadBack=4|landed
+StaffAssignment|read=3|wroteAndReadBack=3|landed
+Unit|read=48|wroteAndReadBack=48|landed
+Ownership|read=48|wroteAndReadBack=48|landed
+pm_rental_profiles|read=48|wroteAndReadBack=48|landed
+Facility|read=0|wroteAndReadBack=0|landed
+AuditLog|read=60|wroteAndReadBack=60|landed
+Document|read=3|wroteAndReadBack=3|landed
+# every collection landed, asserted by a count read back from the target.
+# the copy is NORMALISED: no measured optional scalar is missing from any document (gate-fixture-normalised.mjs, exit 0).

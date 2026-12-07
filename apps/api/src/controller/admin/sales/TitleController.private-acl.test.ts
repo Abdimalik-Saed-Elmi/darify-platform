@@ -24,10 +24,19 @@ vi.mock("@/lib/digitalocean-spaces", async (importOriginal) => {
 });
 
 import * as C from "./TitleController";
-import * as U from "@/controller/admin/unit/UnitCompanyController";
 import { activeCompanyCurrency } from "@/services/company-currency";
-// Kernel split K-C6 (Brief 12 integration): the Unit detail handler is composed as the route composes it.
-const getCompanyUnitById = U.makeGetCompanyUnitById({ companyCurrency: activeCompanyCurrency });
+import { GetCompanyUnit } from "@/areas/core/unit/application/read-units";
+import { PrismaUnitRepository } from "@/areas/core/unit/infrastructure/prisma-unit.repository";
+import { unitFound } from "@/areas/core/unit/presentation/unit.response";
+import { pmUnitFacts } from "@/areas/pm/unit-facts";
+// #108: the Unit page is NestJS's (src/areas/core/unit); its service is composed as the composition root composes it
+// (kernel split K-C6: the Company currency handed in), and answered through the controller's own mapper.
+const unitPage = new GetCompanyUnit(new PrismaUnitRepository(pmUnitFacts), pmUnitFacts, activeCompanyCurrency);
+const getCompanyUnitById = async (req: Request, res: Response) => {
+  const user = (req as unknown as { user: { id: string; role: string; companyId: string } }).user;
+  const data = await unitPage.execute({ actor: { userId: user.id, role: user.role, companyId: user.companyId }, companyId: user.companyId, unitId: req.params.unitId as string });
+  res.status(200).json(unitFound(data));
+};
 import { recordDocument } from "@/areas/core/document/document.service";
 import { PRIVATE_URL_TTL_SECONDS } from "@/lib/digitalocean-spaces";
 
@@ -96,7 +105,7 @@ describe("title evidence is private, signed on read (brief 9 AC)", () => {
     const doc = view.json.data.evidence[0].document;
     expect(doc.url).toBe(`${stored!.url}?signed=1&expires=${PRIVATE_URL_TTL_SECONDS}`);
 
-    // so does the Unit documents list (UnitCompanyController), which keeps its shape
+    // so does the Unit documents list (the Unit page, src/areas/core/unit), which keeps its shape
     const unitRes = await call(getCompanyUnitById, { unitId: unit.id });
     expect(unitRes.status).toBe(200);
     const listed = unitRes.json.data.documents.find((d: { id: string }) => d.id === stored!.id);
