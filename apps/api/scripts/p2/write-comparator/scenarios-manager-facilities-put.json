@@ -1,0 +1,1323 @@
+{
+  "$comment": "Issue #104: the write scenarios of PUT /api/v1/manager/facilities/:facilityId (updateCompanyFacility on Express at the pinned ref; the NestJS FacilityController at HEAD). Each :facilityId is named by the row it means - its company (by name) and its own name - and run.ts looks it up on each arm, so each arm is sent its own id (#134). The fixture holds no Facility: a scenario that CHANGES a row creates it in the same scenario (R4 masks a database-clock instant only inside the scenario that wrote it); a refusal, which changes nothing, addresses a row an earlier scenario created. Data, not code: what the scenarios must cover, the exclusions and the auxiliary requests are pinned in bindings.ts.",
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/manager/facilities/:facilityId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Facility": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "update-rename",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Sauna"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Sauna"
+              }
+            }
+          },
+          "body": {
+            "name": "  P2 Steam Room  "
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-description-and-deactivate",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the row is created IN THIS SCENARIO: R4 masks a database-clock instant only within the scenario that wrote it, so a row created by an earlier scenario carries createdAt/updatedAt the two arms wrote at different moments, and its update compares them raw (found running #134; see the PR)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Plunge Pool"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Plunge Pool"
+              }
+            }
+          },
+          "body": {
+            "description": "  closed for works  ",
+            "isActive": false
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rename-onto-existing",
+      "covers": [
+        "handler:unique-violation-409"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Gym"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Spa"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Spa"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Gym"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-html-significant-characters",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "sanitizeAll rewrites HTML-significant characters before the handler stores them; both arms must store and answer the same rewritten text",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Html"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Html"
+              }
+            }
+          },
+          "body": {
+            "name": "A & B's <Spa>",
+            "description": "\"quoted\" & <b>bold</b>"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-name-at-the-cap",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#117: a name of exactly 200 characters is accepted on edit",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Cap"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Cap"
+              }
+            }
+          },
+          "body": {
+            "name": "At the cap xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-blank-description-not-written",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the update schema's optionalTrimmed makes a blank description undefined, and the handler writes only defined keys: the stored description is kept",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Blank",
+            "description": "kept"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Blank"
+              }
+            }
+          },
+          "body": {
+            "description": "   ",
+            "isActive": false
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-over-the-cap",
+      "covers": [],
+      "why": "#117: 201 characters after trimming is refused on edit (400), and nothing is written",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "Over the cap xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-empty-body",
+      "covers": [],
+      "why": "facilityUpdateSchema's refine: at least one field",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-not-a-string",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-blank-after-trim",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-description-not-a-string",
+      "covers": [
+        "validation:description:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "description": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-isActive-not-a-boolean",
+      "covers": [
+        "validation:isActive:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "isActive": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": [
+            "P2 Array"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-soft-deleted-row",
+      "covers": [],
+      "why": "pins handler:not-found-404 (bindings.ts): the row is soft-deleted by a setup edit on both arms, the lookup still finds it on each, and the handler refuses it",
+      "setup": [
+        {
+          "model": "Facility",
+          "where": {
+            "name": "P2 Gym"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Spa Revived"
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "token": "bad-signature",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "token": "expired",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis, as src/lib/redis.ts falls back); the same token is then refused",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-no-building",
+      "covers": [],
+      "why": "requireManagerScope: the manager's one StaffAssignment is made inactive on both arms, so authenticate resolves no building and the guard answers 403 MANAGER_NO_BUILDING (pins guard:manager-scope:MANAGER_NO_BUILDING, bindings.ts)",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-building-not-found",
+      "covers": [],
+      "why": "requireManagerScope: the manager's one assigned Building is soft-deleted on both arms, so the guard finds none and answers 404 BUILDING_NOT_FOUND (pins guard:manager-scope:BUILDING_NOT_FOUND, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Bakara Plaza"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Gym"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 404,
+            "code": "BUILDING_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [
+        "handler:audit-write-fails-after-row"
+      ],
+      "why": "updateCompanyFacility changes the Facility, THEN writes the AuditLog, with no transaction: a failing audit write leaves the change and answers 500. The fault (AuditLog.create, arm-hooks.ts) holds for every request of the scenario, so the row it addresses is created here too and its own audit row fails as well: the scenario ends with the Facility inserted (and edited) and no AuditLog, which is what the tag reads",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/facilities",
+          "body": {
+            "name": "P2 Half Edited"
+          },
+          "expect": {
+            "status": 500
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/facilities/:facilityId",
+          "params": {
+            "facilityId": {
+              "model": "Facility",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Half Edited"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Half Edited Again"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}

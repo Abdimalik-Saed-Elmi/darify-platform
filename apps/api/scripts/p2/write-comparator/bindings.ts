@@ -67,49 +67,10 @@ export const BINDINGS: Record<string, Binding> = {
   },
   ...facilityBindingsOnBothMounts(),
   /*
-   * #134: the first :param routes. Their scenario files hold the scenarios that PROVED per-arm :param
-   * resolution (evidence-134/); the port of these routes adds the scenarios every remaining cover tag
-   * needs, so until then a run of either answers FAIL on coverage, by name, and never PASS.
+   * #134 made :param routes comparable; #104 ports PUT and DELETE /facilities/:facilityId on both mounts, so
+   * their scenario files are now the gate files: every derived cover tag has its scenario.
    */
-  "PUT /api/v1/admin/facilities/:facilityId": {
-    route: "PUT /api/v1/admin/facilities/:facilityId",
-    scenarios: "scripts/p2/write-comparator/scenarios-admin-facilities-put.json",
-    admits: { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" },
-    zod: facilityUpdateSchema,
-    handlerBranches: {
-      "handler:2xx": "updateCompanyFacility answers 200 (FacilityCompanyController.ts)",
-      "handler:not-found-404": "no live Facility of the actor's company has that id (findFirst with isDeleted: false) answers 404",
-      "handler:unique-violation-409": "P2002 on @@unique([companyId, name]) answers 409 (isUniqueConstraintViolation)",
-      "handler:audit-write-fails-after-row": "prisma.facility.update, THEN createAuditLog, no transaction: a failing audit write leaves the change and answers 500",
-    },
-    exclusions: {
-      "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
-      "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy: "refuse-soft-deleted-row" },
-    },
-    auxiliary: {
-      "POST /api/v1/admin/facilities": "creates the Facility the scenario then addresses: the fixture holds none",
-      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
-    },
-  },
-  "DELETE /api/v1/admin/facilities/:facilityId": {
-    route: "DELETE /api/v1/admin/facilities/:facilityId",
-    scenarios: "scripts/p2/write-comparator/scenarios-admin-facilities-delete.json",
-    admits: { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" },
-    zod: null,
-    handlerBranches: {
-      "handler:2xx": "deleteCompanyFacility answers 200 after setting isDeleted (FacilityCompanyController.ts)",
-      "handler:not-found-404": "no live Facility of the actor's company has that id (findFirst with isDeleted: false) answers 404",
-      "handler:audit-write-fails-after-row": "prisma.facility.update (isDeleted), THEN createAuditLog, no transaction: a failing audit write leaves the row deleted and answers 500",
-    },
-    exclusions: {
-      "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
-      "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy: "refuse-already-deleted" },
-    },
-    auxiliary: {
-      "POST /api/v1/admin/facilities": "creates the Facility the scenario then addresses: the fixture holds none",
-      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
-    },
-  },
+  ...facilityByIdBindingsOnBothMounts(),
 };
 
 /*
@@ -161,6 +122,60 @@ function facilityBindingsOnBothMounts(): Record<string, Binding> {
     "POST /api/v1/admin/facilities/bulk": bind("POST /api/v1/admin/facilities/bulk", "scripts/p2/write-comparator/scenarios-admin-facilities-bulk.json", ADMIN, facilityBulkCreateSchema, bulkBranches, bulkExclusions),
     "POST /api/v1/manager/facilities/bulk": bind("POST /api/v1/manager/facilities/bulk", "scripts/p2/write-comparator/scenarios-manager-facilities-bulk.json", MANAGER, facilityBulkCreateSchema, { ...bulkBranches, ...managerScope }, { ...bulkExclusions, ...managerScopePinned }),
   };
+}
+
+/*
+ * #104: PUT AND DELETE /facilities/:facilityId ON BOTH MOUNTS. One Express router served both (FacilityCompany.Routes.ts),
+ * so a route's two bindings differ only in the mount's guard chain, exactly as facilityBindingsOnBothMounts' do.
+ * The 404 a missing or soft-deleted row answers has no tag kind in run.ts tagMet, so it is excluded WITH the
+ * scenario that pins it; so are the manager mount's two scope refusals.
+ */
+function facilityByIdBindingsOnBothMounts(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const managerScopePinned = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
+    "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
+  };
+  const putBranches = {
+    "handler:2xx": "updateCompanyFacility answers 200 (FacilityCompanyController.ts at the pinned ref; NestJS FacilityController at HEAD)",
+    "handler:not-found-404": "no live Facility of the actor's company has that id (findFirst with isDeleted: false) answers 404",
+    "handler:unique-violation-409": "P2002 on @@unique([companyId, name]) answers 409 (isUniqueConstraintViolation)",
+    "handler:audit-write-fails-after-row": "prisma.facility.update, THEN createAuditLog, no transaction: a failing audit write leaves the change and answers 500",
+  };
+  const deleteBranches = {
+    "handler:2xx": "deleteCompanyFacility answers 200 after setting isDeleted (FacilityCompanyController.ts at the pinned ref; NestJS FacilityController at HEAD)",
+    "handler:not-found-404": "no live Facility of the actor's company has that id (findFirst with isDeleted: false) answers 404",
+    "handler:audit-write-fails-after-row": "prisma.facility.update (isDeleted), THEN createAuditLog, no transaction: a failing audit write leaves the row deleted and answers 500",
+  };
+  const notFound = (pinnedBy: string) => ({ "handler:not-found-404": { reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy } });
+  const aux = (mount: "admin" | "manager") => ({
+    [`POST /api/v1/${mount}/facilities`]: "creates the Facility the scenario then addresses: the fixture holds none",
+    "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+  });
+  const bind = (verb: "PUT" | "DELETE", mount: "admin" | "manager"): Binding => {
+    const route = `${verb} /api/v1/${mount}/facilities/:facilityId`;
+    return {
+      route,
+      scenarios: `scripts/p2/write-comparator/scenarios-${mount}-facilities-${verb.toLowerCase()}.json`,
+      admits: mount === "admin" ? ADMIN : MANAGER,
+      zod: verb === "PUT" ? facilityUpdateSchema : null,
+      handlerBranches: { ...(verb === "PUT" ? putBranches : deleteBranches), ...(mount === "manager" ? managerScope : {}) },
+      exclusions: {
+        "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+        ...notFound(verb === "PUT" ? "refuse-soft-deleted-row" : "refuse-already-deleted"),
+        ...(mount === "manager" ? managerScopePinned : {}),
+      },
+      auxiliary: aux(mount),
+    };
+  };
+  const out: Record<string, Binding> = {};
+  for (const verb of ["PUT", "DELETE"] as const) for (const mount of ["admin", "manager"] as const) out[`${verb} /api/v1/${mount}/facilities/:facilityId`] = bind(verb, mount);
+  return out;
 }
 
 // ---- the derivations ------------------------------------------------------------------------------------
