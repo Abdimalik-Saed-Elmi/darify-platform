@@ -19,6 +19,8 @@ import {
 import { companyWritability } from "@/areas/platform/access/company-writability";
 import { PersonModule } from "@/areas/core/person/person.module";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
+import { UnitTypeModule } from "@/areas/core/unit-type/unit-type.module";
+import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -103,6 +105,21 @@ function personRoutes(): Array<{ path: string; method: RequestMethod }> {
 }
 
 /**
+ * #105: every unit-type route of one mount (UnitTypeCompany.Routes.ts served both). Each pair bound EXACTLY ONCE,
+ * HEAD not of its own - as facilityRoutesOf says.
+ */
+function unitTypeRoutesOf(mount: "admin" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: UNIT_TYPE_ROUTES[mount], method: RequestMethod.GET },
+    { path: UNIT_TYPE_BULK_ROUTES[mount], method: RequestMethod.POST },
+    { path: UNIT_TYPE_ROUTES[mount], method: RequestMethod.POST },
+    { path: UNIT_TYPE_BY_ID_ROUTES[mount], method: RequestMethod.GET },
+    { path: UNIT_TYPE_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+    { path: UNIT_TYPE_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+  ];
+}
+
+/**
  * #104: A MALFORMED PERCENT-ESCAPE WHERE :facilityId STANDS. In the legacy app helmet, CORS and the rate limiter
  * ran at app level and the mount's guards at mount level, BEFORE the facility router's `/:facilityId` layer
  * failed to decode the segment (Express 4 decode_param: URIError "Failed to decode param '<raw>'", status 400,
@@ -139,7 +156,7 @@ export class PortedRoutesModule implements NestModule {
   static register(input: PortedRoutesInput): DynamicModule {
     return {
       module: PortedRoutesModule,
-      imports: [FacilityModule.register({ companyWritability }), PersonModule.register({ companyWritability })],
+      imports: [FacilityModule.register({ companyWritability }), PersonModule.register({ companyWritability }), UnitTypeModule.register({ companyWritability })],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
   }
@@ -163,7 +180,10 @@ export class PortedRoutesModule implements NestModule {
     // #106: the same step for /persons/<raw> - the legacy Person router's `/:personId` layer failed the decode for
     // every method after the admin mount's chain, as the facility router's did (recorded in persons-handover.test.ts).
     gateway.use(undecodableIdOf(admin, PERSON_LIST_ROUTE));
-    consumer.apply(admin).forRoutes(...facilityRoutesOf("admin"), ...personRoutes());
-    consumer.apply(manager).forRoutes(...facilityRoutesOf("manager"));
+    // #105: and for /unit-types/<raw> on both mounts (recorded in unit-types-handover.test.ts).
+    gateway.use(undecodableIdOf(admin, UNIT_TYPE_ROUTES.admin));
+    gateway.use(undecodableIdOf(manager, UNIT_TYPE_ROUTES.manager));
+    consumer.apply(admin).forRoutes(...facilityRoutesOf("admin"), ...personRoutes(), ...unitTypeRoutesOf("admin"));
+    consumer.apply(manager).forRoutes(...facilityRoutesOf("manager"), ...unitTypeRoutesOf("manager"));
   }
 }

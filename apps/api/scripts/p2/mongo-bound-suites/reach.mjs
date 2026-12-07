@@ -76,7 +76,7 @@ export const MODULE_ROUTER_FILES = [
   "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts",
   "src/routes/admin/unit/OwnershipById.Routes.ts",
   "src/routes/admin/unit/UnitHandover.Routes.ts",
-  "src/routes/admin/unit-type/UnitTypeCompany.Routes.ts",
+  // #105: src/routes/admin/unit-type/UnitTypeCompany.Routes.ts is deleted; the unit-type routes are NestJS's.
   // #104: src/routes/admin/facility/FacilityCompany.Routes.ts is deleted; the facility routes are NestJS's.
   "src/routes/admin/person/Person.Routes.ts",
 ];
@@ -89,7 +89,6 @@ export const MODULE_ROUTER_EXPORTS = {
   "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts": ["default"],
   "src/routes/admin/unit/OwnershipById.Routes.ts": ["default"],
   "src/routes/admin/unit/UnitHandover.Routes.ts": ["unitHandoverRoutes", "unitHistoryRoutes"],
-  "src/routes/admin/unit-type/UnitTypeCompany.Routes.ts": ["default"],
   "src/routes/admin/person/Person.Routes.ts": ["default"],
 };
 
