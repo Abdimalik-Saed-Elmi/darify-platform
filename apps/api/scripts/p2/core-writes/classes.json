@@ -321,6 +321,26 @@
         "AuditLog",
         "MaintenanceRequest"
       ]
+    },
+    "OV1": {
+      "what": "grant an override to a Company (a discount in money or per cent, or extra buildings)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes CompanyOverride.amount (MONEY) or .percent (BASIS_POINTS) or .buildings: what computeBilling takes off, or adds to, what the Company is charged (company-override.service.ts). Platform billing: posts nothing to any book. #153, the first Phase 3 write (M4)",
+      "planModels": [
+        "AuditLog",
+        "CompanyOverride"
+      ]
+    },
+    "OV2": {
+      "what": "revoke an override",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes revokedAt, revokedById and revokedReason, no money column; but a revoked override stops counting, so the Company is charged without that discount or grant from then on (computeBilling). #153 (M4)",
+      "planModels": [
+        "AuditLog",
+        "CompanyOverride"
+      ]
     }
   },
   "routes": {

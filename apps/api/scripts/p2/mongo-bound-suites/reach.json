@@ -41,19 +41,19 @@
     }
   },
   "totals": {
-    "entries": 91,
-    "vitest": 38,
+    "entries": 92,
+    "vitest": 39,
     "harness": 49,
     "outsideApi": 4,
     "direct": 15,
-    "mount": 58,
+    "mount": 59,
     "http": 17,
     "path": 1,
     "mountNamingModuleRoutes": 48,
-    "mountNamingNoModuleRoute": 10,
+    "mountNamingNoModuleRoute": 11,
     "walksRoutes": 38,
     "mountNamingNoneAndWalkingNone": 4,
-    "namingOnlySegments": 6,
+    "namingOnlySegments": 7,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
@@ -261,7 +261,7 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 17,
+      "otherMounts": 16,
       "otherRouters": [
         "companyAlarmRoutes",
         "getAdminPropertyDashboard",
@@ -275,7 +275,6 @@
         "globalEntitlementRoutes",
         "globalReportRoutes",
         "moduleAccessRoutes",
-        "overridesRoutes",
         "paymentsRoutes",
         "plansRoutes",
         "platformAlarmRoutes",
@@ -3400,6 +3399,24 @@
       ],
       "moduleSegments": [
         "branches",
+        "buildings"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/gateway/overrides-handover.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [
         "buildings"
       ],
       "walksRoutes": false,

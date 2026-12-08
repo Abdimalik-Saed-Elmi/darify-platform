@@ -33,12 +33,13 @@ import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Rou
 import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
 import { unitHandoverRoutes, unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
 import personRoutes from "@/routes/admin/person/Person.Routes";
+import globalRoutes from "@/routes/global";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
-export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager" } as const;
+export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
 
 /** The module's routers, by the file and export that build them (plan section 1.1). */
 export const MODULE_ROUTERS: Array<[string, unknown]> = [
@@ -55,6 +56,10 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #105: the unit-type router is deleted - every unit-type route is served by NestJS (src/areas/core/unit-type).
   // #104: the facility router is deleted - every facility route is served by NestJS (src/areas/core/facility).
   ["routes/admin/person/Person.Routes.ts#default", personRoutes],
+  // #153 (P3-1): the Company overrides' router on the GLOBAL mount (`/selling`) was walked here at the pin, so the write
+  // comparator could read the two writes' declared models; it is deleted - every /selling route is served by NestJS
+  // (src/areas/billing/overrides). The global mount stays walked for the neighbour net: a write that comes back under
+  // /global/selling on Express reddens the gate.
   // #110 (P2-12, plan slice 12 "inventory JSON"): the three businesses' building doors. Their eight no-money writes are
   // module writes (the write comparator's DECLARED model sets come from here); the doors' money writes and every
   // other write on the two shared routers are carved out below, each with its reason.
@@ -97,8 +102,13 @@ export const CARVED_OUT: Record<string, string> = {
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
 export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests"];
 
-/** A path under one of the module's mount prefixes, on either mount. */
-export const MODULE_PREFIX_RE = new RegExp(`^(${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})(/|$)`);
+/** #153: the module's prefixes on the global mount, for the same neighbour net. */
+export const GLOBAL_MOUNT_SEGMENTS = ["selling"];
+
+/** A path under one of the module's mount prefixes, on any mount. */
+export const MODULE_PREFIX_RE = new RegExp(
+  `^((${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})|${MOUNTS.global}/(${GLOBAL_MOUNT_SEGMENTS.join("|")}))(/|$)`,
+);
 
 export function buildApp(): express.Express {
   const app = express();
@@ -106,6 +116,7 @@ export function buildApp(): express.Express {
   app.use(express.urlencoded({ extended: true, limit: "50mb" }));
   app.use(MOUNTS.admin, adminRoutes);
   app.use(MOUNTS.manager, managerRoutes);
+  app.use(MOUNTS.global, globalRoutes);
   return app;
 }
 
@@ -113,7 +124,7 @@ export type ModuleWrite = {
   key: string;
   method: string;
   path: string;
-  mount: "admin" | "manager";
+  mount: "admin" | "manager" | "global";
   router: string;
   handler: string;
   middleware: string[];
@@ -152,8 +163,8 @@ export function walkModule(app: express.Express): Walk {
       carvedOut.push({ key, reason: CARVED_OUT[key] });
       continue;
     }
-    const mount = r.path.startsWith(`${MOUNTS.admin}/`) ? "admin" : r.path.startsWith(`${MOUNTS.manager}/`) ? "manager" : null;
-    if (!mount) throw new Error(`a module router is mounted outside admin and manager: ${key}`);
+    const mount = r.path.startsWith(`${MOUNTS.admin}/`) ? "admin" : r.path.startsWith(`${MOUNTS.manager}/`) ? "manager" : r.path.startsWith(`${MOUNTS.global}/`) ? "global" : null;
+    if (!mount) throw new Error(`a module router is mounted outside admin, manager and global: ${key}`);
     const stack = (r.route.stack ?? []) as unknown[];
     writes.push({
       key,

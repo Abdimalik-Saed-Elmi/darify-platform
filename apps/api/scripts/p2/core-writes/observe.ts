@@ -304,6 +304,9 @@ const STEPS: Step[] = [
  *   Bakara Plaza put into sales (POST .../sales/buildings/:id/attachment, money, Express);
  *   one fixture Document made PRIVATE, so it may be title evidence.
  */
+// #153 (P3-1): the Company overrides' grant and revoke were observed by a set of their own (P2_OBSERVE_SET=global-selling)
+// at the comparator's pin (fe746ffb, and p3/153-pin2 ce589272), while their router was still on Express; the router is
+// deleted, so that set is not kept here. Their observations stay in observations.json under their own keys.
 const DOOR_ROUTERS = [
   "routes/admin/building/PmBuildingAttachment.Routes.ts#default",
   "routes/admin/association/Association.Routes.ts#default",

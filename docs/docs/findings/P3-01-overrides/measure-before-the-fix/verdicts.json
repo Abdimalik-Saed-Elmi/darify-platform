@@ -1,0 +1,1 @@
+[{"route":"POST /api/v1/global/selling/:companyId/overrides","run1":"FAIL exit=1","fixturePlanted":true,"moneyChecksumEqual":{"run1":false},"checksumSeenRed":false,"chargeProbeExit":1},{"route":"POST /api/v1/global/selling/overrides/:overrideId/revoke","run1":"FAIL exit=1","fixturePlanted":true,"moneyChecksumEqual":{"run1":true}}]

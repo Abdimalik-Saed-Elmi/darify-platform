@@ -5025,6 +5025,110 @@
         }
       ],
       "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/selling/:companyId/overrides": {
+      "order": 2001,
+      "as": "global",
+      "request": {
+        "kind": "discount_amount",
+        "amount": 25,
+        "reason": "P3-01 observed grant"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "CompanyOverride",
+          "collection": "CompanyOverride",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "amount",
+            "buildings",
+            "companyId",
+            "createdAt",
+            "createdById",
+            "endsOn",
+            "kind",
+            "percent",
+            "reason",
+            "revokedAt",
+            "revokedById",
+            "revokedReason",
+            "startsOn"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/selling/overrides/:overrideId/revoke": {
+      "order": 2002,
+      "as": "global",
+      "request": {
+        "reason": "P3-01 observed revoke"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "CompanyOverride",
+          "collection": "CompanyOverride",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "revokedAt",
+            "revokedById",
+            "revokedReason"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
     }
   },
   "businessDoors": {
@@ -5133,5 +5237,20 @@
         "moneyModelsChanged": []
       }
     ]
+  },
+  "globalSelling": {
+    "$comment": "#153 (P3-1): the Company overrides' two writes, observed in a run of their own (P2_OBSERVE_SET=global-selling) as global@gmail.com (GLOBAL_ADMIN) and merged here; their orders start at 2001.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    }
   }
 }

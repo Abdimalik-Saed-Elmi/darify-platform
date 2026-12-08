@@ -135,10 +135,13 @@ describe("the company form cannot write a building allowance", () => {
      * sentence points at and prove the path is really there, rather than trusting that it was when
      * the sentence was written.
      */
-    const router = await import("@/routes/global/overridesRoutes");
-    const layers = (router.default as unknown as { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> }).stack;
-    const paths = layers.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods)[0]} ${l.route!.path}`);
-    expect(paths, "POST /:companyId/overrides under /global/selling").toContain("post /:companyId/overrides");
+    // #153: the route is served by NestJS (src/areas/billing/overrides); read the path its controller registers the
+    // grant on, and its method, from the controller itself.
+    const { CompanyOverrideController } = await import("@/areas/billing/overrides/presentation/company-override.controller");
+    const { RequestMethod } = await import("@nestjs/common");
+    const grant = CompanyOverrideController.prototype.grant;
+    expect(Reflect.getMetadata("path", grant), "POST /:companyId/overrides under /global/selling").toBe("api/v1/global/selling/:companyId/overrides");
+    expect(Reflect.getMetadata("method", grant)).toBe(RequestMethod.POST);
   });
 });
 

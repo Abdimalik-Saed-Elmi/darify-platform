@@ -1,0 +1,1476 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/global/selling/:companyId/overrides",
+  "actors": {
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "CompanyOverride": [
+      "companyId",
+      "reason"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "grant-discount-amount",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "money off: the bill falls by 15, read back; then a discount of nothing is refused and writes nothing",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 15,
+            "reason": "  P3 loyalty  "
+          },
+          "expect": {
+            "status": 201
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/billing",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 0,
+            "reason": "P3 nothing"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BAD_VALUE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "grant-discount-percent-coerced-and-dated",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a per cent given as a string, with a start and an end: the bill takes it, read back",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_percent",
+            "percent": "12.5",
+            "startsOn": "2026-11-15T00:00:00.000Z",
+            "endsOn": "2027-06-01T00:00:00.000Z",
+            "reason": "P3 half-year promotion"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/billing",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_percent",
+            "percent": 0,
+            "reason": "P3 no per cent"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BAD_VALUE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "grant-extra-buildings",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "two more buildings: the allowance rises, the extra-building charge is gone, read back",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "extra_buildings",
+            "buildings": 2,
+            "reason": "P3 two more buildings"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/billing",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "extra_buildings",
+            "buildings": 0,
+            "reason": "P3 zero buildings"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BAD_VALUE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "grant-starting-next-year",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a grant not yet started: on the list, not on the bill",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 30,
+            "startsOn": "2027-02-01T00:00:00.000Z",
+            "reason": "P3 from February"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/billing",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "startsOn": "2027-01-01T00:00:00.000Z",
+            "endsOn": "2026-12-31T00:00:00.000Z",
+            "reason": "P3 backwards"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BAD_DATES"
+          }
+        }
+      ]
+    },
+    {
+      "name": "grant-sub-cent-amount",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "MONEY: a sub-cent amount is stored as given and summed into the discount unrounded",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 0.005,
+            "reason": "P3 half a cent"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/billing",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "reason": "P3 no amount"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "grant-every-value-sent",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "an extra-buildings grant sent with an amount and a percent too: only the kind's own value is kept",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "extra_buildings",
+            "buildings": 1,
+            "amount": 7,
+            "percent": 3,
+            "reason": "P3 only buildings kept"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/selling/:companyId/billing",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "extra_buildings",
+            "buildings": -1,
+            "reason": "P3 negative"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-amount-missing-for-money-discount",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-percent-missing-for-percent-discount",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_percent",
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-buildings-missing-for-extra-buildings",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "extra_buildings",
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-percent-over-100",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_percent",
+            "percent": 101,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-half-a-building",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "extra_buildings",
+            "buildings": 1.5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-discount-of-nothing",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 0,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BAD_VALUE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-zero-extra-buildings",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "extra_buildings",
+            "buildings": 0,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BAD_VALUE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-end-before-start",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_percent",
+            "percent": 5,
+            "startsOn": "2027-01-01T00:00:00.000Z",
+            "endsOn": "2026-12-31T00:00:00.000Z",
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400,
+            "code": "BAD_DATES"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 404,
+            "code": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "the row is written, then the audit write fails: the row stays and the answer is 500 on both",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 3,
+            "reason": "P3 no audit row"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": [
+            "discount_amount"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-kind-missing",
+      "covers": [
+        "validation:kind:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-kind-wrong-type",
+      "covers": [
+        "validation:kind:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": 5,
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-amount-wrong-type",
+      "covers": [
+        "validation:amount:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": {},
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-percent-wrong-type",
+      "covers": [
+        "validation:percent:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_percent",
+            "percent": {},
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-buildings-wrong-type",
+      "covers": [
+        "validation:buildings:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "extra_buildings",
+            "buildings": {},
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-startsOn-wrong-type",
+      "covers": [
+        "validation:startsOn:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "startsOn": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-endsOn-wrong-type",
+      "covers": [
+        "validation:endsOn:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "endsOn": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-reason-missing",
+      "covers": [
+        "validation:reason:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-reason-wrong-type",
+      "covers": [
+        "validation:reason:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-reason-blank",
+      "covers": [
+        "validation:reason:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": ""
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "global@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "global@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/global/selling/:companyId/overrides",
+          "params": {
+            "companyId": {
+              "model": "Company",
+              "where": {
+                "name": "Hamar Homes"
+              }
+            }
+          },
+          "body": {
+            "kind": "discount_amount",
+            "amount": 5,
+            "reason": "P3 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}
