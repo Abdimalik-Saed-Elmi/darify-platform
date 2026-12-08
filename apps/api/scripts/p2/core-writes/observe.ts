@@ -325,8 +325,73 @@ const DOOR_STEPS: Step[] = [
   { key: `POST ${A}/sales/buildings/:buildingId/title-chain/evidence`, as: "admin", url: (c) => `${A}/sales/buildings/${c.afgooye}/title-chain/evidence`,
     body: (c) => ({ kind: "SALE_DEED", documentId: c.document, linkSequence: 1 }) },
 ];
-const DOORS = process.env.P2_OBSERVE_SET === "business-doors";
-const RUN_STEPS = DOORS ? DOOR_STEPS : STEPS;
+/*
+ * #163 (P2-13): PM'S MAINTENANCE REQUESTS, observed in a run of their own (P2_OBSERVE_SET=maintenance) and merged the way
+ * the doors' set is. Fifteen writes: POST, PUT and DELETE on /maintenance-requests (admin and manager), on
+ * /buildings/:buildingId/maintenance-requests (admin and manager) and on the /branches/:branchId alias. No preparation:
+ * the fixture holds four requests and the Company holds pm. Each admin DELETE takes a FIXTURE request - the first one,
+ * "Water leaking under bathroom sink", is the one an Expense (120) and an InventoryUsage point at - so the observation is
+ * also the issue's money check: a DELETE that changed an Expense, InventoryUsage or StockBatchDraw would show it here
+ * (and `maintenance.deleteMoneyCheck` names the rows that point at each deleted request). The manager (hassan: Hodan
+ * Towers and Waberi Heights) edits and deletes requests he created.
+ */
+const MAINT_ROUTERS = [
+  "routes/admin/maintenance/MaintenanceCompany.Routes.ts#default",
+  "routes/admin/building/BuildingMaintenance.Routes.ts#buildingMaintenanceRoutes",
+];
+const MAINT_STEPS: Step[] = [
+  // admin, the company router
+  { key: `POST ${A}/maintenance-requests`, as: "admin", url: () => `${A}/maintenance-requests`,
+    body: (c) => ({ buildingId: c.hodan, title: "P2-13 Observed A", description: "observed", priority: "HIGH" }),
+    after: async (db, c) => { c.mA = await idOf(db, "MaintenanceRequest", { title: "P2-13 Observed A" }); } },
+  { key: `PUT ${A}/maintenance-requests/:maintenanceId`, as: "admin", url: (c) => `${A}/maintenance-requests/${c.mA}`,
+    body: (c) => ({ status: "IN_PROGRESS", assignedToId: c.admin }) },
+  { key: `DELETE ${A}/maintenance-requests/:maintenanceId`, as: "admin", url: (c) => `${A}/maintenance-requests/${c.fixLeak}` },
+  // admin, the building router
+  { key: `POST ${A}/buildings/:buildingId/maintenance-requests`, as: "admin", url: (c) => `${A}/buildings/${c.hodan}/maintenance-requests`,
+    body: () => ({ title: "P2-13 Observed B", priority: "LOW" }),
+    after: async (db, c) => { c.mB = await idOf(db, "MaintenanceRequest", { title: "P2-13 Observed B" }); } },
+  { key: `PUT ${A}/buildings/:buildingId/maintenance-requests/:maintenanceId`, as: "admin", url: (c) => `${A}/buildings/${c.hodan}/maintenance-requests/${c.mB}`,
+    body: () => ({ status: "COMPLETED", completedAt: "2026-12-01T00:00:00.000Z" }) },
+  { key: `DELETE ${A}/buildings/:buildingId/maintenance-requests/:maintenanceId`, as: "admin", url: (c) => `${A}/buildings/${c.hodan}/maintenance-requests/${c.fixTap}` },
+  // admin, the /branches alias
+  { key: `POST ${A}/branches/:branchId/maintenance-requests`, as: "admin", url: (c) => `${A}/branches/${c.waberi}/maintenance-requests`,
+    body: () => ({ title: "P2-13 Observed C" }),
+    after: async (db, c) => { c.mC = await idOf(db, "MaintenanceRequest", { title: "P2-13 Observed C" }); } },
+  { key: `PUT ${A}/branches/:branchId/maintenance-requests/:maintenanceId`, as: "admin", url: (c) => `${A}/branches/${c.waberi}/maintenance-requests/${c.mC}`,
+    body: () => ({ title: "P2-13 Observed C, renamed" }) },
+  { key: `DELETE ${A}/branches/:branchId/maintenance-requests/:maintenanceId`, as: "admin", url: (c) => `${A}/branches/${c.waberi}/maintenance-requests/${c.fixAc}` },
+  // manager, the company router
+  { key: `POST ${M}/maintenance-requests`, as: "manager", url: () => `${M}/maintenance-requests`,
+    body: (c) => ({ buildingId: c.waberi, title: "P2-13 Observed D" }),
+    after: async (db, c) => { c.mD = await idOf(db, "MaintenanceRequest", { title: "P2-13 Observed D" }); } },
+  { key: `PUT ${M}/maintenance-requests/:maintenanceId`, as: "manager", url: (c) => `${M}/maintenance-requests/${c.mD}`, body: () => ({ priority: "URGENT" }) },
+  { key: `DELETE ${M}/maintenance-requests/:maintenanceId`, as: "manager", url: (c) => `${M}/maintenance-requests/${c.mD}` },
+  // manager, the building router
+  { key: `POST ${M}/buildings/:buildingId/maintenance-requests`, as: "manager", url: (c) => `${M}/buildings/${c.hodan}/maintenance-requests`,
+    body: () => ({ title: "P2-13 Observed E" }),
+    after: async (db, c) => { c.mE = await idOf(db, "MaintenanceRequest", { title: "P2-13 Observed E" }); } },
+  { key: `PUT ${M}/buildings/:buildingId/maintenance-requests/:maintenanceId`, as: "manager", url: (c) => `${M}/buildings/${c.hodan}/maintenance-requests/${c.mE}`,
+    body: () => ({ status: "CANCELLED" }) },
+  { key: `DELETE ${M}/buildings/:buildingId/maintenance-requests/:maintenanceId`, as: "manager", url: (c) => `${M}/buildings/${c.hodan}/maintenance-requests/${c.mE}` },
+];
+const SET = process.env.P2_OBSERVE_SET ?? "";
+const DOORS = SET === "business-doors";
+const MAINT = SET === "maintenance";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS];
+
+/** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
+async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
+  const id = oid(requestId) as never;
+  const usages = await db.collection("InventoryUsage").find({ maintenanceRequestId: id }).toArray();
+  return {
+    Expense: await db.collection("Expense").countDocuments({ maintenanceRequestId: id }),
+    InventoryUsage: usages.length,
+    StockBatchDraw: usages.length ? await db.collection("StockBatchDraw").countDocuments({ sourceId: { $in: usages.map((u) => u._id) } }) : 0,
+  };
+}
 
 async function main() {
   const client = new MongoClient(WORK_URL);
@@ -362,7 +427,9 @@ async function main() {
   const tokens = { admin: await token(c.admin), manager: await token(c.manager) };
 
   const walk = walkModule(buildApp());
-  const walked = new Set(walk.writes.filter((w) => DOOR_ROUTERS.includes(w.router) === DOORS).map((w) => w.key));
+  const walked = new Set(
+    walk.writes.filter((w) => (SET_ROUTERS.length ? SET_ROUTERS.includes(w.router) : !OTHER_SETS_ROUTERS.includes(w.router))).map((w) => w.key),
+  );
   const stepped = new Set(RUN_STEPS.map((s) => s.key));
   const noStep = [...walked].filter((k) => !stepped.has(k));
   const noRoute = [...stepped].filter((k) => !walked.has(k));
@@ -433,15 +500,27 @@ async function main() {
     await prep("Bakara Plaza put into sales (money route, Express)", `${A}/sales/buildings/${c.bakara}/attachment`, { effectiveFrom: "2026-11-01", sellMode: "UNIT_BY_UNIT", capacity: "PRINCIPAL", companyOwnsIt: true });
   }
 
+  const deleteMoneyCheck: Array<Record<string, unknown>> = [];
+  if (MAINT) {
+    c.fixLeak = await idOf(db, "MaintenanceRequest", { title: "Water leaking under bathroom sink" });
+    c.fixTap = await idOf(db, "MaintenanceRequest", { title: "Kitchen tap dripping" });
+    c.fixAc = await idOf(db, "MaintenanceRequest", { title: "Air conditioner not cooling" });
+  }
+
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
     const outboundBefore = outbound.length;
+    const pointing = MAINT && s.key.startsWith("DELETE ") ? await pointingAt(db, s.url(c).split("/").pop() as string) : null;
     const { status, json } = await send(s);
     const after = await settledSnapshot(db);
     const changed = diff(before, after);
+    if (pointing) {
+      const money = ["Expense", "InventoryUsage", "StockBatchDraw"];
+      deleteMoneyCheck.push({ key: s.key, status, rowsPointingAtTheDeletedRequest: pointing, moneyModelsChanged: changed.filter((x) => money.includes(x.model)).map((x) => x.model) });
+    }
     if (s.after && status < 300) await s.after(db, c);
     const succeeded = status >= 200 && status < 300;
     const refusal = succeeded ? null : { code: json.code ?? null, error: typeof json.error === "string" ? json.error : json.error ? canon(json.error) : null };
@@ -480,6 +559,27 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (MAINT) {
+    // Merged under the maintenance writes' own keys, as the doors' set is; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { maintenance?: unknown };
+    const ownKeys = new Set(MAINT_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      maintenance: {
+        $comment: "#163 (P2-13): pm's maintenance-request writes, observed in a run of their own (P2_OBSERVE_SET=maintenance) and merged here; their orders start at 2001. deleteMoneyCheck: for each DELETE, the Expense, InventoryUsage and StockBatchDraw rows that point at the request it deletes (read before it ran), and which of those models the DELETE changed (none may).",
+        fixture: report.fixture,
+        controls: report.controls,
+        deleteMoneyCheck,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    const touched = deleteMoneyCheck.filter((d) => (d.moneyModelsChanged as string[]).length);
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} maintenance steps merged; ${unexpected.length} with an unstated outcome; ${touched.length} DELETE(s) changed a money model; written ${OUT}\n`);
+    process.exit(touched.length ? 1 : 0);
+  }
   if (DOORS) {
     // Merged under the doors' own keys; every other key of the committed file is kept as it was.
     const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { businessDoors?: unknown };

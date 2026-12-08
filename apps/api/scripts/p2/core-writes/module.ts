@@ -36,6 +36,8 @@ import personRoutes from "@/routes/admin/person/Person.Routes";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
+import maintenanceCompanyRoutes from "@/routes/admin/maintenance/MaintenanceCompany.Routes";
+import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager" } as const;
@@ -61,6 +63,11 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/building/PmBuildingAttachment.Routes.ts#default", pmBuildingAttachmentRoutes],
   ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
   ["routes/admin/sales/Sales.Routes.ts#default", salesRoutes],
+  // #163 (P2-13, plan 03 slice 2): pm's maintenance requests - the company router (/maintenance-requests on both mounts)
+  // and the building router (/buildings/:buildingId/... on both mounts and the /branches/:branchId alias). Their fifteen
+  // writes are module writes so their observed model sets are pinned here before they leave Express.
+  ["routes/admin/maintenance/MaintenanceCompany.Routes.ts#default", maintenanceCompanyRoutes],
+  ["routes/admin/building/BuildingMaintenance.Routes.ts#buildingMaintenanceRoutes", buildingMaintenanceRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -92,7 +99,7 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests"];
 
 /** A path under one of the module's mount prefixes, on either mount. */
 export const MODULE_PREFIX_RE = new RegExp(`^(${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})(/|$)`);

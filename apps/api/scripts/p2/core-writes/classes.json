@@ -291,15 +291,60 @@
       "planModels": [
         "Ownership"
       ]
+    },
+    "MR1": {
+      "what": "report a maintenance request (the company list's POST with buildingId in the body, the building's POST, its /branches alias, on both mounts)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one MaintenanceRequest and its AuditLog; pm's maintenance request (MaintenanceRequest has no MONEY-verdict field and is not in MONEY_MODELS); its costs are Expense and InventoryUsage rows written by their own routes, which this write never touches (plan 03 section 2; observed: P2_OBSERVE_SET=maintenance, deleteMoneyCheck)",
+      "planModels": [
+        "AuditLog",
+        "MaintenanceRequest"
+      ]
+    },
+    "MR2": {
+      "what": "edit a maintenance request (title, description, status, priority, unit, assignee, scheduled and completed dates)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "updates one MaintenanceRequest and writes its AuditLog; pm's maintenance request (MaintenanceRequest has no MONEY-verdict field and is not in MONEY_MODELS); its costs are Expense and InventoryUsage rows written by their own routes, which this write never touches (plan 03 section 2; observed: P2_OBSERVE_SET=maintenance, deleteMoneyCheck)",
+      "planModels": [
+        "AuditLog",
+        "MaintenanceRequest"
+      ]
+    },
+    "MR3": {
+      "what": "delete a maintenance request (soft: isDeleted)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "marks one MaintenanceRequest deleted and writes its AuditLog; the Expenses and supply usages that point at it are left as they are (observed on the fixture request an Expense and an InventoryUsage point at); pm's maintenance request (MaintenanceRequest has no MONEY-verdict field and is not in MONEY_MODELS); its costs are Expense and InventoryUsage rows written by their own routes, which this write never touches (plan 03 section 2; observed: P2_OBSERVE_SET=maintenance, deleteMoneyCheck)",
+      "planModels": [
+        "AuditLog",
+        "MaintenanceRequest"
+      ]
     }
   },
   "routes": {
+    "DELETE /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId": "MR3",
+    "DELETE /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId": "MR3",
+    "DELETE /api/v1/admin/maintenance-requests/:maintenanceId": "MR3",
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
+    "DELETE /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId": "MR3",
+    "DELETE /api/v1/manager/maintenance-requests/:maintenanceId": "MR3",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
+    "POST /api/v1/admin/branches/:branchId/maintenance-requests": "MR1",
+    "POST /api/v1/admin/buildings/:buildingId/maintenance-requests": "MR1",
+    "POST /api/v1/admin/maintenance-requests": "MR1",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
+    "POST /api/v1/manager/buildings/:buildingId/maintenance-requests": "MR1",
+    "POST /api/v1/manager/maintenance-requests": "MR1",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
+    "PUT /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId": "MR2",
+    "PUT /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId": "MR2",
+    "PUT /api/v1/admin/maintenance-requests/:maintenanceId": "MR2",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
+    "PUT /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId": "MR2",
+    "PUT /api/v1/manager/maintenance-requests/:maintenanceId": "MR2",
     "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
   }
 }

@@ -25,6 +25,12 @@
 # AssocUnit, ParticipationQuota, AssocSharedPart, AssocCommitteeMember), the sales period and its inventory
 # (SalesBuildingAttachment, SalesInventoryItem), the building-level title chain (TitleChain, TitleLink, TitleEvidence)
 # and the Unit Events the doors write. Loaded so every load resets them on BOTH arms.
+# #163 (P2-13): MaintenanceRequest - the fifteen maintenance-request writes write it (its four fixture rows are loaded,
+# so an edit and a delete address a real row on each arm); CompanySettings - a create and an edit start the staff
+# alerts (sendMaintenanceCreatedMessages / sendMaintenanceUpdatedMessages, detached), whose first step is
+# getOrCreateCompanySettings: with the fixture's row loaded, the alerts read maintenanceAlertsEnabled and the two
+# channel switches (both off) and write nothing, on both arms; unloaded, each arm would CREATE a settings row after
+# the answer.
 SubscriptionFeatureDefinition
 SubscriptionPlan
 SubscriptionPlanVersion
@@ -60,3 +66,5 @@ TitleChain
 TitleLink
 TitleEvidence
 UnitEvent
+CompanySettings
+MaintenanceRequest

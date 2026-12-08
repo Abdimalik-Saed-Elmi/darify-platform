@@ -31,6 +31,9 @@ import {
   buildingUpdateSchema,
   bulkUnitCreateSchema,
   facilityBulkCreateSchema,
+  maintenanceCompanyCreateSchema,
+  maintenanceCreateSchema,
+  maintenanceUpdateSchema,
   facilityCompanyCreateSchema,
   facilityUpdateSchema,
   unitCreateSchema,
@@ -95,7 +98,216 @@ export const BINDINGS: Record<string, Binding> = {
   ...unitBindings(),
   ...buildingRegistrationBindings(),
   ...businessDoorBindings(),
+  ...maintenanceBindings(),
 };
+
+/*
+ * #163 (P2-13, plan 03 slice 2): PM'S MAINTENANCE REQUESTS - POST, PUT and DELETE on the five registrations of the two
+ * Express routers: MaintenanceCompany.Routes.ts at /maintenance-requests (admin and manager mounts) and
+ * BuildingMaintenance.Routes.ts at /buildings/:buildingId/maintenance-requests (admin and manager) and the
+ * /branches/:branchId alias (admin). The admin mount puts requirePmForWrites in front of each (src/routes/admin/index.ts);
+ * the manager mount puts nothing but its own guards (Manager.Routes.ts).
+ *
+ * WHAT THE COMPARATOR CANNOT SEND (PR #152 finding 14): an id in a BODY. The company router's POST names its Building in
+ * the body, so its 2xx and everything past the Building lookup (a Unit of the Building, the manager's scope, the audit
+ * write) is compared in src/gateway/maintenance-handover.test.ts; so are a PUT that names a Unit or an assignee BY ID.
+ * An id no row has on either arm (000000000000000000000000) IS sent: it is refused identically by both. Every PUT and
+ * DELETE 2xx addresses a row the same scenario created (the building router's POST, an auxiliary request) or an
+ * untouched fixture request, so no row is judged after two scenarios wrote it.
+ */
+function maintenanceBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const managerScopePinned: Record<string, Exclusion> = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
+    "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
+  };
+  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/areas/platform/access/pm-write-gate.ts, the admin mount's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
+  const pmGatePinned: Record<string, Exclusion> = { "guard:pm-write-gate:MODULE_DISABLED": noTag("the pm write gate", "refuse-pm-suspended-before-validation") };
+  const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a MaintenanceRequest", pinnedBy: "partial-failure-audit-write" };
+  const handover = (what: string): Exclusion => ({ reason: `${what}: the request names a row BY ID in its body, which the comparator sends verbatim while the ids differ by design across the arms (ADR-055); compared in src/gateway/maintenance-handover.test.ts` });
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const CO = "MaintenanceCompanyController.ts at the pinned ref; NestJS MaintenanceRequestController at HEAD";
+  const BU = "BuildingMaintenanceController.ts at the pinned ref; NestJS MaintenanceRequestController at HEAD";
+  const out: Record<string, Binding> = {};
+
+  // ---- the company router, /maintenance-requests, both mounts
+  for (const mount of ["admin", "manager"] as const) {
+    const manager = mount === "manager";
+    const base = `/api/v1/${mount}/maintenance-requests`;
+    const aux = { ...LOGOUT, [`POST /api/v1/${mount}/buildings/:buildingId/maintenance-requests`]: "the building router's create (body ids none): the request the scenario then addresses" };
+    const guards = { branches: { ...(manager ? managerScope : pmGate) }, exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...(manager ? managerScopePinned : pmGatePinned) } };
+    const scope = manager ? { "handler:request-outside-scope-403": `a request in a Building outside the manager's assignments answers 403 BUILDING_ACCESS_DENIED, after the request is found (${CO})` } : {};
+    const scopeX = manager ? { "handler:request-outside-scope-403": noTag("a 403", "refuse-request-outside-scope") } : {};
+    out[`POST ${base}`] = {
+      route: `POST ${base}`,
+      scenarios: `scripts/p2/write-comparator/scenarios-${mount}-maintenance-requests.json`,
+      admits: manager ? MANAGER : ADMIN,
+      zod: maintenanceCompanyCreateSchema,
+      handlerBranches: {
+        "handler:2xx": `createCompanyMaintenanceRequest answers 201 after it writes the request, THEN its AuditLog, and starts the staff alerts detached (${CO})`,
+        "handler:building-not-found-404": "the body's buildingId names no live Building of the Company: 404 'Building not found' (read AFTER the zod parse)",
+        "handler:unit-not-in-building-400": "a unitId that is no live Unit of that Building: 400 'Unit does not belong to this building.'",
+        "handler:audit-write-fails-after-row": "maintenanceRequest.create, THEN createAuditLog, no transaction: a failing audit write leaves the row and answers 500",
+        ...(manager ? { "handler:building-outside-scope-403": "a Building outside the manager's assignments: 403 BUILDING_ACCESS_DENIED, after the Building is found" } : {}),
+        ...guards.branches,
+      },
+      exclusions: {
+        ...guards.exclusions,
+        "handler:2xx": handover("the 2xx: the Building is named by buildingId in the BODY"),
+        "handler:building-not-found-404": noTag("a 404", "refuse-building-not-in-the-company"),
+        "handler:unit-not-in-building-400": handover("reached only past a Building found by its body id"),
+        "handler:audit-write-fails-after-row": handover("reached only past a Building found by its body id"),
+        ...(manager ? { "handler:building-outside-scope-403": handover("reached only past a Building found by its body id") } : {}),
+      },
+      auxiliary: LOGOUT,
+    };
+    out[`PUT ${base}/:maintenanceId`] = {
+      route: `PUT ${base}/:maintenanceId`,
+      scenarios: `scripts/p2/write-comparator/scenarios-${mount}-maintenance-requests-put.json`,
+      admits: manager ? MANAGER : ADMIN,
+      zod: maintenanceUpdateSchema,
+      handlerBranches: {
+        "handler:2xx": `updateCompanyMaintenanceRequest answers 200 after it writes the request's defined fields, THEN its AuditLog, and starts the staff alerts detached (${CO})`,
+        "handler:not-found-404": "no live request of the Company has that id: 404 'Maintenance request not found' (read AFTER the zod parse)",
+        "handler:unit-not-in-building-400": "a unitId that is no live Unit of the request's Building: 400",
+        "handler:assignee-not-in-company-400": "an assignedToId that is no live User of the Company: 400 'Assignee must be a user in your company.'",
+        "handler:unit-assigned": "a unitId of the Building moves the request to that Unit",
+        "handler:assignee-assigned": "an assignedToId of the Company assigns the request (and the assignee is alerted, detached)",
+        "handler:audit-write-fails-after-row": "maintenanceRequest.update, THEN createAuditLog, no transaction: a failing audit write leaves the change and answers 500",
+        ...scope,
+        ...guards.branches,
+      },
+      exclusions: {
+        ...guards.exclusions,
+        "handler:not-found-404": noTag("a 404", "refuse-soft-deleted-request"),
+        "handler:unit-not-in-building-400": noTag("a handler 400", "refuse-unit-not-in-the-building"),
+        "handler:assignee-not-in-company-400": noTag("a handler 400", "refuse-assignee-not-in-the-company"),
+        "handler:unit-assigned": handover("a request moved to a Unit by unitId (clearing it, unitId null, IS compared: update-clear-unit-and-assignee)"),
+        "handler:assignee-assigned": handover("a request assigned by assignedToId (clearing it, null, IS compared: update-clear-unit-and-assignee)"),
+        "handler:audit-write-fails-after-row": auditPinned,
+        ...scopeX,
+      },
+      auxiliary: aux,
+    };
+    out[`DELETE ${base}/:maintenanceId`] = {
+      route: `DELETE ${base}/:maintenanceId`,
+      scenarios: `scripts/p2/write-comparator/scenarios-${mount}-maintenance-requests-delete.json`,
+      admits: manager ? MANAGER : ADMIN,
+      zod: null,
+      handlerBranches: {
+        "handler:2xx": `deleteCompanyMaintenanceRequest answers 200 after it marks the request deleted - nothing is removed, and the Expenses and supply usages that point at it are not touched - THEN writes its AuditLog (${CO})`,
+        "handler:not-found-404": "no live request of the Company has that id: 404 'Maintenance request not found'",
+        "handler:audit-write-fails-after-row": "the request is marked deleted, THEN createAuditLog, no transaction: a failing audit write leaves it deleted and answers 500",
+        ...scope,
+        ...guards.branches,
+      },
+      exclusions: {
+        ...guards.exclusions,
+        "handler:not-found-404": noTag("a 404", "refuse-soft-deleted-request"),
+        "handler:audit-write-fails-after-row": auditPinned,
+        ...scopeX,
+      },
+      auxiliary: aux,
+    };
+  }
+
+  // ---- the building router: /buildings/:buildingId/... on both mounts, and the /branches/:branchId alias
+  const mounts = [
+    { key: "admin", base: "/api/v1/admin/buildings/:buildingId/maintenance-requests", slug: "admin-buildings", admits: ADMIN },
+    { key: "branches", base: "/api/v1/admin/branches/:branchId/maintenance-requests", slug: "admin-branches", admits: ADMIN },
+    { key: "manager", base: "/api/v1/manager/buildings/:buildingId/maintenance-requests", slug: "manager-buildings", admits: MANAGER },
+  ] as const;
+  for (const m of mounts) {
+    const manager = m.key === "manager";
+    const guards = { branches: { ...(manager ? managerScope : pmGate) }, exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...(manager ? managerScopePinned : pmGatePinned) } };
+    const scope = manager ? { "handler:building-outside-scope-403": `a Building outside the manager's assignments answers 403 BUILDING_ACCESS_DENIED before anything is read (${BU})` } : {};
+    const scopeX = manager ? { "handler:building-outside-scope-403": noTag("a 403", "refuse-building-outside-scope") } : {};
+    const aux = { ...LOGOUT, [`POST ${m.base}`]: "creates the request the scenario then addresses" };
+    out[`POST ${m.base}`] = {
+      route: `POST ${m.base}`,
+      scenarios: `scripts/p2/write-comparator/scenarios-${m.slug}-maintenance-requests.json`,
+      admits: m.admits,
+      zod: maintenanceCreateSchema,
+      handlerBranches: {
+        "handler:2xx": `createMaintenanceRequest answers 201 after it writes the request, THEN its AuditLog, and starts the staff alerts detached (${BU})`,
+        "handler:unit-not-in-building-400": "a unitId that is no live Unit of the Building: 400 'Unit does not belong to this building.'",
+        "handler:unit-assigned": "a unitId of the Building puts the request on that Unit",
+        "handler:audit-write-fails-after-row": "maintenanceRequest.create, THEN createAuditLog, no transaction: a failing audit write leaves the row and answers 500",
+        ...(manager ? {} : { "handler:building-not-found-404": "no live Building of the Company has the path's id: 404 'Building not found' (read BEFORE the zod parse)" }),
+        ...scope,
+        ...guards.branches,
+      },
+      exclusions: {
+        ...guards.exclusions,
+        "handler:unit-not-in-building-400": noTag("a handler 400", "refuse-unit-not-in-the-building"),
+        "handler:unit-assigned": handover("a request put on a Unit by unitId"),
+        "handler:audit-write-fails-after-row": auditPinned,
+        ...(manager ? {} : { "handler:building-not-found-404": noTag("a 404", "refuse-building-soft-deleted") }),
+        ...scopeX,
+      },
+      auxiliary: LOGOUT,
+    };
+    out[`PUT ${m.base}/:maintenanceId`] = {
+      route: `PUT ${m.base}/:maintenanceId`,
+      scenarios: `scripts/p2/write-comparator/scenarios-${m.slug}-maintenance-requests-put.json`,
+      admits: m.admits,
+      zod: maintenanceUpdateSchema,
+      handlerBranches: {
+        "handler:2xx": `updateMaintenanceRequest answers 200 after it writes the request's defined fields, THEN its AuditLog, and starts the staff alerts detached (${BU})`,
+        "handler:not-found-404": "no live request of the Building and Company has that id: 404 'Maintenance request not found' (read AFTER the zod parse)",
+        "handler:request-in-another-building-404": "a request of another Building of the Company, addressed under this one: 404",
+        "handler:unit-not-in-building-400": "a unitId that is no live Unit of the Building: 400",
+        "handler:assignee-not-in-company-400": "an assignedToId that is no live User of the Company: 400 'Assignee must be a user in your company.'",
+        "handler:unit-assigned": "a unitId of the Building moves the request to that Unit",
+        "handler:assignee-assigned": "an assignedToId of the Company assigns the request (and the assignee is alerted, detached)",
+        "handler:audit-write-fails-after-row": "maintenanceRequest.update, THEN createAuditLog, no transaction: a failing audit write leaves the change and answers 500",
+        ...scope,
+        ...guards.branches,
+      },
+      exclusions: {
+        ...guards.exclusions,
+        "handler:not-found-404": noTag("a 404", "refuse-soft-deleted-request"),
+        "handler:request-in-another-building-404": noTag("a 404", "refuse-request-in-another-building"),
+        "handler:unit-not-in-building-400": noTag("a handler 400", "refuse-unit-not-in-the-building"),
+        "handler:assignee-not-in-company-400": noTag("a handler 400", "refuse-assignee-not-in-the-company"),
+        "handler:unit-assigned": handover("a request moved to a Unit by unitId (clearing it, unitId null, IS compared: update-clear-unit-and-assignee)"),
+        "handler:assignee-assigned": handover("a request assigned by assignedToId (clearing it, null, IS compared: update-clear-unit-and-assignee)"),
+        "handler:audit-write-fails-after-row": auditPinned,
+        ...scopeX,
+      },
+      auxiliary: aux,
+    };
+    out[`DELETE ${m.base}/:maintenanceId`] = {
+      route: `DELETE ${m.base}/:maintenanceId`,
+      scenarios: `scripts/p2/write-comparator/scenarios-${m.slug}-maintenance-requests-delete.json`,
+      admits: m.admits,
+      zod: null,
+      handlerBranches: {
+        "handler:2xx": `deleteMaintenanceRequest answers 200 after it marks the request deleted - nothing is removed, and the Expenses and supply usages that point at it are not touched - THEN writes its AuditLog (${BU})`,
+        "handler:not-found-404": "no live request of the Building and Company has that id: 404 'Maintenance request not found'",
+        "handler:request-in-another-building-404": "a request of another Building of the Company, addressed under this one: 404",
+        "handler:audit-write-fails-after-row": "the request is marked deleted, THEN createAuditLog, no transaction: a failing audit write leaves it deleted and answers 500",
+        ...scope,
+        ...guards.branches,
+      },
+      exclusions: {
+        ...guards.exclusions,
+        "handler:not-found-404": noTag("a 404", "refuse-soft-deleted-request"),
+        "handler:request-in-another-building-404": noTag("a 404", "refuse-request-in-another-building"),
+        "handler:audit-write-fails-after-row": auditPinned,
+        ...scopeX,
+      },
+      auxiliary: aux,
+    };
+  }
+  return out;
+}
 
 /*
  * #104: THE REST OF THE FACILITY WRITES WITHOUT A PATH PARAMETER, ON BOTH MOUNTS, and the manager mount of
