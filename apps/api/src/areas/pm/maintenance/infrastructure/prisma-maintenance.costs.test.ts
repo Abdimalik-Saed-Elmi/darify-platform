@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Request, Response } from "express";
 
 /**
  * THE OWNER'S RULING (1 December 2026): "fix the missing notCancelled(). An omission is not a
@@ -18,36 +17,20 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { getMaintenanceRequestCosts } from "./MaintenanceCostController";
+import { PrismaMaintenanceStore } from "./prisma-maintenance";
 
 const C = "c1";
 
-function call(params: object) {
-  let status = 200;
-  let payload: unknown;
-  const res = {
-    status(c: number) {
-      status = c;
-      return res;
-    },
-    json(b: unknown) {
-      payload = b;
-      return res;
-    },
-  };
-  const req = {
-    params,
-    query: {},
-    body: {},
-    user: { id: "a1", companyId: C, role: "ADMIN" },
-    socket: { remoteAddress: "127.0.0.1" },
-    headers: {},
-    get: () => undefined,
-  };
-  return Promise.resolve(getMaintenanceRequestCosts(req as unknown as Request, res as unknown as Response)).then(() => ({
-    status,
-    body: payload,
-  }));
+/**
+ * #163: the costs read left MaintenanceCostController for pm's maintenance module. Its database half is
+ * PrismaMaintenanceStore.costRef and .costs (the controller's scope check sits between them); the route's bytes are
+ * held by src/gateway/maintenance-handover.test.ts. This test holds the ruling on the store itself.
+ */
+async function call(params: { maintenanceId: string }) {
+  const store = new PrismaMaintenanceStore();
+  const ref = await store.costRef(C, params.maintenanceId);
+  if (!ref) return { status: 404, body: { success: false, error: "Maintenance request not found" } };
+  return { status: 200, body: { success: true, data: await store.costs(C, ref.id) } };
 }
 
 beforeEach(() => {

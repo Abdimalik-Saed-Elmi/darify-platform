@@ -62,6 +62,15 @@ import {
   SALES_BUILDING_TITLE_EVIDENCE_ROUTE,
 } from "@/areas/sales/building-door/presentation/sales-building-door.routes";
 
+import { MaintenanceModule } from "@/areas/pm/maintenance/maintenance.module";
+import {
+  MAINTENANCE_BUILDING_BY_ID_ROUTES,
+  MAINTENANCE_BUILDING_ROUTES,
+  MAINTENANCE_COMPANY_BY_ID_ROUTES,
+  MAINTENANCE_COMPANY_ROUTES,
+  MAINTENANCE_COSTS_ROUTES,
+} from "@/areas/pm/maintenance/presentation/maintenance.routes";
+
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
 /**
@@ -262,6 +271,53 @@ const SALES_DOOR_ROUTES = [
   { path: SALES_BUILDING_TITLE_EVIDENCE_ROUTE, method: RequestMethod.POST },
 ];
 
+/**
+ * #163: Property Management's maintenance requests. The company router (MaintenanceCompany.Routes.ts) served
+ * /maintenance-requests on both mounts; the building router (BuildingMaintenance.Routes.ts) served a Building's
+ * requests on /admin/buildings/:buildingId, its /admin/branches/:branchId alias and /manager/buildings/:buildingId.
+ * Each pair bound EXACTLY ONCE, HEAD not of its own - as facilityRoutesOf says.
+ */
+function maintenanceCompanyRoutesOf(mount: "admin" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: MAINTENANCE_COMPANY_ROUTES[mount], method: RequestMethod.GET },
+    { path: MAINTENANCE_COMPANY_ROUTES[mount], method: RequestMethod.POST },
+    { path: MAINTENANCE_COSTS_ROUTES[mount], method: RequestMethod.GET },
+    { path: MAINTENANCE_COMPANY_BY_ID_ROUTES[mount], method: RequestMethod.GET },
+    { path: MAINTENANCE_COMPANY_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+    { path: MAINTENANCE_COMPANY_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+  ];
+}
+function maintenanceBuildingRoutesOf(mount: "admin" | "branches" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: MAINTENANCE_BUILDING_ROUTES[mount], method: RequestMethod.GET },
+    { path: MAINTENANCE_BUILDING_ROUTES[mount], method: RequestMethod.POST },
+    { path: MAINTENANCE_BUILDING_BY_ID_ROUTES[mount], method: RequestMethod.GET },
+    { path: MAINTENANCE_BUILDING_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+    { path: MAINTENANCE_BUILDING_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+  ];
+}
+
+/**
+ * #163: WHICH CHAIN AN UNDECODABLE :param MET on /admin/{buildings,branches}/:x/maintenance-requests/:maintenanceId.
+ * The mount's own layer (adminRoutes.use("/buildings/:buildingId/maintenance-requests", requirePmForWrites(...), router))
+ * decoded :buildingId BEFORE the pm write gate ran; the router's "/:maintenanceId" layer decoded :maintenanceId AFTER
+ * it. So a raw building segment meets the admin guards alone, and a raw request segment the guards and the gate
+ * (recorded in maintenance-handover.test.ts: 500 and 403 MODULE_DISABLED with pm suspended). Pure, apart from
+ * running the chain it picks.
+ */
+function byUndecodableSegment(segment: number, mountChain: NodeMiddleware, routerChain: NodeMiddleware): NodeMiddleware {
+  return (req, res, next) => {
+    const raw = ((req as { originalUrl?: string }).originalUrl ?? req.url ?? "").split("?")[0].split("/")[segment] ?? "";
+    let mountFails = false;
+    try {
+      decodeURIComponent(raw);
+    } catch {
+      mountFails = true;
+    }
+    (mountFails ? mountChain : routerChain)(req, res, next);
+  };
+}
+
 /** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
@@ -277,6 +333,7 @@ export class PortedRoutesModule implements NestModule {
         PmBuildingDoorModule.register(),
         AssocBuildingDoorModule.register(),
         SalesBuildingDoorModule.register(),
+        MaintenanceModule.register(),
       ],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
@@ -350,8 +407,22 @@ export class PortedRoutesModule implements NestModule {
     gateway.use(undecodableParamOf(admin, PM_DOOR_ROUTES.map((r) => r.path)));
     gateway.use(undecodableParamOf(assocDoor, ASSOC_DOOR_ROUTES.map((r) => r.path)));
     gateway.use(undecodableParamOf(salesDoor, SALES_DOOR_ROUTES.map((r) => r.path)));
+    // #163: the maintenance requests. The company router's "/:maintenanceId" layers decoded after the mount's pm gate
+    // (admin) or the manager guards; a Building's requests as byUndecodableSegment says (segment 5 is :buildingId /
+    // :branchId in /api/v1/admin/<buildings|branches>/<id>/maintenance-requests/...).
+    const maintenanceAdmin = legacyChain(input.front, [...adminChain, requirePmForWrites("/maintenance-requests") as express.RequestHandler]);
+    const maintenanceBuildings = legacyChain(input.front, [...adminChain, requirePmForWrites("/buildings/:buildingId/maintenance-requests") as express.RequestHandler]);
+    const maintenanceBranches = legacyChain(input.front, [...adminChain, requirePmForWrites("/branches/:branchId/maintenance-requests") as express.RequestHandler]);
+    gateway.use(undecodableParamOf(maintenanceAdmin, [MAINTENANCE_COMPANY_BY_ID_ROUTES.admin, MAINTENANCE_COSTS_ROUTES.admin]));
+    gateway.use(undecodableParamOf(admin, [MAINTENANCE_BUILDING_ROUTES.admin, MAINTENANCE_BUILDING_ROUTES.branches]));
+    gateway.use(undecodableParamOf(byUndecodableSegment(5, admin, maintenanceBuildings), [MAINTENANCE_BUILDING_BY_ID_ROUTES.admin]));
+    gateway.use(undecodableParamOf(byUndecodableSegment(5, admin, maintenanceBranches), [MAINTENANCE_BUILDING_BY_ID_ROUTES.branches]));
     gateway.use(
       undecodableParamOf(manager, [
+        MAINTENANCE_COMPANY_BY_ID_ROUTES.manager,
+        MAINTENANCE_COSTS_ROUTES.manager,
+        MAINTENANCE_BUILDING_ROUTES.manager,
+        MAINTENANCE_BUILDING_BY_ID_ROUTES.manager,
         FACILITY_BY_ID_ROUTES.manager,
         BUILDING_TOGGLE_STATUS_ROUTES.manager,
         BUILDING_BY_ID_ROUTES.manager,
@@ -410,5 +481,10 @@ export class PortedRoutesModule implements NestModule {
     consumer.apply(pmDoor).forRoutes(...PM_DOOR_ROUTES);
     consumer.apply(assocDoor).forRoutes(...ASSOC_DOOR_ROUTES);
     consumer.apply(salesDoor).forRoutes(...SALES_DOOR_ROUTES);
+    // #163: the maintenance requests - each admin registration behind its own pm write gate, the manager's behind none.
+    consumer.apply(maintenanceAdmin).forRoutes(...maintenanceCompanyRoutesOf("admin"));
+    consumer.apply(maintenanceBuildings).forRoutes(...maintenanceBuildingRoutesOf("admin"));
+    consumer.apply(maintenanceBranches).forRoutes(...maintenanceBuildingRoutesOf("branches"));
+    consumer.apply(manager).forRoutes(...maintenanceCompanyRoutesOf("manager"), ...maintenanceBuildingRoutesOf("manager"));
   }
 }

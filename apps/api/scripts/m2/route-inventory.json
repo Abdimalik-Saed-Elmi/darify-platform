@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-08T03:03:06.813Z",
+  "takenAt": "2026-12-08T06:41:20.214Z",
   "totals": {
-    "registrations": 920,
+    "registrations": 905,
     "byMethod": {
       "GET": 452,
-      "POST": 287,
-      "PUT": 92,
-      "DELETE": 66,
+      "POST": 282,
+      "PUT": 87,
+      "DELETE": 61,
       "PATCH": 23
     },
     "reads": 452,
-    "writes": 468,
+    "writes": 453,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1071,9 +1071,7 @@
     }
   ],
   "writesExcluded": [
-    "DELETE /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
     "DELETE /api/v1/admin/branches/:branchId/users/:userId",
-    "DELETE /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
     "DELETE /api/v1/admin/expenses/:expenseId",
     "DELETE /api/v1/admin/expenses/:expenseId/permanent",
     "DELETE /api/v1/admin/expenses/categories/:categoryId",
@@ -1095,7 +1093,6 @@
     "DELETE /api/v1/admin/inventory/items/:itemId",
     "DELETE /api/v1/admin/lease-tenants/:leaseTenantId",
     "DELETE /api/v1/admin/leases/:leaseId",
-    "DELETE /api/v1/admin/maintenance-requests/:maintenanceId",
     "DELETE /api/v1/admin/owners/:ownerId",
     "DELETE /api/v1/admin/ownerships/:ownershipId",
     "DELETE /api/v1/admin/pos/products/:productId",
@@ -1113,7 +1110,6 @@
     "DELETE /api/v1/global/promo-codes/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
-    "DELETE /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
     "DELETE /api/v1/manager/expenses/:expenseId",
     "DELETE /api/v1/manager/expenses/:expenseId/permanent",
     "DELETE /api/v1/manager/expenses/categories/:categoryId",
@@ -1127,7 +1123,6 @@
     "DELETE /api/v1/manager/inventory/items/:itemId",
     "DELETE /api/v1/manager/lease-tenants/:leaseTenantId",
     "DELETE /api/v1/manager/leases/:leaseId",
-    "DELETE /api/v1/manager/maintenance-requests/:maintenanceId",
     "DELETE /api/v1/manager/owners/:ownerId",
     "DELETE /api/v1/manager/ownerships/:ownershipId",
     "DELETE /api/v1/manager/pos/products/:productId",
@@ -1184,9 +1179,7 @@
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end",
     "POST /api/v1/admin/associations/quota-preview",
     "POST /api/v1/admin/automation/run/:jobName",
-    "POST /api/v1/admin/branches/:branchId/maintenance-requests",
     "POST /api/v1/admin/branches/:branchId/users",
-    "POST /api/v1/admin/buildings/:buildingId/maintenance-requests",
     "POST /api/v1/admin/bulk-utility-bills",
     "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
     "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
@@ -1245,7 +1238,6 @@
     "POST /api/v1/admin/leases/:leaseId/schedules/regenerate",
     "POST /api/v1/admin/leases/:leaseId/terminate",
     "POST /api/v1/admin/leases/swap-units",
-    "POST /api/v1/admin/maintenance-requests",
     "POST /api/v1/admin/messages",
     "POST /api/v1/admin/owners",
     "POST /api/v1/admin/owners/:ownerId/deposit",
@@ -1361,7 +1353,6 @@
     "POST /api/v1/global/settings/integrations/whatsapp/web/disconnect",
     "POST /api/v1/global/user/invite/:id",
     "POST /api/v1/global/user/setup",
-    "POST /api/v1/manager/buildings/:buildingId/maintenance-requests",
     "POST /api/v1/manager/expenses",
     "POST /api/v1/manager/expenses/:expenseId/cancel",
     "POST /api/v1/manager/expenses/categories",
@@ -1403,7 +1394,6 @@
     "POST /api/v1/manager/leases/:leaseId/schedules/regenerate",
     "POST /api/v1/manager/leases/:leaseId/terminate",
     "POST /api/v1/manager/leases/swap-units",
-    "POST /api/v1/manager/maintenance-requests",
     "POST /api/v1/manager/owners",
     "POST /api/v1/manager/owners/:ownerId/deposit",
     "POST /api/v1/manager/owners/:ownerId/ownerships/bulk",
@@ -1449,9 +1439,7 @@
     "POST /api/v1/webhooks/waafipay/platform",
     "PUT /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/opening",
     "PUT /api/v1/admin/accounting/settings",
-    "PUT /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
     "PUT /api/v1/admin/branches/:branchId/users/:userId",
-    "PUT /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
     "PUT /api/v1/admin/expenses/:expenseId",
     "PUT /api/v1/admin/expenses/categories/:categoryId",
     "PUT /api/v1/admin/financial/accounts/:accountId",
@@ -1469,7 +1457,6 @@
     "PUT /api/v1/admin/lease-tenants/:leaseTenantId",
     "PUT /api/v1/admin/leases/:leaseId",
     "PUT /api/v1/admin/leases/:leaseId/unit",
-    "PUT /api/v1/admin/maintenance-requests/:maintenanceId",
     "PUT /api/v1/admin/module-access/users/:userId/:capability",
     "PUT /api/v1/admin/owners/:ownerId",
     "PUT /api/v1/admin/owners/:ownerId/units/:unitId/service-charge",
@@ -1510,7 +1497,6 @@
     "PUT /api/v1/global/settings/integrations/whatsapp",
     "PUT /api/v1/global/settings/system",
     "PUT /api/v1/global/user/update/:id",
-    "PUT /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
     "PUT /api/v1/manager/expenses/:expenseId",
     "PUT /api/v1/manager/expenses/categories/:categoryId",
     "PUT /api/v1/manager/financial/accounts/:accountId",
@@ -1521,7 +1507,6 @@
     "PUT /api/v1/manager/lease-tenants/:leaseTenantId",
     "PUT /api/v1/manager/leases/:leaseId",
     "PUT /api/v1/manager/leases/:leaseId/unit",
-    "PUT /api/v1/manager/maintenance-requests/:maintenanceId",
     "PUT /api/v1/manager/owners/:ownerId",
     "PUT /api/v1/manager/owners/:ownerId/units/:unitId/service-charge",
     "PUT /api/v1/manager/ownerships/:ownershipId",
@@ -1568,6 +1553,31 @@
     },
     {
       "route": "PUT /api/v1/admin/branches/:branchId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/branches/:branchId/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/branches/:branchId/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -1628,6 +1638,31 @@
     },
     {
       "route": "PUT /api/v1/admin/buildings/:buildingId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/buildings/:buildingId/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/buildings/:buildingId/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -1705,6 +1740,36 @@
       "route": "POST /api/v1/admin/facilities/bulk",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/admin/persons",
@@ -1822,6 +1887,31 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "PATCH /api/v1/manager/buildings/:buildingId/toggle-status",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
@@ -1895,6 +1985,36 @@
       "route": "POST /api/v1/manager/facilities/bulk",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/maintenance-requests",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/maintenance-requests/:maintenanceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/manager/unit-types",

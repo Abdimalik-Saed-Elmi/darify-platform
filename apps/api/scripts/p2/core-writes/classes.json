@@ -324,27 +324,12 @@
     }
   },
   "routes": {
-    "DELETE /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId": "MR3",
-    "DELETE /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId": "MR3",
-    "DELETE /api/v1/admin/maintenance-requests/:maintenanceId": "MR3",
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
-    "DELETE /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId": "MR3",
-    "DELETE /api/v1/manager/maintenance-requests/:maintenanceId": "MR3",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
-    "POST /api/v1/admin/branches/:branchId/maintenance-requests": "MR1",
-    "POST /api/v1/admin/buildings/:buildingId/maintenance-requests": "MR1",
-    "POST /api/v1/admin/maintenance-requests": "MR1",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
-    "POST /api/v1/manager/buildings/:buildingId/maintenance-requests": "MR1",
-    "POST /api/v1/manager/maintenance-requests": "MR1",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
-    "PUT /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId": "MR2",
-    "PUT /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId": "MR2",
-    "PUT /api/v1/admin/maintenance-requests/:maintenanceId": "MR2",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId": "MR2",
-    "PUT /api/v1/manager/maintenance-requests/:maintenanceId": "MR2",
     "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
   }
 }

@@ -195,13 +195,21 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     expect(reads.filter((p) => nestGets.includes(p)).sort()).toEqual([
       // #110: the association's business-door periods read (business-doors-handover.test.ts).
       "/api/v1/admin/associations/buildings/:buildingId/attachments",
+      // #163: the twelve maintenance-request reads of the five registrations, the costs read on both mounts included (maintenance-handover.test.ts).
+      "/api/v1/admin/branches/:branchId/maintenance-requests",
+      "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
       // #108: the ten unit reads - the three building-unit registrations and /units on both mounts (units-handover.test.ts).
       "/api/v1/admin/branches/:branchId/units",
       "/api/v1/admin/branches/:branchId/units/:unitId",
+      "/api/v1/admin/buildings/:buildingId/maintenance-requests",
+      "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
       "/api/v1/admin/buildings/:buildingId/units",
       "/api/v1/admin/buildings/:buildingId/units/:unitId",
       "/api/v1/admin/facilities",
       "/api/v1/admin/facilities/:facilityId",
+      "/api/v1/admin/maintenance-requests",
+      "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
       // #106: the two Persons reads (persons-handover.test.ts).
       "/api/v1/admin/persons",
       "/api/v1/admin/persons/:personId",
@@ -213,10 +221,15 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/unit-types/:unitTypeId",
       "/api/v1/admin/units",
       "/api/v1/admin/units/:unitId",
+      "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
       "/api/v1/manager/buildings/:buildingId/units",
       "/api/v1/manager/buildings/:buildingId/units/:unitId",
       "/api/v1/manager/facilities",
       "/api/v1/manager/facilities/:facilityId",
+      "/api/v1/manager/maintenance-requests",
+      "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
       "/api/v1/manager/unit-types",
       "/api/v1/manager/unit-types/:unitTypeId",
       "/api/v1/manager/units",
@@ -246,8 +259,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     console.info(`[gateway sweep] ${gets.length} GET registrations; statuses ${JSON.stringify(statuses)}; differing ${differ.length}`);
     // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452);
     // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads; #110: and the three
-    // business-door periods reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3);
+    // business-door periods reads; #163: and the twelve maintenance-request reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

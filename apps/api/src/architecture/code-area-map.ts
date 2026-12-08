@@ -133,7 +133,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // ----- end the named reservation link -----
 
   // ---- specific files inside mixed folders (before their folder rules)
-  ...r("pm", "src/controller/admin/building/BuildingMaintenanceController.ts"),
+  // #163: src/controller/admin/building/BuildingMaintenanceController.ts is deleted (pm's maintenance requests are src/areas/pm/maintenance).
   // ----- brief 8 section C ----- the assoc admin controllers (A2)
   ...r("assoc", "src/controller/admin/assoc/**"),
   // ----- end brief 8 section C -----

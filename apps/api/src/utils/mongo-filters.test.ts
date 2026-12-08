@@ -177,7 +177,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
   }
 
   it("the set of calls is exactly this, and every one names its model", () => {
-    // The MaintenanceCostController defect is FIXED by the owner's ruling of 1 December 2026:
+    // The MaintenanceCostController defect (its query now in areas/pm/maintenance, #163) is FIXED by the owner's ruling of 1 December 2026:
     // the Expense query carries notCancelled("Expense"), and the inventoryUsage query carries no
     // filter at all - InventoryUsage has no cancelledAt column in either schema, and the old call
     // failed Prisma's validation on both providers, 500ing the route (money review, 1 Dec 2026).
@@ -185,7 +185,6 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
       [
         'controller/admin/expense/ExpenseController.ts notCancelled("Expense")',
         'controller/admin/financial/UtilityChargeController.ts nullOrUnset("invoiceId", "UtilityCharge")',
-        'controller/admin/maintenance/MaintenanceCostController.ts notCancelled("Expense")',
         'controller/admin/user/CompanyUsers.Controller.ts nullOrUnsetArms("utilityCompanyId", "User")',
         // M2 ticket 79: utilityBillPeriodWhere, the utility dashboard's period filter. Before it was
         // ported here, this site was an INLINE isSet and GET /api/v1/utility/dashboard answered 500 on
@@ -223,6 +222,9 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         // P2-12 (#110): activeInventoryItem. Before it was ported here this site was an INLINE isSet, and
         // POST /api/v1/admin/sales/buildings/:buildingId/attachment/end answered 500 on PostgreSQL.
         'areas/sales/inventory-item.service.ts nullOrUnsetArms("effectiveTo", "SalesInventoryItem")',
+        // P2-13 (#163): the costs read moved from controller/admin/maintenance/MaintenanceCostController.ts with
+        // its PR #16 ruling - a cancelled Expense is not a cost. Same call, same count.
+        'areas/pm/maintenance/infrastructure/prisma-maintenance.ts notCancelled("Expense")',
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)

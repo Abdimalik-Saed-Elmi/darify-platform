@@ -36,8 +36,6 @@ import personRoutes from "@/routes/admin/person/Person.Routes";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
-import maintenanceCompanyRoutes from "@/routes/admin/maintenance/MaintenanceCompany.Routes";
-import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager" } as const;
@@ -63,11 +61,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/building/PmBuildingAttachment.Routes.ts#default", pmBuildingAttachmentRoutes],
   ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
   ["routes/admin/sales/Sales.Routes.ts#default", salesRoutes],
-  // #163 (P2-13, plan 03 slice 2): pm's maintenance requests - the company router (/maintenance-requests on both mounts)
-  // and the building router (/buildings/:buildingId/... on both mounts and the /branches/:branchId alias). Their fifteen
-  // writes are module writes so their observed model sets are pinned here before they leave Express.
-  ["routes/admin/maintenance/MaintenanceCompany.Routes.ts#default", maintenanceCompanyRoutes],
-  ["routes/admin/building/BuildingMaintenance.Routes.ts#buildingMaintenanceRoutes", buildingMaintenanceRoutes],
+  // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
+  // are deleted - every maintenance-request route is served by NestJS (src/areas/pm/maintenance). Their fifteen writes
+  // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";

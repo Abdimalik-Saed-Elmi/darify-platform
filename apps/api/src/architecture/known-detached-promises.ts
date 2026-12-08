@@ -29,10 +29,9 @@ export const KNOWN_DETACHED_PROMISES: readonly KnownDetachedPromise[] = [
   },
 
   // ----- messaging and notifications -----
-  { file: "src/controller/admin/building/BuildingMaintenanceController.ts", kind: "VOID", what: "sendMaintenanceCreatedMessages", count: 1, basis: NOTIFY },
-  { file: "src/controller/admin/building/BuildingMaintenanceController.ts", kind: "VOID", what: "sendMaintenanceUpdatedMessages", count: 1, basis: NOTIFY },
-  { file: "src/controller/admin/maintenance/MaintenanceCompanyController.ts", kind: "VOID", what: "sendMaintenanceCreatedMessages", count: 1, basis: NOTIFY },
-  { file: "src/controller/admin/maintenance/MaintenanceCompanyController.ts", kind: "VOID", what: "sendMaintenanceUpdatedMessages", count: 1, basis: NOTIFY },
+  // #163: the two maintenance controllers' four sites (two each) are one store's two (both routers call it).
+  { file: "src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts", kind: "VOID", what: "sendMaintenanceCreatedMessages", count: 1, basis: NOTIFY },
+  { file: "src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts", kind: "VOID", what: "sendMaintenanceUpdatedMessages", count: 1, basis: NOTIFY },
   { file: "src/controller/admin/setting/WhatsAppSettingsController.ts", kind: "VOID", what: "recordOutboundMessage", count: 2, basis: LOG_ROW },
   { file: "src/services/messaging/automated-message.service.ts", kind: "VOID", what: "recordOutboundMessage", count: 2, basis: LOG_ROW },
   { file: "src/services/messaging/logged-send.ts", kind: "VOID", what: "recordOutboundMessage", count: 5, basis: LOG_ROW },
