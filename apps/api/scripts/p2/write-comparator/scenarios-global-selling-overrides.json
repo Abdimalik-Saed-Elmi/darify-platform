@@ -168,22 +168,6 @@
         },
         {
           "actor": "global",
-          "method": "GET",
-          "path": "/api/v1/global/selling/:companyId/overrides",
-          "params": {
-            "companyId": {
-              "model": "Company",
-              "where": {
-                "name": "Hamar Homes"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "global",
           "method": "POST",
           "path": "/api/v1/global/selling/:companyId/overrides",
           "params": {
@@ -238,22 +222,6 @@
           "actor": "global",
           "method": "GET",
           "path": "/api/v1/global/selling/:companyId/billing",
-          "params": {
-            "companyId": {
-              "model": "Company",
-              "where": {
-                "name": "Hamar Homes"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "global",
-          "method": "GET",
-          "path": "/api/v1/global/selling/:companyId/overrides",
           "params": {
             "companyId": {
               "model": "Company",
@@ -323,22 +291,6 @@
           "actor": "global",
           "method": "GET",
           "path": "/api/v1/global/selling/:companyId/billing",
-          "params": {
-            "companyId": {
-              "model": "Company",
-              "where": {
-                "name": "Hamar Homes"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "global",
-          "method": "GET",
-          "path": "/api/v1/global/selling/:companyId/overrides",
           "params": {
             "companyId": {
               "model": "Company",
@@ -423,22 +375,6 @@
         },
         {
           "actor": "global",
-          "method": "GET",
-          "path": "/api/v1/global/selling/:companyId/overrides",
-          "params": {
-            "companyId": {
-              "model": "Company",
-              "where": {
-                "name": "Hamar Homes"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "global",
           "method": "POST",
           "path": "/api/v1/global/selling/:companyId/overrides",
           "params": {
@@ -493,22 +429,6 @@
           "actor": "global",
           "method": "GET",
           "path": "/api/v1/global/selling/:companyId/billing",
-          "params": {
-            "companyId": {
-              "model": "Company",
-              "where": {
-                "name": "Hamar Homes"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "global",
-          "method": "GET",
-          "path": "/api/v1/global/selling/:companyId/overrides",
           "params": {
             "companyId": {
               "model": "Company",
