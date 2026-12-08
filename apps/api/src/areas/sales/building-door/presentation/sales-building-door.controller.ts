@@ -118,7 +118,9 @@ function multipartBody(req: Request): Record<string, unknown> {
   return b;
 }
 
-const badRequest = (res: Response, error: unknown): void => void res.status(400).json({ success: false, error });
+const badRequest = (res: Response, error: unknown): void => {
+  res.status(400).json({ success: false, error });
+};
 
 /** A rule's refusal as the body Express answered, or the 500 that hides everything else (each handler's `fail`). */
 function answer(res: Response, e: unknown, what: string, logPrefix: "Error " | "Error: "): void {

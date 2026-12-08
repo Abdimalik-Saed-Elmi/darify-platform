@@ -5,11 +5,11 @@ import { formatMoney } from "@/utils/money";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { UnitNotFoundError, UnitRoleRuleError } from "@/areas/core/unit-role.service";
-import { assertBuilding, BuildingNotFoundError } from "@/areas/core/building-role.service";
+import { BuildingNotFoundError } from "@/areas/core/building-role.service";
 import { BuildingRoleRuleError } from "@/areas/core/building-roles";
 import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/areas/core/building-owner";
 import { resolveBuildingOwner } from "@/areas/core/building-owner.service";
-import { attachSalesBuilding, endSalesBuilding, readSalesBuildingPeriods, SalesBuildingRuleError, updateSalesBuildingAttachment } from "@/areas/sales/building-attachment.service";
+import { attachSalesBuilding, SalesBuildingRuleError, updateSalesBuildingAttachment } from "@/areas/sales/building-attachment.service";
 import { attachInventoryItem, detachInventoryItem, InventoryItemRuleError, listInventoryItemPeriods } from "@/areas/sales/inventory-item.service";
 import { ListingRuleError } from "@/areas/sales/listing-rules";
 import {
@@ -23,7 +23,6 @@ import {
   type TenancyEncumbranceReader,
 } from "@/areas/sales/listing.service";
 import {
-  buildingAttachmentEndSchema,
   buildingAttachmentUpdateSchema,
   buildingAttachSchema,
   inventoryAttachSchema,
@@ -154,18 +153,6 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
     }
   };
 
-  /** GET /sales/buildings/:buildingId/attachments: every period with its counts (Brief 16, contract 3.1). */
-  const listBuildingAttachments = async (req: Request, res: Response) => {
-    try {
-      const companyId = getCompanyIdOrRespond(req, res);
-      if (!companyId) return;
-      await assertBuilding(prisma, companyId, req.params.buildingId);
-      return res.status(200).json({ success: true, data: { periods: await readSalesBuildingPeriods(prisma, companyId, req.params.buildingId) } });
-    } catch (e) {
-      return fail(res, e, "list the building's sales periods");
-    }
-  };
-
   /** POST /sales/buildings/:buildingId/attachment: opens the period and puts the building's units into inventory. */
   const attachBuilding = async (req: Request, res: Response) => {
     try {
@@ -218,21 +205,6 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
       return res.status(200).json({ success: true, data: attachment });
     } catch (e) {
       return fail(res, e, "update the building's sales details");
-    }
-  };
-
-  /** POST /sales/buildings/:buildingId/attachment/end: refused while any unit has open business. */
-  const endBuildingAttachment = async (req: Request, res: Response) => {
-    try {
-      const companyId = getCompanyIdOrRespond(req, res);
-      if (!companyId) return;
-      const parsed = buildingAttachmentEndSchema.safeParse(req.body ?? {});
-      if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
-      const result = await prisma.$transaction((tx) => endSalesBuilding(tx, { companyId, buildingId: req.params.buildingId, effectiveTo: parsed.data.effectiveTo, byUserId: who(req).id }), BULK_TX);
-      await audit(req, companyId, "UPDATE", "SALES_BUILDING_ATTACHMENT", result.attachment.id, { ...result.attachment, detachedUnitIds: result.detachedUnitIds }, "Building taken out of sales");
-      return res.status(200).json({ success: true, data: result });
-    } catch (e) {
-      return fail(res, e, "take the building out of sales");
     }
   };
 
@@ -317,5 +289,5 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
     }
   };
 
-  return { attachInventory, detachInventory, listInventory, listBuildingAttachments, attachBuilding, updateBuildingAttachment, endBuildingAttachment, create, list, getOne, update, changeState };
+  return { attachInventory, detachInventory, listInventory, attachBuilding, updateBuildingAttachment, create, list, getOne, update, changeState };
 }

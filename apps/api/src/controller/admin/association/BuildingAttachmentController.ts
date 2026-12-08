@@ -5,26 +5,19 @@ import { AppError } from "@/utils/errors";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { AuditAction, AuditLogger, EntityType } from "@/lib/audit-logger";
 import { BuildingNotFoundError } from "@/areas/core/building-role.service";
-import { BuildingRoleRuleError, openPeriod } from "@/areas/core/building-roles";
+import { BuildingRoleRuleError } from "@/areas/core/building-roles";
 import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/areas/core/building-owner";
 import { resolveBuildingOwner } from "@/areas/core/building-owner.service";
 import {
   attachAssocBuilding,
   BuildingAttachmentError,
-  changeCommittee,
-  changeSharedParts,
   endAssocBuilding,
-  listAssocBuildingAttachmentPeriods,
   readAssocBuildingPeriods,
   readAssocBuildingPeriodsOfAssociation,
-  updateAssocBuildingAttachment,
 } from "@/areas/assoc/building-attachment.service";
 import {
   attachAssocBuildingSchema,
-  changeCommitteeSchema,
-  changeSharedPartsSchema,
   endAssocBuildingSchema,
-  updateAssocBuildingAttachmentSchema,
 } from "@/validation/admin/association/BuildingAttachmentValidation";
 
 /**
@@ -90,18 +83,6 @@ async function resolveHeadOwnerForBuilding(req: AuthedRequest, companyId: string
 
 const periodById = async (companyId: string, buildingId: string, id: string) => (await readAssocBuildingPeriods(prisma, companyId, buildingId)).find((p) => p.id === id) ?? null;
 
-/** GET /associations/buildings/:buildingId/attachments */
-export const listBuildingAttachmentsHandler = async (req: AuthedRequest, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const periods = await readAssocBuildingPeriods(prisma, companyId, req.params.buildingId);
-    return res.status(200).json({ success: true, data: { periods } });
-  } catch (error) {
-    return fail(res, error, "read the building's association periods");
-  }
-};
-
 /** GET /associations/:associationId/building-attachments */
 export const listAssociationBuildingAttachmentsHandler = async (req: AuthedRequest, res: Response) => {
   try {
@@ -140,62 +121,6 @@ export const attachBuildingHandler = async (req: AuthedRequest, res: Response) =
     return res.status(201).json({ success: true, data });
   } catch (error) {
     return fail(res, error, "attach the building to an association");
-  }
-};
-
-/** PATCH /associations/buildings/:buildingId/attachment (bylaws, voting rule, quorum, founding date) */
-export const updateBuildingAttachmentHandler = async (req: AuthedRequest, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const parsed = updateAssocBuildingAttachmentSchema.safeParse(req.body);
-    if (!parsed.success) return invalid(res, parsed.error.flatten());
-    const buildingId = req.params.buildingId;
-    // Ledger review F3: the row is amended in place, so the row as it was is read in the same
-    // transaction and kept in the audit row as the before-image.
-    const { before, row } = await prisma.$transaction(async (tx) => {
-      const before = openPeriod(await listAssocBuildingAttachmentPeriods(tx, companyId, buildingId));
-      return { before, row: await updateAssocBuildingAttachment(tx, { ...parsed.data, companyId, buildingId }) };
-    });
-    const data = await periodById(companyId, buildingId, row.id);
-    await audit(req, companyId, AuditAction.UPDATE, row.id, req.body, "Amended the building's association attachment", before ?? undefined);
-    return res.status(200).json({ success: true, data });
-  } catch (error) {
-    return fail(res, error, "amend the building's association attachment");
-  }
-};
-
-/** POST /associations/buildings/:buildingId/attachment/shared-parts */
-export const changeSharedPartsHandler = async (req: AuthedRequest, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const parsed = changeSharedPartsSchema.safeParse(req.body);
-    if (!parsed.success) return invalid(res, parsed.error.flatten());
-    const buildingId = req.params.buildingId;
-    const row = await prisma.$transaction((tx) => changeSharedParts(tx, { ...parsed.data, companyId, buildingId, byUserId: req.user?.id ?? null }));
-    const data = await periodById(companyId, buildingId, row.id);
-    await audit(req, companyId, AuditAction.UPDATE, row.id, { sharedParts: req.body }, "Changed the shared parts of the building's association attachment");
-    return res.status(200).json({ success: true, data });
-  } catch (error) {
-    return fail(res, error, "change the building's shared parts");
-  }
-};
-
-/** POST /associations/buildings/:buildingId/attachment/committee */
-export const changeCommitteeHandler = async (req: AuthedRequest, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const parsed = changeCommitteeSchema.safeParse(req.body);
-    if (!parsed.success) return invalid(res, parsed.error.flatten());
-    const buildingId = req.params.buildingId;
-    const row = await prisma.$transaction((tx) => changeCommittee(tx, { ...parsed.data, companyId, buildingId, byUserId: req.user?.id ?? null }));
-    const data = await periodById(companyId, buildingId, row.id);
-    await audit(req, companyId, AuditAction.UPDATE, row.id, { committee: req.body }, "Changed the committee of the building's association attachment");
-    return res.status(200).json({ success: true, data });
-  } catch (error) {
-    return fail(res, error, "change the building's committee");
   }
 };
 

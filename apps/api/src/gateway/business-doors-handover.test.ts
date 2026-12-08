@@ -385,10 +385,16 @@ const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_k, x) => (
 type Recorded = { name: string; request: { method: string; path: string }; preludes: number[]; answer: ReturnType<typeof comparable>; rows: unknown };
 
 describe("#110: every no-money business-door route through the gateway answers its Express recording, byte for byte", () => {
-  it("every prelude (a door's attach, on Express) answered a 2xx on both arms, so every scenario starts where it says", () => {
+  /*
+   * At the pin both arms are Express, so both must open every door. After the move the legacy app alone no longer has
+   * the building title chain (the "chains" prelude): it answers that prelude its 404, and is asked only for the 404s
+   * of the moved routes ("the routes left Express" below) - so after the move the preludes are judged on the gateway.
+   */
+  it("every prelude (a door's attach on Express, or the title chain) answered a 2xx, so every scenario starts where it says", () => {
     for (let i = 0; i < SCENARIOS.length; i++) {
-      for (const st of [...gatewayAnswers[i].preludes, ...legacyAnswers[i].preludes]) expect(st, SCENARIOS[i].name).toBeGreaterThanOrEqual(200);
-      for (const st of [...gatewayAnswers[i].preludes, ...legacyAnswers[i].preludes]) expect(st, SCENARIOS[i].name).toBeLessThan(300);
+      const judged = RECORD ? [...gatewayAnswers[i].preludes, ...legacyAnswers[i].preludes] : gatewayAnswers[i].preludes;
+      for (const st of judged) expect(st, SCENARIOS[i].name).toBeGreaterThanOrEqual(200);
+      for (const st of judged) expect(st, SCENARIOS[i].name).toBeLessThan(300);
     }
     expect(requestsSent).toBeLessThan(100);
   });

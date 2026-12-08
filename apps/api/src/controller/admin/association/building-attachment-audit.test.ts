@@ -15,7 +15,14 @@ vi.mock("@/lib/prisma", () => ({
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { openAssocBuildingAttachment } from "@/areas/assoc/building-attachment.service";
-import { attachBuildingHandler, updateBuildingAttachmentHandler } from "./BuildingAttachmentController";
+import { attachBuildingHandler } from "./BuildingAttachmentController";
+import { AmendAssocBuildingAttachment, ChangeAssocCommittee, ChangeAssocSharedParts, ReadAssocBuildingPeriods } from "@/areas/assoc/building-door/application/assoc-building-door";
+import { PrismaAssocBuildingDoor } from "@/areas/assoc/building-door/infrastructure/prisma-assoc-building-door";
+import { AssocBuildingDoorController } from "@/areas/assoc/building-door/presentation/assoc-building-door.controller";
+
+// #110 (P2-12): the amendment is NestJS's; the controller is built here as its module builds it.
+const assocDoor = (() => { const s = new PrismaAssocBuildingDoor(); return new AssocBuildingDoorController(new ReadAssocBuildingPeriods(s), new AmendAssocBuildingAttachment(s), new ChangeAssocSharedParts(s), new ChangeAssocCommittee(s)); })();
+const updateBuildingAttachmentHandler = (req: never, res: Response) => assocDoor.amend(req, res);
 
 const C = "665f0000000000000000c001";
 /** The head owner the period row is opened with (the owner's ruling of 23 November 2026, 17:00 section 2). */

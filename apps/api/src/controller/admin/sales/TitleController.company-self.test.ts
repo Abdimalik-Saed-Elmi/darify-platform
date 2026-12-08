@@ -11,7 +11,14 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 const h = vi.hoisted(() => ({ db: null as unknown as FakePrisma }));
 vi.mock("@/lib/prisma", () => ({ default: new Proxy({}, { get: (_t, p) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[p] }) }));
 
-import * as C from "./TitleController";
+import * as Express from "./TitleController";
+import { AddBuildingTitleEvidence, CreateBuildingTitleChains, EndSalesBuilding, ReadSalesBuildingPeriods } from "@/areas/sales/building-door/application/sales-building-door";
+import { PrismaSalesBuildingDoor } from "@/areas/sales/building-door/infrastructure/prisma-sales-building-door";
+import { SalesBuildingDoorController } from "@/areas/sales/building-door/presentation/sales-building-door.controller";
+
+// #110 (P2-12): the building title chain is NestJS's; the controller is built here as its module builds it.
+const salesDoor = (() => { const s = new PrismaSalesBuildingDoor(); return new SalesBuildingDoorController(new ReadSalesBuildingPeriods(s), new EndSalesBuilding(s), new CreateBuildingTitleChains(s), new AddBuildingTitleEvidence(s)); })();
+const C = { ...Express, createBuildingTitleChains: (req: never, res: never) => salesDoor.titleChain(req, res) };
 import { addTitleLink } from "@/areas/sales/title/title-chain.service";
 
 const COMPANY = "0000000000000000000000c0";

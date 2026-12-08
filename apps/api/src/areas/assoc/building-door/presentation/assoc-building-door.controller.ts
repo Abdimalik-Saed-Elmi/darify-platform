@@ -115,7 +115,9 @@ function auditRequestOf(req: GuardedRequest): AssocAuditRequest {
   };
 }
 
-const invalid = (res: Response, error: unknown): void => void res.status(400).json({ success: false, error: error, code: "VALIDATION_FAILED" });
+const invalid = (res: Response, error: unknown): void => {
+  res.status(400).json({ success: false, error: error, code: "VALIDATION_FAILED" });
+};
 
 /** A rule's refusal as the body Express answered, or the 500 that hides everything else (BuildingAttachmentController.ts `fail`). */
 function answer(res: Response, e: unknown, what: string): void {

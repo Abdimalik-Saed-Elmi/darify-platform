@@ -193,6 +193,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     expect(nestGets.filter((p) => gets.includes(p))).toEqual([]);
     expect(reads.filter((p) => !gets.includes(p) && !nestGets.includes(p))).toEqual([]);
     expect(reads.filter((p) => nestGets.includes(p)).sort()).toEqual([
+      // #110: the association's business-door periods read (business-doors-handover.test.ts).
+      "/api/v1/admin/associations/buildings/:buildingId/attachments",
       // #108: the ten unit reads - the three building-unit registrations and /units on both mounts (units-handover.test.ts).
       "/api/v1/admin/branches/:branchId/units",
       "/api/v1/admin/branches/:branchId/units/:unitId",
@@ -203,6 +205,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       // #106: the two Persons reads (persons-handover.test.ts).
       "/api/v1/admin/persons",
       "/api/v1/admin/persons/:personId",
+      // #110: the business-door periods reads of pm and sales (and the association's, first in order) (business-doors-handover.test.ts).
+      "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "/api/v1/admin/sales/buildings/:buildingId/attachments",
       // #105: the four unit-type reads, both mounts (unit-types-handover.test.ts).
       "/api/v1/admin/unit-types",
       "/api/v1/admin/unit-types/:unitTypeId",
@@ -240,8 +245,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     }
     console.info(`[gateway sweep] ${gets.length} GET registrations; statuses ${JSON.stringify(statuses)}; differing ${differ.length}`);
     // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452);
-    // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10);
+    // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads; #110: and the three
+    // business-door periods reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });
