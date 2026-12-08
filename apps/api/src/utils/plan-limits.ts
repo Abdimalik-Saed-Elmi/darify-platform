@@ -1,6 +1,6 @@
 import { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { grantedExtraBuildings, overrideIsLive, overrideKindOf } from "@/services/company-override.service";
+import { grantedExtraBuildings, overrideIsLive } from "@/services/company-override.service";
 import {
   STAFF_LOGIN_ROLES,
   exceedsLimit,
@@ -80,8 +80,6 @@ export async function getCompanyPlanLimits(
      * translate enum values, so `where: { kind: "extra_buildings" }` was refused by the client - every unit and
      * building create answered 500 on PostgreSQL before this (found by the #108 Express-vs-Express dry run). On MongoDB
      * the answer is unchanged: the same rows survive the filter.
-     * #153: the kind is read through `overrideKindOf`, the one spelling the bill reads too (company-override.service.ts),
-     * in place of this file's own lower-casing - so the limit and the bill can never disagree on which rows are grants.
      */
     prisma.companyOverride.findMany({
       where: { companyId },
@@ -90,7 +88,9 @@ export async function getCompanyPlanLimits(
   ]);
 
   const at = new Date();
-  const live = overrides.filter((o) => overrideKindOf(o.kind) === "extra_buildings" && overrideIsLive(o, at));
+  const live = overrides
+    .map((o) => ({ ...o, kind: String(o.kind).toLowerCase() }))
+    .filter((o) => o.kind === "extra_buildings" && overrideIsLive(o, at));
   return resolvePlanLimits(company, grantedExtraBuildings(live));
 }
 
