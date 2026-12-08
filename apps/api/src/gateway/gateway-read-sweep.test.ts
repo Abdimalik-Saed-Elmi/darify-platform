@@ -221,11 +221,11 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/unit-types/:unitTypeId",
       "/api/v1/admin/units",
       "/api/v1/admin/units/:unitId",
-      "/api/v1/manager/buildings/:buildingId/maintenance-requests",
-      "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
       // #153: the two global/selling reads - the overrides and the bill (overrides-handover.test.ts).
       "/api/v1/global/selling/:companyId/billing",
       "/api/v1/global/selling/:companyId/overrides",
+      "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
       "/api/v1/manager/buildings/:buildingId/units",
       "/api/v1/manager/buildings/:buildingId/units/:unitId",
       "/api/v1/manager/facilities",
