@@ -11,7 +11,7 @@
  * order (only `Date` is masked), and the body as bytes.
  */
 import http from "http";
-import type { AddressInfo } from "net";
+import net, { type AddressInfo } from "net";
 import type { INestApplication } from "@nestjs/common";
 
 export interface RawAnswer {
@@ -31,8 +31,36 @@ export interface Arms {
 
 type Handler = (req: http.IncomingMessage, res: http.ServerResponse) => void;
 
-async function listen(handler: Handler): Promise<{ server: http.Server; base: string }> {
+/**
+ * ISSUE #154: an arm that answers BEFORE it has read the request body (the legacy app alone answers its 404 to a moved
+ * upload route with 2 MB of picture still unread) must not reset the connection. Node closes a `Connection: close`
+ * socket with `destroySoon()`: FIN, then destroy as soon as the answer is flushed. Destroying a socket whose receive
+ * buffer still holds unread body sends an RST instead of a clean close, and on Windows an RST discards any answer the
+ * client has not read yet, so `send()` failed with `read ECONNRESET` under load.
+ *
+ * On these test servers the socket still sends its FIN at the same moment (the answer's bytes are unchanged), but is
+ * destroyed only once the client has finished sending and closed its side: Node's own parser reads and discards the
+ * rest of the body, nothing is left unread, and no RST goes out. A client that never closes is cut after 10 s, so
+ * `close()` cannot hang.
+ */
+function drainBeforeDestroy(socket: net.Socket) {
+  socket.destroySoon = function (this: net.Socket) {
+    if (this.writable) this.end();
+    if (this.readableEnded) {
+      this.destroy();
+      return;
+    }
+    const cut = setTimeout(() => this.destroy(), 10_000);
+    cut.unref();
+    this.once("close", () => clearTimeout(cut));
+    this.once("end", () => this.destroy());
+    this.resume();
+  };
+}
+
+export async function listen(handler: Handler): Promise<{ server: http.Server; base: string }> {
   const server = http.createServer(handler);
+  server.on("connection", drainBeforeDestroy);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   return { server, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
 }
