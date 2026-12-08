@@ -16,6 +16,10 @@ case "$(gitin "$PIN" rev-parse HEAD)" in ${PIN_SHA:-__unset__}*) ;; *) [ "${DRY:
 FROZEN_NOW="2026-12-01T12:00:00.000Z"
 LANE_MONGO="mongodb://127.0.0.1:$P2_MONGO_PORT"
 export JWT_SECRET_KEY="p2-02-write-comparator-harness-secret-not-a-real-one"
+# The association and sales Modules are switched (layer 0, ENABLED_MODULES): without them released, every assoc and
+# sales door write answers 403 MODULE_DISABLED before the body is read. Both arms are started with them released; the
+# Company's own Entitlement (layer 1) still decides, and the scenarios set it.
+export ENABLED_MODULES="assoc,sales"
 export DATABASE_URL_POSTGRES="postgresql://sukaan:sukaan@localhost:5432/$P2_PG_DB"
 P2_MONGO_URL="$LANE_MONGO/p202_mongo?replicaSet=p202"
 
@@ -72,14 +76,13 @@ money_checksum() { # run-dir -> writes money-checksum.json; returns 0 when the t
 seed() { # run-dir ; the m2-associations seed, applied to the lane's source copy before the load (both arms)
   (cd "$PIN/apps/api" && M2_LANE_MONGO_URI="$LANE_MONGO/?replicaSet=p202" M2_LANE_MONGO_SRC_DB=p202_src node scripts/m2/seed-delta-associations.mjs apply scripts/m2/seed-delta-associations.ejson) > "$1/04b-seed-associations.log" 2>&1     || { say "the association seed did not apply ($1/04b-seed-associations.log)"; return 1; }
   say "association seed applied: $(tail -1 "$1/04b-seed-associations.log")"
-' < "$1/04c-pm-owner-index.log")"
 }
 pm_owner_index() { # run-dir ; after the load, before the compare
   # The schema declares @@unique([companyId, buildingId, openSlot]) on PmBuildingOwner, but the shared source holds
   # pm_building_owners WITHOUT it (its only index is _id), so copy-indexes.mjs has none to copy and run.ts refuses the
   # MongoDB arm. The index a `prisma db push` would create, under its Prisma name, is created on the arm's database.
   mongosh --quiet "$P2_MONGO_URL" --eval 'print(db.getCollection("pm_building_owners").createIndex({ companyId: 1, buildingId: 1, openSlot: 1 }, { unique: true, name: "pm_building_owners_companyId_buildingId_openSlot_key" }))' > "$1/08b-pm-owner-index.log" 2>&1     || { say "the PmBuildingOwner unique index could not be created ($1/08b-pm-owner-index.log)"; return 1; }
-  say "PmBuildingOwner unique index on the MongoDB arm: $(tr -d '' < "$1/08b-pm-owner-index.log")"
+  say "PmBuildingOwner unique index on the MongoDB arm: $(tr -d '\r' < "$1/08b-pm-owner-index.log")"
 }
 verdict() { node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));process.stdout.write(r.verdict+' exit='+r.exitCode)" "$(winpath "$1")"; }
 : > "$OUT/pids"

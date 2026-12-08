@@ -41,6 +41,17 @@
       "covers": [
         "handler:2xx"
       ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -72,6 +83,17 @@
     {
       "name": "add-two-dated-shared-parts",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -109,6 +131,17 @@
     {
       "name": "refuse-end-not-on-this-building",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "why": "an id no row has on either arm",
       "requests": [
         {
@@ -140,6 +173,17 @@
     {
       "name": "refuse-end-named-twice",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -174,6 +218,17 @@
     {
       "name": "refuse-nothing-to-add-or-end",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -199,6 +254,17 @@
     {
       "name": "refuse-add-not-an-array",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -224,6 +290,17 @@
     {
       "name": "refuse-end-not-an-array",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -249,6 +326,17 @@
     {
       "name": "refuse-part-without-a-name",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -279,6 +367,17 @@
     {
       "name": "refuse-body-not-an-object",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -304,6 +403,17 @@
     {
       "name": "refuse-no-open-period",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "why": "Hodan Towers has no association period (the seed attaches Waberi Heights and Bakara Plaza)",
       "requests": [
         {
@@ -335,7 +445,6 @@
     {
       "name": "refuse-assoc-suspended-before-validation",
       "covers": [],
-      "why": "the association Module switch (requireModule) refuses before the body is read",
       "setup": [
         {
           "model": "Entitlement",
@@ -347,6 +456,7 @@
           }
         }
       ],
+      "why": "the association Module switch (requireModule) refuses before the body is read",
       "requests": [
         {
           "actor": "admin",
@@ -373,6 +483,17 @@
     {
       "name": "refuse-role-before-validation",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "tenant",
@@ -979,6 +1100,17 @@
     {
       "name": "audit-write-fails-is-swallowed",
       "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
       "why": "the association's AuditLogger.log catches its own failure: the write stands, the answer is 200, and no audit row is written (Express behaviour, reproduced)",
       "fault": "AuditLog.create",
       "requests": [

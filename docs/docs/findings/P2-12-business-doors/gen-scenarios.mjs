@@ -86,7 +86,7 @@ const files = [];
 // ---------------------------------------------------------------- assoc PATCH, shared parts, committee
 const assocCommon = (route, path, guardBody) => {
   const r = (bld, body, expect, extra = {}) => ({ actor: "admin", method: route.split(" ")[0], path, params: { buildingId: B(bld) }, body, expect, ...extra });
-  const one = (name, covers, request, more = {}) => ({ name, covers, ...more, requests: [request] });
+  const one = (name, covers, request, more = {}) => ({ name, covers, setup: [on("assoc", "active")], ...more, requests: [request] });
   return {
     r,
     one,
@@ -175,8 +175,13 @@ const attach = (bld, from = "2026-11-01") => ({ actor: "admin", method: "POST", 
       requests: [attach("Bakara Plaza"), r("Bakara Plaza", { effectiveTo: "2026-12-01" }, { status: 200 })],
     },
     { name: "refuse-not-in-sales", covers: [], setup: SALES_ON, requests: [r("Hodan Towers", { effectiveTo: "2026-12-01" }, { status: 409 })] },
-    { name: "refuse-end-before-start", covers: [], why: "Waberi Heights put into sales from 2026-11-01, then an end on 2026-10-01 is refused; the period stays open", setup: SALES_ON, requests: [attach("Waberi Heights"), r("Waberi Heights", { effectiveTo: "2026-10-01" }, { status: 409 })] },
-    { name: "take-out-on-the-day-it-went-in", covers: [], setup: SALES_ON, requests: [r("Waberi Heights", { effectiveTo: "2026-11-01" }, { status: 409 })] },
+    {
+      name: "refuse-end-before-start-then-end-on-the-first-day",
+      covers: [],
+      why: "Waberi Heights put into sales from 2026-11-01; an end on 2026-10-01 is refused 409 and the period stays open; an end on 2026-11-01, its first day, is accepted. One scenario, so every row it reads was written by it on both arms",
+      setup: SALES_ON,
+      requests: [attach("Waberi Heights"), r("Waberi Heights", { effectiveTo: "2026-10-01" }, { status: 409 }), r("Waberi Heights", { effectiveTo: "2026-11-01" }, { status: 200 })],
+    },
     { name: "refuse-effectiveTo-missing", covers: ["validation:effectiveTo:missing"], setup: SALES_ON, requests: [r("Waberi Heights", {}, { status: 400 })] },
     { name: "refuse-effectiveTo-not-a-string", covers: ["validation:effectiveTo:wrong-type"], setup: SALES_ON, requests: [r("Waberi Heights", { effectiveTo: 20261201 }, { status: 400 })] },
     { name: "refuse-body-not-an-object", covers: ["validation:body:not-an-object"], setup: SALES_ON, requests: [r("Waberi Heights", ["x"], { status: 400 })] },
@@ -186,10 +191,10 @@ const attach = (bld, from = "2026-11-01") => ({ actor: "admin", method: "POST", 
     {
       name: "partial-failure-audit-write",
       covers: [],
-      why: "the end commits in its transaction, THEN createAuditLog runs and its failure answers 500: the period stays closed, no audit row (pins handler:audit-write-fails-after-row, bindings.ts)",
+      why: "the fault holds for every request of the scenario: Hodan Towers put into sales (the auxiliary attach, whose own audit write then fails: 500 with its period written), then the end commits in its transaction, THEN createAuditLog runs and fails: 500, the period stays closed, no audit row (pins handler:audit-write-fails-after-row, bindings.ts)",
       setup: SALES_ON,
       fault: "AuditLog.create",
-      requests: [r("Waberi Heights", { effectiveTo: "2026-11-20" }, { status: 500 })],
+      requests: [{ ...attach("Hodan Towers"), expect: { status: 500 } }, r("Hodan Towers", { effectiveTo: "2026-12-01" }, { status: 500 })],
     },
   ];
   files.push(["scenarios-admin-sales-building-end.json", route, { SalesBuildingAttachment: ["buildingId", "effectiveFrom"], SalesInventoryItem: ["unitId", "effectiveFrom"], UnitEvent: ["unitId", "type", "sourceKind"], AuditLog: AUDIT_KEY }, sc]);

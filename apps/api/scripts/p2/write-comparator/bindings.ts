@@ -1016,7 +1016,7 @@ function businessDoorBindings(): Record<string, Binding> {
       "handler:building-not-found-404": "a Building that is not the Company's answers 404",
     }, {
       "handler:not-in-sales-409": noTag("a handler 409", "refuse-not-in-sales"),
-      "handler:end-before-start-409": noTag("a handler 409", "refuse-end-before-start"),
+      "handler:end-before-start-409": noTag("a handler 409", "refuse-end-before-start-then-end-on-the-first-day"),
       "guard:module:MODULE_DISABLED": noTag("a Module switch's refusal", "refuse-sales-suspended-before-validation"),
       "handler:audit-write-fails-after-row": auditAfter("updates a SalesBuildingAttachment", "partial-failure-audit-write"),
       "handler:building-not-found-404": handover("a Building outside the Company"),

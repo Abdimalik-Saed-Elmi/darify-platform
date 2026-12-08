@@ -143,9 +143,9 @@
       ]
     },
     {
-      "name": "refuse-end-before-start",
+      "name": "refuse-end-before-start-then-end-on-the-first-day",
       "covers": [],
-      "why": "Waberi Heights put into sales from 2026-11-01, then an end on 2026-10-01 is refused; the period stays open",
+      "why": "Waberi Heights put into sales from 2026-11-01; an end on 2026-10-01 is refused 409 and the period stays open; an end on 2026-11-01, its first day, is accepted. One scenario, so every row it reads was written by it on both arms",
       "setup": [
         {
           "model": "Entitlement",
@@ -198,24 +198,7 @@
           "expect": {
             "status": 409
           }
-        }
-      ]
-    },
-    {
-      "name": "take-out-on-the-day-it-went-in",
-      "covers": [],
-      "setup": [
-        {
-          "model": "Entitlement",
-          "where": {
-            "capability": "sales"
-          },
-          "set": {
-            "status": "active"
-          }
-        }
-      ],
-      "requests": [
+        },
         {
           "actor": "admin",
           "method": "POST",
@@ -232,7 +215,7 @@
             "effectiveTo": "2026-11-01"
           },
           "expect": {
-            "status": 409
+            "status": 200
           }
         }
       ]
@@ -921,7 +904,7 @@
     {
       "name": "partial-failure-audit-write",
       "covers": [],
-      "why": "the end commits in its transaction, THEN createAuditLog runs and its failure answers 500: the period stays closed, no audit row (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "why": "the fault holds for every request of the scenario: Hodan Towers put into sales (the auxiliary attach, whose own audit write then fails: 500 with its period written), then the end commits in its transaction, THEN createAuditLog runs and fails: 500, the period stays closed, no audit row (pins handler:audit-write-fails-after-row, bindings.ts)",
       "setup": [
         {
           "model": "Entitlement",
@@ -938,17 +921,39 @@
         {
           "actor": "admin",
           "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-11-01",
+            "sellMode": "UNIT_BY_UNIT",
+            "capacity": "PRINCIPAL",
+            "companyOwnsIt": true
+          },
+          "expect": {
+            "status": 500
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
           "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
           "params": {
             "buildingId": {
               "model": "Building",
               "where": {
-                "name": "Waberi Heights"
+                "name": "Hodan Towers"
               }
             }
           },
           "body": {
-            "effectiveTo": "2026-11-20"
+            "effectiveTo": "2026-12-01"
           },
           "expect": {
             "status": 500
