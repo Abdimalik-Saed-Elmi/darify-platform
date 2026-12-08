@@ -19,7 +19,9 @@
 # <pin> is the commit named in pin.txt, the last commit with the routes on Express; its bindings and scenarios are
 # committed there.
 #
-# THE PLANTED FIXTURE (the fixture holds no override). After `load` and before the arms start, on BOTH arms, the same
+# THE PLANTED FIXTURE (the fixture holds no override). Each row has its own createdAt (08:01 ... 08:06): listOverrides
+# orders by createdAt alone, and rows planted at one instant tie, which MongoDB and PostgreSQL break differently (the
+# first pin-vs-head run, attempt-1/, failed on exactly that; a finding, not a difference the code makes). After `load` and before the arms start, on BOTH arms, the same
 # rows, each read back and counted (planted-<arm>.json; the step's exit code counts in the verdict):
 #   - Hamar Homes' pinned version (Enterprise v1) made to bite on buildings: maxBuildings 5 -> 3, pricePerExtraBuilding
 #     0 -> 25, so the Company's 4 live Buildings are 1 over unless a grant covers it;
@@ -120,12 +122,12 @@ plant_fixture() { # run-dir ; 0 when every row landed on both arms
     const row = (id, kind, extra) => Object.assign({ _id: ObjectId(id), companyId: c._id, kind, amount: null, percent: null, buildings: null, startsOn: d("2026-11-01T00:00:00.000Z"), endsOn: null,
       createdById: g._id, createdAt: d("2026-11-01T08:00:00.000Z"), revokedAt: null, revokedById: null, revokedReason: null }, extra);
     db.CompanyOverride.insertMany([
-      row("6b15300000000000000000a1", "discount_amount", { amount: 12.5, reason: "P3 launch discount" }),
-      row("6b15300000000000000000a2", "discount_percent", { percent: 10, reason: "P3 ten per cent" }),
-      row("6b15300000000000000000a3", "extra_buildings", { buildings: 1, reason: "P3 one more building" }),
-      row("6b15300000000000000000a4", "discount_amount", { amount: 40, reason: "P3 taken back", revokedAt: d("2026-11-20T00:00:00.000Z"), revokedById: g._id, revokedReason: "P3 granted in error" }),
-      row("6b15300000000000000000a5", "discount_percent", { percent: 50, reason: "P3 next year\u0027s half", startsOn: d("2027-01-01T00:00:00.000Z") }),
-      row("6b15300000000000000000a6", "extra_buildings", { buildings: 3, reason: "P3 season over", createdById: null, endsOn: d("2026-11-30T00:00:00.000Z") }),
+      row("6b15300000000000000000a1", "discount_amount", { createdAt: d("2026-11-01T08:01:00.000Z"), amount: 12.5, reason: "P3 launch discount" }),
+      row("6b15300000000000000000a2", "discount_percent", { createdAt: d("2026-11-01T08:02:00.000Z"), percent: 10, reason: "P3 ten per cent" }),
+      row("6b15300000000000000000a3", "extra_buildings", { createdAt: d("2026-11-01T08:03:00.000Z"), buildings: 1, reason: "P3 one more building" }),
+      row("6b15300000000000000000a4", "discount_amount", { createdAt: d("2026-11-01T08:04:00.000Z"), amount: 40, reason: "P3 taken back", revokedAt: d("2026-11-20T00:00:00.000Z"), revokedById: g._id, revokedReason: "P3 granted in error" }),
+      row("6b15300000000000000000a5", "discount_percent", { createdAt: d("2026-11-01T08:05:00.000Z"), percent: 50, reason: "P3 next year\u0027s half", startsOn: d("2027-01-01T00:00:00.000Z") }),
+      row("6b15300000000000000000a6", "extra_buildings", { createdAt: d("2026-11-01T08:06:00.000Z"), buildings: 3, reason: "P3 season over", createdById: null, endsOn: d("2026-11-30T00:00:00.000Z") }),
     ]);
     const back = db.CompanyOverride.find({}).sort({ _id: 1 }).toArray().map((o) => [o.kind, o.amount, o.percent, o.buildings, o.reason, o.revokedAt ? "revoked" : "live"].join("|"));
     const pv = db.SubscriptionPlanVersion.findOne({ _id: m.planVersionId });
@@ -139,12 +141,12 @@ plant_fixture() { # run-dir ; 0 when every row landed on both arms
   if [ -z "$cid" ] || [ -z "$gid" ] || [ -z "$vid" ]; then say "the PostgreSQL arm has no Hamar Homes, global@gmail.com or pinned version"; return 1; fi
   sql="UPDATE subscription_plan_version SET max_buildings = 3, price_per_extra_building = 25 WHERE id = '$vid';
 INSERT INTO company_override (id, legacy_id, company_id, kind, amount, percent, buildings, starts_on, ends_on, reason, created_by_id, created_at, revoked_at, revoked_by_id, revoked_reason) VALUES
- ('p3ov-a1', '6b15300000000000000000a1', '$cid', 'discount_amount', 12.5, NULL, NULL, '2026-11-01 00:00:00', NULL, 'P3 launch discount', '$gid', '2026-11-01 08:00:00', NULL, NULL, NULL),
- ('p3ov-a2', '6b15300000000000000000a2', '$cid', 'discount_percent', NULL, 10, NULL, '2026-11-01 00:00:00', NULL, 'P3 ten per cent', '$gid', '2026-11-01 08:00:00', NULL, NULL, NULL),
- ('p3ov-a3', '6b15300000000000000000a3', '$cid', 'extra_buildings', NULL, NULL, 1, '2026-11-01 00:00:00', NULL, 'P3 one more building', '$gid', '2026-11-01 08:00:00', NULL, NULL, NULL),
- ('p3ov-a4', '6b15300000000000000000a4', '$cid', 'discount_amount', 40, NULL, NULL, '2026-11-01 00:00:00', NULL, 'P3 taken back', '$gid', '2026-11-01 08:00:00', '2026-11-20 00:00:00', '$gid', 'P3 granted in error'),
- ('p3ov-a5', '6b15300000000000000000a5', '$cid', 'discount_percent', NULL, 50, NULL, '2027-01-01 00:00:00', NULL, 'P3 next year''s half', '$gid', '2026-11-01 08:00:00', NULL, NULL, NULL),
- ('p3ov-a6', '6b15300000000000000000a6', '$cid', 'extra_buildings', NULL, NULL, 3, '2026-11-01 00:00:00', '2026-11-30 00:00:00', 'P3 season over', NULL, '2026-11-01 08:00:00', NULL, NULL, NULL);"
+ ('p3ov-a1', '6b15300000000000000000a1', '$cid', 'discount_amount', 12.5, NULL, NULL, '2026-11-01 00:00:00', NULL, 'P3 launch discount', '$gid', '2026-11-01 08:01:00', NULL, NULL, NULL),
+ ('p3ov-a2', '6b15300000000000000000a2', '$cid', 'discount_percent', NULL, 10, NULL, '2026-11-01 00:00:00', NULL, 'P3 ten per cent', '$gid', '2026-11-01 08:02:00', NULL, NULL, NULL),
+ ('p3ov-a3', '6b15300000000000000000a3', '$cid', 'extra_buildings', NULL, NULL, 1, '2026-11-01 00:00:00', NULL, 'P3 one more building', '$gid', '2026-11-01 08:03:00', NULL, NULL, NULL),
+ ('p3ov-a4', '6b15300000000000000000a4', '$cid', 'discount_amount', 40, NULL, NULL, '2026-11-01 00:00:00', NULL, 'P3 taken back', '$gid', '2026-11-01 08:04:00', '2026-11-20 00:00:00', '$gid', 'P3 granted in error'),
+ ('p3ov-a5', '6b15300000000000000000a5', '$cid', 'discount_percent', NULL, 50, NULL, '2027-01-01 00:00:00', NULL, 'P3 next year''s half', '$gid', '2026-11-01 08:05:00', NULL, NULL, NULL),
+ ('p3ov-a6', '6b15300000000000000000a6', '$cid', 'extra_buildings', NULL, NULL, 3, '2026-11-01 00:00:00', '2026-11-30 00:00:00', 'P3 season over', NULL, '2026-11-01 08:06:00', NULL, NULL, NULL);"
   docker exec sukaan-pg psql -U sukaan -d "$P2_PG_DB" -v ON_ERROR_STOP=1 -q -c "$sql" > "$dir/planted-postgres.log" 2>&1 || rc=1
   local rows ver
   rows="$(pg "SELECT coalesce(json_agg(r ORDER BY legacy_id), '[]') FROM (SELECT legacy_id, kind::text || '|' || coalesce(amount::text,'null') || '|' || coalesce(percent::text,'null') || '|' || coalesce(buildings::text,'null') || '|' || reason || '|' || CASE WHEN revoked_at IS NULL THEN 'live' ELSE 'revoked' END AS r FROM company_override) x")"
