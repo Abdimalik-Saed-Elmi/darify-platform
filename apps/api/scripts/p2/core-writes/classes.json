@@ -291,112 +291,11 @@
       "planModels": [
         "Ownership"
       ]
-    },
-    "D6": {
-      "what": "change a building's owner in Property Management, from a day",
-      "class": "NO",
-      "evidenceRule": "none",
-      "reason": "closes one PmBuildingOwner period and opens the next; no reader outside its own service and nothing is computed from it (docs/docs/findings/P2-12-business-doors/classification.md row 6, with its caveat: section 10.3 stage (b) would make it money)",
-      "planModels": [
-        "AuditLog",
-        "PmBuildingOwner"
-      ],
-      "conditionalModels": [
-        {
-          "models": [
-            "Person"
-          ],
-          "when": "the new owner is the company itself and its own Person is recorded on first use (resolveBuildingOwner, outside the transaction)"
-        }
-      ]
-    },
-    "D9": {
-      "what": "amend the association attachment's governance fields",
-      "class": "NO",
-      "evidenceRule": "none",
-      "reason": "foundedOn, bylaws, votingRule and quorumBasisPoints have no reader outside the service (docs/docs/findings/P2-12-business-doors/classification.md row 9)",
-      "planModels": [
-        "AssocBuildingAttachment",
-        "AuditLog"
-      ]
-    },
-    "D10": {
-      "what": "add and end the shared parts of the open association period",
-      "class": "NO",
-      "evidenceRule": "none",
-      "reason": "AssocSharedPart has no reader outside the attachment service (docs/docs/findings/P2-12-business-doors/classification.md row 10)",
-      "planModels": [
-        "AssocSharedPart",
-        "AuditLog"
-      ]
-    },
-    "D11": {
-      "what": "add and end committee terms of the open association period",
-      "class": "NO",
-      "evidenceRule": "none",
-      "reason": "AssocCommitteeMember has no reader outside the attachment service (docs/docs/findings/P2-12-business-doors/classification.md row 11)",
-      "planModels": [
-        "AssocCommitteeMember",
-        "AuditLog"
-      ]
-    },
-    "D16": {
-      "what": "take a building out of sales",
-      "class": "NO",
-      "evidenceRule": "none",
-      "reason": "closes the sales period and its inventory items; writes no money column, reads deals and listings only to refuse (docs/docs/findings/P2-12-business-doors/classification.md row 16)",
-      "planModels": [
-        "AuditLog",
-        "SalesBuildingAttachment",
-        "SalesInventoryItem",
-        "UnitEvent"
-      ]
-    },
-    "D17": {
-      "what": "write a title chain on every unit of a building",
-      "class": "NO",
-      "evidenceRule": "none",
-      "reason": "title-chain.service.ts has no money field; the sale-close path is not reached (docs/docs/findings/P2-12-business-doors/classification.md row 17)",
-      "planModels": [
-        "Address",
-        "Person",
-        "TitleChain",
-        "TitleLink",
-        "UnitEvent"
-      ]
-    },
-    "D18": {
-      "what": "attach one private document as title evidence to every chain of a building",
-      "class": "NO",
-      "evidenceRule": "none",
-      "reason": "links one existing private Document per chain (docs/docs/findings/P2-12-business-doors/classification.md row 18)",
-      "planModels": [
-        "TitleEvidence",
-        "UnitEvent"
-      ],
-      "conditionalModels": [
-        {
-          "models": [
-            "Address",
-            "Person",
-            "TitleChain",
-            "TitleLink"
-          ],
-          "when": "the write comparator's scenario first writes the building's chains through the auxiliary POST .../title-chain, so there is a chain for the evidence to land on"
-        }
-      ]
     }
   },
   "routes": {
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
-    "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment": "D9",
-    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/committee": "D11",
-    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts": "D10",
-    "POST /api/v1/admin/pm/buildings/:buildingId/attachment/owner": "D6",
-    "POST /api/v1/admin/sales/buildings/:buildingId/attachment/end": "D16",
-    "POST /api/v1/admin/sales/buildings/:buildingId/title-chain": "D17",
-    "POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence": "D18",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
