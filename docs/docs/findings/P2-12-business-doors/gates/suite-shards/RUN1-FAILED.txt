@@ -1,0 +1,3 @@
+Run 1 of suite-shards (exit 1): pm-routes-characterisation.test.ts still expected the two pm door routes
+(GET /pm/buildings/:buildingId/attachments, POST .../attachment/owner) on the legacy admin router.
+Fixed in b141878b (they leave the sweep by name, like every earlier handover). Run 2 is in ../suite-shards-run2: PASS, BUT NOT THE WHOLE SUITE, exit 0.
