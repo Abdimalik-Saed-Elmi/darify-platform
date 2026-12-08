@@ -1,0 +1,1159 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/sales/buildings/:buildingId/title-chain",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "TitleChain": [
+      "unitId"
+    ],
+    "TitleLink": [
+      "titleChainId",
+      "sequence"
+    ],
+    "UnitEvent": [
+      "unitId",
+      "type",
+      "sourceKind"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "chain-on-every-unit-the-company-the-owner",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "why": "a chain on each of Afgooye Homes' six Units, its one owner the company itself (the fixture's own Person, so none is created)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Afgooye Homes"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-AF-1",
+            "parcelNumber": "MQ-77",
+            "links": [
+              {
+                "owner": {
+                  "companySelf": true
+                },
+                "acquiredOn": "2020-01-01",
+                "acquiredBy": "PURCHASE",
+                "note": "Bought from the developer"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "every-unit-already-has-one",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "why": "all six skipped and named; nothing is written",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Afgooye Homes"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-AF-2"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "chain-with-coordinates-and-no-owner",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-HT",
+            "latitude": "2.0469",
+            "longitude": "45.3182",
+            "coordinateAccuracyM": 5,
+            "plotDescription": "Corner plot"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-and-person-as-one-owner",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "links": [
+              {
+                "owner": {
+                  "companySelf": true,
+                  "personId": "000000000000000000000000"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-plotNumber-not-a-string",
+      "covers": [
+        "validation:plotNumber:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-parcelNumber-not-a-string",
+      "covers": [
+        "validation:parcelNumber:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "parcelNumber": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-plotDescription-not-a-string",
+      "covers": [
+        "validation:plotDescription:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotDescription": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-latitude-not-a-number",
+      "covers": [
+        "validation:latitude:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "latitude": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-latitude-off-the-earth",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "latitude": 123
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-longitude-not-a-number",
+      "covers": [
+        "validation:longitude:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "longitude": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-coordinateAccuracyM-not-a-number",
+      "covers": [
+        "validation:coordinateAccuracyM:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "coordinateAccuracyM": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-coordinateDecimals-not-a-number",
+      "covers": [
+        "validation:coordinateDecimals:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "coordinateDecimals": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-links-not-an-array",
+      "covers": [
+        "validation:links:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "links": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "an-array-body-is-read-as-an-empty-chain",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "why": "sanitizeAll turns an array body into an object keyed by index; every field of the building chain is optional, so the request writes an empty chain on each of Bakara Plaza's Units (Express behaviour, reproduced; pins validation:body:not-an-object, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-sales-suspended-before-validation",
+      "covers": [],
+      "why": "the fixture's sales Entitlement is suspended",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "latitude": 123
+          },
+          "expect": {
+            "status": 403,
+            "code": "MODULE_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "latitude": 123
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "token": "bad-signature",
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "token": "expired",
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "P2-WH"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

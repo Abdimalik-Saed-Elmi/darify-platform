@@ -292,6 +292,42 @@ const STEPS: Step[] = [
     expectRefusal: "no manager can delete a building successfully: his scope IS his StaffAssignments, deleteBuilding refuses any building with a live StaffAssignment (BuildingController.ts:883-905), and a manager cannot create one (the 403 stub) - so every building he may touch has an assignment" },
 ];
 
+/*
+ * #110 (P2-12): THE BUSINESS DOORS' NO-MONEY WRITES, observed in a run of their own (P2_OBSERVE_SET=business-doors).
+ * The STEPS above are the module as it stood at P2-01: most of their routes have since moved to NestJS and left the
+ * walk, so a full run no longer agrees with it, and re-running it would re-observe routes nobody changed. This set is
+ * observed alone and MERGED into the committed observations.json under its own keys; every other observation is kept
+ * byte for byte. On this fixture assoc and sales are suspended and no Building is in either business, so the run
+ * first PREPARES the work copy - never the fixture - and records each preparation in the report:
+ *   both Entitlements set active (the Module switches' layer 1; layer 0 is ENABLED_MODULES=assoc,sales);
+ *   Waberi Heights attached to a new Association (POST .../associations/buildings/:id/attachment, money, Express);
+ *   Bakara Plaza put into sales (POST .../sales/buildings/:id/attachment, money, Express);
+ *   one fixture Document made PRIVATE, so it may be title evidence.
+ */
+const DOOR_ROUTERS = [
+  "routes/admin/building/PmBuildingAttachment.Routes.ts#default",
+  "routes/admin/association/Association.Routes.ts#default",
+  "routes/admin/sales/Sales.Routes.ts#default",
+];
+const DOOR_STEPS: Step[] = [
+  { key: `POST ${A}/pm/buildings/:buildingId/attachment/owner`, as: "admin", url: (c) => `${A}/pm/buildings/${c.hodan}/attachment/owner`,
+    body: () => ({ effectiveFrom: "2026-12-01", companyOwnsIt: true }) },
+  { key: `PATCH ${A}/associations/buildings/:buildingId/attachment`, as: "admin", url: (c) => `${A}/associations/buildings/${c.waberi}/attachment`,
+    body: () => ({ votingRule: "BY_QUOTA", quorumBasisPoints: 5000 }) },
+  { key: `POST ${A}/associations/buildings/:buildingId/attachment/shared-parts`, as: "admin", url: (c) => `${A}/associations/buildings/${c.waberi}/attachment/shared-parts`,
+    body: () => ({ add: [{ kind: "LIFT", name: "P2-12 Lift" }] }) },
+  { key: `POST ${A}/associations/buildings/:buildingId/attachment/committee`, as: "admin", url: (c) => `${A}/associations/buildings/${c.waberi}/attachment/committee`,
+    body: (c) => ({ add: [{ personId: c.abdirahman, office: "CHAIR" }] }) },
+  { key: `POST ${A}/sales/buildings/:buildingId/attachment/end`, as: "admin", url: (c) => `${A}/sales/buildings/${c.bakara}/attachment/end`,
+    body: () => ({ effectiveTo: "2026-12-01" }) },
+  { key: `POST ${A}/sales/buildings/:buildingId/title-chain`, as: "admin", url: (c) => `${A}/sales/buildings/${c.afgooye}/title-chain`,
+    body: (c) => ({ plotNumber: "P2-12", links: [{ owner: { personId: c.abdirahman }, acquiredOn: "2020-01-01" }] }) },
+  { key: `POST ${A}/sales/buildings/:buildingId/title-chain/evidence`, as: "admin", url: (c) => `${A}/sales/buildings/${c.afgooye}/title-chain/evidence`,
+    body: (c) => ({ kind: "SALE_DEED", documentId: c.document, linkSequence: 1 }) },
+];
+const DOORS = process.env.P2_OBSERVE_SET === "business-doors";
+const RUN_STEPS = DOORS ? DOOR_STEPS : STEPS;
+
 async function main() {
   const client = new MongoClient(WORK_URL);
   await client.connect();
@@ -326,11 +362,11 @@ async function main() {
   const tokens = { admin: await token(c.admin), manager: await token(c.manager) };
 
   const walk = walkModule(buildApp());
-  const walked = new Set(walk.writes.map((w) => w.key));
-  const stepped = new Set(STEPS.map((s) => s.key));
+  const walked = new Set(walk.writes.filter((w) => DOOR_ROUTERS.includes(w.router) === DOORS).map((w) => w.key));
+  const stepped = new Set(RUN_STEPS.map((s) => s.key));
   const noStep = [...walked].filter((k) => !stepped.has(k));
   const noRoute = [...stepped].filter((k) => !walked.has(k));
-  if (noStep.length || noRoute.length || stepped.size !== STEPS.length) {
+  if (noStep.length || noRoute.length || stepped.size !== RUN_STEPS.length) {
     process.stderr.write(`observe-core-writes: the steps and the walk disagree.\n  walked, no step: ${noStep.join("; ")}\n  step, not walked: ${noRoute.join("; ")}\n`);
     process.exit(1);
   }
@@ -373,9 +409,33 @@ async function main() {
   const start = await snapshot(db);
   for (const v of start.values()) fixtureDocs += v.size;
 
+  const preparation: Array<Record<string, unknown>> = [];
+  if (DOORS) {
+    c.afgooye = await idOf(db, "Building", { name: "Afgooye Homes" });
+    c.abdirahman = await idOf(db, "core_persons", { name: "Abdirahman Warsame Ali" });
+    c.document = await idOf(db, "Document", { companyId: c.company, isDeleted: false });
+    for (const capability of ["assoc", "sales"]) {
+      const r = await db.collection("platform_entitlements").updateOne({ companyId: oid(c.company) as never, capability }, { $set: { status: "active" } });
+      preparation.push({ step: `Entitlement ${capability} set active on the work copy`, matched: r.matchedCount, modified: r.modifiedCount });
+    }
+    const d = await db.collection("Document").updateOne({ _id: oid(c.document) as never }, { $set: { visibility: "PRIVATE" } });
+    preparation.push({ step: "one fixture Document set PRIVATE on the work copy (title evidence must be private)", matched: d.matchedCount, modified: d.modifiedCount });
+    const waberiUnits = (await db.collection("Unit").find({ buildingId: oid(c.waberi), isDeleted: false }).sort({ _id: 1 }).toArray()).map((u) => ({ unitId: String(u._id) }));
+    const prep = async (what: string, path: string, body: unknown) => {
+      const res = await fetch(base + path, { method: "POST", headers: { Authorization: `Bearer ${tokens.admin}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const text = await res.text();
+      preparation.push({ step: what, status: res.status });
+      if (res.status >= 300) die(`preparation "${what}" answered ${res.status}: ${text.slice(0, 400)}`);
+    };
+    await prep("Waberi Heights attached to a new Association (money route, Express)", `${A}/associations/buildings/${c.waberi}/attachment`, {
+      effectiveFrom: "2026-11-01", companyOwnsIt: true, association: { name: "P2-12 Waberi Owners" }, votingRule: "ONE_PER_UNIT", quotaBasis: { basis: "EQUAL", units: waberiUnits },
+    });
+    await prep("Bakara Plaza put into sales (money route, Express)", `${A}/sales/buildings/${c.bakara}/attachment`, { effectiveFrom: "2026-11-01", sellMode: "UNIT_BY_UNIT", capacity: "PRINCIPAL", companyOwnsIt: true });
+  }
+
   const observations: Record<string, unknown> = {};
-  let order = 0;
-  for (const s of STEPS) {
+  let order = DOORS ? 1000 : 0;
+  for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
     const outboundBefore = outbound.length;
@@ -400,7 +460,7 @@ async function main() {
   }
   server.close();
 
-  const unexpected = STEPS.filter((s) => {
+  const unexpected = RUN_STEPS.filter((s) => {
     const o = observations[s.key] as { outcome: string };
     return (o.outcome === "succeeded") === Boolean(s.expectRefusal);
   }).map((s) => s.key);
@@ -420,6 +480,26 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (DOORS) {
+    // Merged under the doors' own keys; every other key of the committed file is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { businessDoors?: unknown };
+    const doorKeys = new Set(DOOR_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !doorKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !doorKeys.has(k))), ...observations },
+      businessDoors: {
+        $comment: "#110 (P2-12): the doors' no-money writes, observed in a run of their own (P2_OBSERVE_SET=business-doors) and merged here; their orders start at 1001.",
+        fixture: report.fixture,
+        controls: report.controls,
+        preparation,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} business-door steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(0);
+  }
   fs.writeFileSync(OUT, JSON.stringify(report, null, 2) + "\n", "utf8");
   await client.close();
   process.stderr.write(`observe-core-writes: ${STEPS.length} steps; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);

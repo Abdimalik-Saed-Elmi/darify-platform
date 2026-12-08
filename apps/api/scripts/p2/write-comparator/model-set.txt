@@ -20,6 +20,11 @@
 # no Property creates its Property (ensureBuildingProperty, ADR-006): Property is loaded (the fixture's one row) so
 # every load resets it on BOTH arms. Building.propertyId stays declared null (opaque-ids.json): every fixture
 # Building starts with none, so each first unit write creates one on both arms alike.
+# #110 (P2-12): the three businesses' building doors - the pm period and its owner (PmBuildingAttachment,
+# PmBuildingOwner, RentalUnit), the association period and what hangs from it (Association, AssocBuildingAttachment,
+# AssocUnit, ParticipationQuota, AssocSharedPart, AssocCommitteeMember), the sales period and its inventory
+# (SalesBuildingAttachment, SalesInventoryItem), the building-level title chain (TitleChain, TitleLink, TitleEvidence)
+# and the Unit Events the doors write. Loaded so every load resets them on BOTH arms.
 SubscriptionFeatureDefinition
 SubscriptionPlan
 SubscriptionPlanVersion
@@ -40,3 +45,18 @@ RentalProfile
 Facility
 AuditLog
 Document
+Association
+AssocBuildingAttachment
+AssocUnit
+ParticipationQuota
+AssocSharedPart
+AssocCommitteeMember
+PmBuildingAttachment
+PmBuildingOwner
+RentalUnit
+SalesBuildingAttachment
+SalesInventoryItem
+TitleChain
+TitleLink
+TitleEvidence
+UnitEvent
