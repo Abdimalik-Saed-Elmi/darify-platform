@@ -33,6 +33,9 @@ import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Rou
 import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
 import { unitHandoverRoutes, unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
 import personRoutes from "@/routes/admin/person/Person.Routes";
+import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
+import associationRoutes from "@/routes/admin/association/Association.Routes";
+import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager" } as const;
@@ -52,16 +55,44 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #105: the unit-type router is deleted - every unit-type route is served by NestJS (src/areas/core/unit-type).
   // #104: the facility router is deleted - every facility route is served by NestJS (src/areas/core/facility).
   ["routes/admin/person/Person.Routes.ts#default", personRoutes],
+  // #110 (P2-12, plan slice 12 "inventory JSON"): the three businesses' building doors. Their eight no-money writes are
+  // module writes (the write comparator's DECLARED model sets come from here); the doors' money writes and every
+  // other write on the two shared routers are carved out below, each with its reason.
+  ["routes/admin/building/PmBuildingAttachment.Routes.ts#default", pmBuildingAttachmentRoutes],
+  ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
+  ["routes/admin/sales/Sales.Routes.ts#default", salesRoutes],
 ];
+
+const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
+const NOT_A_DOOR = "on a door's router but not a building door: the business's own write, outside plan slice 12's glob";
 
 /** Registrations ON a module router that the plan (section 1.1) assigns to another area. */
 export const CARVED_OUT: Record<string, string> = {
   "POST /api/v1/admin/persons/:personId/owner-login":
     "platform's: Person.Routes.ts:16 -> areas/platform/owner-login/owner-login.controller.ts (plan 1.1)",
+  // #110: the doors' seven money writes (classification.md rows 2-5, 8, 12, 14-15).
+  "POST /api/v1/admin/pm/buildings/:buildingId/attachment": `${DOOR_MONEY} row 2: opens RentalUnit roles, which decide what the Owner Service Charge run bills)`,
+  "POST /api/v1/admin/pm/buildings/:buildingId/attachment/units": `${DOOR_MONEY} row 3: attaches and detaches billed Units)`,
+  "POST /api/v1/admin/pm/buildings/:buildingId/attachment/end": `${DOOR_MONEY} row 4: takes every Unit out of the charge run)`,
+  "POST /api/v1/admin/pm/buildings/:buildingId/attachment/start": `${DOOR_MONEY} row 5: moves billed days)`,
+  "POST /api/v1/admin/associations/buildings/:buildingId/attachment": `${DOOR_MONEY} row 8: writes the Participation Quota schedule levies are apportioned by)`,
+  "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end": `${DOOR_MONEY} row 12: closes the quota schedule)`,
+  "POST /api/v1/admin/sales/buildings/:buildingId/attachment": `${DOOR_MONEY} row 14, TERM: writes costMinor, askingPriceMinor and currency)`,
+  "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment": `${DOOR_MONEY} row 15, TERM: amends costMinor and askingPriceMinor)`,
+  // #110: the other writes on the two shared routers (Association.Routes.ts, Sales.Routes.ts).
+  "POST /api/v1/admin/associations": `${NOT_A_DOOR} (Association.Routes.ts: create an Association)`,
+  "POST /api/v1/admin/associations/quota-preview": `${NOT_A_DOOR} (Association.Routes.ts: the quota tool's preview)`,
+  "PATCH /api/v1/admin/associations/:associationId": `${NOT_A_DOOR} (Association.Routes.ts: amend an Association)`,
+  "POST /api/v1/admin/associations/:associationId/membership": `${NOT_A_DOOR} (Association.Routes.ts: the membership and quota schedule, money)`,
+  "POST /api/v1/admin/sales/units/:unitId/inventory-item": `${NOT_A_DOOR} (Sales.Routes.ts: one Unit into sales inventory)`,
+  "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach": `${NOT_A_DOOR} (Sales.Routes.ts: one Unit out of sales inventory)`,
+  "POST /api/v1/admin/sales/listings": `${NOT_A_DOOR} (Sales.Routes.ts: a Listing, with its price)`,
+  "PATCH /api/v1/admin/sales/listings/:listingId": `${NOT_A_DOOR} (Sales.Routes.ts: amend a Listing)`,
+  "POST /api/v1/admin/sales/listings/:listingId/state": `${NOT_A_DOOR} (Sales.Routes.ts: a Listing's state)`,
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales"];
 
 /** A path under one of the module's mount prefixes, on either mount. */
 export const MODULE_PREFIX_RE = new RegExp(`^(${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})(/|$)`);

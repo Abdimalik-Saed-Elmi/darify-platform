@@ -1,0 +1,960 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/sales/buildings/:buildingId/attachment/end",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "SalesBuildingAttachment": [
+      "buildingId",
+      "effectiveFrom"
+    ],
+    "SalesInventoryItem": [
+      "unitId",
+      "effectiveFrom"
+    ],
+    "UnitEvent": [
+      "unitId",
+      "type",
+      "sourceKind"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "attach-then-take-out-of-sales",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "Bakara Plaza put into sales (the auxiliary attach, money, Express on both arms) and taken out on 2026-12-01: the period and its twelve inventory items closed, a Unit Event per Unit, one AuditLog. activeInventoryItem runs in BOTH requests - the PostgreSQL 500 this PR fixes",
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-11-01",
+            "sellMode": "UNIT_BY_UNIT",
+            "capacity": "PRINCIPAL",
+            "companyOwnsIt": true
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-12-01"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-not-in-sales",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-12-01"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-end-before-start",
+      "covers": [],
+      "why": "Waberi Heights put into sales from 2026-11-01, then an end on 2026-10-01 is refused; the period stays open",
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-11-01",
+            "sellMode": "UNIT_BY_UNIT",
+            "capacity": "PRINCIPAL",
+            "companyOwnsIt": true
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-10-01"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "take-out-on-the-day-it-went-in",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-01"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-effectiveTo-missing",
+      "covers": [
+        "validation:effectiveTo:missing"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-effectiveTo-not-a-string",
+      "covers": [
+        "validation:effectiveTo:wrong-type"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": 20261201
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-sales-suspended-before-validation",
+      "covers": [],
+      "why": "the fixture's sales Entitlement is suspended: the sales Module switch refuses before the body is read",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "MODULE_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "token": "bad-signature",
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "token": "expired",
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "the end commits in its transaction, THEN createAuditLog runs and its failure answers 500: the period stays closed, no audit row (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ],
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}

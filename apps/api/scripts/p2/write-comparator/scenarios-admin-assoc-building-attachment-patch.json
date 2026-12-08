@@ -1,0 +1,966 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AssocBuildingAttachment": [
+      "buildingId",
+      "effectiveFrom"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "amend-voting-rule-and-quorum",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the seeded BY_QUOTA period amended in place; its audit row carries the row as it was (oldData)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "votingRule": "ONE_PER_UNIT",
+            "quorumBasisPoints": 6000
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "amend-founding-and-bylaws-dates",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "foundedOn": "2026-07-15",
+            "bylawsDatedOn": "2026-07-20"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "amend-quorum-cleared",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": null
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-empty-body",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unknown-key",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "votingRule": "BY_QUOTA",
+            "colour": "blue"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-votingRule-not-a-string",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "votingRule": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-quorumBasisPoints-not-a-number",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-quorum-over-10000",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 10001
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-foundedOn-not-a-string",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "foundedOn": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-bylawsDatedOn-not-a-date",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "bylawsDatedOn": "2026-02-30"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-bylawsDocumentId-not-an-id",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "bylawsDocumentId": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-open-period",
+      "covers": [],
+      "why": "Hodan Towers has no association period (the seed attaches Waberi Heights and Bakara Plaza)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-assoc-suspended-before-validation",
+      "covers": [],
+      "why": "the association Module switch (requireModule) refuses before the body is read",
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "assoc"
+          },
+          "set": {
+            "status": "suspended"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "colour": "blue"
+          },
+          "expect": {
+            "status": 403,
+            "code": "MODULE_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "colour": "blue"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "token": "bad-signature",
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "token": "expired",
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Waberi Heights"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "audit-write-fails-is-swallowed",
+      "covers": [],
+      "why": "the association's AuditLogger.log catches its own failure: the write stands, the answer is 200, and no audit row is written (Express behaviour, reproduced)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "quorumBasisPoints": 5500
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

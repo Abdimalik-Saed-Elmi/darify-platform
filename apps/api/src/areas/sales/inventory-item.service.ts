@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { attachUnitRole, detachUnitRole } from "@/areas/core/unit-role.service";
 import { OPEN_LISTING_STATES } from "@/areas/sales/listing-rules";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 
 /**
  * sales's role table (brief 8 F): `SalesInventoryItem` (`sales_inventory_items`) says "this Unit is in
@@ -35,9 +36,14 @@ export const listInventoryItemPeriods = (db: Db, companyId: string, unitId: stri
  * The open inventory item of the Unit (no effectiveTo), if any. On MongoDB `effectiveTo: null` does
  * not match a document that lacks the field, so match both, the codebase convention
  * (books.service.ts UNLINKED). Every create writes `effectiveTo: null` explicitly as well.
+ *
+ * P2-12 (#110): the two arms come from utils/mongo-filters.ts, so MongoDB's filter is byte-for-byte the
+ * inline literal it replaced and PostgreSQL gets the one arm MEASURED for this column. The inline
+ * `isSet` made every PostgreSQL caller of this read answer 500 - POST /sales/buildings/:id/attachment/end
+ * and sales attach among them (docs/docs/findings/P2-12-business-doors/measure).
  */
 export const activeInventoryItem = (db: Db, companyId: string, unitId: string) =>
-  db.salesInventoryItem.findFirst({ where: { companyId, unitId, OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] }, orderBy: { effectiveFrom: "desc" } });
+  db.salesInventoryItem.findFirst({ where: { companyId, unitId, OR: nullOrUnsetArms("effectiveTo", "SalesInventoryItem") }, orderBy: { effectiveFrom: "desc" } });
 
 export async function attachInventoryItem(
   db: Db,
