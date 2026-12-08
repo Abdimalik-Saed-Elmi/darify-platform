@@ -43,6 +43,8 @@ import {
 import { pmUnitFacts } from "@/areas/pm/unit-facts";
 import { activeCompanyCurrency } from "@/services/company-currency";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
+import { CompanyOverrideModule } from "@/areas/billing/overrides/company-override.module";
+import { COMPANY_BILLING_ROUTE, COMPANY_OVERRIDE_REVOKE_ROUTE, COMPANY_OVERRIDES_ROUTE } from "@/areas/billing/overrides/presentation/company-override.routes";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -233,6 +235,7 @@ export class PortedRoutesModule implements NestModule {
         PersonModule.register({ companyWritability }),
         UnitTypeModule.register({ companyWritability }),
         UnitModule.register({ companyWritability, pmFacts: pmUnitFacts, planLimits: unitPlanLimits, companyCurrency: activeCompanyCurrency }),
+        CompanyOverrideModule.register(),
       ],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
@@ -256,6 +259,9 @@ export class PortedRoutesModule implements NestModule {
     const ROUTE_UPLOAD = [companyDocumentsUpload, validateUploadedFileContent] as express.RequestHandler[];
     const adminUpload = legacyChain(input.front, [authn, requireWritableCompany, authorize(UserRole.ADMIN), ...ROUTE_UPLOAD]);
     const managerUpload = legacyChain(input.front, [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope, ...ROUTE_UPLOAD]);
+    // #153: the global mount's chain - authenticate, then authorize(GLOBAL_ADMIN), and nothing else
+    // (src/routes/global/index.ts lines 48-52). No requireWritableCompany: platform staff act on any Company.
+    const global = legacyChain(input.front, [authn, authorize(UserRole.GLOBAL_ADMIN)]);
     // #104, #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
     // (src/gateway/undecodable-param.ts, the one implementation for every ported route). Path-less, on the
     // gateway's own Express instance, ahead of every layer the consumer binds below: Nest binds a plain path
@@ -301,6 +307,16 @@ export class PortedRoutesModule implements NestModule {
         BUILDING_PICTURE_ROUTES.cover.manager,
         BUILDING_PICTURE_ROUTES.gallery.manager,
       ]),
+    );
+    // #153: the overrides router's :companyId and :overrideId failed the decode after the global mount's chain.
+    gateway.use(undecodableParamOf(global, [COMPANY_OVERRIDES_ROUTE, COMPANY_BILLING_ROUTE, COMPANY_OVERRIDE_REVOKE_ROUTE]));
+    // #153: the company overrides (src/routes/global/overridesRoutes.ts at the pinned ref), each pair bound EXACTLY
+    // ONCE, HEAD not of its own - as facilityRoutesOf says.
+    consumer.apply(global).forRoutes(
+      { path: COMPANY_OVERRIDES_ROUTE, method: RequestMethod.GET },
+      { path: COMPANY_OVERRIDES_ROUTE, method: RequestMethod.POST },
+      { path: COMPANY_BILLING_ROUTE, method: RequestMethod.GET },
+      { path: COMPANY_OVERRIDE_REVOKE_ROUTE, method: RequestMethod.POST },
     );
     consumer.apply(admin).forRoutes(
       ...facilityRoutesOf("admin"),
