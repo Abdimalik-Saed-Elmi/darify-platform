@@ -34,7 +34,6 @@ import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
 import { unitHandoverRoutes, unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
 import personRoutes from "@/routes/admin/person/Person.Routes";
 import globalRoutes from "@/routes/global";
-import overridesRoutes from "@/routes/global/overridesRoutes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
@@ -54,10 +53,10 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #105: the unit-type router is deleted - every unit-type route is served by NestJS (src/areas/core/unit-type).
   // #104: the facility router is deleted - every facility route is served by NestJS (src/areas/core/facility).
   ["routes/admin/person/Person.Routes.ts#default", personRoutes],
-  // #153 (P3-1, M4 - the first money write): the Company overrides on the GLOBAL mount (src/routes/global/index.ts
-  // `/selling`). Not core's, billing's - walked here because the write comparator takes every route's declared model
-  // set from this inventory (run.ts INVENTORY), and the first Phase 3 write is compared like every Phase 2 one.
-  ["routes/global/overridesRoutes.ts#default", overridesRoutes],
+  // #153 (P3-1): the Company overrides' router on the GLOBAL mount (`/selling`) was walked here at the pin, so the write
+  // comparator could read the two writes' declared models; it is deleted - every /selling route is served by NestJS
+  // (src/areas/billing/overrides). The global mount stays walked for the neighbour net: a write that comes back under
+  // /global/selling on Express reddens the gate.
 ];
 
 /** Registrations ON a module router that the plan (section 1.1) assigns to another area. */
