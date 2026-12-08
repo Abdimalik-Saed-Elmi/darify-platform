@@ -1,0 +1,55 @@
+{
+  "note": "WRITTEN by scripts/m2/plant-sales-inventory-items.mjs",
+  "db": "p202_m110_src",
+  "companyId": "6afd5935cb73743928a01de2",
+  "census": {
+    "ABSENT": 2,
+    "NULL": 1,
+    "set": 3
+  },
+  "documents": [
+    {
+      "_id": "6b1200000000000000000001",
+      "unitId": "6afd5936cb73743928a01e31",
+      "planted": "ABSENT",
+      "read": "ABSENT",
+      "landedByValue": true
+    },
+    {
+      "_id": "6b1200000000000000000002",
+      "unitId": "6afd5936cb73743928a01e38",
+      "planted": "ABSENT",
+      "read": "ABSENT",
+      "landedByValue": true
+    },
+    {
+      "_id": "6b1200000000000000000003",
+      "unitId": "6afd5936cb73743928a01e3e",
+      "planted": "NULL",
+      "read": "NULL",
+      "landedByValue": true
+    },
+    {
+      "_id": "6b1200000000000000000004",
+      "unitId": "6afd5937cb73743928a01e44",
+      "planted": "set",
+      "read": "set",
+      "landedByValue": true
+    },
+    {
+      "_id": "6b1200000000000000000005",
+      "unitId": "6afd5937cb73743928a01e4a",
+      "planted": "set",
+      "read": "set",
+      "landedByValue": true
+    },
+    {
+      "_id": "6b1200000000000000000006",
+      "unitId": "6afd5937cb73743928a01e50",
+      "planted": "set",
+      "read": "set",
+      "landedByValue": true
+    }
+  ],
+  "verdict": "LANDED"
+}
