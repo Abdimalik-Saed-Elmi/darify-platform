@@ -96,7 +96,7 @@ const ASSOC_SETUP = [
   { model: "AssocCommitteeMember", where: { office: "TREASURER" }, set: { effectiveFrom: "2026-08-02T00:00:00.000Z" } },
   { model: "AssocSharedPart", where: { name: "Roof pump" }, set: { effectiveFrom: "2026-08-02T00:00:00.000Z" } },
 ];
-const assocCommon = (route, path, guardBody) => {
+const assocCommon = (route, path, guardBody, swallowBody = guardBody) => {
   const r = (bld, body, expect, extra = {}) => ({ actor: "admin", method: route.split(" ")[0], path, params: { buildingId: B(bld) }, body, expect, ...extra });
   const one = (name, covers, request, more = {}) => ({ name, covers, setup: ASSOC_SETUP, ...more, requests: [request] });
   return {
@@ -110,7 +110,7 @@ const assocCommon = (route, path, guardBody) => {
       }),
       one("refuse-role-before-validation", [], { ...r("Waberi Heights", { colour: "blue" }, { status: 403, code: "INSUFFICIENT_PERMISSIONS" }), actor: "tenant" }),
       ...guards(route, path, { buildingId: B("Waberi Heights") }, guardBody),
-      one("audit-write-fails-is-swallowed", [], r("Bakara Plaza", guardBody, { status: 200 }), {
+      one("audit-write-fails-is-swallowed", [], r("Bakara Plaza", swallowBody, { status: 200 }), {
         why: "the association's AuditLogger.log catches its own failure: the write stands, the answer is 200, and no audit row is written (Express behaviour, reproduced)",
         fault: "AuditLog.create",
       }),
@@ -119,19 +119,11 @@ const assocCommon = (route, path, guardBody) => {
 };
 {
   const route = `PATCH ${A}/associations/buildings/:buildingId/attachment`;
-  const { r, one, tail } = assocCommon(route, `${A}/associations/buildings/:buildingId/attachment`, { quorumBasisPoints: 5500 });
+  const { r, one, tail } = assocCommon(route, `${A}/associations/buildings/:buildingId/attachment`, { quorumBasisPoints: 5500 }, { quorumBasisPoints: null });
   const sc = [
-    {
-      name: "amend-voting-rule-quorum-dates-then-clear-quorum",
-      covers: ["handler:2xx"],
-      why: "the seeded BY_QUOTA period amended in place three times - the voting rule and quorum, the founding and bylaws dates, the quorum cleared - each with its audit row carrying the row as it was (oldData). One scenario, so the row's own timestamps are written by it on both arms",
-      setup: ASSOC_SETUP,
-      requests: [
-        r("Waberi Heights", { votingRule: "ONE_PER_UNIT", quorumBasisPoints: 6000 }, { status: 200 }),
-        r("Waberi Heights", { foundedOn: "2026-07-15", bylawsDatedOn: "2026-07-20" }, { status: 200 }),
-        r("Waberi Heights", { quorumBasisPoints: null }, { status: 200 }),
-      ],
-    },
+    one("amend-voting-rule-quorum-and-dates", ["handler:2xx"], r("Waberi Heights", { votingRule: "ONE_PER_UNIT", quorumBasisPoints: 6000, foundedOn: "2026-07-15", bylawsDatedOn: "2026-07-20" }, { status: 200 }), {
+      why: "the seeded BY_QUOTA period amended in place - voting rule, quorum, founding and bylaws dates - with its audit row carrying the row as it was (oldData). Each period is amended by ONE scenario of this file, so a row's own timestamps are always written by the scenario that compares them",
+    }),
     one("refuse-empty-body", [], r("Waberi Heights", {}, { status: 400 })),
     one("refuse-unknown-key", [], r("Waberi Heights", { votingRule: "BY_QUOTA", colour: "blue" }, { status: 400 })),
     one("refuse-votingRule-not-a-string", [], r("Waberi Heights", { votingRule: 5 }, { status: 400 })),
@@ -149,7 +141,7 @@ const assocCommon = (route, path, guardBody) => {
   const route = `POST ${A}/associations/buildings/:buildingId/attachment/shared-parts`;
   const { r, one, tail } = assocCommon(route, `${A}/associations/buildings/:buildingId/attachment/shared-parts`, { add: [{ kind: "OTHER", name: "P2 Guard Shed" }] });
   const sc = [
-    one("add-a-shared-part", ["handler:2xx"], r("Waberi Heights", { add: [{ kind: "WATER_PUMP", name: "P2 Pump", note: "In the basement" }] }, { status: 200 })),
+    one("add-a-shared-part", ["handler:2xx"], r("Waberi Heights", { add: [{ kind: "WATER_PUMP", name: "P2 Pump", note: "In the basement", effectiveFrom: "2026-09-15" }] }, { status: 200 })),
     one("add-two-dated-shared-parts", [], r("Bakara Plaza", { add: [{ kind: "GENERATOR", name: "P2 Generator", effectiveFrom: "2026-09-01" }, { kind: "ROOF", name: "P2 Roof", effectiveFrom: "2026-10-01", effectiveTo: "2026-11-01" }] }, { status: 200 })),
     one("refuse-end-not-on-this-building", [], r("Waberi Heights", { end: [{ id: NONE, effectiveTo: "2026-11-01" }] }, { status: 404 }), { why: "an id no row has on either arm" }),
     one("refuse-end-named-twice", [], r("Waberi Heights", { end: [{ id: NONE, effectiveTo: "2026-11-01" }, { id: NONE, effectiveTo: "2026-11-02" }] }, { status: 400 })),

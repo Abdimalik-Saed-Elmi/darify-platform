@@ -37,11 +37,10 @@
   },
   "scenarios": [
     {
-      "name": "amend-voting-rule-quorum-dates-then-clear-quorum",
+      "name": "amend-voting-rule-quorum-and-dates",
       "covers": [
         "handler:2xx"
       ],
-      "why": "the seeded BY_QUOTA period amended in place three times - the voting rule and quorum, the founding and bylaws dates, the quorum cleared - each with its audit row carrying the row as it was (oldData). One scenario, so the row's own timestamps are written by it on both arms",
       "setup": [
         {
           "model": "Entitlement",
@@ -71,6 +70,7 @@
           }
         }
       ],
+      "why": "the seeded BY_QUOTA period amended in place - voting rule, quorum, founding and bylaws dates - with its audit row carrying the row as it was (oldData). Each period is amended by ONE scenario of this file, so a row's own timestamps are always written by the scenario that compares them",
       "requests": [
         {
           "actor": "admin",
@@ -86,46 +86,9 @@
           },
           "body": {
             "votingRule": "ONE_PER_UNIT",
-            "quorumBasisPoints": 6000
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "admin",
-          "method": "PATCH",
-          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
+            "quorumBasisPoints": 6000,
             "foundedOn": "2026-07-15",
             "bylawsDatedOn": "2026-07-20"
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "admin",
-          "method": "PATCH",
-          "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "quorumBasisPoints": null
           },
           "expect": {
             "status": 200
@@ -1322,7 +1285,7 @@
             }
           },
           "body": {
-            "quorumBasisPoints": 5500
+            "quorumBasisPoints": null
           },
           "expect": {
             "status": 200
