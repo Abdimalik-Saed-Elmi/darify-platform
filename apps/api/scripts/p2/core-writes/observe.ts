@@ -164,7 +164,7 @@ const PNG = Buffer.from(
 type Ctx = Record<string, string>;
 type Step = {
   key: string;
-  as: "admin" | "manager";
+  as: "admin" | "manager" | "global";
   url: (c: Ctx) => string;
   body?: (c: Ctx) => unknown;
   upload?: boolean;
@@ -185,6 +185,7 @@ const idOf = async (db: Db, coll: string, q: Record<string, unknown>) => {
   return String(d._id);
 };
 
+const G = "/api/v1/global";
 const STEPS: Step[] = [
   // ======================= admin: buildings, then the same six under the /branches alias =======
   // Each alias twin gets the same request on a building of its own, created by its own mount, so the
@@ -292,6 +293,24 @@ const STEPS: Step[] = [
     expectRefusal: "no manager can delete a building successfully: his scope IS his StaffAssignments, deleteBuilding refuses any building with a live StaffAssignment (BuildingController.ts:883-905), and a manager cannot create one (the 403 stub) - so every building he may touch has an assignment" },
 ];
 
+/*
+ * #153 (P3-1): THE COMPANY OVERRIDES' TWO WRITES, observed in a run of their own (P2_OBSERVE_SET=global-selling) and
+ * MERGED into the committed observations.json under their own keys; every other observation is kept byte for byte.
+ * The STEPS above are the module as it stood at P2-01: most of their routes have since moved to NestJS and left the
+ * walk, so a full run no longer agrees with it. The fixture holds no override, so the grant is made first and the
+ * revoke takes it back.
+ */
+const SELLING_ROUTERS = ["routes/global/overridesRoutes.ts#default"];
+const SELLING_STEPS: Step[] = [
+  { key: `POST ${G}/selling/:companyId/overrides`, as: "global", url: (c) => `${G}/selling/${c.company}/overrides`,
+    body: () => ({ kind: "discount_amount", amount: 25, reason: "P3-01 observed grant" }),
+    after: async (db, c) => { c.override = await idOf(db, "CompanyOverride", { reason: "P3-01 observed grant" }); } },
+  { key: `POST ${G}/selling/overrides/:overrideId/revoke`, as: "global", url: (c) => `${G}/selling/overrides/${c.override}/revoke`,
+    body: () => ({ reason: "P3-01 observed revoke" }) },
+];
+const SELLING = process.env.P2_OBSERVE_SET === "global-selling";
+const RUN_STEPS = SELLING ? SELLING_STEPS : STEPS;
+
 async function main() {
   const client = new MongoClient(WORK_URL);
   await client.connect();
@@ -323,14 +342,15 @@ async function main() {
     if (!u) die(`no user ${id}`);
     return jwt.sign({ id, email: u.email, role: u.role, companyId: u.companyId ? String(u.companyId) : undefined }, secret, { expiresIn: "1h" });
   };
-  const tokens = { admin: await token(c.admin), manager: await token(c.manager) };
+  c.global = await idOf(db, "User", { role: "GLOBAL_ADMIN", isDeleted: false });
+  const tokens = { admin: await token(c.admin), manager: await token(c.manager), global: await token(c.global) };
 
   const walk = walkModule(buildApp());
-  const walked = new Set(walk.writes.map((w) => w.key));
-  const stepped = new Set(STEPS.map((s) => s.key));
+  const walked = new Set(walk.writes.filter((w) => SELLING_ROUTERS.includes(w.router) === SELLING).map((w) => w.key));
+  const stepped = new Set(RUN_STEPS.map((s) => s.key));
   const noStep = [...walked].filter((k) => !stepped.has(k));
   const noRoute = [...stepped].filter((k) => !walked.has(k));
-  if (noStep.length || noRoute.length || stepped.size !== STEPS.length) {
+  if (noStep.length || noRoute.length || stepped.size !== RUN_STEPS.length) {
     process.stderr.write(`observe-core-writes: the steps and the walk disagree.\n  walked, no step: ${noStep.join("; ")}\n  step, not walked: ${noRoute.join("; ")}\n`);
     process.exit(1);
   }
@@ -374,8 +394,8 @@ async function main() {
   for (const v of start.values()) fixtureDocs += v.size;
 
   const observations: Record<string, unknown> = {};
-  let order = 0;
-  for (const s of STEPS) {
+  let order = SELLING ? 2000 : 0;
+  for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
     const outboundBefore = outbound.length;
@@ -400,7 +420,7 @@ async function main() {
   }
   server.close();
 
-  const unexpected = STEPS.filter((s) => {
+  const unexpected = RUN_STEPS.filter((s) => {
     const o = observations[s.key] as { outcome: string };
     return (o.outcome === "succeeded") === Boolean(s.expectRefusal);
   }).map((s) => s.key);
@@ -420,6 +440,25 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (SELLING) {
+    // Merged under the two routes' own keys; every other key of the committed file is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { globalSelling?: unknown };
+    const own = new Set(SELLING_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !own.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !own.has(k))), ...observations },
+      globalSelling: {
+        $comment: "#153 (P3-1): the Company overrides' two writes, observed in a run of their own (P2_OBSERVE_SET=global-selling) as global@gmail.com (GLOBAL_ADMIN) and merged here; their orders start at 2001.",
+        fixture: report.fixture,
+        controls: report.controls,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} global-selling steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(0);
+  }
   fs.writeFileSync(OUT, JSON.stringify(report, null, 2) + "\n", "utf8");
   await client.close();
   process.stderr.write(`observe-core-writes: ${STEPS.length} steps; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);

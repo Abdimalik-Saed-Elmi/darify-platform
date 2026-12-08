@@ -291,6 +291,26 @@
       "planModels": [
         "Ownership"
       ]
+    },
+    "OV1": {
+      "what": "grant an override to a Company (a discount in money or per cent, or extra buildings)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes CompanyOverride.amount (MONEY) or .percent (BASIS_POINTS) or .buildings: what computeBilling takes off, or adds to, what the Company is charged (company-override.service.ts). Platform billing: posts nothing to any book. #153, the first Phase 3 write (M4)",
+      "planModels": [
+        "AuditLog",
+        "CompanyOverride"
+      ]
+    },
+    "OV2": {
+      "what": "revoke an override",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes revokedAt, revokedById and revokedReason, no money column; but a revoked override stops counting, so the Company is charged without that discount or grant from then on (computeBilling). #153 (M4)",
+      "planModels": [
+        "AuditLog",
+        "CompanyOverride"
+      ]
     }
   },
   "routes": {
@@ -298,6 +318,8 @@
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
+    "POST /api/v1/global/selling/:companyId/overrides": "OV1",
+    "POST /api/v1/global/selling/overrides/:overrideId/revoke": "OV2",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
     "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
