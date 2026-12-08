@@ -1,0 +1,16 @@
+heavy.sh pid 31564 head 6a0222652e23b6825eb4ec1c00f516e4265632cd start 13:34:43
+tsc start free=4206 13:34:44
+tsc exit 0 13:35:58
+suite-shards start free=4345 13:35:59
+suite-shards exit 0 13:45:08
+shard-rest-4-of-4.json 96
+shard rerun 1 start free=4724 13:45:09
+shard rerun 1 exit 0 13:47:14
+shard rerun 2 start free=4736 13:47:15
+shard rerun 2 exit 0 13:49:21
+shard rerun 3 start free=4610 13:49:22
+shard rerun 3 exit 0 13:51:22
+shard rerun 4 start free=4380 13:51:23
+shard rerun 4 exit 0 13:53:20
+reach exit 0 13:53:31
+HEAVY DONE 13:53:32

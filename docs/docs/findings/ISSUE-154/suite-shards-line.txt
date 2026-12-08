@@ -1,0 +1,1 @@
+SUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and every file present, BUT 32 declared mongo suite(s) ran nothing. This is the no-mongo run; it does not clear what those suites exist to prove.
