@@ -26,7 +26,10 @@ export type BuildingRuleCode =
   | "NO_PICTURE"
   | "PICTURE_TOO_LARGE"
   | "PICTURE_NOT_STORED"
-  | "NO_UPLOADER";
+  | "NO_UPLOADER"
+  | "MANAGER_CREATE_BUILDING_FORBIDDEN"
+  | "PLAN_LIMIT_EXCEEDED"
+  | "AUTO_GENERATE_REFUSED";
 
 /** A refusal by rule, with the HTTP status a caller that speaks HTTP answers it with. */
 export class BuildingRuleError extends Error {
@@ -191,4 +194,102 @@ export function isCoverTooLarge(p: BuildingPicture): boolean {
 /** The first gallery picture over the limit, if any. */
 export function galleryPictureTooLarge(pictures: readonly BuildingPicture[]): BuildingPicture | undefined {
   return pictures.find((f) => f.size > GALLERY_PICTURE_MAX_BYTES);
+}
+
+/*
+ * ---- #109 (P2-11, B1): REGISTERING A BUILDING ----------------------------------------------------------------
+ */
+
+/** How a registration asks for its Units to be made (the request schema's autoGenerate). */
+export type UnitAutoGeneration = {
+  enabled?: boolean;
+  unitPrefix?: string;
+  numberingScheme?: "sequential" | "floor_based" | "floor_letter";
+  startNumber?: number;
+  padLength?: number;
+  unitsPerFloor?: number[];
+  defaultFloor?: number;
+  defaultSizeSqft?: number;
+  /** MONEY: the rent every generated Unit and its pm RentalProfile start with, written as given (no rounding). */
+  defaultMonthlyRent?: number;
+};
+
+/**
+ * A REGISTRATION OF A BUILDING: the request schema's output (buildingCreateSchema). Strings arrive trimmed, a blank
+ * optional one as undefined; the numbers coerced.
+ */
+export type BuildingRegistration = Omit<BuildingEdit, "name" | "imageUrl" | "isActive"> & { name: string; autoGenerate?: UnitAutoGeneration };
+
+/** The words and code of the manager router's create stub (Building.Routes.ts at the pinned ref). */
+export const MANAGER_CREATE_FORBIDDEN = "Building managers cannot create buildings";
+
+/**
+ * The columns a registration writes - buildingDataFromBody and the create's own data (BuildingController.ts at the
+ * pinned ref), key for key: the street to both `address` and `streetAddress` (streetAddress winning over address),
+ * every absent optional as null, the floors defaulted (to the auto-generation's default floor, else 1), an empty
+ * email stored null and a sent one trimmed, active, no head office unless asked. The pin is NOT a column (it is
+ * kept on the Building's Address).
+ */
+export function registrationColumns(body: BuildingRegistration): BuildingEditColumns {
+  const street = body.streetAddress ?? body.address;
+  const floors = body.floors ?? (body.autoGenerate?.defaultFloor != null ? Math.max(body.autoGenerate.defaultFloor, 1) : 1);
+  const email = body.email === undefined || body.email === "" ? null : String(body.email).trim();
+  return {
+    name: body.name,
+    code: body.code ?? null,
+    description: body.description ?? null,
+    buildingKind: body.buildingKind ?? undefined,
+    location: body.location ?? null,
+    address: street ?? null,
+    streetAddress: body.streetAddress ?? body.address ?? null,
+    city: body.city ?? null,
+    state: body.state ?? null,
+    postalCode: body.postalCode ?? null,
+    country: body.country ?? null,
+    phone: body.phone ?? null,
+    email,
+    floors,
+    totalUnits: body.totalUnits ?? null,
+    yearBuilt: body.yearBuilt ?? null,
+    yearRenovated: body.yearRenovated ?? null,
+    parkingSpaces: body.parkingSpaces ?? null,
+    propertyManager: body.propertyManager ?? null,
+    managerPhone: body.managerPhone ?? null,
+    managerEmail: body.managerEmail ?? null,
+    notes: body.notes ?? null,
+    amenities: body.amenities ?? [],
+    isHeadOffice: body.isHeadOffice ?? false,
+  };
+}
+
+/** The most Units one registration may generate. */
+export const MAX_GENERATED_UNITS = 500;
+export const AUTO_GENERATE_NEEDS_COUNTS = "Total units or per-floor unit counts are required to auto-generate apartments";
+export const AUTO_GENERATE_NEEDS_FLOORS = "Building floor count is required for auto-generation";
+export const AUTO_GENERATE_TOO_MANY = "Maximum 500 units per auto-generation batch";
+
+/**
+ * Whether a registration's unit generation may go ahead, checked before anything is saved (createBuilding at the
+ * pinned ref, in its order): unit counts are required, then a floor count, then at most 500 Units. Returns the
+ * refusal's words, or the number of Units it will make. Only asked when autoGenerate is enabled.
+ */
+export function autoGenerationCheck(body: BuildingRegistration): { refusal: string } | { unitCount: number } {
+  const perFloor = body.autoGenerate?.unitsPerFloor;
+  const perFloorTotal = perFloor ? perFloor.reduce((sum, n) => sum + Math.max(0, n), 0) : 0;
+  if (!body.totalUnits && perFloorTotal < 1) return { refusal: AUTO_GENERATE_NEEDS_COUNTS };
+  if (!body.floors || body.floors < 1) return { refusal: AUTO_GENERATE_NEEDS_FLOORS };
+  const unitCount = perFloorTotal > 0 ? perFloorTotal : (body.totalUnits ?? 0);
+  if (unitCount > MAX_GENERATED_UNITS) return { refusal: AUTO_GENERATE_TOO_MANY };
+  return { unitCount };
+}
+
+/** A plan's refusal as the 403 carries it (the subscription's limit, billing's to compute). */
+export type PlanLimitRefusal = { message: string; code: string; limit: number; current: number; planName: string | null; requested: number };
+
+/** Refused by the subscription's limit: the refusal is carried whole, because the 403 answers every field of it. */
+export class BuildingPlanLimitError extends BuildingRuleError {
+  constructor(readonly refusal: PlanLimitRefusal) {
+    super("PLAN_LIMIT_EXCEEDED", refusal.message, 403);
+    this.name = "BuildingPlanLimitError";
+  }
 }

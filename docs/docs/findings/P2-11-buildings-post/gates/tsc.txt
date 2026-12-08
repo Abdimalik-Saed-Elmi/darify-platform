@@ -1,0 +1,1 @@
+tsc --noEmit (apps/api) exit 0

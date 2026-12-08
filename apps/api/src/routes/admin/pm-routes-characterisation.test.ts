@@ -70,7 +70,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
 import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROUTES, FACILITY_LIST_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
-import { BUILDING_BY_ID_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
+import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
 import {
@@ -178,6 +178,10 @@ const HANDED_OVER_TO_NEST = [
   `POST ${relative(UNIT_IMAGE_UPLOAD_ROUTES.admin)}`,
   `POST ${relative(UNIT_GALLERY_UPLOAD_ROUTES.admin)}`,
   `GET ${relative(COMPANY_UNIT_BY_ID_ROUTES.admin)}`,
+  /* #109: POST /buildings left too (building-post-handover.test.ts) - and its /branches twin is RETIRED, not handed
+     over (the owner's ruling of 6 Dec): nothing serves it, so it leaves this router as well. */
+  `POST ${relative(BUILDING_CREATE_ROUTES.admin)}`,
+  "POST /branches",
 ];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };

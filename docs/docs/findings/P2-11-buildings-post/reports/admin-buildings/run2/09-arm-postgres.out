@@ -1,0 +1,93 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w109 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 94a729da80441c4177240042487dd87ffe705cf9 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/admin/buildings 201 293.694ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 49.058ms
+[12:00:00 PM] POST /api/v1/admin/buildings 201 92.620ms
+[12:00:00 PM] POST /api/v1/admin/buildings 201 74.499ms
+[12:00:00 PM] POST /api/v1/admin/buildings 201 88.667ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 38.097ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 28.129ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 25.442ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 34.967ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 28.522ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating building:[0m
+[31mError: p2-write-comparator: injected fault at RentalProfile.create (a harness hook, declared by the scenario)
+    at C:\dev\w109\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at Proxy._request (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/buildings 500 63.617ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating building:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w109\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w109\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/buildings 500 59.569ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 16.601ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 15.168ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.431ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 16.639ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.946ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.549ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.956ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 17.923ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 15.943ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.575ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 15.458ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 14.882ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 13.993ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.978ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.765ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 16.276ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 25.367ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.118ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 14.812ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 15.475ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 18.863ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 14.208ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.703ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 14.204ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 17.182ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.218ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 20.399ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 15.547ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.780ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 0.692ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 1.527ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 1.338ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.460ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 0.804ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 4.306ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 5.120ms
+[12:00:00 PM] POST /api/v1/admin/buildings 500 2.687ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 6.803ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 9.980ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 11.777ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 5.556ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 11.595ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 12.190ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 13.623ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 22.459ms

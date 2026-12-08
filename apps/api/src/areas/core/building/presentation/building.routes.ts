@@ -36,3 +36,13 @@ export const BUILDING_PICTURE_ROUTES = {
     branches: "api/v1/admin/branches/upload/:buildingId/gallery",
   },
 } as const;
+
+/**
+ * #109 (B1): POST /buildings - the registration on the admin mount, and the manager router's create stub. The legacy
+ * /branches alias's POST is RETIRED (the owner's ruling of 6 Dec: the ownerless registration door), so it has no
+ * path here and nothing serves it.
+ */
+export const BUILDING_CREATE_ROUTES = {
+  admin: "api/v1/admin/buildings",
+  manager: "api/v1/manager/buildings",
+} as const;

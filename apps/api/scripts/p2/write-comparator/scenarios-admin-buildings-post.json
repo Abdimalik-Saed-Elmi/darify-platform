@@ -1,0 +1,1488 @@
+{
+  "$comment": "Issue #109 (P2-11, B1): the write scenarios of POST /api/v1/admin/buildings (createBuilding, BuildingController.ts, on Express at the pinned ref; the NestJS BuildingController at HEAD) - its guard chain's refusals, the handler's branches in their order (plan limit, head office, pin, the auto-generation refusals), both partial failures (the unit generation's transaction failing after the Building's committed; the audit write failing after both), the request schema's refusals (buildingCreateSchema), and 2xx registrations with and without generated Units. Data, not code: coverage, the inventory, exclusions and auxiliaries are pinned in bindings.ts. The fixture's Company holds 4 live Buildings on a plan of 5, so the first registration needs no setup and the second is refused by the plan; every later scenario that passes the plan check gives the plan room first (setup, reverted). Every registration names its own Building (the natural key) and its own street (the Address's natural key). MONEY: Unit.monthlyRent and the RentalProfile rents come from autoGenerate.defaultMonthlyRent, sub-cent and as a string included; as-run.sh checksums both tables per arm. The 2xx creates Addresses, a collection outside the lane's copied set, so run 2 starts from a new mongod (as-run.sh).",
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/buildings",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Building": [
+      "companyId",
+      "name"
+    ],
+    "Property": [
+      "companyId",
+      "name"
+    ],
+    "Address": [
+      "companyId",
+      "line"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "register-plain",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the Company holds 4 live Buildings on a plan of 5, so the fifth is registered with no setup: its Property, its Address (from the street fields) and the Building in ONE transaction, the address fields rebuilt from the Address, then one AuditLog CREATE. Trimmed strings, an empty email stored null, a trimmed manager email, a numeric-string floor count coerced; no unit generation (unitsCreated 0). The CORS response headers are compared.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "  P2 Register Plain  ",
+            "code": "  RP-01  ",
+            "description": "Three floors on the Plain Road",
+            "buildingKind": "RESIDENTIAL",
+            "streetAddress": "P2 Plain Road",
+            "city": "Hodan",
+            "country": "Somalia",
+            "phone": " +252 61 000 0001 ",
+            "email": "",
+            "managerEmail": "  ops@p2plain.test ",
+            "floors": "3",
+            "yearBuilt": 2015,
+            "parkingSpaces": 0,
+            "amenities": [
+              "Lift",
+              "Generator"
+            ],
+            "notes": "registered by the comparator",
+            "isHeadOffice": false
+          },
+          "expect": {
+            "status": 201
+          },
+          "headers": {
+            "Origin": "http://localhost:3000"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-plan-limit",
+      "covers": [],
+      "why": "register-plain took the plan's fifth and last Building: checkPlanLimit(companyId, 'buildings') refuses 403 PLAN_LIMIT_EXCEEDED with limit 5, current 5, the plan's name and requested 1, before anything is written. On PostgreSQL this is the plan-limit read that answered 500 before b8c4f820 (pins handler:plan-limit-403, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Over The Limit",
+            "streetAddress": "P2 Limit Road"
+          },
+          "expect": {
+            "status": 403,
+            "code": "PLAN_LIMIT_EXCEEDED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "register-with-pin-and-units",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "room on the plan (setup: Enterprise maxBuildings 50, reverted): the pin is set on the new Address in the same transaction, then autoGenerate makes three Units floor_based from unitsPerFloor [2, 1] with a prefix and padding, each with its pm RentalProfile in ONE second transaction. MONEY: defaultMonthlyRent '412.125' (sub-cent, a string) is written to Unit.monthlyRent and RentalProfile.monthlyRent as given; defaultSizeSqft '55.5' goes to Unit.sizeSqm. The audit row's metadata counts the three Units.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Units",
+            "streetAddress": "P2 Units Road",
+            "city": "Hodan",
+            "country": "Somalia",
+            "floors": 2,
+            "pin": {
+              "latitude": 2.0371,
+              "longitude": 45.3438,
+              "accuracyM": 8
+            },
+            "autoGenerate": {
+              "enabled": true,
+              "unitPrefix": "A-",
+              "numberingScheme": "floor_based",
+              "padLength": 2,
+              "unitsPerFloor": [
+                2,
+                1
+              ],
+              "defaultSizeSqft": "55.5",
+              "defaultMonthlyRent": "412.125"
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "register-total-units-on-default-floor",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "autoGenerate with totalUnits on a default floor: two sequential Units from 7 on floor 2; MONEY: a deliberate zero default rent (0) is written to both tables",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Total",
+            "streetAddress": "P2 Total Road",
+            "floors": 3,
+            "totalUnits": 2,
+            "autoGenerate": {
+              "enabled": true,
+              "defaultFloor": 2,
+              "startNumber": 7,
+              "defaultMonthlyRent": 0
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "register-auto-generate-disabled",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "autoGenerate sent with enabled false generates nothing, whatever counts it carries: unitsCreated 0; no street, so the Address holds the city alone",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Disabled",
+            "city": "Wadajir",
+            "floors": 4,
+            "autoGenerate": {
+              "enabled": false,
+              "unitsPerFloor": [
+                5,
+                5
+              ]
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-second-head-office",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "Hodan Towers is the company's head office, so a new Building cannot be one: 400 'Company already has a head office building', nothing written (pins handler:head-office-taken-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Second Head",
+            "streetAddress": "P2 Head Road",
+            "isHeadOffice": true
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-pin-out-of-country",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "latitude and longitude swapped: outside Somalia, the country sent, so validateBuildingPin refuses 400 PIN_OUT_OF_COUNTRY before anything is saved (pins handler:pin-refused-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Pin Abroad",
+            "streetAddress": "P2 Abroad Road",
+            "country": "Somalia",
+            "pin": {
+              "latitude": 45.3438,
+              "longitude": 2.0371
+            }
+          },
+          "expect": {
+            "status": 400,
+            "code": "PIN_OUT_OF_COUNTRY"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-auto-generate-without-counts",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "autoGenerate enabled with neither totalUnits nor a per-floor count: 400 'Total units or per-floor unit counts are required to auto-generate apartments', nothing written (pins handler:auto-generate-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 No Counts",
+            "streetAddress": "P2 Counts Road",
+            "floors": 2,
+            "autoGenerate": {
+              "enabled": true,
+              "unitsPerFloor": [
+                0,
+                0
+              ]
+            }
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-auto-generate-without-floors",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "autoGenerate enabled with a unit count but no floor count: 400 'Building floor count is required for auto-generation', nothing written",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 No Floors",
+            "streetAddress": "P2 Floors Road",
+            "totalUnits": 4,
+            "autoGenerate": {
+              "enabled": true
+            }
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-auto-generate-over-500",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "501 Units asked for in one registration: 400 'Maximum 500 units per auto-generation batch', nothing written",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Too Many",
+            "streetAddress": "P2 Many Road",
+            "floors": 1,
+            "totalUnits": 501,
+            "autoGenerate": {
+              "enabled": true
+            }
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-unit-generation",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "fault": "RentalProfile.create",
+      "why": "THE PARTIAL FAILURE THE PLAN NAMES (plan 4: the transaction, unit generation outside it, the audit). The Building's transaction commits; the unit generation's own transaction then fails at its first RentalProfile (a declared fault, both arms) and rolls back its Units: the Building, its Property and its Address stay, with no Unit, no RentalProfile and no audit row, and the answer is 500 'Failed to create building' (pins handler:units-fail-after-building, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Half Units",
+            "streetAddress": "P2 Half Units Road",
+            "floors": 1,
+            "totalUnits": 2,
+            "autoGenerate": {
+              "enabled": true,
+              "defaultMonthlyRent": 300
+            }
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "fault": "AuditLog.create",
+      "why": "the Building's transaction and the Units' transaction both commit, THEN createAuditLog fails (a declared fault, both arms): the Building, Property, Address, the Unit and its RentalProfile (MONEY: '99.995' as given) stay, no audit row, and the answer is 500 'Failed to create building' (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Half Audit",
+            "streetAddress": "P2 Half Audit Road",
+            "floors": 1,
+            "totalUnits": 1,
+            "autoGenerate": {
+              "enabled": true,
+              "defaultMonthlyRent": "99.995"
+            }
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "why": "a JSON array is not the object the schema reads: 400",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": [
+            "P2 Array"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [
+        "validation:name:missing"
+      ],
+      "why": "a body with no name: 400 naming name",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "streetAddress": "P2 Nameless Road"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-blank-after-trim",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "why": "the name is trimmed before its min(1)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-wrong-type",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "why": "name sent as 5: the schema refuses it, 400 naming name",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-code-wrong-type",
+      "covers": [
+        "validation:code:wrong-type"
+      ],
+      "why": "code sent as 7: the schema refuses it, 400 naming code",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "code": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-description-wrong-type",
+      "covers": [
+        "validation:description:wrong-type"
+      ],
+      "why": "description sent as 7: the schema refuses it, 400 naming description",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "description": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-buildingKind-wrong-type",
+      "covers": [
+        "validation:buildingKind:wrong-type"
+      ],
+      "why": "buildingKind sent as 5: the schema refuses it, 400 naming buildingKind",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "buildingKind": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-location-wrong-type",
+      "covers": [
+        "validation:location:wrong-type"
+      ],
+      "why": "location sent as 7: the schema refuses it, 400 naming location",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "location": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-address-wrong-type",
+      "covers": [
+        "validation:address:wrong-type"
+      ],
+      "why": "address sent as 7: the schema refuses it, 400 naming address",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "address": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-streetAddress-wrong-type",
+      "covers": [
+        "validation:streetAddress:wrong-type"
+      ],
+      "why": "streetAddress sent as 7: the schema refuses it, 400 naming streetAddress",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "streetAddress": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-city-wrong-type",
+      "covers": [
+        "validation:city:wrong-type"
+      ],
+      "why": "city sent as 7: the schema refuses it, 400 naming city",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "city": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-state-wrong-type",
+      "covers": [
+        "validation:state:wrong-type"
+      ],
+      "why": "state sent as 7: the schema refuses it, 400 naming state",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "state": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-postalCode-wrong-type",
+      "covers": [
+        "validation:postalCode:wrong-type"
+      ],
+      "why": "postalCode sent as 7: the schema refuses it, 400 naming postalCode",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "postalCode": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-country-wrong-type",
+      "covers": [
+        "validation:country:wrong-type"
+      ],
+      "why": "country sent as 7: the schema refuses it, 400 naming country",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "country": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-phone-wrong-type",
+      "covers": [
+        "validation:phone:wrong-type"
+      ],
+      "why": "phone sent as 7: the schema refuses it, 400 naming phone",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "phone": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-wrong-type",
+      "covers": [
+        "validation:email:wrong-type"
+      ],
+      "why": "email sent as 7: the schema refuses it, 400 naming email",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "email": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-floors-wrong-type",
+      "covers": [
+        "validation:floors:wrong-type"
+      ],
+      "why": "floors sent as {}: the schema refuses it, 400 naming floors",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "floors": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-totalUnits-wrong-type",
+      "covers": [
+        "validation:totalUnits:wrong-type"
+      ],
+      "why": "totalUnits sent as {}: the schema refuses it, 400 naming totalUnits",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "totalUnits": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-yearBuilt-wrong-type",
+      "covers": [
+        "validation:yearBuilt:wrong-type"
+      ],
+      "why": "yearBuilt sent as {}: the schema refuses it, 400 naming yearBuilt",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "yearBuilt": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-yearRenovated-wrong-type",
+      "covers": [
+        "validation:yearRenovated:wrong-type"
+      ],
+      "why": "yearRenovated sent as {}: the schema refuses it, 400 naming yearRenovated",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "yearRenovated": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-parkingSpaces-wrong-type",
+      "covers": [
+        "validation:parkingSpaces:wrong-type"
+      ],
+      "why": "parkingSpaces sent as {}: the schema refuses it, 400 naming parkingSpaces",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "parkingSpaces": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-propertyManager-wrong-type",
+      "covers": [
+        "validation:propertyManager:wrong-type"
+      ],
+      "why": "propertyManager sent as 7: the schema refuses it, 400 naming propertyManager",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "propertyManager": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-managerPhone-wrong-type",
+      "covers": [
+        "validation:managerPhone:wrong-type"
+      ],
+      "why": "managerPhone sent as 7: the schema refuses it, 400 naming managerPhone",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "managerPhone": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-managerEmail-wrong-type",
+      "covers": [
+        "validation:managerEmail:wrong-type"
+      ],
+      "why": "managerEmail sent as 7: the schema refuses it, 400 naming managerEmail",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "managerEmail": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-notes-wrong-type",
+      "covers": [
+        "validation:notes:wrong-type"
+      ],
+      "why": "notes sent as 7: the schema refuses it, 400 naming notes",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "notes": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-amenities-wrong-type",
+      "covers": [
+        "validation:amenities:wrong-type"
+      ],
+      "why": "amenities sent as 7: the schema refuses it, 400 naming amenities",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "amenities": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-isHeadOffice-wrong-type",
+      "covers": [
+        "validation:isHeadOffice:wrong-type"
+      ],
+      "why": "isHeadOffice sent as 7: the schema refuses it, 400 naming isHeadOffice",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "isHeadOffice": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-pin-wrong-type",
+      "covers": [
+        "validation:pin:wrong-type"
+      ],
+      "why": "pin sent as 7: the schema refuses it, 400 naming pin",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "pin": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-autoGenerate-wrong-type",
+      "covers": [
+        "validation:autoGenerate:wrong-type"
+      ],
+      "why": "autoGenerate sent as 7: the schema refuses it, 400 naming autoGenerate",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Refused",
+            "autoGenerate": 7
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "bad-signature",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "why": "a token that expired a day before the arms' frozen clock answers TOKEN_EXPIRED (issue #125)",
+      "requests": [
+        {
+          "actor": "admin",
+          "token": "expired",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "fault": "User.findUnique",
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "why": "the arms' clock is frozen at 2026-12-01T12:00:00Z (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

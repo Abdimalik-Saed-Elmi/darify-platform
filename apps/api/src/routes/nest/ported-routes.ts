@@ -20,7 +20,8 @@ import {
 } from "@/areas/core/facility/presentation/facility.routes";
 import { undecodableParamOf } from "@/gateway/undecodable-param";
 import { BuildingModule } from "@/areas/core/building/building.module";
-import { BUILDING_BY_ID_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
+import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
+import type { BuildingPlanLimits } from "@/areas/core/building/application/create-building";
 import { companyWritability } from "@/areas/platform/access/company-writability";
 import { pmBuildingDependents } from "@/areas/pm/building-dependents";
 import { PersonModule } from "@/areas/core/person/person.module";
@@ -201,6 +202,25 @@ const unitPlanLimits: UnitPlanLimits = {
   },
 };
 
+/**
+ * #109: the subscription's Building limit (and its Unit limit, which never refuses), for core's building module -
+ * adapted from billing's utils/plan-limits as unitPlanLimits is. checkPlanLimit reads the Company's extra-building
+ * grants in both spellings of CompanyOverride.kind (b8c4f820, #108), so the PostgreSQL arm answers what MongoDB's does.
+ */
+const buildingPlanLimits: BuildingPlanLimits = {
+  async refusal(companyId, resource, requested) {
+    try {
+      await checkPlanLimit(companyId, resource, requested);
+      return null;
+    } catch (e) {
+      if (e instanceof PlanLimitError) {
+        return { message: e.message, code: e.code, limit: e.limit, current: e.current, planName: e.planName, requested: e.requested };
+      }
+      throw e;
+    }
+  },
+};
+
 /** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
@@ -209,7 +229,7 @@ export class PortedRoutesModule implements NestModule {
       module: PortedRoutesModule,
       imports: [
         FacilityModule.register({ companyWritability }),
-        BuildingModule.register({ companyWritability, pmDependents: pmBuildingDependents }),
+        BuildingModule.register({ companyWritability, pmDependents: pmBuildingDependents, planLimits: buildingPlanLimits }),
         PersonModule.register({ companyWritability }),
         UnitTypeModule.register({ companyWritability }),
         UnitModule.register({ companyWritability, pmFacts: pmUnitFacts, planLimits: unitPlanLimits, companyCurrency: activeCompanyCurrency }),
@@ -292,6 +312,8 @@ export class PortedRoutesModule implements NestModule {
       { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.DELETE },
       { path: BUILDING_BY_ID_ROUTES.admin, method: RequestMethod.PUT },
       { path: BUILDING_BY_ID_ROUTES.branches, method: RequestMethod.PUT },
+      // #109: POST /buildings (the registration). The /branches alias's POST is retired - not bound, it falls through.
+      { path: BUILDING_CREATE_ROUTES.admin, method: RequestMethod.POST },
       // #105: every unit-type route of the admin mount.
       ...unitTypeRoutesOf("admin"),
       // #108: the units of a Building (and its /branches alias), and the Company's units.
@@ -307,6 +329,8 @@ export class PortedRoutesModule implements NestModule {
         { path: BUILDING_TOGGLE_STATUS_ROUTES.manager, method: RequestMethod.PATCH },
         { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.DELETE },
         { path: BUILDING_BY_ID_ROUTES.manager, method: RequestMethod.PUT },
+        // #109: the manager router's create stub.
+        { path: BUILDING_CREATE_ROUTES.manager, method: RequestMethod.POST },
         ...unitTypeRoutesOf("manager"),
         ...buildingUnitRoutesOf("manager"),
         ...companyUnitRoutesOf("manager"),

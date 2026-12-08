@@ -1,0 +1,89 @@
+{
+  "probe": "p2-11-override-probe",
+  "arm": "mongo",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "steps": [
+    {
+      "step": "1 as loaded: read without a 500",
+      "asStated": true,
+      "plan": {
+        "name": "Enterprise",
+        "maxBuildings": 5
+      },
+      "liveBuildings": 10,
+      "limits": {
+        "maxBuildings": 5,
+        "maxUnits": -1,
+        "maxStaffUsers": -1,
+        "hasActivePlan": true,
+        "planName": "Enterprise"
+      },
+      "attempt": {
+        "allowed": false,
+        "refusal": {
+          "code": "PLAN_LIMIT_EXCEEDED",
+          "limit": 5,
+          "current": 10,
+          "requested": 1,
+          "planName": "Enterprise"
+        }
+      }
+    },
+    {
+      "step": "2 control: plan full, no grant -> refused",
+      "asStated": true,
+      "planMaxBuildings": 10,
+      "attempt": {
+        "allowed": false,
+        "refusal": {
+          "code": "PLAN_LIMIT_EXCEEDED",
+          "limit": 10,
+          "current": 10,
+          "requested": 1,
+          "planName": "Enterprise"
+        }
+      }
+    },
+    {
+      "step": "3 a live grant of 1 in the client's spelling -> limit + 1, allowed",
+      "asStated": true,
+      "grantWritten": {
+        "kind": "extra_buildings",
+        "buildings": 1
+      },
+      "clientReturnedKind": "extra_buildings",
+      "storedKind": "extra_buildings",
+      "limits": {
+        "maxBuildings": 11,
+        "maxUnits": -1,
+        "maxStaffUsers": -1,
+        "hasActivePlan": true,
+        "planName": "Enterprise"
+      },
+      "attempt": {
+        "allowed": true
+      }
+    },
+    {
+      "step": "4 the grant revoked -> refused again",
+      "asStated": true,
+      "attempt": {
+        "allowed": false,
+        "refusal": {
+          "code": "PLAN_LIMIT_EXCEEDED",
+          "limit": 10,
+          "current": 10,
+          "requested": 1,
+          "planName": "Enterprise"
+        }
+      }
+    },
+    {
+      "step": "5 put back: the plan's maxBuildings restored, no override left",
+      "asStated": true,
+      "planMaxBuildings": 5,
+      "overridesLeft": 0
+    }
+  ]
+}

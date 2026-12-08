@@ -394,7 +394,8 @@
     },
     "src/areas/pm/rental-profile/unit-creators.test.ts": {
       "decision": "move",
-      "reason": "The static half of the one-RentalProfile-per-Unit gate: it expects BuildingUnitController.ts and BuildingController.ts among the Unit creators and reads BuildingController's text. A unit-level invariant (ledger review S7) - never retired. The deletion PR names the NestJS buildings/units service files in their place, and the scan must still find every Unit creator."
+      "reason": "The static half of the one-RentalProfile-per-Unit gate: it expects BuildingUnitController.ts and BuildingController.ts among the Unit creators and reads BuildingController's text. A unit-level invariant (ledger review S7) - never retired. The deletion PR names the NestJS buildings/units service files in their place, and the scan must still find every Unit creator.",
+      "noLongerReaches": "#109 deleted BuildingController's create handler and autoGenerateBuildingUnits; this test now reads src/areas/core/building/infrastructure/prisma-building.repository.ts (PrismaBuildingRepository.generateUnits, which creates each Unit with its RentalProfile in one transaction) and makes the same three assertions there. It reads no Express handler any more."
     },
     "src/areas/sales/deal-papers-private.test.ts": {
       "decision": "stays",
@@ -435,6 +436,10 @@
     "src/gateway/building-pictures-handover.test.ts": {
       "decision": "move",
       "reason": "Issue #107 (P2-09, B2/B3): the proof for POST /buildings/upload/:buildingId/image and /gallery on admin /buildings, manager /buildings and the admin /branches alias, now served by NestJS - the shape of building-put-handover.test.ts, with multipart bodies (pictures over each size limit built in memory, a content-check refusal, a multer filter refusal). It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/building-pictures.json, recorded from the Express routes at the pinned ref 71617e45 (the last commit with them) and never re-recorded after the deletion; the write comparator proves the six registrations against MongoDB as well. Its neighbour scenario (GET /buildings/:buildingId) is re-aimed when that route moves."
+    },
+    "src/gateway/building-post-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #109 (P2-11, B1): the proof for POST /buildings on admin /buildings and the manager router's create stub, now served by NestJS, and for the retirement of POST /branches (the legacy 404 at HEAD, nothing written) - the shape of building-put-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm fallback). Its reference is src/gateway/__recordings__/building-post.json, recorded from the Express routes at the pinned ref 023010fa (the last commit with them) and never re-recorded after the deletion; it carries what the write comparator cannot (the plan's extra-building grants in both spellings of CompanyOverride.kind, a revoked and a future grant, the natural 500 of a default floor beyond the floors). The write comparator proves both registrations against MongoDB and PostgreSQL as well. Its neighbours (GET /buildings, PUT /buildings/:buildingId, POST /buildings/:buildingId) are re-aimed when those routes move."
     },
     "src/gateway/building-put-handover.test.ts": {
       "decision": "move",

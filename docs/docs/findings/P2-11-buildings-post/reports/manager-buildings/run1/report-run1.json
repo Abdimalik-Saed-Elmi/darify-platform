@@ -1,0 +1,4 @@
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "POST /api/v1/manager/buildings has no observed model set in scripts/p2/core-writes/inventory.json"
+}

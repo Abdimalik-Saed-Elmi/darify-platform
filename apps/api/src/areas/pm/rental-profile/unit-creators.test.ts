@@ -58,7 +58,8 @@ describe("every Unit creator gives the Unit its RentalProfile (Phase 0 step 9; l
     const creators = files.filter((f) => CREATES.test(read(f)));
     // #108: the unit creates moved from BuildingUnitController.ts to the NestJS unit repository.
     expect(creators).toContain("src/areas/core/unit/infrastructure/prisma-unit.repository.ts");
-    expect(creators).toContain("src/controller/admin/building/BuildingController.ts");
+    // #109: the building registration's auto-generated Units moved from BuildingController.ts to the NestJS building repository.
+    expect(creators).toContain("src/areas/core/building/infrastructure/prisma-building.repository.ts");
     expect(creators).toContain("src/prisma/demo-company.ts");
   });
 
@@ -72,7 +73,8 @@ describe("every Unit creator gives the Unit its RentalProfile (Phase 0 step 9; l
   });
 
   it("D4: auto-generated Units and their profiles are created inside one transaction, never on the global client", () => {
-    const text = read("src/controller/admin/building/BuildingController.ts");
+    // #109: autoGenerateBuildingUnits left BuildingController.ts with createBuilding; PrismaBuildingRepository.generateUnits is it now.
+    const text = read("src/areas/core/building/infrastructure/prisma-building.repository.ts");
     expect(text).not.toMatch(/prisma\s*\.\s*unit\s*\.\s*createMany\s*\(/);
     expect(text).toMatch(/tx\s*\.\s*unit\s*\.\s*createMany\s*\(/);
     expect(text).toMatch(/createRentalProfileForNewUnit\(\s*tx\b/);

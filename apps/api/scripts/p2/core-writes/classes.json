@@ -296,11 +296,8 @@
   "routes": {
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
-    "POST /api/v1/admin/branches": "B1",
-    "POST /api/v1/admin/buildings": "B1",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
-    "POST /api/v1/manager/buildings": "B1-manager",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
     "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
