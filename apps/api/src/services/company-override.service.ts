@@ -401,7 +401,20 @@ export async function companyBillingPicture(companyId: string, at: Date = new Da
       select: { id: true, planVersionId: true },
     }),
     countBuildingsFor(companyId),
-    prisma.companyOverride.findMany({ where: { companyId } }),
+    /*
+     * #153: IN MONGODB'S ORDER ON BOTH DATABASES. This read has no order, and the picture answers its rows in the order
+     * read: MongoDB hands a collection back in its natural (insertion) order, PostgreSQL in whatever order its heap holds
+     * them - a row updated since moves. The write comparator found the bill's list of overrides in a different order on
+     * the two. MongoDB is the reference, so its read is left exactly as it was; on PostgreSQL the same order is asked
+     * for: the imported rows by their MongoDB _id (legacy_id - an ObjectId sorts in the order it was made, which is the
+     * order MongoDB inserted it), then the rows written since, which MongoDB would have appended, by the instant each
+     * was granted. Not createdAt alone: a row's createdAt need not be its insertion order (an import sets it).
+     */
+    prisma.companyOverride.findMany(
+      usePostgres
+        ? ({ where: { companyId }, orderBy: [{ legacyId: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }] } as never)
+        : { where: { companyId } },
+    ),
   ]);
 
   const pinnedVersion = membership?.planVersionId
