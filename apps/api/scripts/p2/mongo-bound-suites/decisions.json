@@ -600,6 +600,10 @@
     "scripts/p4/serve-newstack.ts": {
       "decision": "move",
       "reason": "Serves createGateway on a localhost scratch database. M3 (PR #136), Phase 4 dev stack: already points at the gateway (createGateway) - NestJS for ported routes, the legacy app on PostgreSQL for the rest - on a scratch p202_* database. Each port's PR keeps it working through the gateway; no Express handler is called directly."
+    },
+    "src/gateway/maintenance-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #163's proof for every maintenance-request route of the five registrations (/maintenance-requests on both mounts with its costs read, and a Building's requests on /admin/buildings, the /admin/branches alias and /manager/buildings), now served by NestJS: the shape of facilities-rest-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/maintenance.json, recorded from the Express routes at the pinned ref afb9140d and observed for core-writes at c2020103 (the last commits with them) and never re-recorded after the deletion; it carries what the write comparator cannot (every read, the costs read's PR #16 ruling, ids in a body - a Unit of another Building, an assignee of another Company, a real assignee - the pm write gate on each admin registration and its absence on the manager's, the undecodable :param on each mount and the 429). Its neighbour still on Express is GET /buildings/:buildingId/report."
     }
   }
 }
