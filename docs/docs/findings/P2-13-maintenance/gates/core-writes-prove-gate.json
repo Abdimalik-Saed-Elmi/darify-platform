@@ -1,6 +1,6 @@
 {
   "proof": "p2-01-core-write-inventory-gate",
-  "ref": "fc77fbbffdff42d8e1464c8c8ec3641310b2d49b",
+  "ref": "37f4fa7f9012d07cd2a0172703e51592f5e8f11e",
   "allAsStated": true,
   "arms": [
     {
@@ -186,7 +186,7 @@
     },
     {
       "arm": "rewrite-1-byte-identical",
-      "inventorySha256": "3c10a45789a94ad1a0326827dadda2349ac3b4067f0275ba745f5c74827944a9",
+      "inventorySha256": "fd911d999a728e8400d09a6044f23c921547c24948f5ce039f2477b69fed7d7a",
       "equalsCommittedBlob": true
     },
     {
@@ -200,7 +200,7 @@
     },
     {
       "arm": "rewrite-2-byte-identical",
-      "inventorySha256": "3c10a45789a94ad1a0326827dadda2349ac3b4067f0275ba745f5c74827944a9",
+      "inventorySha256": "fd911d999a728e8400d09a6044f23c921547c24948f5ce039f2477b69fed7d7a",
       "equalsCommittedBlob": true
     },
     {

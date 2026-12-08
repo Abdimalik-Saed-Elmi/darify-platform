@@ -16,3 +16,4 @@ plant-no-money-write (): exit 1 (want 1) problems=["CLASS NO (H1) but the observ
 rewrite-1 (): exit 0 (want 0) verdict="WRITTEN"
 rewrite-2 (): exit 0 (want 0) verdict="WRITTEN"
 clean-after (/apps/api/src/routes): exit 0 (want 0) verdict="PASS"
+exit 0
