@@ -176,7 +176,7 @@ function signed(body: Buffer, secret = h.webhookSecret) {
 }
 
 describe("P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte", () => {
-  it("the gateway registers only the routes the legacy app handed over (#103, #104, #105, #106, #107, #108, #109, #153): every facility, unit-type and unit route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, POST /buildings on both mounts, the company overrides and the bill on the global mount, nothing else", () => {
+  it("the gateway registers only the routes the legacy app handed over (#103, #104, #105, #106, #107, #108, #109, #110, #153): every facility, unit-type and unit route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, POST /buildings on both mounts, the ten no-money business-door routes, the company overrides and the bill on the global mount, nothing else", () => {
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = new Set(stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`));
     // Each path appears as its legacy-chain middleware layer and its controller layer; the set holds each once.
@@ -256,6 +256,18 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       // #109: POST /buildings on the admin mount and the manager router's create stub (the /branches twin is retired)
       "post /api/v1/admin/buildings",
       "post /api/v1/manager/buildings",
+      // #110: the no-money business doors - the three periods reads, pm's owner change, the association period's
+      // amendment, shared parts and committee, the sales period's end, and the building title chain and its evidence
+      "get /api/v1/admin/pm/buildings/:buildingId/attachments",
+      "post /api/v1/admin/pm/buildings/:buildingId/attachment/owner",
+      "get /api/v1/admin/associations/buildings/:buildingId/attachments",
+      "patch /api/v1/admin/associations/buildings/:buildingId/attachment",
+      "post /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+      "post /api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+      "get /api/v1/admin/sales/buildings/:buildingId/attachments",
+      "post /api/v1/admin/sales/buildings/:buildingId/attachment/end",
+      "post /api/v1/admin/sales/buildings/:buildingId/title-chain",
+      "post /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
       // #153: the company overrides and the bill (the global mount's /selling)
       "get /api/v1/global/selling/:companyId/overrides",
       "post /api/v1/global/selling/:companyId/overrides",

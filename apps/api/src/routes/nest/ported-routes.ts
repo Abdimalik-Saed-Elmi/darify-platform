@@ -45,6 +45,24 @@ import { activeCompanyCurrency } from "@/services/company-currency";
 import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
 import { CompanyOverrideModule } from "@/areas/billing/overrides/company-override.module";
 import { COMPANY_BILLING_ROUTE, COMPANY_OVERRIDE_REVOKE_ROUTE, COMPANY_OVERRIDES_ROUTE } from "@/areas/billing/overrides/presentation/company-override.routes";
+import { requireModule } from "@/middlewares/module-switch";
+import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
+import { PmBuildingDoorModule } from "@/areas/pm/building-door/pm-building-door.module";
+import { PM_BUILDING_ATTACHMENTS_ROUTE, PM_BUILDING_OWNER_ROUTE } from "@/areas/pm/building-door/presentation/pm-building-door.routes";
+import { AssocBuildingDoorModule } from "@/areas/assoc/building-door/assoc-building-door.module";
+import {
+  ASSOC_BUILDING_ATTACHMENT_ROUTE,
+  ASSOC_BUILDING_ATTACHMENTS_ROUTE,
+  ASSOC_COMMITTEE_ROUTE,
+  ASSOC_SHARED_PARTS_ROUTE,
+} from "@/areas/assoc/building-door/presentation/assoc-building-door.routes";
+import { SalesBuildingDoorModule } from "@/areas/sales/building-door/sales-building-door.module";
+import {
+  SALES_BUILDING_ATTACHMENTS_ROUTE,
+  SALES_BUILDING_END_ROUTE,
+  SALES_BUILDING_TITLE_CHAIN_ROUTE,
+  SALES_BUILDING_TITLE_EVIDENCE_ROUTE,
+} from "@/areas/sales/building-door/presentation/sales-building-door.routes";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -223,6 +241,29 @@ const buildingPlanLimits: BuildingPlanLimits = {
   },
 };
 
+/**
+ * #110: the no-money routes of the three businesses' building doors, admin mount only (Manager.Routes.ts mounts none
+ * of them). Each pair bound EXACTLY ONCE, HEAD not of its own - as facilityRoutesOf says. Each door has its own chain
+ * (businessDoorChains): the admin mount's guards, then what the door's router mount ran. Their money routes - pm
+ * attach, units, end and start; assoc attach and end; sales attach and PATCH - are not bound here and stay on Express.
+ */
+const PM_DOOR_ROUTES = [
+  { path: PM_BUILDING_ATTACHMENTS_ROUTE, method: RequestMethod.GET },
+  { path: PM_BUILDING_OWNER_ROUTE, method: RequestMethod.POST },
+];
+const ASSOC_DOOR_ROUTES = [
+  { path: ASSOC_BUILDING_ATTACHMENTS_ROUTE, method: RequestMethod.GET },
+  { path: ASSOC_BUILDING_ATTACHMENT_ROUTE, method: RequestMethod.PATCH },
+  { path: ASSOC_SHARED_PARTS_ROUTE, method: RequestMethod.POST },
+  { path: ASSOC_COMMITTEE_ROUTE, method: RequestMethod.POST },
+];
+const SALES_DOOR_ROUTES = [
+  { path: SALES_BUILDING_ATTACHMENTS_ROUTE, method: RequestMethod.GET },
+  { path: SALES_BUILDING_END_ROUTE, method: RequestMethod.POST },
+  { path: SALES_BUILDING_TITLE_CHAIN_ROUTE, method: RequestMethod.POST },
+  { path: SALES_BUILDING_TITLE_EVIDENCE_ROUTE, method: RequestMethod.POST },
+];
+
 /** Each legacy app registers its own (its own limiter instance), so the input is a provider, not a static. */
 @Module({})
 export class PortedRoutesModule implements NestModule {
@@ -236,6 +277,9 @@ export class PortedRoutesModule implements NestModule {
         UnitTypeModule.register({ companyWritability }),
         UnitModule.register({ companyWritability, pmFacts: pmUnitFacts, planLimits: unitPlanLimits, companyCurrency: activeCompanyCurrency }),
         CompanyOverrideModule.register(),
+        PmBuildingDoorModule.register(),
+        AssocBuildingDoorModule.register(),
+        SalesBuildingDoorModule.register(),
       ],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
@@ -262,6 +306,18 @@ export class PortedRoutesModule implements NestModule {
     // #153: the global mount's chain - authenticate, then authorize(GLOBAL_ADMIN), and nothing else
     // (src/routes/global/index.ts lines 48-52). No requireWritableCompany: platform staff act on any Company.
     const global = legacyChain(input.front, [authn, authorize(UserRole.GLOBAL_ADMIN)]);
+    // #110: the three businesses' doors, each the admin mount's guards and then what its router mount ran
+    // (src/routes/admin/index.ts):
+    //   pm     adminRoutes.use("/pm/buildings/:buildingId", requirePmForWrites("/pm/buildings/:buildingId"), router) -
+    //          the pm write gate (a GET passes it; a write needs the Company to hold pm);
+    //   assoc  adminRoutes.use("/associations", associationStatementRoutes) and then ("/associations", associationRoutes),
+    //          EACH of which opens with router.use(requireModule("assoc")) - so Express asked the switch twice on every
+    //          door request, and so does this chain (the second asks the same store and answers the same);
+    //   sales  adminRoutes.use("/sales", salesRoutes), which opens with router.use(requireModule("sales")).
+    const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)] as express.RequestHandler[];
+    const pmDoor = legacyChain(input.front, [...adminChain, requirePmForWrites("/pm/buildings/:buildingId") as express.RequestHandler]);
+    const assocDoor = legacyChain(input.front, [...adminChain, requireModule("assoc") as express.RequestHandler, requireModule("assoc") as express.RequestHandler]);
+    const salesDoor = legacyChain(input.front, [...adminChain, requireModule("sales") as express.RequestHandler]);
     // #104, #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
     // (src/gateway/undecodable-param.ts, the one implementation for every ported route). Path-less, on the
     // gateway's own Express instance, ahead of every layer the consumer binds below: Nest binds a plain path
@@ -294,6 +350,12 @@ export class PortedRoutesModule implements NestModule {
         BUILDING_PICTURE_ROUTES.gallery.branches,
       ]),
     );
+    // #110: a raw :buildingId failed the pm mount's decode (adminRoutes.use("/pm/buildings/:buildingId", ...)) after the
+    // admin guards and BEFORE requirePmForWrites; the assoc and sales routers' route layers failed it after their
+    // Module switches (recorded in business-doors-handover.test.ts).
+    gateway.use(undecodableParamOf(admin, PM_DOOR_ROUTES.map((r) => r.path)));
+    gateway.use(undecodableParamOf(assocDoor, ASSOC_DOOR_ROUTES.map((r) => r.path)));
+    gateway.use(undecodableParamOf(salesDoor, SALES_DOOR_ROUTES.map((r) => r.path)));
     gateway.use(
       undecodableParamOf(manager, [
         FACILITY_BY_ID_ROUTES.manager,
@@ -361,5 +423,8 @@ export class PortedRoutesModule implements NestModule {
     consumer
       .apply(managerUpload)
       .forRoutes({ path: BUILDING_PICTURE_ROUTES.cover.manager, method: RequestMethod.POST }, { path: BUILDING_PICTURE_ROUTES.gallery.manager, method: RequestMethod.POST });
+    consumer.apply(pmDoor).forRoutes(...PM_DOOR_ROUTES);
+    consumer.apply(assocDoor).forRoutes(...ASSOC_DOOR_ROUTES);
+    consumer.apply(salesDoor).forRoutes(...SALES_DOOR_ROUTES);
   }
 }

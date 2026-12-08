@@ -41,19 +41,19 @@
     }
   },
   "totals": {
-    "entries": 90,
-    "vitest": 37,
+    "entries": 91,
+    "vitest": 38,
     "harness": 49,
     "outsideApi": 4,
     "direct": 15,
-    "mount": 57,
+    "mount": 58,
     "http": 17,
     "path": 1,
     "mountNamingModuleRoutes": 47,
-    "mountNamingNoModuleRoute": 10,
+    "mountNamingNoModuleRoute": 11,
     "walksRoutes": 38,
     "mountNamingNoneAndWalkingNone": 4,
-    "namingOnlySegments": 6,
+    "namingOnlySegments": 7,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
@@ -3230,6 +3230,24 @@
       ],
       "moduleSegments": [
         "branches",
+        "buildings"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/gateway/business-doors-handover.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [
         "buildings"
       ],
       "walksRoutes": false,

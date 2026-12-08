@@ -1,0 +1,9 @@
+{
+  "note": "P2-12 (#110): the SalesInventoryItem.effectiveTo measurement lane. Every id column of its model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). SalesInventoryItem declares no relation at all: its Company and Unit are translated to their PostgreSQL ids; the two actor ids are planted null. None is the measured column.",
+  "columns": {
+    "SalesInventoryItem.companyId": "Company",
+    "SalesInventoryItem.unitId": "Unit",
+    "SalesInventoryItem.attachedByUserId": null,
+    "SalesInventoryItem.detachedByUserId": null
+  }
+}

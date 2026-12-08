@@ -1,0 +1,3 @@
+This run of POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence was stopped by the machine for memory
+(Claude Code reaped the background job at 07:20, during run 1 compare). Kept as it was left, not judged.
+The route was re-run once from nothing into ../sales-title-evidence-rerun/, which holds its verdict.

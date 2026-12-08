@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-08T03:42:29.323Z",
+  "takenAt": "2026-12-08T06:00:56.583Z",
   "totals": {
-    "registrations": 925,
+    "registrations": 918,
     "byMethod": {
       "GET": 452,
-      "POST": 291,
+      "POST": 285,
       "PUT": 92,
       "DELETE": 66,
-      "PATCH": 24
+      "PATCH": 23
     },
     "reads": 452,
-    "writes": 473,
+    "writes": 466,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1139,7 +1139,6 @@
     "DELETE /api/v1/utility/bills/:billId",
     "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
     "PATCH /api/v1/admin/associations/:associationId",
-    "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
     "PATCH /api/v1/admin/inventory/items/:itemId/batches/:batchId/cost",
     "PATCH /api/v1/admin/leases/:leaseId/archive",
     "PATCH /api/v1/admin/leases/:leaseId/unarchive",
@@ -1182,9 +1181,7 @@
     "POST /api/v1/admin/associations/:associationId/reconciliations",
     "POST /api/v1/admin/associations/:associationId/reconciliations/:reconciliationId/resolve",
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment",
-    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/committee",
     "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end",
-    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
     "POST /api/v1/admin/associations/quota-preview",
     "POST /api/v1/admin/automation/run/:jobName",
     "POST /api/v1/admin/branches/:branchId/maintenance-requests",
@@ -1259,7 +1256,6 @@
     "POST /api/v1/admin/persons/:personId/owner-login",
     "POST /api/v1/admin/pm/buildings/:buildingId/attachment",
     "POST /api/v1/admin/pm/buildings/:buildingId/attachment/end",
-    "POST /api/v1/admin/pm/buildings/:buildingId/attachment/owner",
     "POST /api/v1/admin/pm/buildings/:buildingId/attachment/start",
     "POST /api/v1/admin/pm/buildings/:buildingId/attachment/units",
     "POST /api/v1/admin/pos/ledger/:tenantId/payments",
@@ -1274,9 +1270,6 @@
     "POST /api/v1/admin/reservations/:reservationId/refund",
     "POST /api/v1/admin/reservations/links/:linkId/revoke",
     "POST /api/v1/admin/sales/buildings/:buildingId/attachment",
-    "POST /api/v1/admin/sales/buildings/:buildingId/attachment/end",
-    "POST /api/v1/admin/sales/buildings/:buildingId/title-chain",
-    "POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
     "POST /api/v1/admin/sales/deals",
     "POST /api/v1/admin/sales/deals/:dealId/close",
     "POST /api/v1/admin/sales/deals/:dealId/deposit-correction",
@@ -1547,6 +1540,26 @@
   ],
   "nestServed": [
     {
+      "route": "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/associations/buildings/:buildingId/attachments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "DELETE /api/v1/admin/branches/:branchId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
@@ -1705,6 +1718,36 @@
       "route": "GET /api/v1/admin/persons/:personId",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/pm/buildings/:buildingId/attachment/owner",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/pm/buildings/:buildingId/attachments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/buildings/:buildingId/attachment/end",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/buildings/:buildingId/attachments",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/buildings/:buildingId/title-chain",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/unit-types",

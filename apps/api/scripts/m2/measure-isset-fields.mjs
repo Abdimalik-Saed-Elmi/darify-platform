@@ -95,6 +95,11 @@ const FIELDS = [
   // measure there and the measurement is taken on the LANE COPY with ticket 79's plant in it: two
   // rows with the key ABSENT, one with an EXPLICIT null, three with a date.
   { model: "UtilityBill", field: "billingPeriodStart", need: "null", via: "UtilityPortalController.ts utilityBillPeriodWhere (GET /api/v1/utility/dashboard)" },
+  // P2-12 (#110): activeInventoryItem (src/areas/sales/inventory-item.service.ts), reached by POST
+  // /sales/buildings/:buildingId/attachment/end and by sales attach. `sukaan_b23_test` holds 0
+  // SalesInventoryItem rows, so it is measured on a lane copy with P2-12's plant in it: two rows with the
+  // key ABSENT, one with an EXPLICIT null, three with a date (docs/docs/findings/P2-12-business-doors/measure).
+  { model: "SalesInventoryItem", field: "effectiveTo", need: "null", via: "inventory-item.service.ts activeInventoryItem (POST /sales/buildings/:buildingId/attachment/end)" },
 ];
 // --only=Model.field,Model.field measures a subset (a lane whose model set holds only those); absent = all.
 const ONLY = (flag("only") || "").split(",").filter(Boolean);

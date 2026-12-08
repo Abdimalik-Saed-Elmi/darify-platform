@@ -12,7 +12,6 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { uploadFile } from "@/lib/digitalocean-spaces";
 import { findPersonIdByLogin } from "@/areas/core/person.service";
 import { BuildingNotFoundError } from "@/areas/core/building-role.service";
-import { addEvidenceForBuilding, createTitleChainsForBuilding } from "@/areas/sales/building-title-chain.service";
 import { recordDocument } from "@/areas/core/document/document.service";
 // ----- brief 9 AC -----
 import { assertCompanyDocumentPrivate, DOCUMENT_PRIVATE, DocumentNotPrivate } from "@/areas/core/document/document.service";
@@ -33,8 +32,6 @@ import { assertNoDoubleSale, DoubleSaleBlocked, findDoubleSaleHits, renderHoldTe
 import { salesRecordScope } from "@/areas/sales/record-scope"; // brief 9 SA: layer 4
 import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4
 import {
-  buildingTitleChainSchema,
-  buildingTitleEvidenceSchema,
   holdListSchema,
   holdResolveSchema,
   titleChainCreateSchema,
@@ -370,62 +367,5 @@ export const resolveHold = async (req: Request, res: Response) => {
 };
 
 // ----- brief 16 SA: the building-level title chain (contract 3.1, ruling D3) -----
-// One transaction over every Unit of the Building, through the same service functions as the
-// per-unit calls above. No audit row: like those calls, what happened is written to each Unit's history.
-const BULK_TX = { maxWait: 10_000, timeout: 60_000 };
-
-/** POST /sales/buildings/:buildingId/title-chain: the chain and its owners, written to each Unit that has no chain. */
-export const createBuildingTitleChains = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const parsed = buildingTitleChainSchema.safeParse(body(req));
-    if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
-    const { links, ...chain } = parsed.data;
-    const who = await actor(req);
-    // brief 16 P3-A: as in addLink, the Company's own Person is recorded before the transaction.
-    if ((links ?? []).some((l) => isCompanySelfRef(l.owner))) await companySelfOwner(db, companyId);
-    const data = await prisma.$transaction(
-      (tx) =>
-        createTitleChainsForBuilding(tx as unknown as Db, {
-          companyId,
-          buildingId: req.params.buildingId,
-          chain,
-          links: links ?? [],
-          byUserId: who.userId,
-          byPersonId: who.personId,
-          scope: salesRecordScope(req.user, companyId),
-        }),
-      BULK_TX,
-    );
-    return res.status(201).json({ success: true, data });
-  } catch (error) {
-    return fail(res, error, "write the building's title chain");
-  }
-};
-
-/** POST /sales/buildings/:buildingId/title-chain/evidence: one existing private document, on each chain that lacks it. */
-export const addBuildingTitleEvidence = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const parsed = buildingTitleEvidenceSchema.safeParse(body(req));
-    if (!parsed.success) return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
-    const who = await actor(req);
-    const data = await prisma.$transaction(
-      (tx) =>
-        addEvidenceForBuilding(tx as unknown as Db, {
-          companyId,
-          buildingId: req.params.buildingId,
-          evidence: parsed.data,
-          byUserId: who.userId,
-          byPersonId: who.personId,
-          scope: salesRecordScope(req.user, companyId),
-        }),
-      BULK_TX,
-    );
-    return res.status(201).json({ success: true, data });
-  } catch (error) {
-    return fail(res, error, "add the title evidence to the building's chains");
-  }
-};
+// #110 (P2-12): POST /sales/buildings/:buildingId/title-chain and .../evidence are NestJS's
+// (areas/sales/building-door); the per-unit calls above stay here.

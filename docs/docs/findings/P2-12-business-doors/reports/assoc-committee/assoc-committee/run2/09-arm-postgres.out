@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w110 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 65ac34c35101f1341db769767878e650fa970a4d clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 400 170.941ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 404 39.129ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 400 38.357ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 400 21.572ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 400 20.023ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 400 20.057ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 400 20.434ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 400 20.018ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/committee 409 30.218ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 16.958ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 12.951ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 401 0.546ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 401 3.354ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 401 1.615ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.550ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 401 0.564ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 401 4.383ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 4.956ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 500 1.749ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 6.028ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 10.772ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 11.967ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 6.520ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 16.669ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 11.601ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 12.266ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/committee 403 11.706ms

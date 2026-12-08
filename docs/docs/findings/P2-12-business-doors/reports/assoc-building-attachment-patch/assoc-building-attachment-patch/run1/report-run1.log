@@ -1,0 +1,30 @@
+PASS amend-voting-rule-quorum-and-dates  200/200 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":["AssocBuildingAttachment:6b0ead490654e749a84c8873"]},"AuditLog":{"inserted":["AuditLog{entityType=\"ASSOC_BUILDING_ATTACHMENT\",entityId=\"AssocBuildingAttachment:6b0ead490654e749a84c8873\",action=\"UPDATE\"}"],"deleted":[],"modified":[]}}
+PASS refuse-empty-body  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-unknown-key  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-votingRule-not-a-string  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-quorumBasisPoints-not-a-number  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-quorum-over-10000  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-foundedOn-not-a-string  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-bylawsDatedOn-not-a-date  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-bylawsDocumentId-not-an-id  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-body-not-an-object  400/400 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-open-period  409/409 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-assoc-suspended-before-validation  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-before-validation  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-global-admin  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS audit-write-fails-is-swallowed  200/200 identical  delta {"AssocBuildingAttachment":{"inserted":[],"deleted":[],"modified":["AssocBuildingAttachment:6b0ead4a0654e749a84c88a3"]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (29 scenario(s), 0 failed, coverage missing: none) -> exit 0

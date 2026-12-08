@@ -1,0 +1,1 @@
+CLEAN         SalesInventoryItem.effectiveTo (null)  source={"documents":6,"ABSENT":2,"NULL":1,"set":3}  p202_m110_measure={"ABSENT -> NULL":2,"NULL -> NULL":1,"set -> set":3}  

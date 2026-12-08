@@ -1,0 +1,50 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27824 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 77fb20abe6fb4b276775ec2b0eef1c96e1d1c94d clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 200 377.081ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 409 98.259ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 409 77.519ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 409 34.623ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6b0323b5616ad62493fb7857/attachment/owner 409 114.436ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e30/attachment/owner 409 42.918ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 18.152ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 14.126ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 400 18.795ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 400 18.083ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 400 29.911ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 400 18.775ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 400 13.977ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 401 1.159ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 401 1.357ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 401 1.487ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.535ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 401 0.613ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 401 4.271ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 9.619ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 500 3.251ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 22.143ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 12.117ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 19.333ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 12.069ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 29.344ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 44.188ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 28.187ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachment/owner 403 20.649ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError change the building's owner in Property Management:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w110-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w110-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/6b0323b5616ad62493fb7857/attachment/owner 500 195.752ms

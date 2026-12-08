@@ -1,0 +1,2 @@
+replSetInitiate sent for p202m110 with one member 127.0.0.1:27829
+PRIMARY: setName=p202m110 me=127.0.0.1:27829 - transactions are available

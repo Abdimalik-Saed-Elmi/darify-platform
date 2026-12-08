@@ -3800,6 +3800,448 @@
       "changed": [],
       "outboundCallsRefused": []
     },
+    "POST /api/v1/admin/pm/buildings/:buildingId/attachment/owner": {
+      "order": 1001,
+      "as": "admin",
+      "request": {
+        "effectiveFrom": "2026-12-01",
+        "companyOwnsIt": true
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "PmBuildingOwner",
+          "collection": "pm_building_owners",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "effectiveFrom",
+            "effectiveTo",
+            "endedByUserId",
+            "openSlot",
+            "ownerPersonId",
+            "recordedByUserId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment": {
+      "order": 1002,
+      "as": "admin",
+      "request": {
+        "votingRule": "BY_QUOTA",
+        "quorumBasisPoints": 5000
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userId"
+          ]
+        },
+        {
+          "model": "AssocBuildingAttachment",
+          "collection": "assoc_building_attachments",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "quorumBasisPoints",
+            "updatedAt",
+            "votingRule"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts": {
+      "order": 1003,
+      "as": "admin",
+      "request": {
+        "add": [
+          {
+            "kind": "LIFT",
+            "name": "P2-12 Lift"
+          }
+        ]
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userId"
+          ]
+        },
+        {
+          "model": "AssocSharedPart",
+          "collection": "assoc_shared_parts",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "associationId",
+            "attachedById",
+            "attachmentId",
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "detachedById",
+            "effectiveFrom",
+            "effectiveTo",
+            "kind",
+            "name",
+            "note",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/committee": {
+      "order": 1004,
+      "as": "admin",
+      "request": {
+        "add": [
+          {
+            "personId": "<abdirahman>",
+            "office": "CHAIR"
+          }
+        ]
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userId"
+          ]
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "collection": "assoc_committee_members",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "associationId",
+            "attachedById",
+            "attachmentId",
+            "companyId",
+            "createdAt",
+            "detachedById",
+            "effectiveFrom",
+            "effectiveTo",
+            "office",
+            "personId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/sales/buildings/:buildingId/attachment/end": {
+      "order": 1005,
+      "as": "admin",
+      "request": {
+        "effectiveTo": "2026-12-01"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 12,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "SalesBuildingAttachment",
+          "collection": "sales_building_attachments",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "detachedByUserId",
+            "effectiveTo",
+            "openSlot",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "SalesInventoryItem",
+          "collection": "sales_inventory_items",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 12,
+          "fieldsWritten": [
+            "detachedByUserId",
+            "effectiveTo",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/sales/buildings/:buildingId/title-chain": {
+      "order": 1006,
+      "as": "admin",
+      "request": {
+        "plotNumber": "P2-12",
+        "links": [
+          {
+            "owner": {
+              "personId": "<abdirahman>"
+            },
+            "acquiredOn": "2020-01-01"
+          }
+        ]
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 12,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "TitleChain",
+          "collection": "sales_title_chains",
+          "inserted": 6,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "addressId",
+            "companyId",
+            "coordinateAccuracyM",
+            "coordinateDecimals",
+            "createdAt",
+            "createdByUserId",
+            "latitude",
+            "longitude",
+            "parcelNumber",
+            "plotDescription",
+            "plotNumber",
+            "propertyId",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "TitleLink",
+          "collection": "sales_title_links",
+          "inserted": 6,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "acquiredBy",
+            "acquiredOn",
+            "acquiredOnPrecision",
+            "companyId",
+            "createdAt",
+            "note",
+            "ownerPersonId",
+            "recordedByUserId",
+            "relinquishedOn",
+            "relinquishedOnPrecision",
+            "sequence",
+            "titleChainId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence": {
+      "order": 1007,
+      "as": "admin",
+      "request": {
+        "kind": "SALE_DEED",
+        "documentId": "<document>",
+        "linkSequence": 1
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 6,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "TitleEvidence",
+          "collection": "sales_title_evidence",
+          "inserted": 6,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "documentId",
+            "issuedOn",
+            "issuer",
+            "kind",
+            "note",
+            "personId",
+            "recordedByUserId",
+            "reference",
+            "titleChainId",
+            "titleLinkId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
     "POST /api/v1/global/selling/:companyId/overrides": {
       "order": 2001,
       "as": "global",
@@ -3904,6 +4346,46 @@
       ],
       "outboundCallsRefused": []
     }
+  },
+  "businessDoors": {
+    "$comment": "#110 (P2-12): the doors' no-money writes, observed in a run of their own (P2_OBSERVE_SET=business-doors) and merged here; their orders start at 1001.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    },
+    "preparation": [
+      {
+        "step": "Entitlement assoc set active on the work copy",
+        "matched": 1,
+        "modified": 1
+      },
+      {
+        "step": "Entitlement sales set active on the work copy",
+        "matched": 1,
+        "modified": 1
+      },
+      {
+        "step": "one fixture Document set PRIVATE on the work copy (title evidence must be private)",
+        "matched": 1,
+        "modified": 1
+      },
+      {
+        "step": "Waberi Heights attached to a new Association (money route, Express)",
+        "status": 201
+      },
+      {
+        "step": "Bakara Plaza put into sales (money route, Express)",
+        "status": 201
+      }
+    ]
   },
   "globalSelling": {
     "$comment": "#153 (P3-1): the Company overrides' two writes, observed in a run of their own (P2_OBSERVE_SET=global-selling) as global@gmail.com (GLOBAL_ADMIN) and merged here; their orders start at 2001.",
