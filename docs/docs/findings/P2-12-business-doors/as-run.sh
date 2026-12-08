@@ -1,3 +1,36 @@
+#!/usr/bin/env bash
+# P2-12 (issue #110) - THE WRITE COMPARATOR AS IT WAS RUN FOR THE PORT OF THE SEVEN NO-MONEY BUSINESS-DOOR WRITES.
+# Not a tool: the exact sequence, kept so the committed reports beside it can be recomputed. The shape of
+# ../P2-11-buildings-post/as-run.sh (a fresh mongod and database per run, the Unit/RentalProfile money checksum), with:
+#
+#   seed            the m2-associations seed (scripts/m2/seed-delta-associations.mjs apply) on the lane's source copy,
+#                   between `source` and `load`: it attaches Waberi Heights and Bakara Plaza to an Association (with
+#                   Waberi's shared parts and committee), so the association writes have open periods on both arms.
+#   pm_owner_index  after the load: the shared source holds pm_building_owners WITHOUT the
+#                   @@unique([companyId, buildingId, openSlot]) the schema declares, so copy-indexes.mjs has none to
+#                   copy and run.ts refuses the MongoDB arm; the index is created on the arm's database (a cutover
+#                   item: the live MongoDB database very likely lacks it too).
+#   ENABLED_MODULES both arms start with assoc and sales released (layer 0); each scenario sets the Entitlement.
+#
+#   bash as-run.sh <pin-worktree> <head-worktree> <outdir> <dbpath-prefix>
+#   PIN_SHA=<pin> must name <pin-worktree>'s commit; DRY=1 skips the pin and clean-tree checks (the calibration runs).
+#
+# The comparator is frozen (owner ruling 6 Dec): run-lane.sh, run.ts, judge.ts, serve-arm.ts are used as they are.
+# The PIN tree's own run-lane.sh runs every step but `serve`; arm A (MongoDB) is the Express routes at the pin, arm B
+# (PostgreSQL) the NestJS routes at HEAD.
+#
+#   route                                                                     lane tree   arm A (Express)   arm B
+#   POST  /api/v1/admin/pm/buildings/:buildingId/attachment/owner             <pin>       <pin>             <head>
+#   PATCH /api/v1/admin/associations/buildings/:buildingId/attachment         <pin>       <pin>             <head>
+#   POST  /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts
+#   POST  /api/v1/admin/associations/buildings/:buildingId/attachment/committee
+#   POST  /api/v1/admin/sales/buildings/:buildingId/attachment/end
+#   POST  /api/v1/admin/sales/buildings/:buildingId/title-chain
+#   POST  /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence
+#
+# The three door READS (GET .../attachments on pm, assoc and sales) are proven by src/gateway/business-doors-handover.test.ts.
+# THE VERDICT IS THE EXIT CODE: 0 = for every route run 1 PASS, run 2 PASS, cmp 0, and the money checksum equal in
+# both runs. ONLY="slug ..." runs just those routes (resume); RUNS=1 stops after run 1.
 set -u
 export MSYS_NO_PATHCONV=1
 PIN="$(cd "${1:?pin}" && pwd)"; HEAD="$(cd "${2:?head}" && pwd)"
