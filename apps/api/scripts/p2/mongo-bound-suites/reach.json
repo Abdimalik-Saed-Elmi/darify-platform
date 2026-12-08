@@ -41,11 +41,11 @@
     }
   },
   "totals": {
-    "entries": 90,
-    "vitest": 37,
+    "entries": 89,
+    "vitest": 36,
     "harness": 49,
     "outsideApi": 4,
-    "direct": 16,
+    "direct": 15,
     "mount": 56,
     "http": 17,
     "path": 1,
@@ -3027,20 +3027,6 @@
       "reach": "direct",
       "chain": [
         "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
-      ],
-      "hitPaths": [],
-      "moduleSegments": [],
-      "walksRoutes": false,
-      "ownLanes": [],
-      "ownLanesFrom": "none",
-      "ownModuleLanes": []
-    },
-    {
-      "file": "src/areas/pm/rental-profile/unit-creators.test.ts",
-      "kind": "vitest",
-      "reach": "direct",
-      "chain": [
-        "-path-> src/controller/admin/building/BuildingController.ts"
       ],
       "hitPaths": [],
       "moduleSegments": [],

@@ -394,7 +394,8 @@
     },
     "src/areas/pm/rental-profile/unit-creators.test.ts": {
       "decision": "move",
-      "reason": "The static half of the one-RentalProfile-per-Unit gate: it expects BuildingUnitController.ts and BuildingController.ts among the Unit creators and reads BuildingController's text. A unit-level invariant (ledger review S7) - never retired. The deletion PR names the NestJS buildings/units service files in their place, and the scan must still find every Unit creator."
+      "reason": "The static half of the one-RentalProfile-per-Unit gate: it expects BuildingUnitController.ts and BuildingController.ts among the Unit creators and reads BuildingController's text. A unit-level invariant (ledger review S7) - never retired. The deletion PR names the NestJS buildings/units service files in their place, and the scan must still find every Unit creator.",
+      "noLongerReaches": "#109 deleted BuildingController's create handler and autoGenerateBuildingUnits; this test now reads src/areas/core/building/infrastructure/prisma-building.repository.ts (PrismaBuildingRepository.generateUnits, which creates each Unit with its RentalProfile in one transaction) and makes the same three assertions there. It reads no Express handler any more."
     },
     "src/areas/sales/deal-papers-private.test.ts": {
       "decision": "stays",
