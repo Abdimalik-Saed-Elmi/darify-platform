@@ -1,0 +1,81 @@
+{
+  "probe": "p3-01-charge-probe",
+  "arm": "postgres",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "steps": [
+    {
+      "step": "1 the picture as it stands: a pinned version",
+      "asStated": true,
+      "pinned": {
+        "monthlyPrice": 399,
+        "setupPrice": 1500,
+        "pricePerExtraBuilding": 25,
+        "maxBuildings": 3,
+        "maxStaffUsers": -1
+      },
+      "picture": {
+        "buildingsUsed": 4,
+        "buildingAllowance": 7,
+        "extraBuildingsGranted": 4,
+        "buildingsOverAllowance": 0,
+        "extraBuildingCharge": 0,
+        "discountAmount": 30.51,
+        "discountPercent": 22.5,
+        "effectiveMonthly": 278.73
+      }
+    },
+    {
+      "step": "3 each live override counted, in the client's spelling, and the bill is the owner's order",
+      "asStated": true,
+      "displayedDiscountMoved": 9.99,
+      "centOfDisplayRounding": false,
+      "written": {
+        "amount": "DISCOUNT_AMOUNT",
+        "percent": "DISCOUNT_PERCENT",
+        "grant": "EXTRA_BUILDINGS"
+      },
+      "storedKinds": [
+        "discount_amount",
+        "discount_percent",
+        "extra_buildings"
+      ],
+      "picture": {
+        "buildingsUsed": 4,
+        "buildingAllowance": 8,
+        "extraBuildingsGranted": 5,
+        "buildingsOverAllowance": 0,
+        "extraBuildingCharge": 0,
+        "discountAmount": 40.5,
+        "discountPercent": 42.5,
+        "effectiveMonthly": 188.93
+      },
+      "expectedEffectiveMonthly": 188.93,
+      "overridesReturned": [
+        "discount_amount",
+        "discount_percent",
+        "extra_buildings"
+      ]
+    },
+    {
+      "step": "4 THE CHARGE: the payment intent is for the discounted amount",
+      "asStated": true,
+      "status": 201,
+      "payment": {
+        "amount": 188.93,
+        "discountAmount": 0,
+        "status": "PENDING",
+        "type": "SUBSCRIPTION"
+      },
+      "effectiveMonthly": 188.93
+    },
+    {
+      "step": "5 put back: the three overrides and the payment deleted",
+      "asStated": true,
+      "overridesBefore": 13,
+      "overridesAfter": 13,
+      "paymentsBefore": 0,
+      "paymentsAfter": 0
+    }
+  ]
+}
