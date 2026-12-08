@@ -75,6 +75,13 @@ import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/ar
 import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
 import { PM_BUILDING_ATTACHMENTS_ROUTE, PM_BUILDING_OWNER_ROUTE } from "@/areas/pm/building-door/presentation/pm-building-door.routes";
 import {
+  MAINTENANCE_BUILDING_BY_ID_ROUTES,
+  MAINTENANCE_BUILDING_ROUTES,
+  MAINTENANCE_COMPANY_BY_ID_ROUTES,
+  MAINTENANCE_COMPANY_ROUTES,
+  MAINTENANCE_COSTS_ROUTES,
+} from "@/areas/pm/maintenance/presentation/maintenance.routes";
+import {
   BUILDING_UNIT_BY_ID_ROUTES,
   BUILDING_UNITS_BULK_ROUTES,
   BUILDING_UNITS_ROUTES,
@@ -186,6 +193,17 @@ const HANDED_OVER_TO_NEST = [
   /* #110: pm's two no-money building-door routes left too (business-doors-handover.test.ts); its four money routes stay. */
   `GET ${relative(PM_BUILDING_ATTACHMENTS_ROUTE)}`,
   `POST ${relative(PM_BUILDING_OWNER_ROUTE)}`,
+  /* #163: every maintenance-request route of the admin mount left too - /maintenance-requests with its costs read, a
+     Building's requests and their /branches alias (maintenance-handover.test.ts). */
+  `GET ${relative(MAINTENANCE_COMPANY_ROUTES.admin)}`,
+  `POST ${relative(MAINTENANCE_COMPANY_ROUTES.admin)}`,
+  `GET ${relative(MAINTENANCE_COSTS_ROUTES.admin)}`,
+  ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(MAINTENANCE_COMPANY_BY_ID_ROUTES.admin)}`),
+  ...(["admin", "branches"] as const).flatMap((m) => [
+    `GET ${relative(MAINTENANCE_BUILDING_ROUTES[m])}`,
+    `POST ${relative(MAINTENANCE_BUILDING_ROUTES[m])}`,
+    ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(MAINTENANCE_BUILDING_BY_ID_ROUTES[m])}`),
+  ]),
 ];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
