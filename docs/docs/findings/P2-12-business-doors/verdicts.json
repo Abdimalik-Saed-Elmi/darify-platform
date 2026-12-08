@@ -1,0 +1,72 @@
+[
+ {
+  "route": "POST /api/v1/admin/pm/buildings/:buildingId/attachment/owner",
+  "run1": "PASS exit=0",
+  "run2": "PASS exit=0",
+  "cmpExit": 0,
+  "moneyChecksumEqual": {
+   "run1": true,
+   "run2": true
+  }
+ },
+ {
+  "route": "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
+  "run1": "PASS exit=0",
+  "run2": "PASS exit=0",
+  "cmpExit": 0,
+  "moneyChecksumEqual": {
+   "run1": true,
+   "run2": true
+  }
+ },
+ {
+  "route": "POST /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+  "run1": "PASS exit=0",
+  "run2": "PASS exit=0",
+  "cmpExit": 0,
+  "moneyChecksumEqual": {
+   "run1": true,
+   "run2": true
+  }
+ },
+ {
+  "route": "POST /api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+  "run1": "PASS exit=0",
+  "run2": "PASS exit=0",
+  "cmpExit": 0,
+  "moneyChecksumEqual": {
+   "run1": true,
+   "run2": true
+  }
+ },
+ {
+  "route": "POST /api/v1/admin/sales/buildings/:buildingId/attachment/end",
+  "run1": "PASS exit=0",
+  "run2": "PASS exit=0",
+  "cmpExit": 0,
+  "moneyChecksumEqual": {
+   "run1": true,
+   "run2": true
+  }
+ },
+ {
+  "route": "POST /api/v1/admin/sales/buildings/:buildingId/title-chain",
+  "run1": "PASS exit=0",
+  "run2": "PASS exit=0",
+  "cmpExit": 0,
+  "moneyChecksumEqual": {
+   "run1": true,
+   "run2": true
+  }
+ },
+ {
+  "route": "POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+  "run1": "PASS exit=0",
+  "run2": "PASS exit=0",
+  "cmpExit": 0,
+  "moneyChecksumEqual": {
+   "run1": true,
+   "run2": true
+  }
+ }
+]

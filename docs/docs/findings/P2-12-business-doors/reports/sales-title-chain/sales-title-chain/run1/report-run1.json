@@ -1,0 +1,2324 @@
+{
+  "tool": "p2-write-comparator (scripts/p2/write-comparator/run.ts)",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "lane": "p2-core-writes",
+  "trees": {
+    "mongo": {
+      "sha": "77fb20abe6fb4b276775ec2b0eef1c96e1d1c94d",
+      "dirty": false
+    },
+    "postgres": {
+      "sha": "65ac34c35101f1341db769767878e650fa970a4d",
+      "dirty": false
+    }
+  },
+  "route": "POST /api/v1/admin/sales/buildings/:buildingId/title-chain",
+  "scenariosFile": "scripts/p2/write-comparator/scenarios-admin-sales-title-chain.json",
+  "scenariosSha256": "323532130a0ecadd4f8aaa0fd7d111ba94e71e0941fb6b18bbaf155a316e74ff",
+  "declaredModels": {
+    "source": "scripts/p2/core-writes/inventory.json observed.models + conditionalModels of POST /api/v1/admin/sales/buildings/:buildingId/title-chain (bindings.ts)",
+    "models": [
+      "TitleChain",
+      "TitleLink",
+      "UnitEvent"
+    ]
+  },
+  "rules": {
+    "R1": "a 5xx on both arms is never identical; only a declared fault proven fired on both arms is classed declared-fault-5xx",
+    "R2": "row translation: absent = null (also when deciding whether a MongoDB document changed at all)",
+    "R3": {
+      "rule": "ids by natural key, also inside Json columns, response bodies and headers; fixture rows by MongoDB _id (PostgreSQL legacy_id)",
+      "naturalKeys": {
+        "TitleChain": [
+          "unitId"
+        ],
+        "TitleLink": [
+          "titleChainId",
+          "sequence"
+        ],
+        "UnitEvent": [
+          "unitId",
+          "type",
+          "sourceKind"
+        ]
+      }
+    },
+    "R4": {
+      "rule": "db-clock: @default(now()) and @updatedAt columns, read from both clients' DMMF, masked to a token naming every (row, column) holding the same instant; each instant must lie in the scenario's measured window plus the tolerance",
+      "toleranceMs": 2000,
+      "columns": {
+        "TitleChain": [
+          "createdAt",
+          "updatedAt"
+        ],
+        "TitleLink": [
+          "createdAt"
+        ],
+        "UnitEvent": [
+          "createdAt"
+        ]
+      }
+    },
+    "R5": "scope: any change to a model outside the declared set fails by name (every table and collection is snapshotted)",
+    "R6": {
+      "rule": "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId",
+      "register": {
+        "TitleChain": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+        },
+        "TitleLink": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+        },
+        "UnitEvent": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+        }
+      }
+    },
+    "R7": {
+      "rule": "every response header is compared except this register",
+      "notCompared": {
+        "date": "the wall clock at the moment of answering",
+        "etag": "a hash of the body BYTES, which carry raw ids; the body itself is compared after id naming",
+        "content-length": "the length of the body bytes, which carry raw ids of different lengths (ObjectId vs cuid); the body is compared",
+        "connection": "transport, set by Node's http server, not by the application",
+        "keep-alive": "transport, set by Node's http server, not by the application",
+        "ratelimit-reset": "seconds left in the limiter's 15-minute window, counted from each arm's own first request; RateLimit-Policy/-Limit/-Remaining are compared",
+        "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants"
+      }
+    },
+    "R8": {
+      "rule": "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last",
+      "finalQuietMs": 3000
+    },
+    "checksums": "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
+    "R9": {
+      "rule": "large fields (owner ruling of 6 Dec, #122): every data URL, and every other string of minBytes UTF-8 bytes or more, in a response body or a row, is compared and reported as its fingerprint - bytes and sha256 - never as its bytes",
+      "minBytes": 65536,
+      "form": "<large-field [data:<media type>] bytes=<n> sha256=<hex>>"
+    },
+    "maskedOtherwise": "nothing"
+  },
+  "startingPoint": {
+    "AssocBuildingAttachment": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "AssocCommitteeMember": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "AssocSharedPart": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "AssocUnit": {
+      "mongo": 26,
+      "postgres": 26
+    },
+    "Association": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "AuditLog": {
+      "mongo": 63,
+      "postgres": 63
+    },
+    "Building": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Company": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanyMembership": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "Document": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Entitlement": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Ownership": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "ParticipationQuota": {
+      "mongo": 26,
+      "postgres": 26
+    },
+    "Person": {
+      "mongo": 8,
+      "postgres": 8
+    },
+    "PlatformIntegrationSettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "PmBuildingAttachment": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "PmBuildingOwner": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Property": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "RentalProfile": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "RentalUnit": {
+      "mongo": 22,
+      "postgres": 22
+    },
+    "StaffAssignment": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "SubscriptionFeatureDefinition": {
+      "mongo": 15,
+      "postgres": 15
+    },
+    "SubscriptionPlan": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SubscriptionPlanFeature": {
+      "mongo": 45,
+      "postgres": 45
+    },
+    "SubscriptionPlanVersion": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Unit": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "UnitEvent": {
+      "mongo": 135,
+      "postgres": 135
+    },
+    "UnitType": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "User": {
+      "mongo": 14,
+      "postgres": 14
+    }
+  },
+  "coverage": {
+    "source": "bindings.ts (derived from src/middlewares/auth.ts, src/utils/company-access.ts, the UserRole enum, the route's zod schema, and the handler branches named there)",
+    "required": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:GLOBAL_ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "guard:writable-company:COMPANY_DISABLED",
+      "guard:writable-company:COMPANY_NOT_FOUND",
+      "guard:writable-company:MEMBERSHIP_EXPIRED",
+      "handler:2xx",
+      "validation:coordinateAccuracyM:wrong-type",
+      "validation:coordinateDecimals:wrong-type",
+      "validation:latitude:wrong-type",
+      "validation:links:wrong-type",
+      "validation:longitude:wrong-type",
+      "validation:parcelNumber:wrong-type",
+      "validation:plotDescription:wrong-type",
+      "validation:plotNumber:wrong-type"
+    ],
+    "excluded": {
+      "guard:authenticate:CONFIG_ERROR": {
+        "reason": "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request"
+      },
+      "validation:body:not-an-object": {
+        "reason": "the building chain's fields are all optional: an array body is read as an EMPTY chain and answers 201 on both arms (Express behaviour, kept), so the 400 the tag reads never comes",
+        "pinnedBy": "an-array-body-is-read-as-an-empty-chain"
+      },
+      "handler:all-skipped-201": {
+        "reason": "no tag kind for a 2xx that writes nothing in run.ts tagMet (frozen)",
+        "pinnedBy": "every-unit-already-has-one"
+      },
+      "handler:owner-ambiguous-400": {
+        "reason": "no tag kind for a schema refine's 400 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-company-and-person-as-one-owner"
+      },
+      "guard:module:MODULE_DISABLED": {
+        "reason": "no tag kind for a Module switch's refusal in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-sales-suspended-before-validation"
+      },
+      "handler:building-not-found-404": {
+        "reason": "a Building outside the Company: unreachable from a scenario (a :param or body id names a row on both arms); held byte for byte by src/gateway/business-doors-handover.test.ts"
+      },
+      "handler:person-in-body": {
+        "reason": "a Person named by id, or created, in the body: unreachable from a scenario (a :param or body id names a row on both arms); held byte for byte by src/gateway/business-doors-handover.test.ts"
+      }
+    },
+    "auxiliaryRequests": {
+      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED"
+    },
+    "metBy": {
+      "guard:authenticate:AUTH_ERROR": [
+        "refuse-authenticate-fails"
+      ],
+      "guard:authenticate:INVALID_TOKEN": [
+        "refuse-invalid-token"
+      ],
+      "guard:authenticate:NO_TOKEN": [
+        "refuse-no-token"
+      ],
+      "guard:authenticate:TOKEN_EXPIRED": [
+        "refuse-expired-token"
+      ],
+      "guard:authenticate:TOKEN_REVOKED": [
+        "refuse-revoked-token"
+      ],
+      "guard:authenticate:USER_INACTIVE": [
+        "refuse-user-inactive"
+      ],
+      "guard:authenticate:USER_NOT_FOUND": [
+        "refuse-user-deleted"
+      ],
+      "guard:role:GLOBAL_ADMIN": [
+        "refuse-role-global-admin"
+      ],
+      "guard:role:MANAGER": [
+        "refuse-role-manager"
+      ],
+      "guard:role:PROPERTY_OWNER": [
+        "refuse-role-property-owner"
+      ],
+      "guard:role:TENANT": [
+        "refuse-role-tenant"
+      ],
+      "guard:role:UTILITY_ADMIN": [
+        "refuse-role-utility-admin"
+      ],
+      "guard:writable-company:COMPANY_DISABLED": [
+        "refuse-company-disabled"
+      ],
+      "guard:writable-company:COMPANY_NOT_FOUND": [
+        "refuse-company-deleted"
+      ],
+      "guard:writable-company:MEMBERSHIP_EXPIRED": [
+        "refuse-membership-expired"
+      ],
+      "handler:2xx": [
+        "chain-on-every-unit-the-company-the-owner"
+      ],
+      "validation:coordinateAccuracyM:wrong-type": [
+        "refuse-coordinateAccuracyM-not-a-number"
+      ],
+      "validation:coordinateDecimals:wrong-type": [
+        "refuse-coordinateDecimals-not-a-number"
+      ],
+      "validation:latitude:wrong-type": [
+        "refuse-latitude-not-a-number"
+      ],
+      "validation:links:wrong-type": [
+        "refuse-links-not-an-array"
+      ],
+      "validation:longitude:wrong-type": [
+        "refuse-longitude-not-a-number"
+      ],
+      "validation:parcelNumber:wrong-type": [
+        "refuse-parcelNumber-not-a-string"
+      ],
+      "validation:plotDescription:wrong-type": [
+        "refuse-plotDescription-not-a-string"
+      ],
+      "validation:plotNumber:wrong-type": [
+        "refuse-plotNumber-not-a-string"
+      ]
+    },
+    "missing": [],
+    "unknownTags": [],
+    "pinnedExclusionsNotHeld": []
+  },
+  "afterLastScenario": [],
+  "plant": null,
+  "failedScenarios": [],
+  "scenarios": [
+    {
+      "name": "chain-on-every-unit-the-company-the-owner",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [
+              "TitleChain{unitId=\"Unit:6b0323b6616ad62493fb7858\"}",
+              "TitleChain{unitId=\"Unit:6b0323b6616ad62493fb7859\"}",
+              "TitleChain{unitId=\"Unit:6b0323b6616ad62493fb785a\"}",
+              "TitleChain{unitId=\"Unit:6b0323b6616ad62493fb785b\"}",
+              "TitleChain{unitId=\"Unit:6b0323b6616ad62493fb785c\"}",
+              "TitleChain{unitId=\"Unit:6b0323b6616ad62493fb785d\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [
+              "TitleLink{titleChainId=\"TitleChain{unitId=\\\"Unit:6b0323b6616ad62493fb7858\\\"}\",sequence=1}",
+              "TitleLink{titleChainId=\"TitleChain{unitId=\\\"Unit:6b0323b6616ad62493fb7859\\\"}\",sequence=1}",
+              "TitleLink{titleChainId=\"TitleChain{unitId=\\\"Unit:6b0323b6616ad62493fb785a\\\"}\",sequence=1}",
+              "TitleLink{titleChainId=\"TitleChain{unitId=\\\"Unit:6b0323b6616ad62493fb785b\\\"}\",sequence=1}",
+              "TitleLink{titleChainId=\"TitleChain{unitId=\\\"Unit:6b0323b6616ad62493fb785c\\\"}\",sequence=1}",
+              "TitleLink{titleChainId=\"TitleChain{unitId=\\\"Unit:6b0323b6616ad62493fb785d\\\"}\",sequence=1}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb7858\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb7858\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_LINK\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb7859\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb7859\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_LINK\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb785a\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb785a\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_LINK\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb785b\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb785b\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_LINK\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb785c\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb785c\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_LINK\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb785d\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6b0323b6616ad62493fb785d\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_LINK\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": []
+    },
+    {
+      "name": "every-unit-already-has-one",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "chain-with-coordinates-and-no-owner",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [
+              "TitleChain{unitId=\"Unit:6afd5936cb73743928a01e31\"}",
+              "TitleChain{unitId=\"Unit:6afd5936cb73743928a01e38\"}",
+              "TitleChain{unitId=\"Unit:6afd5936cb73743928a01e3e\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e44\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e4a\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e50\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e56\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e5c\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e62\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e68\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e6e\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e74\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e7a\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e81\"}",
+              "TitleChain{unitId=\"Unit:6afd5937cb73743928a01e87\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01e8d\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [
+              "UnitEvent{unitId=\"Unit:6afd5936cb73743928a01e31\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5936cb73743928a01e38\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5936cb73743928a01e3e\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e44\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e4a\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e50\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e56\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e5c\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e62\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e68\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e6e\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e74\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e7a\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e81\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5937cb73743928a01e87\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01e8d\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": []
+    },
+    {
+      "name": "refuse-company-and-person-as-one-owner",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-plotNumber-not-a-string",
+      "covers": [
+        "validation:plotNumber:wrong-type"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-parcelNumber-not-a-string",
+      "covers": [
+        "validation:parcelNumber:wrong-type"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-plotDescription-not-a-string",
+      "covers": [
+        "validation:plotDescription:wrong-type"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-latitude-not-a-number",
+      "covers": [
+        "validation:latitude:wrong-type"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-latitude-off-the-earth",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-longitude-not-a-number",
+      "covers": [
+        "validation:longitude:wrong-type"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-coordinateAccuracyM-not-a-number",
+      "covers": [
+        "validation:coordinateAccuracyM:wrong-type"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-coordinateDecimals-not-a-number",
+      "covers": [
+        "validation:coordinateDecimals:wrong-type"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-links-not-an-array",
+      "covers": [
+        "validation:links:wrong-type"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "an-array-body-is-read-as-an-empty-chain",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01e93\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01e9a\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01ea0\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01ea2\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01ea4\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01eab\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01eb1\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01eb7\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01ebd\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01ec4\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01eca\"}",
+              "TitleChain{unitId=\"Unit:6afd5938cb73743928a01ed0\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01e93\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01e9a\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01ea0\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01ea2\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01ea4\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01eab\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01eb1\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01eb7\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01ebd\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01ec4\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01eca\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}",
+              "UnitEvent{unitId=\"Unit:6afd5938cb73743928a01ed0\",type=\"TITLE_EVIDENCE_RECORDED\",sourceKind=\"TITLE_CHAIN\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": []
+    },
+    {
+      "name": "refuse-sales-suspended-before-validation",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 200
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "set-cookie",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 500,
+            "postgres": 500
+          },
+          "response": "declared-fault-5xx",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "TitleChain": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "TitleLink": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitEvent": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    }
+  ]
+}

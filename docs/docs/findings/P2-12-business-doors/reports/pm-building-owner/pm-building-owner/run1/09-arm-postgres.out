@@ -1,0 +1,50 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w110 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 65ac34c35101f1341db769767878e650fa970a4d clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 200 370.187ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 409 61.172ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 409 41.420ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 409 34.325ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cju1xrebi86apfbde6j8in4d2/attachment/owner 409 58.505ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/owner 409 51.640ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 24.807ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 23.334ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 400 34.963ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 400 20.328ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 400 24.400ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 400 25.793ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 400 20.527ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 401 1.794ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 401 3.032ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 401 3.116ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.996ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 401 1.290ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 401 7.192ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 7.900ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 500 4.048ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 11.879ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 17.531ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 28.602ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 45.624ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 23.352ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 19.404ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 21.252ms
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/owner 403 23.945ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError change the building's owner in Property Management:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w110\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w110\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/pm/buildings/cju1xrebi86apfbde6j8in4d2/attachment/owner 500 90.596ms

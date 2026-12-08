@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w110 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 65ac34c35101f1341db769767878e650fa970a4d clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain 201 228.044ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 404 41.013ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 16.716ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 18.508ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 18.909ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 16.540ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 15.268ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 16.478ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 18.172ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 16.276ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 15.389ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 17.197ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 14.396ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 400 15.452ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 12.148ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 12.508ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 401 0.573ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 401 2.122ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 401 2.174ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.595ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 401 0.924ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 401 5.091ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 5.141ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 500 1.766ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 7.080ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 9.897ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 10.894ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 6.821ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 13.708ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 13.508ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 16.966ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/cju1xrebi86apfbde6j8in4d2/title-chain/evidence 403 11.458ms

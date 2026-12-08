@@ -1,0 +1,129 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27824/p202_src?replicaSet=p202",
+    "database": "p202_src",
+    "takenAt": "2026-12-08T04:08:02.340Z"
+  },
+  "mongoSide": {
+    "database": "p202_mongo",
+    "counts": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "Entitlement": 3,
+      "User": 14,
+      "Person": 8,
+      "CompanyMembership": 1,
+      "PlatformIntegrationSettings": 1,
+      "UnitType": 4,
+      "Property": 1,
+      "Building": 4,
+      "StaffAssignment": 3,
+      "Unit": 48,
+      "Ownership": 48,
+      "RentalProfile": 48,
+      "Facility": 0,
+      "AuditLog": 63,
+      "Document": 3,
+      "Association": 2,
+      "AssocBuildingAttachment": 2,
+      "AssocUnit": 26,
+      "ParticipationQuota": 26,
+      "AssocSharedPart": 2,
+      "AssocCommitteeMember": 2,
+      "PmBuildingAttachment": 2,
+      "PmBuildingOwner": 3,
+      "RentalUnit": 22,
+      "SalesBuildingAttachment": 0,
+      "SalesInventoryItem": 0,
+      "TitleChain": 0,
+      "TitleLink": 0,
+      "TitleEvidence": 0,
+      "UnitEvent": 135
+    }
+  },
+  "postgresSide": {
+    "database": "p202_w110",
+    "counts": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "Entitlement": 3,
+      "User": 14,
+      "Person": 8,
+      "CompanyMembership": 1,
+      "PlatformIntegrationSettings": 1,
+      "UnitType": 4,
+      "Property": 1,
+      "Building": 4,
+      "StaffAssignment": 3,
+      "Unit": 48,
+      "Ownership": 48,
+      "RentalProfile": 48,
+      "Facility": 0,
+      "AuditLog": 63,
+      "Document": 3,
+      "Association": 2,
+      "AssocBuildingAttachment": 2,
+      "AssocUnit": 26,
+      "ParticipationQuota": 26,
+      "AssocSharedPart": 2,
+      "AssocCommitteeMember": 2,
+      "PmBuildingAttachment": 2,
+      "PmBuildingOwner": 3,
+      "RentalUnit": 22,
+      "SalesBuildingAttachment": 0,
+      "SalesInventoryItem": 0,
+      "TitleChain": 0,
+      "TitleLink": 0,
+      "TitleEvidence": 0,
+      "UnitEvent": 135
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Association",
+      "field": "moneyAccountId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    }
+  ],
+  "backfilledForeignKeys": [
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    }
+  ],
+  "linkLists": [
+    {
+      "model": "User",
+      "field": "utilityCompanyIds",
+      "joinModel": "UserUtilityCompany",
+      "farModel": "UtilityCompany",
+      "rows": 0,
+      "elementsOutsideTheFixture": 0
+    }
+  ],
+  "idMapSha256": "2c2381ec6dbc0430cfce4da1d60134c02f5c065adef35bacd9d1d32a7f6540af",
+  "idMapRows": 540,
+  "embeddedIds": [],
+  "polymorphicIds": [
+    {
+      "column": "AuditLog.entityId",
+      "translated": 24,
+      "carriedUnchanged": 39
+    }
+  ]
+}
