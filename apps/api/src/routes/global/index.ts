@@ -34,7 +34,6 @@ import auditRoutes from "./auditRoutes";
 import platformAlarmRoutes from "./alarmRoutes";
 import notificationRoutes from "./notificationRoutes";
 import globalReportRoutes from "./report/Report.Routes";
-import overridesRoutes from "./overridesRoutes";
 import plansRoutes from "./plansRoutes";
 import billingRoutes from "./billingRoutes";
 import paymentsRoutes from "./paymentsRoutes";
@@ -87,8 +86,8 @@ globalRoutes.use("/alarms", platformAlarmRoutes);
 globalRoutes.use("/notifications", notificationRoutes);
 globalRoutes.use("/reports", globalReportRoutes);
 globalRoutes.use("/plans", plansRoutes);
-// Item 3 (the owner, PLATFORM.md section 2): what we gave one company on top of its plan.
-globalRoutes.use("/selling", overridesRoutes);
+// Item 3 (the owner, PLATFORM.md section 2): what we gave one company on top of its plan. #153: /selling - the
+// company overrides and the bill - is served by NestJS (src/areas/billing/overrides), behind this same chain.
 globalRoutes.use("/companies", billingRoutes);
 globalRoutes.use("/payments", paymentsRoutes);
 globalRoutes.use("/promo-codes", promoCodesRoutes);

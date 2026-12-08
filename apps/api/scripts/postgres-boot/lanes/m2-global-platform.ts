@@ -18,7 +18,6 @@ import { getPlatformDashboard } from "@/controller/global/dashboard/PlatformDash
 import platformAlarmRoutes from "@/routes/global/alarmRoutes";
 import globalReportRoutes from "@/routes/global/report/Report.Routes";
 import plansRoutes from "@/routes/global/plansRoutes";
-import overridesRoutes from "@/routes/global/overridesRoutes";
 import paymentsRoutes from "@/routes/global/paymentsRoutes";
 import promoCodesRoutes from "@/routes/global/promoCodesRoutes";
 import { getAdminPropertyDashboard } from "@/controller/admin/dashboard/DashboardController";
@@ -28,6 +27,12 @@ import { getManagerDashboard } from "@/controller/manager/ManagerController";
 import { getTenantDashboard } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerDashboard } from "@/controller/property-owner/PropertyOwnerController";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
+
+/**
+ * #153: the two reads of global/selling are served by NestJS (src/areas/billing/overrides, through
+ * src/routes/nest/ported-routes.ts); their Express router (src/routes/global/overridesRoutes.ts) is deleted.
+ */
+export const ported = ["GET /api/v1/global/selling/:companyId/overrides", "GET /api/v1/global/selling/:companyId/billing"] as const;
 
 export function mount(app: Express): void {
   /*
@@ -67,7 +72,7 @@ export function mount(app: Express): void {
   global.use("/alarms", platformAlarmRoutes);
   global.use("/reports", globalReportRoutes);
   global.use("/plans", plansRoutes);
-  global.use("/selling", overridesRoutes);
+  // #153: /selling is NestJS's now (`ported` above).
   global.use("/payments", paymentsRoutes);
   global.use("/promo-codes", promoCodesRoutes);
   global.use("/entitlements", globalEntitlementRoutes);

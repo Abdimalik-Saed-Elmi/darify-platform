@@ -176,7 +176,7 @@ function signed(body: Buffer, secret = h.webhookSecret) {
 }
 
 describe("P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte", () => {
-  it("the gateway registers only the routes the legacy app handed over (#103, #104, #105, #106, #107, #108, #109, #110): every facility, unit-type and unit route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, POST /buildings on both mounts, the ten no-money business-door routes, nothing else", () => {
+  it("the gateway registers only the routes the legacy app handed over (#103, #104, #105, #106, #107, #108, #109, #110, #153): every facility, unit-type and unit route on both mounts, the Persons search, record and read, PATCH toggle-status, PUT and DELETE /buildings/:id and the two picture uploads on their three registrations, POST /buildings on both mounts, the ten no-money business-door routes, the company overrides and the bill on the global mount, nothing else", () => {
     const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> } }).router.stack;
     const routes = new Set(stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`));
     // Each path appears as its legacy-chain middleware layer and its controller layer; the set holds each once.
@@ -268,6 +268,11 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "post /api/v1/admin/sales/buildings/:buildingId/attachment/end",
       "post /api/v1/admin/sales/buildings/:buildingId/title-chain",
       "post /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+      // #153: the company overrides and the bill (the global mount's /selling)
+      "get /api/v1/global/selling/:companyId/overrides",
+      "post /api/v1/global/selling/:companyId/overrides",
+      "get /api/v1/global/selling/:companyId/billing",
+      "post /api/v1/global/selling/overrides/:overrideId/revoke",
     ].sort());
   });
 

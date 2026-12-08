@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 // answers it at the composition root. The architecture check caught the direct read this file
 // started with, which is what it is for.
 import { countBuildingsFor } from "@/areas/platform/ports/building-count";
+// The one place SUKAAN_DB is read (kernel). Only the WRITE needs it: see `kindForClient`.
+import { usePostgres } from "@/lib/db-provider";
 
 /**
  * OVERRIDES, AND THE ONE PLACE THAT WORKS OUT WHAT A COMPANY PAYS (item 3 of the platform build;
@@ -32,6 +34,51 @@ import { countBuildingsFor } from "@/areas/platform/ports/building-count";
 
 export const OVERRIDE_KINDS = ["discount_amount", "discount_percent", "extra_buildings"] as const;
 export type OverrideKind = (typeof OVERRIDE_KINDS)[number];
+
+/*
+ * ONE SPELLING OF AN OVERRIDE'S KIND, DECIDED HERE AND NOWHERE ELSE (#153, the first money write on PostgreSQL).
+ *
+ * `CompanyOverride.kind` is a String on MongoDB, written by `grantOverride` below in the lower-case spelling. On
+ * PostgreSQL it is the enum CompanyOverrideKind (prisma/schema.postgres.prisma), whose rows are STORED in that same
+ * lower-case spelling (@map) but which the PostgreSQL client hands back - and only accepts - by the enum's NAMES:
+ * DISCOUNT_AMOUNT, DISCOUNT_PERCENT, EXTRA_BUILDINGS. The ADR-018 shim translates field names, not enum values.
+ *
+ * Before this, every comparison below was by the lower-case spelling, so on PostgreSQL every discount and every
+ * extra-buildings grant was IGNORED - a discounted company was charged full price - and a grant could not be
+ * written at all. MongoDB's answer is the reference, so:
+ *
+ *   - every reader compares `overrideKindOf(stored)`: the enum's three NAMES read as the lower-case kind they are
+ *     stored as; any other value is read exactly as stored, as it always was. On MongoDB nothing the app writes
+ *     changes meaning. (A row hand-written on MongoDB as exactly "DISCOUNT_AMOUNT" now counts, as it would after the
+ *     PostgreSQL load; a mixed spelling such as "Discount_Amount" still matches no kind. Production count 4 counts
+ *     both before this merges.)
+ *   - every row this file hands back carries the lower-case spelling, so a response is the same on both databases;
+ *   - the write sends the client the value it accepts (`kindForClient`).
+ */
+const CLIENT_NAME_OF_KIND: Readonly<Record<OverrideKind, string>> = {
+  discount_amount: "DISCOUNT_AMOUNT",
+  discount_percent: "DISCOUNT_PERCENT",
+  extra_buildings: "EXTRA_BUILDINGS",
+};
+const KIND_OF_CLIENT_NAME: ReadonlyMap<string, OverrideKind> = new Map(
+  OVERRIDE_KINDS.map((k) => [CLIENT_NAME_OF_KIND[k], k] as const),
+);
+
+/** A stored kind, as either client hands it back, in the one spelling every reader compares (MongoDB's). */
+export function overrideKindOf(stored: unknown): string {
+  const s = String(stored);
+  return KIND_OF_CLIENT_NAME.get(s) ?? s;
+}
+
+/** The value THIS process's client accepts for a kind: the enum name on PostgreSQL, the stored spelling on MongoDB. */
+export function kindForClient(kind: OverrideKind, postgres: boolean = usePostgres): string {
+  return postgres ? CLIENT_NAME_OF_KIND[kind] : kind;
+}
+
+/** A row as this file hands it back: the same fields in the same order, the kind in its one spelling. */
+function withKindSpelled<T extends { kind: unknown }>(row: T): Omit<T, "kind"> & { kind: string } {
+  return { ...row, kind: overrideKindOf(row.kind) };
+}
 
 export class OverrideRuleError extends Error {
   constructor(
@@ -114,10 +161,11 @@ export async function grantOverride(input: GrantOverrideInput) {
     throw new OverrideRuleError("BAD_DATES", "An override cannot end before it starts");
   }
 
-  return prisma.companyOverride.create({
+  const row = await prisma.companyOverride.create({
     data: {
       companyId: company.id,
-      kind,
+      // The client's own value for the kind (the enum name on PostgreSQL); stored as `kind` on both.
+      kind: kindForClient(kind) as never,
       amount,
       percent,
       buildings,
@@ -131,6 +179,7 @@ export async function grantOverride(input: GrantOverrideInput) {
       revokedReason: null,
     },
   });
+  return withKindSpelled(row);
 }
 
 /** Revoking one is its own record: taking a discount away is a decision too. */
@@ -139,10 +188,11 @@ export async function revokeOverride(input: { overrideId: string; reason?: unkno
   const row = await prisma.companyOverride.findFirst({ where: { id: input.overrideId }, select: { id: true, revokedAt: true } });
   if (!row) throw new OverrideRuleError("OVERRIDE_NOT_FOUND", "Override not found", 404);
   if (row.revokedAt) throw new OverrideRuleError("ALREADY_REVOKED", "That override was already revoked", 409);
-  return prisma.companyOverride.update({
+  const revoked = await prisma.companyOverride.update({
     where: { id: row.id },
     data: { revokedAt: new Date(), revokedById: input.actorUserId ?? null, revokedReason: reason },
   });
+  return withKindSpelled(revoked);
 }
 
 /*
@@ -195,7 +245,7 @@ export async function listOverrides(companyId: string, opts: { includeRevoked?: 
   const nameById = new Map(granters.map((u) => [u.id, u.name]));
 
   return rows.map((row) => ({
-    ...row,
+    ...withKindSpelled(row),
     grantedBy:
       row.createdById && nameById.has(row.createdById)
         ? { id: row.createdById, name: nameById.get(row.createdById) ?? null }
@@ -265,7 +315,7 @@ export type LiveOverride = { kind: string; amount: number | null; percent: numbe
  * holds.
  */
 export function grantedExtraBuildings(live: readonly LiveOverride[]): number {
-  return live.filter((o) => o.kind === "extra_buildings").reduce((n, o) => n + safeCount(o.buildings), 0);
+  return live.filter((o) => overrideKindOf(o.kind) === "extra_buildings").reduce((n, o) => n + safeCount(o.buildings), 0);
 }
 
 export function computeBilling(pinned: PinnedPricing | null, live: LiveOverride[], buildingsUsed: number) {
@@ -280,8 +330,8 @@ export function computeBilling(pinned: PinnedPricing | null, live: LiveOverride[
    * Clamped per ROW rather than on the sum, so one bad row cannot cancel out a real one either.
    */
   const extraBuildingsGranted = grantedExtraBuildings(live);
-  const discountAmount = live.filter((o) => o.kind === "discount_amount").reduce((n, o) => n + safeAmount(o.amount), 0);
-  const discountPercent = live.filter((o) => o.kind === "discount_percent").reduce((n, o) => n + safeAmount(o.percent), 0);
+  const discountAmount = live.filter((o) => overrideKindOf(o.kind) === "discount_amount").reduce((n, o) => n + safeAmount(o.amount), 0);
+  const discountPercent = live.filter((o) => overrideKindOf(o.kind) === "discount_percent").reduce((n, o) => n + safeAmount(o.percent), 0);
 
   const included = pinned?.maxBuildings ?? 0;
   const unlimitedBuildings = included < 0;
@@ -351,7 +401,20 @@ export async function companyBillingPicture(companyId: string, at: Date = new Da
       select: { id: true, planVersionId: true },
     }),
     countBuildingsFor(companyId),
-    prisma.companyOverride.findMany({ where: { companyId } }),
+    /*
+     * #153: IN MONGODB'S ORDER ON BOTH DATABASES. This read has no order, and the picture answers its rows in the order
+     * read: MongoDB hands a collection back in its natural (insertion) order, PostgreSQL in whatever order its heap holds
+     * them - a row updated since moves. The write comparator found the bill's list of overrides in a different order on
+     * the two. MongoDB is the reference, so its read is left exactly as it was; on PostgreSQL the same order is asked
+     * for: the imported rows by their MongoDB _id (legacy_id - an ObjectId sorts in the order it was made, which is the
+     * order MongoDB inserted it), then the rows written since, which MongoDB would have appended, by the instant each
+     * was granted. Not createdAt alone: a row's createdAt need not be its insertion order (an import sets it).
+     */
+    prisma.companyOverride.findMany(
+      usePostgres
+        ? ({ where: { companyId }, orderBy: [{ legacyId: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }] } as never)
+        : { where: { companyId } },
+    ),
   ]);
 
   const pinnedVersion = membership?.planVersionId
@@ -399,7 +462,7 @@ export async function companyBillingPicture(companyId: string, at: Date = new Da
     discountAmount: round2(discountAmount),
     discountPercent: round2(discountPercent),
     effectiveMonthly,
-    overrides: live.map((o) => ({ id: o.id, kind: o.kind, amount: o.amount, percent: o.percent, buildings: o.buildings, startsOn: o.startsOn, endsOn: o.endsOn, reason: o.reason })),
+    overrides: live.map((o) => ({ id: o.id, kind: overrideKindOf(o.kind), amount: o.amount, percent: o.percent, buildings: o.buildings, startsOn: o.startsOn, endsOn: o.endsOn, reason: o.reason })),
     unlimitedBuildings,
   };
 }

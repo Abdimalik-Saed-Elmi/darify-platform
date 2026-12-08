@@ -213,6 +213,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/unit-types/:unitTypeId",
       "/api/v1/admin/units",
       "/api/v1/admin/units/:unitId",
+      // #153: the two global/selling reads - the overrides and the bill (overrides-handover.test.ts).
+      "/api/v1/global/selling/:companyId/billing",
+      "/api/v1/global/selling/:companyId/overrides",
       "/api/v1/manager/buildings/:buildingId/units",
       "/api/v1/manager/buildings/:buildingId/units/:unitId",
       "/api/v1/manager/facilities",
@@ -246,8 +249,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     console.info(`[gateway sweep] ${gets.length} GET registrations; statuses ${JSON.stringify(statuses)}; differing ${differ.length}`);
     // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452);
     // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads; #110: and the three
-    // business-door periods reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3);
+    // business-door periods reads; #153: and the two global/selling reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 2);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

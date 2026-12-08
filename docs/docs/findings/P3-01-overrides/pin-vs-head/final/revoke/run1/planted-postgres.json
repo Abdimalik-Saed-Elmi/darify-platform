@@ -1,0 +1,1 @@
+{"arm":"postgres","version":"3|25","rows":["discount_amount|12.5|null|null|P3 launch discount|live", "discount_percent|null|10|null|P3 ten per cent|live", "extra_buildings|null|null|1|P3 one more building|live", "discount_amount|40|null|null|P3 taken back|revoked", "discount_percent|null|50|null|P3 next year's half|live", "extra_buildings|null|null|3|P3 season over|live"]}
