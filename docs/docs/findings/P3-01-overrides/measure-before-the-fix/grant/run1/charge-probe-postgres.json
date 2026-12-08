@@ -1,0 +1,79 @@
+{
+  "probe": "p3-01-charge-probe",
+  "arm": "postgres",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "steps": [
+    {
+      "step": "1 the picture as it stands: a pinned version",
+      "asStated": true,
+      "pinned": {
+        "monthlyPrice": 399,
+        "setupPrice": 1500,
+        "pricePerExtraBuilding": 25,
+        "maxBuildings": 3,
+        "maxStaffUsers": -1
+      },
+      "picture": {
+        "buildingsUsed": 4,
+        "buildingAllowance": 3,
+        "extraBuildingsGranted": 0,
+        "buildingsOverAllowance": 1,
+        "extraBuildingCharge": 25,
+        "discountAmount": 0,
+        "discountPercent": 0,
+        "effectiveMonthly": 424
+      }
+    },
+    {
+      "step": "3 each live override counted, in the client's spelling, and the bill is the owner's order",
+      "asStated": false,
+      "written": {
+        "amount": "DISCOUNT_AMOUNT",
+        "percent": "DISCOUNT_PERCENT",
+        "grant": "EXTRA_BUILDINGS"
+      },
+      "storedKinds": [
+        "discount_amount",
+        "discount_percent",
+        "extra_buildings"
+      ],
+      "picture": {
+        "buildingsUsed": 4,
+        "buildingAllowance": 3,
+        "extraBuildingsGranted": 0,
+        "buildingsOverAllowance": 1,
+        "extraBuildingCharge": 25,
+        "discountAmount": 0,
+        "discountPercent": 0,
+        "effectiveMonthly": 424
+      },
+      "expectedEffectiveMonthly": 424,
+      "overridesReturned": [
+        "DISCOUNT_AMOUNT",
+        "DISCOUNT_PERCENT",
+        "EXTRA_BUILDINGS"
+      ]
+    },
+    {
+      "step": "4 THE CHARGE: the payment intent is for the discounted amount",
+      "asStated": true,
+      "status": 201,
+      "payment": {
+        "amount": 424,
+        "discountAmount": 0,
+        "status": "PENDING",
+        "type": "SUBSCRIPTION"
+      },
+      "effectiveMonthly": 424
+    },
+    {
+      "step": "5 put back: the three overrides and the payment deleted",
+      "asStated": true,
+      "overridesBefore": 6,
+      "overridesAfter": 6,
+      "paymentsBefore": 0,
+      "paymentsAfter": 0
+    }
+  ]
+}
