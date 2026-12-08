@@ -42,6 +42,7 @@ import { changeCommitteeSchema, changeSharedPartsSchema, updateAssocBuildingAtta
 import { buildingAttachmentEndSchema } from "@/areas/sales/sales.validation";
 import { buildingTitleChainSchema, buildingTitleEvidenceSchema } from "@/validation/admin/sales/TitleValidation";
 import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
+import { grantOverrideSchema, revokeOverrideSchema } from "@/validation/global/subscription/OverrideValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 export const INVENTORY = "scripts/p2/core-writes/inventory.json";
@@ -94,6 +95,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...unitTypeBindings(),
   ...unitBindings(),
   ...buildingRegistrationBindings(),
+  ...companyOverrideBindings(),
   ...businessDoorBindings(),
 };
 
@@ -892,6 +894,81 @@ function buildingRegistrationBindings(): Record<string, Binding> {
 }
 
 /*
+ * #153 (P3-1, M4 - the first money write on PostgreSQL): THE COMPANY OVERRIDES on the GLOBAL mount - grant
+ * (POST /:companyId/overrides) and revoke (POST /overrides/:overrideId/revoke), src/routes/global/overridesRoutes.ts at
+ * the pinned ref. The global mount's chain is authenticate then authorize(GLOBAL_ADMIN) (src/routes/global/index.ts):
+ * there is NO requireWritableCompany, so its derived reasons are excluded, each by name. Every 2xx scenario reads the
+ * Company's bill back (GET /:companyId/billing, and its list of overrides) before its last request, so the discount
+ * is seen to reach what the Company is charged on both arms, not only the row.
+ */
+function companyOverrideBindings(): Record<string, Binding> {
+  const GLOBAL = { roles: ["GLOBAL_ADMIN"], file: "src/routes/global/index.ts", text: "globalRoutes.use(authorize(UserRole.GLOBAL_ADMIN));" };
+  const NO_WRITABLE_COMPANY = (reason: string): Exclusion => ({
+    reason: `the global mount runs no requireWritableCompany (src/routes/global/index.ts: authenticate, authorize(GLOBAL_ADMIN)); ${reason} is a reason only that guard gives, on the admin and manager mounts`,
+  });
+  // Read here and not through readOnlyReasons(): BINDINGS is built when this module loads, before `read` is defined.
+  // The same file and the same expression, so the excluded set is exactly the derived one (requiredCovers refuses a
+  // stale exclusion).
+  const reasons = [...new Set([...fs.readFileSync(path.join(API_ROOT, "src/utils/company-access.ts"), "utf8").matchAll(/readOnly:\s*true,\s*reason:\s*"([A-Z_]+)"/g)].map((m) => m[1]))].sort();
+  const writable = Object.fromEntries(reasons.map((r) => [`guard:writable-company:${r}`, NO_WRITABLE_COMPANY(r)]));
+  const READS = {
+    "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+    "GET /api/v1/global/selling/:companyId/billing": "the READ-BACK: what the Company is charged after the write (companyBillingPicture), the money the write moves",
+    "GET /api/v1/global/selling/:companyId/overrides": "the READ-BACK: the Company's overrides, revoked included, each with its granter, and the bill",
+  };
+  const H = "OverridesController.ts at the pinned ref (company-override.service.ts); NestJS OverridesController at HEAD";
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const grant: Binding = {
+    route: "POST /api/v1/global/selling/:companyId/overrides",
+    scenarios: "scripts/p2/write-comparator/scenarios-global-selling-overrides.json",
+    admits: GLOBAL,
+    zod: grantOverrideSchema,
+    handlerBranches: {
+      "handler:2xx": `postCompanyOverride answers 201 with the row after grantOverride writes ONE CompanyOverride, then createAuditLog (${H})`,
+      "handler:value-required-by-kind-400": "the schema's refinements: a money discount without an amount, a per cent discount without a percent, extra buildings without a number answer 400 { error: { <field>: [...] } }",
+      "handler:company-not-found-404": "grantOverride: a Company that is deleted (or absent) answers 404 COMPANY_NOT_FOUND, before anything is written",
+      "handler:bad-value-400": "grantOverride: a discount of nothing, or zero extra buildings, answers 400 BAD_VALUE",
+      "handler:bad-dates-400": "grantOverride: an end on or before the start answers 400 BAD_DATES",
+      "handler:unknown-kind-400": "grantOverride's own UNKNOWN_KIND - unreachable through the route, whose schema's z.enum refuses first",
+      "handler:reason-required-400": "grantOverride's own REASON_REQUIRED - unreachable through the route, whose schema trims and requires the reason first",
+      "handler:audit-write-fails-after-row": "the row is written, THEN createAuditLog, no transaction: a failing audit write leaves the row and answers 500",
+    },
+    exclusions: {
+      "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+      ...writable,
+      "handler:value-required-by-kind-400": noTag("a schema refinement", "refuse-amount-missing-for-money-discount"),
+      "handler:company-not-found-404": noTag("a handler 404", "refuse-company-deleted"),
+      "handler:bad-value-400": noTag("a handler 400", "refuse-discount-of-nothing"),
+      "handler:bad-dates-400": noTag("a handler 400", "refuse-end-before-start"),
+      "handler:unknown-kind-400": { reason: "UNREACHABLE THROUGH THE ROUTE on both arms: grantOverrideSchema's z.enum(kind) refuses an unknown kind with 400 first (validation:kind:wrong-type is its scenario)" },
+      "handler:reason-required-400": { reason: "UNREACHABLE THROUGH THE ROUTE on both arms: grantOverrideSchema's reason is z.string().trim().min(1), which refuses first (validation:reason:too-short is its scenario)" },
+      "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write inserts a CompanyOverride", pinnedBy: "partial-failure-audit-write" },
+    },
+    auxiliary: READS,
+  };
+  const revoke: Binding = {
+    route: "POST /api/v1/global/selling/overrides/:overrideId/revoke",
+    scenarios: "scripts/p2/write-comparator/scenarios-global-selling-revoke.json",
+    admits: GLOBAL,
+    zod: revokeOverrideSchema,
+    handlerBranches: {
+      "handler:2xx": `postRevokeOverride answers 200 with the row after revokeOverride sets revokedAt, revokedById and revokedReason on it, then createAuditLog (${H})`,
+      "handler:already-revoked-409": "revokeOverride: an override already revoked answers 409 ALREADY_REVOKED, and nothing changes",
+      "handler:override-not-found-404": "revokeOverride: no override with that id answers 404 OVERRIDE_NOT_FOUND",
+      "handler:audit-write-fails-after-row": "the row is updated, THEN createAuditLog, no transaction: a failing audit write leaves it revoked and answers 500",
+    },
+    exclusions: {
+      "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+      ...writable,
+      "handler:already-revoked-409": noTag("a handler 409 with a code", "refuse-already-revoked"),
+      "handler:override-not-found-404": {
+        reason: "NOT SENDABLE BY THIS COMPARATOR: a :param is resolved to exactly one existing row on each arm (path-params.ts), so an id naming no row cannot be sent. src/gateway/overrides-handover.test.ts records 'revoke 404 OVERRIDE_NOT_FOUND'",
+      },
+      "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write updates a CompanyOverride", pinnedBy: "partial-failure-audit-write" },
+    },
+    auxiliary: READS,
+  };
+  return { [grant.route]: grant, [revoke.route]: revoke };
  * #110 (P2-12): THE BUSINESS DOORS' SEVEN NO-MONEY WRITES - the pm owner change, the association period's
  * amendment, shared parts and committee, the sales period's end, and the building-level title chain and its
  * evidence. Every one sits behind the admin chain (src/routes/admin/index.ts authorize(ADMIN)) and its business's

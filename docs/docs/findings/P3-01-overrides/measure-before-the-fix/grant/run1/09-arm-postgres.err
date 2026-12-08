@@ -1,0 +1,248 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+(node:11600) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Failed to grant the override PrismaClientValidationError: 
+Invalid `prisma.companyOverride.create()` invocation in
+C:\dev\w153\apps\api\src\services\company-override.service.ts:117:33
+
+  114   throw new OverrideRuleError("BAD_DATES", "An override cannot end before it starts");
+  115 }
+  116 
+→ 117 return prisma.companyOverride.create({
+        data: {
+          companyId: "ccahlpnpxrisdr59plrc3z68r",
+          kind: "discount_amount",
+                ~~~~~~~~~~~~~~~~~
+          amount: 15,
+          percent: null,
+          buildings: null,
+          startsOn: new Date("2026-12-01T12:00:00.000Z"),
+          endsOn: null,
+          reason: "P3 loyalty",
+          createdById: "cfj1ztd3xyxyjpo8vqg421kl1",
+          revokedAt: null,
+          revokedById: null,
+          revokedReason: null
+        }
+      })
+
+Invalid value for argument `kind`. Expected CompanyOverrideKind.
+    at Dn (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w153\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async postCompanyOverride (C:\dev\w153\apps\api\src\controller\global\subscription\OverridesController.ts:55:17) {
+  clientVersion: '6.12.0'
+}
+Failed to grant the override PrismaClientValidationError: 
+Invalid `prisma.companyOverride.create()` invocation in
+C:\dev\w153\apps\api\src\services\company-override.service.ts:117:33
+
+  114   throw new OverrideRuleError("BAD_DATES", "An override cannot end before it starts");
+  115 }
+  116 
+→ 117 return prisma.companyOverride.create({
+        data: {
+          companyId: "ccahlpnpxrisdr59plrc3z68r",
+          kind: "discount_percent",
+                ~~~~~~~~~~~~~~~~~~
+          amount: null,
+          percent: 12.5,
+          buildings: null,
+          startsOn: new Date("2026-11-15T00:00:00.000Z"),
+          endsOn: new Date("2027-06-01T00:00:00.000Z"),
+          reason: "P3 half-year promotion",
+          createdById: "cfj1ztd3xyxyjpo8vqg421kl1",
+          revokedAt: null,
+          revokedById: null,
+          revokedReason: null
+        }
+      })
+
+Invalid value for argument `kind`. Expected CompanyOverrideKind.
+    at Dn (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w153\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async postCompanyOverride (C:\dev\w153\apps\api\src\controller\global\subscription\OverridesController.ts:55:17) {
+  clientVersion: '6.12.0'
+}
+Failed to grant the override PrismaClientValidationError: 
+Invalid `prisma.companyOverride.create()` invocation in
+C:\dev\w153\apps\api\src\services\company-override.service.ts:117:33
+
+  114   throw new OverrideRuleError("BAD_DATES", "An override cannot end before it starts");
+  115 }
+  116 
+→ 117 return prisma.companyOverride.create({
+        data: {
+          companyId: "ccahlpnpxrisdr59plrc3z68r",
+          kind: "extra_buildings",
+                ~~~~~~~~~~~~~~~~~
+          amount: null,
+          percent: null,
+          buildings: 2,
+          startsOn: new Date("2026-12-01T12:00:00.000Z"),
+          endsOn: null,
+          reason: "P3 two more buildings",
+          createdById: "cfj1ztd3xyxyjpo8vqg421kl1",
+          revokedAt: null,
+          revokedById: null,
+          revokedReason: null
+        }
+      })
+
+Invalid value for argument `kind`. Expected CompanyOverrideKind.
+    at Dn (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w153\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async postCompanyOverride (C:\dev\w153\apps\api\src\controller\global\subscription\OverridesController.ts:55:17) {
+  clientVersion: '6.12.0'
+}
+Failed to grant the override PrismaClientValidationError: 
+Invalid `prisma.companyOverride.create()` invocation in
+C:\dev\w153\apps\api\src\services\company-override.service.ts:117:33
+
+  114   throw new OverrideRuleError("BAD_DATES", "An override cannot end before it starts");
+  115 }
+  116 
+→ 117 return prisma.companyOverride.create({
+        data: {
+          companyId: "ccahlpnpxrisdr59plrc3z68r",
+          kind: "discount_amount",
+                ~~~~~~~~~~~~~~~~~
+          amount: 30,
+          percent: null,
+          buildings: null,
+          startsOn: new Date("2027-02-01T00:00:00.000Z"),
+          endsOn: null,
+          reason: "P3 from February",
+          createdById: "cfj1ztd3xyxyjpo8vqg421kl1",
+          revokedAt: null,
+          revokedById: null,
+          revokedReason: null
+        }
+      })
+
+Invalid value for argument `kind`. Expected CompanyOverrideKind.
+    at Dn (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w153\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async postCompanyOverride (C:\dev\w153\apps\api\src\controller\global\subscription\OverridesController.ts:55:17) {
+  clientVersion: '6.12.0'
+}
+Failed to grant the override PrismaClientValidationError: 
+Invalid `prisma.companyOverride.create()` invocation in
+C:\dev\w153\apps\api\src\services\company-override.service.ts:117:33
+
+  114   throw new OverrideRuleError("BAD_DATES", "An override cannot end before it starts");
+  115 }
+  116 
+→ 117 return prisma.companyOverride.create({
+        data: {
+          companyId: "ccahlpnpxrisdr59plrc3z68r",
+          kind: "discount_amount",
+                ~~~~~~~~~~~~~~~~~
+          amount: 0.005,
+          percent: null,
+          buildings: null,
+          startsOn: new Date("2026-12-01T12:00:00.000Z"),
+          endsOn: null,
+          reason: "P3 half a cent",
+          createdById: "cfj1ztd3xyxyjpo8vqg421kl1",
+          revokedAt: null,
+          revokedById: null,
+          revokedReason: null
+        }
+      })
+
+Invalid value for argument `kind`. Expected CompanyOverrideKind.
+    at Dn (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w153\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async postCompanyOverride (C:\dev\w153\apps\api\src\controller\global\subscription\OverridesController.ts:55:17) {
+  clientVersion: '6.12.0'
+}
+Failed to grant the override PrismaClientValidationError: 
+Invalid `prisma.companyOverride.create()` invocation in
+C:\dev\w153\apps\api\src\services\company-override.service.ts:117:33
+
+  114   throw new OverrideRuleError("BAD_DATES", "An override cannot end before it starts");
+  115 }
+  116 
+→ 117 return prisma.companyOverride.create({
+        data: {
+          companyId: "ccahlpnpxrisdr59plrc3z68r",
+          kind: "extra_buildings",
+                ~~~~~~~~~~~~~~~~~
+          amount: null,
+          percent: null,
+          buildings: 1,
+          startsOn: new Date("2026-12-01T12:00:00.000Z"),
+          endsOn: null,
+          reason: "P3 only buildings kept",
+          createdById: "cfj1ztd3xyxyjpo8vqg421kl1",
+          revokedAt: null,
+          revokedById: null,
+          revokedReason: null
+        }
+      })
+
+Invalid value for argument `kind`. Expected CompanyOverrideKind.
+    at Dn (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w153\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async postCompanyOverride (C:\dev\w153\apps\api\src\controller\global\subscription\OverridesController.ts:55:17) {
+  clientVersion: '6.12.0'
+}
+Failed to grant the override PrismaClientValidationError: 
+Invalid `prisma.companyOverride.create()` invocation in
+C:\dev\w153\apps\api\src\services\company-override.service.ts:117:33
+
+  114   throw new OverrideRuleError("BAD_DATES", "An override cannot end before it starts");
+  115 }
+  116 
+→ 117 return prisma.companyOverride.create({
+        data: {
+          companyId: "ccahlpnpxrisdr59plrc3z68r",
+          kind: "discount_amount",
+                ~~~~~~~~~~~~~~~~~
+          amount: 3,
+          percent: null,
+          buildings: null,
+          startsOn: new Date("2026-12-01T12:00:00.000Z"),
+          endsOn: null,
+          reason: "P3 no audit row",
+          createdById: "cfj1ztd3xyxyjpo8vqg421kl1",
+          revokedAt: null,
+          revokedById: null,
+          revokedReason: null
+        }
+      })
+
+Invalid value for argument `kind`. Expected CompanyOverrideKind.
+    at Dn (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w153\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w153\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async postCompanyOverride (C:\dev\w153\apps\api\src\controller\global\subscription\OverridesController.ts:55:17) {
+  clientVersion: '6.12.0'
+}

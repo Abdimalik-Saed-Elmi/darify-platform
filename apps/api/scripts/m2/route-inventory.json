@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-08T03:03:06.813Z",
+  "takenAt": "2026-12-08T06:00:56.583Z",
   "totals": {
-    "registrations": 920,
+    "registrations": 918,
     "byMethod": {
       "GET": 452,
-      "POST": 287,
+      "POST": 285,
       "PUT": 92,
       "DELETE": 66,
       "PATCH": 23
     },
     "reads": 452,
-    "writes": 468,
+    "writes": 466,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1345,8 +1345,6 @@
     "POST /api/v1/global/plans/features",
     "POST /api/v1/global/promo-codes",
     "POST /api/v1/global/promo-codes/:id/apply",
-    "POST /api/v1/global/selling/:companyId/overrides",
-    "POST /api/v1/global/selling/overrides/:overrideId/revoke",
     "POST /api/v1/global/settings/email-templates",
     "POST /api/v1/global/settings/email-templates/:id/activate",
     "POST /api/v1/global/settings/email-templates/:id/restore-default",
@@ -1803,6 +1801,26 @@
     },
     {
       "route": "POST /api/v1/admin/units/upload/:unitId/image",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/selling/:companyId/billing",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/global/selling/:companyId/overrides",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/selling/:companyId/overrides",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/selling/overrides/:overrideId/revoke",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },

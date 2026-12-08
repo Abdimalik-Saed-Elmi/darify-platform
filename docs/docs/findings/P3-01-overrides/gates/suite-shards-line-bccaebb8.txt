@@ -1,0 +1,3 @@
+SUITE SHARDS: 385 test files in 5 shards, run one at a time (1 on their own by measurement, the rest dealt across 4).
+SUITE SHARDS: 1 declared real-Postgres suite(s) ran nothing (--no-postgres, URL unset): THIS IS NOT THE WHOLE SUITE either.
+SUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and every file present, BUT 32 declared mongo suite(s) ran nothing. This is the no-mongo run; it does not clear what those suites exist to prove.

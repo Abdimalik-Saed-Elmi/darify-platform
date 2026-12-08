@@ -1,0 +1,1 @@
+{"plantedOn":"postgres","row":"CompanyOverride reason=P3 taken back (revoked; no response of these scenarios returns it)","amountBefore":"40","amountPlanted":"40.01","amountAfterRevert":"40","plantedChecksumFile":"money-checksum-planted.json","revertedChecksumFile":"money-checksum-reverted.json","seenRed":true}
