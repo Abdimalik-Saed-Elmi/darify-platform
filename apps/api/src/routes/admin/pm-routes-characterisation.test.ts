@@ -73,6 +73,7 @@ import { FACILITY_BULK_CREATE_ROUTES, FACILITY_BY_ID_ROUTES, FACILITY_CREATE_ROU
 import { BUILDING_BY_ID_ROUTES, BUILDING_CREATE_ROUTES, BUILDING_PICTURE_ROUTES, BUILDING_TOGGLE_STATUS_ROUTES } from "@/areas/core/building/presentation/building.routes";
 import { PERSON_BY_ID_ROUTE, PERSON_CREATE_ROUTE, PERSON_LIST_ROUTE } from "@/areas/core/person/presentation/person.routes";
 import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "@/areas/core/unit-type/presentation/unit-type.routes";
+import { PM_BUILDING_ATTACHMENTS_ROUTE, PM_BUILDING_OWNER_ROUTE } from "@/areas/pm/building-door/presentation/pm-building-door.routes";
 import {
   BUILDING_UNIT_BY_ID_ROUTES,
   BUILDING_UNITS_BULK_ROUTES,
@@ -182,6 +183,9 @@ const HANDED_OVER_TO_NEST = [
      over (the owner's ruling of 6 Dec): nothing serves it, so it leaves this router as well. */
   `POST ${relative(BUILDING_CREATE_ROUTES.admin)}`,
   "POST /branches",
+  /* #110: pm's two no-money building-door routes left too (business-doors-handover.test.ts); its four money routes stay. */
+  `GET ${relative(PM_BUILDING_ATTACHMENTS_ROUTE)}`,
+  `POST ${relative(PM_BUILDING_OWNER_ROUTE)}`,
 ];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };

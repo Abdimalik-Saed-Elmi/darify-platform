@@ -18,6 +18,13 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { salesController } from "./Sales.Routes";
+import { AddBuildingTitleEvidence, CreateBuildingTitleChains, EndSalesBuilding, ReadSalesBuildingPeriods } from "@/areas/sales/building-door/application/sales-building-door";
+import { PrismaSalesBuildingDoor } from "@/areas/sales/building-door/infrastructure/prisma-sales-building-door";
+import { SalesBuildingDoorController } from "@/areas/sales/building-door/presentation/sales-building-door.controller";
+
+// #110 (P2-12): the periods read is NestJS's; the controller is built here as its module builds it.
+const salesDoor = (() => { const s = new PrismaSalesBuildingDoor(); return new SalesBuildingDoorController(new ReadSalesBuildingPeriods(s), new EndSalesBuilding(s), new CreateBuildingTitleChains(s), new AddBuildingTitleEvidence(s)); })();
+const listBuildingAttachments = (req: Request, res: Response) => salesDoor.list(req as never, res);
 import { buildingAttachmentUpdateSchema, buildingAttachSchema } from "@/areas/sales/sales.validation";
 
 const C = "c0000000000000000000000a";
@@ -124,7 +131,7 @@ describe("currency is the Company's, never the request's (Brief 16 review F3, AD
     // With a seller: recorded on the row and returned by the read, with their name.
     expect((await call(salesController.attachBuilding, { buildingId }, tickBody)).status).toBe(201);
     expect(row()).toMatchObject({ ownerPersonId: SELLER });
-    const listed = (await call(salesController.listBuildingAttachments, { buildingId })).body.data as { periods: Array<Record<string, unknown>> };
+    const listed = (await call(listBuildingAttachments, { buildingId })).body.data as { periods: Array<Record<string, unknown>> };
     expect(listed.periods[0]).toMatchObject({ ownerPersonId: SELLER, ownerName: "Hodan Yusuf", ownerIsCompanySelf: false });
 
     // The seller is UNDATED (section 10.4), so a change is an amend in place and the audit row's

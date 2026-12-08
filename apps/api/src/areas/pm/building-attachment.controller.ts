@@ -7,7 +7,6 @@ import { BuildingNotFoundError, BuildingRoleRuleError } from "@/areas/core/build
 import { UnitNotFoundError, UnitRoleRuleError } from "@/areas/core/unit-role.service";
 import {
   attachPmBuilding,
-  changePmBuildingOwner,
   changePmBuildingStart,
   changePmBuildingUnits,
   documentsStrandedByPmStartChange,
@@ -15,10 +14,9 @@ import {
   PmBuildingAttachmentError,
   PmBuildingAttachmentForbiddenError,
   preparePmBuildingStartChange,
-  readPmBuildingPeriods,
 } from "@/areas/pm/building-attachment.service";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
-import { OBJECT_ID, pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingOwnerSchema, pmBuildingStartSchema, pmBuildingUnitsSchema } from "@/areas/pm/building-attachment.validation";
+import { OBJECT_ID, pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingStartSchema, pmBuildingUnitsSchema } from "@/areas/pm/building-attachment.validation";
 import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/areas/core/building-owner";
 import { resolveBuildingOwner } from "@/areas/core/building-owner.service";
 
@@ -100,19 +98,6 @@ async function audit(req: Request, companyId: string, action: string, entityId: 
   await createAuditLog({ action, entityType: "PM_BUILDING_ATTACHMENT", entityId, newData, description, userId: u.id, userEmail: u.email, userRole: u.role, userName: u.name, companyId });
 }
 
-/** GET /pm/buildings/:buildingId/attachments: every period, closed ones included. */
-export const listPmBuildingAttachments = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const buildingId = buildingIdOrRespond(req, res);
-    if (!buildingId) return;
-    return res.status(200).json({ success: true, data: { periods: await readPmBuildingPeriods(prisma, companyId, buildingId) } });
-  } catch (e) {
-    return fail(res, e, "list the building's periods in Property Management");
-  }
-};
-
 /** POST /pm/buildings/:buildingId/attachment */
 export const attachPmBuildingHandler = async (req: Request, res: Response) => {
   try {
@@ -172,45 +157,6 @@ export const endPmBuildingHandler = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true, data: result });
   } catch (e) {
     return fail(res, e, "end the building's period in Property Management");
-  }
-};
-
-/**
- * POST /pm/buildings/:buildingId/attachment/owner (the owner's ruling of 18 November 2026, 21:10
- * point 5): change who owns the building, from a day. The period on record closes on that day and a
- * new one opens on it - nothing is edited and nothing is deleted, so who owned it last March is still
- * answerable. The audit row carries the owner it was and the owner it is.
- *
- * It changes a RECORD, not a tenancy: no Lease, Mandate, Invoice or money row is touched. A Unit
- * changing hands is the handover, which has its own rules and its own refusals.
- */
-export const changePmBuildingOwnerHandler = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-    const buildingId = buildingIdOrRespond(req, res);
-    if (!buildingId) return;
-    const parsed = pmBuildingOwnerSchema.safeParse(req.body ?? {});
-    if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
-    const owner = await resolveOwnerForBuilding(req, companyId, buildingId, parsed.data);
-    const result = await prisma.$transaction(
-      (tx) => changePmBuildingOwner(tx, { companyId, buildingId, ownerPersonId: owner.ownerPersonId, effectiveFrom: parsed.data.effectiveFrom, actor: actorOf(req, companyId) }),
-      TX,
-    );
-    await audit(
-      req,
-      companyId,
-      "UPDATE",
-      result.opened.id,
-      { closed: result.closed, opened: result.opened, ownerName: owner.name },
-      `Building's owner in Property Management changed to ${owner.name ?? "the person on record"} from ${result.opened.effectiveFrom.toISOString().slice(0, 10)}`,
-    );
-    return res.status(200).json({ success: true, data: result });
-  } catch (e) {
-    if (isWriteConflict(e)) {
-      return res.status(409).json({ success: false, error: "Someone else changed this building's owner at the same moment. Nothing was changed. Reload and try again.", code: "CONCURRENT_CHANGE" });
-    }
-    return fail(res, e, "change the building's owner in Property Management");
   }
 };
 

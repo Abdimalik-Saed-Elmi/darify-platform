@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27824 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 77fb20abe6fb4b276775ec2b0eef1c96e1d1c94d clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 400 133.477ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 404 37.550ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 400 37.189ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 400 20.989ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 400 19.631ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 400 19.405ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 400 19.845ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 400 19.812ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e2e/attachment/committee 409 29.126ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 17.865ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 11.494ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 401 0.569ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 401 3.507ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 401 2.014ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.219ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 401 0.569ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 401 4.251ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 4.156ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 500 2.542ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 6.079ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 9.724ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 11.963ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 5.442ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 23.227ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 11.137ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 11.153ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment/committee 403 10.872ms

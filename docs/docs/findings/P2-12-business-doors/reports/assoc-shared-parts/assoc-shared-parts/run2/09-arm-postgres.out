@@ -1,0 +1,33 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w110 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 65ac34c35101f1341db769767878e650fa970a4d clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 200 267.930ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/attachment/shared-parts 200 86.974ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 404 33.648ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 400 26.048ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 400 23.992ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 400 22.297ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 400 20.345ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 400 22.382ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 400 31.551ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachment/shared-parts 409 29.135ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 15.608ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 11.560ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 401 0.652ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 401 1.603ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 401 1.414ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.558ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 401 0.581ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 401 5.142ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 4.419ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 500 3.616ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 6.257ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 9.617ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 12.709ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 5.260ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 10.460ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 12.690ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 13.685ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachment/shared-parts 403 11.450ms
+[12:00:00 PM] POST /api/v1/admin/associations/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/attachment/shared-parts 200 53.746ms

@@ -1,0 +1,55 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-12-08T01:10:50.684Z",
+  "mongo": "mongodb://127.0.0.1:27829/p202_m110_src?replicaSet=p202m110",
+  "postgresDatabases": [
+    "p202_m110_measure"
+  ],
+  "fields": [
+    {
+      "model": "SalesInventoryItem",
+      "field": "effectiveTo",
+      "need": "null",
+      "via": "inventory-item.service.ts activeInventoryItem (POST /sales/buildings/:buildingId/attachment/end)",
+      "source": {
+        "documents": 6,
+        "ABSENT": 2,
+        "NULL": 1,
+        "set": 3
+      },
+      "postgres": {
+        "p202_m110_measure": {
+          "rows": 6,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 2,
+            "NULL -> NULL": 1,
+            "set -> set": 3
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "sales_inventory_items.effectiveTo",
+      "column": "sales_inventory_items.effective_to",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    }
+  ],
+  "verdict": "CLEAN",
+  "exitCode": 0,
+  "counts": {
+    "clean": 1,
+    "stop": 0,
+    "cannotAnswer": 0
+  }
+}

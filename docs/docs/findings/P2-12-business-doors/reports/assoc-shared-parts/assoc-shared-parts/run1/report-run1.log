@@ -1,0 +1,29 @@
+PASS add-a-shared-part  200/200 identical  delta {"AssocSharedPart":{"inserted":["AssocSharedPart{attachmentId=\"AssocBuildingAttachment:6b0ead490654e749a84c8873\",name=\"P2 Pump\"}"],"deleted":[],"modified":[]},"AuditLog":{"inserted":["AuditLog{entityType=\"ASSOC_BUILDING_ATTACHMENT\",entityId=\"AssocBuildingAttachment:6b0ead490654e749a84c8873\",action=\"UPDATE\"}"],"deleted":[],"modified":[]}}
+PASS add-two-dated-shared-parts  200/200 identical  delta {"AssocSharedPart":{"inserted":["AssocSharedPart{attachmentId=\"AssocBuildingAttachment:6b0ead4a0654e749a84c88a3\",name=\"P2 Generator\"}","AssocSharedPart{attachmentId=\"AssocBuildingAttachment:6b0ead4a0654e749a84c88a3\",name=\"P2 Roof\"}"],"deleted":[],"modified":[]},"AuditLog":{"inserted":["AuditLog{entityType=\"ASSOC_BUILDING_ATTACHMENT\",entityId=\"AssocBuildingAttachment:6b0ead4a0654e749a84c88a3\",action=\"UPDATE\"}"],"deleted":[],"modified":[]}}
+PASS refuse-end-not-on-this-building  404/404 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-end-named-twice  400/400 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-nothing-to-add-or-end  400/400 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-add-not-an-array  400/400 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-end-not-an-array  400/400 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-part-without-a-name  400/400 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-body-not-an-object  400/400 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-open-period  409/409 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-assoc-suspended-before-validation  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-before-validation  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-global-admin  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"AssocSharedPart":{"inserted":[],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+PASS audit-write-fails-is-swallowed  200/200 identical  delta {"AssocSharedPart":{"inserted":["AssocSharedPart{attachmentId=\"AssocBuildingAttachment:6b0ead4a0654e749a84c88a3\",name=\"P2 Guard Shed\"}"],"deleted":[],"modified":[]},"AuditLog":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (28 scenario(s), 0 failed, coverage missing: none) -> exit 0

@@ -84,6 +84,12 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // 1 explicit NULL -> NULL, 3 set -> set; nullable, no default.
   // docs/docs/findings/M2-ticket79-utility-dashboard-1205/measure/isset-utilitybill-billing-period-start.json
   ["UtilityBill.billingPeriodStart", "null"],
+  // P2-12 (#110): activeInventoryItem (src/areas/sales/inventory-item.service.ts), the open sales
+  // inventory item of a Unit, read by sales' building end and attach. MEASURED CLEAN on a lane copy
+  // carrying P2-12's plant - `sukaan_b23_test` holds 0 SalesInventoryItem rows: 2 ABSENT -> NULL,
+  // 1 explicit NULL -> NULL, 3 set -> set; nullable, no default.
+  // docs/docs/findings/P2-12-business-doors/measure/run/isset-salesinventoryitem-effective-to.json
+  ["SalesInventoryItem.effectiveTo", "null"],
 ]);
 
 function onPostgres(): boolean {

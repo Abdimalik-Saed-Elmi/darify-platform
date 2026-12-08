@@ -226,6 +226,9 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "src/routes/admin/sales/Sales.Routes.ts",
       "src/routes/admin/sales/Title.Routes.ts",
       "src/routes/admin/unit/UnitHandover.Routes.ts",
+      // #110 (P2-12): the composition root of the NestJS routes registers the assoc and sales door modules, each behind
+      // the same requireModule switch the Express router held (asserted by src/gateway/business-doors-handover.test.ts).
+      "src/routes/nest/ported-routes.ts",
     ]);
   });
 
@@ -239,7 +242,7 @@ describe("the enumeration: every route, report and export that touches an assoc 
     expect(hits).toEqual([]);
   });
 
-  it("lists every assoc and sales route from the real router, each behind its own Module's gate (73 routes)", () => {
+  it("lists every assoc and sales route from the real router, each behind its own Module's gate (65 routes)", () => {
     const listed = switchedRoutes();
     const table = listed.map((r) => `${ownerOf(r)!.module} ${r.method} ${r.path}`);
     console.info(`[module-switch proof] switched routes (${table.length}):\n  ${table.join("\n  ")}`);
@@ -253,7 +256,9 @@ describe("the enumeration: every route, report and export that touches an assoc 
     // brief 11 S11 added 2: the budget cancellation (R7-AS-6) and the association statement (R7-AS-1), both assoc.
     // Brief 16 SA added 6, all sales and all in Sales.Routes.ts: the building's periods, attach, update and end, and the building-level title chain and its evidence.
     // brief 16 AA added 7: the association's building-level attachment (2 reads, the tick, its amendment, shared parts, committee, end).
-    expect(listed.length).toBe(73) /* 72 until 18 November 2026, when item C added POST /admin/associations/quota-preview. Checked before the number moved: Association.Routes.ts line 25 is router.use(requireModule("assoc")) and the route is declared after it, so it is behind the gate like every other one counted here. */;
+    // #110 (P2-12) moved 8 to NestJS, each behind the same Module switch in ported-routes.ts: assoc's periods read, amendment,
+    // shared parts and committee; sales' periods read, end, building title chain and its evidence.
+    expect(listed.length).toBe(65) /* 73 until #110; 72 until 18 November 2026, when item C added POST /admin/associations/quota-preview. Checked before the number moved: Association.Routes.ts line 25 is router.use(requireModule("assoc")) and the route is declared after it, so it is behind the gate like every other one counted here. */;
   });
 
   it("the handover is gated on its source and target from the request; the Unit's history is not gated (ADR-012)", () => {

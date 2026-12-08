@@ -37,6 +37,10 @@ import {
   unitUpdateSchema,
 } from "@/validation/admin/building/BuildingValidation";
 import { personRecordSchema } from "@/validation/admin/person/PersonValidation";
+import { pmBuildingOwnerSchema } from "@/areas/pm/building-attachment.validation";
+import { changeCommitteeSchema, changeSharedPartsSchema, updateAssocBuildingAttachmentSchema } from "@/validation/admin/association/BuildingAttachmentValidation";
+import { buildingAttachmentEndSchema } from "@/areas/sales/sales.validation";
+import { buildingTitleChainSchema, buildingTitleEvidenceSchema } from "@/validation/admin/sales/TitleValidation";
 import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -90,6 +94,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...unitTypeBindings(),
   ...unitBindings(),
   ...buildingRegistrationBindings(),
+  ...businessDoorBindings(),
 };
 
 /*
@@ -884,6 +889,165 @@ function buildingRegistrationBindings(): Record<string, Binding> {
     auxiliary: LOGOUT,
   };
   return { [admin.route]: admin, [manager.route]: manager };
+}
+
+/*
+ * #110 (P2-12): THE BUSINESS DOORS' SEVEN NO-MONEY WRITES - the pm owner change, the association period's
+ * amendment, shared parts and committee, the sales period's end, and the building-level title chain and its
+ * evidence. Every one sits behind the admin chain (src/routes/admin/index.ts authorize(ADMIN)) and its business's
+ * switch: pm's write gate (requirePmForWrites), the association and sales Module switches (requireModule). A
+ * switch's refusal has no tag kind in run.ts tagMet (frozen), so each is excluded WITH THE SCENARIO THAT PINS IT,
+ * as are the handlers' own 404/409 refusals.
+ *
+ * The association controller answers a schema refusal as { error: zod.flatten() } - { formErrors, fieldErrors } -
+ * so tagMet's field test (`field in body.error`) can never hold there: each of its field tags is pinned by the
+ * scenario that sends that field wrong instead, judged identical on both arms with its 400.
+ *
+ * The building title chain reads an all-optional body: an array body (sanitizeAll -> an object keyed by index)
+ * is an EMPTY chain and answers 201, not 400. That is Express behaviour, kept; the tag is pinned by the scenario.
+ *
+ * A :buildingId always names a row on both arms (path-params.ts), so a Building that is not there, or not the
+ * Company's, is never a scenario here: src/gateway/business-doors-handover.test.ts records those answers at the
+ * pin and replays them at HEAD byte for byte, as it does the branches reached only through ids in the body.
+ */
+function businessDoorBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const AUTH = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const handover = (what: string): Exclusion => ({ reason: `${what}: unreachable from a scenario (a :param or body id names a row on both arms); held byte for byte by src/gateway/business-doors-handover.test.ts` });
+  const flattened = (pinnedBy: string): Exclusion => ({ reason: "the association controller answers { error: zod flatten() }, whose keys are formErrors and fieldErrors, so run.ts tagMet's field test cannot hold (frozen)", pinnedBy });
+  const auditAfter = (row: string, pinnedBy: string): Exclusion => ({ reason: `run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write ${row}`, pinnedBy });
+  const A = "/api/v1/admin";
+  const H = (pin: string) => `${pin} at the pinned ref; the NestJS door controller at HEAD`;
+  const W = "scripts/p2/write-comparator";
+  const b = (route: string, file: string, zod: z.ZodTypeAny, handlerBranches: Record<string, string>, exclusions: Record<string, Exclusion>, auxiliary: Record<string, string> = {}): [string, Binding] => [
+    route,
+    { route, scenarios: `${W}/${file}`, admits: ADMIN, zod, handlerBranches, exclusions: { ...AUTH, ...exclusions }, auxiliary: { ...LOGOUT, ...auxiliary } },
+  ];
+  const PM = H("building-attachment.controller.ts changeOwner");
+  const AS = H("BuildingAttachmentController.ts");
+  const SA = H("sales.controller.ts endBuilding");
+  const TI = H("TitleController.ts");
+  const assocCommon = (pinned: Record<string, string>) => ({
+    branches: {
+      "handler:no-open-period-409": "the Building has no open association period: 409 NOT_ATTACHED (BuildingAttachmentController fail)",
+      "guard:module:MODULE_DISABLED": "requireModule(\"assoc\") refuses 403 MODULE_DISABLED while the Company does not hold the association Module, before the body is read",
+      "handler:audit-write-is-swallowed": "AuditLogger.log catches its own failure: the change stands, the answer is 2xx and no audit row is written",
+      "handler:building-not-found-404": "a Building that is not the Company's answers 404",
+    },
+    exclusions: {
+      "handler:no-open-period-409": noTag("a handler 409", "refuse-no-open-period"),
+      "guard:module:MODULE_DISABLED": noTag("a Module switch's refusal", "refuse-assoc-suspended-before-validation"),
+      "handler:building-not-found-404": handover("a Building outside the Company"),
+      ...Object.fromEntries(Object.entries(pinned).map(([t, s]) => [t, flattened(s)])),
+    },
+  });
+  const patch = assocCommon({
+    "validation:bylawsDatedOn:wrong-type": "refuse-bylawsDatedOn-not-a-date",
+    "validation:bylawsDocumentId:wrong-type": "refuse-bylawsDocumentId-not-an-id",
+    "validation:foundedOn:wrong-type": "refuse-foundedOn-not-a-string",
+    "validation:quorumBasisPoints:wrong-type": "refuse-quorumBasisPoints-not-a-number",
+    "validation:votingRule:wrong-type": "refuse-votingRule-not-a-string",
+  });
+  const parts = assocCommon({ "validation:add:wrong-type": "refuse-add-not-an-array", "validation:end:wrong-type": "refuse-end-not-an-array" });
+  const committee = assocCommon({ "validation:add:wrong-type": "refuse-add-not-an-array", "validation:end:wrong-type": "refuse-end-not-an-array" });
+  const salesSwitch = { "guard:module:MODULE_DISABLED": "requireModule(\"sales\") refuses 403 MODULE_DISABLED while the Company does not hold the sales Module, before the body is read" };
+  const salesAux = { "POST /api/v1/admin/sales/buildings/:buildingId/attachment": "puts a Building into sales (a money route, Express on both arms), so there is a period to end" };
+  const titleAux = { "POST /api/v1/admin/sales/buildings/:buildingId/title-chain": "writes the Building's title chains (the route compared beside this one), so there are chains to attach evidence to" };
+  return Object.fromEntries([
+    b(`POST ${A}/pm/buildings/:buildingId/attachment/owner`, "scenarios-admin-pm-building-owner.json", pmBuildingOwnerSchema, {
+      "handler:2xx": `the owner on record is closed the day before the new one opens, in one transaction, then the audit row is written: 200 { success, data } (${PM})`,
+      "handler:owner-unchanged-409": "the new owner is the owner on record: 409",
+      "handler:owner-required-409": "neither ownerPersonId nor companyOwnsIt: 409 OWNER_REQUIRED (assertOwnerGiven)",
+      "handler:owner-ambiguous-409": "both ownerPersonId and companyOwnsIt: 409 OWNER_AMBIGUOUS",
+      "handler:back-dated-409": "a change dated before the owner on record took it: 409",
+      "handler:not-in-pm-409": "the Building has no open pm period: 409",
+      "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites refuses 403 MODULE_DISABLED while the Company does not hold pm, before the body is read",
+      "handler:audit-write-fails-after-row": "the change commits, THEN createAuditLog, outside the transaction: a failing audit write leaves the change and answers 500",
+      "handler:person-not-in-company-404": "an ownerPersonId that names no Person of the Company answers 404",
+      "handler:building-not-found-404": "a Building that is not the Company's answers 404",
+    }, {
+      "handler:owner-unchanged-409": noTag("a handler 409", "refuse-owner-unchanged"),
+      "handler:owner-required-409": noTag("a handler 409", "refuse-owner-required"),
+      "handler:owner-ambiguous-409": noTag("a handler 409", "refuse-owner-ambiguous"),
+      "handler:back-dated-409": noTag("a handler 409", "refuse-back-dated"),
+      "handler:not-in-pm-409": noTag("a handler 409", "refuse-not-in-property-management"),
+      "guard:pm-write-gate:MODULE_DISABLED": noTag("the pm write gate's refusal", "refuse-pm-suspended-before-validation"),
+      "handler:audit-write-fails-after-row": auditAfter("inserts a PmBuildingOwner", "partial-failure-audit-write"),
+      "handler:person-not-in-company-404": handover("an ownerPersonId of no Person of the Company"),
+      "handler:building-not-found-404": handover("a Building outside the Company"),
+    }),
+    b(`PATCH ${A}/associations/buildings/:buildingId/attachment`, "scenarios-admin-assoc-building-attachment-patch.json", updateAssocBuildingAttachmentSchema, {
+      "handler:2xx": `the open period amended in place, then its audit row (oldData = the period as it was): 200 { success, data } (${AS})`,
+      ...patch.branches,
+    }, { ...patch.exclusions, "handler:audit-write-is-swallowed": noTag("a swallowed audit failure", "audit-write-fails-is-swallowed") }),
+    b(`POST ${A}/associations/buildings/:buildingId/attachment/shared-parts`, "scenarios-admin-assoc-shared-parts.json", changeSharedPartsSchema, {
+      "handler:2xx": `the parts added and ended in one transaction, then the audit row: 200 { success, data } (${AS})`,
+      "handler:part-not-on-building-404": "an end naming a part that is not this period's: 404",
+      "handler:named-twice-400": "an end naming one part twice: 400",
+      ...parts.branches,
+    }, {
+      ...parts.exclusions,
+      "handler:audit-write-is-swallowed": noTag("a swallowed audit failure", "audit-write-fails-is-swallowed"),
+      "handler:part-not-on-building-404": noTag("a handler 404", "refuse-end-not-on-this-building"),
+      "handler:named-twice-400": noTag("a schema refine's 400", "refuse-end-named-twice"),
+    }),
+    b(`POST ${A}/associations/buildings/:buildingId/attachment/committee`, "scenarios-admin-assoc-committee.json", changeCommitteeSchema, {
+      "handler:2xx": `the members added and ended in one transaction, then the audit row: 200 { success, data } (${AS})`,
+      "handler:person-not-in-company-400": "a personId that names no Person of the Company: 400 COMMITTEE_PERSON_NOT_FOUND",
+      "handler:member-not-on-building-404": "an end naming a member that is not this period's: 404",
+      "handler:named-twice-400": "an end naming one member twice: 400",
+      ...committee.branches,
+    }, {
+      ...committee.exclusions,
+      "handler:2xx": handover("the 2xx: a member names a Person by id in the BODY, and a body id is the same string on both arms only for the fixture's own ObjectId-shaped ids, which PostgreSQL's ids are not"),
+      "handler:audit-write-is-swallowed": handover("the swallowed audit failure (it is reached only through a 2xx)"),
+      "handler:person-not-in-company-400": noTag("a handler 400", "refuse-person-not-in-the-company"),
+      "handler:member-not-on-building-404": noTag("a handler 404", "refuse-end-not-on-this-building"),
+      "handler:named-twice-400": noTag("a schema refine's 400", "refuse-end-named-twice"),
+    }),
+    b(`POST ${A}/sales/buildings/:buildingId/attachment/end`, "scenarios-admin-sales-building-end.json", buildingAttachmentEndSchema, {
+      "handler:2xx": `the period and its open inventory items closed, a Unit Event per Unit, in one transaction, then the audit row: 200 (${SA})`,
+      "handler:not-in-sales-409": "the Building has no open sales period: 409",
+      "handler:end-before-start-409": "an end on or before the period's first day: 409",
+      ...salesSwitch,
+      "handler:audit-write-fails-after-row": "the end commits, THEN createAuditLog: a failing audit write leaves the period closed and answers 500",
+      "handler:building-not-found-404": "a Building that is not the Company's answers 404",
+    }, {
+      "handler:not-in-sales-409": noTag("a handler 409", "refuse-not-in-sales"),
+      "handler:end-before-start-409": noTag("a handler 409", "refuse-end-before-start-then-end-on-the-first-day"),
+      "guard:module:MODULE_DISABLED": noTag("a Module switch's refusal", "refuse-sales-suspended-before-validation"),
+      "handler:audit-write-fails-after-row": auditAfter("updates a SalesBuildingAttachment", "partial-failure-audit-write"),
+      "handler:building-not-found-404": handover("a Building outside the Company"),
+    }, salesAux),
+    b(`POST ${A}/sales/buildings/:buildingId/title-chain`, "scenarios-admin-sales-title-chain.json", buildingTitleChainSchema, {
+      "handler:2xx": `a chain on every Unit of the Building that has none, each with its links and a Unit Event: 201 { created, skipped } (${TI})`,
+      "handler:all-skipped-201": "every Unit already has a chain: 201 with each one skipped and nothing written",
+      "handler:owner-ambiguous-400": "a link naming the company AND a Person: 400",
+      ...salesSwitch,
+      "handler:building-not-found-404": "a Building that is not the Company's answers 404",
+      "handler:person-in-body": "a link's owner named by personId or created from a new Person in the body",
+    }, {
+      "validation:body:not-an-object": { reason: "the building chain's fields are all optional: an array body is read as an EMPTY chain and answers 201 on both arms (Express behaviour, kept), so the 400 the tag reads never comes", pinnedBy: "an-array-body-is-read-as-an-empty-chain" },
+      "handler:all-skipped-201": noTag("a 2xx that writes nothing", "every-unit-already-has-one"),
+      "handler:owner-ambiguous-400": noTag("a schema refine's 400", "refuse-company-and-person-as-one-owner"),
+      "guard:module:MODULE_DISABLED": noTag("a Module switch's refusal", "refuse-sales-suspended-before-validation"),
+      "handler:building-not-found-404": handover("a Building outside the Company"),
+      "handler:person-in-body": handover("a Person named by id, or created, in the body"),
+    }),
+    b(`POST ${A}/sales/buildings/:buildingId/title-chain/evidence`, "scenarios-admin-sales-title-evidence.json", buildingTitleEvidenceSchema, {
+      "handler:2xx": `the evidence attached to every chain of the Building, each with a Unit Event: 201 (${TI})`,
+      "handler:document-not-found-404": "a documentId that names no Document of the Company: 404",
+      ...salesSwitch,
+      "handler:building-not-found-404": "a Building that is not the Company's answers 404",
+    }, {
+      "handler:2xx": handover("the 2xx: the evidence names its Document by id in the BODY, which is the same string on both arms only for an ObjectId-shaped id"),
+      "handler:document-not-found-404": noTag("a handler 404", "refuse-document-not-in-the-company"),
+      "guard:module:MODULE_DISABLED": noTag("a Module switch's refusal", "refuse-sales-suspended-before-validation"),
+      "handler:building-not-found-404": handover("a Building outside the Company"),
+    }, titleAux),
+  ]);
 }
 
 export function authenticateCodes(): string[] {

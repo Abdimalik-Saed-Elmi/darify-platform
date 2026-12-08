@@ -11,12 +11,8 @@ import {
 } from "@/controller/admin/association/AssociationController";
 import {
   attachBuildingHandler,
-  changeCommitteeHandler,
-  changeSharedPartsHandler,
   endBuildingAttachmentHandler,
   listAssociationBuildingAttachmentsHandler,
-  listBuildingAttachmentsHandler,
-  updateBuildingAttachmentHandler,
 } from "@/controller/admin/association/BuildingAttachmentController";
 
 const router = Router();
@@ -29,11 +25,9 @@ router.post("/", createAssociationHandler);
 // The quota tool, stage one: compute a schedule from a basis without saving it (before the /:associationId routes).
 router.post("/quota-preview", quotaPreviewHandler);
 // Brief 16 item 4: the building-level attachment (before the /:associationId routes; none of these paths collides with them).
-router.get("/buildings/:buildingId/attachments", listBuildingAttachmentsHandler);
+// #110 (P2-12): its periods read, its amendment, shared parts and committee are NestJS's (areas/assoc/building-door);
+// the attach and the end, which write money, stay here.
 router.post("/buildings/:buildingId/attachment", attachBuildingHandler);
-router.patch("/buildings/:buildingId/attachment", updateBuildingAttachmentHandler);
-router.post("/buildings/:buildingId/attachment/shared-parts", changeSharedPartsHandler);
-router.post("/buildings/:buildingId/attachment/committee", changeCommitteeHandler);
 router.post("/buildings/:buildingId/attachment/end", endBuildingAttachmentHandler);
 router.get("/:associationId/building-attachments", listAssociationBuildingAttachmentsHandler);
 router.get("/:associationId", getAssociationHandler);

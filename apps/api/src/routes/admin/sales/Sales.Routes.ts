@@ -2,7 +2,6 @@ import { Router } from "express";
 import { requireModule } from "@/middlewares/module-switch";
 import { makeSalesController } from "@/areas/sales/sales.controller";
 import { readTenancyEncumbrance } from "@/areas/pm/tenancy-encumbrance";
-import { addBuildingTitleEvidence, createBuildingTitleChains } from "@/controller/admin/sales/TitleController";
 
 /**
  * The sales API (brief 8 F), mounted at /admin/sales behind authenticate, requireWritableCompany and
@@ -24,13 +23,10 @@ router.get("/units/:unitId/inventory-items", salesController.listInventory);
 router.post("/units/:unitId/inventory-item", salesController.attachInventory);
 router.post("/units/:unitId/inventory-item/detach", salesController.detachInventory);
 
-// Brief 16 (contract 3.1): the Building in sales, and its title chain written to each Unit's own chain.
-router.get("/buildings/:buildingId/attachments", salesController.listBuildingAttachments);
+// Brief 16 (contract 3.1): the Building in sales. #110 (P2-12): its periods read, its end and the building title chain
+// and evidence are NestJS's (areas/sales/building-door); the attach and its amendment write money and stay here.
 router.post("/buildings/:buildingId/attachment", salesController.attachBuilding);
 router.patch("/buildings/:buildingId/attachment", salesController.updateBuildingAttachment);
-router.post("/buildings/:buildingId/attachment/end", salesController.endBuildingAttachment);
-router.post("/buildings/:buildingId/title-chain", createBuildingTitleChains);
-router.post("/buildings/:buildingId/title-chain/evidence", addBuildingTitleEvidence);
 
 router.get("/listings", salesController.list);
 router.post("/listings", salesController.create);

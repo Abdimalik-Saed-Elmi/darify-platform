@@ -1,0 +1,64 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27829/p202_m110_src?replicaSet=p202m110",
+    "database": "p202_m110_src",
+    "takenAt": "2026-12-08T01:10:37.776Z"
+  },
+  "mongoSide": {
+    "database": "p202_m110_mongo",
+    "counts": {
+      "Company": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48,
+      "SalesInventoryItem": 6
+    }
+  },
+  "postgresSide": {
+    "database": "p202_m110_measure",
+    "counts": {
+      "Company": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48,
+      "SalesInventoryItem": 6
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "linkLists": [],
+  "idMapSha256": "bbcccd91473ee91f821e2fa668141b2e8a857a7078593b02bfc631d0dcbd7972",
+  "idMapRows": 63,
+  "embeddedIds": [],
+  "polymorphicIds": []
+}

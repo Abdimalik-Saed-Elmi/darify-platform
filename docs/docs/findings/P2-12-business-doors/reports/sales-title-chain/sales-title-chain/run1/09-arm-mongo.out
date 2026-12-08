@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27824 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 77fb20abe6fb4b276775ec2b0eef1c96e1d1c94d clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6b0323b5616ad62493fb7857/title-chain 201 222.267ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6b0323b5616ad62493fb7857/title-chain 201 41.747ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e2e/title-chain 201 233.038ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 18.471ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 15.717ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 17.459ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 25.573ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 17.846ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 22.515ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 15.558ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 24.780ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 16.095ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 400 14.296ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e2f/title-chain 201 126.605ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 13.411ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 10.735ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 401 0.499ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 401 1.441ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 401 1.474ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.259ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 401 0.574ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 401 4.271ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 4.186ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 500 2.867ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 6.060ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 8.765ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 10.798ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 5.205ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 12.081ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 16.737ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 11.390ms
+[12:00:00 PM] POST /api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/title-chain 403 16.095ms

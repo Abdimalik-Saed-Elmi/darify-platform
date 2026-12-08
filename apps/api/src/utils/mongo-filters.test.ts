@@ -65,6 +65,9 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     // M2 ticket 79: UtilityPortalController.ts utilityBillPeriodWhere; measured CLEAN
     // (M2-ticket79-utility-dashboard-1205/measure/isset-utilitybill-billing-period-start.json).
     ["UtilityBill", "billingPeriodStart"],
+    // P2-12 (#110): inventory-item.service.ts activeInventoryItem; measured CLEAN
+    // (P2-12-business-doors/measure/run/isset-salesinventoryitem-effective-to.json).
+    ["SalesInventoryItem", "effectiveTo"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
@@ -217,11 +220,15 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'areas/pm/reservation/reservation-link.service.ts nullOrUnsetArms("usedAt", "ReservationLink")',
         'areas/pm/reservation/reservation-link.service.ts nullOrUnsetArms("revokedAt", "ReservationLink")',
         'prisma/seed.ts nullOrUnsetArms("currentPlanId", "Company")',
+        // P2-12 (#110): activeInventoryItem. Before it was ported here this site was an INLINE isSet, and
+        // POST /api/v1/admin/sales/buildings/:buildingId/attachment/end answered 500 on PostgreSQL.
+        'areas/sales/inventory-item.service.ts nullOrUnsetArms("effectiveTo", "SalesInventoryItem")',
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
-    // +7 inline isSet sites (ticket 59); +1 utilityBillPeriodWhere (ticket 79, the utility dashboard).
-    expect(found.length).toBe(41);
+    // +7 inline isSet sites (ticket 59); +1 utilityBillPeriodWhere (ticket 79, the utility dashboard);
+    // +1 activeInventoryItem (P2-12, #110).
+    expect(found.length).toBe(42);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {
@@ -234,6 +241,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
       ["usedAt", "ReservationLink", [{ usedAt: null }, { usedAt: { isSet: false } }]],
       ["revokedAt", "ReservationLink", [{ revokedAt: null }, { revokedAt: { isSet: false } }]],
       ["currentPlanId", "Company", [{ currentPlanId: null }, { currentPlanId: { isSet: false } }]],
+      // P2-12 (#110): activeInventoryItem's literal at 85b28fa3.
+      ["effectiveTo", "SalesInventoryItem", [{ effectiveTo: null }, { effectiveTo: { isSet: false } }]],
     ];
     for (const [field, model, literal] of before) {
       expect(JSON.stringify(f.nullOrUnsetArms(field, model))).toBe(JSON.stringify(literal));

@@ -22,7 +22,15 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { attachPmBuildingHandler, changePmBuildingOwnerHandler, endPmBuildingHandler, listPmBuildingAttachments } from "@/areas/pm/building-attachment.controller";
+import { attachPmBuildingHandler, endPmBuildingHandler } from "@/areas/pm/building-attachment.controller";
+import { ChangePmBuildingOwner, ReadPmBuildingPeriods } from "@/areas/pm/building-door/application/pm-building-door";
+import { PrismaPmBuildingDoor } from "@/areas/pm/building-door/infrastructure/prisma-pm-building-door";
+import { PmBuildingDoorController } from "@/areas/pm/building-door/presentation/pm-building-door.controller";
+
+// #110 (P2-12): the periods read and the owner change are NestJS's; the controller is built here as its module builds it.
+const pmDoor = (() => { const store = new PrismaPmBuildingDoor(); return new PmBuildingDoorController(new ReadPmBuildingPeriods(store), new ChangePmBuildingOwner(store)); })();
+const listPmBuildingAttachments = (req: Request, res: Response) => pmDoor.list(req as never, res);
+const changePmBuildingOwnerHandler = (req: Request, res: Response) => pmDoor.owner(req as never, res);
 import { companySelfPersonId } from "@/areas/core/person.service";
 
 const C = "c0000000000000000000000a";
