@@ -49,6 +49,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "why": "an id no Person has on either arm",
@@ -74,7 +92,8 @@
             ]
           },
           "expect": {
-            "status": 404
+            "status": 400,
+            "code": "COMMITTEE_PERSON_NOT_FOUND"
           }
         }
       ]
@@ -90,6 +109,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -131,6 +168,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -177,6 +232,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "requests": [
@@ -212,6 +285,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -249,6 +340,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "requests": [
@@ -285,6 +394,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "requests": [
@@ -316,7 +443,9 @@
     },
     {
       "name": "refuse-body-not-an-object",
-      "covers": [],
+      "covers": [
+        "validation:body:not-an-object"
+      ],
       "setup": [
         {
           "model": "Entitlement",
@@ -325,6 +454,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -362,6 +509,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "why": "Hodan Towers has no association period (the seed attaches Waberi Heights and Bakara Plaza)",
@@ -387,7 +552,8 @@
             ]
           },
           "expect": {
-            "status": 404
+            "status": 409,
+            "code": "NOT_ATTACHED"
           }
         }
       ]
@@ -441,6 +607,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],

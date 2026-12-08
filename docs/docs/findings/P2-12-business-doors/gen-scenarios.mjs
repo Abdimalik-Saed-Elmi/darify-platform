@@ -84,14 +84,26 @@ const files = [];
 }
 
 // ---------------------------------------------------------------- assoc PATCH, shared parts, committee
+/*
+ * The seeded Waberi Heights period has two committee members and two shared parts, each pair on ONE effectiveFrom. The
+ * read that answers every assoc write (shapePeriods, building-attachment.service.ts) breaks that tie by id, and an id is
+ * not the same string on the two arms (a translated PostgreSQL id against an ObjectId), so the pairs list in a different
+ * order. Not this port's to change (Phase 2 preserves behaviour): each scenario moves one of each pair a day on, the same
+ * edit on both arms, reverted after it. The finding is reported in the PR.
+ */
+const ASSOC_SETUP = [
+  on("assoc", "active"),
+  { model: "AssocCommitteeMember", where: { office: "TREASURER" }, set: { effectiveFrom: "2026-08-02T00:00:00.000Z" } },
+  { model: "AssocSharedPart", where: { name: "Roof pump" }, set: { effectiveFrom: "2026-08-02T00:00:00.000Z" } },
+];
 const assocCommon = (route, path, guardBody) => {
   const r = (bld, body, expect, extra = {}) => ({ actor: "admin", method: route.split(" ")[0], path, params: { buildingId: B(bld) }, body, expect, ...extra });
-  const one = (name, covers, request, more = {}) => ({ name, covers, setup: [on("assoc", "active")], ...more, requests: [request] });
+  const one = (name, covers, request, more = {}) => ({ name, covers, setup: ASSOC_SETUP, ...more, requests: [request] });
   return {
     r,
     one,
     tail: [
-      one("refuse-no-open-period", [], r("Hodan Towers", guardBody, { status: 404 }), { why: "Hodan Towers has no association period (the seed attaches Waberi Heights and Bakara Plaza)" }),
+      one("refuse-no-open-period", [], r("Hodan Towers", guardBody, { status: 409, code: "NOT_ATTACHED" }), { why: "Hodan Towers has no association period (the seed attaches Waberi Heights and Bakara Plaza)" }),
       one("refuse-assoc-suspended-before-validation", [], r("Waberi Heights", { colour: "blue" }, { status: 403, code: "MODULE_DISABLED" }), {
         why: "the association Module switch (requireModule) refuses before the body is read",
         setup: [on("assoc", "suspended")],
@@ -109,9 +121,17 @@ const assocCommon = (route, path, guardBody) => {
   const route = `PATCH ${A}/associations/buildings/:buildingId/attachment`;
   const { r, one, tail } = assocCommon(route, `${A}/associations/buildings/:buildingId/attachment`, { quorumBasisPoints: 5500 });
   const sc = [
-    one("amend-voting-rule-and-quorum", ["handler:2xx"], r("Waberi Heights", { votingRule: "ONE_PER_UNIT", quorumBasisPoints: 6000 }, { status: 200 }), { why: "the seeded BY_QUOTA period amended in place; its audit row carries the row as it was (oldData)" }),
-    one("amend-founding-and-bylaws-dates", [], r("Bakara Plaza", { foundedOn: "2026-07-15", bylawsDatedOn: "2026-07-20" }, { status: 200 })),
-    one("amend-quorum-cleared", [], r("Waberi Heights", { quorumBasisPoints: null }, { status: 200 })),
+    {
+      name: "amend-voting-rule-quorum-dates-then-clear-quorum",
+      covers: ["handler:2xx"],
+      why: "the seeded BY_QUOTA period amended in place three times - the voting rule and quorum, the founding and bylaws dates, the quorum cleared - each with its audit row carrying the row as it was (oldData). One scenario, so the row's own timestamps are written by it on both arms",
+      setup: ASSOC_SETUP,
+      requests: [
+        r("Waberi Heights", { votingRule: "ONE_PER_UNIT", quorumBasisPoints: 6000 }, { status: 200 }),
+        r("Waberi Heights", { foundedOn: "2026-07-15", bylawsDatedOn: "2026-07-20" }, { status: 200 }),
+        r("Waberi Heights", { quorumBasisPoints: null }, { status: 200 }),
+      ],
+    },
     one("refuse-empty-body", [], r("Waberi Heights", {}, { status: 400 })),
     one("refuse-unknown-key", [], r("Waberi Heights", { votingRule: "BY_QUOTA", colour: "blue" }, { status: 400 })),
     one("refuse-votingRule-not-a-string", [], r("Waberi Heights", { votingRule: 5 }, { status: 400 })),
@@ -120,7 +140,7 @@ const assocCommon = (route, path, guardBody) => {
     one("refuse-foundedOn-not-a-string", [], r("Waberi Heights", { foundedOn: 5 }, { status: 400 })),
     one("refuse-bylawsDatedOn-not-a-date", [], r("Waberi Heights", { bylawsDatedOn: "2026-02-30" }, { status: 400 })),
     one("refuse-bylawsDocumentId-not-an-id", [], r("Waberi Heights", { bylawsDocumentId: 5 }, { status: 400 })),
-    one("refuse-body-not-an-object", [], r("Waberi Heights", ["x"], { status: 400 })),
+    one("refuse-body-not-an-object", ["validation:body:not-an-object"], r("Waberi Heights", ["x"], { status: 400 })),
     ...tail,
   ];
   files.push(["scenarios-admin-assoc-building-attachment-patch.json", route, { AssocBuildingAttachment: ["buildingId", "effectiveFrom"], AuditLog: AUDIT_KEY }, sc]);
@@ -137,7 +157,7 @@ const assocCommon = (route, path, guardBody) => {
     one("refuse-add-not-an-array", [], r("Waberi Heights", { add: 5 }, { status: 400 })),
     one("refuse-end-not-an-array", [], r("Waberi Heights", { end: 5 }, { status: 400 })),
     one("refuse-part-without-a-name", [], r("Waberi Heights", { add: [{ kind: "LIFT", name: "  " }] }, { status: 400 })),
-    one("refuse-body-not-an-object", [], r("Waberi Heights", ["x"], { status: 400 })),
+    one("refuse-body-not-an-object", ["validation:body:not-an-object"], r("Waberi Heights", ["x"], { status: 400 })),
     ...tail,
   ];
   files.push(["scenarios-admin-assoc-shared-parts.json", route, { AssocSharedPart: ["attachmentId", "name"], AuditLog: AUDIT_KEY }, sc]);
@@ -146,14 +166,14 @@ const assocCommon = (route, path, guardBody) => {
   const route = `POST ${A}/associations/buildings/:buildingId/attachment/committee`;
   const { r, one, tail } = assocCommon(route, `${A}/associations/buildings/:buildingId/attachment/committee`, { add: [{ personId: NONE, office: "MEMBER" }] });
   const sc = [
-    one("refuse-person-not-in-the-company", [], r("Waberi Heights", { add: [{ personId: NONE, office: "MEMBER" }] }, { status: 404 }), { why: "an id no Person has on either arm" }),
+    one("refuse-person-not-in-the-company", [], r("Waberi Heights", { add: [{ personId: NONE, office: "MEMBER" }] }, { status: 400, code: "COMMITTEE_PERSON_NOT_FOUND" }), { why: "an id no Person has on either arm" }),
     one("refuse-end-not-on-this-building", [], r("Waberi Heights", { end: [{ id: NONE, effectiveTo: "2026-11-01" }] }, { status: 404 })),
     one("refuse-end-named-twice", [], r("Waberi Heights", { end: [{ id: NONE, effectiveTo: "2026-11-01" }, { id: NONE, effectiveTo: "2026-11-02" }] }, { status: 400 })),
     one("refuse-nothing-to-add-or-end", [], r("Waberi Heights", { end: [] }, { status: 400 })),
     one("refuse-add-not-an-array", [], r("Waberi Heights", { add: 5 }, { status: 400 })),
     one("refuse-end-not-an-array", [], r("Waberi Heights", { end: 5 }, { status: 400 })),
     one("refuse-office-not-one", [], r("Waberi Heights", { add: [{ personId: NONE, office: "KING" }] }, { status: 400 })),
-    one("refuse-body-not-an-object", [], r("Waberi Heights", ["x"], { status: 400 })),
+    one("refuse-body-not-an-object", ["validation:body:not-an-object"], r("Waberi Heights", ["x"], { status: 400 })),
     ...tail.filter((s) => s.name !== "audit-write-fails-is-swallowed"),
   ];
   files.push(["scenarios-admin-assoc-committee.json", route, { AssocCommitteeMember: ["attachmentId", "personId", "office"], AuditLog: AUDIT_KEY }, sc]);

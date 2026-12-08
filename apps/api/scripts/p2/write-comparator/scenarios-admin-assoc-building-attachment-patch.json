@@ -37,10 +37,11 @@
   },
   "scenarios": [
     {
-      "name": "amend-voting-rule-and-quorum",
+      "name": "amend-voting-rule-quorum-dates-then-clear-quorum",
       "covers": [
         "handler:2xx"
       ],
+      "why": "the seeded BY_QUOTA period amended in place three times - the voting rule and quorum, the founding and bylaws dates, the quorum cleared - each with its audit row carrying the row as it was (oldData). One scenario, so the row's own timestamps are written by it on both arms",
       "setup": [
         {
           "model": "Entitlement",
@@ -50,9 +51,26 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
-      "why": "the seeded BY_QUOTA period amended in place; its audit row carries the row as it was (oldData)",
       "requests": [
         {
           "actor": "admin",
@@ -73,24 +91,7 @@
           "expect": {
             "status": 200
           }
-        }
-      ]
-    },
-    {
-      "name": "amend-founding-and-bylaws-dates",
-      "covers": [],
-      "setup": [
-        {
-          "model": "Entitlement",
-          "where": {
-            "capability": "assoc"
-          },
-          "set": {
-            "status": "active"
-          }
-        }
-      ],
-      "requests": [
+        },
         {
           "actor": "admin",
           "method": "PATCH",
@@ -99,7 +100,7 @@
             "buildingId": {
               "model": "Building",
               "where": {
-                "name": "Bakara Plaza"
+                "name": "Waberi Heights"
               }
             }
           },
@@ -110,24 +111,7 @@
           "expect": {
             "status": 200
           }
-        }
-      ]
-    },
-    {
-      "name": "amend-quorum-cleared",
-      "covers": [],
-      "setup": [
-        {
-          "model": "Entitlement",
-          "where": {
-            "capability": "assoc"
-          },
-          "set": {
-            "status": "active"
-          }
-        }
-      ],
-      "requests": [
+        },
         {
           "actor": "admin",
           "method": "PATCH",
@@ -160,6 +144,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -194,6 +196,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -232,6 +252,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "requests": [
@@ -267,6 +305,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -304,6 +360,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "requests": [
@@ -339,6 +413,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -376,6 +468,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "requests": [
@@ -412,6 +522,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "requests": [
@@ -438,7 +566,9 @@
     },
     {
       "name": "refuse-body-not-an-object",
-      "covers": [],
+      "covers": [
+        "validation:body:not-an-object"
+      ],
       "setup": [
         {
           "model": "Entitlement",
@@ -447,6 +577,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -484,6 +632,24 @@
           "set": {
             "status": "active"
           }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
         }
       ],
       "why": "Hodan Towers has no association period (the seed attaches Waberi Heights and Bakara Plaza)",
@@ -504,7 +670,8 @@
             "quorumBasisPoints": 5500
           },
           "expect": {
-            "status": 404
+            "status": 409,
+            "code": "NOT_ATTACHED"
           }
         }
       ]
@@ -558,6 +725,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],
@@ -1100,6 +1285,24 @@
           },
           "set": {
             "status": "active"
+          }
+        },
+        {
+          "model": "AssocCommitteeMember",
+          "where": {
+            "office": "TREASURER"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
+          }
+        },
+        {
+          "model": "AssocSharedPart",
+          "where": {
+            "name": "Roof pump"
+          },
+          "set": {
+            "effectiveFrom": "2026-08-02T00:00:00.000Z"
           }
         }
       ],

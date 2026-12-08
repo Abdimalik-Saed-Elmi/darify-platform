@@ -931,13 +931,13 @@ function businessDoorBindings(): Record<string, Binding> {
   const TI = H("TitleController.ts");
   const assocCommon = (pinned: Record<string, string>) => ({
     branches: {
-      "handler:no-open-period-404": "the Building has no open association period: 404 (BuildingAttachmentController fail)",
+      "handler:no-open-period-409": "the Building has no open association period: 409 NOT_ATTACHED (BuildingAttachmentController fail)",
       "guard:module:MODULE_DISABLED": "requireModule(\"assoc\") refuses 403 MODULE_DISABLED while the Company does not hold the association Module, before the body is read",
       "handler:audit-write-is-swallowed": "AuditLogger.log catches its own failure: the change stands, the answer is 2xx and no audit row is written",
       "handler:building-not-found-404": "a Building that is not the Company's answers 404",
     },
     exclusions: {
-      "handler:no-open-period-404": noTag("a handler 404", "refuse-no-open-period"),
+      "handler:no-open-period-409": noTag("a handler 409", "refuse-no-open-period"),
       "guard:module:MODULE_DISABLED": noTag("a Module switch's refusal", "refuse-assoc-suspended-before-validation"),
       "handler:building-not-found-404": handover("a Building outside the Company"),
       ...Object.fromEntries(Object.entries(pinned).map(([t, s]) => [t, flattened(s)])),
@@ -995,7 +995,7 @@ function businessDoorBindings(): Record<string, Binding> {
     }),
     b(`POST ${A}/associations/buildings/:buildingId/attachment/committee`, "scenarios-admin-assoc-committee.json", changeCommitteeSchema, {
       "handler:2xx": `the members added and ended in one transaction, then the audit row: 200 { success, data } (${AS})`,
-      "handler:person-not-in-company-404": "a personId that names no Person of the Company: 404",
+      "handler:person-not-in-company-400": "a personId that names no Person of the Company: 400 COMMITTEE_PERSON_NOT_FOUND",
       "handler:member-not-on-building-404": "an end naming a member that is not this period's: 404",
       "handler:named-twice-400": "an end naming one member twice: 400",
       ...committee.branches,
@@ -1003,7 +1003,7 @@ function businessDoorBindings(): Record<string, Binding> {
       ...committee.exclusions,
       "handler:2xx": handover("the 2xx: a member names a Person by id in the BODY, and a body id is the same string on both arms only for the fixture's own ObjectId-shaped ids, which PostgreSQL's ids are not"),
       "handler:audit-write-is-swallowed": handover("the swallowed audit failure (it is reached only through a 2xx)"),
-      "handler:person-not-in-company-404": noTag("a handler 404", "refuse-person-not-in-the-company"),
+      "handler:person-not-in-company-400": noTag("a handler 400", "refuse-person-not-in-the-company"),
       "handler:member-not-on-building-404": noTag("a handler 404", "refuse-end-not-on-this-building"),
       "handler:named-twice-400": noTag("a schema refine's 400", "refuse-end-named-twice"),
     }),
