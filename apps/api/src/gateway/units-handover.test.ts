@@ -305,6 +305,10 @@ const SCENARIOS: Scenario[] = [
   { name: "preflight OPTIONS on /units/bulk-assign-type, allowed Origin", actor: null, method: "OPTIONS", path: `${AU}/bulk-assign-type`, headers: { origin: ORIGIN, "access-control-request-method": "POST", "access-control-request-headers": "content-type,authorization" } },
   { name: "neighbour: PATCH /units/:unitId answers the legacy 404 after the guards", actor: "admin", method: "PATCH", path: `${AU}/${U_A1}`, json: { unitNumber: "x" } },
   { name: "neighbour still on Express: GET /units/:unitId/history", actor: "admin", method: "GET", path: `${AU}/${U_A1}/history` },
+  // #155 F1: a SUB-CENT rent and override on the update path, pinned on Express before Phase 3 refuses them - every
+  // PUT above sends at most two decimals, so a change to cent handling on PUT would otherwise pass. LAST, so every
+  // earlier scenario's recording (the rate limiter's counters included) is unchanged.
+  { name: "admin PUT 200 a sub-cent rent and override are stored as given (512.345, 12.125), read back in the Owner's Units tab (#155 F1)", actor: "admin", method: "PUT", path: `${AB}/${U_A1}`, json: { monthlyRent: 512.345, serviceChargeOverride: 12.125 }, readBack: true },
 ];
 
 function request(s: Scenario): RawRequest {
