@@ -21,7 +21,7 @@ permissions:
 jobs:
   route-claims:
     name: Route-count claims name committed reports (ruling J)
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
