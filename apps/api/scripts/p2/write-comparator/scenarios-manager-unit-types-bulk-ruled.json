@@ -27,7 +27,8 @@
   "naturalKeys": {
     "UnitType": [
       "companyId",
-      "name"
+      "name",
+      "isDeleted"
     ],
     "AuditLog": [
       "entityType",
@@ -155,7 +156,7 @@
     {
       "name": "reuse-the-name-of-a-deleted-type",
       "covers": [],
-      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. Replaces refuse-name-of-a-soft-deleted-type here: that scenario soft-deletes the fixture's 4+1 by a setup edit, and on PostgreSQL the revert of the edit would make a second LIVE \"4+1\" against the live-name index once the batch has reused the name, so run.ts could not answer. Here the type is created and deleted through the API (auxiliary requests), then the batch names it: Express refuses (its name read has no isDeleted filter), PostgreSQL creates it as single create does.",
+      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. Replaces refuse-name-of-a-soft-deleted-type here: that scenario soft-deletes the fixture's 4+1 by a setup edit, and on PostgreSQL the revert of the edit would make a second LIVE \"4+1\" against the live-name index once the batch has reused the name, so run.ts could not answer. Here the type is created and deleted through the API (auxiliary requests), then the batch names it: Express refuses (its name read has no isDeleted filter), PostgreSQL creates it as single create does. This file names UnitType rows by companyId, name AND isDeleted: after the reuse PostgreSQL holds a deleted and a live row of one name, and a two-field key would name them #1 and #2 by content, which holds a database-generated id and so changes from run to run.",
       "requests": [
         {
           "actor": "manager",
