@@ -1,0 +1,27 @@
+{
+  "plant": "work-outside-the-transaction",
+  "rule": "row 16: the unit write run on the process client, not in the audit row's transaction",
+  "file": "apps/api/src/areas/core/unit/infrastructure/prisma-unit-transactions.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 9,
+  "numPassedTests": 6,
+  "failedTests": [
+    "every scenario NOT owner-ruled: the gateway's raw answer, its read-back and the rows it left equal the recording",
+    "every OWNER-RULED scenario (#155): still differs from its recording, and answers exactly its hand-written answer",
+    "the scenarios answer what they are named for (so a recording of the wrong thing cannot pass)",
+    "row 16, edit: the audit write fails inside PostgreSQL, and the Unit and its RentalProfile are left as they were",
+    "row 16, bulk reassignment: the audit write fails, and no Unit is re-typed",
+    "the writer first, a create: held after writing its Unit, the delete waits for it and refuses 409",
+    "the writer first, an edit: held at its audit row, the delete waits for it and refuses 409",
+    "the writer first, a bulk reassignment: held at its audit row, the delete waits for it and refuses 409",
+    "the delete first: held at its audit row with the type marked deleted, every writer waits and is refused as if the type were never there"
+  ],
+  "reverted": true,
+  "hashObject": "6f2127878909138bed824ad263ba2892a01b8c4c",
+  "headBlob": "6f2127878909138bed824ad263ba2892a01b8c4c",
+  "tests": [
+    "src/areas/core/unit/unit-rulings.postgres.test.ts",
+    "src/gateway/units-handover.test.ts"
+  ]
+}

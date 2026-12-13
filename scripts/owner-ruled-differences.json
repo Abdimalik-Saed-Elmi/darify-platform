@@ -22,7 +22,7 @@
       "note": "Same 501; ruled covered-as-preserved 2 Dec."
     }
   ],
-  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day.",
+  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day. #155 (P3-3, the same rulings extended to the Unit): entries for the unit routes on their three registrations and POST /admin/buildings, from docs/findings/P3-03-unit-rulings (pin.txt and pin-buildings.txt), measured the same way with each arm's Unit and RentalProfile checksums.",
   "writes": [
     {
       "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" is finer than a cent - refused 400, never rounded",
@@ -693,6 +693,426 @@
       "headSha": "bc91f23e79240ee4119cd59db6d76f2fec582e1ef2fb35a5e0a99c92830f4399",
       "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
       "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"450.555\" and \"7.125\" are finer than a cent - refused 400, never rounded, nothing written",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-numbers-as-strings-unrounded",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-override-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-explicit-rows",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-defaults-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-override-set-reads-back",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-rents-to-the-rental-profile",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"450.555\" and \"7.125\" are finer than a cent - refused 400, never rounded, nothing written",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "create-numbers-as-strings-unrounded",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "create-override-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "create-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
+      "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+      "scenario": "bulk-explicit-rows",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
+      "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+      "scenario": "bulk-defaults-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "update-override-set-reads-back",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "update-rents-to-the-rental-profile",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "update-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"450.555\" and \"7.125\" are finer than a cent - refused 400, never rounded, nothing written",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "create-numbers-as-strings-unrounded",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "create-override-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "create-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-explicit-rows",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-defaults-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "update-override-set-reads-back",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "update-rents-to-the-rental-profile",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "update-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of \"412.125\" is finer than a cent - the registration is refused 400 before anything is written",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-with-pin-and-units",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of \"99.995\" is finer than a cent - refused 400 before anything is written, so no Building is left by the audit failure",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of 250.555 is finer than a cent - the registration is refused 400 before anything is written",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-units-numeric-default-rent-finer-than-a-cent",
+      "pin": {
+        "statuses": []
+      },
+      "head": {
+        "statuses": []
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
     }
   ]
 }
