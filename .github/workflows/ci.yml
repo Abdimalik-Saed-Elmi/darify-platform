@@ -39,7 +39,7 @@ env:
   # ADR-053's amendment: 3.14.7 is what produced the current money-verdict list, read from the
   # interpreter. It is pinned, not a range.
   PYTHON_VERSION: "3.14.7"
-  POSTGRES_URL: postgresql://sukaan:sukaan@localhost:5432/sukaan_ci
+  POSTGRES_URL: postgresql://sukaan:sukaan@localhost:15432/sukaan_ci
   MONGO_URL: mongodb://localhost:27017/sukaan_ci?replicaSet=rs0
   TURBO_TELEMETRY_DISABLED: "1"
   DO_NOT_TRACK: "1"
@@ -58,7 +58,7 @@ jobs:
           POSTGRES_PASSWORD: sukaan
           POSTGRES_DB: sukaan_ci
         ports:
-          - 5432:5432
+          - 15432:5432
         options: >-
           --health-cmd "pg_isready -U sukaan -d sukaan_ci"
           --health-interval 5s
@@ -292,7 +292,7 @@ jobs:
           # PostgreSQL 16 service. Unset, the suite would skip and suite-shards.js would fail the gate
           # (it is registered in POSTGRES_SUITES; only a declared --no-postgres run with this URL unset
           # may skip it, and CI declares nothing).
-          LEDGER_TOTALS_PG_URL: postgresql://sukaan:sukaan@localhost:5432/ledger_totals_ci
+          LEDGER_TOTALS_PG_URL: postgresql://sukaan:sukaan@localhost:15432/ledger_totals_ci
         run: pnpm exec turbo run test --force
 
       - name: Build
