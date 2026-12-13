@@ -110,11 +110,13 @@ export class UnitTypeRows implements UnitTypeRepository {
    * comes after waits, then finds the type deleted and is refused. On MongoDB (the in-process fake) there is no row
    * lock to take.
    */
-  async lockForDelete(unitTypeId: string): Promise<void> {
+  async lockForDelete(unitTypeId: string, companyId: string): Promise<void> {
     if (!usePostgres) return;
     await (this.db as unknown as { $queryRawUnsafe: (q: string, ...v: unknown[]) => Promise<unknown> }).$queryRawUnsafe(
-      `SELECT id FROM unit_type WHERE id = $1 FOR UPDATE`,
+      // Only the Company's own row (#169 review F4): another Company's id locks nothing and meets findLive's 404.
+      `SELECT id FROM unit_type WHERE id = $1 AND company_id = $2 FOR UPDATE`,
       unitTypeId,
+      companyId,
     );
   }
 

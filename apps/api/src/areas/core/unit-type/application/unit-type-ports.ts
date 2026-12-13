@@ -19,7 +19,7 @@ export interface UnitTypeRepository {
    * #155 (the race the #167 review found): in a delete's transaction, locks the type's row against every unit path
    * that assigns it, until the transaction ends. Called BEFORE the live Units are counted.
    */
-  lockForDelete(unitTypeId: string): Promise<void>;
+  lockForDelete(unitTypeId: string, companyId: string): Promise<void>;
   /** The Company's LIVE rows (isDeleted false), optionally only active or inactive ones and searched in the name, by name, paged. */
   list(query: { companyId: string; isActive?: boolean; search?: string; skip: number; take: number }): Promise<UnitTypeRecord[]>;
   /** The Company's LIVE Unit Type with this id (isDeleted false), or null. */

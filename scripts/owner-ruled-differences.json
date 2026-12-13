@@ -22,7 +22,7 @@
       "note": "Same 501; ruled covered-as-preserved 2 Dec."
     }
   ],
-  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day. #155 (P3-3, the same rulings extended to the Unit): entries for the unit routes on their three registrations and POST /admin/buildings, from docs/findings/P3-03-unit-rulings (pin.txt and pin-buildings.txt), measured the same way with each arm's Unit and RentalProfile checksums.",
+  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day. #155 (P3-3, the same rulings extended to the Unit): entries for the unit routes on their three registrations and POST /admin/buildings, from docs/findings/P3-03-unit-rulings (pin.txt and pin-buildings.txt), measured the same way with each arm's Unit and RentalProfile checksums. ONE EXCEPTION, NOT IN `writes` because the judge cannot accept it: a `writes` entry no ruled run reports is refused as stale, and no comparator scenario can reach it. POST /units/bulk-assign-type (both mounts) with a failing audit write: Express left the Units re-typed and answered 500; on PostgreSQL the reassignment and its audit row are one transaction (#155 item 2, backlog 16), so no Unit is re-typed. The comparator's bulk-assign scenarios hold only refusals (its 2xx names Units and a type by id in the body). It is listed, unmeasured, in `writesUnmeasured` and proven by apps/api/src/areas/core/unit/unit-rulings.postgres.test.ts ('row 16, bulk reassignment') and src/gateway/units-handover.test.ts (RULED 'admin bulk-assign 500 the audit write fails after the reassignment').",
   "writes": [
     {
       "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" is finer than a cent - refused 400, never rounded",
@@ -1113,6 +1113,24 @@
       "headSha": "",
       "pinChecksum": "",
       "headChecksum": ""
+    }
+  ],
+  "writesUnmeasured": [
+    {
+      "ruling": "7 Dec, #155 item 2, backlog 16: the reassignment and its audit row are one transaction - a failed audit write re-types no Unit (Express left them re-typed)",
+      "routes": [
+        "POST /api/v1/admin/units/bulk-assign-type",
+        "POST /api/v1/manager/units/bulk-assign-type"
+      ],
+      "scenario": "a reassignment whose audit write fails",
+      "pin": "500, the Units re-typed",
+      "head": "500, no Unit re-typed",
+      "measured": false,
+      "why": "no comparator scenario reaches it: a bulk-assign 2xx names Units and a type by id in the body, and the ids differ by design across the arms (ADR-055)",
+      "provenBy": [
+        "apps/api/src/areas/core/unit/unit-rulings.postgres.test.ts: row 16, bulk reassignment",
+        "apps/api/src/gateway/units-handover.test.ts: RULED admin bulk-assign 500 the audit write fails after the reassignment"
+      ]
     }
   ]
 }

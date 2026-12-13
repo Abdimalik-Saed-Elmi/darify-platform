@@ -69,7 +69,7 @@ export class DeleteUnitType {
     const ctx = { companyId: input.companyId, actor: input.actor, ipAddress: input.ipAddress, userAgent: input.userAgent };
     await this.transactions.run(async (tx) => {
       // #155: the row is locked first, so no Unit can be pointed at it between the count and the soft delete.
-      await tx.unitTypes.lockForDelete(input.unitTypeId);
+      await tx.unitTypes.lockForDelete(input.unitTypeId, input.companyId);
       const before = await tx.unitTypes.findLive(input.companyId, input.unitTypeId);
       if (!before) throw unitTypeNotFound();
       const liveUnits = await tx.unitTypes.countLiveUnits(input.companyId, input.unitTypeId);
