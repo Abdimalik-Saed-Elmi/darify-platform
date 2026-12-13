@@ -1,0 +1,215 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/manager/unit-types",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "UnitType": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "create-numbers-as-strings",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "z.coerce.number(): numeric strings are stored as numbers - the rate '12.345' is stored as 12.345, unrounded (no two-decimal rule on this money field; reproduced, a finding of the PR)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Coerced",
+            "rooms": "2",
+            "bathrooms": "1",
+            "unitSizeSm": "64.5",
+            "serviceChargeRate": "12.345"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-empty-string-is-null",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "optionalNonNegRate: an empty string (and a blank one, which sanitizeAll trims to empty) is stored as null - the Unit Type then has NO rate (resolveServiceChargeRate answers NONE)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 No Rate",
+            "serviceChargeRate": "   "
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-boolean-true-stored-as-one",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): z.coerce.number() turns a boolean true into 1, so a Management Charge rate of 1 is stored",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Bool Rate",
+            "serviceChargeRate": true
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-one-element-array",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): z.coerce.number() turns [7] into 7, and [] into 0",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Array Rate",
+            "serviceChargeRate": [
+              7
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-large",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a large rate is stored as the double it is on both databases (double precision on PostgreSQL, a BSON double on MongoDB)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Large Rate",
+            "serviceChargeRate": 123456789.125
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "createCompanyUnitType writes the UnitType, THEN the AuditLog, with no transaction: a failing audit write leaves the row and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Half Written",
+            "serviceChargeRate": 33
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-rate-refused-forms",
+      "covers": [],
+      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. The rate forms plan 01 names that no other create scenario sends: [] , \"0x10\" and [5]. Express coerces each (Number([]) = 0, Number(\"0x10\") = 16, Number([5]) = 5) and creates the row.",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Rate Empty Array",
+            "serviceChargeRate": []
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Rate Hex",
+            "serviceChargeRate": "0x10"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Rate Five",
+            "serviceChargeRate": [
+              5
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    }
+  ]
+}

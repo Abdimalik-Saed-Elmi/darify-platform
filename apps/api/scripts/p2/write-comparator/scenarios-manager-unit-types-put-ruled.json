@@ -1,0 +1,311 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "UnitType": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "update-every-field-of-a-new-type",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the row is created IN THIS SCENARIO (R4 masks a database-clock instant only within the scenario that wrote it), then every field is written, numbers as strings",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Edit Me"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Edit Me"
+              }
+            }
+          },
+          "body": {
+            "name": "  P2 Edited  ",
+            "rooms": "3",
+            "bathrooms": 2,
+            "laundryRooms": 0,
+            "kitchens": 1,
+            "unitSizeSm": "88.25",
+            "serviceChargeRate": "19.995",
+            "isActive": false
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-rate-refused-forms",
+      "covers": [],
+      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. Every rate form plan 01 names, on update: [5], [], \"0x10\", \"12.345\", true. Express coerces each and answers 200.",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/unit-types",
+          "body": {
+            "name": "P2 Rate Forms"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Rate Forms"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": [
+              5
+            ]
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Rate Forms"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": []
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Rate Forms"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": "0x10"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Rate Forms"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": "12.345"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Rate Forms"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": true
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write-on-a-fixture-type",
+      "covers": [],
+      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. Replaces partial-failure-audit-write here: that scenario creates its type under the same fault, and on PostgreSQL the create is rolled back with its failed audit row, so its PUT has no row to address and run.ts could not answer. Here the fixture's 2+1 (rate 20) is updated to 77 under the fault: Express keeps 77 and answers 500; PostgreSQL rolls back and keeps 20. The Owner's Units tab of a 2+1 owner reads the charge back.",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "2+1"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": 77
+          },
+          "expect": {
+            "status": 500
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "GET",
+          "path": "/api/v1/manager/owners/:ownerId/units?limit=50",
+          "params": {
+            "ownerId": {
+              "model": "User",
+              "where": {
+                "email": "abdirahman.owner@hamarhomes.test"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "2+1"
+              }
+            }
+          },
+          "body": {
+            "isActive": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

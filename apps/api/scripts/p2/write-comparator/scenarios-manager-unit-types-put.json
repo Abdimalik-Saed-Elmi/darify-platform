@@ -262,58 +262,6 @@
       ]
     },
     {
-      "name": "update-every-field-of-a-new-type",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "the row is created IN THIS SCENARIO (R4 masks a database-clock instant only within the scenario that wrote it), then every field is written, numbers as strings",
-      "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/unit-types",
-          "body": {
-            "name": "P2 Edit Me"
-          },
-          "expect": {
-            "status": 201
-          }
-        },
-        {
-          "actor": "manager",
-          "method": "PUT",
-          "path": "/api/v1/manager/unit-types/:unitTypeId",
-          "params": {
-            "unitTypeId": {
-              "model": "UnitType",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "P2 Edit Me"
-              }
-            }
-          },
-          "body": {
-            "name": "  P2 Edited  ",
-            "rooms": "3",
-            "bathrooms": 2,
-            "laundryRooms": 0,
-            "kitchens": 1,
-            "unitSizeSm": "88.25",
-            "serviceChargeRate": "19.995",
-            "isActive": false
-          },
-          "expect": {
-            "status": 200
-          }
-        }
-      ]
-    },
-    {
       "name": "update-fields-to-null",
       "covers": [
         "handler:2xx"
@@ -1692,50 +1640,6 @@
           ],
           "expect": {
             "status": 400
-          }
-        }
-      ]
-    },
-    {
-      "name": "partial-failure-audit-write",
-      "covers": [],
-      "why": "updateCompanyUnitType changes the row, THEN writes the AuditLog, no transaction: a failing audit write leaves the change and answers 500. The fault holds for every request of the scenario, so the row it addresses is created here too and its own audit row fails as well (pins handler:audit-write-fails-after-row, bindings.ts)",
-      "fault": "AuditLog.create",
-      "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/unit-types",
-          "body": {
-            "name": "P2 Half Edited"
-          },
-          "expect": {
-            "status": 500
-          }
-        },
-        {
-          "actor": "manager",
-          "method": "PUT",
-          "path": "/api/v1/manager/unit-types/:unitTypeId",
-          "params": {
-            "unitTypeId": {
-              "model": "UnitType",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "P2 Half Edited"
-              }
-            }
-          },
-          "body": {
-            "serviceChargeRate": 77
-          },
-          "expect": {
-            "status": 500
           }
         }
       ]

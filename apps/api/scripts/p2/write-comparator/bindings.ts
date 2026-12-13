@@ -297,8 +297,14 @@ function unitTypeBindings(): Record<string, Binding> {
     "guard:manager-scope:MANAGER_NO_BUILDING": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-no-building" },
     "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
   };
-  const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a UnitType", pinnedBy: "partial-failure-audit-write" };
   const notFoundPinned = (pinnedBy: string): Exclusion => ({ reason: "no tag kind for a 404 in run.ts tagMet (frozen)", pinnedBy });
+  // #146 (P3-2): branches the owner's rulings of 7 Dec change ON PURPOSE on PostgreSQL. Their scenarios left the
+  // preserved file for the route's -ruled.json (plans/phase-3/01-first-money-write.md section 3), where the arms differ
+  // and scripts/p2/write-comparator/ruled-writes-judge.ts (at the head) judges each against its owner-ruled entry - so
+  // no preserved scenario can pin them, and they are stated here instead.
+  const ruled = (item: string, where: string): Exclusion => ({
+    reason: `OWNER-RULED 7 Dec, #146 ${item}: the branch answers differently on PostgreSQL on purpose; judged in ${where} (the route's -ruled.json) against scripts/owner-ruled-differences.json writes, not here`,
+  });
   const branches = {
     create: {
       "handler:2xx": "createCompanyUnitType answers 201 (UnitTypeCompanyController.ts at the pinned ref; NestJS UnitTypeController at HEAD)",
@@ -328,17 +334,17 @@ function unitTypeBindings(): Record<string, Binding> {
     },
   };
   const exclusions = {
-    create: { "handler:audit-write-fails-after-row": auditPinned } as Record<string, Exclusion>,
+    create: { "handler:audit-write-fails-after-row": ruled("item 4, backlog 16", "partial-failure-audit-write") } as Record<string, Exclusion>,
     bulk: {
       "validation:items:too-short": { reason: "items is an array: its min(1) refusal is an EMPTY ARRAY, which run.ts tagMet's too-short kind (a string) cannot read", pinnedBy: "refuse-items-empty" },
       "handler:partial-207": { reason: "no tag kind for a 207 in run.ts tagMet (frozen)", pinnedBy: "bulk-partial-207" },
       "handler:batch-duplicate": { reason: "no tag kind for a per-item refusal in run.ts tagMet (frozen)", pinnedBy: "bulk-duplicate-in-batch-case-insensitive" },
-      "handler:existing-includes-soft-deleted": { reason: "no tag kind for a per-item refusal in run.ts tagMet (frozen)", pinnedBy: "refuse-name-of-a-soft-deleted-type" },
-      "handler:audit-write-fails-after-row": auditPinned,
+      "handler:existing-includes-soft-deleted": ruled("item 3, backlog 15", "reuse-the-name-of-a-deleted-type"),
+      "handler:audit-write-fails-after-row": ruled("item 5, backlog 16", "partial-failure-audit-write"),
       "handler:text-is-sanitised-in-items": { reason: "run.ts tagMet reads a top-level `name`; the bulk body carries the names in items[]", pinnedBy: "bulk-html-significant-characters" },
     } as Record<string, Exclusion>,
-    put: { "handler:not-found-404": notFoundPinned("refuse-soft-deleted-row"), "handler:audit-write-fails-after-row": auditPinned } as Record<string, Exclusion>,
-    delete: { "handler:not-found-404": notFoundPinned("refuse-already-deleted"), "handler:audit-write-fails-after-row": auditPinned } as Record<string, Exclusion>,
+    put: { "handler:not-found-404": notFoundPinned("refuse-soft-deleted-row"), "handler:audit-write-fails-after-row": ruled("item 4, backlog 16", "partial-failure-audit-write-on-a-fixture-type") } as Record<string, Exclusion>,
+    delete: { "handler:not-found-404": notFoundPinned("refuse-already-deleted"), "handler:audit-write-fails-after-row": ruled("item 4, backlog 16", "partial-failure-audit-write-on-an-unused-fixture-type") } as Record<string, Exclusion>,
   };
   const zod = { create: unitTypeCreateSchema, bulk: unitTypeBulkCreateSchema, put: unitTypeUpdateSchema, delete: null };
   const ownerUnits = (mount: "admin" | "manager") => ({
@@ -349,6 +355,13 @@ function unitTypeBindings(): Record<string, Binding> {
     "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
     ...(kind === "put" || kind === "delete" ? { [`POST /api/v1/${mount}/unit-types`]: "creates the UnitType the scenario then addresses" } : {}),
     ...(kind === "put" || kind === "delete" ? ownerUnits(mount) : {}),
+    // #146 item 3: the ruled reuse-the-name-of-a-deleted-type makes the type and deletes it before the batch names it.
+    ...(kind === "bulk"
+      ? {
+          [`POST /api/v1/${mount}/unit-types`]: "creates the UnitType a ruled scenario then deletes (#146 item 3)",
+          [`DELETE /api/v1/${mount}/unit-types/:unitTypeId`]: "deletes that UnitType, so the batch names a deleted type's name (#146 item 3)",
+        }
+      : {}),
   });
   const out: Record<string, Binding> = {};
   for (const mount of ["admin", "manager"] as const) {

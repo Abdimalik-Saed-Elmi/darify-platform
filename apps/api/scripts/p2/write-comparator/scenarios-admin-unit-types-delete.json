@@ -37,75 +37,6 @@
   },
   "scenarios": [
     {
-      "name": "delete-a-type-still-charges",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "T4, MEASURED BY THE PLAN AND PINNED HERE: a soft-deleted Unit Type (isDeleted true, isActive false) still charges its Units the same - resolveServiceChargeRate reads unitTypeCatalog with no isDeleted filter - so the Owner's Units tab answers UNIT_TYPE with the old rate on both arms; the second DELETE answers 404",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "DELETE",
-          "path": "/api/v1/admin/unit-types/:unitTypeId",
-          "params": {
-            "unitTypeId": {
-              "model": "UnitType",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Shop"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "admin",
-          "method": "GET",
-          "path": "/api/v1/admin/owners/:ownerId/units?limit=50",
-          "params": {
-            "ownerId": {
-              "model": "User",
-              "where": {
-                "email": "nimco.owner@hamarhomes.test"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "admin",
-          "method": "DELETE",
-          "path": "/api/v1/admin/unit-types/:unitTypeId",
-          "params": {
-            "unitTypeId": {
-              "model": "UnitType",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Shop"
-              }
-            }
-          },
-          "expect": {
-            "status": 404
-          }
-        }
-      ]
-    },
-    {
       "name": "delete-a-new-type",
       "covers": [
         "handler:2xx"
@@ -822,47 +753,6 @@
           "expect": {
             "status": 403,
             "code": "INSUFFICIENT_PERMISSIONS"
-          }
-        }
-      ]
-    },
-    {
-      "name": "partial-failure-audit-write",
-      "covers": [],
-      "why": "deleteCompanyUnitType marks the row deleted, THEN writes the AuditLog, no transaction: a failing audit write leaves the row deleted and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts)",
-      "fault": "AuditLog.create",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/unit-types",
-          "body": {
-            "name": "P2 Half Deleted"
-          },
-          "expect": {
-            "status": 500
-          }
-        },
-        {
-          "actor": "admin",
-          "method": "DELETE",
-          "path": "/api/v1/admin/unit-types/:unitTypeId",
-          "params": {
-            "unitTypeId": {
-              "model": "UnitType",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "P2 Half Deleted"
-              }
-            }
-          },
-          "expect": {
-            "status": 500
           }
         }
       ]

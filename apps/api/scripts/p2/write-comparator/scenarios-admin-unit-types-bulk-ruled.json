@@ -1,0 +1,213 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/unit-types/bulk",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "UnitType": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "bulk-create-two",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "two rows created one by one, each with its own audit row, answered 201 with { created, errors: [] }",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Bulk A",
+                "serviceChargeRate": 10
+              },
+              {
+                "name": "  P2 Bulk B  ",
+                "rooms": 2,
+                "serviceChargeRate": "12.345"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-rate-coercions",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): per item, '' stores null, true stores 1, [] stores 0, [5] stores 5",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Coerce Empty",
+                "serviceChargeRate": ""
+              },
+              {
+                "name": "P2 Coerce True",
+                "serviceChargeRate": true
+              },
+              {
+                "name": "P2 Coerce EmptyArray",
+                "serviceChargeRate": []
+              },
+              {
+                "name": "P2 Coerce Five",
+                "serviceChargeRate": [
+                  5
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): each item's row is created and pushed to `created` BEFORE its audit write; a failing audit write is caught per item, so the item is ALSO listed under `errors` ('Failed to create this unit type') and the batch answers 207 - the row stays, with no audit row (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Half Bulk",
+                "serviceChargeRate": 7
+              }
+            ]
+          },
+          "expect": {
+            "status": 207
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulk-rate-hex-string",
+      "covers": [],
+      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. \"0x10\" in a batch item: Express coerces it to 16 and creates the row.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Bulk Hex",
+                "serviceChargeRate": "0x10"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "reuse-the-name-of-a-deleted-type",
+      "covers": [],
+      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. Replaces refuse-name-of-a-soft-deleted-type here: that scenario soft-deletes the fixture's 4+1 by a setup edit, and on PostgreSQL the revert of the edit would make a second LIVE \"4+1\" against the live-name index once the batch has reused the name, so run.ts could not answer. Here the type is created and deleted through the API (auxiliary requests), then the batch names it: Express refuses (its name read has no isDeleted filter), PostgreSQL creates it as single create does.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Reuse Me",
+            "serviceChargeRate": 5
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "DELETE",
+          "path": "/api/v1/admin/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Reuse Me"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types/bulk",
+          "body": {
+            "items": [
+              {
+                "name": "P2 Reuse Me",
+                "serviceChargeRate": 6
+              }
+            ]
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    }
+  ]
+}

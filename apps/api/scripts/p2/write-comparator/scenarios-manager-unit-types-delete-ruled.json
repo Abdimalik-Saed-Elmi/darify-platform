@@ -1,0 +1,177 @@
+{
+  "lane": "p2-core-writes",
+  "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "UnitType": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "delete-a-type-still-charges",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "T4, MEASURED BY THE PLAN AND PINNED HERE: a soft-deleted Unit Type (isDeleted true, isActive false) still charges its Units the same - resolveServiceChargeRate reads unitTypeCatalog with no isDeleted filter - so the Owner's Units tab answers UNIT_TYPE with the old rate on both arms; the second DELETE answers 404",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "4+1"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "GET",
+          "path": "/api/v1/manager/owners/:ownerId/units?limit=50",
+          "params": {
+            "ownerId": {
+              "model": "User",
+              "where": {
+                "email": "khadija.owner@hamarhomes.test"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "4+1"
+              }
+            }
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write-on-an-unused-fixture-type",
+      "covers": [],
+      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. Replaces partial-failure-audit-write here: that scenario creates its type under the same fault, and on PostgreSQL the create is rolled back, so its DELETE has no row to address and run.ts could not answer. Here the fixture's Shop is made unused by setup edits (each of its live Units marked deleted, by its own createdAt, reverted after) so that PostgreSQL's in-use rule (item 1) lets the delete reach its audit write; under the fault Express leaves Shop deleted and answers 500, PostgreSQL rolls back and Shop stays live.",
+      "setup": [
+        {
+          "model": "Unit",
+          "where": {
+            "createdAt": "2026-11-18T07:52:24.141Z"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        },
+        {
+          "model": "Unit",
+          "where": {
+            "createdAt": "2026-11-18T07:52:24.212Z"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        },
+        {
+          "model": "Unit",
+          "where": {
+            "createdAt": "2026-11-18T07:52:24.284Z"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        },
+        {
+          "model": "Unit",
+          "where": {
+            "createdAt": "2026-11-18T07:52:24.298Z"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Shop"
+              }
+            }
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}
