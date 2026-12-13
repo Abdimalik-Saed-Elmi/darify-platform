@@ -1,0 +1,17 @@
+{
+  "plant": "postgres-batch-reads-deleted-names",
+  "file": "apps/api/src/areas/core/unit-type/infrastructure/prisma-unit-type.repository.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 1,
+  "numPassedTests": 6,
+  "failedTests": [
+    "row 15: a deleted type's name is reusable in a batch, as in a single create; the deleted row keeps its rate"
+  ],
+  "reverted": true,
+  "hashObject": "c305958fc36af4915bf1c1581b8b0400bc303105",
+  "headBlob": "c305958fc36af4915bf1c1581b8b0400bc303105",
+  "tests": [
+    "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts"
+  ]
+}

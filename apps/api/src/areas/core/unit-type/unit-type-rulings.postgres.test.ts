@@ -61,7 +61,14 @@ function ddl(): string[] {
     if (!m) throw new Error(`${t}'s folded column was not found in 0004`);
     return m[0];
   });
-  return [fold[0], table("unit_type"), table("unit"), table("audit_log"), liveName[0], ...folded];
+  const tables = [table("unit_type"), table("unit"), table("audit_log")];
+  // Every enum type those tables name ("UnitStatus", ...), with its CREATE TYPE cut from 0001 as well.
+  const enums = [...new Set(tables.flatMap((t) => [...t.matchAll(/\s"([A-Z][A-Za-z]+)"(?:\[\])?\s/g)].map((m) => m[1])))].map((name) => {
+    const m = new RegExp(`CREATE TYPE "${name}" AS ENUM \\([^;]*\\);`).exec(m1);
+    if (!m) throw new Error(`the enum ${name} a table names was not found in 0001`);
+    return m[0];
+  });
+  return [fold[0], ...enums, ...tables, liveName[0], ...folded];
 }
 
 let raw: Raw;
@@ -75,16 +82,24 @@ const typeRow = async (id: string, name: string, rate: number | null, extra: { i
   );
 const unitRow = async (id: string, unitTypeId: string, extra: { isDeleted?: boolean; companyId?: string } = {}) => {
   // Every NOT NULL column without a default, from the CREATE TABLE this test made: given a value of its type.
-  const cols = await raw.$queryRawUnsafe<Array<{ column_name: string; data_type: string }>>(
-    `SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'unit' AND is_nullable = 'NO' AND column_default IS NULL AND is_generated = 'NEVER'`,
+  const cols = await raw.$queryRawUnsafe<Array<{ column_name: string; data_type: string; udt_name: string }>>(
+    `SELECT column_name, data_type, udt_name FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'unit' AND is_nullable = 'NO' AND column_default IS NULL AND is_generated = 'NEVER'`,
     SCHEMA,
   );
   const given: Record<string, unknown> = { id, company_id: extra.companyId ?? C, unit_type_id: unitTypeId, is_deleted: extra.isDeleted ?? false, unit_number: id };
   const values: Record<string, unknown> = {};
-  for (const c of cols) values[c.column_name] = c.column_name in given ? given[c.column_name] : filler(c.data_type);
+  const casts: Record<string, string> = {};
+  for (const c of cols) {
+    if (c.data_type === "USER-DEFINED") {
+      // An enum column with no default: its first label, cast to its own type.
+      const [first] = await raw.$queryRawUnsafe<Array<{ l: string }>>(`SELECT e.enumlabel AS l FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = $1 ORDER BY e.enumsortorder LIMIT 1`, c.udt_name);
+      values[c.column_name] = first.l;
+      casts[c.column_name] = `::"${c.udt_name}"`;
+    } else values[c.column_name] = c.column_name in given ? given[c.column_name] : filler(c.data_type);
+  }
   for (const [k, v] of Object.entries(given)) values[k] = v;
   const names = Object.keys(values);
-  await raw.$executeRawUnsafe(`INSERT INTO unit (${names.map((n) => `"${n}"`).join(", ")}) VALUES (${names.map((_, i) => `$${i + 1}`).join(", ")})`, ...Object.values(values));
+  await raw.$executeRawUnsafe(`INSERT INTO unit (${names.map((n) => `"${n}"`).join(", ")}) VALUES (${names.map((n, i) => `$${i + 1}${casts[n] ?? ""}`).join(", ")})`, ...Object.values(values));
 };
 function filler(type: string): unknown {
   if (type.startsWith("timestamp")) return new Date("2026-12-01T00:00:00.000Z");

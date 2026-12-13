@@ -298,6 +298,10 @@ const RULED: Record<string, Ruled> = {
   // Same answer; only the rows differ, and only in this in-process fake: FakePrisma's update applies the rename BEFORE
   // its @@unique check throws P2002, so the recording shows "2+1" renamed to "Shop" beside a 409. A real database
   // changes nothing on either arm. The write's transaction now rolls the fake's half-write back.
+  // NOT A CHANGE OF BEHAVIOUR, and therefore NOT an entry of scripts/owner-ruled-differences.json `writes`: on the
+  // write comparator, with real databases on both arms, refuse-rename-onto-existing is a PRESERVED scenario of
+  // PUT /unit-types/:unitTypeId and is judged identical (docs/findings/P3-02-unit-type-rulings/pin-vs-head). It stays
+  // listed here only because this recording cannot be replayed past the fake's half-write.
   "admin PUT 409 rename onto another type's name": { ruling: "7 Dec, #146 item 4, backlog 16: the write is one transaction, so a refused rename leaves no change", status: 409, body: { success: false, error: "A unit type with this name already exists for your company." }, rows: "fixture" },
   "admin PUT 500 the audit write fails after the change": { ruling: "7 Dec, #146 item 4, backlog 16: no rate changes without its audit row", status: 500, body: { success: false, error: "Failed to update unit type" }, rows: "fixture" },
   "admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back": { ruling: "7 Dec, #146 item 1, backlog 14: a type live Units use is not deleted (S1)", status: 409, body: inUse(1), rows: "fixture", readBack: "recorded" },
