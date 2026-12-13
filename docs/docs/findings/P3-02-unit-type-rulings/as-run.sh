@@ -44,7 +44,7 @@
 # Every PID started is recorded and stopped by PID; each database is dropped. THE VERDICT IS THE EXIT CODE: 0 = for
 # every route preserved run 1 and run 2 PASS, cmp 0, checksums equal; ruled run 1 and run 2 FAIL/1 with reports, cmp
 # 0; the checksum seen red; the judge PASS; and its four plants each red as named. ONLY="slug ..." runs just those
-# routes (resume).
+# routes (resume). RUNS=1 is a MEASUREMENT (run 1 of each file only) and always exits non-zero.
 set -u
 export MSYS_NO_PATHCONV=1
 PIN="$(cd "${1:?pin}" && pwd)"; HEAD="$(cd "${2:?head}" && pwd)"
@@ -173,6 +173,14 @@ one_route() { # slug route ruled-file
   lane "$R0" "$D" mongod replset source pgdb ddl load
   local P1 P2 Q1 Q2 C1 C2 RC1 RC2
   one_run "$R0" "$R0" preserved 1; P1=$RUN_RC; C1=$CK_RC
+  if [ "${RUNS:-2}" = 1 ]; then
+    # A MEASUREMENT, not a verdict: run 1 of each file only (RUNS=1). It never counts as the run of record.
+    one_run "$OUT/$slug/ruled/run1" "$R0" ruled 1; Q1=$RUN_RC
+    bash "$LANE" "$R0" "$D" stop dropdbs
+    printf '{"slug":"%s","route":"%s","measurementOnly":true,"preserved":{"run1":"%s","moneyChecksumEqual":%s},"ruled":{"run1":"%s"}}\n' "$slug" "$route" "$(verdict "$R0/report-run1.json")" "$(b "$C1")" "$(verdict "$OUT/$slug/ruled/run1/report-run1.json")" >> "$VERDICTS"
+    ALL=1
+    return 0
+  fi
   one_run "$OUT/$slug/preserved/run2" "$R0" preserved 2; P2=$RUN_RC; C2=$CK_RC
   one_run "$OUT/$slug/ruled/run1" "$R0" ruled 1; Q1=$RUN_RC
   one_run "$OUT/$slug/ruled/run2" "$R0" ruled 2; Q2=$RUN_RC
