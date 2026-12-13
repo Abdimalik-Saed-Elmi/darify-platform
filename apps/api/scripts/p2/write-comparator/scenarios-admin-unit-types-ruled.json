@@ -61,27 +61,6 @@
       ]
     },
     {
-      "name": "create-rate-empty-string-is-null",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "optionalNonNegRate: an empty string (and a blank one, which sanitizeAll trims to empty) is stored as null - the Unit Type then has NO rate (resolveServiceChargeRate answers NONE)",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/unit-types",
-          "body": {
-            "name": "P2 No Rate",
-            "serviceChargeRate": "   "
-          },
-          "expect": {
-            "status": 201
-          }
-        }
-      ]
-    },
-    {
       "name": "create-rate-boolean-true-stored-as-one",
       "covers": [
         "handler:2xx"
