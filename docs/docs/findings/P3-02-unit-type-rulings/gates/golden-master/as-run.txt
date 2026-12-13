@@ -1,0 +1,4 @@
+golden master, 13 Dec 2026, run from apps/api with GM_MONGO_DBPATH in a scratch dir (its own mongod on 127.0.0.1:27117, stopped after)
+base  fefad7a9: npx ts-node -r tsconfig-paths/register --transpile-only scripts/golden-master/run.ts --out <base>   exit 0 (second attempt; the first failed "not primary" on a fresh replica set before any output)
+head  1dbe8409: same command, --out <head>   exit 0
+compare: npx ts-node --transpile-only scripts/golden-master/compare.ts <base> <head>   exit 0, "31/31 files identical."
