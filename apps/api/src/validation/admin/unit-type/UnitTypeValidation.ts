@@ -31,7 +31,8 @@ export const optionalNonNegRate = z.preprocess(
  *   - a value the loose schema accepts is accepted here only when it is a rate on its face: a JSON number, or a
  *     plain decimal numeral string (a form body carries strings: "7.5"), with at most two decimals. `true`, `[5]`,
  *     `[]`, `"0x10"`, `"1e2"`, `"   "` and `"12.345"` - each of which the loose schema coerces to a number - are
- *     refused with STRICT_RATE_MESSAGE;
+ *     refused with STRICT_RATE_MESSAGE by this schema. Over HTTP `"   "` never reaches it: the request sanitiser
+ *     trims it to `""` first, which means null on both stacks (#167 review);
  *   - what is accepted is then parsed by `optionalNonNegRate` itself, so `""` and null still mean null ("enter
  *     manually"), 0 still means 0 ("charge nothing"), and an absent key stays absent (#146: "0 and null keep their
  *     two meanings").

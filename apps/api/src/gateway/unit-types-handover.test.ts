@@ -278,7 +278,7 @@ const SCENARIOS: Scenario[] = [
  * as single create does, but this in-process fake enforces the MongoDB schema's @@unique([companyId, name]) over
  * EVERY row, so the create itself still meets P2002 and answers the recorded 409 byte for byte. The name is reusable
  * on PostgreSQL because its index covers live rows only (migrations-postgres/0002, unit_type_company_id_name_live_key);
- * that is proven on real PostgreSQL, not here (unit-type-transactions.postgres.test.ts and the write comparator).
+ * that is proven on real PostgreSQL, not here (unit-type-rulings.postgres.test.ts and the write comparator).
  */
 const STRICT_RATE = "Must be a number from 0 with at most two decimals";
 const NOT_CENTS = { success: false, error: { serviceChargeRate: [STRICT_RATE] } };

@@ -18,5 +18,5 @@ service-accepts-sub-cent        row 15: the service's two-decimal check  1      
 
 The four refusals of the ruled-writes judge are planted inside its own test
 (apps/api/scripts/p2/write-comparator/ruled-writes-judge.test.ts, 7 of 7 pass): a pure judge, so its plants are
-inputs. NOT YET DONE: the same four refusals planted through the as-run comparator runner, because the comparator
-has not run for #146 (no comparator PostgreSQL container on this machine).
+inputs. The same four refusals were later planted through the as-run comparator runner: see
+pin-vs-head/final/judge-plants.json (each exits 1 naming its target, in both runs).

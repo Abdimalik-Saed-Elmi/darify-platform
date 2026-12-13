@@ -17,7 +17,8 @@
  * Every report is attributed by its OWN `route` and `scenariosFile` fields, never by the directory's name.
  *
  * THE VERDICT IS THE EXIT CODE AND THE REPORT'S `verdict`, written together: 0 PASS (both runs), 1 FAIL (a refusal,
- * named), 2 CANNOT ANSWER (a report or checksum is missing, or is not what this needs).
+ * named), 2 CANNOT ANSWER (a report or checksum is missing, or is not what this needs), 3 MEASURED (--write ran:
+ * the entries were refilled from run 1, so nothing was judged; re-run without --write for a verdict).
  */
 import fs from "fs";
 import path from "path";
@@ -104,10 +105,12 @@ const runs = ([1, 2] as const).map((n) => {
   return { run: n, files, judgement: judgeRuledWrites(writes, ruled, preserved) };
 });
 const pass = runs.every((r) => r.judgement.verdict === "PASS");
+// --write judges against what it has just written, so its PASS would certify itself (#167 Fable review, fix 2).
+// It records a measurement and exits 3; only a run WITHOUT --write over the committed file is a verdict.
 const report = {
   tool: "p3-ruled-writes (scripts/p2/write-comparator/ruled-writes.ts over ruled-writes-judge.ts)",
-  verdict: pass ? "PASS" : "FAIL",
-  exitCode: pass ? 0 : 1,
+  verdict: WRITE ? "MEASURED - not a verdict (--write judged the entries it just wrote)" : pass ? "PASS" : "FAIL",
+  exitCode: WRITE ? 3 : pass ? 0 : 1,
   differences: path.relative(REPO, DIFFERENCES).split(path.sep).join("/") || DIFFERENCES,
   entries: writes.length,
   runs,
@@ -120,4 +123,4 @@ for (const r of runs) {
       ` (stale ${j.stale.length}, changed ${j.changed.length}, no ruling ${j.noRuling.length}, identical in a ruled file ${j.identicalInRuledFile.length}, duplicate ${j.duplicateEntries.length})\n`,
   );
 }
-process.exit(pass ? 0 : 1);
+process.exit(WRITE ? 3 : pass ? 0 : 1);
