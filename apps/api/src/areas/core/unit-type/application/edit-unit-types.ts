@@ -13,7 +13,8 @@ import type { UnitTypeTransactions } from "./unit-type-ports";
  *     row as it was and fails the call. Express left the change standing with no audit row (the write comparator's
  *     ruled entries partial-failure-audit-write);
  *   - a type that live Units (isDeleted false) still use is NOT deleted (#146 item 1): 409 with their number,
- *     "reassign first". Counted inside the same transaction as the delete. Express deleted it, and its Units kept
+ *     "reassign first". Counted inside the same transaction as the delete, AFTER the type's row is locked (#155): every
+ *     unit path that assigns a type locks it too, so the count cannot be raced. Express deleted it, and its Units kept
  *     charging its rate through resolveServiceChargeRate, which has no isDeleted filter (finding T4).
  *
  * THE MONEY TERM. An edit of serviceChargeRate changes the Management Charge every Unit of the type without an
@@ -67,6 +68,8 @@ export class DeleteUnitType {
     await assertWritable(this.companies, input.companyId);
     const ctx = { companyId: input.companyId, actor: input.actor, ipAddress: input.ipAddress, userAgent: input.userAgent };
     await this.transactions.run(async (tx) => {
+      // #155: the row is locked first, so no Unit can be pointed at it between the count and the soft delete.
+      await tx.unitTypes.lockForDelete(input.unitTypeId);
       const before = await tx.unitTypes.findLive(input.companyId, input.unitTypeId);
       if (!before) throw unitTypeNotFound();
       const liveUnits = await tx.unitTypes.countLiveUnits(input.companyId, input.unitTypeId);

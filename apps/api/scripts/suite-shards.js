@@ -167,6 +167,8 @@ const POSTGRES_SUITES = {
   // #146: the unit-type rulings on real rows. The same scratch database as ticket 94 (CI's gate job sets the
   // variable); the file makes and drops its own schema in it.
   "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #155: the unit rulings and the unit-type race (row locks) on real rows. Same scratch database; its own schema.
+  "src/areas/core/unit/unit-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

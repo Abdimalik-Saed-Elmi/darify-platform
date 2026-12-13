@@ -32,6 +32,11 @@ import jwt from "jsonwebtoken";
  * Every scenario starts from a freshly seeded in-memory database (src/test-support/fake-prisma.ts) and runs in a
  * fixed order on ONE app instance per arm, so the rate limiter's counts are the same at each step on the recording
  * and on the replay. A real JWT is minted per actor, so the REAL authenticate runs.
+ *
+ * PHASE 3 (#155, the unit-type rulings of 7 Dec extended to units). A generated Unit's default rent is a rent: from
+ * Phase 3 a default finer than a cent is refused before anything is written. The two scenarios that sent one answer
+ * differently ON PURPOSE; they are listed in RULED with their ruling and hand-written answers and leave the byte
+ * replay. Every other scenario still replays its recording unchanged.
  */
 const h = vi.hoisted(() => {
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "building-post-handover-test-secret-32-chars";
@@ -254,6 +259,26 @@ function request(s: Scenario): RawRequest {
   return { method: s.method ?? "POST", path: s.path, headers, body };
 }
 
+/**
+ * THE OWNER-RULED SCENARIOS (#155: RUN.md backlog row 15 extended to the Unit's rents, on the recommendation;
+ * docs plans/phase-3/01-first-money-write.md slice 3-3: "POST /buildings unit generation"). Judged as
+ * units-handover.test.ts judges its own: an entry that no longer differs from its recording fails; an answer that
+ * is not exactly the hand-written one fails (status, every body byte as JSON, every recorded header but Content-Length
+ * and ETag); an entry with no ruling fails. `rows: "fixture"` = nothing was written: every row exactly as the
+ * scenario's own seed left it.
+ * NOTE what this costs: "admin 500 the audit write fails after both transactions" sent "99.995", so it no longer
+ * reaches the audit write; that branch's order is held by create-building.test.ts (the service, on its ports).
+ */
+const NOT_CENTS = { success: false, error: { autoGenerate: ["Must be a number from 0 with at most two decimals"] } };
+const RULED: Record<string, { ruling: string; status: number; body: unknown; rows: "fixture" }> = {
+  "admin 201 with generated Units floor_based: each with its RentalProfile, the sub-cent default rent as given": { ruling: "7 Dec, #155 item 1, backlog 15: a default rent of \"412.125\" is finer than a cent", status: 400, body: NOT_CENTS, rows: "fixture" },
+  "admin 500 the audit write fails after both transactions: the Building and its Units stay": { ruling: "7 Dec, #155 item 1, backlog 15: a default rent of \"99.995\" is finer than a cent, refused before anything is written", status: 400, body: NOT_CENTS, rows: "fixture" },
+};
+const BODY_DERIVED_HEADERS = new Set(["content-length", "etag"]);
+const headersBut = (headers: unknown) => (headers as Array<[string, string]>).filter(([n]) => !BODY_DERIVED_HEADERS.has(n.toLowerCase()));
+/** Each ruled scenario's rows exactly as its own seed leaves them: what a ruled write that writes nothing leaves. */
+const fixtureRows = new Map<string, unknown>();
+
 type Recorded = { name: string; request: { method: string; path: string }; answer: ReturnType<typeof comparable>; rows: unknown };
 const rowsOf = async () => ({
   buildings: await h.db.asGlobalClient.building.findMany({ orderBy: { id: "asc" } }),
@@ -299,6 +324,10 @@ beforeAll(async () => {
   // One pass per arm, in order, so each arm's rate limiter sees exactly the sequence the recording saw.
   for (const s of [...SCENARIOS, ...RETIRED]) (SCENARIOS.includes(s) ? gatewayAnswers : retiredGateway).push(await run(arms.after, s));
   for (const s of [...SCENARIOS, ...RETIRED]) (SCENARIOS.includes(s) ? legacyAnswers : retiredLegacy).push(await run(arms.before, s));
+  for (const s of SCENARIOS.filter((x) => RULED[x.name])) {
+    fresh(s.seed);
+    fixtureRows.set(s.name, JSON.parse(JSON.stringify(await rowsOf())));
+  }
 }, 240_000);
 
 afterAll(async () => {
@@ -352,11 +381,12 @@ describe("#109: POST /buildings through the gateway answers its Express recordin
     );
   });
 
-  it.skipIf(RECORD)("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
+  it.skipIf(RECORD)("every scenario NOT owner-ruled: the gateway's raw answer and the rows it left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) {
       const rec = recording.scenarios[i];
+      if (RULED[rec.name]) continue; // judged by the next test
       const got = comparable(gatewayAnswers[i].answer);
       expect({ name: rec.name, status: got.status, headers: got.headers, body: Buffer.from(got.body, "base64").toString("utf8") }).toEqual({
         name: rec.name,
@@ -366,6 +396,24 @@ describe("#109: POST /buildings through the gateway answers its Express recordin
       });
       expect(got, rec.name).toEqual(rec.answer);
       expect(JSON.parse(JSON.stringify(gatewayAnswers[i].rows)), rec.name).toEqual(rec.rows);
+    }
+  });
+
+  it.skipIf(RECORD)("every OWNER-RULED scenario (#155): still differs from its recording, and answers exactly its hand-written answer", () => {
+    const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
+    const names = SCENARIOS.map((s) => s.name);
+    for (const [name, ruled] of Object.entries(RULED)) {
+      expect(names, `ruled entry "${name}" names no scenario`).toContain(name);
+      expect(ruled.ruling, `ruled entry "${name}" has no ruling`).toMatch(/^7 Dec, #155 item 1, backlog 15: /);
+      const i = at(name);
+      const rec = recording.scenarios[i];
+      const got = comparable(gatewayAnswers[i].answer);
+      const differs = got.status !== rec.answer.status || got.body !== rec.answer.body || JSON.stringify(JSON.parse(JSON.stringify(gatewayAnswers[i].rows))) !== JSON.stringify(rec.rows);
+      expect(differs, `${name}: no longer differs from the Express recording`).toBe(true);
+      expect(got.status, name).toBe(ruled.status);
+      expect(JSON.parse(Buffer.from(got.body, "base64").toString("utf8")), name).toEqual(ruled.body);
+      expect(headersBut(got.headers), `${name} (headers but Content-Length and ETag)`).toEqual(headersBut(rec.answer.headers));
+      expect(JSON.parse(JSON.stringify(gatewayAnswers[i].rows)), `${name} (rows)`).toEqual(fixtureRows.get(name));
     }
   });
 
@@ -384,13 +432,11 @@ describe("#109: POST /buildings through the gateway answers its Express recordin
     expect(okRows.auditLogs).toHaveLength(1);
     expect(okRows.auditLogs[0]).toMatchObject({ action: "CREATE", entityType: "BUILDING", description: "Created building: Hodan Towers", metadata: { buildingName: "Hodan Towers", isHeadOffice: false, unitsAutoGenerated: 0 } });
 
-    // MONEY: the default rent is written as given - "412.125" coerced, never rounded - to the Unit and its RentalProfile.
+    // MONEY (#155 item 1, ruled): a default rent finer than a cent ("412.125") is refused, and nothing is written.
     const units = "admin 201 with generated Units floor_based: each with its RentalProfile, the sub-cent default rent as given";
-    expect(body(units)).toMatchObject({ unitsCreated: 3 });
-    expect(rows(units).units.map((u) => u.unitNumber)).toEqual(["A- 101", "A- 102", "A- 201"]) // generateUnitsFromConfig puts a space after a floor_based prefix: Express behaviour, kept;
-    expect(rows(units).units.every((u) => u.monthlyRent === 412.125 && u.sizeSqm === 55.5 && u.unitType === "Other")).toBe(true);
-    expect(rows(units).rentalProfiles).toHaveLength(3);
-    expect(rows(units).rentalProfiles.every((p) => p.monthlyRent === 412.125)).toBe(true);
+    expect(body(units)).toEqual(NOT_CENTS);
+    expect(added(units)).toHaveLength(0);
+    expect(rows(units).units).toHaveLength(0);
     const totals = "admin 201 totalUnits on a default floor, sequential from 7, a deliberate zero rent";
     expect(rows(totals).units.map((u) => [u.unitNumber, u.floorNumber, u.monthlyRent])).toEqual([["7", 2, 0], ["8", 2, 0]]);
     expect(rows(totals).rentalProfiles.map((p) => p.monthlyRent)).toEqual([0, 0]);
@@ -432,11 +478,11 @@ describe("#109: POST /buildings through the gateway answers its Express recordin
     expect(rows(halfUnits).units).toHaveLength(0);
     expect(rows(halfUnits).rentalProfiles).toHaveLength(0);
     expect(rows(halfUnits).auditLogs).toHaveLength(0);
+    // #155 item 1 (ruled): its default rent "99.995" is refused before anything is written (see RULED's note).
     const halfAudit = "admin 500 the audit write fails after both transactions: the Building and its Units stay";
-    expect(added(halfAudit)).toHaveLength(1);
-    expect(rows(halfAudit).units).toHaveLength(1);
-    expect(rows(halfAudit).rentalProfiles.map((p) => p.monthlyRent)).toEqual([99.995]);
-    expect(rows(halfAudit).auditLogs).toHaveLength(0);
+    expect(body(halfAudit)).toEqual(NOT_CENTS);
+    expect(added(halfAudit)).toHaveLength(0);
+    expect(rows(halfAudit).units).toHaveLength(0);
     const noAddress = "admin 500 the Building's own transaction fails at the Address: nothing is written";
     expect(added(noAddress)).toHaveLength(0);
     expect(rows(noAddress).properties).toHaveLength(0);

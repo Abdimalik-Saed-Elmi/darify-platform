@@ -15,8 +15,9 @@ import { ownerUnitServiceChargeSchema } from "@/validation/admin/owner/OwnerFina
  * from 0 with at most two decimals; anything else is 400 - on create, on each item of a batch, and on update.
  *
  * And the rule is a NEW schema: `optionalNonNegRate` is shared with the unit schemas (BuildingValidation.ts) and the
- * owner service-charge route still on Express (OwnerFinanceValidation.ts), which keep their loose coercion until
- * their own slice (#155). Those routes' recordings replay unchanged; this pins the schemas themselves.
+ * owner service-charge route still on Express (OwnerFinanceValidation.ts). The unit schemas took the strict rule in
+ * their own slice (#155, BuildingValidation.strict-money.test.ts); the owner route keeps its loose coercion until it
+ * is ported. Its recordings replay unchanged; this pins the schemas themselves.
  */
 const RULED_REFUSED: Array<[string, unknown]> = [
   ["true", true],
@@ -75,10 +76,10 @@ describe("#146 item 2: the strict Management Charge rate of a unit type", () => 
     expect(Object.keys(unitTypeCreateSchema.parse({ name: "x" }))).toEqual(["name"]);
   });
 
-  it("the SHARED loose schema is unchanged, and the unit and owner routes still use it (#155 is their own slice)", () => {
+  it("the SHARED loose schema is unchanged; the owner route still on Express keeps it, and the Unit's own routes (#155) now use the strict one", () => {
     expect(optionalNonNegRate.parse(true)).toBe(1);
     expect(optionalNonNegRate.parse("12.345")).toBe(12.345);
-    expect(unitCreateSchema.shape.serviceChargeOverride).toBe(optionalNonNegRate);
+    expect(unitCreateSchema.shape.serviceChargeOverride).toBe(strictServiceChargeRate);
     expect(ownerUnitServiceChargeSchema.shape.serviceChargeOverride).toBe(optionalNonNegRate);
     expect(unitTypeCreateSchema.shape.serviceChargeRate).toBe(strictServiceChargeRate);
     expect(unitTypeUpdateSchema.shape.serviceChargeRate).toBe(strictServiceChargeRate);
