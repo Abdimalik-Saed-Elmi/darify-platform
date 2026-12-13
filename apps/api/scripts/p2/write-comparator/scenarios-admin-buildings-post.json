@@ -114,58 +114,6 @@
       ]
     },
     {
-      "name": "register-with-pin-and-units",
-      "covers": [
-        "handler:2xx"
-      ],
-      "setup": [
-        {
-          "model": "SubscriptionPlan",
-          "where": {
-            "name": "Enterprise"
-          },
-          "set": {
-            "maxBuildings": 50
-          }
-        }
-      ],
-      "why": "room on the plan (setup: Enterprise maxBuildings 50, reverted): the pin is set on the new Address in the same transaction, then autoGenerate makes three Units floor_based from unitsPerFloor [2, 1] with a prefix and padding, each with its pm RentalProfile in ONE second transaction. MONEY: defaultMonthlyRent '412.125' (sub-cent, a string) is written to Unit.monthlyRent and RentalProfile.monthlyRent as given; defaultSizeSqft '55.5' goes to Unit.sizeSqm. The audit row's metadata counts the three Units.",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/buildings",
-          "body": {
-            "name": "P2 Register Units",
-            "streetAddress": "P2 Units Road",
-            "city": "Hodan",
-            "country": "Somalia",
-            "floors": 2,
-            "pin": {
-              "latitude": 2.0371,
-              "longitude": 45.3438,
-              "accuracyM": 8
-            },
-            "autoGenerate": {
-              "enabled": true,
-              "unitPrefix": "A-",
-              "numberingScheme": "floor_based",
-              "padLength": 2,
-              "unitsPerFloor": [
-                2,
-                1
-              ],
-              "defaultSizeSqft": "55.5",
-              "defaultMonthlyRent": "412.125"
-            }
-          },
-          "expect": {
-            "status": 201
-          }
-        }
-      ]
-    },
-    {
       "name": "register-total-units-on-default-floor",
       "covers": [
         "handler:2xx"
@@ -448,43 +396,6 @@
             "autoGenerate": {
               "enabled": true,
               "defaultMonthlyRent": 300
-            }
-          },
-          "expect": {
-            "status": 500
-          }
-        }
-      ]
-    },
-    {
-      "name": "partial-failure-audit-write",
-      "covers": [],
-      "setup": [
-        {
-          "model": "SubscriptionPlan",
-          "where": {
-            "name": "Enterprise"
-          },
-          "set": {
-            "maxBuildings": 50
-          }
-        }
-      ],
-      "fault": "AuditLog.create",
-      "why": "the Building's transaction and the Units' transaction both commit, THEN createAuditLog fails (a declared fault, both arms): the Building, Property, Address, the Unit and its RentalProfile (MONEY: '99.995' as given) stay, no audit row, and the answer is 500 'Failed to create building' (pins handler:audit-write-fails-after-row, bindings.ts)",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/buildings",
-          "body": {
-            "name": "P2 Half Audit",
-            "streetAddress": "P2 Half Audit Road",
-            "floors": 1,
-            "totalUnits": 1,
-            "autoGenerate": {
-              "enabled": true,
-              "defaultMonthlyRent": "99.995"
             }
           },
           "expect": {
@@ -1480,6 +1391,95 @@
           "expect": {
             "status": 403,
             "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "register-with-pin-and-units-whole-cents",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "#155 (P3-3): register-with-pin-and-units with a default rent of whole cents ('412.12', a string) - the same Building, Address, pin and three floor_based Units each with its pm RentalProfile, which every arm still writes. Its sub-cent original moved to the ruled file.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Units Cents",
+            "streetAddress": "P2 Units Cents Road",
+            "city": "Hodan",
+            "country": "Somalia",
+            "floors": 2,
+            "pin": {
+              "latitude": 2.0371,
+              "longitude": 45.3438,
+              "accuracyM": 8
+            },
+            "autoGenerate": {
+              "enabled": true,
+              "unitPrefix": "A-",
+              "numberingScheme": "floor_based",
+              "padLength": 2,
+              "unitsPerFloor": [
+                2,
+                1
+              ],
+              "defaultSizeSqft": "55.5",
+              "defaultMonthlyRent": "412.12"
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write-whole-cents",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "fault": "AuditLog.create",
+      "why": "#155 (P3-3): partial-failure-audit-write with a default rent of whole cents ('99.99'): both transactions commit, THEN createAuditLog fails outside them - the Building and its Unit stay and the answer is 500 (pins handler:audit-write-fails-after-row, bindings.ts). Its sub-cent original moved to the ruled file.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Half Audit Cents",
+            "streetAddress": "P2 Half Audit Cents Road",
+            "floors": 1,
+            "totalUnits": 1,
+            "autoGenerate": {
+              "enabled": true,
+              "defaultMonthlyRent": "99.99"
+            }
+          },
+          "expect": {
+            "status": 500
           }
         }
       ]

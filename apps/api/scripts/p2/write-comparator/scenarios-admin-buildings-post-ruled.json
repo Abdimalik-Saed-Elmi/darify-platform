@@ -1,0 +1,197 @@
+{
+  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/buildings - RUN.md backlog row 15 extended to the Unit's rents (on the recommendation in #155): a generated Unit's default rent finer than a cent is refused 400 before anything is written. Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE. Moved here unchanged from scenarios-admin-buildings-post.json, plus a numeric default no scenario sent. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/buildings",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Building": [
+      "companyId",
+      "name"
+    ],
+    "Property": [
+      "companyId",
+      "name"
+    ],
+    "Address": [
+      "companyId",
+      "line"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "register-with-pin-and-units",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "room on the plan (setup: Enterprise maxBuildings 50, reverted): the pin is set on the new Address in the same transaction, then autoGenerate makes three Units floor_based from unitsPerFloor [2, 1] with a prefix and padding, each with its pm RentalProfile in ONE second transaction. MONEY: defaultMonthlyRent '412.125' (sub-cent, a string) is written to Unit.monthlyRent and RentalProfile.monthlyRent as given; defaultSizeSqft '55.5' goes to Unit.sizeSqm. The audit row's metadata counts the three Units.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Units",
+            "streetAddress": "P2 Units Road",
+            "city": "Hodan",
+            "country": "Somalia",
+            "floors": 2,
+            "pin": {
+              "latitude": 2.0371,
+              "longitude": 45.3438,
+              "accuracyM": 8
+            },
+            "autoGenerate": {
+              "enabled": true,
+              "unitPrefix": "A-",
+              "numberingScheme": "floor_based",
+              "padLength": 2,
+              "unitsPerFloor": [
+                2,
+                1
+              ],
+              "defaultSizeSqft": "55.5",
+              "defaultMonthlyRent": "412.125"
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "fault": "AuditLog.create",
+      "why": "the Building's transaction and the Units' transaction both commit, THEN createAuditLog fails (a declared fault, both arms): the Building, Property, Address, the Unit and its RentalProfile (MONEY: '99.995' as given) stay, no audit row, and the answer is 500 'Failed to create building' (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Half Audit",
+            "streetAddress": "P2 Half Audit Road",
+            "floors": 1,
+            "totalUnits": 1,
+            "autoGenerate": {
+              "enabled": true,
+              "defaultMonthlyRent": "99.995"
+            }
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "register-units-numeric-default-rent-finer-than-a-cent",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "#155 (ruled): a default rent finer than a cent sent as a NUMBER (250.555) - Express stores it as given on every generated Unit and RentalProfile; from Phase 3 it is refused 400 before anything is written",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Units Numeric",
+            "streetAddress": "P2 Units Numeric Road",
+            "city": "Hodan",
+            "country": "Somalia",
+            "floors": 2,
+            "pin": {
+              "latitude": 2.0371,
+              "longitude": 45.3438,
+              "accuracyM": 8
+            },
+            "autoGenerate": {
+              "enabled": true,
+              "unitPrefix": "A-",
+              "numberingScheme": "floor_based",
+              "padLength": 2,
+              "unitsPerFloor": [
+                2,
+                1
+              ],
+              "defaultSizeSqft": "55.5",
+              "defaultMonthlyRent": 250.555
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    }
+  ]
+}

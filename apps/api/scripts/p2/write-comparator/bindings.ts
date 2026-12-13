@@ -861,7 +861,9 @@ function buildingRegistrationBindings(): Record<string, Binding> {
         reason: "UNREACHABLE ON BOTH ARMS: checkPlanLimit(companyId, 'units') returns without refusing whatever the plan holds (owner un-record ruling 4, 16 Nov 2026: units are never counted - utils/plan-limits.ts). The branch stays in the handler; src/gateway/building-post-handover.test.ts records a plan capping units at one registering a Building with two generated Units",
       },
       "handler:units-fail-after-building": { reason: "no tag kind for a failure after the first of two transactions in run.ts tagMet (frozen)", pinnedBy: "partial-failure-unit-generation" },
-      "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write inserts a Building", pinnedBy: "partial-failure-audit-write" },
+      // #155 (P3-3): the sub-cent original left for the route's -ruled.json (a default rent finer than a cent is refused
+      // on PostgreSQL from Phase 3); the same failure with a default of whole cents pins the branch in the preserved file.
+      "handler:audit-write-fails-after-row": { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write inserts a Building", pinnedBy: "partial-failure-audit-write-whole-cents" },
     },
     auxiliary: LOGOUT,
   };
