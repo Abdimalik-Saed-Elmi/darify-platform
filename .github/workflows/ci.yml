@@ -98,7 +98,7 @@ jobs:
           pnpm --version
           python --version
           git --version
-          pwsh --version
+          pwsh --version || echo "pwsh: not installed"
           echo "runner=${{ runner.os }} ${{ runner.arch }}"
 
       - name: Install dependencies with a frozen lockfile
