@@ -435,4 +435,9 @@ jobs:
 
       - name: Stop mongod
         if: always()
-        run: docker rm -f mongod
+        run: |
+          # How mongod ended, before the container is gone: on the self-hosted runner it stopped
+          # answering mid-suite (ECONNREFUSED) with no kernel OOM kill recorded.
+          docker inspect -f 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} finished={{.State.FinishedAt}}' mongod || true
+          docker logs --tail 80 mongod 2>&1 || true
+          docker rm -f mongod
