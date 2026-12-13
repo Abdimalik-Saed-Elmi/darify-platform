@@ -60,7 +60,9 @@ winpath() { cygpath -w "$1"; }
 PIN_SHA="$(tr -d '\r\n' < "$HERE/pin.txt")"
 case "$(gitin "$PIN" rev-parse HEAD)" in "$PIN_SHA"*) ;; *) say "pin is not $PIN_SHA (pin.txt)"; exit 2 ;; esac
 for w in "$PIN" "$HEAD"; do [ -z "$(gitin "$w" status --porcelain -- apps/api package.json pnpm-lock.yaml scripts)" ] || { say "$w is dirty"; exit 2; }; done
-{ echo "pin $(gitin "$PIN" rev-parse HEAD)"; echo "head $(gitin "$HEAD" rev-parse HEAD)"; } > "$OUT/trees.txt"
+# The runs record their trees in trees.txt; a JUDGE_ONLY pass (after the measured entries are committed) records its own.
+TREES="$OUT/trees.txt"; [ "${JUDGE_ONLY:-0}" = 1 ] && TREES="$OUT/judge-trees.txt"
+{ echo "pin $(gitin "$PIN" rev-parse HEAD)"; echo "head $(gitin "$HEAD" rev-parse HEAD)"; } > "$TREES"
 
 FROZEN_NOW="2026-12-01T12:00:00.000Z"
 LANE_MONGO="mongodb://127.0.0.1:$P2_MONGO_PORT"
