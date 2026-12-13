@@ -1,0 +1,29 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w146 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 798bc791881ed980300a018c383adc448434fcf2 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4952
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 104.793ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cmxlv2mnj0000upx4sjy3g6ha 200 42.010ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 31.051ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cmxlv2oa70003upx4r0aumeqd 200 37.223ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 31.628ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cmxlv2pwc0006upx4qgwv173m 200 33.863ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 404 28.204ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 401 0.483ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 401 3.425ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 401 1.559ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.480ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 401 0.517ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 401 7.680ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 4.628ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 500 1.705ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 6.837ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 10.927ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 12.336ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 7.169ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 12.066ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 15.177ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 10.129ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 11.489ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 403 12.715ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z 404 13.615ms
