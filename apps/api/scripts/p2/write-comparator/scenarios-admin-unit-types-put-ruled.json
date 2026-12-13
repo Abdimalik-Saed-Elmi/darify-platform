@@ -166,14 +166,14 @@
     {
       "name": "update-rate-refused-forms",
       "covers": [],
-      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. Every rate form plan 01 names, on update: [5], [], \"0x10\", \"12.345\", true. Express coerces each and answers 200.",
+      "why": "OWNER-RULED (7 Dec, #146; plans/phase-3/01-first-money-write.md section 3): the arms answer differently ON PURPOSE. Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. Every rate form plan 01 names, on update: [5], [], \"0x10\", \"12.345\", true. Express coerces each and answers 200. One type per form, each updated ONCE: the judge masks only the clock value a row ends the scenario with, so a row updated twice would leave the earlier 200 body's updatedAt as a raw wall-clock value and the two runs' reports would differ.",
       "requests": [
         {
           "actor": "admin",
           "method": "POST",
           "path": "/api/v1/admin/unit-types",
           "body": {
-            "name": "P2 Rate Forms"
+            "name": "P2 Rate Form Array"
           },
           "expect": {
             "status": 201
@@ -193,7 +193,7 @@
                     "name": "Hamar Homes"
                   }
                 },
-                "name": "P2 Rate Forms"
+                "name": "P2 Rate Form Array"
               }
             }
           },
@@ -208,6 +208,17 @@
         },
         {
           "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Rate Form Empty Array"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
           "method": "PUT",
           "path": "/api/v1/admin/unit-types/:unitTypeId",
           "params": {
@@ -220,7 +231,7 @@
                     "name": "Hamar Homes"
                   }
                 },
-                "name": "P2 Rate Forms"
+                "name": "P2 Rate Form Empty Array"
               }
             }
           },
@@ -233,6 +244,17 @@
         },
         {
           "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Rate Form Hex"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
           "method": "PUT",
           "path": "/api/v1/admin/unit-types/:unitTypeId",
           "params": {
@@ -245,7 +267,7 @@
                     "name": "Hamar Homes"
                   }
                 },
-                "name": "P2 Rate Forms"
+                "name": "P2 Rate Form Hex"
               }
             }
           },
@@ -258,27 +280,13 @@
         },
         {
           "actor": "admin",
-          "method": "PUT",
-          "path": "/api/v1/admin/unit-types/:unitTypeId",
-          "params": {
-            "unitTypeId": {
-              "model": "UnitType",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "P2 Rate Forms"
-              }
-            }
-          },
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
           "body": {
-            "serviceChargeRate": "12.345"
+            "name": "P2 Rate Form Sub Cent"
           },
           "expect": {
-            "status": 200
+            "status": 201
           }
         },
         {
@@ -295,7 +303,43 @@
                     "name": "Hamar Homes"
                   }
                 },
-                "name": "P2 Rate Forms"
+                "name": "P2 Rate Form Sub Cent"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": "12.345"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Rate Form True"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Rate Form True"
               }
             }
           },
