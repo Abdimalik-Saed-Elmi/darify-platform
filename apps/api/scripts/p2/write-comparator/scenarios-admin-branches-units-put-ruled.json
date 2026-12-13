@@ -1,0 +1,327 @@
+{
+  "$comment": "#155 (P3-3): the RULED scenarios of PUT /api/v1/admin/branches/:branchId/units/:unitId - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-admin-branches-units-put.json), plus the forms no scenario sent. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "Building": [
+      "companyId",
+      "name"
+    ],
+    "Property": [
+      "companyId",
+      "name"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "update-override-set-reads-back",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "an override as a string is stored unrounded and the Unit resolves to it (OVERRIDE) in its Owner's Units tab",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Bakara Plaza"
+                  }
+                },
+                "unitNumber": "102"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeOverride": "12.125"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "GET",
+          "path": "/api/v1/admin/owners/:ownerId/units?limit=50",
+          "params": {
+            "ownerId": {
+              "model": "User",
+              "where": {
+                "email": "mohamed.owner@hamarhomes.test"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Bakara Plaza"
+                  }
+                },
+                "unitNumber": "102"
+              }
+            }
+          },
+          "body": {
+            "rooms": 1.5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-rents-to-the-rental-profile",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the rents as strings, unrounded: the Unit's mirror and the pm RentalProfile both take them (handRentalFieldsToPm, one transaction)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Bakara Plaza"
+                  }
+                },
+                "unitNumber": "104"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": "512.345",
+            "dailyRent": 20,
+            "weeklyRent": null,
+            "biAnnualRent": "3000",
+            "annualRent": 6000.5
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "updateUnit commits the change and pm's rental values, THEN writes the AuditLog outside the transaction: a failing audit write leaves the change and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts); a ground-floor Unit, so the body moves it to floor 1 (the floor rule above)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Bakara Plaza"
+                  }
+                },
+                "unitNumber": "G02"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 777,
+            "serviceChargeOverride": 7,
+            "floorNumber": 1
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-other-rents-finer-than-a-cent",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#155 (ruled): the rents update-rents-to-the-rental-profile sends with at most two decimals, now finer than a cent, on the same Unit - Express stores them as given; from Phase 3 each is refused 400 and the Unit and its RentalProfile keep what they had",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Bakara Plaza"
+                  }
+                },
+                "unitNumber": "104"
+              }
+            }
+          },
+          "body": {
+            "dailyRent": 20.125,
+            "weeklyRent": "80.555",
+            "biAnnualRent": 3000.001,
+            "annualRent": "6000.999"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -95,55 +95,6 @@
       ]
     },
     {
-      "name": "bulk-explicit-rows",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "explicit rows overriding the defaults per row; rents and the override as strings are stored unrounded",
-      "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units/bulk",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "defaults": {
-              "floorNumber": 2,
-              "monthlyRent": 410
-            },
-            "units": [
-              {
-                "unitNumber": "P2-B1"
-              },
-              {
-                "unitNumber": "P2-B2",
-                "floorNumber": 3,
-                "monthlyRent": "512.345",
-                "serviceChargeOverride": "9.995",
-                "annualRent": 6000
-              }
-            ]
-          },
-          "expect": {
-            "status": 201
-          }
-        }
-      ]
-    },
-    {
       "name": "bulk-pattern-and-rows-together",
       "covers": [
         "handler:2xx"

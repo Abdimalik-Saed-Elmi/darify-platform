@@ -134,44 +134,6 @@
       ]
     },
     {
-      "name": "create-numbers-as-strings-unrounded",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "z.coerce.number(): numeric strings are stored as numbers, unrounded - monthlyRent '450.555' and the override '7.125' stored as given (no two-decimal rule on these money fields; reproduced)",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/branches/:branchId/units",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-103",
-            "floorNumber": "2",
-            "monthlyRent": "450.555",
-            "serviceChargeOverride": "7.125",
-            "rooms": "3"
-          },
-          "expect": {
-            "status": 201
-          }
-        }
-      ]
-    },
-    {
       "name": "create-size-in-square-feet",
       "covers": [
         "handler:2xx"
@@ -273,42 +235,6 @@
             "floorNumber": 1,
             "serviceChargeOverride": 0,
             "monthlyRent": 0
-          },
-          "expect": {
-            "status": 201
-          }
-        }
-      ]
-    },
-    {
-      "name": "create-override-boolean-true-stored-as-one",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "EXPRESS BEHAVIOUR REPRODUCED, NOT FIXED (a finding of the PR): coercion turns a boolean true into an override of 1",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "POST",
-          "path": "/api/v1/admin/branches/:branchId/units",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-107",
-            "floorNumber": 1,
-            "serviceChargeOverride": true
           },
           "expect": {
             "status": 201

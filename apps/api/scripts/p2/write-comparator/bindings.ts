@@ -512,6 +512,13 @@ function unitBindings(): Record<string, Binding> {
   };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
   const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a Unit", pinnedBy: "partial-failure-audit-write" };
+  // #155 (P3-3): a branch the owner's rulings of 7 Dec, extended to the Unit, change ON PURPOSE on PostgreSQL. Its
+  // scenario left the preserved file for the route's -ruled.json (plans/phase-3/01-first-money-write.md section 3),
+  // where the arms differ and scripts/p2/write-comparator/ruled-writes-judge.ts (at the head) judges it against its
+  // owner-ruled entry - so no preserved scenario can pin it, and it is stated here instead.
+  const ruled = (item: string, where: string): Exclusion => ({
+    reason: `OWNER-RULED 7 Dec, #155 ${item}: the branch answers differently on PostgreSQL on purpose; judged in ${where} (the route's -ruled.json) against scripts/owner-ruled-differences.json writes, not here`,
+  });
   const planLimit: Exclusion = { reason: "UNREACHABLE ON BOTH ARMS: checkPlanLimit(companyId, 'units') returns without refusing whatever the plan holds (owner un-record ruling 4, 16 Nov 2026: units are never counted - utils/plan-limits.ts). The branch stays in the handler; src/gateway/units-handover.test.ts records a Company whose plan caps units at ONE creating units with no refusal" };
   const bodyIds = (what: string): Exclusion => ({ reason: `${what}: the request names rows BY ID in its body, which the comparator sends verbatim while the ids differ by design across the arms (ADR-055); compared in src/gateway/units-handover.test.ts` });
   const H = "BuildingUnitController.ts at the pinned ref; NestJS UnitController at HEAD";
@@ -615,7 +622,7 @@ function unitBindings(): Record<string, Binding> {
           "handler:facility-400": noTag("a handler 400", "refuse-facility-not-found"),
           "handler:unit-type-400": noTag("a handler 400", "refuse-unit-type-not-found"),
           "handler:unit-type-assigned": bodyIds("a Unit re-typed by unitTypeId (clearing it, unitTypeId null, IS compared: update-clear-unit-type-reads-back)"),
-          "handler:audit-write-fails-after-row": auditPinned,
+          "handler:audit-write-fails-after-row": ruled("item 2, backlog 16", "partial-failure-audit-write"),
           ...scopeX,
         },
       },
