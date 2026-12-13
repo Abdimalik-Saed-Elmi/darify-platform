@@ -156,6 +156,11 @@ jobs:
       - name: Install the Postgres client
         run: |
           set -euo pipefail
+          # A self-hosted runner has psql installed once by its owner and no passwordless sudo.
+          if command -v psql >/dev/null 2>&1; then
+            echo "psql already present: $(psql --version)"
+            exit 0
+          fi
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends postgresql-client
 
