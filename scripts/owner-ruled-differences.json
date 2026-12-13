@@ -21,5 +21,7 @@
       "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/33",
       "note": "Same 501; ruled covered-as-preserved 2 Dec."
     }
-  ]
+  ],
+  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per ruled scenario: ruling (dated RUN.md section 4 entry and issue item), route, scenario, pin/head statuses, headSha (apps/api/scripts/p2/write-comparator/ruled-writes-judge.ts scenarioContentSha), pinChecksum, headChecksum. Judged by that file's four refusals. EMPTY UNTIL A RUN OF RECORD WRITES IT: #146's entries are taken from its pin-vs-head comparator run, which has not run (the comparator's PostgreSQL container is not on this machine, 13 Dec).",
+  "writes": []
 }
