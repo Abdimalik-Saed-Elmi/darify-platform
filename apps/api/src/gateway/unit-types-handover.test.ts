@@ -247,6 +247,10 @@ const SCENARIOS: Scenario[] = [
   { name: "neighbour: PATCH /unit-types/:unitTypeId answers the legacy 404", actor: "admin", method: "PATCH", path: `${A}/${T_21}`, json: { name: "x" } },
   { name: "neighbour: GET under /unit-types/:unitTypeId answers the legacy 404", actor: "admin", method: "GET", path: `${A}/${T_21}/units` },
   { name: "neighbour still on Express: GET /units", actor: "admin", method: "GET", path: "/api/v1/admin/units" },
+  // #146 F1: a SUB-CENT rate on the update path, pinned on Express before Phase 3 refuses it - every PUT rate above
+  // has at most two decimals, so a change to cent handling on PUT would otherwise pass. LAST, so every earlier
+  // scenario's recording (the rate limiter's counters included) is unchanged.
+  { name: "admin PUT 200 a sub-cent rate is stored as given (12.345), read back in the Owner's Units tab (#146 F1)", actor: "admin", method: "PUT", path: `${A}/${T_21}`, json: { serviceChargeRate: 12.345 }, readBack: true },
 ];
 
 function request(s: Scenario): RawRequest {
@@ -444,6 +448,10 @@ describe("#105: every unit-type route through the gateway answers its Express re
     expect(charges("admin PUT 200 the Shop rate cleared with an empty string, read back as NONE").S1).toEqual({ amount: null, source: "NONE", override: null, unitTypeRate: null });
     expect(charges("admin PUT 200 the 3+1 rate changed: its Unit's own override still wins").B1).toEqual({ amount: 99, source: "OVERRIDE", override: 99, unitTypeRate: 0 });
     expect(charges("manager PUT 200 the 2+1 rate, read back in the manager's Units tab").A1).toEqual({ amount: 21.25, source: "UNIT_TYPE", override: null, unitTypeRate: 21.25 });
+    const subCent = "admin PUT 200 a sub-cent rate is stored as given (12.345), read back in the Owner's Units tab (#146 F1)";
+    expect(body(subCent).data.serviceChargeRate).toBe(12.345);
+    expect(typesAfter(subCent).find((t) => t.id === T_21)?.serviceChargeRate).toBe(12.345);
+    expect(charges(subCent).A1).toEqual({ amount: 12.345, source: "UNIT_TYPE", override: null, unitTypeRate: 12.345 });
     expect(charges("admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back").S1).toEqual({ amount: 15, source: "UNIT_TYPE", override: null, unitTypeRate: 15 });
 
     expect(body("admin PUT 200 every field, nulls written").data).toMatchObject({ name: "Three Bed", rooms: null, bathrooms: 3, unitSizeSm: null, isActive: false, serviceChargeRate: 30 });
