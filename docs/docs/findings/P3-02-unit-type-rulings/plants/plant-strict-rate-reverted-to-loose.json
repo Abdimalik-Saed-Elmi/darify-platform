@@ -1,0 +1,31 @@
+{
+  "plant": "strict-rate-reverted-to-loose",
+  "file": "apps/api/src/validation/admin/unit-type/UnitTypeValidation.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 14,
+  "numPassedTests": 14,
+  "failedTests": [
+    "every OWNER-RULED scenario (#146): still differs from its recording, and answers exactly its hand-written answer",
+    "the scenarios answer what they are named for (so a recording of the wrong thing cannot pass)",
+    "true is refused with 400's words on create, on a batch item, and on update",
+    "false is refused with 400's words on create, on a batch item, and on update",
+    "[5] is refused with 400's words on create, on a batch item, and on update",
+    "[] is refused with 400's words on create, on a batch item, and on update",
+    "\"0x10\" is refused with 400's words on create, on a batch item, and on update",
+    "\"12.345\" is refused with 400's words on create, on a batch item, and on update",
+    "12.345 is refused with 400's words on create, on a batch item, and on update",
+    "0.1 + 0.2 is refused with 400's words on create, on a batch item, and on update",
+    "\"1e2\" is refused with 400's words on create, on a batch item, and on update",
+    "\"   \" is refused with 400's words on create, on a batch item, and on update",
+    "123456789.125 is refused with 400's words on create, on a batch item, and on update",
+    "the SHARED loose schema is unchanged, and the unit and owner routes still use it (#155 is their own slice)"
+  ],
+  "reverted": true,
+  "hashObject": "10d2e74ec981740056f8aadbdcf0e291ee329baa",
+  "headBlob": "10d2e74ec981740056f8aadbdcf0e291ee329baa",
+  "tests": [
+    "src/validation/admin/unit-type/UnitTypeValidation.strict-rate.test.ts",
+    "src/gateway/unit-types-handover.test.ts"
+  ]
+}

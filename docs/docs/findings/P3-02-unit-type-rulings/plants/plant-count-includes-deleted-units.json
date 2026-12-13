@@ -1,0 +1,17 @@
+{
+  "plant": "count-includes-deleted-units",
+  "file": "apps/api/src/areas/core/unit-type/infrastructure/prisma-unit-type.repository.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 1,
+  "numPassedTests": 1,
+  "failedTests": [
+    "item 1: live Units of the type in the Company - a deleted Unit and another Company's Unit are not counted"
+  ],
+  "reverted": true,
+  "hashObject": "c305958fc36af4915bf1c1581b8b0400bc303105",
+  "headBlob": "c305958fc36af4915bf1c1581b8b0400bc303105",
+  "tests": [
+    "src/areas/core/unit-type/infrastructure/prisma-unit-type.repository.test.ts"
+  ]
+}
