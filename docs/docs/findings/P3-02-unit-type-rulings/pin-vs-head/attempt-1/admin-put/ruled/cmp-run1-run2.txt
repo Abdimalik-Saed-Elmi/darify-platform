@@ -1,0 +1,2 @@
+/c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record/admin-put/ruled/run1/report-run1.json /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record/admin-put/ruled/run2/report-run2.json differ: byte 33746, line 950
+cmp ruled/run1/report-run1.json ruled/run2/report-run2.json -> exit 1

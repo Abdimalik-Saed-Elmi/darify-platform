@@ -17,6 +17,50 @@ export const optionalNonNegRate = z.preprocess(
   z.coerce.number().min(0, "Must be 0 or more").nullable().optional(),
 );
 
+/**
+ * THE MANAGEMENT CHARGE RATE OF A UNIT TYPE, STRICT (#146 item 2, ruled 7 Dec; RUN.md backlog row 15): null, or a
+ * finite number from 0 with at most two decimals. Anything else is 400.
+ *
+ * A NEW schema, not an edit of `optionalNonNegRate` above: that one is also imported by the unit schemas
+ * (BuildingValidation.ts) and by the owner service-charge route still on Express (OwnerFinanceValidation.ts), and
+ * editing it would change those routes silently. Unit rents and overrides get the same rule in their own slice (#155).
+ *
+ * It is built AROUND `optionalNonNegRate`, never beside it:
+ *   - a value the loose schema refuses is handed to it unchanged, so it is refused with the loose schema's own words
+ *     ("Must be 0 or more" for -1, zod's own for an object) - those answers do not move;
+ *   - a value the loose schema accepts is accepted here only when it is a rate on its face: a JSON number, or a
+ *     plain decimal numeral string (a form body carries strings: "7.5"), with at most two decimals. `true`, `[5]`,
+ *     `[]`, `"0x10"`, `"1e2"`, `"   "` and `"12.345"` - each of which the loose schema coerces to a number - are
+ *     refused with STRICT_RATE_MESSAGE by this schema. Over HTTP `"   "` never reaches it: the request sanitiser
+ *     trims it to `""` first, which means null on both stacks (#167 review);
+ *   - what is accepted is then parsed by `optionalNonNegRate` itself, so `""` and null still mean null ("enter
+ *     manually"), 0 still means 0 ("charge nothing"), and an absent key stays absent (#146: "0 and null keep their
+ *     two meanings").
+ *
+ * The rate is still stored as a Float (ADR-056: the conversion to integer minor units is its own phase, tickets
+ * 34-39); this rule makes every rate accepted from now on exact in cents.
+ */
+export const STRICT_RATE_MESSAGE = "Must be a number from 0 with at most two decimals";
+const PLAIN_DECIMAL = /^\d+(\.\d{1,2})?$/;
+
+/** True when a finite number has at most two decimals: the nearest double to k/100 round-trips through k. */
+export const hasAtMostTwoDecimals = (n: number): boolean => Number.isFinite(n) && Math.round(n * 100) / 100 === n;
+
+/** A rate on its face: a JSON number with at most two decimals, or a plain decimal numeral string. */
+function isStrictRateInput(raw: unknown): boolean {
+  if (typeof raw === "number") return hasAtMostTwoDecimals(raw);
+  if (typeof raw === "string") return PLAIN_DECIMAL.test(raw.trim());
+  return false;
+}
+
+export const strictServiceChargeRate = z.preprocess((raw, ctx) => {
+  if (raw === undefined || raw === null || raw === "") return raw;
+  // The loose schema refuses it: let it refuse, in its own words.
+  if (!optionalNonNegRate.safeParse(raw).success) return raw;
+  if (!isStrictRateInput(raw)) ctx.issues.push({ code: "custom", message: STRICT_RATE_MESSAGE, input: raw });
+  return raw;
+}, optionalNonNegRate);
+
 export const unitTypeListQuerySchema = z.object({
   search: optionalTrimmed,
   isActive: z
@@ -34,7 +78,7 @@ export const unitTypeCreateSchema = z.object({
   laundryRooms: optionalNonNegInt,
   kitchens: optionalNonNegInt,
   unitSizeSm: optionalPositiveFloat,
-  serviceChargeRate: optionalNonNegRate,
+  serviceChargeRate: strictServiceChargeRate,
   isActive: z.boolean().optional(),
 });
 
@@ -53,7 +97,7 @@ export const unitTypeUpdateSchema = z
     laundryRooms: optionalNonNegInt,
     kitchens: optionalNonNegInt,
     unitSizeSm: optionalPositiveFloat,
-    serviceChargeRate: optionalNonNegRate,
+    serviceChargeRate: strictServiceChargeRate,
     isActive: z.boolean().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {

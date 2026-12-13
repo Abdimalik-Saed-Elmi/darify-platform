@@ -1,0 +1,1 @@
+{"table":"UnitType (every row, every company)","line":"<company name>|<name>|round(serviceChargeRate*100)|<serviceChargeRate as the database prints it>|<isActive>|<isDeleted>, bytewise","postgres":"02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7","mongo":"02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7","equal":true}

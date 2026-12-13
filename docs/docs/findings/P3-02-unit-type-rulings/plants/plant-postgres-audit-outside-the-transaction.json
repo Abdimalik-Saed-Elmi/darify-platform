@@ -1,0 +1,20 @@
+{
+  "plant": "postgres-audit-outside-the-transaction",
+  "file": "apps/api/src/areas/core/unit-type/infrastructure/prisma.unit-type-transactions.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 4,
+  "numPassedTests": 3,
+  "failedTests": [
+    "row 16, create: the audit write fails inside PostgreSQL, and the row is rolled back with it",
+    "row 16, edit: the audit write fails, and the rate is unchanged",
+    "row 16, delete: the audit write fails, and the type is still live",
+    "row 16, a batch: one transaction per item - the doomed item is listed once, as failed, with no row; the others stand with their audit rows"
+  ],
+  "reverted": true,
+  "hashObject": "2df99afe77971d65110c66245f5075c11ba032c5",
+  "headBlob": "2df99afe77971d65110c66245f5075c11ba032c5",
+  "tests": [
+    "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts"
+  ]
+}

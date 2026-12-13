@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w146 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 798bc791881ed980300a018c383adc448434fcf2 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4952
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cfabrmppcs6wbl5dtm24ub6p3 200 383.311ms
+[12:00:00 PM] GET /api/v1/admin/owners/cujltrsid771cktzgnkvsvxxg/units?limit=50 200 67.066ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cfabrmppcs6wbl5dtm24ub6p3 400 19.105ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/c8iw2mhlnxg6fikwbaoampeqw 200 99.532ms
+[12:00:00 PM] GET /api/v1/admin/owners/c8ila6kdosocpha5isboz1bda/units?limit=50 200 49.805ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/c8iw2mhlnxg6fikwbaoampeqw 400 12.743ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 200 91.076ms
+[12:00:00 PM] GET /api/v1/admin/owners/clyfw9jaag5sixx565s88ab6d/units?limit=50 200 33.882ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 12.934ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 80.995ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxlw9f3m0003upd8l96pefmd 200 80.639ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 90.685ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxlw9gxi0006upd8fjxr85n7 200 107.933ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 31.980ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxlw9ixz0009upd83fzlcwy2 200 89.617ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 140.328ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cmxlw9kvx000cupd8wk933d09 409 39.547ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 404 53.474ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 12.160ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 11.786ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 11.728ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 400 17.135ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 11.734ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 0.448ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 1.313ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 1.670ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.458ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 0.530ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 401 7.706ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 5.221ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 500 1.693ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z 403 6.455ms

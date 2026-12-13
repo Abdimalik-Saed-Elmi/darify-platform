@@ -356,9 +356,9 @@ export function UnitTypeList() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete unit type?</AlertDialogTitle>
             <AlertDialogDescription>
-              Soft-delete <strong>{deleting?.name}</strong>. Units that
-              already use it keep their layout values; the type will no longer
-              appear in selectors.
+              Soft-delete <strong>{deleting?.name}</strong>. A type that units
+              still use cannot be deleted: reassign those units first. Once
+              deleted, the type no longer appears in selectors.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -12,7 +12,7 @@ import type { UnitTypeActor } from "../application/unit-type-access";
 import { BULK_CREATE_UNIT_TYPES, CREATE_UNIT_TYPE, type BulkCreateUnitTypes, type CreateUnitType } from "../application/create-unit-types";
 import { DELETE_UNIT_TYPE, UPDATE_UNIT_TYPE, type DeleteUnitType, type UpdateUnitType } from "../application/edit-unit-types";
 import { GET_UNIT_TYPE, LIST_UNIT_TYPES, type GetUnitType, type ListUnitTypes } from "../application/read-unit-types";
-import { UnitTypeRuleError } from "../domain/unit-type";
+import { UnitTypeInUseError, UnitTypeRuleError } from "../domain/unit-type";
 import { UNIT_TYPE_BULK_ROUTES, UNIT_TYPE_BY_ID_ROUTES, UNIT_TYPE_ROUTES } from "./unit-type.routes";
 import {
   UNIT_TYPE_BULK_CREATE_FAILED,
@@ -25,6 +25,7 @@ import {
   unitTypeCreated,
   unitTypeDeleted,
   unitTypeFound,
+  unitTypeInUse,
   unitTypeRefused,
   unitTypesBulkAnswered,
   unitTypesListed,
@@ -47,10 +48,12 @@ type GuardedRequest = Request & { user?: RequestUser; managerScope?: { buildingI
  * comes before any 400, and each handler starts where its Express handler started and answers what it answered:
  *
  *   no Company on the user -> 400 "Company ID required" (the kernel's getCompanyIdOrRespond)
- *   the request schema     -> 400 { success:false, error: <zod fieldErrors> } (the same zod schemas, so the
- *                             coercion of the Management Charge rate - true -> 1, [5] -> 5, "" -> null - is zod's
- *                             own, unchanged)
+ *   the request schema     -> 400 { success:false, error: <zod fieldErrors> }. The Management Charge rate is
+ *                             strictServiceChargeRate (#146 item 2): null, "" (null) or a number from 0 with at
+ *                             most two decimals; `true`, `[5]`, `"0x10"`, `"12.345"` are refused - Express
+ *                             coerced them
  *   not a live Unit Type of the Company -> 404 "Unit type not found"; a name taken -> 409
+ *   DELETE of a type live Units use -> 409 { success:false, error, code: UNIT_TYPE_IN_USE, liveUnits } (#146 item 1)
  *   anything else          -> 500 with the Express handler's words, logged as before.
  *
  * The rules themselves are the application services', which check permission (and, for a write, the Company's
@@ -223,7 +226,7 @@ export class UnitTypeController {
     }
   }
 
-  /** DELETE /unit-types/:unitTypeId on both mounts: deleteCompanyUnitType's answers - 404, 200, 500. A soft delete. */
+  /** DELETE /unit-types/:unitTypeId on both mounts: deleteCompanyUnitType's answers - 404, 200, 500 - and 409 while live Units use the type (#146 item 1). A soft delete. */
   @Delete([UNIT_TYPE_BY_ID_ROUTES.admin, UNIT_TYPE_BY_ID_ROUTES.manager])
   async remove(@Req() req: GuardedRequest, @Res() res: Response): Promise<void> {
     try {
@@ -263,8 +266,8 @@ function actorOf(req: GuardedRequest): UnitTypeActor {
 }
 
 /**
- * A rule refusal. On the HTTP path only DUPLICATE_NAME and NOT_FOUND can reach here: the guards and the request
- * schemas refuse everything else first. The rest are answered in the shapes of the guards or schemas they mirror.
+ * A rule refusal. On the HTTP path only DUPLICATE_NAME, NOT_FOUND and IN_USE can reach here: the guards and the
+ * request schemas refuse everything else first. The rest are answered in the shapes of the guards or schemas they mirror.
  */
 function answerRule(res: Response, e: UnitTypeRuleError): void {
   const field: Partial<Record<UnitTypeRuleError["code"], string>> = {
@@ -274,7 +277,9 @@ function answerRule(res: Response, e: UnitTypeRuleError): void {
     BATCH_SIZE: "items",
     BAD_PAGE: "page",
   };
-  if (e.code === "DUPLICATE_NAME" || e.code === "NOT_FOUND") {
+  if (e instanceof UnitTypeInUseError) {
+    res.status(409).json(unitTypeInUse(e.message, e.liveUnits));
+  } else if (e.code === "DUPLICATE_NAME" || e.code === "NOT_FOUND") {
     res.status(e.statusCode).json(unitTypeRefused(e.message));
   } else if (e.code === "EMPTY_PATCH") {
     res.status(400).json(unitTypeValidationRefused({}));

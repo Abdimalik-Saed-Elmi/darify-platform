@@ -27,6 +27,12 @@ import jwt from "jsonwebtoken";
  * the scenarios with a `readBack` then read an Owner's Units tab (GET /owners/:ownerId/units, still Express) on the
  * SAME database after the write, so the RESOLVED charge of each Unit - override, type rate, or none - is recorded
  * and replayed too. Date is frozen; a real JWT is minted per actor, so the REAL authenticate runs.
+ *
+ * PHASE 3 (#146, the owner's rulings of 7 Dec). The recording was re-taken at the pin 52ed5fba with ONE scenario
+ * appended (#146 F1, a sub-cent PUT: pin branch p3/146-pin, 60c524e7); its 89 earlier entries are byte-identical.
+ * Eleven scenarios now answer differently ON PURPOSE - the strict rate, the in-use delete, deleted names reusable in
+ * a batch, one transaction per write and its audit row. They are listed in RULED with their ruling and their
+ * hand-written answers and leave the byte replay; every other scenario still replays its recording unchanged.
  */
 const h = vi.hoisted(() => {
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "unit-types-handover-secret-32chars-x";
@@ -247,7 +253,76 @@ const SCENARIOS: Scenario[] = [
   { name: "neighbour: PATCH /unit-types/:unitTypeId answers the legacy 404", actor: "admin", method: "PATCH", path: `${A}/${T_21}`, json: { name: "x" } },
   { name: "neighbour: GET under /unit-types/:unitTypeId answers the legacy 404", actor: "admin", method: "GET", path: `${A}/${T_21}/units` },
   { name: "neighbour still on Express: GET /units", actor: "admin", method: "GET", path: "/api/v1/admin/units" },
+  // #146 F1: a SUB-CENT rate on the update path, pinned on Express before Phase 3 refuses it - every PUT rate above
+  // has at most two decimals, so a change to cent handling on PUT would otherwise pass. LAST, so every earlier
+  // scenario's recording (the rate limiter's counters included) is unchanged.
+  { name: "admin PUT 200 a sub-cent rate is stored as given (12.345), read back in the Owner's Units tab (#146 F1)", actor: "admin", method: "PUT", path: `${A}/${T_21}`, json: { serviceChargeRate: 12.345 }, readBack: true },
 ];
+
+/**
+ * THE OWNER-RULED SCENARIOS (#146, ruled 7 Dec; RUN.md section 4 and backlog rows 14-16; docs plans/phase-3/
+ * 01-first-money-write.md section 3). On PostgreSQL, from Phase 3, these answer differently from the Express
+ * recording ON PURPOSE. They leave the byte-for-byte replay: a recording taken on Express cannot be re-recorded for
+ * a behaviour Express never had. Their expected answers are WRITTEN BY HAND here, named with their ruling, and
+ * judged as the differences file judges a ruled write (scripts/owner-ruled-differences.json):
+ *   - an entry whose scenario no longer differs from its recording FAILS (a revert must remove its entry);
+ *   - an entry whose answer is not exactly the hand-written one FAILS (status, every body byte as JSON, the headers
+ *     the recording has except the two computed from the body bytes, Content-Length and ETag);
+ *   - an entry with no ruling FAILS; a name that is not a scenario FAILS.
+ * `rows: "fixture"` = the write left NOTHING: every unit type and audit row exactly as fresh() seeded them (the
+ * plant for backlog row 16: with the audit write failing, no row exists and no rate has changed). `readBack` = the
+ * Owner's Units tab the ruled write leaves; "recorded" = unchanged from the recording.
+ * Every scenario NOT named here still replays its recording unchanged.
+ *
+ * NOT HERE: "admin POST bulk 409 only a soft-deleted type's name" (#146 item 3). The batch now reads only live names,
+ * as single create does, but this in-process fake enforces the MongoDB schema's @@unique([companyId, name]) over
+ * EVERY row, so the create itself still meets P2002 and answers the recorded 409 byte for byte. The name is reusable
+ * on PostgreSQL because its index covers live rows only (migrations-postgres/0002, unit_type_company_id_name_live_key);
+ * that is proven on real PostgreSQL, not here (unit-type-rulings.postgres.test.ts and the write comparator).
+ */
+const STRICT_RATE = "Must be a number from 0 with at most two decimals";
+const NOT_CENTS = { success: false, error: { serviceChargeRate: [STRICT_RATE] } };
+const inUse = (n: number) => ({ success: false, error: `This unit type is used by ${n} unit${n === 1 ? "" : "s"}. Reassign ${n === 1 ? "it" : "them"} to another unit type first.`, code: "UNIT_TYPE_IN_USE", liveUnits: n });
+type Ruled = { ruling: string; status: number; body: unknown; rows: "fixture"; readBack?: "recorded" | Record<string, Charge> };
+const RULED: Record<string, Ruled> = {
+  "admin POST 201 every field, numbers as strings, allowed Origin": { ruling: "7 Dec, #146 item 2, backlog 15: \"12.345\" is finer than a cent", status: 400, body: NOT_CENTS, rows: "fixture" },
+  "admin POST 201 a rate of true is stored as 1 (Express behaviour, reproduced)": { ruling: "7 Dec, #146 item 2, backlog 15: true is not a rate", status: 400, body: NOT_CENTS, rows: "fixture" },
+  "admin POST 500 the audit write fails after the row": { ruling: "7 Dec, #146 item 4, backlog 16: the row and its audit row are one transaction", status: 500, body: { success: false, error: "Failed to create unit type" }, rows: "fixture" },
+  "admin POST bulk 201 two rows": { ruling: "7 Dec, #146 item 2, backlog 15: [5] is not a rate, and the batch is refused whole as before", status: 400, body: { success: false, error: { items: [STRICT_RATE] } }, rows: "fixture" },
+  "admin POST bulk 207 the audit write fails after the row: listed created AND failed": {
+    ruling: "7 Dec, #146 item 5, backlog 16: one transaction per item - the item is listed once, as failed, and leaves no row",
+    status: 409,
+    body: { success: false, data: { created: [], errors: [{ index: 0, name: "Half Bulk", error: "Failed to create this unit type" }] }, error: "Failed to create this unit type" },
+    rows: "fixture",
+  },
+  // Same answer; only the rows differ, and only in this in-process fake: FakePrisma's update applies the rename BEFORE
+  // its @@unique check throws P2002, so the recording shows "2+1" renamed to "Shop" beside a 409. A real database
+  // changes nothing on either arm. The write's transaction now rolls the fake's half-write back.
+  // NOT A CHANGE OF BEHAVIOUR, and therefore NOT an entry of scripts/owner-ruled-differences.json `writes`: on the
+  // write comparator, with real databases on both arms, refuse-rename-onto-existing is a PRESERVED scenario of
+  // PUT /unit-types/:unitTypeId and is judged identical (docs/findings/P3-02-unit-type-rulings/pin-vs-head). It stays
+  // listed here only because this recording cannot be replayed past the fake's half-write.
+  "admin PUT 409 rename onto another type's name": { ruling: "7 Dec, #146 item 4, backlog 16: the write is one transaction, so a refused rename leaves no change", status: 409, body: { success: false, error: "A unit type with this name already exists for your company." }, rows: "fixture" },
+  "admin PUT 500 the audit write fails after the change": { ruling: "7 Dec, #146 item 4, backlog 16: no rate changes without its audit row", status: 500, body: { success: false, error: "Failed to update unit type" }, rows: "fixture" },
+  "admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back": { ruling: "7 Dec, #146 item 1, backlog 14: a type live Units use is not deleted (S1)", status: 409, body: inUse(1), rows: "fixture", readBack: "recorded" },
+  "admin DELETE 500 the audit write fails after the row is marked deleted": { ruling: "7 Dec, #146 item 1, backlog 14: the 2+1 is used by A1, refused before any write", status: 409, body: inUse(1), rows: "fixture" },
+  "manager DELETE 200": { ruling: "7 Dec, #146 item 1, backlog 14: the 3+1 is used by B1", status: 409, body: inUse(1), rows: "fixture" },
+  "admin PUT 200 a sub-cent rate is stored as given (12.345), read back in the Owner's Units tab (#146 F1)": {
+    ruling: "7 Dec, #146 item 2, backlog 15: 12.345 is finer than a cent; the 2+1 keeps 20",
+    status: 400,
+    body: NOT_CENTS,
+    rows: "fixture",
+    readBack: {
+      A1: { amount: 20, source: "UNIT_TYPE", override: null, unitTypeRate: 20 },
+      S1: { amount: 15, source: "UNIT_TYPE", override: null, unitTypeRate: 15 },
+      B1: { amount: 99, source: "OVERRIDE", override: 99, unitTypeRate: 30 },
+      X1: { amount: null, source: "NONE", override: null, unitTypeRate: null },
+    },
+  },
+};
+/** The headers computed from the body bytes: a ruled answer's body is not the recorded one, so these are not compared. */
+const BODY_DERIVED_HEADERS = new Set(["content-length", "etag"]);
+const headersBut = (headers: unknown) => (headers as Array<[string, string]>).filter(([n]) => !BODY_DERIVED_HEADERS.has(n.toLowerCase()));
 
 function request(s: Scenario): RawRequest {
   const headers: Record<string, string | number> = { ...(s.headers ?? {}) };
@@ -289,6 +364,8 @@ let arms: Arms;
 const realConnect = net.Socket.prototype.connect;
 const gatewayAnswers: Run[] = [];
 const legacyAnswers: Run[] = [];
+/** The unit types and audit rows exactly as fresh() seeds them: what a ruled write that writes nothing leaves. */
+let fixtureRows: unknown;
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-07T09:00:00.000Z") });
@@ -311,6 +388,8 @@ beforeAll(async () => {
   // One pass per arm, in order, so each arm's rate limiter sees exactly the sequence the recording saw.
   for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
   for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  fresh();
+  fixtureRows = await rowsOf();
 }, 240_000);
 
 afterAll(async () => {
@@ -360,11 +439,12 @@ describe("#105: every unit-type route through the gateway answers its Express re
     fs.writeFileSync(RECORDING, JSON.stringify({ $comment: "Written by unit-types-handover.test.ts with P2_RECORD_UNIT_TYPES=1 at the pinned ref (the last commit with GET/POST /unit-types, POST /unit-types/bulk and GET/PUT/DELETE /unit-types/:unitTypeId on Express, both mounts). Raw answers of the legacy app served directly - and, after a write marked readBack, the Owner's Units tab on the same database; Date masked; bodies base64.", scenarios: recorded }, null, 2) + "\n");
   });
 
-  it.skipIf(RECORD)("every scenario: the gateway's raw answer, its read-back and the rows it left equal the recording", () => {
+  it.skipIf(RECORD)("every scenario NOT owner-ruled: the gateway's raw answer, its read-back and the rows it left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) {
       const rec = recording.scenarios[i];
+      if (RULED[rec.name]) continue; // judged by the next test
       const got = comparable(gatewayAnswers[i].answer);
       expect({ name: rec.name, status: got.status, headers: got.headers, body: Buffer.from(got.body, "base64").toString("utf8") }).toEqual({
         name: rec.name,
@@ -375,6 +455,35 @@ describe("#105: every unit-type route through the gateway answers its Express re
       expect(got, rec.name).toEqual(rec.answer);
       if (SCENARIOS[i].readBack) expect(comparable(gatewayAnswers[i].readBack!), `${rec.name} (read-back)`).toEqual(rec.readBack);
       expect(JSON.parse(JSON.stringify(gatewayAnswers[i].rows)), rec.name).toEqual(rec.rows);
+    }
+  });
+
+  it.skipIf(RECORD)("every OWNER-RULED scenario (#146): still differs from its recording, and answers exactly its hand-written answer", () => {
+    const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
+    const names = SCENARIOS.map((s) => s.name);
+    for (const [name, ruled] of Object.entries(RULED)) {
+      expect(names, `ruled entry "${name}" names no scenario`).toContain(name);
+      expect(ruled.ruling, `ruled entry "${name}" has no ruling`).toMatch(/^7 Dec, #146 item [1-5], backlog 1[456]: /);
+      const i = at(name);
+      const rec = recording.scenarios[i];
+      const got = comparable(gatewayAnswers[i].answer);
+      // Refusal 2: an entry that no longer differs from the recording fails - a revert must remove its entry.
+      const differs =
+        got.status !== rec.answer.status ||
+        got.body !== rec.answer.body ||
+        JSON.stringify(JSON.parse(JSON.stringify(gatewayAnswers[i].rows))) !== JSON.stringify(rec.rows) ||
+        (rec.readBack !== undefined && JSON.stringify(comparable(gatewayAnswers[i].readBack!)) !== JSON.stringify(rec.readBack));
+      expect(differs, `${name}: no longer differs from the Express recording`).toBe(true);
+      // Refusal 3: it differs in exactly the ruled way.
+      expect(got.status, name).toBe(ruled.status);
+      expect(JSON.parse(Buffer.from(got.body, "base64").toString("utf8")), name).toEqual(ruled.body);
+      expect(headersBut(got.headers), `${name} (headers but Content-Length and ETag)`).toEqual(headersBut(rec.answer.headers));
+      if (ruled.readBack === "recorded") expect(comparable(gatewayAnswers[i].readBack!), `${name} (read-back)`).toEqual(rec.readBack);
+      else if (ruled.readBack) expect(charges(name), `${name} (read-back)`).toEqual(ruled.readBack);
+      if (ruled.rows === "fixture") {
+        // Nothing written: no row, no rate changed, no audit row (backlog row 16's plant reads here).
+        expect(JSON.parse(JSON.stringify(gatewayAnswers[i].rows)), `${name} (rows)`).toEqual(JSON.parse(JSON.stringify(fixtureRows)));
+      }
     }
   });
 
@@ -398,9 +507,10 @@ describe("#105: every unit-type route through the gateway answers its Express re
     for (const n of ["admin GET one 404, soft-deleted", "admin GET one 404, another company's", "admin GET one 404, no such id"]) expect(body(n), n).toEqual({ success: false, error: "Unit type not found" });
     expect(status("manager GET one 200")).toBe(200);
 
-    expect(body("admin POST 201 every field, numbers as strings, allowed Origin")).toMatchObject({ success: true, message: "Unit type created successfully", data: { name: "Studio", rooms: 1, unitSizeSm: 35.5, serviceChargeRate: 12.345, isActive: false } });
+    // #146 item 2 (ruled): "12.345" and true are refused; "" is still null and a form body's "7.5" still 7.5.
+    expect(body("admin POST 201 every field, numbers as strings, allowed Origin")).toEqual(NOT_CENTS);
     expect(body("admin POST 201 name only: every number null, isActive true").data).toMatchObject({ rooms: null, serviceChargeRate: null, isActive: true });
-    expect(body("admin POST 201 a rate of true is stored as 1 (Express behaviour, reproduced)").data.serviceChargeRate).toBe(1);
+    expect(body("admin POST 201 a rate of true is stored as 1 (Express behaviour, reproduced)")).toEqual(NOT_CENTS);
     expect(body("admin POST 201 an empty-string rate is stored as null").data.serviceChargeRate).toBeNull();
     expect(body("admin POST 201 sanitised text").data.name).toBe("A &amp; B&#x27;s &lt;Loft&gt;");
     expect(auditsAfter("admin POST 201 behind a proxy: X-Forwarded-For decides the audit row's ipAddress")[0].ipAddress).toBe("203.0.113.7");
@@ -409,26 +519,31 @@ describe("#105: every unit-type route through the gateway answers its Express re
     expect(body("admin POST 400 rate below 0")).toEqual({ success: false, error: { serviceChargeRate: ["Must be 0 or more"] } });
     for (const n of ["admin POST 400 name over 100", "admin POST 400 rooms not a whole number", "admin POST 400 body an array"]) expect(status(n), n).toBe(400);
     expect(body("admin POST 500 the audit write fails after the row")).toEqual({ success: false, error: "Failed to create unit type" });
-    expect(typesAfter("admin POST 500 the audit write fails after the row").find((t) => t.name === "Half Written")?.serviceChargeRate).toBe(33);
+    // #146 item 4 (ruled): one transaction - the failing audit write leaves no row.
+    expect(typesAfter("admin POST 500 the audit write fails after the row").find((t) => t.name === "Half Written")).toBeUndefined();
     expect(body("admin POST 403 company switched off (COMPANY_DISABLED)")).toMatchObject({ code: "COMPANY_READ_ONLY", reason: "COMPANY_DISABLED" });
     expect(body("POST 403 role TENANT on the admin mount, before the invalid body's 400").code).toBe("INSUFFICIENT_PERMISSIONS");
     expect(status("manager POST 201")).toBe(201);
     expect(body("manager POST 403 MANAGER_NO_BUILDING, before the invalid body's 400").code).toBe("MANAGER_NO_BUILDING");
 
-    expect(body("admin POST bulk 201 two rows")).toMatchObject({ success: true, message: "2 unit types created successfully", data: { errors: [] } });
-    expect(body("admin POST bulk 201 two rows").data.created.map((t: UnitTypeRow) => [t.name, t.serviceChargeRate])).toEqual([["Bulk A", 10], ["Bulk B", 5]]);
+    // #146 item 2 (ruled): [5] is not a rate, so the batch is refused whole, as any item's bad field refuses it.
+    expect(body("admin POST bulk 201 two rows")).toEqual({ success: false, error: { items: [STRICT_RATE] } });
     expect(body("admin POST bulk 207 one stored, one twice in the batch (case folded), one new")).toMatchObject({
       success: true,
       message: "Created 1 unit type; 2 failed",
       data: { errors: [{ index: 0, name: "shop", error: "A unit type with this name already exists for your company." }, { index: 2, name: "FRESH", error: "Duplicate name in this batch (same as row 2)" }] },
     });
     expect(status("admin POST bulk 207 one stored, one twice in the batch (case folded), one new")).toBe(207);
+    // #146 item 3: the batch reads live names only now, but this fake's index is MongoDB's (every row), so the create
+    // still meets P2002 here - see RULED's note. PostgreSQL's live-row index makes it 201 there.
     expect(status("admin POST bulk 409 only a soft-deleted type's name")).toBe(409);
     expect(body("admin POST bulk 409 only a soft-deleted type's name")).toMatchObject({ success: false, data: { created: [] }, error: "A unit type with this name already exists for your company." });
+    // #146 item 5 (ruled): one transaction per item - the item whose audit write fails is listed once, as failed, with no row.
     const half = body("admin POST bulk 207 the audit write fails after the row: listed created AND failed");
-    expect(status("admin POST bulk 207 the audit write fails after the row: listed created AND failed")).toBe(207);
-    expect(half.data.created.map((t: UnitTypeRow) => t.name)).toEqual(["Half Bulk"]);
+    expect(status("admin POST bulk 207 the audit write fails after the row: listed created AND failed")).toBe(409);
+    expect(half.data.created).toEqual([]);
     expect(half.data.errors).toEqual([{ index: 0, name: "Half Bulk", error: "Failed to create this unit type" }]);
+    expect(typesAfter("admin POST bulk 207 the audit write fails after the row: listed created AND failed").find((t) => t.name === "Half Bulk")).toBeUndefined();
     expect(status("admin POST bulk 400 no items")).toBe(400);
     expect(status("admin POST bulk 400 an item's rate below 0")).toBe(400);
     expect(status("manager POST bulk 201")).toBe(201);
@@ -444,6 +559,7 @@ describe("#105: every unit-type route through the gateway answers its Express re
     expect(charges("admin PUT 200 the Shop rate cleared with an empty string, read back as NONE").S1).toEqual({ amount: null, source: "NONE", override: null, unitTypeRate: null });
     expect(charges("admin PUT 200 the 3+1 rate changed: its Unit's own override still wins").B1).toEqual({ amount: 99, source: "OVERRIDE", override: 99, unitTypeRate: 0 });
     expect(charges("manager PUT 200 the 2+1 rate, read back in the manager's Units tab").A1).toEqual({ amount: 21.25, source: "UNIT_TYPE", override: null, unitTypeRate: 21.25 });
+    // #146 item 1 (ruled): the Shop is not deleted while S1 uses it, so S1 still charges its rate - as a live type now.
     expect(charges("admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back").S1).toEqual({ amount: 15, source: "UNIT_TYPE", override: null, unitTypeRate: 15 });
 
     expect(body("admin PUT 200 every field, nulls written").data).toMatchObject({ name: "Three Bed", rooms: null, bathrooms: 3, unitSizeSm: null, isActive: false, serviceChargeRate: 30 });
@@ -453,23 +569,30 @@ describe("#105: every unit-type route through the gateway answers its Express re
     expect(body("admin PUT 409 rename onto another type's name")).toEqual({ success: false, error: "A unit type with this name already exists for your company." });
     expect(status("admin PUT 404 soft-deleted")).toBe(404);
     expect(status("admin PUT 404 another company's")).toBe(404);
+    // #146 item 4 (ruled): one transaction - the failing audit write leaves the rate as it was.
     expect(body("admin PUT 500 the audit write fails after the change")).toEqual({ success: false, error: "Failed to update unit type" });
-    expect(typesAfter("admin PUT 500 the audit write fails after the change").find((t) => t.id === T_21)?.serviceChargeRate).toBe(66);
+    expect(typesAfter("admin PUT 500 the audit write fails after the change").find((t) => t.id === T_21)?.serviceChargeRate).toBe(20);
+    expect(auditsAfter("admin PUT 500 the audit write fails after the change")).toEqual([]);
+    // #146 item 2 (ruled), F1: a sub-cent rate on PUT is refused and the 2+1 keeps 20.
+    const subCent = "admin PUT 200 a sub-cent rate is stored as given (12.345), read back in the Owner's Units tab (#146 F1)";
+    expect(body(subCent)).toEqual(NOT_CENTS);
+    expect(typesAfter(subCent).find((t) => t.id === T_21)?.serviceChargeRate).toBe(20);
     expect(status("PUT 401 no token")).toBe(401);
     expect(body("PUT 403 role GLOBAL_ADMIN on the admin mount, before the invalid body's 400").code).toBe("INSUFFICIENT_PERMISSIONS");
     expect(body("manager PUT 403 company switched off").reason).toBe("COMPANY_DISABLED");
 
-    expect(body("admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back")).toEqual({ success: true, message: "Unit type deleted successfully" });
-    expect(typesAfter("admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back").find((t) => t.id === T_SHOP)).toMatchObject({ isDeleted: true, isActive: false, serviceChargeRate: 15 });
-    expect(auditsAfter("admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back").map((a) => [a.action, a.entityId])).toEqual([["DELETE", T_SHOP]]);
+    // #146 item 1 (ruled): a type live Units use is refused 409 with their number, and nothing is written.
+    expect(body("admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back")).toEqual(inUse(1));
+    expect(typesAfter("admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back").find((t) => t.id === T_SHOP)).toMatchObject({ isDeleted: false, isActive: true, serviceChargeRate: 15 });
+    expect(auditsAfter("admin DELETE 200 the Shop type: its Units still charge its rate (T4), read back")).toEqual([]);
     expect(status("admin DELETE 200, a body is ignored")).toBe(200);
     expect(status("admin DELETE 404 already deleted")).toBe(404);
     expect(status("admin DELETE 404 another company's")).toBe(404);
-    expect(body("admin DELETE 500 the audit write fails after the row is marked deleted")).toEqual({ success: false, error: "Failed to delete unit type" });
-    expect(typesAfter("admin DELETE 500 the audit write fails after the row is marked deleted").find((t) => t.id === T_21)?.isDeleted).toBe(true);
+    expect(body("admin DELETE 500 the audit write fails after the row is marked deleted")).toEqual(inUse(1));
+    expect(typesAfter("admin DELETE 500 the audit write fails after the row is marked deleted").find((t) => t.id === T_21)?.isDeleted).toBe(false);
     expect(status("admin DELETE 403 company switched off")).toBe(403);
     expect(body("DELETE 401 bad signature").code).toBe("INVALID_TOKEN");
-    expect(status("manager DELETE 200")).toBe(200);
+    expect(body("manager DELETE 200")).toEqual(inUse(1));
     expect(body("manager DELETE 404 BUILDING_NOT_FOUND").code).toBe("BUILDING_NOT_FOUND");
 
     expect(status("trailing slash and upper case reach GET /unit-types")).toBe(200);
