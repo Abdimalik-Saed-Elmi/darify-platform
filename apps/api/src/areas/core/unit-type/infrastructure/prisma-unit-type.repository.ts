@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { unitTypeNameTaken, type NewUnitType, type UnitTypePatch, type UnitTypeRecord } from "../domain/unit-type";
 import type { UnitTypeRepository } from "../application/unit-type-ports";
@@ -11,16 +12,21 @@ import type { UnitTypeRepository } from "../application/unit-type-ports";
  * Each method is the Express handler's own Prisma call, unchanged (UnitTypeCompanyController.ts at the pinned
  * ref), so the same query reaches the same client on MongoDB and on PostgreSQL alike. serviceChargeRate - the
  * Management Charge rate, money - is passed through as given: no rounding, no conversion (#105).
+ *
+ * #146: the rows are read and written through the client this repository is bound to - the process's client, or a
+ * write's TRANSACTION client (unit-type.transactions.ts), so the row and its audit row are one transaction.
  */
+export type UnitTypeDb = Pick<Prisma.TransactionClient, "unitType" | "unit">;
 const isUniqueConstraintViolation = (e: unknown): boolean =>
   typeof e === "object" && e !== null && "code" in e && (e as { code: string }).code === "P2002";
 
-@Injectable()
-export class PrismaUnitTypeRepository implements UnitTypeRepository {
+export class UnitTypeRows implements UnitTypeRepository {
+  constructor(private readonly db: UnitTypeDb) {}
+
   /** createCompanyUnitType's and createCompanyUnitTypesBulk's create: every key, in the handlers' order. */
   async create(input: NewUnitType): Promise<UnitTypeRecord> {
     try {
-      return (await prisma.unitType.create({
+      return (await this.db.unitType.create({
         data: {
           name: input.name,
           rooms: input.rooms,
@@ -40,16 +46,21 @@ export class PrismaUnitTypeRepository implements UnitTypeRepository {
     }
   }
 
-  /** createCompanyUnitTypesBulk's pre-read: EVERY row of the Company - no isDeleted filter, as the handler read it. */
+  /** The batch's pre-read: the Company's LIVE names (#146 item 3; Express read every row, deleted ones included). */
   async namesOfCompany(companyId: string): Promise<string[]> {
-    const rows = await prisma.unitType.findMany({ where: { companyId }, select: { name: true } });
+    const rows = await this.db.unitType.findMany({ where: { companyId, isDeleted: false }, select: { name: true } });
     return rows.map((row) => row.name);
+  }
+
+  /** #146 item 1: the live Units (isDeleted false) of the Company on this type - the same "live" as production count 5. */
+  async countLiveUnits(companyId: string, unitTypeId: string): Promise<number> {
+    return this.db.unit.count({ where: { companyId, unitTypeId, isDeleted: false } });
   }
 
   /** listCompanyUnitTypes: the Company's live rows, optionally by isActive, searched in the name case-insensitively, by name, paged. */
   async list(query: { companyId: string; isActive?: boolean; search?: string; skip: number; take: number }): Promise<UnitTypeRecord[]> {
     const { companyId, isActive, search, skip, take } = query;
-    return (await prisma.unitType.findMany({
+    return (await this.db.unitType.findMany({
       where: {
         companyId,
         isDeleted: false,
@@ -64,13 +75,13 @@ export class PrismaUnitTypeRepository implements UnitTypeRepository {
 
   /** getCompanyUnitTypeById's, updateCompanyUnitType's and deleteCompanyUnitType's lookup: a live row of the Company. */
   async findLive(companyId: string, unitTypeId: string): Promise<UnitTypeRecord | null> {
-    return (await prisma.unitType.findFirst({ where: { id: unitTypeId, companyId, isDeleted: false } })) as UnitTypeRecord | null;
+    return (await this.db.unitType.findFirst({ where: { id: unitTypeId, companyId, isDeleted: false } })) as UnitTypeRecord | null;
   }
 
   /** updateCompanyUnitType's write: exactly the keys given, in the handler's order. */
   async update(unitTypeId: string, patch: UnitTypePatch): Promise<UnitTypeRecord> {
     try {
-      return (await prisma.unitType.update({
+      return (await this.db.unitType.update({
         where: { id: unitTypeId },
         data: {
           ...(patch.name !== undefined && { name: patch.name }),
@@ -91,6 +102,14 @@ export class PrismaUnitTypeRepository implements UnitTypeRepository {
 
   /** deleteCompanyUnitType's write: marked deleted and inactive, never removed. */
   async softDelete(unitTypeId: string): Promise<void> {
-    await prisma.unitType.update({ where: { id: unitTypeId }, data: { isDeleted: true, isActive: false } });
+    await this.db.unitType.update({ where: { id: unitTypeId }, data: { isDeleted: true, isActive: false } });
+  }
+}
+
+/** The repository on the process's own client, for a caller outside a transaction (the reads, the batch's pre-read). */
+@Injectable()
+export class PrismaUnitTypeRepository extends UnitTypeRows {
+  constructor() {
+    super(prisma);
   }
 }
