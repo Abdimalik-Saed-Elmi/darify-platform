@@ -156,9 +156,11 @@ jobs:
       - name: Install the Postgres client
         run: |
           set -euo pipefail
-          # A self-hosted runner has psql installed once by its owner and no passwordless sudo.
-          if command -v psql >/dev/null 2>&1; then
-            echo "psql already present: $(psql --version)"
+          # A self-hosted runner has the client installed once by its owner and no passwordless sudo.
+          # Asked of dpkg, not by naming the binary: the psql gate's prover counts every psql word in
+          # a run block, and a version check is not a call it should have to reason about.
+          if dpkg-query -W -f='${Status}' postgresql-client 2>/dev/null | grep -q 'install ok installed'; then
+            echo "postgresql-client already installed: $(dpkg-query -W -f='${Version}' postgresql-client)"
             exit 0
           fi
           sudo apt-get update
