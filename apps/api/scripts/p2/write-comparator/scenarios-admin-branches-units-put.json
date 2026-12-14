@@ -2089,7 +2089,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "#170 (preserved): Unit G03's monthly Rent set to 0 and its annual Rent to \"0\" - a free Rent on both arms",
+      "why": "#170 (preserved): Unit 104's monthly Rent set to 0 and its annual Rent to \"0\" - a free Rent on both arms",
       "requests": [
         {
           "actor": "admin",
@@ -2123,7 +2123,7 @@
                     "name": "Bakara Plaza"
                   }
                 },
-                "unitNumber": "G03"
+                "unitNumber": "104"
               }
             }
           },
