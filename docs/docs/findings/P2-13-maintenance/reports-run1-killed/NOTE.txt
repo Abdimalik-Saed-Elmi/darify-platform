@@ -1,0 +1,1 @@
+Run 1 of the comparator, stopped by the host for low memory (Claude Code reaped the background job) during admin-post, after both arms had booted. Kept as left and not judged. Its recorded PIDs (arms 11772, 13812; mongod 17532) were stopped by hand. Re-run once from nothing into ../reports/.

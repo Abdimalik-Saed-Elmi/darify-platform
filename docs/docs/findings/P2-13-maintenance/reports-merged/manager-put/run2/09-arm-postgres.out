@@ -1,0 +1,81 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w163 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 14583300452f7d787b3b7fe645c393a716acad9e clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4994
+[12:00:00 PM] POST /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests 201 94.609ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/cmxml43an0001upxwmawcor5e 200 55.513ms
+[12:00:00 PM] POST /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests 201 34.970ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/cmxml451l0005upxwkw5tdwun 200 33.780ms
+[12:00:00 PM] POST /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests 201 34.974ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/cmxml46q80009upxw4yrzmvx8 200 34.134ms
+[12:00:00 PM] POST /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests 201 37.319ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/cmxml48d5000dupxwo50r6jsn 200 33.759ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e 200 40.155ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 22.800ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 20.859ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8 404 16.327ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8 403 15.921ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 14.173ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 14.357ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 13.939ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 13.962ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 14.128ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 14.880ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 18.358ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 16.308ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 13.972ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 14.205ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 13.596ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 400 13.624ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 0.440ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 1.589ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 1.480ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.445ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 0.595ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 5.163ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 4.462ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 500 2.457ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 6.502ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 9.381ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 11.784ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 10.597ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 5.909ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 11.393ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 12.868ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 11.801ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 12.003ms
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 404 14.291ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating maintenance request:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w163\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/manager/buildings/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests 500 33.071ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating maintenance request:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w163\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/manager/maintenance-requests/cmxml64b5000iupxwuap7m6eh 500 28.876ms

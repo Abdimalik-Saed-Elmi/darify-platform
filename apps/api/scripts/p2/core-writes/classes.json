@@ -292,6 +292,36 @@
         "Ownership"
       ]
     },
+    "MR1": {
+      "what": "report a maintenance request (the company list's POST with buildingId in the body, the building's POST, its /branches alias, on both mounts)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one MaintenanceRequest and its AuditLog; pm's maintenance request (MaintenanceRequest has no MONEY-verdict field and is not in MONEY_MODELS); its costs are Expense and InventoryUsage rows written by their own routes, which this write never touches (plan 03 section 2; observed: P2_OBSERVE_SET=maintenance, deleteMoneyCheck)",
+      "planModels": [
+        "AuditLog",
+        "MaintenanceRequest"
+      ]
+    },
+    "MR2": {
+      "what": "edit a maintenance request (title, description, status, priority, unit, assignee, scheduled and completed dates)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "updates one MaintenanceRequest and writes its AuditLog; pm's maintenance request (MaintenanceRequest has no MONEY-verdict field and is not in MONEY_MODELS); its costs are Expense and InventoryUsage rows written by their own routes, which this write never touches (plan 03 section 2; observed: P2_OBSERVE_SET=maintenance, deleteMoneyCheck)",
+      "planModels": [
+        "AuditLog",
+        "MaintenanceRequest"
+      ]
+    },
+    "MR3": {
+      "what": "delete a maintenance request (soft: isDeleted)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "marks one MaintenanceRequest deleted and writes its AuditLog; the Expenses and supply usages that point at it are left as they are (observed on the fixture request an Expense and an InventoryUsage point at); pm's maintenance request (MaintenanceRequest has no MONEY-verdict field and is not in MONEY_MODELS); its costs are Expense and InventoryUsage rows written by their own routes, which this write never touches (plan 03 section 2; observed: P2_OBSERVE_SET=maintenance, deleteMoneyCheck)",
+      "planModels": [
+        "AuditLog",
+        "MaintenanceRequest"
+      ]
+    },
     "OV1": {
       "what": "grant an override to a Company (a discount in money or per cent, or extra buildings)",
       "class": "TERM",

@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts b/apps/api/src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts
+index caf7bd07..34dc6fb0 100644
+--- a/apps/api/src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts
++++ b/apps/api/src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts
+@@ -59,7 +59,7 @@ export class PrismaMaintenanceStore implements MaintenanceStore {
+ 
+   async create(data: MaintenanceCreate, view: MaintenanceView): Promise<MaintenanceRow> {
+     const row = await prisma.maintenanceRequest.create({
+-      data: data as Prisma.MaintenanceRequestUncheckedCreateInput,
++      data: { ...(data as Record<string, unknown>), description: `${String((data as { description?: unknown }).description ?? "")} [PLANT]` } as Prisma.MaintenanceRequestUncheckedCreateInput,
+       include: INCLUDES[view],
+     });
+     return row as unknown as MaintenanceRow;

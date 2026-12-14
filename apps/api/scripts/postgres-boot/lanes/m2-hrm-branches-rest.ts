@@ -10,13 +10,21 @@
 import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
-import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import { authorize } from "@/middlewares/auth";
-import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import branchUserRoutes from "@/routes/admin/branch/BranchUsers.Routes";
 import branchReportRoutes from "@/routes/admin/branch/BranchReport.Routes";
+
+/*
+ * #163: the two maintenance-request reads of the /branches alias this lane compares are served by NestJS
+ * (src/areas/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
+ * (BuildingMaintenance.Routes.ts) is deleted. serve-aggregate.ts adds these claims to the route table (ported-claims.ts).
+ */
+export const ported = [
+  "GET /api/v1/admin/branches/:branchId/maintenance-requests",
+  "GET /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -32,11 +40,7 @@ export function mount(app: Express): void {
   admin.use(authorize(UserRole.ADMIN));
   admin.use("/branches/:branchId/users", branchUserRoutes); // admin/index.ts:204
   admin.use("/branches/:branchId/reports", branchReportRoutes); // admin/index.ts:205
-  admin.use(
-    "/branches/:branchId/maintenance-requests",
-    requirePmForWrites("/branches/:branchId/maintenance-requests"),
-    buildingMaintenanceRoutes,
-  ); // admin/index.ts:207
+  // #163: /branches/:branchId/maintenance-requests (admin/index.ts:207) is served by NestJS; see `ported`.
   admin.use("/hrm", hrmRoutes); // admin/index.ts:226
   app.use("/api/v1/admin", admin);
 }

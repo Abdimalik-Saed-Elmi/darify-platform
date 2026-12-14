@@ -12,13 +12,29 @@ import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
-import maintenanceCompanyRoutes from "@/routes/admin/maintenance/MaintenanceCompany.Routes";
 import supplierRoutes from "@/routes/admin/supplier/Supplier.Routes";
 import supplierAccountRoutes from "@/routes/admin/supplier/SupplierAccount.Routes";
 import reservationRoutes from "@/routes/admin/lease/Reservation.Routes";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import { listTenantMaintenanceRequests } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerMaintenanceById, listPropertyOwnerMaintenanceRequests } from "@/controller/property-owner/PropertyOwnerController";
+
+/*
+ * #163: THE SIX MAINTENANCE-REQUEST READS OF THE ADMIN AND MANAGER MOUNTS THIS LANE COMPARES, NOW SERVED BY NESTJS
+ * (src/areas/pm/maintenance, through src/routes/nest/ported-routes.ts). Their Express router
+ * (MaintenanceCompany.Routes.ts) is deleted; serve-aggregate.ts serves them behind this harness's header
+ * authentication and the mounts' own guards (the pm write gate on the admin mount, a pass-through for a GET) and adds
+ * these claims to the route table (ported-claims.ts). So the lane's table, and its comparator's request plan, are
+ * what they were. The tenant and property-owner reads are not the module's and stay mounted below.
+ */
+export const ported = [
+  "GET /api/v1/admin/maintenance-requests",
+  "GET /api/v1/admin/maintenance-requests/:maintenanceId",
+  "GET /api/v1/admin/maintenance-requests/:maintenanceId/costs",
+  "GET /api/v1/manager/maintenance-requests",
+  "GET /api/v1/manager/maintenance-requests/:maintenanceId",
+  "GET /api/v1/manager/maintenance-requests/:maintenanceId/costs",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -37,7 +53,7 @@ export function mount(app: Express): void {
   admin.use(requireWritableCompany);
   admin.use(authorize(UserRole.ADMIN));
   admin.use("/reservations", requirePmForWrites("/reservations"), reservationRoutes);
-  admin.use("/maintenance-requests", requirePmForWrites("/maintenance-requests"), maintenanceCompanyRoutes);
+  // #163: /maintenance-requests is served by NestJS; see `ported`.
   admin.use("/pm/buildings/:buildingId", requirePmForWrites("/pm/buildings/:buildingId"), pmBuildingAttachmentRoutes);
   admin.use("/suppliers", supplierRoutes);
   admin.use("/supplier-accounts", supplierAccountRoutes);
@@ -48,7 +64,7 @@ export function mount(app: Express): void {
   manager.use(requireWritableCompany);
   manager.use(checkRole([UserRole.MANAGER]));
   manager.use(requireManagerScope);
-  manager.use("/maintenance-requests", maintenanceCompanyRoutes);
+  // #163: /maintenance-requests is served by NestJS; see `ported`.
   manager.use("/suppliers", supplierRoutes);
   app.use("/api/v1/manager", manager);
 

@@ -12,7 +12,6 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
-import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
@@ -21,9 +20,18 @@ import { getPropertyOwnerUnitById, listPropertyOwnerUnits } from "@/controller/p
 import { getUnitBillingContext, getUnitPendingBills, listMyUtilityCompanies, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
 import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
 
+/*
+ * #163: the two maintenance-request reads of /manager/buildings/:buildingId this lane compares are served by NestJS
+ * (src/areas/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
+ * (BuildingMaintenance.Routes.ts) is deleted. serve-aggregate.ts adds these claims to the route table (ported-claims.ts).
+ */
+export const ported = [
+  "GET /api/v1/manager/buildings/:buildingId/maintenance-requests",
+  "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+] as const;
+
 export function mount(app: Express): void {
   // ---- the manager portal, in Manager.Routes.ts's own middleware order and mount order -----
-  // buildingMaintenanceRoutes is pm's, in its own file BuildingMaintenance.Routes.ts (#121), not a module router file.
   const manager = Router();
   manager.use(requireWritableCompany);
   manager.use(checkRole([UserRole.MANAGER]));
@@ -33,7 +41,7 @@ export function mount(app: Express): void {
   manager.use("/units/:unitId/assignment", unitAssignmentRoutes);
   manager.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
   manager.use("/owners", ownerRoutes);
-  manager.use("/buildings/:buildingId/maintenance-requests", buildingMaintenanceRoutes);
+  // #163: /buildings/:buildingId/maintenance-requests is served by NestJS; see `ported`.
   manager.use("/units-of-measure", unitsOfMeasureRoutes);
   app.use("/api/v1/manager", manager);
 

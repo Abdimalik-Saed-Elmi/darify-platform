@@ -1,0 +1,9 @@
+Resume attempt A of the comparator (ONLY = the nine routes left by ../reports/NOTE.txt), at head e9d50cda, pin c2020103
+(trees.txt). Killed by host memory pressure during admin-buildings-delete: run 1 had both arms started (pids holds
+arm-mongo 1760, arm-postgres 7956; run1/pids mongod 14316) and wrote no report; run2/ is empty. None of those PIDs was
+alive on 14 Dec when checked by PID before the run of record.
+
+Kept as left and NOT judged. It finished two routes (verdicts.json, written at the kill without a closing bracket):
+admin-buildings-post and admin-buildings-put, each run 1 PASS, run 2 PASS, cmp 0. Those two results are not the
+evidence for the PR: they ran at the pre-merge head. The run of record is ../reports-merged/, all fifteen routes at
+the head that contains origin/main 5523b184.

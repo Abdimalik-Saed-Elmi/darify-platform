@@ -8,7 +8,6 @@
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import { Router, type Express } from "express";
-import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
@@ -19,6 +18,16 @@ import globalBillingRoutes from "@/routes/global/billingRoutes";
 import * as coreAdminCompanyController from "@/controller/global/company/CompanyController";
 import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyProfileController";
 
+/*
+ * #163: the two maintenance-request reads of /admin/buildings/:buildingId this lane compares are served by NestJS
+ * (src/areas/pm/maintenance, through src/routes/nest/ported-routes.ts); their Express router
+ * (BuildingMaintenance.Routes.ts) is deleted. serve-aggregate.ts adds these claims to the route table (ported-claims.ts).
+ */
+export const ported = [
+  "GET /api/v1/admin/buildings/:buildingId/maintenance-requests",
+  "GET /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+] as const;
+
 export function mount(app: Express): void {
   /*
    * M2 lane `m2-core-admin`, PORTED BY TICKET 66 from origin/m2-core-admin-retake-0735 (6002c6a3): each
@@ -26,8 +35,7 @@ export function mount(app: Express): void {
    * replaced, by the header middleware every lane uses). Paths: routes/admin/index.ts:148-219 and
    * routes/global/index.ts:56-67.
    *
-   * buildingMaintenanceRoutes is pm's maintenance router, in its own file BuildingMaintenance.Routes.ts
-   * (#121 moved it out of the module's Building.Routes.ts), so this half loads no module router file.
+   * #163: buildingMaintenanceRoutes (pm's maintenance router) is deleted; its reads are NestJS's (`ported`).
    */
   app.use("/api/v1/admin/units/:unitId/leases", requirePmForWrites("/units/:unitId/leases"), leaseUnderUnitRoutes);
   app.use("/api/v1/admin/units/:unitId/reservations", requirePmForWrites("/units/:unitId/reservations"), reservationUnderUnitRoutes);
@@ -37,11 +45,7 @@ export function mount(app: Express): void {
   app.use("/api/v1/admin/owners", ownerRoutes);
   app.use("/api/v1/admin/units-of-measure", unitsOfMeasureRoutes);
 
-  app.use(
-    "/api/v1/admin/buildings/:buildingId/maintenance-requests",
-    requirePmForWrites("/buildings/:buildingId/maintenance-requests"),
-    buildingMaintenanceRoutes,
-  );
+  // #163: /buildings/:buildingId/maintenance-requests is served by NestJS; see `ported`.
 
   app.use("/api/v1/global/companies", globalBillingRoutes);
 

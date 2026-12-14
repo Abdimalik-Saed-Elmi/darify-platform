@@ -4242,6 +4242,790 @@
       ],
       "outboundCallsRefused": []
     },
+    "POST /api/v1/admin/maintenance-requests": {
+      "order": 2001,
+      "as": "admin",
+      "request": {
+        "buildingId": "<hodan>",
+        "title": "P2-13 Observed A",
+        "description": "observed",
+        "priority": "HIGH"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "description",
+            "isDeleted",
+            "priority",
+            "reportedAt",
+            "reportedById",
+            "status",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/maintenance-requests/:maintenanceId": {
+      "order": 2002,
+      "as": "admin",
+      "request": {
+        "status": "IN_PROGRESS",
+        "assignedToId": "<admin>"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "assignedToId",
+            "status",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/maintenance-requests/:maintenanceId": {
+      "order": 2003,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/buildings/:buildingId/maintenance-requests": {
+      "order": 2004,
+      "as": "admin",
+      "request": {
+        "title": "P2-13 Observed B",
+        "priority": "LOW"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "description",
+            "isDeleted",
+            "priority",
+            "reportedAt",
+            "reportedById",
+            "status",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId": {
+      "order": 2005,
+      "as": "admin",
+      "request": {
+        "status": "COMPLETED",
+        "completedAt": "2026-12-01T00:00:00.000Z"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "completedAt",
+            "status",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId": {
+      "order": 2006,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/branches/:branchId/maintenance-requests": {
+      "order": 2007,
+      "as": "admin",
+      "request": {
+        "title": "P2-13 Observed C"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "description",
+            "isDeleted",
+            "priority",
+            "reportedAt",
+            "reportedById",
+            "status",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId": {
+      "order": 2008,
+      "as": "admin",
+      "request": {
+        "title": "P2-13 Observed C, renamed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId": {
+      "order": 2009,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/maintenance-requests": {
+      "order": 2010,
+      "as": "manager",
+      "request": {
+        "buildingId": "<waberi>",
+        "title": "P2-13 Observed D"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "description",
+            "isDeleted",
+            "priority",
+            "reportedAt",
+            "reportedById",
+            "status",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/maintenance-requests/:maintenanceId": {
+      "order": 2011,
+      "as": "manager",
+      "request": {
+        "priority": "URGENT"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "priority",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/maintenance-requests/:maintenanceId": {
+      "order": 2012,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/buildings/:buildingId/maintenance-requests": {
+      "order": 2013,
+      "as": "manager",
+      "request": {
+        "title": "P2-13 Observed E"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "description",
+            "isDeleted",
+            "priority",
+            "reportedAt",
+            "reportedById",
+            "status",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId": {
+      "order": 2014,
+      "as": "manager",
+      "request": {
+        "status": "CANCELLED"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "status",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId": {
+      "order": 2015,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "MaintenanceRequest",
+          "collection": "MaintenanceRequest",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
     "POST /api/v1/global/selling/:companyId/overrides": {
       "order": 2001,
       "as": "global",
@@ -4384,6 +5168,73 @@
       {
         "step": "Bakara Plaza put into sales (money route, Express)",
         "status": 201
+      }
+    ]
+  },
+  "maintenance": {
+    "$comment": "#163 (P2-13): pm's maintenance-request writes, observed in a run of their own (P2_OBSERVE_SET=maintenance) and merged here; their orders start at 2001. deleteMoneyCheck: for each DELETE, the Expense, InventoryUsage and StockBatchDraw rows that point at the request it deletes (read before it ran), and which of those models the DELETE changed (none may).",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    },
+    "deleteMoneyCheck": [
+      {
+        "key": "DELETE /api/v1/admin/maintenance-requests/:maintenanceId",
+        "status": 200,
+        "rowsPointingAtTheDeletedRequest": {
+          "Expense": 1,
+          "InventoryUsage": 1,
+          "StockBatchDraw": 1
+        },
+        "moneyModelsChanged": []
+      },
+      {
+        "key": "DELETE /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+        "status": 200,
+        "rowsPointingAtTheDeletedRequest": {
+          "Expense": 0,
+          "InventoryUsage": 0,
+          "StockBatchDraw": 0
+        },
+        "moneyModelsChanged": []
+      },
+      {
+        "key": "DELETE /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+        "status": 200,
+        "rowsPointingAtTheDeletedRequest": {
+          "Expense": 0,
+          "InventoryUsage": 0,
+          "StockBatchDraw": 0
+        },
+        "moneyModelsChanged": []
+      },
+      {
+        "key": "DELETE /api/v1/manager/maintenance-requests/:maintenanceId",
+        "status": 200,
+        "rowsPointingAtTheDeletedRequest": {
+          "Expense": 0,
+          "InventoryUsage": 0,
+          "StockBatchDraw": 0
+        },
+        "moneyModelsChanged": []
+      },
+      {
+        "key": "DELETE /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+        "status": 200,
+        "rowsPointingAtTheDeletedRequest": {
+          "Expense": 0,
+          "InventoryUsage": 0,
+          "StockBatchDraw": 0
+        },
+        "moneyModelsChanged": []
       }
     ]
   },
