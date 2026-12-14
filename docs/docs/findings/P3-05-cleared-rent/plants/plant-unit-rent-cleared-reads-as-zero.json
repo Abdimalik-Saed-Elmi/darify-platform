@@ -1,0 +1,27 @@
+{
+  "plant": "unit-rent-cleared-reads-as-zero",
+  "rule": "#170: a Unit's cleared Rent (\"\") read as 0 on create, bulk create and PUT (Express)",
+  "file": "apps/api/src/validation/admin/building/BuildingValidation.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 8,
+  "numPassedTests": 58,
+  "failedTests": [
+    "create: \"\" stores no Rent on the Unit or its RentalProfile; \"0\" and 0 store a free Rent",
+    "bulk create: \"\" in the defaults and in a row stores no Rent; an explicit 0 stays 0",
+    "PUT: clearing a Rent with \"\" sets it to null on the Unit and its RentalProfile; 0 sets a free Rent",
+    "monthlyRent: \"\" is null on update, and on create, a batch's defaults and a row it writes no rent",
+    "dailyRent: \"\" is null on update, and on create, a batch's defaults and a row it writes no rent",
+    "weeklyRent: \"\" is null on update, and on create, a batch's defaults and a row it writes no rent",
+    "biAnnualRent: \"\" is null on update, and on create, a batch's defaults and a row it writes no rent",
+    "annualRent: \"\" is null on update, and on create, a batch's defaults and a row it writes no rent"
+  ],
+  "reverted": true,
+  "hashObject": "daf6ed7b03850f0fceca030713785f0c2e2d430f",
+  "headBlob": "daf6ed7b03850f0fceca030713785f0c2e2d430f",
+  "tests": [
+    "src/areas/core/unit/unit-rulings.postgres.test.ts",
+    "src/validation/admin/building/BuildingValidation.strict-money.test.ts"
+  ],
+  "head": "44c3ff0194afe2c8ffdf7ecf3ded2d4281d42363"
+}
