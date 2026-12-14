@@ -12,7 +12,6 @@ import branchRoutes from "./branch/Branch.Routes";
 import branchUserRoutes from "./branch/BranchUsers.Routes";
 import branchReportRoutes from "./branch/BranchReport.Routes";
 import { buildingCoreRoutes } from "./building/Building.Routes";
-import { buildingMaintenanceRoutes } from "./building/BuildingMaintenance.Routes";
 import ownershipUnderUnitRoutes from "./unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "./unit/OwnershipById.Routes";
 import { unitHandoverRoutes, unitHistoryRoutes } from "./unit/UnitHandover.Routes"; // brief 8 section I
@@ -24,7 +23,6 @@ import {
   feeSettingsRouter as unitFeeSettingsRoutes,
 } from "./owner/UnitOwnerExtras.Routes";
 import { ownerPaymentsRouter } from "./owner/UnitAssignment.Routes";
-import maintenanceCompanyRoutes from "./maintenance/MaintenanceCompany.Routes";
 import expenseRoutes from "./expense/Expense.Routes";
 import inventoryRoutes from "./inventory/Inventory.Routes";
 import unitsOfMeasureRoutes from "./inventory/UnitsOfMeasure.Routes";
@@ -169,7 +167,8 @@ adminRoutes.use("/reservations", requirePmForWrites("/reservations"), reservatio
 adminRoutes.use("/tenants", requirePmForWrites("/tenants"), tenantRoutes);
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
-adminRoutes.use("/maintenance-requests", requirePmForWrites("/maintenance-requests"), maintenanceCompanyRoutes);
+// #163: /maintenance-requests is served by NestJS (src/routes/nest/ported-routes.ts), every route of it, behind
+// the same requirePmForWrites("/maintenance-requests").
 adminRoutes.use("/sms", smsAdminRoutes);
 adminRoutes.use("/messages", outboundMessageRoutes);
 adminRoutes.use("/communication", communicationAdminRoutes);
@@ -190,17 +189,13 @@ adminRoutes.use("/pm/buildings/:buildingId", requirePmForWrites("/pm/buildings/:
 // Building module (canonical)
 adminRoutes.use("/buildings", buildingCoreRoutes);
 // #108: /buildings/:buildingId/units is served by NestJS, every route of it.
-adminRoutes.use(
-  "/buildings/:buildingId/maintenance-requests", requirePmForWrites("/buildings/:buildingId/maintenance-requests"), buildingMaintenanceRoutes
-);
+// #163: /buildings/:buildingId/maintenance-requests is served by NestJS, every route of it, behind the same pm write gate.
 
 // Branch management routes (legacy alias → same handlers / nested resources)
 adminRoutes.use("/branches/:branchId/users", branchUserRoutes);
 adminRoutes.use("/branches/:branchId/reports", branchReportRoutes);
 // #108: /branches/:branchId/units (the legacy alias) is served by NestJS, every route of it.
-adminRoutes.use(
-  "/branches/:branchId/maintenance-requests", requirePmForWrites("/branches/:branchId/maintenance-requests"), buildingMaintenanceRoutes
-);
+// #163: /branches/:branchId/maintenance-requests (the legacy alias) is served by NestJS, every route of it, behind the same pm write gate.
 adminRoutes.use("/branches", branchRoutes);
 
 // Company settings routes (admin only) - now with modular structure

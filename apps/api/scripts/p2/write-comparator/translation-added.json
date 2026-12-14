@@ -81,6 +81,9 @@
     "UnitEvent": {
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
     },
+    "MaintenanceRequest": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
     "CompanyOverride": {
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#153: the planted rows carry their MongoDB _id, as the import would)"
     }

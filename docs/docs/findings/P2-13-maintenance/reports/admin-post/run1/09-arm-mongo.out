@@ -1,0 +1,34 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27825 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git c2020103c489a08d5fd5977dd0170db680ff7b66 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4993
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 404 1704.122ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 56.670ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 29.706ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 40.342ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 25.148ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 60.234ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 36.476ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 38.805ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 24.559ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 62.034ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 30.295ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 179.293ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 43.884ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 400 15.361ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 401 1.131ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 401 2.979ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 401 3.703ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.373ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 401 0.595ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 401 4.213ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 23.749ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 500 2.423ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 10.382ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 17.843ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 22.111ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 10.186ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 19.311ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 38.669ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 28.908ms
+[12:00:00 PM] POST /api/v1/admin/maintenance-requests 403 17.750ms

@@ -1,0 +1,6 @@
+{
+  "tool": "p3-ruled-writes",
+  "verdict": "CANNOT ANSWER",
+  "exitCode": 2,
+  "why": "../../docs/docs/findings/P2-13-maintenance/reports-merged holds no route directory with a ruled/ run"
+}

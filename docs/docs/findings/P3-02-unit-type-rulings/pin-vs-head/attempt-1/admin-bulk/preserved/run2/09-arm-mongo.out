@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27814 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 5401c6555dab0321425e9443382373a3d60a0e6c clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4951
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 67.705ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 33.511ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 29.348ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 207 33.127ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 207 37.545ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 409 14.406ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 201 860.004ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 11.780ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 12.905ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 13.254ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 11.782ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 13.528ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 14.109ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 16.528ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 11.523ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 0.550ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 1.363ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 1.400ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.255ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 0.569ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 401 5.874ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 3.946ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 500 2.049ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 6.093ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 9.085ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 11.220ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 5.286ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 14.675ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 11.423ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 11.134ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 403 10.860ms
+[12:00:00 PM] POST /api/v1/admin/unit-types/bulk 400 10.944ms

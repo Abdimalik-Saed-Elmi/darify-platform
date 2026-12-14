@@ -1,0 +1,24 @@
+{
+  "plant": "description-on-create",
+  "claim": "the NestJS maintenance writes answer and write what Express answers and writes; a one-field change to the stored row must turn the comparator red",
+  "file": "apps/api/src/areas/pm/maintenance/infrastructure/prisma-maintenance.ts",
+  "diff": "plant.diff",
+  "route": "POST /api/v1/admin/buildings/:buildingId/maintenance-requests",
+  "applied": true,
+  "headArmDirty": true,
+  "asRunExit": "as-run exit 1",
+  "reportVerdict": "FAIL",
+  "reportExitCode": 1,
+  "scenarios": 31,
+  "failedScenarios": [
+    "create-title-only",
+    "create-every-field",
+    "create-html-significant-characters",
+    "create-blank-description-is-null",
+    "partial-failure-audit-write"
+  ],
+  "red": true,
+  "reverted": true,
+  "hashObject": "caf7bd076221a4278c7ccd06577c3f7a6dbb56c8",
+  "headBlob": "caf7bd076221a4278c7ccd06577c3f7a6dbb56c8"
+}

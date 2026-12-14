@@ -1,0 +1,58 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27815 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 4afe80ea88ac9ad91fce1eb53aef8ba3a4e5b462 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4953
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 201 94.636ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 201 44.356ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 201 39.937ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 201 48.245ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 201 46.157ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 201 41.607ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 201 46.599ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 409 47.577ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 21.143ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 21.629ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 21.971ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e2f/units 403 13.002ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating unit:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w155-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w155-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 500 40.807ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 10.884ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 19.791ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 19.872ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 18.199ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 18.153ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 17.915ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 400 19.755ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 401 0.486ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 401 1.473ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 401 1.379ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.183ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 401 0.576ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 401 4.224ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 4.041ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 500 1.481ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 6.535ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 9.127ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 11.419ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 5.642ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 11.804ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 10.811ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 11.108ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 11.253ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 403 10.803ms
+[12:00:00 PM] POST /api/v1/manager/buildings/6afd5936cb73743928a01e30/units 404 12.853ms

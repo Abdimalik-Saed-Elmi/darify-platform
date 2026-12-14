@@ -1,0 +1,20 @@
+{
+  "plant": "type-recheck-ignored-on-update",
+  "rule": "the race: update takes the lock but ignores that the type is gone",
+  "file": "apps/api/src/areas/core/unit/application/edit-units.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 2,
+  "numPassedTests": 24,
+  "failedTests": [
+    "the delete first: held at its audit row with the type marked deleted, every writer waits and is refused as if the type were never there",
+    "THE RACE: every path that points a Unit at a type locks it IN the write's transaction; a type deleted meanwhile refuses the write and writes nothing"
+  ],
+  "reverted": true,
+  "hashObject": "084a0cf42b1d359d172239eead2d16f81168898c",
+  "headBlob": "084a0cf42b1d359d172239eead2d16f81168898c",
+  "tests": [
+    "src/areas/core/unit/unit-rulings.postgres.test.ts",
+    "src/areas/core/unit/application/unit-services.test.ts"
+  ]
+}

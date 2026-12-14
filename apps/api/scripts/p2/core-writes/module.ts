@@ -66,6 +66,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/building/PmBuildingAttachment.Routes.ts#default", pmBuildingAttachmentRoutes],
   ["routes/admin/association/Association.Routes.ts#default", associationRoutes],
   ["routes/admin/sales/Sales.Routes.ts#default", salesRoutes],
+  // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
+  // are deleted - every maintenance-request route is served by NestJS (src/areas/pm/maintenance). Their fifteen writes
+  // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -97,7 +100,7 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests"];
 
 /** #153: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling"];

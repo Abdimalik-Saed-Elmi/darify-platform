@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27814 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 1825b081996d9d33609f608214797f410c2e41f3 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4951
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2c 200 91.734ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01de9/units?limit=50 200 54.388ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2c 400 12.501ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2a 200 44.224ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01de8/units?limit=50 200 54.120ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2a 400 12.008ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 200 159.252ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01dea/units?limit=50 200 31.880ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 400 12.378ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 39.000ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1ea0fcbda41890589dfdf4 200 90.607ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 94.475ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1ea0febda41890589dfdf7 200 180.608ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 251.244ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1ea100bda41890589dfdfa 200 110.735ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 353.395ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1ea103bda41890589dfdfd 409 99.996ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 404 14.430ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 400 12.333ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 400 12.454ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 400 15.739ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 400 13.405ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 11.035ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 0.508ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 1.422ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 1.370ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.706ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 0.550ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 6.528ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 6.155ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 500 2.144ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 8.917ms

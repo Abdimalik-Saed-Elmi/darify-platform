@@ -1,0 +1,698 @@
+{
+  "comment": "Routes whose status difference is excused by an owner ruling. A route here counts toward coverage ONLY when it also appears in a committed PASS report (compared and declared, reviewer-signed) - a ruling without a committed report is not coverage. Each entry names its ruling.",
+  "rulings": [
+    {
+      "route": "/api/v1/manager/users",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 (Prisma OR some+none); owner ruled 1 Dec 2026 (a): PostgreSQL keeps working."
+    },
+    {
+      "route": "/api/v1/manager/users/:userId",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 for 10 of 14 users; owner ruled (a)."
+    },
+    {
+      "route": "/api/v1/global/company/analytics",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/33",
+      "note": "501 on both providers - an unbuilt feature (backlog item 4); ruled covered-as-preserved 2 Dec."
+    },
+    {
+      "route": "/api/v1/global/company/analytics/:id",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/33",
+      "note": "Same 501; ruled covered-as-preserved 2 Dec."
+    }
+  ],
+  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day.",
+  "writes": [
+    {
+      "ruling": "",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-numbers-as-strings",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "54e86f2b3994762ea209b5e33b3edbb19026c23c90d470e2808ae0fbb00cacc5",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true is not a rate (Express stored it as 1) - refused 400",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "2ea8ceea47d31ff6b062a8f6672cff208b2251ea0352ebd2b1e1c458d69a1deb",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [7] is not a rate (Express stored it as 7) - refused 400",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-one-element-array",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "d20c68d6f90ef9f68952912cb0439b364659893798ced4f0458691dbe33e9f36",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: 123456789.125 has three decimals - refused 400, never rounded",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-large",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7c450ce7dcd6129c38b2edfbb0180882a20dd4615ce3afd0c5e83047b9307b31",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: the row and its audit row are one transaction - a failed audit write leaves no row",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "488a1e12dd34d822b4520d1ee64337070736d7200c5fe516a252d126dc6a9ee1",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [], \"0x10\" and [5] are not rates - each refused 400",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-refused-forms",
+      "pin": {
+        "statuses": [
+          201,
+          201,
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          400,
+          400
+        ]
+      },
+      "headSha": "9fa2f0aec8d4f725e5af29f439cbefd2a872245c11a6d9f0ef453a53579d93cb",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" in an item is finer than a cent - the batch is refused whole (400), as for any invalid item",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "bulk-create-two",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7b5a705875c8aa84670337b7707a2bf80143c64092e4957fe56fee89a5b8fd84",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true, [] and [5] in items are not rates - the batch is refused whole (400); \"\" alone still means no rate",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "bulk-rate-coercions",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "8472c3ef279bc1f25f8cc8689eeeb06735e25235f495cd03fcd85b50b2666eee",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 5, backlog 16: one transaction per item - the item whose audit write fails leaves no row and is listed once, as failed",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          207
+        ]
+      },
+      "head": {
+        "statuses": [
+          409
+        ]
+      },
+      "headSha": "b585b818ac914baef91e5d56384d85e32e5f1aeb8a3dec0ee7f4e346cbce9b5b",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"0x10\" in an item is not a rate - the batch is refused whole (400)",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "bulk-rate-hex-string",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "c12f9113992b247c0e98248dd3c1f9b9648c0b82538fc288ef5fdfab2affa5a7",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 3, backlog 15: a deleted type's name is reusable, and the batch follows single create",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "reuse-the-name-of-a-deleted-type",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          409
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          200,
+          201
+        ]
+      },
+      "headSha": "73314a8b82546c923b10b0c2f1815d0e6616ca2fdbfa7a7c24e6eddf0a99bb98",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true is not a rate - refused 400, and Shop keeps 15 in the Owner's Units tab",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "update-rate-boolean-reads-back-one",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          200,
+          400
+        ]
+      },
+      "headSha": "2056c4c2e2681e1467c6d56b5947828256fc6531d91f5fd152afb221e67b9b9d",
+      "pinChecksum": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"19.995\" is finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "update-every-field-of-a-new-type",
+      "pin": {
+        "statuses": [
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400
+        ]
+      },
+      "headSha": "1d1f17bb868dab2c8383b32b874b825455f5ad98cf0aa9f882827768e8a6296c",
+      "pinChecksum": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [5], [], \"0x10\", \"12.345\" and true are not rates - each refused 400",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "update-rate-refused-forms",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          201,
+          200,
+          201,
+          200,
+          201,
+          200,
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400,
+          201,
+          400,
+          201,
+          400,
+          201,
+          400,
+          201,
+          400
+        ]
+      },
+      "headSha": "9e8123d830c219cf05d48ede6a5a9ba026f1fa5b01151f3a23d6e60675686a60",
+      "pinChecksum": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: no rate changes without its audit row - 2+1 keeps 20, read back in the Owner's Units tab",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "partial-failure-audit-write-on-a-fixture-type",
+      "pin": {
+        "statuses": [
+          500,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          500,
+          200,
+          400
+        ]
+      },
+      "headSha": "3b7191a3906c56fcb3378ebce353ddf9cd533ac74405fe27983ff487c5dab807",
+      "pinChecksum": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 1, backlog 14: a type live Units use is refused 409 with their number, and stays live",
+      "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "delete-a-type-still-charges",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          404
+        ]
+      },
+      "head": {
+        "statuses": [
+          409,
+          200,
+          409
+        ]
+      },
+      "headSha": "3c1b16932d53f76857df006177c4cccb87b155cb9e98a34743af48bbedef681e",
+      "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: the delete and its audit row are one transaction - the type stays live",
+      "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "partial-failure-audit-write-on-an-unused-fixture-type",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "a8c2d633a84e54a2e69af5e1140646861c1989be2425e2ad6610069ce2f69790",
+      "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" is finer than a cent - refused 400, never rounded",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-numbers-as-strings",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "54e86f2b3994762ea209b5e33b3edbb19026c23c90d470e2808ae0fbb00cacc5",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true is not a rate (Express stored it as 1) - refused 400",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-rate-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "2ea8ceea47d31ff6b062a8f6672cff208b2251ea0352ebd2b1e1c458d69a1deb",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [7] is not a rate (Express stored it as 7) - refused 400",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-rate-one-element-array",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "d20c68d6f90ef9f68952912cb0439b364659893798ced4f0458691dbe33e9f36",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: 123456789.125 has three decimals - refused 400, never rounded",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-rate-large",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7c450ce7dcd6129c38b2edfbb0180882a20dd4615ce3afd0c5e83047b9307b31",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: the row and its audit row are one transaction - a failed audit write leaves no row",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "488a1e12dd34d822b4520d1ee64337070736d7200c5fe516a252d126dc6a9ee1",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [], \"0x10\" and [5] are not rates - each refused 400",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-rate-refused-forms",
+      "pin": {
+        "statuses": [
+          201,
+          201,
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          400,
+          400
+        ]
+      },
+      "headSha": "9fa2f0aec8d4f725e5af29f439cbefd2a872245c11a6d9f0ef453a53579d93cb",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" in an item is finer than a cent - the batch is refused whole (400), as for any invalid item",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "bulk-create-two",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7b5a705875c8aa84670337b7707a2bf80143c64092e4957fe56fee89a5b8fd84",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true, [] and [5] in items are not rates - the batch is refused whole (400); \"\" alone still means no rate",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "bulk-rate-coercions",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "8472c3ef279bc1f25f8cc8689eeeb06735e25235f495cd03fcd85b50b2666eee",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 5, backlog 16: one transaction per item - the item whose audit write fails leaves no row and is listed once, as failed",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          207
+        ]
+      },
+      "head": {
+        "statuses": [
+          409
+        ]
+      },
+      "headSha": "b585b818ac914baef91e5d56384d85e32e5f1aeb8a3dec0ee7f4e346cbce9b5b",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"0x10\" in an item is not a rate - the batch is refused whole (400)",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "bulk-rate-hex-string",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "c12f9113992b247c0e98248dd3c1f9b9648c0b82538fc288ef5fdfab2affa5a7",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 3, backlog 15: a deleted type's name is reusable, and the batch follows single create",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "reuse-the-name-of-a-deleted-type",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          409
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          200,
+          201
+        ]
+      },
+      "headSha": "73314a8b82546c923b10b0c2f1815d0e6616ca2fdbfa7a7c24e6eddf0a99bb98",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"19.995\" is finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "update-every-field-of-a-new-type",
+      "pin": {
+        "statuses": [
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400
+        ]
+      },
+      "headSha": "1d1f17bb868dab2c8383b32b874b825455f5ad98cf0aa9f882827768e8a6296c",
+      "pinChecksum": "643701f8756e3d85d58c8e5ca7259f2e4ad55f2cf25922c6788ca06ce209f559 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [5], [], \"0x10\", \"12.345\" and true are not rates - each refused 400",
+      "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "update-rate-refused-forms",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          201,
+          200,
+          201,
+          200,
+          201,
+          200,
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400,
+          201,
+          400,
+          201,
+          400,
+          201,
+          400,
+          201,
+          400
+        ]
+      },
+      "headSha": "9e8123d830c219cf05d48ede6a5a9ba026f1fa5b01151f3a23d6e60675686a60",
+      "pinChecksum": "643701f8756e3d85d58c8e5ca7259f2e4ad55f2cf25922c6788ca06ce209f559 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: no rate changes without its audit row - 2+1 keeps 20, read back in the Owner's Units tab",
+      "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "partial-failure-audit-write-on-a-fixture-type",
+      "pin": {
+        "statuses": [
+          500,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          500,
+          200,
+          400
+        ]
+      },
+      "headSha": "3b7191a3906c56fcb3378ebce353ddf9cd533ac74405fe27983ff487c5dab807",
+      "pinChecksum": "643701f8756e3d85d58c8e5ca7259f2e4ad55f2cf25922c6788ca06ce209f559 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 1, backlog 14: a type live Units use is refused 409 with their number, and stays live",
+      "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "delete-a-type-still-charges",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          404
+        ]
+      },
+      "head": {
+        "statuses": [
+          409,
+          200,
+          409
+        ]
+      },
+      "headSha": "461e3a9e441dbded68934befbde464bb7087219616263b59815fba38df4368d6",
+      "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: the delete and its audit row are one transaction - the type stays live",
+      "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "partial-failure-audit-write-on-an-unused-fixture-type",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "bc91f23e79240ee4119cd59db6d76f2fec582e1ef2fb35a5e0a99c92830f4399",
+      "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    }
+  ]
+}

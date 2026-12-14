@@ -12,7 +12,6 @@ import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinanc
 
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import { managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
-import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
@@ -23,7 +22,6 @@ import {
   feeSettingsRouter as unitFeeSettingsRoutes,
 } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
-import maintenanceCompanyRoutes from "@/routes/admin/maintenance/MaintenanceCompany.Routes";
 import expenseRoutes from "@/routes/admin/expense/Expense.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import unitsOfMeasureRoutes from "@/routes/admin/inventory/UnitsOfMeasure.Routes";
@@ -81,17 +79,14 @@ router.use("/leases", leaseRoutes);
 router.use("/tenants", tenantRoutes);
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
-router.use("/maintenance-requests", maintenanceCompanyRoutes);
+// #163: /maintenance-requests is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // Round 10 H2: the SMS section, read-only, scoped to the manager's Buildings.
 router.use("/sms", smsManagerRoutes);
 // #108: /units is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 
 router.use("/buildings", managerBuildingCoreRoutes);
 // #108: /buildings/:buildingId/units is served by NestJS, every route of it.
-router.use(
-  "/buildings/:buildingId/maintenance-requests",
-  buildingMaintenanceRoutes,
-);
+// #163: /buildings/:buildingId/maintenance-requests is served by NestJS, every route of it.
 
 router.use("/expenses", expenseRoutes);
 router.use("/inventory", inventoryRoutes);

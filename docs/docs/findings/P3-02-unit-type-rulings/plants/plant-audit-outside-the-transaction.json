@@ -1,0 +1,18 @@
+{
+  "plant": "audit-outside-the-transaction",
+  "file": "apps/api/src/areas/core/unit-type/infrastructure/prisma.unit-type-transactions.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 2,
+  "numPassedTests": 3,
+  "failedTests": [
+    "every OWNER-RULED scenario (#146): still differs from its recording, and answers exactly its hand-written answer",
+    "the scenarios answer what they are named for (so a recording of the wrong thing cannot pass)"
+  ],
+  "reverted": true,
+  "hashObject": "2df99afe77971d65110c66245f5075c11ba032c5",
+  "headBlob": "2df99afe77971d65110c66245f5075c11ba032c5",
+  "tests": [
+    "src/gateway/unit-types-handover.test.ts"
+  ]
+}

@@ -156,7 +156,7 @@ describe("#109 CreateBuilding: every refusal before anything is saved, in the Ex
 describe("#109 CreateBuilding: the Building, THEN its Units, THEN the audit row - nothing undone after a failure", () => {
   it("registers the columns the Express handler wrote, generates the Units on the new Building, and audits their count", async () => {
     const h = harness();
-    const registration: BuildingRegistration = { name: "Hodan Towers", streetAddress: "Maka Road", floors: 2, pin: MOGADISHU, autoGenerate: { enabled: true, unitsPerFloor: [2, 1], defaultMonthlyRent: 412.125 } };
+    const registration: BuildingRegistration = { name: "Hodan Towers", streetAddress: "Maka Road", floors: 2, pin: MOGADISHU, autoGenerate: { enabled: true, unitsPerFloor: [2, 1], defaultMonthlyRent: 412.12 } };
     const r = await register(h, registration);
     expect(r).toEqual({ building: { id: "b-new", name: "Hodan Towers", isActive: true, isHeadOffice: false }, unitsCreated: 3 });
     expect(h.order).toEqual(["writability", "plan buildings 1", "check-pin undefined", "plan units 3", "register", "units", "audit"]);
@@ -164,6 +164,20 @@ describe("#109 CreateBuilding: the Building, THEN its Units, THEN the audit row 
     // MONEY: the default rent reaches the Unit generation exactly as sent.
     expect(h.generated).toEqual([{ buildingId: "b-new", propertyId: "p-new", companyId: C, floors: 2, totalUnits: undefined, autoGenerate: registration.autoGenerate }]);
     expect(h.audited).toEqual([{ id: "b-new", units: 3, userId: "u-admin" }]);
+  });
+
+  it("#155 (backlog row 15): a default rent finer than a cent is REFUSED before anything is saved - never rounded", async () => {
+    for (const rent of [412.125, 0.1 + 0.2, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const h = harness();
+      const e = await register(h, { name: "x", floors: 2, totalUnits: 3, autoGenerate: { enabled: true, defaultMonthlyRent: rent } }).catch((x) => x);
+      expect(e, String(rent)).toMatchObject({ code: "AUTO_GENERATE_REFUSED", statusCode: 400, message: "Must be a number from 0 with at most two decimals" });
+      expect(h.order, String(rent)).toEqual(["writability", "plan buildings 1"]);
+    }
+    for (const rent of [0, 412.12, 1e6]) {
+      const h = harness();
+      await register(h, { name: "x", floors: 1, totalUnits: 1, autoGenerate: { enabled: true, defaultMonthlyRent: rent } });
+      expect(h.order, String(rent)).toContain("units");
+    }
   });
 
   it("a failure in the unit generation leaves the Building registered and writes no audit row", async () => {

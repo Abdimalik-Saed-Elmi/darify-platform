@@ -1,0 +1,6 @@
+apps/api tsc --noEmit: exit 0
+scripts/p2/write-comparator/ruled-writes.ts + ruled-writes-judge.ts, tsc --noEmit --strict: exit 0
+unit-type tests (vitest json): exit 0, 63 tests, 62 passed, 1 skipped (record-only)
+real-PostgreSQL rulings test on sukaan-pg 16.16 (LEDGER_TOTALS_PG_URL scratch db, dropped after): exit 0, 7/7
+core-writes gate.mjs: exit 0, PASS
+reach.mjs (NODE_PATH set): exit 0, PASS, stale false

@@ -1,0 +1,36 @@
+PASS create-title-only  201/201 identical  delta {"AuditLog":{"inserted":["AuditLog{entityType=\"MAINTENANCE_REQUEST\",entityId=\"MaintenanceRequest{buildingId=\\\"Building:6afd5936cb73743928a01e2e\\\",title=\\\"P2 Bu Leak\\\"}\",action=\"CREATE\"}"],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":["MaintenanceRequest{buildingId=\"Building:6afd5936cb73743928a01e2e\",title=\"P2 Bu Leak\"}"],"deleted":[],"modified":[]}}
+PASS create-every-field  201/201 identical  delta {"AuditLog":{"inserted":["AuditLog{entityType=\"MAINTENANCE_REQUEST\",entityId=\"MaintenanceRequest{buildingId=\\\"Building:6afd5936cb73743928a01e30\\\",title=\\\"P2 Bu Lift\\\"}\",action=\"CREATE\"}"],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":["MaintenanceRequest{buildingId=\"Building:6afd5936cb73743928a01e30\",title=\"P2 Bu Lift\"}"],"deleted":[],"modified":[]}}
+PASS create-html-significant-characters  201/201 identical  delta {"AuditLog":{"inserted":["AuditLog{entityType=\"MAINTENANCE_REQUEST\",entityId=\"MaintenanceRequest{buildingId=\\\"Building:6afd5936cb73743928a01e2e\\\",title=\\\"P2 Bu &lt;b&gt;Door&lt;/b&gt; &amp; lock\\\"}\",action=\"CREATE\"}"],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":["MaintenanceRequest{buildingId=\"Building:6afd5936cb73743928a01e2e\",title=\"P2 Bu &lt;b&gt;Door&lt;/b&gt; &amp; lock\"}"],"deleted":[],"modified":[]}}
+PASS create-blank-description-is-null  201/201 identical  delta {"AuditLog":{"inserted":["AuditLog{entityType=\"MAINTENANCE_REQUEST\",entityId=\"MaintenanceRequest{buildingId=\\\"Building:6afd5936cb73743928a01e2e\\\",title=\\\"P2 Bu Blank\\\"}\",action=\"CREATE\"}"],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":["MaintenanceRequest{buildingId=\"Building:6afd5936cb73743928a01e2e\",title=\"P2 Bu Blank\"}"],"deleted":[],"modified":[]}}
+PASS refuse-unit-not-in-the-building  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-building-soft-deleted  404/404 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-pm-suspended-before-validation  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-title-missing  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-title-not-a-string  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-title-blank-after-trim  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-description-not-a-string  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-priority-not-a-string  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-unitId-not-a-string  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-scheduledAt-not-a-date  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-body-not-an-object  400/400 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"MaintenanceRequest":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: CANNOT ANSWER - MongoServerSelectionError: connect ECONNREFUSED 127.0.0.1:27825
+    at Topology.selectServer (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\sdam\topology.ts:635:30)
+    at async tryOperation (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\operations\execute_operation.ts:266:16)
+    at async executeOperation (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\operations\execute_operation.ts:119:12)
+    at async ListCollectionsCursor._initialize (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\cursor\list_collections_cursor.ts:46:22)
+    at async ListCollectionsCursor.cursorInit (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\cursor\abstract_cursor.ts:872:21)
+    at async ListCollectionsCursor.fetchBatch (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\cursor\abstract_cursor.ts:910:7)
+    at async ListCollectionsCursor.next (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\cursor\abstract_cursor.ts:526:9)
+    at async ListCollectionsCursor.[Symbol.asyncIterator] (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\cursor\abstract_cursor.ts:420:26)
+    at async ListCollectionsCursor.toArray (C:\dev\w163-pin\node_modules\.pnpm\mongodb@6.22.0_socks@2.8.11\node_modules\mongodb\src\cursor\abstract_cursor.ts:619:22)
+    at async mongoSnapshot (C:\dev\w163-pin\apps\api\scripts\p2\write-comparator\run.ts:310:18)
