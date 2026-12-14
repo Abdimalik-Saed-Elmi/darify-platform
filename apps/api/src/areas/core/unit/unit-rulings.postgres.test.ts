@@ -9,9 +9,11 @@
  * translation shim and the ADR-018 omit included) against real tables:
  *   1. THE 2xx #155 LISTS - a create and an edit that name a unitTypeId, and a bulk reassignment: the Unit, its pm
  *      RentalProfile (the rents and the override) and the audit row, read back from PostgreSQL.
- *   2. ROW 16 - the edit and the reassignment are one transaction with their audit row. The audit write is made to
- *      fail INSIDE PostgreSQL (a CHECK on audit_log planted in this test's own schema refuses any description naming
- *      "Doomed"): the Unit, its RentalProfile and its type are left exactly as they were.
+ *   2. ROW 16 - the edit and the reassignment are one transaction with their audit row; and (#171, owner ruling
+ *      13 Dec) so are a create, a bulk create and a delete. The audit write is made to fail INSIDE PostgreSQL (CHECKs
+ *      on audit_log planted in this test's own schema refuse any description, or new_data, naming "Doomed"): the
+ *      Unit, its RentalProfile and its type are left exactly as they were; no created Unit or RentalProfile is left;
+ *      a deleted Unit is still live.
  *   3. ROW 15 - a rent or override finer than a cent is refused by the SERVICE (a caller with no route: the parser
  *      here passes anything through), and nothing is written.
  *   4. THE RACE - a unit-type delete counts the type's live Units and then marks it deleted; a Unit pointed at the
@@ -29,15 +31,16 @@
  * the schema needs no Lease tables. Runs only when LEDGER_TOTALS_PG_URL names a scratch database the test may write a
  * schema into: CI's gate job sets it, and scripts/suite-shards.js registers this file with that variable in
  * POSTGRES_SUITES, as unit-type-rulings.postgres.test.ts (#146). The test makes and drops its OWN schema
- * (`p3_155_units_<pid>`), holding only unit_type, unit, pm_rental_profiles, building, facility and audit_log cut from
+ * (`p3_155_units_<pid>`), holding only unit_type, unit, pm_rental_profiles, building, facility, audit_log and
+ * ownership (the delete counts its live Ownerships) cut from
  * migrations-postgres/0001 (no foreign keys), the live-name index from 0002 and the folded columns from 0004.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { CreateUnit } from "./application/create-units";
-import type { BulkAssignUnitType, UpdateUnit } from "./application/edit-units";
+import type { BulkCreateUnits, CreateUnit } from "./application/create-units";
+import type { BulkAssignUnitType, DeleteUnit, UpdateUnit } from "./application/edit-units";
 import type { UnitActor } from "./application/unit-access";
 import type { UnitPmFacts } from "./application/unit-ports";
 import type { DeleteUnitType } from "../unit-type/application/edit-unit-types";
@@ -56,7 +59,7 @@ type Raw = {
 
 const MIGRATIONS = path.join(API, "prisma", "migrations-postgres");
 const read = (f: string) => fs.readFileSync(path.join(MIGRATIONS, f), "utf8");
-const TABLES = ["unit_type", "unit", "pm_rental_profiles", "building", "facility", "audit_log"];
+const TABLES = ["unit_type", "unit", "pm_rental_profiles", "building", "facility", "audit_log", "ownership"];
 /** Exactly the DDL these tables need, cut from the committed migrations - one statement each. */
 function ddl(): string[] {
   const m1 = read("0001_prisma_baseline.sql");
@@ -83,7 +86,7 @@ function ddl(): string[] {
 }
 
 let raw: Raw;
-let svc: { create: CreateUnit; update: UpdateUnit; assign: BulkAssignUnitType; deleteType: DeleteUnitType };
+let svc: { create: CreateUnit; bulk: BulkCreateUnits; update: UpdateUnit; remove: DeleteUnit; assign: BulkAssignUnitType; deleteType: DeleteUnitType };
 const admin: UnitActor = { userId: "u-155", role: "ADMIN", companyId: C, name: "Ayan", email: "admin@x.test" };
 /** A parser that lets anything through: the SERVICE must refuse a sub-cent amount on its own (a caller with no route). */
 const passThrough = <T,>(raw: unknown) => ({ ok: true as const, data: raw as T });
@@ -162,6 +165,9 @@ describe.skipIf(!URL_)("#155 the unit rulings and the unit-type race on a real P
     for (const statement of ddl()) await raw.$executeRawUnsafe(statement);
     // THE PLANT FOR ROW 16, inside PostgreSQL: the audit write of anything named "Doomed" fails.
     await raw.$executeRawUnsafe(`ALTER TABLE audit_log ADD CONSTRAINT p3_155_doomed_audit CHECK (description NOT LIKE '%Doomed%')`);
+    // #171: a bulk create's one audit row names its Units only in new_data ("Bulk created 2 units"), so the plant
+    // reads that too: an audit row whose new_data names "Doomed" fails.
+    await raw.$executeRawUnsafe(`ALTER TABLE audit_log ADD CONSTRAINT p3_171_doomed_audit_data CHECK (new_data IS NULL OR new_data::text NOT LIKE '%Doomed%')`);
     // THE RACE'S HOLD, inside PostgreSQL: a Unit numbered "Slow..." being inserted, or an audit row naming "Slow",
     // sleeps 1.5 s inside its writer's transaction (under Prisma's 5 s interactive-transaction timeout). Disabled
     // until a race test enables it.
@@ -174,21 +180,22 @@ describe.skipIf(!URL_)("#155 the unit rulings and the unit-type race on a real P
     vi.stubEnv("SUKAAN_DB", "postgres");
     vi.stubEnv("DATABASE_URL_POSTGRES", scoped);
     vi.resetModules();
-    const { CreateUnit } = await import("./application/create-units");
-    const { UpdateUnit, BulkAssignUnitType } = await import("./application/edit-units");
+    const { CreateUnit, BulkCreateUnits } = await import("./application/create-units");
+    const { UpdateUnit, DeleteUnit, BulkAssignUnitType } = await import("./application/edit-units");
     const { PrismaUnitRepository } = await import("./infrastructure/prisma-unit.repository");
     const { PrismaUnitTransactions } = await import("./infrastructure/prisma-unit-transactions");
-    const { AuditLogUnitTrail } = await import("./infrastructure/audit-log.unit-audit-trail");
     const { DeleteUnitType } = await import("../unit-type/application/edit-unit-types");
     const { PrismaUnitTypeTransactions } = await import("../unit-type/infrastructure/prisma.unit-type-transactions");
-    const pm = { occupancyInclude: {}, withDerivedOccupancy: (u: unknown) => u } as unknown as UnitPmFacts;
+    const pm = { occupancyInclude: {}, withDerivedOccupancy: (u: unknown) => u, liveMaintenanceCount: async () => 0 } as unknown as UnitPmFacts;
     const units = new PrismaUnitRepository(pm);
     const tx = new PrismaUnitTransactions(pm);
     const writable = { readOnlyReason: async () => null };
     const noLimit = { refusal: async () => null };
     svc = {
-      create: new CreateUnit(units, new AuditLogUnitTrail(), tx, writable, noLimit),
+      create: new CreateUnit(units, tx, writable, noLimit),
+      bulk: new BulkCreateUnits(units, tx, writable, noLimit),
       update: new UpdateUnit(units, tx, writable, pm),
+      remove: new DeleteUnit(units, tx, writable, pm),
       assign: new BulkAssignUnitType(units, tx, writable),
       deleteType: new DeleteUnitType(new PrismaUnitTypeTransactions(), writable),
     };
@@ -215,6 +222,10 @@ describe.skipIf(!URL_)("#155 the unit rulings and the unit-type race on a real P
   });
 
   const create = (body: Record<string, unknown>) => svc.create.execute({ actor: admin, companyId: C, buildingId: B, body: { floorNumber: 1, ...body }, parse: passThrough });
+  const bulk = (units: Array<Record<string, unknown>>) => svc.bulk.execute({ actor: admin, companyId: C, buildingId: B, body: { units: units.map((u) => ({ floorNumber: 1, ...u })), skipExisting: false }, parse: passThrough });
+  const remove = async (unitNumber: string) => svc.remove.execute({ actor: admin, companyId: C, buildingId: B, unitId: (await unitId(unitNumber))! });
+  /** The RentalProfiles holding a monthly rent no other row of this test uses: a create that rolled back leaves none. */
+  const profilesWithRent = async (rent: number) => (await raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM pm_rental_profiles WHERE monthly_rent = $1`, rent))[0].n;
   const update = async (unitNumber: string, body: Record<string, unknown>) => svc.update.execute({ actor: admin, companyId: C, buildingId: B, unitId: (await unitId(unitNumber))!, body, parse: passThrough });
   const assign = async (unitNumbers: string[], unitTypeId: string) =>
     svc.assign.execute({ actor: admin, companyId: C, body: { unitIds: await Promise.all(unitNumbers.map(async (n) => (await unitId(n))!)), unitTypeId }, parse: passThrough });
@@ -256,6 +267,39 @@ describe.skipIf(!URL_)("#155 the unit rulings and the unit-type race on a real P
     await create({ unitNumber: "D1", unitTypeId: "t-shop" });
     await expect(assign(["D1"], "t-doomed")).rejects.toThrow(/check constraint/i);
     expect((await unitState("D1")).unit_type_id).toBe("t-shop");
+  });
+
+  // #171 (owner ruling 13 Dec, on the recommendation in the #155 grilling): EVERY unit write keeps its audit row in
+  // its transaction - create, bulk create and delete as well. Express wrote their audit row after the write had
+  // committed, so a failing audit write left a Unit with no record of who made or removed it.
+  it("the 2xx #171 keeps: a bulk create writes its Units, their RentalProfiles and one audit row; a delete marks the Unit deleted with its audit row", async () => {
+    const r = await bulk([{ unitNumber: "K1", monthlyRent: 4321.1 }, { unitNumber: "K2" }]);
+    expect(r.created.map((u) => u.unitNumber)).toEqual(["K1", "K2"]);
+    expect(await profilesWithRent(4321.1)).toBe(1);
+    expect(await audits("Bulk created 2 units")).toEqual([{ action: "CREATE", description: "Bulk created 2 units" }]);
+    await remove("K2");
+    expect((await unitState("K2")).is_deleted).toBe(true);
+    expect(await audits("Deleted unit K2")).toEqual([{ action: "DELETE", description: "Deleted unit K2" }]);
+  });
+
+  it("#171, create: the audit write fails inside PostgreSQL, and no Unit and no RentalProfile is left", async () => {
+    await expect(create({ unitNumber: "Doomed C", monthlyRent: 4321.12, serviceChargeOverride: 4 })).rejects.toThrow(/check constraint/i);
+    expect(await unitId("Doomed C")).toBeUndefined();
+    expect(await profilesWithRent(4321.12)).toBe(0);
+  });
+
+  it("#171, bulk create: the one audit row fails inside PostgreSQL, and none of the batch's Units or RentalProfiles is left", async () => {
+    await expect(bulk([{ unitNumber: "Doomed K1", monthlyRent: 4321.13 }, { unitNumber: "Doomed K2", monthlyRent: 4321.13 }])).rejects.toThrow(/check constraint/i);
+    expect(await unitId("Doomed K1")).toBeUndefined();
+    expect(await unitId("Doomed K2")).toBeUndefined();
+    expect(await profilesWithRent(4321.13)).toBe(0);
+  });
+
+  it("#171, delete: the audit write fails inside PostgreSQL, and the Unit is still live", async () => {
+    // Written straight into the table: a create through the service would have its own audit row refused.
+    await insertRow("unit", { id: "u-doomed-del", unit_number: "Doomed D", floor_number: 1, company_id: C, building_id: B, is_deleted: false, updated_at: new Date() });
+    await expect(remove("Doomed D")).rejects.toThrow(/check constraint/i);
+    expect((await unitState("Doomed D")).is_deleted).toBe(false);
   });
 
   it("row 15: a rent or override finer than a cent is refused by the service with no route, and nothing is written", async () => {

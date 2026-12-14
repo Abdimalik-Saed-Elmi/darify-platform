@@ -1,0 +1,13 @@
+judge-runs: admin-branches-bulk (POST /api/v1/admin/branches/:branchId/units/bulk) is repeated here, not copied
+judge-runs: admin-branches-post (POST /api/v1/admin/branches/:branchId/units) is repeated here, not copied
+judge-runs: admin-buildings-bulk (POST /api/v1/admin/buildings/:buildingId/units/bulk) is repeated here, not copied
+judge-runs: admin-buildings-post (POST /api/v1/admin/buildings/:buildingId/units) is repeated here, not copied
+judge-runs: manager-buildings-bulk (POST /api/v1/manager/buildings/:buildingId/units/bulk) is repeated here, not copied
+judge-runs: manager-buildings-post (POST /api/v1/manager/buildings/:buildingId/units) is repeated here, not copied
+ruled-writes judge: PASS exit=0 (exit 0)
+judge plant unexplained: exit 1, named true
+judge plant stale: exit 1, named true
+judge plant changed: exit 1, named true
+judge plant no-ruling: exit 1, named true
+[{"plant":"unexplained","exit":1,"namedInBothRuns":true,"red":true},{"plant":"stale","exit":1,"namedInBothRuns":true,"red":true},{"plant":"changed","exit":1,"namedInBothRuns":true,"red":true},{"plant":"no-ruling","exit":1,"namedInBothRuns":true,"red":true}]
+judge-only exit 0
