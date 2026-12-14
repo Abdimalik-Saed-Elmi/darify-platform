@@ -1,0 +1,6 @@
+Light gates, run on d4ac2153 (14 Dec 2026). Verdicts from exit codes and JSON reports only.
+apps/api tsc --noEmit -p tsconfig.json: exit 0
+reach.mjs (no NODE_PATH; w155's own node_modules): exit 0, reach.json verdict PASS, stale false
+core-writes gate.mjs: exit 0, core-writes-gate.json verdict PASS
+core-writes prove-gate.sh: exit 0, core-writes-prove-gate.json allAsStated true
+real-PostgreSQL rulings tests on sukaan-pg 16 (scratch db p3_171_scratch; unit-rulings + unit-type-rulings), on 79780efe: exit 0, 21/21 (postgres-rulings-test.vitest.json)
