@@ -25,8 +25,8 @@ import type { UnitPmFacts, UnitRepository, UnitRow, UnitTransactions } from "./u
  * (UnitCompanyController.ts), deleted with their registrations in the same PR, with their ORDER kept:
  *   update  the manager's Building, the request schema (BEFORE the Unit is read), the live Unit (404), the live
  *           Building (404), the floor the Unit will have, the facility, the catalogue type; then ONE transaction
- *           writing the Unit and handing the changed rental values to pm; the audit row after it; a unit number
- *           taken answers 409.
+ *           writing the Unit, handing the changed rental values to pm, and writing its audit row (#155); a unit
+ *           number taken answers 409.
  *   delete  the manager's Building, the live Unit (404), its live Ownerships and maintenance requests (400 while
  *           any stands); then the Unit is MARKED deleted - nothing is removed - with its audit row, one transaction.
  *   re-type the request schema, the live, active Unit Type (404), the live Units among the ids (404 none, 400 when
