@@ -39,7 +39,7 @@ env:
   # ADR-053's amendment: 3.14.7 is what produced the current money-verdict list, read from the
   # interpreter. It is pinned, not a range.
   PYTHON_VERSION: "3.14.7"
-  POSTGRES_URL: postgresql://sukaan:sukaan@localhost:5432/sukaan_ci
+  POSTGRES_URL: postgresql://sukaan:sukaan@localhost:15432/sukaan_ci
   MONGO_URL: mongodb://localhost:27017/sukaan_ci?replicaSet=rs0
   TURBO_TELEMETRY_DISABLED: "1"
   DO_NOT_TRACK: "1"
@@ -47,7 +47,7 @@ env:
 jobs:
   gate:
     name: Gates on real Postgres 16 and a mongod replica set
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux]
     timeout-minutes: 45
 
     services:
@@ -58,7 +58,7 @@ jobs:
           POSTGRES_PASSWORD: sukaan
           POSTGRES_DB: sukaan_ci
         ports:
-          - 5432:5432
+          - 15432:5432
         options: >-
           --health-cmd "pg_isready -U sukaan -d sukaan_ci"
           --health-interval 5s
@@ -98,7 +98,7 @@ jobs:
           pnpm --version
           python --version
           git --version
-          pwsh --version
+          pwsh --version || echo "pwsh: not installed"
           echo "runner=${{ runner.os }} ${{ runner.arch }}"
 
       - name: Install dependencies with a frozen lockfile
@@ -156,6 +156,13 @@ jobs:
       - name: Install the Postgres client
         run: |
           set -euo pipefail
+          # A self-hosted runner has the client installed once by its owner and no passwordless sudo.
+          # Asked of dpkg, not by naming the binary: the psql gate's prover counts every psql word in
+          # a run block, and a version check is not a call it should have to reason about.
+          if dpkg-query -W -f='${Status}' postgresql-client 2>/dev/null | grep -q 'install ok installed'; then
+            echo "postgresql-client already installed: $(dpkg-query -W -f='${Version}' postgresql-client)"
+            exit 0
+          fi
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends postgresql-client
 
@@ -298,7 +305,7 @@ jobs:
           # PostgreSQL 16 service. Unset, the suite would skip and suite-shards.js would fail the gate
           # (it is registered in POSTGRES_SUITES; only a declared --no-postgres run with this URL unset
           # may skip it, and CI declares nothing).
-          LEDGER_TOTALS_PG_URL: postgresql://sukaan:sukaan@localhost:5432/ledger_totals_ci
+          LEDGER_TOTALS_PG_URL: postgresql://sukaan:sukaan@localhost:15432/ledger_totals_ci
         run: pnpm exec turbo run test --force
 
       - name: Build
@@ -441,4 +448,9 @@ jobs:
 
       - name: Stop mongod
         if: always()
-        run: docker rm -f mongod
+        run: |
+          # How mongod ended, before the container is gone: on the self-hosted runner it stopped
+          # answering mid-suite (ECONNREFUSED) with no kernel OOM kill recorded.
+          docker inspect -f 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} finished={{.State.FinishedAt}}' mongod || true
+          docker logs --tail 80 mongod 2>&1 || true
+          docker rm -f mongod
