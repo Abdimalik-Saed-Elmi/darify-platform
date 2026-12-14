@@ -328,7 +328,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "#170 (ruled): Unit 104's monthly, daily and annual Rents cleared (\"\") - Express sets 0 (free) on the Unit and its RentalProfile; from Phase 3 null (not offered)",
+      "why": "#170 (ruled): Unit 103's monthly, daily and annual Rents cleared (\"\") - Express sets 0 (free) on the Unit and its RentalProfile; from Phase 3 null (not offered)",
       "requests": [
         {
           "actor": "admin",
@@ -362,7 +362,7 @@
                     "name": "Bakara Plaza"
                   }
                 },
-                "unitNumber": "104"
+                "unitNumber": "103"
               }
             }
           },
