@@ -1,5 +1,5 @@
 {
-  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/branches/:branchId/units - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-admin-branches-units.json), plus the forms no scenario sent. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
+  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/branches/:branchId/units - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-admin-branches-units.json), plus the forms no scenario sent. #171 (P3-4, owner ruling 13 Dec): a create and its audit row are one transaction too - partial-failure-audit-write moved here unchanged. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
   "lane": "p2-core-writes",
   "route": "POST /api/v1/admin/branches/:branchId/units",
   "actors": {
@@ -157,6 +157,42 @@
           },
           "expect": {
             "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "createUnit commits the Unit and its RentalProfile, THEN writes the AuditLog outside the transaction: a failing audit write leaves both and answers 500 'Failed to create unit' (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-HALF",
+            "floorNumber": 1,
+            "monthlyRent": 333,
+            "serviceChargeOverride": 3
+          },
+          "expect": {
+            "status": 500
           }
         }
       ]

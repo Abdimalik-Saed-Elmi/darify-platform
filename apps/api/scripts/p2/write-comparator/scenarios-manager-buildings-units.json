@@ -485,42 +485,6 @@
       ]
     },
     {
-      "name": "partial-failure-audit-write",
-      "covers": [],
-      "why": "createUnit commits the Unit and its RentalProfile, THEN writes the AuditLog outside the transaction: a failing audit write leaves both and answers 500 'Failed to create unit' (pins handler:audit-write-fails-after-row, bindings.ts)",
-      "fault": "AuditLog.create",
-      "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "unitNumber": "P2-HALF",
-            "floorNumber": 1,
-            "monthlyRent": 333,
-            "serviceChargeOverride": 3
-          },
-          "expect": {
-            "status": 500
-          }
-        }
-      ]
-    },
-    {
       "name": "refuse-role-before-validation",
       "covers": [],
       "why": "owner ruling 6 Dec: a refused role answers 403 before the body is validated - the body here is invalid too",

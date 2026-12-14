@@ -1,0 +1,111 @@
+{
+  "$comment": "#171 (P3-4): the RULED scenarios of DELETE /api/v1/admin/buildings/:buildingId/units/:unitId - the owner's ruling of 13 Dec (taken on the recommendation in the #155 grilling): every unit write keeps its audit row in its transaction. Express at the pin and NestJS on PostgreSQL at the head answer this differently ON PURPOSE: a failing audit write answers 500 on both, and leaves the Unit deleted at the pin, live at the head. Moved here unchanged from the preserved file (scenarios-admin-buildings-units-delete.json). Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
+  "lane": "p2-core-writes",
+  "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "Building": [
+      "companyId",
+      "name"
+    ],
+    "Property": [
+      "companyId",
+      "name"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "deleteUnit marks the Unit deleted, THEN writes the AuditLog, no transaction: a failing audit write leaves it deleted and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts). Unit 304's Ownership is soft-deleted by a setup edit",
+      "setup": [
+        {
+          "model": "Ownership",
+          "where": {
+            "createdAt": "2026-11-18T07:52:23.693Z"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "DELETE",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "304"
+              }
+            }
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}

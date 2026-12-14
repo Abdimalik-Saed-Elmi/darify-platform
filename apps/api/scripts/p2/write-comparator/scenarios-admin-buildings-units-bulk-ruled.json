@@ -1,5 +1,5 @@
 {
-  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/buildings/:buildingId/units/bulk - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-admin-buildings-units-bulk.json), plus the forms no scenario sent. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
+  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/buildings/:buildingId/units/bulk - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-admin-buildings-units-bulk.json), plus the forms no scenario sent. #171 (P3-4, owner ruling 13 Dec): a bulk create and its one audit row are one transaction too - partial-failure-audit-write moved here unchanged. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
   "lane": "p2-core-writes",
   "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
   "actors": {
@@ -141,6 +141,50 @@
           },
           "expect": {
             "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "createUnitsBulk commits every Unit and RentalProfile, THEN writes the one audit row outside the transaction: a failing audit write leaves them and answers 500 'Failed to create units' (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/:buildingId/units/bulk",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "units": [
+              {
+                "unitNumber": "P2-HALF1",
+                "floorNumber": 1,
+                "monthlyRent": 1
+              },
+              {
+                "unitNumber": "P2-HALF2",
+                "floorNumber": 1,
+                "serviceChargeOverride": 2
+              }
+            ]
+          },
+          "expect": {
+            "status": 500
           }
         }
       ]

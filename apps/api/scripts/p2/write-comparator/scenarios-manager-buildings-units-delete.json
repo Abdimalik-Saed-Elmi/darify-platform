@@ -367,65 +367,6 @@
       ]
     },
     {
-      "name": "partial-failure-audit-write",
-      "covers": [],
-      "why": "deleteUnit marks the Unit deleted, THEN writes the AuditLog, no transaction: a failing audit write leaves it deleted and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts). Unit 304's Ownership is soft-deleted by a setup edit",
-      "setup": [
-        {
-          "model": "Ownership",
-          "where": {
-            "createdAt": "2026-11-18T07:52:25.724Z"
-          },
-          "set": {
-            "isDeleted": true
-          }
-        }
-      ],
-      "fault": "AuditLog.create",
-      "requests": [
-        {
-          "actor": "manager",
-          "method": "DELETE",
-          "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            },
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "companyId": {
-                      "model": "Company",
-                      "where": {
-                        "name": "Hamar Homes"
-                      }
-                    },
-                    "name": "Waberi Heights"
-                  }
-                },
-                "unitNumber": "304"
-              }
-            }
-          },
-          "expect": {
-            "status": 500
-          }
-        }
-      ]
-    },
-    {
       "name": "refuse-no-token",
       "covers": [
         "guard:authenticate:NO_TOKEN"

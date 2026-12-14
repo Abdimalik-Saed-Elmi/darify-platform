@@ -580,50 +580,6 @@
       ]
     },
     {
-      "name": "partial-failure-audit-write",
-      "covers": [],
-      "why": "createUnitsBulk commits every Unit and RentalProfile, THEN writes the one audit row outside the transaction: a failing audit write leaves them and answers 500 'Failed to create units' (pins handler:audit-write-fails-after-row, bindings.ts)",
-      "fault": "AuditLog.create",
-      "requests": [
-        {
-          "actor": "manager",
-          "method": "POST",
-          "path": "/api/v1/manager/buildings/:buildingId/units/bulk",
-          "params": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Waberi Heights"
-              }
-            }
-          },
-          "body": {
-            "units": [
-              {
-                "unitNumber": "P2-HALF1",
-                "floorNumber": 1,
-                "monthlyRent": 1
-              },
-              {
-                "unitNumber": "P2-HALF2",
-                "floorNumber": 1,
-                "serviceChargeOverride": 2
-              }
-            ]
-          },
-          "expect": {
-            "status": 500
-          }
-        }
-      ]
-    },
-    {
       "name": "refuse-role-before-validation",
       "covers": [],
       "why": "owner ruling 6 Dec: 403 before 400",

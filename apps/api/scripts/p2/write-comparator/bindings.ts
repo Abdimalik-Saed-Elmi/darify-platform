@@ -511,13 +511,18 @@ function unitBindings(): Record<string, Binding> {
     "guard:manager-scope:BUILDING_NOT_FOUND": { reason: "no tag kind for the manager-scope guard in run.ts tagMet (frozen)", pinnedBy: "refuse-manager-building-not-found" },
   };
   const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
-  const auditPinned: Exclusion = { reason: "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write's row is a Unit", pinnedBy: "partial-failure-audit-write" };
   // #155 (P3-3): a branch the owner's rulings of 7 Dec, extended to the Unit, change ON PURPOSE on PostgreSQL. Its
   // scenario left the preserved file for the route's -ruled.json (plans/phase-3/01-first-money-write.md section 3),
   // where the arms differ and scripts/p2/write-comparator/ruled-writes-judge.ts (at the head) judges it against its
   // owner-ruled entry - so no preserved scenario can pin it, and it is stated here instead.
   const ruled = (item: string, where: string): Exclusion => ({
     reason: `OWNER-RULED 7 Dec, #155 ${item}: the branch answers differently on PostgreSQL on purpose; judged in ${where} (the route's -ruled.json) against scripts/owner-ruled-differences.json writes, not here`,
+  });
+  // #171 (P3-4): the owner's ruling of 13 Dec (on the recommendation in the #155 grilling) extends #155 item 2 to every
+  // unit write - create, bulk create and delete keep their audit row in their transaction. Their failing-audit scenario
+  // left the preserved file for the route's -ruled.json the same way.
+  const ruled171 = (what: string): Exclusion => ({
+    reason: `OWNER-RULED 13 Dec, #171: ${what} and its audit row are one transaction on PostgreSQL on purpose; judged in partial-failure-audit-write (the route's -ruled.json) against scripts/owner-ruled-differences.json writes, not here`,
   });
   const planLimit: Exclusion = { reason: "UNREACHABLE ON BOTH ARMS: checkPlanLimit(companyId, 'units') returns without refusing whatever the plan holds (owner un-record ruling 4, 16 Nov 2026: units are never counted - utils/plan-limits.ts). The branch stays in the handler; src/gateway/units-handover.test.ts records a Company whose plan caps units at ONE creating units with no refusal" };
   const bodyIds = (what: string): Exclusion => ({ reason: `${what}: the request names rows BY ID in its body, which the comparator sends verbatim while the ids differ by design across the arms (ADR-055); compared in src/gateway/units-handover.test.ts` });
@@ -564,7 +569,7 @@ function unitBindings(): Record<string, Binding> {
           ...scopeB,
         },
         exclusions: {
-          "handler:audit-write-fails-after-row": auditPinned,
+          "handler:audit-write-fails-after-row": ruled171("the create"),
           "handler:plan-limit-403": planLimit,
           "handler:floor-400": noTag("a handler 400", "refuse-floor-above-the-building"),
           "handler:facility-400": noTag("a handler 400", "refuse-facility-not-found"),
@@ -597,7 +602,7 @@ function unitBindings(): Record<string, Binding> {
           "handler:facility-400": noTag("a handler 400", "refuse-row-facility-not-found"),
           "handler:unit-type-400": noTag("a handler 400", "refuse-row-unit-type-not-found"),
           "handler:plan-limit-403": planLimit,
-          "handler:audit-write-fails-after-row": auditPinned,
+          "handler:audit-write-fails-after-row": ruled171("the bulk create"),
           ...scopeX,
         },
       },
@@ -640,7 +645,7 @@ function unitBindings(): Record<string, Binding> {
         exclusions: {
           "handler:unit-not-found-404": noTag("a 404", "refuse-unit-soft-deleted"),
           "handler:dependencies-400": noTag("a handler 400", "refuse-unit-with-an-ownership"),
-          "handler:audit-write-fails-after-row": auditPinned,
+          "handler:audit-write-fails-after-row": ruled171("the delete"),
           ...(manager ? scopeX : {}),
         },
       },

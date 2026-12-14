@@ -309,65 +309,6 @@
       ]
     },
     {
-      "name": "partial-failure-audit-write",
-      "covers": [],
-      "why": "deleteUnit marks the Unit deleted, THEN writes the AuditLog, no transaction: a failing audit write leaves it deleted and answers 500 (pins handler:audit-write-fails-after-row, bindings.ts). Unit 204's Ownership is soft-deleted by a setup edit",
-      "setup": [
-        {
-          "model": "Ownership",
-          "where": {
-            "createdAt": "2026-11-18T07:52:24.842Z"
-          },
-          "set": {
-            "isDeleted": true
-          }
-        }
-      ],
-      "fault": "AuditLog.create",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "DELETE",
-          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
-          "params": {
-            "branchId": {
-              "model": "Building",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "Bakara Plaza"
-              }
-            },
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "companyId": {
-                      "model": "Company",
-                      "where": {
-                        "name": "Hamar Homes"
-                      }
-                    },
-                    "name": "Bakara Plaza"
-                  }
-                },
-                "unitNumber": "204"
-              }
-            }
-          },
-          "expect": {
-            "status": 500
-          }
-        }
-      ]
-    },
-    {
       "name": "refuse-no-token",
       "covers": [
         "guard:authenticate:NO_TOKEN"
