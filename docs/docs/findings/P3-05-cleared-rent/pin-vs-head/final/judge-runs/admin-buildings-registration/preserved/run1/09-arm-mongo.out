@@ -1,0 +1,93 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27815 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 0067abb99a1146fe5f0d44be51e6f524b76fa74f clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4953
+[12:00:00 PM] POST /api/v1/admin/buildings 201 1445.282ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 18.685ms
+[12:00:00 PM] POST /api/v1/admin/buildings 201 461.993ms
+[12:00:00 PM] POST /api/v1/admin/buildings 201 333.249ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 19.848ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 18.790ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 30.335ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 17.010ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 19.008ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating building:[0m
+[31mError: p2-write-comparator: injected fault at RentalProfile.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w155-pinb\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at Proxy._request (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/admin/buildings 500 51.452ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.550ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.562ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.518ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.381ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.068ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.405ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.575ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 15.357ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.753ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.419ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.255ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.327ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.313ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.396ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.282ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.191ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.380ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.248ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.195ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.257ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.723ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 17.199ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 12.866ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.271ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.396ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.920ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 14.482ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 13.455ms
+[12:00:00 PM] POST /api/v1/admin/buildings 400 11.992ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 0.521ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 1.323ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 1.372ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.182ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 0.537ms
+[12:00:00 PM] POST /api/v1/admin/buildings 401 4.031ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 4.337ms
+[12:00:00 PM] POST /api/v1/admin/buildings 500 2.184ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 5.933ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 9.601ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 11.468ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 5.182ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 10.878ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 10.919ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 10.603ms
+[12:00:00 PM] POST /api/v1/admin/buildings 403 10.798ms
+[12:00:00 PM] POST /api/v1/admin/buildings 201 71.423ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating building:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w155-pinb\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w155-pinb\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/admin/buildings 500 61.380ms

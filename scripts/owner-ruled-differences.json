@@ -22,7 +22,7 @@
       "note": "Same 501; ruled covered-as-preserved 2 Dec."
     }
   ],
-  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day. #155 (P3-3, the same rulings extended to the Unit): entries for the unit routes on their three registrations and POST /admin/buildings, from docs/findings/P3-03-unit-rulings (pin.txt and pin-buildings.txt), measured the same way with each arm's Unit and RentalProfile checksums. #171 (P3-4, the owner's ruling of 13 Dec extending #155 item 2 to every unit write): the failing-audit scenario of POST .../units, POST .../units/bulk and DELETE .../units/:unitId on the three registrations, from docs/findings/P3-04-unit-audit-tx (pin.txt), measured the same way. ONE EXCEPTION, NOT IN `writes` because the judge cannot accept it: a `writes` entry no ruled run reports is refused as stale, and no comparator scenario can reach it. POST /units/bulk-assign-type (both mounts) with a failing audit write: Express left the Units re-typed and answered 500; on PostgreSQL the reassignment and its audit row are one transaction (#155 item 2, backlog 16), so no Unit is re-typed. The comparator's bulk-assign scenarios hold only refusals (its 2xx names Units and a type by id in the body). It is listed, unmeasured, in `writesUnmeasured` and proven by apps/api/src/areas/core/unit/unit-rulings.postgres.test.ts ('row 16, bulk reassignment') and src/gateway/units-handover.test.ts (RULED 'admin bulk-assign 500 the audit write fails after the reassignment').",
+  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day. #155 (P3-3, the same rulings extended to the Unit): entries for the unit routes on their three registrations and POST /admin/buildings, from docs/findings/P3-03-unit-rulings (pin.txt and pin-buildings.txt), measured the same way with each arm's Unit and RentalProfile checksums. #171 (P3-4, the owner's ruling of 13 Dec extending #155 item 2 to every unit write): the failing-audit scenario of POST .../units, POST .../units/bulk and DELETE .../units/:unitId on the three registrations, from docs/findings/P3-04-unit-audit-tx (pin.txt), measured the same way. #170 (P3-5, the owner's ruling of 13 Dec: a cleared Rent is stored as null - the period is not offered - and only an explicit 0 is free): the cleared-Rent scenario of POST .../units, POST .../units/bulk and PUT .../units/:unitId on the three registrations, and the cleared (\"\") and null default rent of POST /admin/buildings, from docs/findings/P3-05-cleared-rent (pin.txt and pin-buildings.txt), measured the same way. ONE EXCEPTION, NOT IN `writes` because the judge cannot accept it: a `writes` entry no ruled run reports is refused as stale, and no comparator scenario can reach it. POST /units/bulk-assign-type (both mounts) with a failing audit write: Express left the Units re-typed and answered 500; on PostgreSQL the reassignment and its audit row are one transaction (#155 item 2, backlog 16), so no Unit is re-typed. The comparator's bulk-assign scenarios hold only refusals (its 2xx names Units and a type by id in the body). It is listed, unmeasured, in `writesUnmeasured` and proven by apps/api/src/areas/core/unit/unit-rulings.postgres.test.ts ('row 16, bulk reassignment') and src/gateway/units-handover.test.ts (RULED 'admin bulk-assign 500 the audit write fails after the reassignment').",
   "writes": [
     {
       "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" is finer than a cent - refused 400, never rounded",
@@ -709,8 +709,8 @@
         ]
       },
       "headSha": "c50217a5a138a51fff96bd701c38b0514d301c3b82b5112b6f221af54ea38ff5",
-      "pinChecksum": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
@@ -727,8 +727,8 @@
         ]
       },
       "headSha": "7450664e3f5a8719455404aec38a885278eeca93f0b7be17aae5007ba3e744e7",
-      "pinChecksum": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
@@ -745,8 +745,8 @@
         ]
       },
       "headSha": "4d1f00506e5071ae10021337a97022713adc1e2b2bc3db217f735b68a7963a72",
-      "pinChecksum": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
@@ -763,8 +763,8 @@
         ]
       },
       "headSha": "92cf97e63ba2ca243b34f4d19c73d7b9c858cba73f1de73c47c2d3fce3621615",
-      "pinChecksum": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
@@ -781,8 +781,8 @@
         ]
       },
       "headSha": "7ff84f2ede1710b271cf6ba56e44fa1482b34bf683493db5b35f816d9ea37406",
-      "pinChecksum": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
@@ -803,8 +803,8 @@
         ]
       },
       "headSha": "6cb0c567fc3a07750c3b6480a869279a9ea6f372b9b8f60bf5e6d6fe6dcc63a0",
-      "pinChecksum": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
@@ -821,8 +821,8 @@
         ]
       },
       "headSha": "b88e9f38390c9bd7386936beab39e78c7793ec70b7d5a96cbe33d63bc8948929",
-      "pinChecksum": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
@@ -839,8 +839,8 @@
         ]
       },
       "headSha": "d796ad418c333b0decb491d4ee4b464e3586b00d580072224c29bd56a9433011",
-      "pinChecksum": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
       "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
@@ -857,8 +857,8 @@
         ]
       },
       "headSha": "eaffce7b371155971e971c92bec83346b197ab320b30cbc1657fe5f492fc224f",
-      "pinChecksum": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: \"450.555\" and \"7.125\" are finer than a cent - refused 400, never rounded, nothing written",
@@ -875,8 +875,8 @@
         ]
       },
       "headSha": "455dca2f9509a51ebb3852928b2735b94511a7a62c31f22dcdfe2cadd8a3d8ff",
-      "pinChecksum": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
@@ -893,8 +893,8 @@
         ]
       },
       "headSha": "d1c8782e857abbfe6b475e18cbd2ddf8732d743d1ca03224f75afe8388a2333a",
-      "pinChecksum": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
@@ -911,8 +911,8 @@
         ]
       },
       "headSha": "d8dc6b9e8d15afe15c2a28d52c8895bfae5da22d3ea2778d8be4aa6f7efa5f57",
-      "pinChecksum": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
@@ -929,8 +929,8 @@
         ]
       },
       "headSha": "9fe6890c904a15c46f4d184f4a11f47f7f6b906336e5265f230666e329c1acbe",
-      "pinChecksum": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56",
+      "headChecksum": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
@@ -947,8 +947,8 @@
         ]
       },
       "headSha": "aec7c215d92aeee4c0397cd10effdc7d020dad90b8b3aad80104e44324d911f7",
-      "pinChecksum": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56",
+      "headChecksum": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
@@ -969,8 +969,8 @@
         ]
       },
       "headSha": "239a743368ba4478b1d6488b19af282cf8eccfc551a0bdf4eda7b1c69b3cddea",
-      "pinChecksum": "Unit 46dfb9d465e07ee915e6a1dee2e153faf2169f338faeb63a2e35eb31c62be770 48 / RentalProfile 46b07faa841b722d284b669adb18aa86211b1b5d836935432034e064e935d245 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
@@ -987,8 +987,8 @@
         ]
       },
       "headSha": "4e48ac2677090c4636249d7343bad15d3e17567c0eac0e9618863f617bf75b60",
-      "pinChecksum": "Unit 46dfb9d465e07ee915e6a1dee2e153faf2169f338faeb63a2e35eb31c62be770 48 / RentalProfile 46b07faa841b722d284b669adb18aa86211b1b5d836935432034e064e935d245 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
@@ -1005,8 +1005,8 @@
         ]
       },
       "headSha": "ce7f6c1bcde7109785c5a48e189f216f8ca2fdb9a5da6d9e435b355c7c0c5349",
-      "pinChecksum": "Unit 46dfb9d465e07ee915e6a1dee2e153faf2169f338faeb63a2e35eb31c62be770 48 / RentalProfile 46b07faa841b722d284b669adb18aa86211b1b5d836935432034e064e935d245 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
     },
     {
       "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
@@ -1023,8 +1023,8 @@
         ]
       },
       "headSha": "f0627b47f56a2b0ffa75e412aa50ed257a3836d4f62dc5cb64f48a9909d44c3f",
-      "pinChecksum": "Unit 46dfb9d465e07ee915e6a1dee2e153faf2169f338faeb63a2e35eb31c62be770 48 / RentalProfile 46b07faa841b722d284b669adb18aa86211b1b5d836935432034e064e935d245 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: \"450.555\" and \"7.125\" are finer than a cent - refused 400, never rounded, nothing written",
@@ -1041,8 +1041,8 @@
         ]
       },
       "headSha": "c473482ebb4a30fbccc204cf643a5362428d96ca7d42ce57dc49e050428f990f",
-      "pinChecksum": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
@@ -1059,8 +1059,8 @@
         ]
       },
       "headSha": "68da802c4b1aee635d3cb6b1329ee117542d70350a49712d61bc57f79e254f2c",
-      "pinChecksum": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
@@ -1077,8 +1077,8 @@
         ]
       },
       "headSha": "0458a910298461dad0eba314d5341a5ca5d73a4b22443f0fb9425d71f50343bd",
-      "pinChecksum": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
@@ -1095,8 +1095,8 @@
         ]
       },
       "headSha": "4224468294a1990027616e28a23cf8e918190ae8dc9babfb64015d96f76ae7d1",
-      "pinChecksum": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56",
+      "headChecksum": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
@@ -1113,8 +1113,8 @@
         ]
       },
       "headSha": "812d03bc6e5b44666c2bdf8a13948f253e6908e8755b050c137e6c2ea271f7d9",
-      "pinChecksum": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56",
+      "headChecksum": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
@@ -1135,8 +1135,8 @@
         ]
       },
       "headSha": "b0119425c92fb4fe1beeccee350227ab4c2a3b9dfacb51df052ff6343326441d",
-      "pinChecksum": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
@@ -1153,8 +1153,8 @@
         ]
       },
       "headSha": "e4ae7ed1375c37316303f56c5a80a73bd5727aaab349e8a777c8ae42dc2c6e66",
-      "pinChecksum": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
@@ -1171,8 +1171,8 @@
         ]
       },
       "headSha": "4ebd36d9eb26fb199cb475d52472cc9735978732c9bf290c08a9cad3a87b4684",
-      "pinChecksum": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
     },
     {
       "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
@@ -1189,8 +1189,8 @@
         ]
       },
       "headSha": "4450b9d5b130079e1a3ab0cd90c60e67cbdfd4b2e21c5ac0ab9241d5e01234a8",
-      "pinChecksum": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of \"412.125\" is finer than a cent - the registration is refused 400 before anything is written",
@@ -1207,8 +1207,8 @@
         ]
       },
       "headSha": "c9261060503cfeaba93e6bb1a87ec6e30dacc0ab5c73f75bcccc5265bff2f46e",
-      "pinChecksum": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of \"99.995\" is finer than a cent - refused 400 before anything is written, so no Building is left by the audit failure",
@@ -1225,8 +1225,8 @@
         ]
       },
       "headSha": "4f0284349f41e5971f36c617255959652ce3268dc3fe122bd876ba4cdbaf4d32",
-      "pinChecksum": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
       "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of 250.555 is finer than a cent - the registration is refused 400 before anything is written",
@@ -1243,8 +1243,8 @@
         ]
       },
       "headSha": "d8bca4d6265ec354c511dce923ba64e4d5db0d9e2a8aa9eea87eeb174aa3fdeb",
-      "pinChecksum": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
       "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the create and its audit row are one transaction - a failed audit write answers 500 and leaves no Unit and no RentalProfile (Express left them)",
@@ -1261,8 +1261,8 @@
         ]
       },
       "headSha": "abd627278570fa384cb5923b69c325028639c945e869ac6c1c86d4637cdfbc1a",
-      "pinChecksum": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
       "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the bulk create and its one audit row are one transaction - a failed audit write answers 500 and leaves none of the batch's Units or RentalProfiles (Express left them all)",
@@ -1279,8 +1279,8 @@
         ]
       },
       "headSha": "012a6f47376ce13b55ae31e9b19f00046fa9969bc28e0bdfff4eab80c1f5b872",
-      "pinChecksum": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
     },
     {
       "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the delete and its audit row are one transaction - a failed audit write answers 500 and leaves the Unit live (Express left it deleted)",
@@ -1315,8 +1315,8 @@
         ]
       },
       "headSha": "e521a3b390eeacbb3cb850c5218c44298a3f9f9623df1c31a1c6d4302245ef76",
-      "pinChecksum": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
     },
     {
       "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the bulk create and its one audit row are one transaction - a failed audit write answers 500 and leaves none of the batch's Units or RentalProfiles (Express left them all)",
@@ -1333,8 +1333,8 @@
         ]
       },
       "headSha": "134f6e7656e59f83c92f393bf8564cd37f1447dc1877c9bf0b84020c53259b0b",
-      "pinChecksum": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56",
+      "headChecksum": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
     },
     {
       "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the delete and its audit row are one transaction - a failed audit write answers 500 and leaves the Unit live (Express left it deleted)",
@@ -1369,8 +1369,8 @@
         ]
       },
       "headSha": "a7cc083674f0a8dacf1b3687d425c1e0cc710bbac6e8fb5be750851a471afe50",
-      "pinChecksum": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
     },
     {
       "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the bulk create and its one audit row are one transaction - a failed audit write answers 500 and leaves none of the batch's Units or RentalProfiles (Express left them all)",
@@ -1387,8 +1387,8 @@
         ]
       },
       "headSha": "043b3a5391004ccdd8e989f007d35b301270dc9ba48761a9a43b9f55c3d24df5",
-      "pinChecksum": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
-      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+      "pinChecksum": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56",
+      "headChecksum": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
     },
     {
       "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the delete and its audit row are one transaction - a failed audit write answers 500 and leaves the Unit live (Express left it deleted)",
@@ -1407,6 +1407,204 @@
       "headSha": "a7e42fad4552a5b091f39ceef4af271498b64c73c92a714808236891c10e0a4f",
       "pinChecksum": "Unit 4637ecd7767c3078a23dae6e488420cb27919cf4b4a3541a7f954826926f9d54 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
       "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a cleared Rent (\"\") is stored as null - the period is not offered - on the Unit and its RentalProfile (Express stored 0, a free Rent)",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "8d8ce0ef4f13f107661db9de1af2c9c946f379d0be6f17c85f13ac40c0f8b89b",
+      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a Rent cleared (\"\") in the defaults or in a row is stored as null on each Unit and its RentalProfile (Express stored 0); the explicit \"0\" stays 0",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "c84f75b45c24c3034084fadfbd990a113f791dafaa6fbbcdf5caf084146e6806",
+      "pinChecksum": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: clearing a Rent with \"\" sets it to null - not offered - on the Unit and its RentalProfile (Express set 0, a free Rent)",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          200
+        ]
+      },
+      "headSha": "b40faed0eaede36bdc4a040977a3fb96509d36f1aab715d4fb31127a6b7a8231",
+      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a cleared Rent (\"\") is stored as null - the period is not offered - on the Unit and its RentalProfile (Express stored 0, a free Rent)",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "create-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "519f5388ce720d242675a411db4ba2bf62601631346ba9bd9ca6b1d3d880ca2e",
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a Rent cleared (\"\") in the defaults or in a row is stored as null on each Unit and its RentalProfile (Express stored 0); the explicit \"0\" stays 0",
+      "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+      "scenario": "bulk-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "210bf234e54fc5e1792df4c3b152dbc7f14f800c6c0adba8b3de01d30504d49e",
+      "pinChecksum": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56",
+      "headChecksum": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: clearing a Rent with \"\" sets it to null - not offered - on the Unit and its RentalProfile (Express set 0, a free Rent)",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "update-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          200
+        ]
+      },
+      "headSha": "65b1797d57bda5394532a805a0a721f7dedfc18ae20b3ca4092996136a44ddb1",
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a cleared Rent (\"\") is stored as null - the period is not offered - on the Unit and its RentalProfile (Express stored 0, a free Rent)",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "create-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "fc03ab6b8b764f24a07b28e4dd9788d606268fc382385cf2d303e4c75e3ddd62",
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a Rent cleared (\"\") in the defaults or in a row is stored as null on each Unit and its RentalProfile (Express stored 0); the explicit \"0\" stays 0",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "4d09d914adb0068074392bfeeded9f9f55b6d9e3c9fac25abcc82be35b524dc2",
+      "pinChecksum": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56",
+      "headChecksum": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: clearing a Rent with \"\" sets it to null - not offered - on the Unit and its RentalProfile (Express set 0, a free Rent)",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "update-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          200
+        ]
+      },
+      "headSha": "3a321e66d420cf85db4cf3e11c83a3089eab5edd4099bae573f018cc3fc3b5b7",
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a default rent sent \"\" is no rent - each generated Unit and its RentalProfile get a null Rent, not offered (Express stored 0)",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-units-cleared-default-rent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "69726e1d8c49a1245fc4602e314102a653dd6e7ce457a05ee8cd4e66b3efcb1f",
+      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a default rent sent null is no rent - each generated Unit and its RentalProfile get a null Rent, not offered (Express stored 0)",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-units-null-default-rent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "07d961646bd818cdfb7d195b222a86607dd3d7544ae23b7527b2fdd672d1bebc",
+      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     }
   ],
   "writesUnmeasured": [

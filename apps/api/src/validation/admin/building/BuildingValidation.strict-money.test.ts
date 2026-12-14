@@ -11,9 +11,9 @@ import { ownerUnitServiceChargeSchema } from "@/validation/admin/owner/OwnerFina
  * unrounded).
  *
  * Built AROUND the loose schemas (strictMoneyAround), never by editing them: what the loose schema refused it still
- * refuses in its own words, and "" keeps the meaning it had ("" clears the override to null; on a rent the loose
- * z.coerce.number() read "" as 0, and still does). The owner service-charge route still on Express keeps the loose
- * override (its own port moves it).
+ * refuses in its own words, and "" clears the override to null. On a rent the loose z.coerce.number() read "" as 0;
+ * from #170 it is null (below). The owner service-charge route still on Express keeps the loose override (its own
+ * port moves it).
  */
 const RENTS = ["monthlyRent", "dailyRent", "weeklyRent", "biAnnualRent", "annualRent"] as const;
 const MONEY = [...RENTS, "serviceChargeOverride"] as const;
@@ -63,10 +63,9 @@ describe("#155: a Unit's rents and override are amounts in cents", () => {
     }
   });
 
-  it("null, absent and \"\" keep the meanings they had: a rent's \"\" is still 0, the override's \"\" still clears it", () => {
+  it("null and absent keep the meanings they had; the override's \"\" still clears it (a rent's \"\" is #170's, below)", () => {
     for (const key of RENTS) {
       expect(unitUpdateSchema.parse({ [key]: null })).toEqual({ [key]: null });
-      expect(unitUpdateSchema.parse({ [key]: "" })).toEqual({ [key]: 0 });
     }
     expect(unitUpdateSchema.parse({ serviceChargeOverride: "" })).toEqual({ serviceChargeOverride: null });
     expect(unitUpdateSchema.parse({ serviceChargeOverride: null })).toEqual({ serviceChargeOverride: null });
@@ -100,11 +99,45 @@ describe("#155: POST /buildings' default rent for generated Units is an amount i
     const r = buildingCreateSchema.safeParse(body(v));
     expect(r.success && r.data.autoGenerate?.defaultMonthlyRent).toBe(want);
   });
-  it("a negative is refused in the loose schema's own words, null and \"\" still read as the loose schema read them (0), absent stays absent", () => {
+  it("a negative is refused in the loose schema's own words, absent stays absent (null and \"\" are #170's, below)", () => {
     expect(issuesOf(buildingCreateSchema.safeParse(body(-1)))).toEqual([["autoGenerate.defaultMonthlyRent", "A default rent cannot be negative"]]);
-    expect(buildingCreateSchema.parse(body(null)).autoGenerate?.defaultMonthlyRent).toBe(0);
-    expect(buildingCreateSchema.parse(body("")).autoGenerate?.defaultMonthlyRent).toBe(0);
     const absent = buildingCreateSchema.parse({ name: "x", autoGenerate: { enabled: true } });
     expect(absent.autoGenerate).not.toHaveProperty("defaultMonthlyRent");
+  });
+});
+
+/**
+ * #170 (owner ruling 13 Dec 2026, on the recommendation in the #155 grilling; CONTEXT.md **Rent**): a CLEARED Rent is
+ * stored as null - that period is not offered. Only an explicit 0 means free. Before #170 the loose
+ * z.coerce.number() read "" as 0, so clearing a Rent made the period free. Now "" is null on every door that writes a
+ * Unit's Rent: create, a batch's defaults and each of its rows, and update; and POST /buildings' default rent for its
+ * generated Units, where null and "" both mean "no rent" (that schema is not nullable: the loose schema read null as 0
+ * too). An explicit 0, as a number or as "0", is still 0. Existing zeros are not touched (#170's cutover).
+ */
+describe("#170: a cleared Rent is null (not offered); only an explicit 0 is free", () => {
+  it.each(RENTS)("%s: \"\" is null on update, and on create, a batch's defaults and a row it writes no rent", (key) => {
+    expect(unitUpdateSchema.parse({ [key]: "" })).toEqual({ [key]: null });
+    expect((unitCreateSchema.parse({ unitNumber: "N1", floorNumber: 1, [key]: "" }) as Record<string, unknown>)[key]).toBeNull();
+    const bulk = bulkUnitCreateSchema.parse({ defaults: { floorNumber: 1, [key]: "" }, units: [{ unitNumber: "K1", [key]: "" }] }) as { defaults: Record<string, unknown>; units: Array<Record<string, unknown>> };
+    expect(bulk.defaults[key], `defaults.${key}`).toBeNull();
+    expect(bulk.units[0][key], `units.0.${key}`).toBeNull();
+  });
+
+  it.each(RENTS)("%s: an explicit 0, as a number or as \"0\", is still 0 (free) on every door", (key) => {
+    for (const zero of [0, "0"]) {
+      expect(unitUpdateSchema.parse({ [key]: zero })).toEqual({ [key]: 0 });
+      expect((unitCreateSchema.parse({ unitNumber: "N1", floorNumber: 1, [key]: zero }) as Record<string, unknown>)[key]).toBe(0);
+      const bulk = bulkUnitCreateSchema.parse({ defaults: { floorNumber: 1, [key]: zero }, units: [{ unitNumber: "K1", [key]: zero }] }) as { defaults: Record<string, unknown>; units: Array<Record<string, unknown>> };
+      expect(bulk.defaults[key]).toBe(0);
+      expect(bulk.units[0][key]).toBe(0);
+    }
+  });
+
+  it("POST /buildings: a default rent of \"\" or null generates Units with no rent; 0 and \"0\" are still a free rent", () => {
+    const body = (defaultMonthlyRent: unknown) => ({ name: "Hodan Towers", floors: 2, autoGenerate: { enabled: true, unitsPerFloor: [1, 1], defaultMonthlyRent } });
+    expect(buildingCreateSchema.parse(body("")).autoGenerate?.defaultMonthlyRent).toBeUndefined();
+    expect(buildingCreateSchema.parse(body(null)).autoGenerate?.defaultMonthlyRent).toBeUndefined();
+    expect(buildingCreateSchema.parse(body(0)).autoGenerate?.defaultMonthlyRent).toBe(0);
+    expect(buildingCreateSchema.parse(body("0")).autoGenerate?.defaultMonthlyRent).toBe(0);
   });
 });

@@ -1,0 +1,21 @@
+{
+  "plant": "default-rent-cleared-reads-as-zero",
+  "rule": "#170: POST /buildings' cleared default rent (\"\" or null) read as 0 (Express)",
+  "file": "apps/api/src/validation/admin/building/BuildingValidation.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 2,
+  "numPassedTests": 62,
+  "failedTests": [
+    "POST /buildings: a default rent of \"\" or null generates Units with no rent; 0 and \"0\" are still a free rent",
+    "#170 (owner ruling 13 Dec): through the route's own schema, a default rent of \"\" or null reaches the Unit generation as NO rent; 0 and \"0\" as a free rent"
+  ],
+  "reverted": true,
+  "hashObject": "daf6ed7b03850f0fceca030713785f0c2e2d430f",
+  "headBlob": "daf6ed7b03850f0fceca030713785f0c2e2d430f",
+  "tests": [
+    "src/areas/core/building/application/create-building.test.ts",
+    "src/validation/admin/building/BuildingValidation.strict-money.test.ts"
+  ],
+  "head": "44c3ff0194afe2c8ffdf7ecf3ded2d4281d42363"
+}

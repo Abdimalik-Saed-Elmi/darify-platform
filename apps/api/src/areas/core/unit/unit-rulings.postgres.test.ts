@@ -313,6 +313,58 @@ describe.skipIf(!URL_)("#155 the unit rulings and the unit-type race on a real P
     expect(await unitState("N1")).toEqual(before);
   });
 
+  // #170 (owner ruling 13 Dec 2026; CONTEXT.md **Rent**): a CLEARED Rent ("") is stored as null - that period is not
+  // offered - on the Unit AND on its pm RentalProfile (the ADR-018 mirror and the source of truth agree); only an
+  // explicit 0 is a free Rent. Run through the ROUTE's own request schemas (unitCreateSchema, bulkUnitCreateSchema,
+  // unitUpdateSchema), because "" is read by the schema: before #170 it read "" as 0 and stored a free Rent.
+  describe("#170: a cleared Rent is null on the Unit and its RentalProfile; only an explicit 0 is free", () => {
+    type Schema = { safeParse: (raw: unknown) => { success: boolean; data?: unknown; error?: { flatten: () => { fieldErrors: Record<string, string[] | undefined> } } } };
+    const routeParser = (schema: Schema) => <T,>(raw: unknown) => {
+      const r = schema.safeParse(raw);
+      return r.success ? { ok: true as const, data: r.data as T } : { ok: false as const, fieldErrors: r.error!.flatten().fieldErrors };
+    };
+    let schemas: { create: Schema; bulk: Schema; update: Schema };
+    beforeAll(async () => {
+      const v = await import("@/validation/admin/building/BuildingValidation");
+      schemas = { create: v.unitCreateSchema as unknown as Schema, bulk: v.bulkUnitCreateSchema as unknown as Schema, update: v.unitUpdateSchema as unknown as Schema };
+    });
+    const RENT_COLS = ["monthly_rent", "daily_rent", "weekly_rent", "bi_annual_rent", "annual_rent"];
+    /** The five Rents of a Unit and of its RentalProfile, read back from PostgreSQL: { unit: [...], profile: [...] }. */
+    const rentsOf = async (unitNumber: string) => {
+      const [r] = await raw.$queryRawUnsafe<Array<Record<string, number | null>>>(
+        `SELECT ${RENT_COLS.map((c) => `u.${c} AS u_${c}, p.${c} AS p_${c}`).join(", ")} FROM unit u JOIN pm_rental_profiles p ON p.unit_id = u.id WHERE u.company_id = $1 AND u.unit_number = $2`,
+        C,
+        unitNumber,
+      );
+      return { unit: RENT_COLS.map((c) => r[`u_${c}`]), profile: RENT_COLS.map((c) => r[`p_${c}`]) };
+    };
+    const both = (rents: Array<number | null>) => ({ unit: rents, profile: rents });
+
+    it("create: \"\" stores no Rent on the Unit or its RentalProfile; \"0\" and 0 store a free Rent", async () => {
+      await svc.create.execute({ actor: admin, companyId: C, buildingId: B, body: { unitNumber: "R170-C", floorNumber: 1, monthlyRent: "", dailyRent: "", weeklyRent: "", biAnnualRent: "0", annualRent: 0 }, parse: routeParser(schemas.create) });
+      expect(await rentsOf("R170-C")).toEqual(both([null, null, null, 0, 0]));
+    });
+
+    it("bulk create: \"\" in the defaults and in a row stores no Rent; an explicit 0 stays 0", async () => {
+      await svc.bulk.execute({
+        actor: admin,
+        companyId: C,
+        buildingId: B,
+        body: { defaults: { floorNumber: 1, monthlyRent: "", weeklyRent: "0" }, units: [{ unitNumber: "R170-B1" }, { unitNumber: "R170-B2", dailyRent: "", annualRent: "" }], skipExisting: false },
+        parse: routeParser(schemas.bulk),
+      });
+      expect(await rentsOf("R170-B1")).toEqual(both([null, null, 0, null, null]));
+      expect(await rentsOf("R170-B2")).toEqual(both([null, null, 0, null, null]));
+    });
+
+    it("PUT: clearing a Rent with \"\" sets it to null on the Unit and its RentalProfile; 0 sets a free Rent", async () => {
+      await create({ unitNumber: "R170-P", monthlyRent: 500, dailyRent: 20, weeklyRent: 120, biAnnualRent: 2900, annualRent: 5600 });
+      expect(await rentsOf("R170-P")).toEqual(both([500, 20, 120, 2900, 5600]));
+      await svc.update.execute({ actor: admin, companyId: C, buildingId: B, unitId: (await unitId("R170-P"))!, body: { monthlyRent: "", dailyRent: "", weeklyRent: "", biAnnualRent: "", annualRent: 0 }, parse: routeParser(schemas.update) });
+      expect(await rentsOf("R170-P")).toEqual(both([null, null, null, null, 0]));
+    });
+  });
+
   describe("THE RACE (#167 review): the unit-type delete against every unit write that points a Unit at the type", () => {
     beforeAll(async () => {
       await create({ unitNumber: "Slow U1" });

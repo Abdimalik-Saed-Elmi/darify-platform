@@ -1,0 +1,2 @@
+/c/dev/w155/docs/docs/findings/P3-05-cleared-rent/pin-vs-head/final/admin-branches-put/ruled/run1/report-run1.json /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/pin-vs-head/final/admin-branches-put/ruled/run2/report-run2.json differ: byte 39279, line 1186
+cmp ruled/run1/report-run1.json ruled/run2/report-run2.json -> exit 1

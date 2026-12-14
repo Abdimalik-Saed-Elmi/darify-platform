@@ -1,0 +1,1811 @@
+{
+  "tool": "p2-write-comparator (scripts/p2/write-comparator/run.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "lane": "p2-core-writes",
+  "trees": {
+    "mongo": {
+      "sha": "1e168e697cbd08772abae33a2a45fdb8e675c919",
+      "dirty": false
+    },
+    "postgres": {
+      "sha": "e290a79585ae94930d049ca95bd5d1e6c2c524e7",
+      "dirty": false
+    }
+  },
+  "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+  "scenariosFile": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json",
+  "scenariosSha256": "a542413dbbf4637ce6fe92d82d385de47782177741427e04ae9e72b1d7baf415",
+  "declaredModels": {
+    "source": "scripts/p2/core-writes/inventory.json observed.models + conditionalModels of PUT /api/v1/admin/unit-types/:unitTypeId (bindings.ts)",
+    "models": [
+      "AuditLog",
+      "UnitType"
+    ]
+  },
+  "rules": {
+    "R1": "a 5xx on both arms is never identical; only a declared fault proven fired on both arms is classed declared-fault-5xx",
+    "R2": "row translation: absent = null (also when deciding whether a MongoDB document changed at all)",
+    "R3": {
+      "rule": "ids by natural key, also inside Json columns, response bodies and headers; fixture rows by MongoDB _id (PostgreSQL legacy_id)",
+      "naturalKeys": {
+        "UnitType": [
+          "companyId",
+          "name"
+        ],
+        "AuditLog": [
+          "entityType",
+          "entityId",
+          "action"
+        ]
+      }
+    },
+    "R4": {
+      "rule": "db-clock: @default(now()) and @updatedAt columns, read from both clients' DMMF, masked to a token naming every (row, column) holding the same instant; each instant must lie in the scenario's measured window plus the tolerance",
+      "toleranceMs": 2000,
+      "columns": {
+        "AuditLog": [
+          "createdAt",
+          "timestamp",
+          "updatedAt"
+        ],
+        "UnitType": [
+          "createdAt",
+          "updatedAt"
+        ]
+      }
+    },
+    "R5": "scope: any change to a model outside the declared set fails by name (every table and collection is snapshotted)",
+    "R6": {
+      "rule": "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId",
+      "register": {
+        "AuditLog": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+          "userNameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(user_name); no application write can set it, and `userName` itself is compared"
+        },
+        "UnitType": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+          "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+        }
+      }
+    },
+    "R7": {
+      "rule": "every response header is compared except this register",
+      "notCompared": {
+        "date": "the wall clock at the moment of answering",
+        "etag": "a hash of the body BYTES, which carry raw ids; the body itself is compared after id naming",
+        "content-length": "the length of the body bytes, which carry raw ids of different lengths (ObjectId vs cuid); the body is compared",
+        "connection": "transport, set by Node's http server, not by the application",
+        "keep-alive": "transport, set by Node's http server, not by the application",
+        "ratelimit-reset": "seconds left in the limiter's 15-minute window, counted from each arm's own first request; RateLimit-Policy/-Limit/-Remaining are compared",
+        "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants"
+      }
+    },
+    "R8": {
+      "rule": "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last",
+      "finalQuietMs": 3000
+    },
+    "checksums": "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
+    "R9": {
+      "rule": "large fields (owner ruling of 6 Dec, #122): every data URL, and every other string of minBytes UTF-8 bytes or more, in a response body or a row, is compared and reported as its fingerprint - bytes and sha256 - never as its bytes",
+      "minBytes": 65536,
+      "form": "<large-field [data:<media type>] bytes=<n> sha256=<hex>>"
+    },
+    "maskedOtherwise": "nothing"
+  },
+  "startingPoint": {
+    "AuditLog": {
+      "mongo": 60,
+      "postgres": 60
+    },
+    "Building": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Company": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanyMembership": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "Document": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Entitlement": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Ownership": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "Person": {
+      "mongo": 8,
+      "postgres": 8
+    },
+    "PlatformIntegrationSettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "RentalProfile": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "StaffAssignment": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "SubscriptionFeatureDefinition": {
+      "mongo": 15,
+      "postgres": 15
+    },
+    "SubscriptionPlan": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SubscriptionPlanFeature": {
+      "mongo": 45,
+      "postgres": 45
+    },
+    "SubscriptionPlanVersion": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Unit": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "UnitType": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "User": {
+      "mongo": 14,
+      "postgres": 14
+    }
+  },
+  "coverage": {
+    "source": "bindings.ts (derived from src/middlewares/auth.ts, src/utils/company-access.ts, the UserRole enum, the route's zod schema, and the handler branches named there)",
+    "required": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:GLOBAL_ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "guard:writable-company:COMPANY_DISABLED",
+      "guard:writable-company:COMPANY_NOT_FOUND",
+      "guard:writable-company:MEMBERSHIP_EXPIRED",
+      "handler:2xx",
+      "handler:unique-violation-409",
+      "validation:bathrooms:wrong-type",
+      "validation:body:not-an-object",
+      "validation:isActive:wrong-type",
+      "validation:kitchens:wrong-type",
+      "validation:laundryRooms:wrong-type",
+      "validation:name:too-short",
+      "validation:name:wrong-type",
+      "validation:rooms:wrong-type",
+      "validation:serviceChargeRate:wrong-type",
+      "validation:unitSizeSm:wrong-type"
+    ],
+    "excluded": {
+      "guard:authenticate:CONFIG_ERROR": {
+        "reason": "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request"
+      },
+      "handler:not-found-404": {
+        "reason": "no tag kind for a 404 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-soft-deleted-row"
+      },
+      "handler:audit-write-fails-after-row": {
+        "reason": "OWNER-RULED 7 Dec, #146 item 4, backlog 16: the branch answers differently on PostgreSQL on purpose; judged in partial-failure-audit-write-on-a-fixture-type (the route's -ruled.json) against scripts/owner-ruled-differences.json writes, not here"
+      }
+    },
+    "auxiliaryRequests": {
+      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+      "POST /api/v1/admin/unit-types": "creates the UnitType the scenario then addresses",
+      "GET /api/v1/admin/owners/:ownerId/units?limit=50": "the Owner's Units tab (OwnerProfileController.listOwnerUnits, Express on both arms): each Unit's RESOLVED Management Charge (resolveServiceChargeRate) after the unit-type write - the read-back of the money term"
+    },
+    "metBy": {
+      "handler:2xx": [
+        "update-rate-boolean-reads-back-one",
+        "update-every-field-of-a-new-type"
+      ]
+    },
+    "missing": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:GLOBAL_ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "guard:writable-company:COMPANY_DISABLED",
+      "guard:writable-company:COMPANY_NOT_FOUND",
+      "guard:writable-company:MEMBERSHIP_EXPIRED",
+      "handler:unique-violation-409",
+      "validation:bathrooms:wrong-type",
+      "validation:body:not-an-object",
+      "validation:isActive:wrong-type",
+      "validation:kitchens:wrong-type",
+      "validation:laundryRooms:wrong-type",
+      "validation:name:too-short",
+      "validation:name:wrong-type",
+      "validation:rooms:wrong-type",
+      "validation:serviceChargeRate:wrong-type",
+      "validation:unitSizeSm:wrong-type"
+    ],
+    "unknownTags": [],
+    "pinnedExclusionsNotHeld": [
+      "handler:not-found-404 (pinned by refuse-soft-deleted-row)"
+    ]
+  },
+  "afterLastScenario": [],
+  "plant": null,
+  "failedScenarios": [
+    "update-rate-boolean-reads-back-one",
+    "update-every-field-of-a-new-type",
+    "update-rate-refused-forms",
+    "partial-failure-audit-write-on-a-fixture-type"
+  ],
+  "scenarios": [
+    {
+      "name": "update-rate-boolean-reads-back-one",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 200
+          },
+          "response": "different",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "AuditLog": {
+            "inserted": [
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType:6afd5936cb73743928a01e2d\",action=\"UPDATE\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitType": {
+            "inserted": [],
+            "deleted": [],
+            "modified": [
+              "UnitType:6afd5936cb73743928a01e2d"
+            ]
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 400
+        },
+        {
+          "where": "request[0].body.data",
+          "rule": "response",
+          "mongo": {
+            "bathrooms": 0,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "2026-11-18T07:52:22.714Z",
+            "id": "UnitType:6afd5936cb73743928a01e2d",
+            "isActive": true,
+            "isDeleted": false,
+            "kitchens": 0,
+            "laundryRooms": null,
+            "name": "Shop",
+            "rooms": 1,
+            "serviceChargeRate": 1,
+            "unitSizeSm": 40,
+            "updatedAt": "<db-clock UnitType:6afd5936cb73743928a01e2d.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "serviceChargeRate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[0].body.message",
+          "rule": "response",
+          "mongo": "Unit type updated successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[1].body.data[0].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 1,
+          "postgres": 15
+        },
+        {
+          "where": "request[1].body.data[0].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 1,
+          "postgres": 15
+        },
+        {
+          "where": "request[1].body.data[1].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 1,
+          "postgres": 15
+        },
+        {
+          "where": "request[1].body.data[1].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 1,
+          "postgres": 15
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType:6afd5936cb73743928a01e2d\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row UnitType:6afd5936cb73743928a01e2d",
+          "rule": "modified on one arm only",
+          "mongo": "modified",
+          "postgres": "(absent)"
+        }
+      ]
+    },
+    {
+      "name": "update-every-field-of-a-new-type",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "different",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "AuditLog": {
+            "inserted": [
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Edit Me\\\"}\",action=\"CREATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Edited\\\"}\",action=\"CREATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Edited\\\"}\",action=\"UPDATE\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitType": {
+            "inserted": [
+              "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edit Me\"}",
+              "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edited\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": [
+        {
+          "where": "request[0].body.data.createdAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edited\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edit Me\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edit Me\"}.updatedAt>"
+        },
+        {
+          "where": "request[0].body.data.id",
+          "rule": "response",
+          "mongo": "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edited\"}",
+          "postgres": "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edit Me\"}"
+        },
+        {
+          "where": "request[0].body.data.updatedAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edited\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edit Me\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edit Me\"}.updatedAt>"
+        },
+        {
+          "where": "request[1].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "where": "request[1].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 400
+        },
+        {
+          "where": "request[1].body.data",
+          "rule": "response",
+          "mongo": {
+            "bathrooms": 2,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edited\"}.createdAt>",
+            "id": "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edited\"}",
+            "isActive": false,
+            "isDeleted": false,
+            "kitchens": 1,
+            "laundryRooms": 0,
+            "name": "P2 Edited",
+            "rooms": 3,
+            "serviceChargeRate": 19.995,
+            "unitSizeSm": 88.25,
+            "updatedAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edited\"}.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[1].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "serviceChargeRate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[1].body.message",
+          "rule": "response",
+          "mongo": "Unit type updated successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[1].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Edit Me\\\"}\",action=\"CREATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "(absent)",
+          "postgres": "inserted"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Edited\\\"}\",action=\"CREATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Edited\\\"}\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edit Me\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "(absent)",
+          "postgres": "inserted"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Edited\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        }
+      ]
+    },
+    {
+      "name": "update-rate-refused-forms",
+      "covers": [],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "different",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "different",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "different",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "different",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "different",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "AuditLog": {
+            "inserted": [
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Array\\\"}\",action=\"CREATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Array\\\"}\",action=\"UPDATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Empty Array\\\"}\",action=\"CREATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Empty Array\\\"}\",action=\"UPDATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Hex\\\"}\",action=\"CREATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Hex\\\"}\",action=\"UPDATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Sub Cent\\\"}\",action=\"CREATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Sub Cent\\\"}\",action=\"UPDATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form True\\\"}\",action=\"CREATE\"}",
+              "AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form True\\\"}\",action=\"UPDATE\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitType": {
+            "inserted": [
+              "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}",
+              "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}",
+              "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}",
+              "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}",
+              "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": [
+        {
+          "where": "request[0].body.data.createdAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt>"
+        },
+        {
+          "where": "request[0].body.data.updatedAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt>"
+        },
+        {
+          "where": "request[1].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "where": "request[1].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 400
+        },
+        {
+          "where": "request[1].body.data",
+          "rule": "response",
+          "mongo": {
+            "bathrooms": null,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt>",
+            "id": "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}",
+            "isActive": true,
+            "isDeleted": false,
+            "kitchens": null,
+            "laundryRooms": null,
+            "name": "P2 Rate Form Array",
+            "rooms": null,
+            "serviceChargeRate": 5,
+            "unitSizeSm": null,
+            "updatedAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[1].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "serviceChargeRate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[1].body.message",
+          "rule": "response",
+          "mongo": "Unit type updated successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[1].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[2].body.data.createdAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt>"
+        },
+        {
+          "where": "request[2].body.data.updatedAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt>"
+        },
+        {
+          "where": "request[3].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "where": "request[3].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 400
+        },
+        {
+          "where": "request[3].body.data",
+          "rule": "response",
+          "mongo": {
+            "bathrooms": null,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt>",
+            "id": "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}",
+            "isActive": true,
+            "isDeleted": false,
+            "kitchens": null,
+            "laundryRooms": null,
+            "name": "P2 Rate Form Empty Array",
+            "rooms": null,
+            "serviceChargeRate": 0,
+            "unitSizeSm": null,
+            "updatedAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[3].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "serviceChargeRate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[3].body.message",
+          "rule": "response",
+          "mongo": "Unit type updated successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[3].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[4].body.data.createdAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt>"
+        },
+        {
+          "where": "request[4].body.data.updatedAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt>"
+        },
+        {
+          "where": "request[5].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "where": "request[5].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 400
+        },
+        {
+          "where": "request[5].body.data",
+          "rule": "response",
+          "mongo": {
+            "bathrooms": null,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt>",
+            "id": "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}",
+            "isActive": true,
+            "isDeleted": false,
+            "kitchens": null,
+            "laundryRooms": null,
+            "name": "P2 Rate Form Hex",
+            "rooms": null,
+            "serviceChargeRate": 16,
+            "unitSizeSm": null,
+            "updatedAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[5].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "serviceChargeRate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[5].body.message",
+          "rule": "response",
+          "mongo": "Unit type updated successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[5].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[6].body.data.createdAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt>"
+        },
+        {
+          "where": "request[6].body.data.updatedAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt>"
+        },
+        {
+          "where": "request[7].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "where": "request[7].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 400
+        },
+        {
+          "where": "request[7].body.data",
+          "rule": "response",
+          "mongo": {
+            "bathrooms": null,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt>",
+            "id": "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}",
+            "isActive": true,
+            "isDeleted": false,
+            "kitchens": null,
+            "laundryRooms": null,
+            "name": "P2 Rate Form Sub Cent",
+            "rooms": null,
+            "serviceChargeRate": 12.345,
+            "unitSizeSm": null,
+            "updatedAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[7].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "serviceChargeRate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[7].body.message",
+          "rule": "response",
+          "mongo": "Unit type updated successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[7].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[8].body.data.createdAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt>"
+        },
+        {
+          "where": "request[8].body.data.updatedAt",
+          "rule": "response",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt>"
+        },
+        {
+          "where": "request[9].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "where": "request[9].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 400
+        },
+        {
+          "where": "request[9].body.data",
+          "rule": "response",
+          "mongo": {
+            "bathrooms": null,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt>",
+            "id": "UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}",
+            "isActive": true,
+            "isDeleted": false,
+            "kitchens": null,
+            "laundryRooms": null,
+            "name": "P2 Rate Form True",
+            "rooms": null,
+            "serviceChargeRate": 1,
+            "unitSizeSm": null,
+            "updatedAt": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[9].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "serviceChargeRate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[9].body.message",
+          "rule": "response",
+          "mongo": "Unit type updated successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[9].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Array\\\"}\",action=\"CREATE\"}.newData.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Array\\\"}\",action=\"CREATE\"}.newData.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Array\\\"}\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Empty Array\\\"}\",action=\"CREATE\"}.newData.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Empty Array\\\"}\",action=\"CREATE\"}.newData.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Empty Array\\\"}\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Hex\\\"}\",action=\"CREATE\"}.newData.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Hex\\\"}\",action=\"CREATE\"}.newData.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Hex\\\"}\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Sub Cent\\\"}\",action=\"CREATE\"}.newData.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Sub Cent\\\"}\",action=\"CREATE\"}.newData.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form Sub Cent\\\"}\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form True\\\"}\",action=\"CREATE\"}.newData.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form True\\\"}\",action=\"CREATE\"}.newData.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt>"
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_TYPE\",entityId=\"UnitType{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Rate Form True\\\"}\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.serviceChargeRate",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": 5,
+          "postgres": null
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Array\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.serviceChargeRate",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": 0,
+          "postgres": null
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Empty Array\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.serviceChargeRate",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": 16,
+          "postgres": null
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Hex\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.serviceChargeRate",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": 12.345,
+          "postgres": null
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form Sub Cent\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt>"
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.serviceChargeRate",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": 1,
+          "postgres": null
+        },
+        {
+          "where": "row UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt",
+          "rule": "inserted row content (R2 absent = null)",
+          "mongo": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt>",
+          "postgres": "<db-clock UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.createdAt = UnitType{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Rate Form True\"}.updatedAt>"
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write-on-a-fixture-type",
+      "covers": [],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 500,
+            "postgres": 500
+          },
+          "response": "declared-fault-5xx",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 200
+          },
+          "response": "different",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "AuditLog": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitType": {
+            "inserted": [],
+            "deleted": [],
+            "modified": [
+              "UnitType:6afd5936cb73743928a01e2a"
+            ]
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": [
+        {
+          "where": "request[1].body.data[0].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[0].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[1].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[1].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[2].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[2].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[3].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[3].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[12].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[12].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[13].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[13].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[14].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[14].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[15].serviceCharge.amount",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "request[1].body.data[15].serviceCharge.unitTypeRate",
+          "rule": "response",
+          "mongo": 77,
+          "postgres": 20
+        },
+        {
+          "where": "row UnitType:6afd5936cb73743928a01e2a",
+          "rule": "modified on one arm only",
+          "mongo": "modified",
+          "postgres": "(absent)"
+        }
+      ]
+    }
+  ]
+}

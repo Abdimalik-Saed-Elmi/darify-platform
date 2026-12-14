@@ -58,8 +58,9 @@ function isStrictRateInput(raw: unknown): boolean {
  * the rule above, built around ANY loose money schema - the schema it wraps keeps every answer it gave for what it
  * accepted or refused before, and the only new refusal is a value it would have COERCED that is not a two-decimal
  * amount on its face. undefined, null and "" are handed to the loose schema untouched, so each keeps the meaning the
- * loose schema gave it ("" clears a rate to null; on a rent, the loose `z.coerce.number()` read "" as 0, and still
- * does). The shared loose schemas themselves are never edited: a route that still uses one keeps its coercion.
+ * loose schema gives it ("" clears a rate to null; a Unit's Rent reads "" as null too from #170 - its loose schema in
+ * BuildingValidation.ts maps it first). The shared loose schemas themselves are never edited: a route that still
+ * uses one keeps its coercion.
  */
 export function strictMoneyAround<T extends z.ZodType>(loose: T) {
   return z.preprocess((raw, ctx) => {
