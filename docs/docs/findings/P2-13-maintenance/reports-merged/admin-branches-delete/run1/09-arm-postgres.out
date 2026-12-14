@@ -1,0 +1,63 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w163 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 14583300452f7d787b3b7fe645c393a716acad9e clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4994
+[12:00:00 PM] POST /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests 201 98.886ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/cmxmmssnt0001upy0kt2ykco0 200 43.923ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/cazxt3isbbfkopftd3d1xfwac 200 30.764ms
+[12:00:00 PM] POST /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests 201 37.680ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/cmxmmsw1n0006upy0iqejnzn4 200 29.391ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/cmxmmsw1n0006upy0iqejnzn4 404 15.517ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8 404 17.768ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 404 22.173ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 16.216ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 0.437ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 1.673ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 2.099ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.553ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 0.446ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 401 4.831ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 4.479ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 500 1.710ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 5.897ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 11.713ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 11.786ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 5.376ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 11.865ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 15.039ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 11.341ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x 403 15.747ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating maintenance request:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w163\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests 500 34.802ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError deleting maintenance request:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w163\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w163\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] DELETE /api/v1/admin/branches/cly3qbwqh7s4uxqlvis1gg9ah/maintenance-requests/cmxmmu1v2000aupy0w44kcwa2 500 24.317ms

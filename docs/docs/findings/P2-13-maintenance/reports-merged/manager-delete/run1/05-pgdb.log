@@ -1,0 +1,3 @@
+NOTICE:  database "p202_w163" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE

@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w163 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 14583300452f7d787b3b7fe645c393a716acad9e clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4994
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 404 81.583ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 404 17.617ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 15.112ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 15.770ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 14.663ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 17.344ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 17.079ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 14.868ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 22.290ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 15.304ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 14.795ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 15.572ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 30.830ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 400 14.523ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 401 0.462ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 401 1.330ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 401 1.769ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.694ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 401 0.646ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 401 5.331ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 4.341ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 500 3.442ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 5.959ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 10.711ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 14.190ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 12.198ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 5.310ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 11.082ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 11.993ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 12.445ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 403 12.349ms
+[12:00:00 PM] POST /api/v1/manager/maintenance-requests 404 14.058ms

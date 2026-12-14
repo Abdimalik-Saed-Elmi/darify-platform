@@ -1,0 +1,13 @@
+{
+  "measured": "entries of scripts/owner-ruled-differences.json naming a maintenance route",
+  "ref": "14583300452f7d787b3b7fe645c393a716acad9e",
+  "writes": 63,
+  "writesUnmeasured": 1,
+  "rulings": 4,
+  "maintenanceEntries": 0,
+  "rawTextMatches": {
+    "command": "grep -ci maintenance scripts/owner-ruled-differences.json",
+    "count": 0,
+    "exit": 1
+  }
+}
