@@ -1,0 +1,5 @@
+base 542fc55601c13ae07b2dacf75a8f817211463350 (/c/dev/w155-base, main)
+head f99455988ab401153c7912332097368428187ff5 (/c/dev/w155)
+GM_MONGO_PORT=27317, its own mongod per side, stopped by PID afterwards
+stopped mongod PID 15584 (base)
+stopped mongod PID 20668 (head)
