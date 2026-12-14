@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CreateBuilding, type BuildingPlanLimits, type BuildingRegistrationAuditTrail, type BuildingRegistrationRepository } from "./create-building";
 import type { BuildingCompanyWritability } from "./building-access";
 import { BuildingPlanLimitError, BuildingRuleError, registrationColumns, type BuildingRegistration } from "../domain/building";
+import { buildingCreateSchema } from "@/validation/admin/building/BuildingValidation";
 
 /**
  * Issue #109 (B1): the registration rules live in the APPLICATION SERVICE, not only in the route. A job, an import
@@ -177,6 +178,19 @@ describe("#109 CreateBuilding: the Building, THEN its Units, THEN the audit row 
       const h = harness();
       await register(h, { name: "x", floors: 1, totalUnits: 1, autoGenerate: { enabled: true, defaultMonthlyRent: rent } });
       expect(h.order, String(rent)).toContain("units");
+    }
+  });
+
+  it("#170 (owner ruling 13 Dec): through the route's own schema, a default rent of \"\" or null reaches the Unit generation as NO rent; 0 and \"0\" as a free rent", async () => {
+    // The repository writes monthlyRent to each generated Unit and its RentalProfile only when it is not null
+    // (prisma-building.repository.ts generateUnits), so no rent here is a null Rent on both: the period is not offered.
+    const parsed = (defaultMonthlyRent: unknown) =>
+      buildingCreateSchema.parse({ name: "Hodan Towers", floors: 1, totalUnits: 2, autoGenerate: { enabled: true, defaultMonthlyRent } }) as BuildingRegistration;
+    for (const [sent, reaches] of [["", undefined], [null, undefined], [0, 0], ["0", 0]] as const) {
+      const h = harness();
+      await register(h, parsed(sent));
+      expect(h.generated, JSON.stringify(sent)).toHaveLength(1);
+      expect((h.generated[0] as { autoGenerate: { defaultMonthlyRent?: number } }).autoGenerate.defaultMonthlyRent, JSON.stringify(sent)).toBe(reaches);
     }
   });
 
