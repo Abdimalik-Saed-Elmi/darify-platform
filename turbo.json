@@ -21,7 +21,15 @@
     // Tickets 96 and 90: the two race suites' switches (cancel-bill.race, utility-bill-reminder.race).
     // ci.yml sets them; without them here both suites skip and the gate fails "RAN NOTHING".
     "CANCEL_RACE_TEST_URL",
-    "REMINDER_RACE_TEST_URL"
+    "REMINDER_RACE_TEST_URL",
+    // #166, the self-hosted runner (owner decision, 14 Dec): its shard count and vitest's pool sizes come from
+    // the runner's environment. Without them here, Turbo strips them before apps/api's test task sees them. Unset
+    // (GitHub's machines, any local run), suite-shards.js keeps 4 shards and vitest its own pool defaults.
+    "SUITE_SHARDS",
+    "VITEST_MIN_THREADS",
+    "VITEST_MAX_THREADS",
+    "VITEST_MIN_FORKS",
+    "VITEST_MAX_FORKS"
   ],
   "tasks": {
     "build": {
