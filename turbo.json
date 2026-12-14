@@ -3,7 +3,7 @@
   "ui": "stream",
   "globalEnv": ["NODE_ENV", "CI"],
   // Turbo 2 runs in strict env mode: a variable not declared here does not reach a task, so
-  // setting one in the workflow step is not enough. The four per-suite mongo switches are
+  // setting one in the workflow step is not enough. The per-suite mongo switches are
   // passThrough and not `globalEnv` on purpose - `globalEnv` would make their values part of
   // every task's cache key, and a gate task must not be cacheable at all (ADR-053).
   "globalPassThroughEnv": [
@@ -17,7 +17,11 @@
     "RESERVATION_LINK_TEST_DB",
     // Issue #111: the real-Postgres ledger-totals suite's switch. Without it here, CI's Test step
     // could set it and the suite would still skip (and the gate would fail, as registered).
-    "LEDGER_TOTALS_PG_URL"
+    "LEDGER_TOTALS_PG_URL",
+    // Tickets 96 and 90: the two race suites' switches (cancel-bill.race, utility-bill-reminder.race).
+    // ci.yml sets them; without them here both suites skip and the gate fails "RAN NOTHING".
+    "CANCEL_RACE_TEST_URL",
+    "REMINDER_RACE_TEST_URL"
   ],
   "tasks": {
     "build": {
