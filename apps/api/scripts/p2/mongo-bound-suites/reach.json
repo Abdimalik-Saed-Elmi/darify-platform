@@ -41,13 +41,13 @@
     }
   },
   "totals": {
-    "entries": 92,
-    "vitest": 39,
+    "entries": 93,
+    "vitest": 40,
     "harness": 49,
     "outsideApi": 4,
     "direct": 15,
     "mount": 59,
-    "http": 17,
+    "http": 18,
     "path": 1,
     "mountNamingModuleRoutes": 48,
     "mountNamingNoModuleRoute": 11,
@@ -2405,6 +2405,20 @@
         "/api/v1/admin/buildings/:buildingId/units/:unitId",
         "/api/v1/admin/facilities",
         "/api/v1/admin/facilities/:facilityId"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/p2/write-comparator/ruled-writes-judge.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/unit-types/:unitTypeId"
       ],
       "moduleSegments": [],
       "walksRoutes": false,

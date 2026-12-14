@@ -30,7 +30,10 @@ import { assertCompanyWritable, type BuildingActor, type BuildingAuditContext, t
  * and the handover test records (a default floor beyond the floors). Nothing is deleted.
  *
  * MONEY: autoGenerate.defaultMonthlyRent is written to every generated Unit (the ADR-018 mirror) and its
- * RentalProfile AS GIVEN - no rounding, no conversion - as Express wrote it.
+ * RentalProfile AS GIVEN - no rounding, no conversion - as Express wrote it. #155 (the unit-type rulings of 7 Dec
+ * extended to the Unit's rents, RUN.md backlog row 15, on PostgreSQL from Phase 3): a default rent that is not a
+ * number from 0 with at most two decimals is REFUSED 400 before anything is written - by the request schema, and
+ * here too (autoGenerationCheck), for a caller with no route. It is never rounded.
  *
  * Who may register, and whether the Company may write, are asked here as well as in the route: only the Company's
  * administrator registers a Building; a manager is refused with the manager router's own words and code.

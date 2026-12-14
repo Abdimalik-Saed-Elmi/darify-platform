@@ -1,0 +1,19 @@
+{
+  "plant": "audit-outside-the-transaction",
+  "rule": "row 16: the audit trail bound to the process client, not the transaction's",
+  "file": "apps/api/src/areas/core/unit/infrastructure/prisma-unit-transactions.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 1,
+  "numPassedTests": 14,
+  "failedTests": [
+    "every scenario NOT owner-ruled: the gateway's raw answer, its read-back and the rows it left equal the recording"
+  ],
+  "reverted": true,
+  "hashObject": "6f2127878909138bed824ad263ba2892a01b8c4c",
+  "headBlob": "6f2127878909138bed824ad263ba2892a01b8c4c",
+  "tests": [
+    "src/areas/core/unit/unit-rulings.postgres.test.ts",
+    "src/gateway/units-handover.test.ts"
+  ]
+}

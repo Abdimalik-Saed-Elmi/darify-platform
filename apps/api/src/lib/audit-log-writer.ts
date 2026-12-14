@@ -4,7 +4,15 @@
  * It writes the AuditLog, whose record references are opaque (ADR-019), so it
  * depends on nothing but the Prisma client.
  */
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+
+/**
+ * The client the row is written through: the process's client by default, or a transaction's, so a caller can put
+ * the audit row in the SAME transaction as the write it records (#146 items 4 and 5: no rate changes without its
+ * audit row). Either way it is this one writer, with these fields.
+ */
+export type AuditLogClient = Pick<Prisma.TransactionClient, "auditLog">;
 
 /**
  * Create audit log entry (for internal use)
@@ -25,9 +33,9 @@ export const createAuditLog = async (data: {
   companyId?: string;
   companyName?: string;
   metadata?: any;
-}) => {
+}, client: AuditLogClient = prisma) => {
   try {
-    const auditLog = await prisma.auditLog.create({
+    const auditLog = await client.auditLog.create({
       data: {
         action: data.action,
         entityType: data.entityType,

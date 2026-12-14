@@ -45,6 +45,12 @@ export interface UnitRepository {
   facilityInCompany(facilityId: string, companyId: string): Promise<boolean>;
   /** assertUnitTypeInCompany: a live, ACTIVE Unit Type of the Company. */
   activeUnitType(unitTypeId: string, companyId: string): Promise<CatalogUnitType | null>;
+  /**
+   * #155 (the race the #167 review found): INSIDE a write's transaction, locks the live, ACTIVE Unit Type of the
+   * Company with this id against its delete until the transaction ends, and answers whether there still is one. Every
+   * path that points a Unit at a type calls it in the transaction that writes the Unit.
+   */
+  lockUnitTypeForAssignment(unitTypeId: string, companyId: string): Promise<boolean>;
   /** bulkAssignUnitType's lookup: the whole live, active Unit Type row of the Company. */
   activeUnitTypeRow(unitTypeId: string, companyId: string): Promise<(CatalogUnitType & Record<string, unknown>) | null>;
   /** Phase 0 step 3 (ADR-006): the Building's Property, created on the first unit write to a Building without one. */
@@ -112,6 +118,16 @@ export interface UnitAuditTrail {
   unitTypeBulkAssigned(unitType: { id: string; name: string }, unitIds: string[], updatedCount: number, attrs: UnitTypeAttributes, ctx: AuditContext): Promise<void>;
 }
 
+/**
+ * ONE TRANSACTION FOR A UNIT WRITE (#155; RUN.md backlog row 16 extended to the Unit, and the race of the #167 review).
+ * `run` hands the work a repository and an audit trail bound to ONE database transaction: what it writes commits
+ * together or not at all. PUT and bulk-assign write their audit row in it (no rent, override or type changes without
+ * its audit row); every path that points a Unit at a type locks the type in it (lockUnitTypeForAssignment).
+ */
+export interface UnitTransactions {
+  run<T>(work: (tx: { units: UnitRepository; audit: UnitAuditTrail }) => Promise<T>): Promise<T>;
+}
+
 /** Property Management's facts about Units (bound by the composition root to src/areas/pm/unit-facts.ts). */
 export interface UnitPmFacts {
   /** OCCUPANCY_LEASE_SELECT: the include fragment occupancy is derived from. */
@@ -162,6 +178,7 @@ export interface UnitPictureStore {
 
 export const UNIT_REPOSITORY = Symbol("UNIT_REPOSITORY");
 export const UNIT_AUDIT_TRAIL = Symbol("UNIT_AUDIT_TRAIL");
+export const UNIT_TRANSACTIONS = Symbol("UNIT_TRANSACTIONS");
 export const UNIT_PM_FACTS = Symbol("UNIT_PM_FACTS");
 export const UNIT_PLAN_LIMITS = Symbol("UNIT_PLAN_LIMITS");
 export const UNIT_COMPANY_CURRENCY = Symbol("UNIT_COMPANY_CURRENCY");

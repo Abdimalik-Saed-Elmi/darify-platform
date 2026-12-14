@@ -1,0 +1,35 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w146 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 798bc791881ed980300a018c383adc448434fcf2 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4952
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 143.305ms
+[12:00:00 PM] PUT /api/v1/manager/unit-types/cmxluxgxj0000upssfn5blmyg 400 16.009ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 33.783ms
+[12:00:00 PM] PUT /api/v1/manager/unit-types/cmxluxik60002upsskzjqve9t 400 15.178ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 36.327ms
+[12:00:00 PM] PUT /api/v1/manager/unit-types/cmxluxinx0004upsstwp2qdbd 400 17.123ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 37.181ms
+[12:00:00 PM] PUT /api/v1/manager/unit-types/cmxluxirt0006upssg39gwk14 400 14.562ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 32.632ms
+[12:00:00 PM] PUT /api/v1/manager/unit-types/cmxluxixp0008upss1nwcfgh1 400 13.993ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 32.506ms
+[12:00:00 PM] PUT /api/v1/manager/unit-types/cmxluxj1f000aupsstdpu64os 400 15.671ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating unit type:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w146\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at Proxy._request (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w146\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/manager/unit-types/c8iw2mhlnxg6fikwbaoampeqw 500 40.351ms
+[12:00:00 PM] GET /api/v1/manager/owners/cf6ogjxu5fulbt1t4u0zce1j9/units?limit=50 200 87.124ms
+[12:00:00 PM] PUT /api/v1/manager/unit-types/c8iw2mhlnxg6fikwbaoampeqw 400 29.727ms

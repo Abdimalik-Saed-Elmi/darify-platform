@@ -27,6 +27,14 @@ export const unitTypeValidationRefused = (fieldErrors: Record<string, string[] |
 export const unitTypeRefused = (error: string): UnitTypeRefusalResponse => ({ success: false, error });
 
 /**
+ * DELETE's 409 while live Units use the type (#146 item 1, ruled 7 Dec; RUN.md backlog row 14) - a NEW answer, on
+ * PostgreSQL only: the house refusal `{ success, error }` (as the building delete's "remove dependencies first"),
+ * with a code to branch on and the number of live Units the user must reassign first.
+ */
+export type UnitTypeInUseResponse = { success: false; error: string; code: "UNIT_TYPE_IN_USE"; liveUnits: number };
+export const unitTypeInUse = (error: string, liveUnits: number): UnitTypeInUseResponse => ({ success: false, error, code: "UNIT_TYPE_IN_USE", liveUnits });
+
+/**
  * POST /unit-types/bulk, as createCompanyUnitTypesBulk built it: the payload { created, errors } (each error
  * { index, name, error }); nothing created -> 409 with the first error's words; some refused -> 207; else 201.
  */

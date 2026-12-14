@@ -19864,6 +19864,362 @@
         ],
         "auditLogs": []
       }
+    },
+    {
+      "name": "admin PUT 200 a sub-cent rate is stored as given (12.345), read back in the Owner's Units tab (#146 F1)",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/admin/unit-types/665f00000000000000007001"
+      },
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "7"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "369"
+          ],
+          [
+            "ETag",
+            "W/\"171-D630NXCCfDafmpXuywbIfRvsuRs\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjp7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTExLTAyVDAwOjAwOjAwLjAwMFoiLCJpZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwNzAwMSIsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsIm5hbWUiOiIyKzEiLCJyb29tcyI6MiwiYmF0aHJvb21zIjoxLCJsYXVuZHJ5Um9vbXMiOm51bGwsImtpdGNoZW5zIjpudWxsLCJ1bml0U2l6ZVNtIjpudWxsLCJzZXJ2aWNlQ2hhcmdlUmF0ZSI6MTIuMzQ1LCJ1cGRhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAxOjE2LjAwMFoifSwibWVzc2FnZSI6IlVuaXQgdHlwZSB1cGRhdGVkIHN1Y2Nlc3NmdWxseSJ9"
+      },
+      "readBack": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "6"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2313"
+          ],
+          [
+            "ETag",
+            "W/\"909-RZ4wgPHUK7t0UzrtgdTCnl5WJsM\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJvd25lcnNoaXBJZCI6ImlkMDAyNyIsInN0YXJ0RGF0ZSI6IjIwMjYtMDgtMTBUMDA6MDA6MDAuMDAwWiIsInVuaXQiOnsiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMDkwMDEiLCJ1bml0TnVtYmVyIjoiQTEiLCJmbG9vck51bWJlciI6MSwiYnVpbGRpbmciOnsiYnVpbGRpbmdLaW5kIjoiTUlYRURfVVNFIiwiYW1lbml0aWVzIjpbXSwiaXNIZWFkT2ZmaWNlIjpmYWxzZSwiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6MjYuMDAwWiIsImlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBiMDAxIiwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwibmFtZSI6IldhYmVyaSBIZWlnaHRzIn0sInVuaXRUeXBlIjoiMisxIn0sIm9jY3VwYW5jeSI6IlZBQ0FOVCIsImxlYXNlSWQiOm51bGwsInRlbmFudCI6bnVsbCwiZmVlU2V0dGluZ3MiOm51bGwsInNlcnZpY2VDaGFyZ2UiOnsiYW1vdW50IjoxMi4zNDUsInNvdXJjZSI6IlVOSVRfVFlQRSIsIm92ZXJyaWRlIjpudWxsLCJ1bml0VHlwZVJhdGUiOjEyLjM0NX19LHsib3duZXJzaGlwSWQiOiJpZDAwMzAiLCJzdGFydERhdGUiOiIyMDI2LTA4LTEwVDAwOjAwOjAwLjAwMFoiLCJ1bml0Ijp7ImlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDA5MDAyIiwidW5pdE51bWJlciI6IlMxIiwiZmxvb3JOdW1iZXIiOjEsImJ1aWxkaW5nIjp7ImJ1aWxkaW5nS2luZCI6Ik1JWEVEX1VTRSIsImFtZW5pdGllcyI6W10sImlzSGVhZE9mZmljZSI6ZmFsc2UsImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjI2LjAwMFoiLCJpZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYjAwMSIsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsIm5hbWUiOiJXYWJlcmkgSGVpZ2h0cyJ9LCJ1bml0VHlwZSI6IlNob3AifSwib2NjdXBhbmN5IjoiVkFDQU5UIiwibGVhc2VJZCI6bnVsbCwidGVuYW50IjpudWxsLCJmZWVTZXR0aW5ncyI6bnVsbCwic2VydmljZUNoYXJnZSI6eyJhbW91bnQiOjE1LCJzb3VyY2UiOiJVTklUX1RZUEUiLCJvdmVycmlkZSI6bnVsbCwidW5pdFR5cGVSYXRlIjoxNX19LHsib3duZXJzaGlwSWQiOiJpZDAwMzMiLCJzdGFydERhdGUiOiIyMDI2LTA4LTEwVDAwOjAwOjAwLjAwMFoiLCJ1bml0Ijp7ImlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDA5MDAzIiwidW5pdE51bWJlciI6IkIxIiwiZmxvb3JOdW1iZXIiOjEsImJ1aWxkaW5nIjp7ImJ1aWxkaW5nS2luZCI6Ik1JWEVEX1VTRSIsImFtZW5pdGllcyI6W10sImlzSGVhZE9mZmljZSI6ZmFsc2UsImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTEwLTAxVDAwOjAwOjI2LjAwMFoiLCJpZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYjAwMSIsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsIm5hbWUiOiJXYWJlcmkgSGVpZ2h0cyJ9LCJ1bml0VHlwZSI6IjMrMSJ9LCJvY2N1cGFuY3kiOiJWQUNBTlQiLCJsZWFzZUlkIjpudWxsLCJ0ZW5hbnQiOm51bGwsImZlZVNldHRpbmdzIjpudWxsLCJzZXJ2aWNlQ2hhcmdlIjp7ImFtb3VudCI6OTksInNvdXJjZSI6Ik9WRVJSSURFIiwib3ZlcnJpZGUiOjk5LCJ1bml0VHlwZVJhdGUiOjMwfX0seyJvd25lcnNoaXBJZCI6ImlkMDAzNiIsInN0YXJ0RGF0ZSI6IjIwMjYtMDgtMTBUMDA6MDA6MDAuMDAwWiIsInVuaXQiOnsiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMDkwMDQiLCJ1bml0TnVtYmVyIjoiWDEiLCJmbG9vck51bWJlciI6MSwiYnVpbGRpbmciOnsiYnVpbGRpbmdLaW5kIjoiTUlYRURfVVNFIiwiYW1lbml0aWVzIjpbXSwiaXNIZWFkT2ZmaWNlIjpmYWxzZSwiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTAtMDFUMDA6MDA6MjYuMDAwWiIsImlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBiMDAxIiwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwibmFtZSI6IldhYmVyaSBIZWlnaHRzIn0sInVuaXRUeXBlIjoiT3RoZXIifSwib2NjdXBhbmN5IjoiVkFDQU5UIiwibGVhc2VJZCI6bnVsbCwidGVuYW50IjpudWxsLCJmZWVTZXR0aW5ncyI6bnVsbCwic2VydmljZUNoYXJnZSI6eyJhbW91bnQiOm51bGwsInNvdXJjZSI6Ik5PTkUiLCJvdmVycmlkZSI6bnVsbCwidW5pdFR5cGVSYXRlIjpudWxsfX1dLCJwYWdpbmF0aW9uIjp7InBhZ2UiOjEsImxpbWl0Ijo1MCwidG90YWxJdGVtcyI6NCwidG90YWxQYWdlcyI6MX19"
+      },
+      "rows": {
+        "unitTypes": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f00000000000000007001",
+            "companyId": "665f0000000000000000c001",
+            "name": "2+1",
+            "rooms": 2,
+            "bathrooms": 1,
+            "laundryRooms": null,
+            "kitchens": null,
+            "unitSizeSm": null,
+            "serviceChargeRate": 12.345,
+            "updatedAt": "2026-10-01T00:01:16.000Z"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f00000000000000007002",
+            "companyId": "665f0000000000000000c001",
+            "name": "3+1",
+            "rooms": 3,
+            "bathrooms": 2,
+            "laundryRooms": null,
+            "kitchens": null,
+            "unitSizeSm": 120.5,
+            "serviceChargeRate": 30,
+            "updatedAt": "2026-11-02T00:00:00.000Z"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f00000000000000007003",
+            "companyId": "665f0000000000000000c001",
+            "name": "Shop",
+            "rooms": null,
+            "bathrooms": null,
+            "laundryRooms": null,
+            "kitchens": null,
+            "unitSizeSm": null,
+            "serviceChargeRate": 15,
+            "updatedAt": "2026-11-02T00:00:00.000Z"
+          },
+          {
+            "isActive": false,
+            "isDeleted": true,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f00000000000000007004",
+            "companyId": "665f0000000000000000c001",
+            "name": "Old Type",
+            "rooms": null,
+            "bathrooms": null,
+            "laundryRooms": null,
+            "kitchens": null,
+            "unitSizeSm": null,
+            "serviceChargeRate": 9,
+            "updatedAt": "2026-11-02T00:00:00.000Z"
+          },
+          {
+            "isActive": false,
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f00000000000000007005",
+            "companyId": "665f0000000000000000c001",
+            "name": "Penthouse",
+            "rooms": null,
+            "bathrooms": null,
+            "laundryRooms": null,
+            "kitchens": null,
+            "unitSizeSm": null,
+            "serviceChargeRate": null,
+            "updatedAt": "2026-11-02T00:00:00.000Z"
+          },
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f00000000000000007006",
+            "companyId": "665f0000000000000000c002",
+            "name": "Other Company Type",
+            "rooms": null,
+            "bathrooms": null,
+            "laundryRooms": null,
+            "kitchens": null,
+            "unitSizeSm": null,
+            "serviceChargeRate": 50,
+            "updatedAt": "2026-11-02T00:00:00.000Z"
+          }
+        ],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:01:18.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:17.000Z",
+            "updatedAt": "2026-10-01T00:01:17.000Z",
+            "action": "UPDATE",
+            "entityType": "UNIT_TYPE",
+            "entityId": "665f00000000000000007001",
+            "oldData": {
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "2026-11-02T00:00:00.000Z",
+              "id": "665f00000000000000007001",
+              "companyId": "665f0000000000000000c001",
+              "name": "2+1",
+              "rooms": 2,
+              "bathrooms": 1,
+              "laundryRooms": null,
+              "kitchens": null,
+              "unitSizeSm": null,
+              "serviceChargeRate": 20,
+              "updatedAt": "2026-11-02T00:00:00.000Z"
+            },
+            "newData": {
+              "isActive": true,
+              "isDeleted": false,
+              "createdAt": "2026-11-02T00:00:00.000Z",
+              "id": "665f00000000000000007001",
+              "companyId": "665f0000000000000000c001",
+              "name": "2+1",
+              "rooms": 2,
+              "bathrooms": 1,
+              "laundryRooms": null,
+              "kitchens": null,
+              "unitSizeSm": null,
+              "serviceChargeRate": 12.345,
+              "updatedAt": "2026-10-01T00:01:16.000Z"
+            },
+            "description": "Updated unit type 2+1",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "id": "id0037"
+          }
+        ]
+      }
     }
   ],
   "rateLimit": {

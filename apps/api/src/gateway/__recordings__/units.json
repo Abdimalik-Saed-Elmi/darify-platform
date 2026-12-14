@@ -32238,6 +32238,516 @@
         "auditLogs": [],
         "stored": []
       }
+    },
+    {
+      "name": "admin PUT 200 a sub-cent rent and override are stored as given (512.345, 12.125), read back in the Owner's Units tab (#155 F1)",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/admin/buildings/665f0000000000000000b001/units/665f00000000000000009001"
+      },
+      "answer": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "3"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "812"
+          ],
+          [
+            "ETag",
+            "W/\"32c-rkT4TTVm/jGLY99ITF44Dh0LnGs\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjp7InVuaXRUeXBlIjoiMisxIiwic3RhdHVzIjoiQVZBSUxBQkxFIiwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMS0wMlQwMDowMDowMS4wMDBaIiwiZmxvb3JOdW1iZXIiOjEsImlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDA5MDAxIiwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwiYnVpbGRpbmdJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYjAwMSIsInVuaXROdW1iZXIiOiJBMSIsInVuaXRUeXBlSWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMDcwMDEiLCJpbWFnZVVybCI6bnVsbCwidXBkYXRlZEF0IjoiMjAyNi0xMC0wMVQwMDowMToxOC4wMDBaIiwibW9udGhseVJlbnQiOjUxMi4zNDUsInNlcnZpY2VDaGFyZ2VPdmVycmlkZSI6MTIuMTI1LCJsZWFzZXMiOltdLCJmYWNpbGl0eSI6bnVsbCwidW5pdFR5cGVDYXRhbG9nIjp7ImlzQWN0aXZlIjp0cnVlLCJpc0RlbGV0ZWQiOmZhbHNlLCJjcmVhdGVkQXQiOiIyMDI2LTExLTAyVDAwOjAwOjAwLjAwMFoiLCJpZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwNzAwMSIsImNvbXBhbnlJZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwYzAwMSIsIm5hbWUiOiIyKzEiLCJyb29tcyI6MiwiYmF0aHJvb21zIjoxLCJsYXVuZHJ5Um9vbXMiOm51bGwsImtpdGNoZW5zIjoxLCJ1bml0U2l6ZVNtIjo4MCwic2VydmljZUNoYXJnZVJhdGUiOjIwLCJ1cGRhdGVkQXQiOiIyMDI2LTExLTAyVDAwOjAwOjAwLjAwMFoifSwib2NjdXBhbmN5IjoiVkFDQU5UIn0sIm1lc3NhZ2UiOiJVbml0IHVwZGF0ZWQgc3VjY2Vzc2Z1bGx5In0="
+      },
+      "readBack": {
+        "status": 200,
+        "statusMessage": "OK",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "2"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "2426"
+          ],
+          [
+            "ETag",
+            "W/\"97a-cekzXUq58uQH8oyQgFsCYgkbfRc\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbeyJvd25lcnNoaXBJZCI6ImlkMDAyMyIsInN0YXJ0RGF0ZSI6IjIwMjYtMDgtMTBUMDA6MDA6MDAuMDAwWiIsInVuaXQiOnsiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMDkwMDEiLCJ1bml0TnVtYmVyIjoiQTEiLCJmbG9vck51bWJlciI6MSwiYnVpbGRpbmciOnsiYnVpbGRpbmdLaW5kIjoiTUlYRURfVVNFIiwiYW1lbml0aWVzIjpbXSwiaXNIZWFkT2ZmaWNlIjpmYWxzZSwiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTEtMDJUMDA6MDA6MDAuMDAwWiIsImlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBiMDAxIiwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwibmFtZSI6IldhYmVyaSBIZWlnaHRzIiwiZmxvb3JzIjo0LCJwcm9wZXJ0eUlkIjpudWxsfSwidW5pdFR5cGUiOiIyKzEifSwib2NjdXBhbmN5IjoiVkFDQU5UIiwibGVhc2VJZCI6bnVsbCwidGVuYW50IjpudWxsLCJmZWVTZXR0aW5ncyI6bnVsbCwic2VydmljZUNoYXJnZSI6eyJhbW91bnQiOjEyLjEyNSwic291cmNlIjoiT1ZFUlJJREUiLCJvdmVycmlkZSI6MTIuMTI1LCJ1bml0VHlwZVJhdGUiOjIwfX0seyJvd25lcnNoaXBJZCI6ImlkMDAyNiIsInN0YXJ0RGF0ZSI6IjIwMjYtMDgtMTBUMDA6MDA6MDAuMDAwWiIsInVuaXQiOnsiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMDkwMDIiLCJ1bml0TnVtYmVyIjoiUzEiLCJmbG9vck51bWJlciI6MSwiYnVpbGRpbmciOnsiYnVpbGRpbmdLaW5kIjoiTUlYRURfVVNFIiwiYW1lbml0aWVzIjpbXSwiaXNIZWFkT2ZmaWNlIjpmYWxzZSwiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTEtMDJUMDA6MDA6MDAuMDAwWiIsImlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBiMDAxIiwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwibmFtZSI6IldhYmVyaSBIZWlnaHRzIiwiZmxvb3JzIjo0LCJwcm9wZXJ0eUlkIjpudWxsfSwidW5pdFR5cGUiOiJTaG9wIn0sIm9jY3VwYW5jeSI6IlZBQ0FOVCIsImxlYXNlSWQiOm51bGwsInRlbmFudCI6bnVsbCwiZmVlU2V0dGluZ3MiOm51bGwsInNlcnZpY2VDaGFyZ2UiOnsiYW1vdW50IjoxNSwic291cmNlIjoiVU5JVF9UWVBFIiwib3ZlcnJpZGUiOm51bGwsInVuaXRUeXBlUmF0ZSI6MTV9fSx7Im93bmVyc2hpcElkIjoiaWQwMDI5Iiwic3RhcnREYXRlIjoiMjAyNi0wOC0xMFQwMDowMDowMC4wMDBaIiwidW5pdCI6eyJpZCI6IjY2NWYwMDAwMDAwMDAwMDAwMDAwOTAwMyIsInVuaXROdW1iZXIiOiJCMSIsImZsb29yTnVtYmVyIjoyLCJidWlsZGluZyI6eyJidWlsZGluZ0tpbmQiOiJNSVhFRF9VU0UiLCJhbWVuaXRpZXMiOltdLCJpc0hlYWRPZmZpY2UiOmZhbHNlLCJpc0FjdGl2ZSI6dHJ1ZSwiaXNEZWxldGVkIjpmYWxzZSwiY3JlYXRlZEF0IjoiMjAyNi0xMS0wMlQwMDowMDowMC4wMDBaIiwiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGIwMDEiLCJjb21wYW55SWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMGMwMDEiLCJuYW1lIjoiV2FiZXJpIEhlaWdodHMiLCJmbG9vcnMiOjQsInByb3BlcnR5SWQiOm51bGx9LCJ1bml0VHlwZSI6IjIrMSJ9LCJvY2N1cGFuY3kiOiJWQUNBTlQiLCJsZWFzZUlkIjpudWxsLCJ0ZW5hbnQiOm51bGwsImZlZVNldHRpbmdzIjpudWxsLCJzZXJ2aWNlQ2hhcmdlIjp7ImFtb3VudCI6OTksInNvdXJjZSI6Ik9WRVJSSURFIiwib3ZlcnJpZGUiOjk5LCJ1bml0VHlwZVJhdGUiOjIwfX0seyJvd25lcnNoaXBJZCI6ImlkMDAzMiIsInN0YXJ0RGF0ZSI6IjIwMjYtMDgtMTBUMDA6MDA6MDAuMDAwWiIsInVuaXQiOnsiaWQiOiI2NjVmMDAwMDAwMDAwMDAwMDAwMDkwMDQiLCJ1bml0TnVtYmVyIjoiWDEiLCJmbG9vck51bWJlciI6MiwiYnVpbGRpbmciOnsiYnVpbGRpbmdLaW5kIjoiTUlYRURfVVNFIiwiYW1lbml0aWVzIjpbXSwiaXNIZWFkT2ZmaWNlIjpmYWxzZSwiaXNBY3RpdmUiOnRydWUsImlzRGVsZXRlZCI6ZmFsc2UsImNyZWF0ZWRBdCI6IjIwMjYtMTEtMDJUMDA6MDA6MDAuMDAwWiIsImlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBiMDAxIiwiY29tcGFueUlkIjoiNjY1ZjAwMDAwMDAwMDAwMDAwMDBjMDAxIiwibmFtZSI6IldhYmVyaSBIZWlnaHRzIiwiZmxvb3JzIjo0LCJwcm9wZXJ0eUlkIjpudWxsfSwidW5pdFR5cGUiOiJPdGhlciJ9LCJvY2N1cGFuY3kiOiJWQUNBTlQiLCJsZWFzZUlkIjpudWxsLCJ0ZW5hbnQiOm51bGwsImZlZVNldHRpbmdzIjpudWxsLCJzZXJ2aWNlQ2hhcmdlIjp7ImFtb3VudCI6bnVsbCwic291cmNlIjoiTk9ORSIsIm92ZXJyaWRlIjpudWxsLCJ1bml0VHlwZVJhdGUiOm51bGx9fV0sInBhZ2luYXRpb24iOnsicGFnZSI6MSwibGltaXQiOjUwLCJ0b3RhbEl0ZW1zIjo0LCJ0b3RhbFBhZ2VzIjoxfX0="
+      },
+      "rows": {
+        "units": [
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:01.000Z",
+            "floorNumber": 1,
+            "id": "665f00000000000000009001",
+            "companyId": "665f0000000000000000c001",
+            "buildingId": "665f0000000000000000b001",
+            "unitNumber": "A1",
+            "unitTypeId": "665f00000000000000007001",
+            "imageUrl": null,
+            "updatedAt": "2026-10-01T00:01:18.000Z",
+            "monthlyRent": 512.345,
+            "serviceChargeOverride": 12.125
+          },
+          {
+            "unitType": "Shop",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:02.000Z",
+            "floorNumber": 1,
+            "id": "665f00000000000000009002",
+            "companyId": "665f0000000000000000c001",
+            "buildingId": "665f0000000000000000b001",
+            "unitNumber": "S1",
+            "unitTypeId": "665f00000000000000007003",
+            "imageUrl": null,
+            "updatedAt": "2026-11-02T00:00:02.000Z"
+          },
+          {
+            "unitType": "2+1",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:03.000Z",
+            "floorNumber": 2,
+            "id": "665f00000000000000009003",
+            "companyId": "665f0000000000000000c001",
+            "buildingId": "665f0000000000000000b001",
+            "unitNumber": "B1",
+            "unitTypeId": "665f00000000000000007001",
+            "imageUrl": null,
+            "updatedAt": "2026-11-02T00:00:03.000Z"
+          },
+          {
+            "unitType": "Other",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:04.000Z",
+            "floorNumber": 2,
+            "id": "665f00000000000000009004",
+            "companyId": "665f0000000000000000c001",
+            "buildingId": "665f0000000000000000b001",
+            "unitNumber": "X1",
+            "unitTypeId": null,
+            "imageUrl": null,
+            "updatedAt": "2026-11-02T00:00:04.000Z"
+          },
+          {
+            "unitType": "Other",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:05.000Z",
+            "floorNumber": 3,
+            "id": "665f00000000000000009005",
+            "companyId": "665f0000000000000000c001",
+            "buildingId": "665f0000000000000000b001",
+            "unitNumber": "V1",
+            "unitTypeId": null,
+            "imageUrl": null,
+            "updatedAt": "2026-11-02T00:00:05.000Z"
+          },
+          {
+            "unitType": "Shop",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:06.000Z",
+            "floorNumber": 1,
+            "id": "665f00000000000000009006",
+            "companyId": "665f0000000000000000c001",
+            "buildingId": "665f0000000000000000b004",
+            "unitNumber": "Z1",
+            "unitTypeId": "665f00000000000000007003",
+            "imageUrl": null,
+            "updatedAt": "2026-11-02T00:00:06.000Z"
+          },
+          {
+            "unitType": "Other",
+            "status": "AVAILABLE",
+            "isDeleted": true,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "floorNumber": 1,
+            "id": "665f00000000000000009007",
+            "companyId": "665f0000000000000000c001",
+            "buildingId": "665f0000000000000000b001",
+            "unitNumber": "G1",
+            "unitTypeId": null,
+            "updatedAt": "2026-11-02T00:00:00.000Z"
+          },
+          {
+            "unitType": "Other",
+            "status": "AVAILABLE",
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "floorNumber": 1,
+            "id": "665f00000000000000009008",
+            "companyId": "665f0000000000000000c002",
+            "buildingId": "665f0000000000000000b003",
+            "unitNumber": "O1",
+            "unitTypeId": null,
+            "updatedAt": "2026-11-02T00:00:00.000Z"
+          }
+        ],
+        "rentalProfiles": [
+          {
+            "status": "AVAILABLE",
+            "createdAt": "2026-10-01T00:00:45.000Z",
+            "id": "id0022",
+            "companyId": "665f0000000000000000c001",
+            "unitId": "665f00000000000000009001",
+            "monthlyRent": 512.345,
+            "serviceChargeOverride": 12.125,
+            "updatedAt": "2026-10-01T00:01:19.000Z"
+          },
+          {
+            "status": "AVAILABLE",
+            "createdAt": "2026-10-01T00:00:51.000Z",
+            "id": "id0025",
+            "companyId": "665f0000000000000000c001",
+            "unitId": "665f00000000000000009002",
+            "monthlyRent": 400,
+            "serviceChargeOverride": null
+          },
+          {
+            "status": "AVAILABLE",
+            "createdAt": "2026-10-01T00:00:57.000Z",
+            "id": "id0028",
+            "companyId": "665f0000000000000000c001",
+            "unitId": "665f00000000000000009003",
+            "monthlyRent": 400,
+            "serviceChargeOverride": 99
+          },
+          {
+            "status": "AVAILABLE",
+            "createdAt": "2026-10-01T00:01:03.000Z",
+            "id": "id0031",
+            "companyId": "665f0000000000000000c001",
+            "unitId": "665f00000000000000009004",
+            "monthlyRent": 400,
+            "serviceChargeOverride": null
+          },
+          {
+            "status": "AVAILABLE",
+            "createdAt": "2026-10-01T00:01:09.000Z",
+            "id": "id0034",
+            "companyId": "665f0000000000000000c001",
+            "unitId": "665f00000000000000009005",
+            "monthlyRent": 400,
+            "serviceChargeOverride": null
+          },
+          {
+            "status": "AVAILABLE",
+            "createdAt": "2026-10-01T00:01:13.000Z",
+            "id": "id0036",
+            "companyId": "665f0000000000000000c001",
+            "unitId": "665f00000000000000009006",
+            "monthlyRent": 400,
+            "serviceChargeOverride": null
+          }
+        ],
+        "buildings": [
+          {
+            "buildingKind": "MIXED_USE",
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f0000000000000000b001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Waberi Heights",
+            "floors": 4,
+            "propertyId": null
+          },
+          {
+            "buildingKind": "MIXED_USE",
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": false,
+            "isDeleted": true,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f0000000000000000b002",
+            "companyId": "665f0000000000000000c001",
+            "name": "Demolished",
+            "floors": 2
+          },
+          {
+            "buildingKind": "MIXED_USE",
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f0000000000000000b003",
+            "companyId": "665f0000000000000000c002",
+            "name": "Switched-off Tower",
+            "floors": 2
+          },
+          {
+            "buildingKind": "MIXED_USE",
+            "amenities": [],
+            "isHeadOffice": false,
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-11-02T00:00:00.000Z",
+            "id": "665f0000000000000000b004",
+            "companyId": "665f0000000000000000c001",
+            "name": "Bakara Plaza",
+            "floors": 3,
+            "propertyId": null
+          }
+        ],
+        "properties": [],
+        "documents": [],
+        "auditLogs": [
+          {
+            "timestamp": "2026-10-01T00:01:21.000Z",
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:01:20.000Z",
+            "updatedAt": "2026-10-01T00:01:20.000Z",
+            "action": "UPDATE",
+            "entityType": "UNIT",
+            "entityId": "665f00000000000000009001",
+            "oldData": {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-11-02T00:00:01.000Z",
+              "floorNumber": 1,
+              "id": "665f00000000000000009001",
+              "companyId": "665f0000000000000000c001",
+              "buildingId": "665f0000000000000000b001",
+              "unitNumber": "A1",
+              "unitTypeId": "665f00000000000000007001",
+              "imageUrl": null,
+              "updatedAt": "2026-11-02T00:00:01.000Z"
+            },
+            "newData": {
+              "unitType": "2+1",
+              "status": "AVAILABLE",
+              "isDeleted": false,
+              "createdAt": "2026-11-02T00:00:01.000Z",
+              "floorNumber": 1,
+              "id": "665f00000000000000009001",
+              "companyId": "665f0000000000000000c001",
+              "buildingId": "665f0000000000000000b001",
+              "unitNumber": "A1",
+              "unitTypeId": "665f00000000000000007001",
+              "imageUrl": null,
+              "updatedAt": "2026-10-01T00:01:18.000Z",
+              "monthlyRent": 512.345,
+              "serviceChargeOverride": 12.125,
+              "leases": [],
+              "facility": null,
+              "unitTypeCatalog": {
+                "isActive": true,
+                "isDeleted": false,
+                "createdAt": "2026-11-02T00:00:00.000Z",
+                "id": "665f00000000000000007001",
+                "companyId": "665f0000000000000000c001",
+                "name": "2+1",
+                "rooms": 2,
+                "bathrooms": 1,
+                "laundryRooms": null,
+                "kitchens": 1,
+                "unitSizeSm": 80,
+                "serviceChargeRate": 20,
+                "updatedAt": "2026-11-02T00:00:00.000Z"
+              }
+            },
+            "description": "Updated unit A1",
+            "ipAddress": "127.0.0.1",
+            "userId": "665f0000000000000000a001",
+            "userName": "Ayan",
+            "userEmail": "admin@x.test",
+            "userRole": "ADMIN",
+            "companyId": "665f0000000000000000c001",
+            "metadata": {
+              "buildingId": "665f0000000000000000b001"
+            },
+            "id": "id0039"
+          }
+        ],
+        "stored": []
+      }
     }
   ],
   "rateLimit": {

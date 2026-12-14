@@ -1,0 +1,4 @@
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "TypeError: fetch failed\n    at node:internal/deps/undici/undici:13484:13\n    at async send (C:\\dev\\w146-pin\\apps\\api\\scripts\\p2\\write-comparator\\run.ts:512:15)\n    at async main (C:\\dev\\w146-pin\\apps\\api\\scripts\\p2\\write-comparator\\run.ts:661:21)"
+}

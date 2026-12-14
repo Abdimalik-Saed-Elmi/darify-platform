@@ -568,6 +568,11 @@
       "reason": "#134: unit tests of the write comparator's :param template handling (path-params.ts). No server is started and no handler is loaded.",
       "whyNotACall": "/api/v1/admin/facilities/:facilityId and its kin are route TEMPLATES fed to pure functions (pathParamNames, paramProblems, fillPath); no request is sent."
     },
+    "scripts/p2/write-comparator/ruled-writes-judge.test.ts": {
+      "decision": "stays",
+      "reason": "#146: unit tests of the owner-ruled write differences judge (ruled-writes-judge.ts), a pure function over comparator reports. No server is started and no handler is loaded.",
+      "whyNotACall": "DELETE /api/v1/admin/unit-types/:unitTypeId is a route LABEL inside hand-built report objects fed to judgeRuledWrites; no request is sent."
+    },
     "scripts/postgres-boot/ported-claims.test.ts": {
       "decision": "stays",
       "reason": "#134: unit tests of the read harness's route table with lane-claimed NestJS routes (ported-claims.ts). No server is started and no handler is loaded.",

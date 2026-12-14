@@ -1,0 +1,357 @@
+started mongod as PID 9128
+mongod PRIMARY of p202 on 27814
+source copied: 19 collection(s)
+p202_w146 created from empty, baseline applied
+raw DDL applied
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 17260
+started arm-postgres (/c/dev/w146/apps/api) as PID 5964
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/admin/unit-types preserved run 1: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-post/preserved/run1/money-checksum.json: postgres d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 / mongo d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 -> equal true
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-post/preserved/run1/money-checksum-planted.json: postgres 8c5b0280106cba9e2dba3d31c388a25f1ecfba90283f690e3e1987cce3ceee87 13 / mongo d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 -> equal false
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-post/preserved/run1/money-checksum-reverted.json: postgres d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 / mongo d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 -> equal true
+checksum seen red (/c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-post/preserved/run1): exit 0
+stopped arm-mongo (PID 17260)
+stopped arm-postgres (PID 5964)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 11564
+started arm-postgres (/c/dev/w146/apps/api) as PID 16240
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/admin/unit-types preserved run 2: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-post/preserved/run2/money-checksum.json: postgres d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 / mongo d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 -> equal true
+stopped arm-mongo (PID 11564)
+stopped arm-postgres (PID 16240)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 17008
+started arm-postgres (/c/dev/w146/apps/api) as PID 14088
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/admin/unit-types ruled run 1: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-post/ruled/run1/money-checksum.json: postgres aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4 / mongo 9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12 -> equal false
+stopped arm-mongo (PID 17008)
+stopped arm-postgres (PID 14088)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 18740
+started arm-postgres (/c/dev/w146/apps/api) as PID 8000
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/admin/unit-types ruled run 2: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-post/ruled/run2/money-checksum.json: postgres aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4 / mongo 9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12 -> equal false
+stopped arm-mongo (PID 18740)
+stopped arm-postgres (PID 8000)
+stopped mongod (PID 9128)
+p202_w146 dropped
+started mongod as PID 21076
+mongod PRIMARY of p202 on 27814
+source copied: 19 collection(s)
+p202_w146 created from empty, baseline applied
+raw DDL applied
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 16648
+started arm-postgres (/c/dev/w146/apps/api) as PID 20124
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/admin/unit-types/bulk preserved run 1: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-bulk/preserved/run1/money-checksum.json: postgres 183020015726ed9285bcc92107c39f809b0db6fc22b774bebbf09de994e08dcc 59 / mongo 183020015726ed9285bcc92107c39f809b0db6fc22b774bebbf09de994e08dcc 59 -> equal true
+stopped arm-mongo (PID 16648)
+stopped arm-postgres (PID 20124)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 4364
+started arm-postgres (/c/dev/w146/apps/api) as PID 676
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/admin/unit-types/bulk preserved run 2: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-bulk/preserved/run2/money-checksum.json: postgres 183020015726ed9285bcc92107c39f809b0db6fc22b774bebbf09de994e08dcc 59 / mongo 183020015726ed9285bcc92107c39f809b0db6fc22b774bebbf09de994e08dcc 59 -> equal true
+stopped arm-mongo (PID 4364)
+stopped arm-postgres (PID 676)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 19980
+started arm-postgres (/c/dev/w146/apps/api) as PID 17480
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/admin/unit-types/bulk ruled run 1: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-bulk/ruled/run1/money-checksum.json: postgres 93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6 / mongo 031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13 -> equal false
+stopped arm-mongo (PID 19980)
+stopped arm-postgres (PID 17480)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 19676
+started arm-postgres (/c/dev/w146/apps/api) as PID 5996
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/admin/unit-types/bulk ruled run 2: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-bulk/ruled/run2/money-checksum.json: postgres 93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6 / mongo 031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13 -> equal false
+stopped arm-mongo (PID 19676)
+stopped arm-postgres (PID 5996)
+stopped mongod (PID 21076)
+p202_w146 dropped
+started mongod as PID 19792
+mongod PRIMARY of p202 on 27814
+source copied: 19 collection(s)
+p202_w146 created from empty, baseline applied
+raw DDL applied
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 18400
+started arm-postgres (/c/dev/w146/apps/api) as PID 19436
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+PUT /api/v1/admin/unit-types/:unitTypeId preserved run 1: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-put/preserved/run1/money-checksum.json: postgres 3d6cfd7f744a041ba3a23adec8a88dc5fbade539df88ae43124c8767501eb76e 8 / mongo 3d6cfd7f744a041ba3a23adec8a88dc5fbade539df88ae43124c8767501eb76e 8 -> equal true
+stopped arm-mongo (PID 18400)
+stopped arm-postgres (PID 19436)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 1688
+started arm-postgres (/c/dev/w146/apps/api) as PID 19652
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+PUT /api/v1/admin/unit-types/:unitTypeId preserved run 2: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-put/preserved/run2/money-checksum.json: postgres 3d6cfd7f744a041ba3a23adec8a88dc5fbade539df88ae43124c8767501eb76e 8 / mongo 3d6cfd7f744a041ba3a23adec8a88dc5fbade539df88ae43124c8767501eb76e 8 -> equal true
+stopped arm-mongo (PID 1688)
+stopped arm-postgres (PID 19652)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 20388
+started arm-postgres (/c/dev/w146/apps/api) as PID 18888
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+PUT /api/v1/admin/unit-types/:unitTypeId ruled run 1: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-put/ruled/run1/money-checksum.json: postgres fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10 / mongo 14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10 -> equal false
+stopped arm-mongo (PID 20388)
+stopped arm-postgres (PID 18888)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 17876
+started arm-postgres (/c/dev/w146/apps/api) as PID 15808
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+PUT /api/v1/admin/unit-types/:unitTypeId ruled run 2: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-put/ruled/run2/money-checksum.json: postgres fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10 / mongo 14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10 -> equal false
+stopped arm-mongo (PID 17876)
+stopped arm-postgres (PID 15808)
+stopped mongod (PID 19792)
+p202_w146 dropped
+started mongod as PID 20700
+mongod PRIMARY of p202 on 27814
+source copied: 19 collection(s)
+p202_w146 created from empty, baseline applied
+raw DDL applied
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 15456
+started arm-postgres (/c/dev/w146/apps/api) as PID 21456
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+DELETE /api/v1/admin/unit-types/:unitTypeId preserved run 1: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-delete/preserved/run1/money-checksum.json: postgres 02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7 / mongo 02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7 -> equal true
+stopped arm-mongo (PID 15456)
+stopped arm-postgres (PID 21456)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 19124
+started arm-postgres (/c/dev/w146/apps/api) as PID 19580
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+DELETE /api/v1/admin/unit-types/:unitTypeId preserved run 2: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-delete/preserved/run2/money-checksum.json: postgres 02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7 / mongo 02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7 -> equal true
+stopped arm-mongo (PID 19124)
+stopped arm-postgres (PID 19580)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 17620
+started arm-postgres (/c/dev/w146/apps/api) as PID 6532
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+DELETE /api/v1/admin/unit-types/:unitTypeId ruled run 1: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-delete/ruled/run1/money-checksum.json: postgres aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4 / mongo 043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4 -> equal false
+stopped arm-mongo (PID 17620)
+stopped arm-postgres (PID 6532)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 18424
+started arm-postgres (/c/dev/w146/apps/api) as PID 21016
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+DELETE /api/v1/admin/unit-types/:unitTypeId ruled run 2: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/admin-delete/ruled/run2/money-checksum.json: postgres aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4 / mongo 043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4 -> equal false
+stopped arm-mongo (PID 18424)
+stopped arm-postgres (PID 21016)
+stopped mongod (PID 20700)
+p202_w146 dropped
+started mongod as PID 14992
+mongod PRIMARY of p202 on 27814
+source copied: 19 collection(s)
+p202_w146 created from empty, baseline applied
+raw DDL applied
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 3104
+started arm-postgres (/c/dev/w146/apps/api) as PID 21152
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/manager/unit-types preserved run 1: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-post/preserved/run1/money-checksum.json: postgres d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 / mongo d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 -> equal true
+stopped arm-mongo (PID 3104)
+stopped arm-postgres (PID 21152)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 19292
+started arm-postgres (/c/dev/w146/apps/api) as PID 15792
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/manager/unit-types preserved run 2: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-post/preserved/run2/money-checksum.json: postgres d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 / mongo d45158365169c6a33ef9e47ddbd8193cffda8908a50a8543b858af7eac8ee068 13 -> equal true
+stopped arm-mongo (PID 19292)
+stopped arm-postgres (PID 15792)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 7788
+started arm-postgres (/c/dev/w146/apps/api) as PID 18244
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/manager/unit-types ruled run 1: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-post/ruled/run1/money-checksum.json: postgres aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4 / mongo 9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12 -> equal false
+stopped arm-mongo (PID 7788)
+stopped arm-postgres (PID 18244)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 19952
+started arm-postgres (/c/dev/w146/apps/api) as PID 19932
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/manager/unit-types ruled run 2: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-post/ruled/run2/money-checksum.json: postgres aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4 / mongo 9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12 -> equal false
+stopped arm-mongo (PID 19952)
+stopped arm-postgres (PID 19932)
+stopped mongod (PID 14992)
+p202_w146 dropped
+started mongod as PID 17992
+mongod PRIMARY of p202 on 27814
+source copied: 19 collection(s)
+p202_w146 created from empty, baseline applied
+raw DDL applied
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 18680
+started arm-postgres (/c/dev/w146/apps/api) as PID 17976
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/manager/unit-types/bulk preserved run 1: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-bulk/preserved/run1/money-checksum.json: postgres 183020015726ed9285bcc92107c39f809b0db6fc22b774bebbf09de994e08dcc 59 / mongo 183020015726ed9285bcc92107c39f809b0db6fc22b774bebbf09de994e08dcc 59 -> equal true
+stopped arm-mongo (PID 18680)
+stopped arm-postgres (PID 17976)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 17656
+started arm-postgres (/c/dev/w146/apps/api) as PID 18480
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/manager/unit-types/bulk preserved run 2: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-bulk/preserved/run2/money-checksum.json: postgres 183020015726ed9285bcc92107c39f809b0db6fc22b774bebbf09de994e08dcc 59 / mongo 183020015726ed9285bcc92107c39f809b0db6fc22b774bebbf09de994e08dcc 59 -> equal true
+stopped arm-mongo (PID 17656)
+stopped arm-postgres (PID 18480)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 18480
+started arm-postgres (/c/dev/w146/apps/api) as PID 18300
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/manager/unit-types/bulk ruled run 1: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-bulk/ruled/run1/money-checksum.json: postgres 93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6 / mongo 031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13 -> equal false
+stopped arm-mongo (PID 18480)
+stopped arm-postgres (PID 18300)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 18704
+started arm-postgres (/c/dev/w146/apps/api) as PID 12340
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+POST /api/v1/manager/unit-types/bulk ruled run 2: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-bulk/ruled/run2/money-checksum.json: postgres 93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6 / mongo 031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13 -> equal false
+stopped arm-mongo (PID 18704)
+stopped arm-postgres (PID 12340)
+stopped mongod (PID 17992)
+p202_w146 dropped
+started mongod as PID 8184
+mongod PRIMARY of p202 on 27814
+source copied: 19 collection(s)
+p202_w146 created from empty, baseline applied
+raw DDL applied
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 18748
+started arm-postgres (/c/dev/w146/apps/api) as PID 15700
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+PUT /api/v1/manager/unit-types/:unitTypeId preserved run 1: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-put/preserved/run1/money-checksum.json: postgres 3d6cfd7f744a041ba3a23adec8a88dc5fbade539df88ae43124c8767501eb76e 8 / mongo 3d6cfd7f744a041ba3a23adec8a88dc5fbade539df88ae43124c8767501eb76e 8 -> equal true
+stopped arm-mongo (PID 18748)
+stopped arm-postgres (PID 15700)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 15476
+started arm-postgres (/c/dev/w146/apps/api) as PID 17548
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+PUT /api/v1/manager/unit-types/:unitTypeId preserved run 2: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-put/preserved/run2/money-checksum.json: postgres 3d6cfd7f744a041ba3a23adec8a88dc5fbade539df88ae43124c8767501eb76e 8 / mongo 3d6cfd7f744a041ba3a23adec8a88dc5fbade539df88ae43124c8767501eb76e 8 -> equal true
+stopped arm-mongo (PID 15476)
+stopped arm-postgres (PID 17548)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 8736
+started arm-postgres (/c/dev/w146/apps/api) as PID 19524
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+PUT /api/v1/manager/unit-types/:unitTypeId ruled run 1: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-put/ruled/run1/money-checksum.json: postgres fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10 / mongo 643701f8756e3d85d58c8e5ca7259f2e4ad55f2cf25922c6788ca06ce209f559 10 -> equal false
+stopped arm-mongo (PID 8736)
+stopped arm-postgres (PID 19524)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 8908
+started arm-postgres (/c/dev/w146/apps/api) as PID 4888
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+PUT /api/v1/manager/unit-types/:unitTypeId ruled run 2: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-put/ruled/run2/money-checksum.json: postgres fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10 / mongo 643701f8756e3d85d58c8e5ca7259f2e4ad55f2cf25922c6788ca06ce209f559 10 -> equal false
+stopped arm-mongo (PID 8908)
+stopped arm-postgres (PID 4888)
+stopped mongod (PID 8184)
+p202_w146 dropped
+started mongod as PID 17984
+mongod PRIMARY of p202 on 27814
+source copied: 19 collection(s)
+p202_w146 created from empty, baseline applied
+raw DDL applied
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 11480
+started arm-postgres (/c/dev/w146/apps/api) as PID 21264
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+DELETE /api/v1/manager/unit-types/:unitTypeId preserved run 1: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-delete/preserved/run1/money-checksum.json: postgres 02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7 / mongo 02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7 -> equal true
+stopped arm-mongo (PID 11480)
+stopped arm-postgres (PID 21264)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 3032
+started arm-postgres (/c/dev/w146/apps/api) as PID 6796
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+DELETE /api/v1/manager/unit-types/:unitTypeId preserved run 2: PASS exit=0 (exit 0)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-delete/preserved/run2/money-checksum.json: postgres 02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7 / mongo 02264b204d0d01550d9013b5c385e2288f946e16b69aeab2ba505defa9ab6bdc 7 -> equal true
+stopped arm-mongo (PID 3032)
+stopped arm-postgres (PID 6796)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 18020
+started arm-postgres (/c/dev/w146/apps/api) as PID 20068
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+DELETE /api/v1/manager/unit-types/:unitTypeId ruled run 1: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-delete/ruled/run1/money-checksum.json: postgres aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4 / mongo 043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4 -> equal false
+stopped arm-mongo (PID 18020)
+stopped arm-postgres (PID 20068)
+fixture loaded (initial) on both arms; MongoDB arm indexes copied
+started arm-mongo (/c/dev/w146-pin/apps/api) as PID 9536
+started arm-postgres (/c/dev/w146/apps/api) as PID 19420
+arm 4951: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"p202_mongo","endpoint":"127.0.0.1:27814","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }","servingTree":{"sha":"1e168e697cbd08772abae33a2a45fdb8e675c919","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+arm 4952: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"p202_w146","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port","servingTree":{"sha":"e290a79585ae94930d049ca95bd5d1e6c2c524e7","dirty":false,"dirtyPaths":[],"dirtyPathCount":0,"scope":["apps/api","package.json","pnpm-lock.yaml"],"measuredWith":"git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)","measuredAt":"2026-12-01T12:00:00.000Z"}}
+DELETE /api/v1/manager/unit-types/:unitTypeId ruled run 2: FAIL exit=1 (exit 1)
+money checksum /c/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/manager-delete/ruled/run2/money-checksum.json: postgres aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4 / mongo 043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4 -> equal false
+stopped arm-mongo (PID 9536)
+stopped arm-postgres (PID 19420)
+stopped mongod (PID 17984)
+p202_w146 dropped
+{"slug":"admin-post","route":"POST /api/v1/admin/unit-types","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":{"file":"scenarios-admin-unit-types-ruled.json","run1":"FAIL exit=1","run2":"FAIL exit=1","cmpExit":0,"checksumsSameInBothRuns":true}}
+{"slug":"admin-bulk","route":"POST /api/v1/admin/unit-types/bulk","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":{"file":"scenarios-admin-unit-types-bulk-ruled.json","run1":"FAIL exit=1","run2":"FAIL exit=1","cmpExit":0,"checksumsSameInBothRuns":true}}
+{"slug":"admin-put","route":"PUT /api/v1/admin/unit-types/:unitTypeId","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":{"file":"scenarios-admin-unit-types-put-ruled.json","run1":"FAIL exit=1","run2":"FAIL exit=1","cmpExit":0,"checksumsSameInBothRuns":true}}
+{"slug":"admin-delete","route":"DELETE /api/v1/admin/unit-types/:unitTypeId","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":{"file":"scenarios-admin-unit-types-delete-ruled.json","run1":"FAIL exit=1","run2":"FAIL exit=1","cmpExit":0,"checksumsSameInBothRuns":true}}
+{"slug":"manager-post","route":"POST /api/v1/manager/unit-types","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":{"file":"scenarios-manager-unit-types-ruled.json","run1":"FAIL exit=1","run2":"FAIL exit=1","cmpExit":0,"checksumsSameInBothRuns":true}}
+{"slug":"manager-bulk","route":"POST /api/v1/manager/unit-types/bulk","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":{"file":"scenarios-manager-unit-types-bulk-ruled.json","run1":"FAIL exit=1","run2":"FAIL exit=1","cmpExit":0,"checksumsSameInBothRuns":true}}
+{"slug":"manager-put","route":"PUT /api/v1/manager/unit-types/:unitTypeId","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":{"file":"scenarios-manager-unit-types-put-ruled.json","run1":"FAIL exit=1","run2":"FAIL exit=1","cmpExit":0,"checksumsSameInBothRuns":true}}
+{"slug":"manager-delete","route":"DELETE /api/v1/manager/unit-types/:unitTypeId","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":{"file":"scenarios-manager-unit-types-delete-ruled.json","run1":"FAIL exit=1","run2":"FAIL exit=1","cmpExit":0,"checksumsSameInBothRuns":true}}
+{"checksumSeenRed":true}
+asrun_exit=0

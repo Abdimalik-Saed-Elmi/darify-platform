@@ -1,0 +1,20 @@
+{
+  "plant": "in-use-check-removed",
+  "file": "apps/api/src/areas/core/unit-type/application/edit-unit-types.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 3,
+  "numPassedTests": 14,
+  "failedTests": [
+    "every OWNER-RULED scenario (#146): still differs from its recording, and answers exactly its hand-written answer",
+    "the scenarios answer what they are named for (so a recording of the wrong thing cannot pass)",
+    "delete (#146 item 1): a type live Units use is refused 409 with their number, before anything is written; delete (#146 item 4) rolls back with a failing audit write"
+  ],
+  "reverted": true,
+  "hashObject": "9b233b26921d4e6682e6fc17458a2933e61803be",
+  "headBlob": "9b233b26921d4e6682e6fc17458a2933e61803be",
+  "tests": [
+    "src/areas/core/unit-type/application/unit-type-services.test.ts",
+    "src/gateway/unit-types-handover.test.ts"
+  ]
+}

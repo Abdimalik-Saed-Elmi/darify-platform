@@ -1,0 +1,137 @@
+{
+  "tool": "p3-ruled-writes (scripts/p2/write-comparator/ruled-writes.ts over ruled-writes-judge.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "differences": "../../Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/cmp146-record3/judge-plants/differences-changed.json",
+  "entries": 33,
+  "runs": [
+    {
+      "run": 1,
+      "files": [
+        {
+          "route": "POST /api/v1/admin/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
+        }
+      ],
+      "judgement": {
+        "verdict": "FAIL",
+        "identical": 265,
+        "ownerRuled": 32,
+        "unexplained": [],
+        "stale": [],
+        "changed": [
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-numbers-as-strings",
+            "field": "headSha",
+            "recorded": "0000000000000000000000000000000000000000000000000000000000000000",
+            "found": "54e86f2b3994762ea209b5e33b3edbb19026c23c90d470e2808ae0fbb00cacc5"
+          }
+        ],
+        "noRuling": [],
+        "identicalInRuledFile": [],
+        "duplicateEntries": []
+      }
+    },
+    {
+      "run": 2,
+      "files": [
+        {
+          "route": "POST /api/v1/admin/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
+        }
+      ],
+      "judgement": {
+        "verdict": "FAIL",
+        "identical": 265,
+        "ownerRuled": 32,
+        "unexplained": [],
+        "stale": [],
+        "changed": [
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-numbers-as-strings",
+            "field": "headSha",
+            "recorded": "0000000000000000000000000000000000000000000000000000000000000000",
+            "found": "54e86f2b3994762ea209b5e33b3edbb19026c23c90d470e2808ae0fbb00cacc5"
+          }
+        ],
+        "noRuling": [],
+        "identicalInRuledFile": [],
+        "duplicateEntries": []
+      }
+    }
+  ]
+}

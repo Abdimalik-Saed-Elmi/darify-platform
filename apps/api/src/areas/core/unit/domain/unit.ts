@@ -11,7 +11,13 @@
  * THE MONEY TERMS. A Unit's five rents and its serviceChargeOverride (the Management Charge override) are
  * MONEY-VERDICTS money; unitTypeId decides the rate a Unit without an override resolves to
  * (services/service-charge-rate.service.ts). They are written exactly as given - no rounding, no conversion,
- * `?? undefined` on create and `!== undefined` on update as before (#108: no money behaviour moves).
+ * `?? undefined` on create and `!== undefined` on update as before.
+ *
+ * #155 (the owner's unit-type rulings of 7 Dec extended to the Unit, RUN.md backlog row 15, on PostgreSQL from
+ * Phase 3): each is null, or a finite number from 0 with AT MOST TWO DECIMALS - anything else is refused, never
+ * rounded (`unitMoneyNotInCents` below; the request schemas are strictRent and strictServiceChargeRate). Still a
+ * Float: the conversion to integer minor units is ADR-056's own phase. Rows that broke the rule before are not
+ * rewritten here - production count 7 lists them.
  */
 
 /** Why a unit request was refused. statusCode is the HTTP status the Express handler answered. */
@@ -53,6 +59,8 @@ export const BUILDING_NOT_FOUND_MESSAGE = "Building not found";
 export const UNIT_NOT_FOUND_MESSAGE = "Unit not found";
 export const DUPLICATE_UNIT_NUMBER = "A unit with this number already exists in this building.";
 export const BULK_DUPLICATE_UNIT_NUMBERS = "One or more unit numbers already exist in this building.";
+/** The handlers' words for a catalogue type that is not a live, active Unit Type of the Company. */
+export const UNIT_TYPE_UNAVAILABLE = "Unit type not found, inactive, or not part of your company.";
 
 export const buildingAccessDenied = () => new UnitRuleError("BUILDING_ACCESS_DENIED", BUILDING_ACCESS_DENIED_MESSAGE, 403);
 export const buildingNotFound = () => new UnitRuleError("BUILDING_NOT_FOUND", BUILDING_NOT_FOUND_MESSAGE, 404);
@@ -69,6 +77,31 @@ export type Parser<T> = (raw: unknown) => Parsed<T>;
 /** A unique-index violation as the Prisma client reports it (P2002), told apart structurally. */
 export function isUniqueConstraintViolation(e: unknown): boolean {
   return typeof e === "object" && e !== null && "code" in e && (e as { code: string }).code === "P2002";
+}
+
+// ---- the money rule (#155) -----------------------------------------------------------------------------------
+
+/** The request schemas' words for an amount that is not a number from 0 with at most two decimals (STRICT_RATE_MESSAGE). */
+export const UNIT_MONEY_NOT_CENTS = "Must be a number from 0 with at most two decimals";
+
+/** The Unit's money keys: the five rents and the Management Charge override. */
+export const UNIT_MONEY_FIELDS = ["monthlyRent", "dailyRent", "weeklyRent", "biAnnualRent", "annualRent", "serviceChargeOverride"] as const;
+
+/**
+ * #155 (backlog row 15): the money keys of a Unit body that are NOT null, absent, or a finite number from 0 with at
+ * most two decimals - as zod fieldErrors, empty when every one is fine. Checked, never changed: a caller refuses on a
+ * non-empty answer and writes exactly what it was given otherwise. The request schemas refuse the same first on the
+ * HTTP path; this is for a caller that passes no route (a job, an import) - and it is the services' own check.
+ */
+export function unitMoneyNotInCents(body: Partial<Record<(typeof UNIT_MONEY_FIELDS)[number], unknown>> | undefined | null, prefix = ""): Record<string, string[]> {
+  const errors: Record<string, string[]> = {};
+  if (!body) return errors;
+  for (const key of UNIT_MONEY_FIELDS) {
+    const v = body[key];
+    if (v === undefined || v === null) continue;
+    if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || Math.round(v * 100) / 100 !== v) errors[`${prefix}${key}`] = [UNIT_MONEY_NOT_CENTS];
+  }
+  return errors;
 }
 
 // ---- floors and sizes -------------------------------------------------------------------------------------

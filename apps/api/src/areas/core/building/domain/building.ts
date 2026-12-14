@@ -210,7 +210,7 @@ export type UnitAutoGeneration = {
   unitsPerFloor?: number[];
   defaultFloor?: number;
   defaultSizeSqft?: number;
-  /** MONEY: the rent every generated Unit and its pm RentalProfile start with, written as given (no rounding). */
+  /** MONEY: the rent every generated Unit and its pm RentalProfile start with, written as given (no rounding); from #155 at most two decimals, else refused. */
   defaultMonthlyRent?: number;
 };
 
@@ -268,6 +268,9 @@ export const AUTO_GENERATE_NEEDS_COUNTS = "Total units or per-floor unit counts 
 export const AUTO_GENERATE_NEEDS_FLOORS = "Building floor count is required for auto-generation";
 export const AUTO_GENERATE_TOO_MANY = "Maximum 500 units per auto-generation batch";
 
+/** #155: the words for a default rent that is not an amount from 0 with at most two decimals (the request schema's own). */
+export const AUTO_GENERATE_RENT_NOT_CENTS = "Must be a number from 0 with at most two decimals";
+
 /**
  * Whether a registration's unit generation may go ahead, checked before anything is saved (createBuilding at the
  * pinned ref, in its order): unit counts are required, then a floor count, then at most 500 Units. Returns the
@@ -280,6 +283,13 @@ export function autoGenerationCheck(body: BuildingRegistration): { refusal: stri
   if (!body.floors || body.floors < 1) return { refusal: AUTO_GENERATE_NEEDS_FLOORS };
   const unitCount = perFloorTotal > 0 ? perFloorTotal : (body.totalUnits ?? 0);
   if (unitCount > MAX_GENERATED_UNITS) return { refusal: AUTO_GENERATE_TOO_MANY };
+  // #155 (RUN.md backlog row 15): the default rent every generated Unit starts with is a rent - at most two decimals,
+  // refused and never rounded. The request schema refuses it first on the HTTP path; this is for a caller that passes
+  // no route (a job, an import).
+  const rent = body.autoGenerate?.defaultMonthlyRent;
+  if (rent !== undefined && rent !== null && !(Number.isFinite(rent) && rent >= 0 && Math.round(rent * 100) / 100 === rent)) {
+    return { refusal: AUTO_GENERATE_RENT_NOT_CENTS };
+  }
   return { unitCount };
 }
 

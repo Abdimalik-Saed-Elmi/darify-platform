@@ -5,7 +5,7 @@ import {
   MaintenanceStatus,
 } from "@prisma/client";
 import { toOccupancy } from "@/utils/occupancy";
-import { optionalNonNegRate } from "@/validation/admin/unit-type/UnitTypeValidation";
+import { strictMoneyAround, strictServiceChargeRate } from "@/validation/admin/unit-type/UnitTypeValidation";
 import { FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG } from "@/areas/core/facility/domain/facility";
 
 /**
@@ -114,7 +114,8 @@ export const buildingCreateSchema = z.object({
       defaultSizeSqft: z.coerce.number().positive().optional(),
       // A building's default rent seeds a lease's rent, so a negative here becomes a negative charge
   // downstream. His ruling of 17 November 2026, 01:20: every money input gets a minimum.
-  defaultMonthlyRent: z.coerce.number().min(0, "A default rent cannot be negative").optional(),
+  // #155 (backlog row 15): and at most two decimals - the rule a Unit's own rent follows.
+  defaultMonthlyRent: strictMoneyAround(z.coerce.number().min(0, "A default rent cannot be negative").optional()),
     })
     .optional(),
 });
@@ -199,6 +200,17 @@ const optionalFacilityId = z
     return s === "" ? undefined : s;
   });
 
+/**
+ * A UNIT'S RENT, STRICT (#155; the owner's unit-type rulings of 7 Dec extended to the Unit, RUN.md backlog row 15,
+ * on the recommendation in #155): null, or a finite number from 0 with at most two decimals - `true`, `[5]`, `[]`,
+ * `"0x10"`, `"1e2"` and `"450.555"`, each of which the loose `z.coerce.number()` turned into a number, are 400. Built
+ * around the loose rent schema by strictMoneyAround (UnitTypeValidation.ts), so every other answer is the loose
+ * schema's own - "" still reads as 0, a negative still answers zod's own words. The five rents of create, bulk
+ * (defaults and rows) and update use it; the Management Charge override uses strictServiceChargeRate, the unit
+ * type's own strict rate (#146).
+ */
+const strictRent = strictMoneyAround(z.coerce.number().min(0).optional().nullable());
+
 const optionalUnitTypeId = z
   .union([z.string(), z.null(), z.undefined()])
   .optional()
@@ -229,15 +241,15 @@ export const unitCreateSchema = z.object({
   bathrooms: z.coerce.number().int().min(0).optional().nullable(),
   laundryRooms: z.coerce.number().int().min(0).optional().nullable(),
   kitchens: z.coerce.number().int().min(0).optional().nullable(),
-  monthlyRent: z.coerce.number().min(0).optional().nullable(),
-  dailyRent: z.coerce.number().min(0).optional().nullable(),
-  weeklyRent: z.coerce.number().min(0).optional().nullable(),
-  biAnnualRent: z.coerce.number().min(0).optional().nullable(),
-  annualRent: z.coerce.number().min(0).optional().nullable(),
+  monthlyRent: strictRent,
+  dailyRent: strictRent,
+  weeklyRent: strictRent,
+  biAnnualRent: strictRent,
+  annualRent: strictRent,
   facilityId: optionalFacilityId,
   usagePurpose: optionalTrimmed,
   /** Owner Service Charge override for this Unit (empty clears). */
-  serviceChargeOverride: optionalNonNegRate,
+  serviceChargeOverride: strictServiceChargeRate,
   electricityMeterSerial: optionalTrimmed,
   waterMeterSerial: optionalTrimmed,
 });
@@ -262,11 +274,11 @@ export const unitUpdateSchema = z
     bathrooms: z.coerce.number().int().min(0).optional().nullable(),
     laundryRooms: z.coerce.number().int().min(0).optional().nullable(),
     kitchens: z.coerce.number().int().min(0).optional().nullable(),
-    monthlyRent: z.coerce.number().min(0).optional().nullable(),
-    dailyRent: z.coerce.number().min(0).optional().nullable(),
-    weeklyRent: z.coerce.number().min(0).optional().nullable(),
-    biAnnualRent: z.coerce.number().min(0).optional().nullable(),
-    annualRent: z.coerce.number().min(0).optional().nullable(),
+    monthlyRent: strictRent,
+    dailyRent: strictRent,
+    weeklyRent: strictRent,
+    biAnnualRent: strictRent,
+    annualRent: strictRent,
     facilityId: z
       .union([z.string(), z.null(), z.undefined()])
       .optional()
@@ -278,7 +290,7 @@ export const unitUpdateSchema = z
       }),
     usagePurpose: nullableUsagePurpose,
     /** Owner Service Charge override for this Unit (empty clears). */
-    serviceChargeOverride: optionalNonNegRate,
+    serviceChargeOverride: strictServiceChargeRate,
     /** Meter serial numbers (null clears). */
     electricityMeterSerial: nullableUsagePurpose,
     waterMeterSerial: nullableUsagePurpose,
@@ -342,15 +354,15 @@ const bulkUnitScalarDefaultsSchema = z.object({
   bathrooms: z.coerce.number().int().min(0).optional().nullable(),
   laundryRooms: z.coerce.number().int().min(0).optional().nullable(),
   kitchens: z.coerce.number().int().min(0).optional().nullable(),
-  monthlyRent: z.coerce.number().min(0).optional().nullable(),
-  dailyRent: z.coerce.number().min(0).optional().nullable(),
-  weeklyRent: z.coerce.number().min(0).optional().nullable(),
-  biAnnualRent: z.coerce.number().min(0).optional().nullable(),
-  annualRent: z.coerce.number().min(0).optional().nullable(),
+  monthlyRent: strictRent,
+  dailyRent: strictRent,
+  weeklyRent: strictRent,
+  biAnnualRent: strictRent,
+  annualRent: strictRent,
   facilityId: optionalFacilityId,
   usagePurpose: optionalTrimmed,
   /** Owner Service Charge override for this Unit (empty clears). */
-  serviceChargeOverride: optionalNonNegRate,
+  serviceChargeOverride: strictServiceChargeRate,
   electricityMeterSerial: optionalTrimmed,
   waterMeterSerial: optionalTrimmed,
 });

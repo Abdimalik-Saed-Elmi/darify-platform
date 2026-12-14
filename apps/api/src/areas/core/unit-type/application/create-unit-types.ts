@@ -1,27 +1,29 @@
 import { UNIT_TYPE_NAME_TAKEN, UnitTypeRuleError, foldedName, newUnitType, type UnitTypeFields, type UnitTypeRecord } from "../domain/unit-type";
 import { assertMayUseUnitTypes, assertWritable, type CompanyWritability, type UnitTypeActor } from "./unit-type-access";
-import type { UnitTypeAuditTrail, UnitTypeRepository } from "./unit-type-ports";
+import type { UnitTypeRepository, UnitTypeTransactions } from "./unit-type-ports";
 
 /**
  * CREATE UNIT TYPES - the application services behind POST /unit-types and POST /unit-types/bulk (issue #105),
  * on both mounts.
  *
- * Extracted from the Express handlers createCompanyUnitType and createCompanyUnitTypesBulk
- * (UnitTypeCompanyController.ts, deleted with their registrations in the same PR), with their order kept:
- *   - one: the row is created, THEN the audit row is written, with no transaction - a failing audit write leaves
- *     the row and fails the call (scenario partial-failure-audit-write);
- *   - a batch: the Company's names are read once (EVERY row, soft-deleted ones included), then each item in turn
- *     is checked against the batch's earlier names and the Company's (trimmed, lower-cased), created, listed as
- *     created, and audited on its own. Nothing is a transaction. An item whose create hits the unique index is
- *     refused with the stored-name words; ANY OTHER failure of an item - its audit write included, AFTER its row
- *     was created and listed - lists it under errors as "Failed to create this unit type", so such an item is
- *     listed twice and its row stays. That is the Express handler's behaviour, reproduced and not fixed (#105).
+ * Extracted from the Express handlers createCompanyUnitType and createCompanyUnitTypesBulk (#105), with their order
+ * kept, and changed on PostgreSQL by the owner's rulings of 7 Dec (#146; RUN.md backlog rows 15 and 16):
+ *   - one: the row and its audit row are written in ONE transaction (#146 item 4). A failing audit write leaves no
+ *     row and fails the call - Express left the row (the write comparator's ruled entry partial-failure-audit-write);
+ *   - a batch: the Company's LIVE names are read once (#146 item 3: a deleted type's name is reusable, as single
+ *     create already allows on PostgreSQL; Express read every row and refused it), then each item in turn is
+ *     checked against the batch's earlier names and the Company's (trimmed, lower-cased), and written with its
+ *     audit row in ONE transaction of its own (#146 item 5). An item is listed as created only once its
+ *     transaction has committed; a name the unique index refuses is listed with the stored-name words, and ANY
+ *     OTHER failure - its audit write included - lists it under errors as "Failed to create this unit type" with
+ *     no row left behind. So an item is never listed twice, and the per-item 201/207/409 answer is kept.
  *
  * THE RULES ARE CHECKED HERE AS WELL AS IN THE ROUTE: permission (the Company's ADMIN, or one of its MANAGERs with
  * a Building in scope), the Company's writability through a port, and the request schema's own rules once more
- * (a name present after trimming and at most 100 characters, whole counts from 0, a positive size, a rate from 0;
- * a batch of 1 to 50). On the HTTP path the guards and the request schemas refuse all of these first, so the
- * service's own refusals never decide an HTTP answer there. NO MONEY BEHAVIOUR MOVES: the rate is stored as given.
+ * (a name present after trimming and at most 100 characters, whole counts from 0, a positive size, a rate from 0
+ * with at most two decimals - #146 item 2; a batch of 1 to 50). On the HTTP path the guards and the request schemas
+ * refuse all of these first, so the service's own refusals never decide an HTTP answer there. The rate is stored as
+ * given: refused, never rounded.
  */
 
 export const CREATE_UNIT_TYPE = Symbol("CREATE_UNIT_TYPE");
@@ -34,16 +36,20 @@ export type BulkCreateUnitTypesInput = Request & { items: UnitTypeFields[] };
 export class CreateUnitType {
   constructor(
     private readonly unitTypes: UnitTypeRepository,
-    private readonly audit: UnitTypeAuditTrail,
+    private readonly transactions: UnitTypeTransactions,
     private readonly companies: CompanyWritability,
   ) {}
 
   async execute(input: CreateUnitTypeInput): Promise<UnitTypeRecord> {
     assertMayUseUnitTypes(input.actor, input.companyId, "create");
     await assertWritable(this.companies, input.companyId);
-    const unitType = await this.unitTypes.create(newUnitType(input.companyId, input.fields));
-    await this.audit.unitTypeCreated(unitType, { companyId: input.companyId, actor: input.actor, ipAddress: input.ipAddress, userAgent: input.userAgent });
-    return unitType;
+    const row = newUnitType(input.companyId, input.fields);
+    const ctx = { companyId: input.companyId, actor: input.actor, ipAddress: input.ipAddress, userAgent: input.userAgent };
+    return this.transactions.run(async (tx) => {
+      const unitType = await tx.unitTypes.create(row);
+      await tx.audit.unitTypeCreated(unitType, ctx);
+      return unitType;
+    });
   }
 }
 
@@ -59,7 +65,7 @@ export const UNIT_TYPE_ITEM_FAILED = "Failed to create this unit type";
 export class BulkCreateUnitTypes {
   constructor(
     private readonly unitTypes: UnitTypeRepository,
-    private readonly audit: UnitTypeAuditTrail,
+    private readonly transactions: UnitTypeTransactions,
     private readonly companies: CompanyWritability,
   ) {}
 
@@ -92,10 +98,14 @@ export class BulkCreateUnitTypes {
         continue;
       }
       try {
-        const unitType = await this.unitTypes.create(row);
+        // One transaction per item: its row and its audit row, or neither.
+        const unitType = await this.transactions.run(async (tx) => {
+          const written = await tx.unitTypes.create(row);
+          await tx.audit.unitTypeCreated(written, ctx);
+          return written;
+        });
         created.push(unitType);
         existingNames.add(nameKey);
-        await this.audit.unitTypeCreated(unitType, ctx);
       } catch (e) {
         if (e instanceof UnitTypeRuleError && e.code === "DUPLICATE_NAME") {
           existingNames.add(nameKey);

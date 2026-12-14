@@ -1,0 +1,17 @@
+{
+  "plant": "service-accepts-sub-cent",
+  "file": "apps/api/src/areas/core/unit-type/domain/unit-type.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 1,
+  "numPassedTests": 11,
+  "failedTests": [
+    "THE MONEY TERM (#146 item 2): a rate is stored exactly as given - 0 kept as 0, absent as null, null clearing it - and one finer than a cent is REFUSED, never rounded"
+  ],
+  "reverted": true,
+  "hashObject": "acba382ba07375d5c1df9ddf431a7a03de3e625a",
+  "headBlob": "acba382ba07375d5c1df9ddf431a7a03de3e625a",
+  "tests": [
+    "src/areas/core/unit-type/application/unit-type-services.test.ts"
+  ]
+}

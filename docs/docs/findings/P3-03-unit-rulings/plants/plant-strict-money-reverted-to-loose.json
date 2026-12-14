@@ -1,0 +1,30 @@
+{
+  "plant": "strict-money-reverted-to-loose",
+  "rule": "row 15: the unit schemas' rents back on the loose coerce",
+  "file": "apps/api/src/validation/admin/building/BuildingValidation.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 12,
+  "numPassedTests": 31,
+  "failedTests": [
+    "every OWNER-RULED scenario (#155): still differs from its recording, and answers exactly its hand-written answer",
+    "the scenarios answer what they are named for (so a recording of the wrong thing cannot pass)",
+    "true is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "false is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "[5] is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "[] is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "\"0x10\" is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "\"450.555\" is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "12.345 is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "0.1 + 0.2 is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "\"1e2\" is refused with 400's words for every money key: create, a batch's defaults and a row, update",
+    "123456789.125 is refused with 400's words for every money key: create, a batch's defaults and a row, update"
+  ],
+  "reverted": true,
+  "hashObject": "0ab618e0f1ba2183b645562e8da1d3fa96e89590",
+  "headBlob": "0ab618e0f1ba2183b645562e8da1d3fa96e89590",
+  "tests": [
+    "src/validation/admin/building/BuildingValidation.strict-money.test.ts",
+    "src/gateway/units-handover.test.ts"
+  ]
+}

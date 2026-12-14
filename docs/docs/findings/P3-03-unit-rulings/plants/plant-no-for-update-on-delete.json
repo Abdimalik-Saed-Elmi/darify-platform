@@ -1,0 +1,21 @@
+{
+  "plant": "no-for-update-on-delete",
+  "rule": "the race: DELETE /unit-types takes no row lock before it counts",
+  "file": "apps/api/src/areas/core/unit-type/infrastructure/prisma-unit-type.repository.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 4,
+  "numPassedTests": 6,
+  "failedTests": [
+    "the writer first, a create: held after writing its Unit, the delete waits for it and refuses 409",
+    "the writer first, an edit: held at its audit row, the delete waits for it and refuses 409",
+    "the writer first, a bulk reassignment: held at its audit row, the delete waits for it and refuses 409",
+    "the delete first: held at its audit row with the type marked deleted, every writer waits and is refused as if the type were never there"
+  ],
+  "reverted": true,
+  "hashObject": "f5f1e6b6c762e194c025d90ed785b25658fba4c5",
+  "headBlob": "f5f1e6b6c762e194c025d90ed785b25658fba4c5",
+  "tests": [
+    "src/areas/core/unit/unit-rulings.postgres.test.ts"
+  ]
+}

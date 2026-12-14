@@ -1,0 +1,6 @@
+Light gates, run on 92a7b5e0 (13 Dec 2026). Verdicts from exit codes and JSON reports only.
+apps/api tsc --noEmit -p tsconfig.json (on 016d0dd8; no apps/api file changed after): exit 0
+reach.mjs (NODE_PATH=/c/dev/darify-platform/node_modules:/c/dev/darify-platform/apps/api/node_modules): exit 0, reach.json verdict PASS, stale false
+core-writes gate.mjs: exit 0, core-writes-gate.json verdict PASS
+core-writes prove-gate.sh: exit 0, core-writes-prove-gate.json allAsStated true
+real-PostgreSQL rulings tests on sukaan-pg 16.16 (scratch db p3_155_scratch; unit-rulings + unit-type-rulings): exit 0, 17/17 (postgres-rulings-test.vitest.json)
