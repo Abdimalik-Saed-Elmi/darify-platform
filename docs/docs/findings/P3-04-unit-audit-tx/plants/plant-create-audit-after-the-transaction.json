@@ -1,0 +1,24 @@
+{
+  "plant": "create-audit-after-the-transaction",
+  "rule": "#171: a create's audit row written after its transaction commits (Express)",
+  "file": "apps/api/src/areas/core/unit/application/create-units.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 4,
+  "numPassedTests": 33,
+  "failedTests": [
+    "every OWNER-RULED scenario (#155, #171): still differs from its recording, and answers exactly its hand-written answer",
+    "the scenarios answer what they are named for (so a recording of the wrong thing cannot pass)",
+    "#171, create: the audit write fails inside PostgreSQL, and no Unit and no RentalProfile is left",
+    "#171, create and bulk create: the Units, their RentalProfiles and the audit row are ONE transaction - a failing audit write leaves none of them"
+  ],
+  "reverted": true,
+  "hashObject": "dca39a8475b388a7df946dcb4ffab29cb944a010",
+  "headBlob": "dca39a8475b388a7df946dcb4ffab29cb944a010",
+  "tests": [
+    "src/areas/core/unit/unit-rulings.postgres.test.ts",
+    "src/gateway/units-handover.test.ts",
+    "src/areas/core/unit/application/unit-services.test.ts"
+  ],
+  "head": "79780efef064e432e7b9549b2cd8f38a4fd52fd0"
+}
