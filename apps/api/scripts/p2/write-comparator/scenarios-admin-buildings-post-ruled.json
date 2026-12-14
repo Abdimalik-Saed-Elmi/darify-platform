@@ -1,5 +1,5 @@
 {
-  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/buildings - RUN.md backlog row 15 extended to the Unit's rents (on the recommendation in #155): a generated Unit's default rent finer than a cent is refused 400 before anything is written. Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE. Moved here unchanged from scenarios-admin-buildings-post.json, plus a numeric default no scenario sent. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
+  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/buildings - RUN.md backlog row 15 extended to the Unit's rents (on the recommendation in #155): a generated Unit's default rent finer than a cent is refused 400 before anything is written. Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE. Moved here unchanged from scenarios-admin-buildings-post.json, plus a numeric default no scenario sent. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical. #170 (owner ruling 13 Dec 2026): a default rent sent \"\" or null is no rent - each generated Unit and its RentalProfile get a null Rent (not offered) where Express stored 0; register-units-cleared-default-rent and register-units-null-default-rent are #170's.",
   "lane": "p2-core-writes",
   "route": "POST /api/v1/admin/buildings",
   "actors": {
@@ -185,6 +185,110 @@
               ],
               "defaultSizeSqft": "55.5",
               "defaultMonthlyRent": 250.555
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "register-units-cleared-default-rent",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "#170 (ruled): a default rent sent cleared (\"\") - Express reads it as 0 and stores a free Rent on every generated Unit and RentalProfile; from Phase 3 they get none (null: not offered)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Units Cleared",
+            "streetAddress": "P2 Units Cleared Road",
+            "city": "Hodan",
+            "country": "Somalia",
+            "floors": 2,
+            "pin": {
+              "latitude": 2.0371,
+              "longitude": 45.3438,
+              "accuracyM": 8
+            },
+            "autoGenerate": {
+              "enabled": true,
+              "unitPrefix": "A-",
+              "numberingScheme": "floor_based",
+              "padLength": 2,
+              "unitsPerFloor": [
+                2,
+                1
+              ],
+              "defaultSizeSqft": "55.5",
+              "defaultMonthlyRent": ""
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "register-units-null-default-rent",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "#170 (ruled): a default rent sent null - Express reads it as 0 and stores a free Rent on every generated Unit and RentalProfile; from Phase 3 they get none (null: not offered)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Units Null",
+            "streetAddress": "P2 Units Null Road",
+            "city": "Hodan",
+            "country": "Somalia",
+            "floors": 2,
+            "pin": {
+              "latitude": 2.0371,
+              "longitude": 45.3438,
+              "accuracyM": 8
+            },
+            "autoGenerate": {
+              "enabled": true,
+              "unitPrefix": "A-",
+              "numberingScheme": "floor_based",
+              "padLength": 2,
+              "unitsPerFloor": [
+                2,
+                1
+              ],
+              "defaultSizeSqft": "55.5",
+              "defaultMonthlyRent": null
             }
           },
           "expect": {
