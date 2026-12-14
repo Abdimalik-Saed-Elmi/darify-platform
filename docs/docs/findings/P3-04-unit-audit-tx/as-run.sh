@@ -56,7 +56,7 @@ PIN="$(cd "${1:?pin}" && pwd)"; HEAD="$(cd "${2:?head}" && pwd)"
 OUT="${3:?outdir}"; DBP="${4:?dbpath-prefix}"
 mkdir -p "$OUT" && OUT="$(cd "$OUT" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-export P2_MONGO_PORT="${P2_MONGO_PORT:-27815}" P2_PG_DB="${P2_PG_DB:-p204_w155}"
+export P2_MONGO_PORT="${P2_MONGO_PORT:-27815}" P2_PG_DB="${P2_PG_DB:-p202_w171}"
 export P2_ARM_MONGO_PORT="${P2_ARM_MONGO_PORT:-4953}" P2_ARM_PG_PORT="${P2_ARM_PG_PORT:-4954}"
 gitin() { local d="$1"; shift; (cd "$d" && git "$@"); }  # MSYS_NO_PATHCONV=1 would hand git.exe a /c/... path for -C
 say() { printf '%s\n' "$*" >&2; }
