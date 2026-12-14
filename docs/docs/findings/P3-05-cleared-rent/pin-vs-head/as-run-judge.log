@@ -1,0 +1,22 @@
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-04-unit-audit-tx/pin-vs-head/final/admin-branches-bulk/ (POST /api/v1/admin/branches/:branchId/units/bulk) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-04-unit-audit-tx/pin-vs-head/final/admin-branches-post/ (POST /api/v1/admin/branches/:branchId/units) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-04-unit-audit-tx/pin-vs-head/final/admin-buildings-bulk/ (POST /api/v1/admin/buildings/:buildingId/units/bulk) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-04-unit-audit-tx/pin-vs-head/final/admin-buildings-post/ (POST /api/v1/admin/buildings/:buildingId/units) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-04-unit-audit-tx/pin-vs-head/final/manager-buildings-bulk/ (POST /api/v1/manager/buildings/:buildingId/units/bulk) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-04-unit-audit-tx/pin-vs-head/final/manager-buildings-post/ (POST /api/v1/manager/buildings/:buildingId/units) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/admin-branches-bulk/ (POST /api/v1/admin/branches/:branchId/units/bulk) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/admin-branches-post/ (POST /api/v1/admin/branches/:branchId/units) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/admin-branches-put/ (PUT /api/v1/admin/branches/:branchId/units/:unitId) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/admin-buildings-bulk/ (POST /api/v1/admin/buildings/:buildingId/units/bulk) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/admin-buildings-post/ (POST /api/v1/admin/buildings/:buildingId/units) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/admin-buildings-put/ (PUT /api/v1/admin/buildings/:buildingId/units/:unitId) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/admin-buildings-registration/ (POST /api/v1/admin/buildings) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/manager-buildings-bulk/ (POST /api/v1/manager/buildings/:buildingId/units/bulk) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/manager-buildings-post/ (POST /api/v1/manager/buildings/:buildingId/units) is already there, not copied
+judge-runs: /c/dev/w155/docs/docs/findings/P3-05-cleared-rent/../P3-03-unit-rulings/pin-vs-head/final/manager-buildings-put/ (PUT /api/v1/manager/buildings/:buildingId/units/:unitId) is already there, not copied
+ruled-writes judge: PASS exit=0 (exit 0)
+judge plant unexplained: exit 1, named true
+judge plant stale: exit 1, named true
+judge plant changed: exit 1, named true
+judge plant no-ruling: exit 1, named true
+[{"plant":"unexplained","exit":1,"namedInBothRuns":true,"red":true},{"plant":"stale","exit":1,"namedInBothRuns":true,"red":true},{"plant":"changed","exit":1,"namedInBothRuns":true,"red":true},{"plant":"no-ruling","exit":1,"namedInBothRuns":true,"red":true}]

@@ -1,0 +1,1 @@
+{"list":"changed","route":"POST /api/v1/admin/buildings/:buildingId/units","scenario":"create-cleared-rents-are-not-offered"}
