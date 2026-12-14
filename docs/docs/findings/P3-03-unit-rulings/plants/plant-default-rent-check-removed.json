@@ -1,0 +1,18 @@
+{
+  "plant": "default-rent-check-removed",
+  "rule": "row 15: POST /buildings' service check of the default rent",
+  "file": "apps/api/src/areas/core/building/domain/building.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 1,
+  "numPassedTests": 13,
+  "failedTests": [
+    "#155 (backlog row 15): a default rent finer than a cent is REFUSED before anything is saved - never rounded"
+  ],
+  "reverted": true,
+  "hashObject": "0f4a996f93e8a9639ff3503ad34796df188de1c5",
+  "headBlob": "0f4a996f93e8a9639ff3503ad34796df188de1c5",
+  "tests": [
+    "src/areas/core/building/application/create-building.test.ts"
+  ]
+}

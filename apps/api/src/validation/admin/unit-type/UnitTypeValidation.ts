@@ -53,13 +53,25 @@ function isStrictRateInput(raw: unknown): boolean {
   return false;
 }
 
-export const strictServiceChargeRate = z.preprocess((raw, ctx) => {
-  if (raw === undefined || raw === null || raw === "") return raw;
-  // The loose schema refuses it: let it refuse, in its own words.
-  if (!optionalNonNegRate.safeParse(raw).success) return raw;
-  if (!isStrictRateInput(raw)) ctx.issues.push({ code: "custom", message: STRICT_RATE_MESSAGE, input: raw });
-  return raw;
-}, optionalNonNegRate);
+/**
+ * THE STRICT MONEY RULE AROUND A LOOSE SCHEMA (#146 item 2; extended to the Unit by #155, RUN.md backlog row 15):
+ * the rule above, built around ANY loose money schema - the schema it wraps keeps every answer it gave for what it
+ * accepted or refused before, and the only new refusal is a value it would have COERCED that is not a two-decimal
+ * amount on its face. undefined, null and "" are handed to the loose schema untouched, so each keeps the meaning the
+ * loose schema gave it ("" clears a rate to null; on a rent, the loose `z.coerce.number()` read "" as 0, and still
+ * does). The shared loose schemas themselves are never edited: a route that still uses one keeps its coercion.
+ */
+export function strictMoneyAround<T extends z.ZodType>(loose: T) {
+  return z.preprocess((raw, ctx) => {
+    if (raw === undefined || raw === null || raw === "") return raw;
+    // The loose schema refuses it: let it refuse, in its own words.
+    if (!loose.safeParse(raw).success) return raw;
+    if (!isStrictRateInput(raw)) ctx.issues.push({ code: "custom", message: STRICT_RATE_MESSAGE, input: raw });
+    return raw;
+  }, loose);
+}
+
+export const strictServiceChargeRate = strictMoneyAround(optionalNonNegRate);
 
 export const unitTypeListQuerySchema = z.object({
   search: optionalTrimmed,

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { usePostgres } from "@/lib/db-provider";
 import { unitTypeNameTaken, type NewUnitType, type UnitTypePatch, type UnitTypeRecord } from "../domain/unit-type";
 import type { UnitTypeRepository } from "../application/unit-type-ports";
 
@@ -98,6 +99,25 @@ export class UnitTypeRows implements UnitTypeRepository {
       if (isUniqueConstraintViolation(e)) throw unitTypeNameTaken();
       throw e;
     }
+  }
+
+  /**
+   * THE RACE (#155, from the #167 review): inside the delete's transaction, BEFORE the live Units are counted, the
+   * type's row is locked FOR UPDATE until the transaction ends. Every unit path that assigns a type locks the same row
+   * FOR SHARE in its own transaction (src/areas/core/unit/infrastructure/prisma-unit.repository.ts,
+   * lockUnitTypeForAssignment), so a Unit cannot be pointed at the type between the count and the soft delete: an
+   * assignment that locked first commits before this lock is granted (the count then sees its Unit: 409); one that
+   * comes after waits, then finds the type deleted and is refused. On MongoDB (the in-process fake) there is no row
+   * lock to take.
+   */
+  async lockForDelete(unitTypeId: string, companyId: string): Promise<void> {
+    if (!usePostgres) return;
+    await (this.db as unknown as { $queryRawUnsafe: (q: string, ...v: unknown[]) => Promise<unknown> }).$queryRawUnsafe(
+      // Only the Company's own row (#169 review F4): another Company's id locks nothing and meets findLive's 404.
+      `SELECT id FROM unit_type WHERE id = $1 AND company_id = $2 FOR UPDATE`,
+      unitTypeId,
+      companyId,
+    );
   }
 
   /** deleteCompanyUnitType's write: marked deleted and inactive, never removed. */

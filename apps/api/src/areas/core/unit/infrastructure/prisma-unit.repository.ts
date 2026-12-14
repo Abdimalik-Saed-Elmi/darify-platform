@@ -1,5 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { usePostgres } from "@/lib/db-provider";
 import { ensureBuildingProperty } from "@/areas/core/property/property.service";
 import type { BackfillClient } from "@/areas/core/property/property-backfill";
 import { createRentalProfileForNewUnit, handRentalFieldsToPm, splitRentalFields } from "@/areas/core/unit-rental-compat";
@@ -22,6 +24,11 @@ import { UNIT_PM_FACTS, type PictureDocument, type UnitListFilter, type UnitPmFa
  * The rents and serviceChargeOverride - money - are written as given, to the Unit (the ADR-018 mirror) and to pm's
  * RentalProfile through src/areas/core/unit-rental-compat.ts, the one place core touches it, IN THE SAME
  * TRANSACTION as the Unit (Phase 0 step 9, ADR-005). No rounding, no conversion (#108).
+ *
+ * #155: the rows are read and written through the client this repository is bound to - the process's client, or a
+ * write's TRANSACTION client (prisma-unit-transactions.ts) - so a Unit write, the lock on its Unit Type and (on PUT
+ * and bulk-assign) its audit row are one transaction. Bound to a transaction, the methods that opened their own
+ * transaction (createUnit, createUnits, updateUnit) join it instead.
  */
 const facilityAndType = {
   facility: { select: { id: true, name: true } },
@@ -33,9 +40,43 @@ const facilityAndType = {
 type Row = Record<string, unknown>;
 const asUnit = (row: unknown) => row as UnitRow;
 
-@Injectable()
-export class PrismaUnitRepository implements UnitRepository {
-  constructor(@Inject(UNIT_PM_FACTS) private readonly pm: UnitPmFacts) {}
+/** The client a UnitRows is bound to: the process's (which can open a transaction) or a transaction's. */
+export type UnitDb = Prisma.TransactionClient & { $transaction?: (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => Promise<unknown> };
+/** The PostgreSQL client's raw query (the second generated client, lib/prisma.ts): the MongoDB client's types have none. */
+type Sql = { $queryRawUnsafe: <T>(query: string, ...values: unknown[]) => Promise<T> };
+
+export class UnitRows implements UnitRepository {
+  constructor(
+    private readonly db: UnitDb,
+    private readonly pm: UnitPmFacts,
+  ) {}
+
+  /** The work in ONE transaction: a new one on the process's client, or the one this repository is bound to. */
+  private atomically<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+    return typeof this.db.$transaction === "function" ? (this.db.$transaction(work) as Promise<T>) : work(this.db);
+  }
+
+  /**
+   * THE RACE (#155, from the #167 review). Inside the caller's transaction: the live, ACTIVE Unit Type of the Company
+   * with this id, LOCKED FOR SHARE until the transaction ends, and whether there is one. The unit-type delete takes
+   * the same row FOR UPDATE before it counts the type's live Units (prisma-unit-type.repository.ts, lockForDelete),
+   * so the two serialise: a delete that locked first commits before this read, which then finds the type deleted
+   * (PostgreSQL re-reads a locked row's new version at READ COMMITTED) and the assignment is refused; an assignment
+   * that locked first commits before the delete counts, which then sees its Unit and answers 409. Several assignments
+   * share the lock and never wait on each other. On MongoDB (the in-process fake) there is no row lock: the same
+   * read, without it.
+   */
+  async lockUnitTypeForAssignment(unitTypeId: string, companyId: string): Promise<boolean> {
+    if (usePostgres) {
+      const rows = await (this.db as unknown as Sql).$queryRawUnsafe<Array<{ id: string }>>(
+        `SELECT id FROM unit_type WHERE id = $1 AND company_id = $2 AND is_deleted = false AND is_active = true FOR SHARE`,
+        unitTypeId,
+        companyId,
+      );
+      return rows.length > 0;
+    }
+    return (await this.activeUnitType(unitTypeId, companyId)) !== null;
+  }
 
   /** BuildingUnitController's unitFacilityInclude: pm's Lease fragment FIRST, then the facility and the type. */
   private get buildingUnitInclude(): Row {
@@ -43,38 +84,38 @@ export class PrismaUnitRepository implements UnitRepository {
   }
 
   async liveBuilding(companyId: string, buildingId: string): Promise<{ id: string; floors: number | null } | null> {
-    return prisma.building.findFirst({ where: { id: buildingId, companyId, isDeleted: false }, select: { id: true, floors: true } });
+    return this.db.building.findFirst({ where: { id: buildingId, companyId, isDeleted: false }, select: { id: true, floors: true } });
   }
 
   async buildingInCompany(buildingId: string, companyId: string): Promise<boolean> {
-    const b = await prisma.building.findFirst({ where: { id: buildingId, companyId, isDeleted: false }, select: { id: true } });
+    const b = await this.db.building.findFirst({ where: { id: buildingId, companyId, isDeleted: false }, select: { id: true } });
     return !!b;
   }
 
   async facilityInCompany(facilityId: string, companyId: string): Promise<boolean> {
-    const row = await prisma.facility.findFirst({ where: { id: facilityId, companyId, isDeleted: false }, select: { id: true } });
+    const row = await this.db.facility.findFirst({ where: { id: facilityId, companyId, isDeleted: false }, select: { id: true } });
     return !!row;
   }
 
   async activeUnitType(unitTypeId: string, companyId: string): Promise<CatalogUnitType | null> {
-    return prisma.unitType.findFirst({
+    return this.db.unitType.findFirst({
       where: { id: unitTypeId, companyId, isDeleted: false, isActive: true },
       select: { id: true, name: true, rooms: true, bathrooms: true, laundryRooms: true, kitchens: true, unitSizeSm: true, serviceChargeRate: true },
     });
   }
 
   async activeUnitTypeRow(unitTypeId: string, companyId: string): Promise<(CatalogUnitType & Row) | null> {
-    return prisma.unitType.findFirst({ where: { id: unitTypeId, companyId, isDeleted: false, isActive: true } }) as Promise<(CatalogUnitType & Row) | null>;
+    return this.db.unitType.findFirst({ where: { id: unitTypeId, companyId, isDeleted: false, isActive: true } }) as Promise<(CatalogUnitType & Row) | null>;
   }
 
   async ensureBuildingProperty(buildingId: string): Promise<string | null> {
-    return ensureBuildingProperty(prisma as unknown as BackfillClient, buildingId);
+    return ensureBuildingProperty(this.db as unknown as BackfillClient, buildingId);
   }
 
   async createUnit(data: UnitScalarCreateData & { facilityId?: string; unitTypeId?: string; companyId: string; buildingId: string; propertyId?: string }): Promise<UnitRow> {
     const include = this.buildingUnitInclude;
     return asUnit(
-      await prisma.$transaction(async (tx) => {
+      await this.atomically(async (tx) => {
         const created = await tx.unit.create({ data, include } as never);
         await createRentalProfileForNewUnit(tx, created as unknown as { id: string; companyId: string }, splitRentalFields(data).rental);
         return created;
@@ -84,7 +125,7 @@ export class PrismaUnitRepository implements UnitRepository {
 
   async createUnits(rows: Array<UnitScalarCreateData & { facilityId?: string; unitTypeId?: string; companyId: string; buildingId: string; propertyId?: string }>): Promise<UnitRow[]> {
     const include = this.buildingUnitInclude;
-    return (await prisma.$transaction(async (tx) => {
+    return (await this.atomically(async (tx) => {
       const out: unknown[] = [];
       for (const m of rows) {
         const unit = await tx.unit.create({ data: m, include } as never);
@@ -96,22 +137,22 @@ export class PrismaUnitRepository implements UnitRepository {
   }
 
   async existingUnitNumbers(buildingId: string, companyId: string, numbers: string[]): Promise<string[]> {
-    const rows = await prisma.unit.findMany({ where: { buildingId, companyId, isDeleted: false, unitNumber: { in: numbers } }, select: { unitNumber: true } });
+    const rows = await this.db.unit.findMany({ where: { buildingId, companyId, isDeleted: false, unitNumber: { in: numbers } }, select: { unitNumber: true } });
     return rows.map((u) => u.unitNumber);
   }
 
   async findLiveInBuilding(companyId: string, buildingId: string, unitId: string): Promise<UnitRow | null> {
-    return asUnit(await prisma.unit.findFirst({ where: { id: unitId, buildingId, companyId, isDeleted: false } }));
+    return asUnit(await this.db.unit.findFirst({ where: { id: unitId, buildingId, companyId, isDeleted: false } }));
   }
 
   async findLiveInBuildingWithInclude(companyId: string, buildingId: string, unitId: string): Promise<UnitRow | null> {
-    return asUnit(await prisma.unit.findFirst({ where: { id: unitId, buildingId, companyId, isDeleted: false }, include: this.buildingUnitInclude } as never));
+    return asUnit(await this.db.unit.findFirst({ where: { id: unitId, buildingId, companyId, isDeleted: false }, include: this.buildingUnitInclude } as never));
   }
 
   async updateUnit(unitId: string, data: UnitScalarPatch & { facilityId?: string | null; unitTypeId?: string | null }): Promise<UnitRow> {
     const include = this.buildingUnitInclude;
     return asUnit(
-      await prisma.$transaction(async (tx) => {
+      await this.atomically(async (tx) => {
         const row = await tx.unit.update({ where: { id: unitId }, data, include } as never);
         // Only the rental keys go to pm (splitRentalFields): facilityId and unitTypeId are not among them.
         await handRentalFieldsToPm(tx, row as unknown as { id: string; companyId: string }, splitRentalFields(data).rental);
@@ -121,16 +162,16 @@ export class PrismaUnitRepository implements UnitRepository {
   }
 
   async liveOwnershipCount(unitId: string): Promise<number> {
-    return prisma.ownership.count({ where: { unitId, isDeleted: false } });
+    return this.db.ownership.count({ where: { unitId, isDeleted: false } });
   }
 
   async softDelete(unitId: string): Promise<void> {
-    await prisma.unit.update({ where: { id: unitId }, data: { isDeleted: true } });
+    await this.db.unit.update({ where: { id: unitId }, data: { isDeleted: true } });
   }
 
   /** listUnits: the where in the handler's key order, then the PM clause; by floor then number. */
   async listInBuilding(f: UnitListFilter): Promise<UnitRow[]> {
-    return (await prisma.unit.findMany({
+    return (await this.db.unit.findMany({
       where: this.buildingWhere(f),
       orderBy: [{ floorNumber: "asc" }, { unitNumber: "asc" }],
       skip: f.skip,
@@ -141,7 +182,7 @@ export class PrismaUnitRepository implements UnitRepository {
 
   /** listCompanyUnits: the Building's id and name, the facility and type, then pm's Lease fragment; by Building, floor, number. */
   async listInCompany(f: UnitListFilter): Promise<UnitRow[]> {
-    return (await prisma.unit.findMany({
+    return (await this.db.unit.findMany({
       where: this.companyWhere(f),
       include: { building: { select: { id: true, name: true } }, ...facilityAndType, ...this.pm.occupancyInclude },
       orderBy: [{ buildingId: "asc" }, { floorNumber: "asc" }, { unitNumber: "asc" }],
@@ -176,11 +217,11 @@ export class PrismaUnitRepository implements UnitRepository {
   }
 
   async buildingOfLiveUnit(unitId: string): Promise<{ buildingId: string | null } | null> {
-    return prisma.unit.findFirst({ where: { id: unitId, isDeleted: false }, select: { buildingId: true } });
+    return this.db.unit.findFirst({ where: { id: unitId, isDeleted: false }, select: { buildingId: true } });
   }
 
   async findCompanyUnitDetail(companyId: string, unitId: string): Promise<UnitRow | null> {
-    const unit = (await prisma.unit.findFirst({
+    const unit = (await this.db.unit.findFirst({
       where: { id: unitId, companyId, isDeleted: false },
       include: {
         building: { select: { id: true, name: true, address: true, city: true, country: true, floors: true, ...BUILDING_ADDRESS_ID_SELECT } },
@@ -195,7 +236,7 @@ export class PrismaUnitRepository implements UnitRepository {
     } as never)) as (UnitRow & { building?: object | null }) | null;
     if (!unit) return null;
     // Address fields come from the Building's Address (ADR-029, ADR-018 shim).
-    await rebuildBuildingAddressFields(prisma, [unit.building]);
+    await rebuildBuildingAddressFields(this.db as never, [unit.building]);
     return unit;
   }
 
@@ -204,17 +245,17 @@ export class PrismaUnitRepository implements UnitRepository {
   }
 
   async liveUnitsAmong(companyId: string, unitIds: string[]): Promise<Array<{ id: string; unitNumber: string; buildingId: string | null }>> {
-    return prisma.unit.findMany({ where: { id: { in: unitIds }, companyId, isDeleted: false }, select: { id: true, unitNumber: true, buildingId: true } });
+    return this.db.unit.findMany({ where: { id: { in: unitIds }, companyId, isDeleted: false }, select: { id: true, unitNumber: true, buildingId: true } });
   }
 
   async assignUnitType(companyId: string, unitIds: string[], unitTypeId: string, attrs: UnitTypeAttributes): Promise<number> {
-    const result = await prisma.unit.updateMany({ where: { id: { in: unitIds }, companyId, isDeleted: false }, data: { unitTypeId, ...attrs } });
+    const result = await this.db.unit.updateMany({ where: { id: { in: unitIds }, companyId, isDeleted: false }, data: { unitTypeId, ...attrs } });
     return result.count;
   }
 
   async findLiveInCompany(companyId: string, unitId: string, withBuildingName: boolean): Promise<UnitRow | null> {
     return asUnit(
-      await prisma.unit.findFirst({
+      await this.db.unit.findFirst({
         where: { id: unitId, companyId, isDeleted: false },
         ...(withBuildingName ? { include: { building: { select: { name: true } } } } : {}),
       }),
@@ -239,13 +280,21 @@ export class PrismaUnitRepository implements UnitRepository {
     };
     // The cover's Document was created with no select (uploadUnitImage); a gallery picture's with { id, url, name }.
     if (d.type === "UNIT_COVER") {
-      const row = await prisma.document.create({ data });
+      const row = await this.db.document.create({ data });
       return { id: row.id, url: row.url, name: row.name };
     }
-    return prisma.document.create({ data, select: { id: true, url: true, name: true } });
+    return this.db.document.create({ data, select: { id: true, url: true, name: true } });
   }
 
   async setCoverUrl(unitId: string, url: string): Promise<void> {
-    await prisma.unit.update({ where: { id: unitId }, data: { imageUrl: url } });
+    await this.db.unit.update({ where: { id: unitId }, data: { imageUrl: url } });
+  }
+}
+
+/** The repository on the process's own client, for a caller outside a transaction. */
+@Injectable()
+export class PrismaUnitRepository extends UnitRows {
+  constructor(@Inject(UNIT_PM_FACTS) pm: UnitPmFacts) {
+    super(prisma as unknown as UnitDb, pm);
   }
 }

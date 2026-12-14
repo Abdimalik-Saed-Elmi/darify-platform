@@ -61,6 +61,9 @@ function harness(
       order.push("softDelete");
       Object.assign(rows.find((r) => r.id === id)!, { isDeleted: true, isActive: false });
     },
+    async lockForDelete() {
+      order.push("lock");
+    },
     async countLiveUnits(companyId, id) {
       order.push("count units");
       return companyId === C ? (opts.liveUnits?.[id] ?? 0) : 0;
@@ -255,11 +258,12 @@ describe("#105 the unit-type services: the rules a job or an import obeys too", 
     expect((await h.remove.execute({ actor: manager, companyId: C, unitTypeId: "t-b" }).catch((e) => e)).message).toBe("This unit type is used by 1 unit. Reassign it to another unit type first.");
     expect(h.rows).toEqual([stored("t-a", "2+1"), stored("t-b", "Shop")]);
     expect(h.audited).toEqual([]);
-    expect(h.order).toEqual(["writability", "find", "count units", "writability", "find", "count units"]);
+    // #155: the type's row is locked BEFORE its live Units are counted, so no Unit can be pointed at it in between.
+    expect(h.order).toEqual(["writability", "lock", "find", "count units", "writability", "lock", "find", "count units"]);
     const rolled = harness({ stored: [stored("t-a", "2+1")], auditFails: "2+1" });
     await expect(rolled.remove.execute({ actor: admin, companyId: C, unitTypeId: "t-a" })).rejects.toThrow("audit store down");
     expect(rolled.rows).toEqual([stored("t-a", "2+1")]);
-    expect(rolled.order).toEqual(["writability", "find", "count units", "softDelete", "audit"]);
+    expect(rolled.order).toEqual(["writability", "lock", "find", "count units", "softDelete", "audit"]);
   });
 
   it("edit and delete: only a live Unit Type of the Company; delete marks it deleted and inactive, keeps its rate, removes nothing", async () => {
