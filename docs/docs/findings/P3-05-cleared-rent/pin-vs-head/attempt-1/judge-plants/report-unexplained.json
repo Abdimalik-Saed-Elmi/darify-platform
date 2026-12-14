@@ -1,0 +1,1961 @@
+{
+  "tool": "p3-ruled-writes (scripts/p2/write-comparator/ruled-writes.ts over ruled-writes-judge.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "differences": "docs/docs/findings/P3-05-cleared-rent/pin-vs-head/final/judge-plants/differences-unexplained.json",
+  "entries": 82,
+  "runs": [
+    {
+      "run": 1,
+      "files": [
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-post-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
+        }
+      ],
+      "judgement": {
+        "verdict": "FAIL",
+        "identical": 695,
+        "ownerRuled": 40,
+        "unexplained": [
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-explicit-zero-rent-is-free",
+            "where": "preserved"
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "(the preserved run itself: FAIL exit 1)",
+            "where": "preserved"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "where": "ruled"
+          }
+        ],
+        "stale": [],
+        "changed": [
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "pinChecksum",
+            "recorded": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
+            "found": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
+            "found": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
+            "found": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "210bf234e54fc5e1792df4c3b152dbc7f14f800c6c0adba8b3de01d30504d49e"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "pinChecksum",
+            "recorded": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "519f5388ce720d242675a411db4ba2bf62601631346ba9bd9ca6b1d3d880ca2e"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              400
+            ]
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              400
+            ]
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "72de312e86bd4328918ccad1ae25b7f9611c37a58a66767b0ddf9e95e23e3670"
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 46dfb9d465e07ee915e6a1dee2e153faf2169f338faeb63a2e35eb31c62be770 48 / RentalProfile 46b07faa841b722d284b669adb18aa86211b1b5d836935432034e064e935d245 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "pinChecksum",
+            "recorded": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
+            "found": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
+            "found": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
+            "found": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "c84f75b45c24c3034084fadfbd990a113f791dafaa6fbbcdf5caf084146e6806"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "pinChecksum",
+            "recorded": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
+            "found": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
+            "found": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
+            "found": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
+            "found": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "pinChecksum",
+            "recorded": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "pinChecksum",
+            "recorded": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              200
+            ]
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              200
+            ]
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "b40faed0eaede36bdc4a040977a3fb96509d36f1aab715d4fb31127a6b7a8231"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-with-pin-and-units",
+            "field": "pinChecksum",
+            "recorded": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-with-pin-and-units",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-numeric-default-rent-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-numeric-default-rent-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "headSha",
+            "recorded": "",
+            "found": "69726e1d8c49a1245fc4602e314102a653dd6e7ce457a05ee8cd4e66b3efcb1f"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "headSha",
+            "recorded": "",
+            "found": "07d961646bd818cdfb7d195b222a86607dd3d7544ae23b7527b2fdd672d1bebc"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "pinChecksum",
+            "recorded": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
+            "found": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
+            "found": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
+            "found": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "4d09d914adb0068074392bfeeded9f9f55b6d9e3c9fac25abcc82be35b524dc2"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "pinChecksum",
+            "recorded": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "fc03ab6b8b764f24a07b28e4dd9788d606268fc382385cf2d303e4c75e3ddd62"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "pinChecksum",
+            "recorded": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "pinChecksum",
+            "recorded": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              200
+            ]
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              200
+            ]
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "3a321e66d420cf85db4cf3e11c83a3089eab5edd4099bae573f018cc3fc3b5b7"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          }
+        ],
+        "noRuling": [],
+        "identicalInRuledFile": [],
+        "duplicateEntries": []
+      }
+    },
+    {
+      "run": 2,
+      "files": [
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-post-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
+        }
+      ],
+      "judgement": {
+        "verdict": "FAIL",
+        "identical": 695,
+        "ownerRuled": 40,
+        "unexplained": [
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-explicit-zero-rent-is-free",
+            "where": "preserved"
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "(the preserved run itself: FAIL exit 1)",
+            "where": "preserved"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "where": "ruled"
+          }
+        ],
+        "stale": [],
+        "changed": [
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "pinChecksum",
+            "recorded": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
+            "found": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
+            "found": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit adce94493c711774c0b26298ab7f5b5063ab0935ede4f7ef305c720d44b03ab9 54 / RentalProfile a82173914329c91cb0dd613cf50586b8767bfb43486d73ac8cb1b203bc5ca3aa 54",
+            "found": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "210bf234e54fc5e1792df4c3b152dbc7f14f800c6c0adba8b3de01d30504d49e"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "pinChecksum",
+            "recorded": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 34558efdba259fde3ff997c7a624cd194cc9a6755e5b9326096a7ce8096283af 52 / RentalProfile 04f084594f442251bd3a71616756964a1d3576b496f44d56bea57d4991c209c3 52",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "519f5388ce720d242675a411db4ba2bf62601631346ba9bd9ca6b1d3d880ca2e"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53"
+          },
+          {
+            "route": "POST /api/v1/admin/branches/:branchId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              400
+            ]
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              400
+            ]
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "72de312e86bd4328918ccad1ae25b7f9611c37a58a66767b0ddf9e95e23e3670"
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 46dfb9d465e07ee915e6a1dee2e153faf2169f338faeb63a2e35eb31c62be770 48 / RentalProfile 46b07faa841b722d284b669adb18aa86211b1b5d836935432034e064e935d245 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "pinChecksum",
+            "recorded": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
+            "found": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
+            "found": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 10811d6736ff8ff48f296a8298afd0065f83b5fdeb9d72608c7a69b4d8db96f0 54 / RentalProfile face0041bfc6c3a7adf2d2bf9ac82773a1ddae0aec051ba49323a02495e1e349 54",
+            "found": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "c84f75b45c24c3034084fadfbd990a113f791dafaa6fbbcdf5caf084146e6806"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "pinChecksum",
+            "recorded": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
+            "found": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
+            "found": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
+            "found": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 3c618bde1ce9432a139a9d3c4c8f5eb51455cde14eb6369e921860b91ac0138e 52 / RentalProfile b60a6bb8e9008de3091c5f79f6d3bd158a55c1882f7b98dac8b9d81fa6c3a74d 52",
+            "found": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "pinChecksum",
+            "recorded": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "pinChecksum",
+            "recorded": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 7d4756d833e5e2fad98892879b488d8ef10ae9ce04ee067bb73e9bd5f7bcdfcf 48 / RentalProfile 20dc0a9624b668e288c8b5d400564d0113de2faad72598bb74f01804381458a2 48",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              200
+            ]
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              200
+            ]
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "b40faed0eaede36bdc4a040977a3fb96509d36f1aab715d4fb31127a6b7a8231"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-with-pin-and-units",
+            "field": "pinChecksum",
+            "recorded": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-with-pin-and-units",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-numeric-default-rent-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit cc411f68fa2f466cb5f445a6887edbde6eb839a637aba94a78cf83b00acb6a83 55 / RentalProfile 39a158ab068058fac30e6997db9f33386c57bc2198e09f5cf2083a8233334d7b 55",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-numeric-default-rent-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "headSha",
+            "recorded": "",
+            "found": "69726e1d8c49a1245fc4602e314102a653dd6e7ce457a05ee8cd4e66b3efcb1f"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "headSha",
+            "recorded": "",
+            "found": "07d961646bd818cdfb7d195b222a86607dd3d7544ae23b7527b2fdd672d1bebc"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "pinChecksum",
+            "recorded": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
+            "found": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
+            "found": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit b957120bc330b03214c2496d38b9ea5868b5853f3657260e111ba5e1c956acb4 54 / RentalProfile e67b76f35e375248cbcccae21dc745c060c0a183a615f6efe5cb9e65a9a4cb2b 54",
+            "found": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "4d09d914adb0068074392bfeeded9f9f55b6d9e3c9fac25abcc82be35b524dc2"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "pinChecksum",
+            "recorded": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 3d43ee1ee538ebf672c63721cfb004ea7b16b77e01a498c14d1f6dbfcec0ef7f 52 / RentalProfile a2fc57baf41458a498cbc197fa483be56461a4e34302af1c74b7ed7b977705d7 52",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              201
+            ]
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "fc03ab6b8b764f24a07b28e4dd9788d606268fc382385cf2d303e4c75e3ddd62"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53"
+          },
+          {
+            "route": "POST /api/v1/manager/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "pinChecksum",
+            "recorded": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "pinChecksum",
+            "recorded": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 0e20e03f9c3247f1f5acca8920aa9a74d7475aa27abaf5412395e87ef8afde53 48 / RentalProfile c7037215a645eead3802011e3774c96478d203607c5fce51be29d267c705b3ea 48",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "headChecksum",
+            "recorded": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pin.statuses",
+            "recorded": [],
+            "found": [
+              200
+            ]
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "head.statuses",
+            "recorded": [],
+            "found": [
+              200
+            ]
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headSha",
+            "recorded": "",
+            "found": "3a321e66d420cf85db4cf3e11c83a3089eab5edd4099bae573f018cc3fc3b5b7"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48"
+          },
+          {
+            "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+          }
+        ],
+        "noRuling": [],
+        "identicalInRuledFile": [],
+        "duplicateEntries": []
+      }
+    }
+  ]
+}
