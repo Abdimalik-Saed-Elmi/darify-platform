@@ -1433,6 +1433,52 @@
           }
         }
       ]
+    },
+    {
+      "name": "bulk-explicit-zero-rents-are-free",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#170 (preserved): an explicit 0 in the defaults and as \"0\" in a row is a free Rent on both arms",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/branches/:branchId/units/bulk",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            }
+          },
+          "body": {
+            "defaults": {
+              "floorNumber": 1,
+              "monthlyRent": 0
+            },
+            "units": [
+              {
+                "unitNumber": "P2-B172"
+              },
+              {
+                "unitNumber": "P2-B173",
+                "annualRent": "0"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
     }
   ]
 }

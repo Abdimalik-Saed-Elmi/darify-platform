@@ -2083,6 +2083,59 @@
           }
         }
       ]
+    },
+    {
+      "name": "update-explicit-zero-rent-is-free",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#170 (preserved): Unit 302's monthly Rent set to 0 and its annual Rent to \"0\" - a free Rent on both arms",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "302"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 0,
+            "annualRent": "0"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

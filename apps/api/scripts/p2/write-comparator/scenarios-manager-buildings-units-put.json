@@ -2196,6 +2196,59 @@
           }
         }
       ]
+    },
+    {
+      "name": "update-explicit-zero-rent-is-free",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#170 (preserved): Unit 302's monthly Rent set to 0 and its annual Rent to \"0\" - a free Rent on both arms",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Waberi Heights"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "302"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 0,
+            "annualRent": "0"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

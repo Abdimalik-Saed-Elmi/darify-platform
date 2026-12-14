@@ -2083,6 +2083,59 @@
           }
         }
       ]
+    },
+    {
+      "name": "update-explicit-zero-rent-is-free",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#170 (preserved): Unit G03's monthly Rent set to 0 and its annual Rent to \"0\" - a free Rent on both arms",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+          "params": {
+            "branchId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakara Plaza"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Bakara Plaza"
+                  }
+                },
+                "unitNumber": "G03"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": 0,
+            "annualRent": "0"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

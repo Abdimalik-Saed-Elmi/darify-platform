@@ -1,5 +1,5 @@
 {
-  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/buildings/:buildingId/units - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-admin-buildings-units.json), plus the forms no scenario sent. #171 (P3-4, owner ruling 13 Dec): a create and its audit row are one transaction too - partial-failure-audit-write moved here unchanged. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
+  "$comment": "#155 (P3-3): the RULED scenarios of POST /api/v1/admin/buildings/:buildingId/units - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-admin-buildings-units.json), plus the forms no scenario sent. #171 (P3-4, owner ruling 13 Dec): a create and its audit row are one transaction too - partial-failure-audit-write moved here unchanged. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical. #170 (owner ruling 13 Dec 2026, on the recommendation in the #155 grilling; CONTEXT.md Rent): a cleared Rent (\"\") is stored as null - that period is not offered - where Express read it as 0, a free Rent; only an explicit 0 is free. create-cleared-rents-are-not-offered is #170's.",
   "lane": "p2-core-writes",
   "route": "POST /api/v1/admin/buildings/:buildingId/units",
   "actors": {
@@ -193,6 +193,46 @@
           },
           "expect": {
             "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-cleared-rents-are-not-offered",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#170 (ruled): every Rent sent cleared (\"\") - Express stores 0 (a free Rent) on the Unit and its RentalProfile; from Phase 3 null (the period is not offered)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/:buildingId/units",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-170",
+            "floorNumber": 1,
+            "monthlyRent": "",
+            "dailyRent": "",
+            "weeklyRent": "",
+            "biAnnualRent": "",
+            "annualRent": ""
+          },
+          "expect": {
+            "status": 201
           }
         }
       ]

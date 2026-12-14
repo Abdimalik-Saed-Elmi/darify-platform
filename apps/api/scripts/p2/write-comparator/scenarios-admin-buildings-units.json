@@ -1378,6 +1378,43 @@
           }
         }
       ]
+    },
+    {
+      "name": "create-explicit-zero-rents-are-free",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#170 (preserved): an explicit 0, as a number and as \"0\", is a free Rent - stored 0 on the Unit and its RentalProfile on both arms",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/:buildingId/units",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-171",
+            "floorNumber": 1,
+            "monthlyRent": 0,
+            "annualRent": "0"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
     }
   ]
 }

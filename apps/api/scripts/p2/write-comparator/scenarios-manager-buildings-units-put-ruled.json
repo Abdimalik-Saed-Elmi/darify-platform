@@ -1,5 +1,5 @@
 {
-  "$comment": "#155 (P3-3): the RULED scenarios of PUT /api/v1/manager/buildings/:buildingId/units/:unitId - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-manager-buildings-units-put.json), plus the forms no scenario sent. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical.",
+  "$comment": "#155 (P3-3): the RULED scenarios of PUT /api/v1/manager/buildings/:buildingId/units/:unitId - the owner's unit-type rulings of 7 Dec extended to the Unit (RUN.md backlog rows 15-16, on the recommendation in #155). Express at the pin and NestJS on PostgreSQL at the head answer these differently ON PURPOSE: a rent or override finer than a cent, or not a number, is refused 400; a unit edit and its audit row are one transaction. Moved here unchanged from the preserved file (scenarios-manager-buildings-units-put.json), plus the forms no scenario sent. Judged at the head by ruled-writes-judge.ts against scripts/owner-ruled-differences.json writes, never as identical. #170 (owner ruling 13 Dec 2026, on the recommendation in the #155 grilling; CONTEXT.md Rent): a cleared Rent (\"\") is stored as null - that period is not offered - where Express read it as 0, a free Rent; only an explicit 0 is free. update-cleared-rents-are-not-offered is #170's.",
   "lane": "p2-core-writes",
   "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
   "actors": {
@@ -315,6 +315,60 @@
             "weeklyRent": "80.555",
             "biAnnualRent": 3000.001,
             "annualRent": "6000.999"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "update-cleared-rents-are-not-offered",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#170 (ruled): Unit 302's monthly, daily and annual Rents cleared (\"\") - Express sets 0 (free) on the Unit and its RentalProfile; from Phase 3 null (not offered)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Waberi Heights"
+              }
+            },
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "companyId": {
+                      "model": "Company",
+                      "where": {
+                        "name": "Hamar Homes"
+                      }
+                    },
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "302"
+              }
+            }
+          },
+          "body": {
+            "monthlyRent": "",
+            "dailyRent": "",
+            "annualRent": ""
           },
           "expect": {
             "status": 200
