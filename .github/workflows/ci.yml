@@ -283,6 +283,15 @@ jobs:
           ASSOC_MONGO_TEST_URL: mongodb://127.0.0.1:27017/assoc_ci_test?replicaSet=rs0&directConnection=true
           RESERVATION_LINK_TEST_DB: b19_pm_reservation_link_ci_test
           #
+          # TICKETS 96 AND 90 - the two race suites added after the count above. Each has its own switch
+          # with the ASSOC shape (a database name ending _test, then "?"):
+          #   CANCEL_RACE_TEST_URL    cancel-bill.race.mongo.test.ts:25
+          #   REMINDER_RACE_TEST_URL  utility-bill-reminder.race.mongo.test.ts:26
+          # Unset, both skipped and suite-shards.js failed the gate with "RAN NOTHING" (seen on #166's
+          # run 49129227880, attempt 4). Each suite drops its database before and after.
+          CANCEL_RACE_TEST_URL: mongodb://127.0.0.1:27017/b96_cancel_race_ci_test?replicaSet=rs0&directConnection=true
+          REMINDER_RACE_TEST_URL: mongodb://127.0.0.1:27017/b90_reminder_race_ci_test?replicaSet=rs0&directConnection=true
+          #
           # ISSUE 111 - THE REAL-POSTGRES SUITE. The database is the one the step above creates on the
           # PostgreSQL 16 service. Unset, the suite would skip and suite-shards.js would fail the gate
           # (it is registered in POSTGRES_SUITES; only a declared --no-postgres run with this URL unset
