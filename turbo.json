@@ -25,9 +25,8 @@
     // #166, the self-hosted runner (owner decision, 14 Dec): its shard count and vitest's pool sizes come from
     // the runner's environment. Without them here, Turbo strips them before apps/api's test task sees them. Unset
     // (GitHub's machines, any local run), suite-shards.js keeps 4 shards and vitest its own pool defaults.
+    // FORKS only: apps/api runs vitest's default forks pool, which ignores the THREADS limits.
     "SUITE_SHARDS",
-    "VITEST_MIN_THREADS",
-    "VITEST_MAX_THREADS",
     "VITEST_MIN_FORKS",
     "VITEST_MAX_FORKS"
   ],
