@@ -119,24 +119,26 @@ describe("DeleteUnit without a route", () => {
 
   it("refuses a manager a Building outside his scope before any read", async () => {
     const repo = recorder<UnitRepository>({});
-    const e = await refusal(new DeleteUnit(repo.port, recorder<UnitAuditTrail>({}).port, writable, pm.port).execute({ actor: manager, companyId: C, buildingId: "b-not-mine", unitId: "u1" }));
+    const e = await refusal(new DeleteUnit(repo.port, txOver(repo.port, recorder<UnitAuditTrail>({}).port).t, writable, pm.port).execute({ actor: manager, companyId: C, buildingId: "b-not-mine", unitId: "u1" }));
     expect(e.code).toBe("BUILDING_ACCESS_DENIED");
     expect(repo.calls).toEqual([]);
   });
 
   it("refuses a Unit with a live Ownership, and marks nothing", async () => {
     const repo = recorder<UnitRepository>({ findLiveInBuilding: async () => ({ id: "u1", unitNumber: "A1" }), liveOwnershipCount: async () => 1 });
-    const e = await refusal(new DeleteUnit(repo.port, recorder<UnitAuditTrail>({}).port, writable, pm.port).execute({ actor: admin, companyId: C, buildingId: "b1", unitId: "u1" }));
+    const e = await refusal(new DeleteUnit(repo.port, txOver(repo.port, recorder<UnitAuditTrail>({}).port).t, writable, pm.port).execute({ actor: admin, companyId: C, buildingId: "b1", unitId: "u1" }));
     expect([e.statusCode, e.message]).toEqual([400, "Cannot delete unit: active ownerships (1) or maintenance records (0)."]);
     expect(repo.names()).not.toContain("softDelete");
   });
 
-  it("only ever MARKS a Unit deleted (the repository has no removal), then writes the audit row", async () => {
+  it("only ever MARKS a Unit deleted (the repository has no removal), then writes the audit row - in ONE transaction (#171)", async () => {
     const repo = recorder<UnitRepository>({ findLiveInBuilding: async () => ({ id: "u1", unitNumber: "A1" }), liveOwnershipCount: async () => 0, softDelete: async () => undefined });
     const audit = recorder<UnitAuditTrail>({ unitDeleted: async () => undefined });
-    await new DeleteUnit(repo.port, audit.port, writable, pm.port).execute({ actor: admin, companyId: C, buildingId: "b1", unitId: "u1" });
+    const tx = txOver(repo.port, audit.port);
+    await new DeleteUnit(repo.port, tx.t, writable, pm.port).execute({ actor: admin, companyId: C, buildingId: "b1", unitId: "u1" });
     expect(repo.names()).toEqual(["findLiveInBuilding", "liveOwnershipCount", "softDelete"]);
     expect(audit.names()).toEqual(["unitDeleted"]);
+    expect(tx.began()).toBe(1);
   });
 });
 
@@ -199,6 +201,11 @@ describe("#155 the Unit's money rulings and the type lock, without a route", () 
       ensureBuildingProperty: async () => "p1",
       findLiveInBuilding: async (_c: string, _b: string, id: string) => (units.find((u) => u.id === id) as unknown as UnitRow) ?? null,
       liveUnitsAmong: async (_c: string, ids: string[]) => units.filter((u) => ids.includes(u.id)),
+      liveOwnershipCount: async () => 0,
+      softDelete: async (id: string) => {
+        order.push("mark deleted");
+        units.splice(units.findIndex((u) => u.id === id), 1);
+      },
       createUnit: async (data: Record<string, unknown>) => {
         order.push("create");
         const u = { id: `u${units.length + 1}`, unitNumber: String(data.unitNumber), buildingId: "b-mine", floorNumber: Number(data.floorNumber), unitTypeId: (data.unitTypeId as string) ?? null, monthlyRent: (data.monthlyRent as number) ?? null, serviceChargeOverride: (data.serviceChargeOverride as number) ?? null };
@@ -230,6 +237,7 @@ describe("#155 the Unit's money rulings and the type lock, without a route", () 
       unitCreated: () => fail("create"),
       unitsBulkCreated: () => fail("bulk"),
       unitUpdated: () => fail("update"),
+      unitDeleted: () => fail("delete"),
       unitTypeBulkAssigned: () => fail("assign"),
     } as unknown as UnitAuditTrail;
     const tx: UnitTransactions = {
@@ -249,16 +257,17 @@ describe("#155 the Unit's money rulings and the type lock, without a route", () 
         }
       },
     };
-    const pm = { withDerivedOccupancy: (u: UnitRow) => u } as unknown as UnitPmFacts;
+    const pm = { withDerivedOccupancy: (u: UnitRow) => u, liveMaintenanceCount: async () => 0 } as unknown as UnitPmFacts;
     const plans: UnitPlanLimits = { refusal: async () => null };
     return {
       units,
       profiles,
       audited,
       order,
-      create: new CreateUnit(repo, audit, tx, writable, plans),
-      bulk: new BulkCreateUnits(repo, audit, tx, writable, plans),
+      create: new CreateUnit(repo, tx, writable, plans),
+      bulk: new BulkCreateUnits(repo, tx, writable, plans),
       update: new UpdateUnit(repo, tx, writable, pm),
+      remove: new DeleteUnit(repo, tx, writable, pm),
       assign: new BulkAssignUnitType(repo, tx, writable),
     };
   }
@@ -301,6 +310,23 @@ describe("#155 the Unit's money rulings and the type lock, without a route", () 
     await expect(w.assign.execute({ actor: admin, companyId: C, body: { unitIds: ["u1"], unitTypeId: "t-shop" }, parse: asIs })).rejects.toThrow("audit store down");
     expect(w.units[0].unitTypeId).toBe("t-old");
     expect(w.order).toEqual(["type row t-shop", "lock t-shop", "assign", "audit assign"]);
+  });
+
+  it("#171, create and bulk create: the Units, their RentalProfiles and the audit row are ONE transaction - a failing audit write leaves none of them", async () => {
+    const w = world({ auditFails: true });
+    await expect(w.create.execute({ actor: admin, companyId: C, buildingId: "b-mine", body: { unitNumber: "N1", floorNumber: 1, monthlyRent: 5 }, parse: asIs })).rejects.toThrow("audit store down");
+    await expect(w.bulk.execute({ actor: admin, companyId: C, buildingId: "b-mine", body: { units: [{ unitNumber: "K1", floorNumber: 1 }, { unitNumber: "K2", floorNumber: 2 }], skipExisting: false }, parse: asIs })).rejects.toThrow("audit store down");
+    expect(w.units.map((u) => u.id)).toEqual(["u1"]);
+    expect(w.profiles.map((p) => p.unitId)).toEqual(["u1"]);
+    expect(w.audited).toEqual([]);
+    expect(w.order.filter((o) => o.startsWith("create") || o.startsWith("audit"))).toEqual(["create", "audit create", "create", "create", "audit bulk"]);
+  });
+
+  it("#171, delete: the mark and its audit row are ONE transaction - a failing audit write leaves the Unit live", async () => {
+    const w = world({ auditFails: true });
+    await expect(w.remove.execute({ actor: admin, companyId: C, buildingId: "b-mine", unitId: "u1" })).rejects.toThrow("audit store down");
+    expect(w.units.map((u) => u.id)).toEqual(["u1"]);
+    expect(w.order).toEqual(["mark deleted", "audit delete"]);
   });
 
   it("THE RACE: every path that points a Unit at a type locks it IN the write's transaction; a type deleted meanwhile refuses the write and writes nothing", async () => {

@@ -9,9 +9,11 @@
  * translation shim and the ADR-018 omit included) against real tables:
  *   1. THE 2xx #155 LISTS - a create and an edit that name a unitTypeId, and a bulk reassignment: the Unit, its pm
  *      RentalProfile (the rents and the override) and the audit row, read back from PostgreSQL.
- *   2. ROW 16 - the edit and the reassignment are one transaction with their audit row. The audit write is made to
- *      fail INSIDE PostgreSQL (a CHECK on audit_log planted in this test's own schema refuses any description naming
- *      "Doomed"): the Unit, its RentalProfile and its type are left exactly as they were.
+ *   2. ROW 16 - the edit and the reassignment are one transaction with their audit row; and (#171, owner ruling
+ *      13 Dec) so are a create, a bulk create and a delete. The audit write is made to fail INSIDE PostgreSQL (CHECKs
+ *      on audit_log planted in this test's own schema refuse any description, or new_data, naming "Doomed"): the
+ *      Unit, its RentalProfile and its type are left exactly as they were; no created Unit or RentalProfile is left;
+ *      a deleted Unit is still live.
  *   3. ROW 15 - a rent or override finer than a cent is refused by the SERVICE (a caller with no route: the parser
  *      here passes anything through), and nothing is written.
  *   4. THE RACE - a unit-type delete counts the type's live Units and then marks it deleted; a Unit pointed at the
@@ -29,7 +31,8 @@
  * the schema needs no Lease tables. Runs only when LEDGER_TOTALS_PG_URL names a scratch database the test may write a
  * schema into: CI's gate job sets it, and scripts/suite-shards.js registers this file with that variable in
  * POSTGRES_SUITES, as unit-type-rulings.postgres.test.ts (#146). The test makes and drops its OWN schema
- * (`p3_155_units_<pid>`), holding only unit_type, unit, pm_rental_profiles, building, facility and audit_log cut from
+ * (`p3_155_units_<pid>`), holding only unit_type, unit, pm_rental_profiles, building, facility, audit_log and
+ * ownership (the delete counts its live Ownerships) cut from
  * migrations-postgres/0001 (no foreign keys), the live-name index from 0002 and the folded columns from 0004.
  */
 import fs from "node:fs";
@@ -181,7 +184,6 @@ describe.skipIf(!URL_)("#155 the unit rulings and the unit-type race on a real P
     const { UpdateUnit, DeleteUnit, BulkAssignUnitType } = await import("./application/edit-units");
     const { PrismaUnitRepository } = await import("./infrastructure/prisma-unit.repository");
     const { PrismaUnitTransactions } = await import("./infrastructure/prisma-unit-transactions");
-    const { AuditLogUnitTrail } = await import("./infrastructure/audit-log.unit-audit-trail");
     const { DeleteUnitType } = await import("../unit-type/application/edit-unit-types");
     const { PrismaUnitTypeTransactions } = await import("../unit-type/infrastructure/prisma.unit-type-transactions");
     const pm = { occupancyInclude: {}, withDerivedOccupancy: (u: unknown) => u, liveMaintenanceCount: async () => 0 } as unknown as UnitPmFacts;
@@ -190,10 +192,10 @@ describe.skipIf(!URL_)("#155 the unit rulings and the unit-type race on a real P
     const writable = { readOnlyReason: async () => null };
     const noLimit = { refusal: async () => null };
     svc = {
-      create: new CreateUnit(units, new AuditLogUnitTrail(), tx, writable, noLimit),
-      bulk: new BulkCreateUnits(units, new AuditLogUnitTrail(), tx, writable, noLimit),
+      create: new CreateUnit(units, tx, writable, noLimit),
+      bulk: new BulkCreateUnits(units, tx, writable, noLimit),
       update: new UpdateUnit(units, tx, writable, pm),
-      remove: new DeleteUnit(units, new AuditLogUnitTrail(), writable, pm),
+      remove: new DeleteUnit(units, tx, writable, pm),
       assign: new BulkAssignUnitType(units, tx, writable),
       deleteType: new DeleteUnitType(new PrismaUnitTypeTransactions(), writable),
     };

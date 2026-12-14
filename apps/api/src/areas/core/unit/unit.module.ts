@@ -1,7 +1,6 @@
 import { Module, type DynamicModule } from "@nestjs/common";
 import { COMPANY_WRITABILITY, type CompanyWritability } from "./application/unit-access";
 import {
-  UNIT_AUDIT_TRAIL,
   UNIT_COMPANY_CURRENCY,
   UNIT_PICTURE_STORE,
   UNIT_PLAN_LIMITS,
@@ -9,7 +8,6 @@ import {
   UNIT_REPOSITORY,
   UNIT_TRANSACTIONS,
   type CompanyCurrency,
-  type UnitAuditTrail,
   type UnitPictureStore,
   type UnitPlanLimits,
   type UnitPmFacts,
@@ -20,7 +18,6 @@ import { BULK_CREATE_UNITS, BulkCreateUnits, CREATE_UNIT, CreateUnit } from "./a
 import { BULK_ASSIGN_UNIT_TYPE, BulkAssignUnitType, DELETE_UNIT, DeleteUnit, UPDATE_UNIT, UpdateUnit } from "./application/edit-units";
 import { GET_BUILDING_UNIT, GET_COMPANY_UNIT, GetBuildingUnit, GetCompanyUnit, LIST_BUILDING_UNITS, LIST_COMPANY_UNITS, ListBuildingUnits, ListCompanyUnits } from "./application/read-units";
 import { UPLOAD_UNIT_GALLERY, UPLOAD_UNIT_IMAGE, UploadUnitGallery, UploadUnitImage } from "./application/unit-pictures";
-import { AuditLogUnitTrail } from "./infrastructure/audit-log.unit-audit-trail";
 import { PrismaUnitRepository } from "./infrastructure/prisma-unit.repository";
 import { PrismaUnitTransactions } from "./infrastructure/prisma-unit-transactions";
 import { SpacesUnitPictureStore } from "./infrastructure/spaces-unit-picture-store";
@@ -43,14 +40,13 @@ export type UnitModulePorts = {
  * both mounts. The shape is UnitTypeModule's (#105): the controller gets the application services by token, never
  * an infrastructure class; the services get their ports bound here - core's own to ./infrastructure, the rest to
  * what the composition root hands in (register's argument), as BuildingModule takes pm's dependents (#107).
- * A write that must be one transaction - a Unit with the lock on its type; PUT and bulk-assign with their audit row
- * (#155) - runs through UNIT_TRANSACTIONS, as the unit type's writes do (#146).
+ * Every unit write runs through UNIT_TRANSACTIONS, as the unit type's writes do (#146): a Unit with the lock on its
+ * type (#155), and every write - create, bulk create, PUT, bulk-assign, delete - with its audit row (#155, #171).
  */
 @Module({})
 export class UnitModule {
   static register(ports: UnitModulePorts): DynamicModule {
     const R = UNIT_REPOSITORY;
-    const A = UNIT_AUDIT_TRAIL;
     const W = COMPANY_WRITABILITY;
     const P = UNIT_PM_FACTS;
     const L = UNIT_PLAN_LIMITS;
@@ -60,10 +56,8 @@ export class UnitModule {
       controllers: [UnitController],
       providers: [
         PrismaUnitRepository,
-        AuditLogUnitTrail,
         SpacesUnitPictureStore,
         { provide: R, useExisting: PrismaUnitRepository },
-        { provide: A, useExisting: AuditLogUnitTrail },
         PrismaUnitTransactions,
         { provide: T, useExisting: PrismaUnitTransactions },
         { provide: UNIT_PICTURE_STORE, useExisting: SpacesUnitPictureStore },
@@ -71,10 +65,10 @@ export class UnitModule {
         { provide: P, useValue: ports.pmFacts },
         { provide: L, useValue: ports.planLimits },
         { provide: UNIT_COMPANY_CURRENCY, useValue: ports.companyCurrency },
-        { provide: CREATE_UNIT, useFactory: (r: UnitRepository, a: UnitAuditTrail, t: UnitTransactions, w: CompanyWritability, l: UnitPlanLimits) => new CreateUnit(r, a, t, w, l), inject: [R, A, T, W, L] },
-        { provide: BULK_CREATE_UNITS, useFactory: (r: UnitRepository, a: UnitAuditTrail, t: UnitTransactions, w: CompanyWritability, l: UnitPlanLimits) => new BulkCreateUnits(r, a, t, w, l), inject: [R, A, T, W, L] },
+        { provide: CREATE_UNIT, useFactory: (r: UnitRepository, t: UnitTransactions, w: CompanyWritability, l: UnitPlanLimits) => new CreateUnit(r, t, w, l), inject: [R, T, W, L] },
+        { provide: BULK_CREATE_UNITS, useFactory: (r: UnitRepository, t: UnitTransactions, w: CompanyWritability, l: UnitPlanLimits) => new BulkCreateUnits(r, t, w, l), inject: [R, T, W, L] },
         { provide: UPDATE_UNIT, useFactory: (r: UnitRepository, t: UnitTransactions, w: CompanyWritability, p: UnitPmFacts) => new UpdateUnit(r, t, w, p), inject: [R, T, W, P] },
-        { provide: DELETE_UNIT, useFactory: (r: UnitRepository, a: UnitAuditTrail, w: CompanyWritability, p: UnitPmFacts) => new DeleteUnit(r, a, w, p), inject: [R, A, W, P] },
+        { provide: DELETE_UNIT, useFactory: (r: UnitRepository, t: UnitTransactions, w: CompanyWritability, p: UnitPmFacts) => new DeleteUnit(r, t, w, p), inject: [R, T, W, P] },
         { provide: BULK_ASSIGN_UNIT_TYPE, useFactory: (r: UnitRepository, t: UnitTransactions, w: CompanyWritability) => new BulkAssignUnitType(r, t, w), inject: [R, T, W] },
         { provide: LIST_BUILDING_UNITS, useFactory: (r: UnitRepository, p: UnitPmFacts) => new ListBuildingUnits(r, p), inject: [R, P] },
         { provide: GET_BUILDING_UNIT, useFactory: (r: UnitRepository, p: UnitPmFacts) => new GetBuildingUnit(r, p), inject: [R, P] },

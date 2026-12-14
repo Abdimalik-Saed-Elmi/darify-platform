@@ -1,5 +1,3 @@
-import { Injectable } from "@nestjs/common";
-import prisma from "@/lib/prisma";
 import { createAuditLog, type AuditLogClient } from "@/lib/audit-log-writer";
 import type { UnitTypeAttributes } from "../domain/unit";
 import type { AuditContext } from "../application/unit-access";
@@ -11,10 +9,10 @@ import type { UnitAuditTrail, UnitRow } from "../application/unit-ports";
  * and the metadata). The rents, the override and the unit type are in the rows, so every change of a Unit's money
  * terms is in the trail; a bulk re-type names the type, every Unit id and the attributes copied.
  *
- * #155 (RUN.md backlog row 16, extended to the Unit): the rows are written through the client this trail is bound to -
- * inside a PUT's or a bulk-assign's transaction that is the TRANSACTION's client (prisma-unit-transactions.ts), so
- * the audit row commits or rolls back with the change it records. Create, bulk create and delete keep their audit
- * row after the write, on the process's client, as Express wrote it (no ruling moves them).
+ * #155 (RUN.md backlog row 16, extended to the Unit) and #171 (owner ruling 13 Dec): the rows are written through the
+ * client this trail is bound to, which is always a unit write's TRANSACTION client (prisma-unit-transactions.ts), so
+ * the audit row of every unit write - create, bulk create, PUT, bulk-assign, delete - commits or rolls back with the
+ * change it records. There is no trail on the process's own client: no unit write writes its audit row outside.
  */
 export class UnitAuditRows implements UnitAuditTrail {
   constructor(private readonly db: AuditLogClient) {}
@@ -94,13 +92,5 @@ export class UnitAuditRows implements UnitAuditTrail {
       description: `Bulk assigned unit type ${unitType.name} to ${updatedCount} unit(s)`,
       ...this.who(ctx),
     }, this.db);
-  }
-}
-
-/** The trail on the process's own client, for a caller outside a transaction. */
-@Injectable()
-export class AuditLogUnitTrail extends UnitAuditRows {
-  constructor() {
-    super(prisma);
   }
 }

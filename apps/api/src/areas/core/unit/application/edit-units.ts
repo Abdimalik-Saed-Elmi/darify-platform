@@ -15,7 +15,7 @@ import {
   type UnitScalarPatchInput,
 } from "../domain/unit";
 import { assertBuildingInScope, assertMayUseUnits, assertWritable, isScoped, type CompanyWritability, type UnitActor } from "./unit-access";
-import type { UnitAuditTrail, UnitPmFacts, UnitRepository, UnitRow, UnitTransactions } from "./unit-ports";
+import type { UnitPmFacts, UnitRepository, UnitRow, UnitTransactions } from "./unit-ports";
 
 /**
  * EDIT, DELETE AND RE-TYPE UNITS - the application services behind PUT and DELETE .../units/:unitId on the three
@@ -28,7 +28,7 @@ import type { UnitAuditTrail, UnitPmFacts, UnitRepository, UnitRow, UnitTransact
  *           writing the Unit and handing the changed rental values to pm; the audit row after it; a unit number
  *           taken answers 409.
  *   delete  the manager's Building, the live Unit (404), its live Ownerships and maintenance requests (400 while
- *           any stands); then the Unit is MARKED deleted - nothing is removed - and the audit row written.
+ *           any stands); then the Unit is MARKED deleted - nothing is removed - with its audit row, one transaction.
  *   re-type the request schema, the live, active Unit Type (404), the live Units among the ids (404 none, 400 when
  *           any is not the Company's), the manager's Building of EACH, then one updateMany and the audit row.
  *
@@ -47,7 +47,8 @@ import type { UnitAuditTrail, UnitPmFacts, UnitRepository, UnitRow, UnitTransact
  *     checked where Express checked it, then LOCKED FOR SHARE and checked again inside the write's transaction, so a
  *     concurrent delete of the type either waits and then refuses with 409, or wins and this write is refused with
  *     the answer a type that was never there gets (update 400, re-type 404).
- *   - delete is unchanged: no ruling moves it.
+ *   - delete (#171, owner ruling 13 Dec): the mark and its audit row are ONE transaction - a failing audit write
+ *     leaves the Unit live and answers 500 (Express left it deleted with no audit row, and answered 500).
  *
  * THE RULES ARE CHECKED HERE AS WELL AS IN THE ROUTE: permission and the manager's Building, the Company's
  * writability through a port, and the request schema (the caller's parser).
@@ -131,7 +132,7 @@ export type DeleteUnitInput = Request & { buildingId: string; unitId: string };
 export class DeleteUnit {
   constructor(
     private readonly units: UnitRepository,
-    private readonly audit: UnitAuditTrail,
+    private readonly transactions: UnitTransactions,
     private readonly companies: CompanyWritability,
     private readonly pm: UnitPmFacts,
   ) {}
@@ -151,8 +152,12 @@ export class DeleteUnit {
       throw refused(`Cannot delete unit: active ownerships (${ownershipCount}) or maintenance records (${maintenanceCount}).`);
     }
 
-    await this.units.softDelete(unitId);
-    await this.audit.unitDeleted(existing, unitId, buildingId, { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent });
+    const ctx = { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent };
+    // #171: the mark and its audit row - one transaction.
+    await this.transactions.run(async (tx) => {
+      await tx.units.softDelete(unitId);
+      await tx.audit.unitDeleted(existing, unitId, buildingId, ctx);
+    });
   }
 }
 
