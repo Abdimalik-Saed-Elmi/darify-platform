@@ -1,0 +1,1 @@
+{"list":"noRuling","route":"POST /api/v1/admin/buildings/:buildingId/units","scenario":"create-numbers-as-strings-unrounded"}

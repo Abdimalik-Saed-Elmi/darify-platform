@@ -1,0 +1,29 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27814 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 1e168e697cbd08772abae33a2a45fdb8e675c919 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4951
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 81.343ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6b1eb4711ef71c375610742b 200 33.498ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 30.627ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6b1eb4731ef71c375610742e 200 32.074ms
+[12:00:00 PM] POST /api/v1/manager/unit-types 201 28.645ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6b1eb4751ef71c3756107431 200 31.331ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 404 21.338ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 401 0.597ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 401 2.001ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 401 1.554ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.343ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 401 0.606ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 401 4.329ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 4.688ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 500 1.702ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 7.869ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 9.487ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 11.003ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 5.348ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 11.287ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 13.885ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 11.673ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 11.581ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 403 10.969ms
+[12:00:00 PM] DELETE /api/v1/manager/unit-types/6afd5936cb73743928a01e2b 404 14.463ms

@@ -1,0 +1,1031 @@
+{
+  "tool": "p2-write-comparator (scripts/p2/write-comparator/run.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "lane": "p2-core-writes",
+  "trees": {
+    "mongo": {
+      "sha": "01d500d458f0f84bd0810ec690c89f7b80f2b169",
+      "dirty": false
+    },
+    "postgres": {
+      "sha": "b0037378bafe994aa30d240034bb9ffad01bd740",
+      "dirty": false
+    }
+  },
+  "route": "POST /api/v1/admin/buildings",
+  "scenariosFile": "scripts/p2/write-comparator/scenarios-admin-buildings-post-ruled.json",
+  "scenariosSha256": "cff65e9889960217f170b9367c3999c14b15b475cee669d73ae6c84eff9ed507",
+  "declaredModels": {
+    "source": "scripts/p2/core-writes/inventory.json observed.models + conditionalModels of POST /api/v1/admin/buildings (bindings.ts)",
+    "models": [
+      "Address",
+      "AuditLog",
+      "Building",
+      "Property",
+      "RentalProfile",
+      "Unit"
+    ]
+  },
+  "rules": {
+    "R1": "a 5xx on both arms is never identical; only a declared fault proven fired on both arms is classed declared-fault-5xx",
+    "R2": "row translation: absent = null (also when deciding whether a MongoDB document changed at all)",
+    "R3": {
+      "rule": "ids by natural key, also inside Json columns, response bodies and headers; fixture rows by MongoDB _id (PostgreSQL legacy_id)",
+      "naturalKeys": {
+        "Building": [
+          "companyId",
+          "name"
+        ],
+        "Property": [
+          "companyId",
+          "name"
+        ],
+        "Address": [
+          "companyId",
+          "line"
+        ],
+        "AuditLog": [
+          "entityType",
+          "entityId",
+          "action"
+        ],
+        "Unit": [
+          "buildingId",
+          "unitNumber"
+        ],
+        "RentalProfile": [
+          "unitId"
+        ]
+      }
+    },
+    "R4": {
+      "rule": "db-clock: @default(now()) and @updatedAt columns, read from both clients' DMMF, masked to a token naming every (row, column) holding the same instant; each instant must lie in the scenario's measured window plus the tolerance",
+      "toleranceMs": 2000,
+      "columns": {
+        "Address": [
+          "createdAt",
+          "updatedAt"
+        ],
+        "AuditLog": [
+          "createdAt",
+          "timestamp",
+          "updatedAt"
+        ],
+        "Building": [
+          "createdAt",
+          "updatedAt"
+        ],
+        "Property": [
+          "createdAt",
+          "updatedAt"
+        ],
+        "RentalProfile": [
+          "createdAt",
+          "updatedAt"
+        ],
+        "Unit": [
+          "createdAt",
+          "updatedAt"
+        ]
+      }
+    },
+    "R5": "scope: any change to a model outside the declared set fails by name (every table and collection is snapshotted)",
+    "R6": {
+      "rule": "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId",
+      "register": {
+        "Address": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+        },
+        "AuditLog": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+          "userNameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(user_name); no application write can set it, and `userName` itself is compared"
+        },
+        "Building": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+          "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+        },
+        "Property": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+        },
+        "RentalProfile": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+        },
+        "Unit": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+          "unitNumberFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(unit_number) (0004_text_search_folded_companions.sql); no application write can set it, and `unitNumber` itself is compared"
+        }
+      }
+    },
+    "R7": {
+      "rule": "every response header is compared except this register",
+      "notCompared": {
+        "date": "the wall clock at the moment of answering",
+        "etag": "a hash of the body BYTES, which carry raw ids; the body itself is compared after id naming",
+        "content-length": "the length of the body bytes, which carry raw ids of different lengths (ObjectId vs cuid); the body is compared",
+        "connection": "transport, set by Node's http server, not by the application",
+        "keep-alive": "transport, set by Node's http server, not by the application",
+        "ratelimit-reset": "seconds left in the limiter's 15-minute window, counted from each arm's own first request; RateLimit-Policy/-Limit/-Remaining are compared",
+        "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants"
+      }
+    },
+    "R8": {
+      "rule": "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last",
+      "finalQuietMs": 3000
+    },
+    "checksums": "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
+    "R9": {
+      "rule": "large fields (owner ruling of 6 Dec, #122): every data URL, and every other string of minBytes UTF-8 bytes or more, in a response body or a row, is compared and reported as its fingerprint - bytes and sha256 - never as its bytes",
+      "minBytes": 65536,
+      "form": "<large-field [data:<media type>] bytes=<n> sha256=<hex>>"
+    },
+    "maskedOtherwise": "nothing"
+  },
+  "startingPoint": {
+    "AuditLog": {
+      "mongo": 60,
+      "postgres": 60
+    },
+    "Building": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Company": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanyMembership": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "Document": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Entitlement": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Ownership": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "Person": {
+      "mongo": 8,
+      "postgres": 8
+    },
+    "PlatformIntegrationSettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "Property": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "RentalProfile": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "StaffAssignment": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "SubscriptionFeatureDefinition": {
+      "mongo": 15,
+      "postgres": 15
+    },
+    "SubscriptionPlan": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SubscriptionPlanFeature": {
+      "mongo": 45,
+      "postgres": 45
+    },
+    "SubscriptionPlanVersion": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Unit": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "UnitType": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "User": {
+      "mongo": 14,
+      "postgres": 14
+    }
+  },
+  "coverage": {
+    "source": "bindings.ts (derived from src/middlewares/auth.ts, src/utils/company-access.ts, the UserRole enum, the route's zod schema, and the handler branches named there)",
+    "required": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:GLOBAL_ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "guard:writable-company:COMPANY_DISABLED",
+      "guard:writable-company:COMPANY_NOT_FOUND",
+      "guard:writable-company:MEMBERSHIP_EXPIRED",
+      "handler:2xx",
+      "validation:address:wrong-type",
+      "validation:amenities:wrong-type",
+      "validation:autoGenerate:wrong-type",
+      "validation:body:not-an-object",
+      "validation:buildingKind:wrong-type",
+      "validation:city:wrong-type",
+      "validation:code:wrong-type",
+      "validation:country:wrong-type",
+      "validation:description:wrong-type",
+      "validation:email:wrong-type",
+      "validation:floors:wrong-type",
+      "validation:isHeadOffice:wrong-type",
+      "validation:location:wrong-type",
+      "validation:managerEmail:wrong-type",
+      "validation:managerPhone:wrong-type",
+      "validation:name:missing",
+      "validation:name:too-short",
+      "validation:name:wrong-type",
+      "validation:notes:wrong-type",
+      "validation:parkingSpaces:wrong-type",
+      "validation:phone:wrong-type",
+      "validation:pin:wrong-type",
+      "validation:postalCode:wrong-type",
+      "validation:propertyManager:wrong-type",
+      "validation:state:wrong-type",
+      "validation:streetAddress:wrong-type",
+      "validation:totalUnits:wrong-type",
+      "validation:yearBuilt:wrong-type",
+      "validation:yearRenovated:wrong-type"
+    ],
+    "excluded": {
+      "guard:authenticate:CONFIG_ERROR": {
+        "reason": "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request"
+      },
+      "handler:plan-limit-403": {
+        "reason": "no tag kind for a handler 403 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-plan-limit"
+      },
+      "handler:head-office-taken-400": {
+        "reason": "no tag kind for a handler 400 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-second-head-office"
+      },
+      "handler:pin-refused-400": {
+        "reason": "no tag kind for a handler 400 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-pin-out-of-country"
+      },
+      "handler:auto-generate-400": {
+        "reason": "no tag kind for a handler 400 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-auto-generate-without-counts"
+      },
+      "handler:units-plan-limit-403": {
+        "reason": "UNREACHABLE ON BOTH ARMS: checkPlanLimit(companyId, 'units') returns without refusing whatever the plan holds (owner un-record ruling 4, 16 Nov 2026: units are never counted - utils/plan-limits.ts). The branch stays in the handler; src/gateway/building-post-handover.test.ts records a plan capping units at one registering a Building with two generated Units"
+      },
+      "handler:units-fail-after-building": {
+        "reason": "no tag kind for a failure after the first of two transactions in run.ts tagMet (frozen)",
+        "pinnedBy": "partial-failure-unit-generation"
+      },
+      "handler:audit-write-fails-after-row": {
+        "reason": "run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write inserts a Building",
+        "pinnedBy": "partial-failure-audit-write-whole-cents"
+      }
+    },
+    "auxiliaryRequests": {
+      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED"
+    },
+    "metBy": {},
+    "missing": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:GLOBAL_ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "guard:writable-company:COMPANY_DISABLED",
+      "guard:writable-company:COMPANY_NOT_FOUND",
+      "guard:writable-company:MEMBERSHIP_EXPIRED",
+      "handler:2xx",
+      "validation:address:wrong-type",
+      "validation:amenities:wrong-type",
+      "validation:autoGenerate:wrong-type",
+      "validation:body:not-an-object",
+      "validation:buildingKind:wrong-type",
+      "validation:city:wrong-type",
+      "validation:code:wrong-type",
+      "validation:country:wrong-type",
+      "validation:description:wrong-type",
+      "validation:email:wrong-type",
+      "validation:floors:wrong-type",
+      "validation:isHeadOffice:wrong-type",
+      "validation:location:wrong-type",
+      "validation:managerEmail:wrong-type",
+      "validation:managerPhone:wrong-type",
+      "validation:name:missing",
+      "validation:name:too-short",
+      "validation:name:wrong-type",
+      "validation:notes:wrong-type",
+      "validation:parkingSpaces:wrong-type",
+      "validation:phone:wrong-type",
+      "validation:pin:wrong-type",
+      "validation:postalCode:wrong-type",
+      "validation:propertyManager:wrong-type",
+      "validation:state:wrong-type",
+      "validation:streetAddress:wrong-type",
+      "validation:totalUnits:wrong-type",
+      "validation:yearBuilt:wrong-type",
+      "validation:yearRenovated:wrong-type"
+    ],
+    "unknownTags": [],
+    "pinnedExclusionsNotHeld": [
+      "handler:plan-limit-403 (pinned by refuse-plan-limit)",
+      "handler:head-office-taken-400 (pinned by refuse-second-head-office)",
+      "handler:pin-refused-400 (pinned by refuse-pin-out-of-country)",
+      "handler:auto-generate-400 (pinned by refuse-auto-generate-without-counts)",
+      "handler:units-fail-after-building (pinned by partial-failure-unit-generation)",
+      "handler:audit-write-fails-after-row (pinned by partial-failure-audit-write-whole-cents)"
+    ]
+  },
+  "afterLastScenario": [],
+  "plant": null,
+  "failedScenarios": [
+    "register-with-pin-and-units",
+    "partial-failure-audit-write",
+    "register-units-numeric-default-rent-finer-than-a-cent"
+  ],
+  "scenarios": [
+    {
+      "name": "register-with-pin-and-units",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "Address": {
+            "inserted": [
+              "Address{companyId=\"Company:6afd5935cb73743928a01de2\",line=\"P2 Units Road\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "AuditLog": {
+            "inserted": [
+              "AuditLog{entityType=\"BUILDING\",entityId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units\\\"}\",action=\"CREATE\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "Building": {
+            "inserted": [
+              "Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "Property": {
+            "inserted": [
+              "Property{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "RentalProfile": {
+            "inserted": [
+              "RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units\\\\\\\"}\\\",unitNumber=\\\"A- 101\\\"}\"}",
+              "RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units\\\\\\\"}\\\",unitNumber=\\\"A- 102\\\"}\"}",
+              "RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units\\\\\\\"}\\\",unitNumber=\\\"A- 201\\\"}\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "Unit": {
+            "inserted": [
+              "Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units\\\"}\",unitNumber=\"A- 101\"}",
+              "Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units\\\"}\",unitNumber=\"A- 102\"}",
+              "Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units\\\"}\",unitNumber=\"A- 201\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 201,
+            "code": null,
+            "expected": {
+              "status": 201
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 201
+            }
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "response",
+          "mongo": 201,
+          "postgres": 400
+        },
+        {
+          "where": "request[0].body.data",
+          "rule": "response",
+          "mongo": {
+            "address": "P2 Units Road",
+            "amenities": [],
+            "buildingKind": "MIXED_USE",
+            "city": "Hodan",
+            "code": null,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "country": "Somalia",
+            "createdAt": "<db-clock Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}.createdAt = Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}.updatedAt>",
+            "description": null,
+            "email": null,
+            "floors": 2,
+            "id": "Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}",
+            "imageUrl": null,
+            "isActive": true,
+            "isDeleted": false,
+            "isHeadOffice": false,
+            "location": null,
+            "managerEmail": null,
+            "managerPhone": null,
+            "name": "P2 Register Units",
+            "notes": null,
+            "parkingSpaces": null,
+            "phone": null,
+            "postalCode": null,
+            "propertyManager": null,
+            "state": null,
+            "streetAddress": "P2 Units Road",
+            "totalUnits": null,
+            "updatedAt": "<db-clock Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}.createdAt = Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}.updatedAt>",
+            "yearBuilt": null,
+            "yearRenovated": null
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "autoGenerate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[0].body.message",
+          "rule": "response",
+          "mongo": "Building created successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[0].body.unitsCreated",
+          "rule": "response",
+          "mongo": 3,
+          "postgres": null
+        },
+        {
+          "where": "row Address{companyId=\"Company:6afd5935cb73743928a01de2\",line=\"P2 Units Road\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row AuditLog{entityType=\"BUILDING\",entityId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units\\\"}\",action=\"CREATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Property{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units\\\\\\\"}\\\",unitNumber=\\\"A- 101\\\"}\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units\\\\\\\"}\\\",unitNumber=\\\"A- 102\\\"}\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units\\\\\\\"}\\\",unitNumber=\\\"A- 201\\\"}\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units\\\"}\",unitNumber=\"A- 101\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units\\\"}\",unitNumber=\"A- 102\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units\\\"}\",unitNumber=\"A- 201\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 500,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "Address": {
+            "inserted": [
+              "Address{companyId=\"Company:6afd5935cb73743928a01de2\",line=\"P2 Half Audit Road\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "AuditLog": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          },
+          "Building": {
+            "inserted": [
+              "Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Half Audit\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "Property": {
+            "inserted": [
+              "Property{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Half Audit\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "RentalProfile": {
+            "inserted": [
+              "RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Half Audit\\\\\\\"}\\\",unitNumber=\\\"1\\\"}\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "Unit": {
+            "inserted": [
+              "Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Half Audit\\\"}\",unitNumber=\"1\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 500,
+            "code": null,
+            "expected": {
+              "status": 500
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 500
+            }
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "response",
+          "mongo": 500,
+          "postgres": 400
+        },
+        {
+          "where": "request[0].body.error",
+          "rule": "response",
+          "mongo": "Failed to create building",
+          "postgres": {
+            "autoGenerate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "R1 a 5xx is never identical (only a declared fault, proven fired on both arms, is classed declared-fault-5xx)",
+          "mongo": {
+            "status": 500,
+            "hooksFired": [
+              "fault:AuditLog.create"
+            ]
+          },
+          "postgres": {
+            "status": 400,
+            "hooksFired": []
+          }
+        },
+        {
+          "where": "fault",
+          "rule": "a declared fault must be proven to have fired on both arms",
+          "mongo": [
+            [
+              "fault:AuditLog.create"
+            ]
+          ],
+          "postgres": [
+            []
+          ]
+        },
+        {
+          "where": "row Address{companyId=\"Company:6afd5935cb73743928a01de2\",line=\"P2 Half Audit Road\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Half Audit\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Property{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Half Audit\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Half Audit\\\\\\\"}\\\",unitNumber=\\\"1\\\"}\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Half Audit\\\"}\",unitNumber=\"1\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        }
+      ]
+    },
+    {
+      "name": "register-units-numeric-default-rent-finer-than-a-cent",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 400
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "Address": {
+            "inserted": [
+              "Address{companyId=\"Company:6afd5935cb73743928a01de2\",line=\"P2 Units Numeric Road\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "AuditLog": {
+            "inserted": [
+              "AuditLog{entityType=\"BUILDING\",entityId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units Numeric\\\"}\",action=\"CREATE\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "Building": {
+            "inserted": [
+              "Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "Property": {
+            "inserted": [
+              "Property{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "RentalProfile": {
+            "inserted": [
+              "RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units Numeric\\\\\\\"}\\\",unitNumber=\\\"A- 101\\\"}\"}",
+              "RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units Numeric\\\\\\\"}\\\",unitNumber=\\\"A- 102\\\"}\"}",
+              "RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units Numeric\\\\\\\"}\\\",unitNumber=\\\"A- 201\\\"}\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "Unit": {
+            "inserted": [
+              "Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units Numeric\\\"}\",unitNumber=\"A- 101\"}",
+              "Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units Numeric\\\"}\",unitNumber=\"A- 102\"}",
+              "Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units Numeric\\\"}\",unitNumber=\"A- 201\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 201,
+            "code": null,
+            "expected": {
+              "status": 201
+            }
+          },
+          "postgres": {
+            "status": 400,
+            "code": null,
+            "expected": {
+              "status": 201
+            }
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "response",
+          "mongo": 201,
+          "postgres": 400
+        },
+        {
+          "where": "request[0].body.data",
+          "rule": "response",
+          "mongo": {
+            "address": "P2 Units Numeric Road",
+            "amenities": [],
+            "buildingKind": "MIXED_USE",
+            "city": "Hodan",
+            "code": null,
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "country": "Somalia",
+            "createdAt": "<db-clock Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}.createdAt = Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}.updatedAt>",
+            "description": null,
+            "email": null,
+            "floors": 2,
+            "id": "Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}",
+            "imageUrl": null,
+            "isActive": true,
+            "isDeleted": false,
+            "isHeadOffice": false,
+            "location": null,
+            "managerEmail": null,
+            "managerPhone": null,
+            "name": "P2 Register Units Numeric",
+            "notes": null,
+            "parkingSpaces": null,
+            "phone": null,
+            "postalCode": null,
+            "propertyManager": null,
+            "state": null,
+            "streetAddress": "P2 Units Numeric Road",
+            "totalUnits": null,
+            "updatedAt": "<db-clock Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}.createdAt = Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}.updatedAt>",
+            "yearBuilt": null,
+            "yearRenovated": null
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": {
+            "autoGenerate": [
+              "Must be a number from 0 with at most two decimals"
+            ]
+          }
+        },
+        {
+          "where": "request[0].body.message",
+          "rule": "response",
+          "mongo": "Building created successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[0].body.unitsCreated",
+          "rule": "response",
+          "mongo": 3,
+          "postgres": null
+        },
+        {
+          "where": "row Address{companyId=\"Company:6afd5935cb73743928a01de2\",line=\"P2 Units Numeric Road\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row AuditLog{entityType=\"BUILDING\",entityId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units Numeric\\\"}\",action=\"CREATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Building{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Property{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Register Units Numeric\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units Numeric\\\\\\\"}\\\",unitNumber=\\\"A- 101\\\"}\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units Numeric\\\\\\\"}\\\",unitNumber=\\\"A- 102\\\"}\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row RentalProfile{unitId=\"Unit{buildingId=\\\"Building{companyId=\\\\\\\"Company:6afd5935cb73743928a01de2\\\\\\\",name=\\\\\\\"P2 Register Units Numeric\\\\\\\"}\\\",unitNumber=\\\"A- 201\\\"}\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units Numeric\\\"}\",unitNumber=\"A- 101\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units Numeric\\\"}\",unitNumber=\"A- 102\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row Unit{buildingId=\"Building{companyId=\\\"Company:6afd5935cb73743928a01de2\\\",name=\\\"P2 Register Units Numeric\\\"}\",unitNumber=\"A- 201\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        }
+      ]
+    }
+  ]
+}
