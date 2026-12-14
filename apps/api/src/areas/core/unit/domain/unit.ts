@@ -11,7 +11,8 @@
  * THE MONEY TERMS. A Unit's five rents and its serviceChargeOverride (the Management Charge override) are
  * MONEY-VERDICTS money; unitTypeId decides the rate a Unit without an override resolves to
  * (services/service-charge-rate.service.ts). They are written exactly as given - no rounding, no conversion,
- * `?? undefined` on create and `!== undefined` on update as before.
+ * `?? undefined` on create and `!== undefined` on update as before. A null Rent is a period not offered; 0 is a free
+ * one (#170: the request schema reads a cleared Rent, "", as null - BuildingValidation.ts strictRent).
  *
  * #155 (the owner's unit-type rulings of 7 Dec extended to the Unit, RUN.md backlog row 15, on PostgreSQL from
  * Phase 3): each is null, or a finite number from 0 with AT MOST TWO DECIMALS - anything else is refused, never

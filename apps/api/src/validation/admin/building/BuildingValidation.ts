@@ -115,7 +115,9 @@ export const buildingCreateSchema = z.object({
       // A building's default rent seeds a lease's rent, so a negative here becomes a negative charge
   // downstream. His ruling of 17 November 2026, 01:20: every money input gets a minimum.
   // #155 (backlog row 15): and at most two decimals - the rule a Unit's own rent follows.
-  defaultMonthlyRent: strictMoneyAround(z.coerce.number().min(0, "A default rent cannot be negative").optional()),
+  // #170 (owner ruling 13 Dec): a cleared default rent ("" or null) is NO rent - each generated Unit and its
+  // RentalProfile get a null Rent (not offered); only 0 is free. The loose schema read both as 0.
+  defaultMonthlyRent: strictMoneyAround(z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().min(0, "A default rent cannot be negative").optional())),
     })
     .optional(),
 });
@@ -205,11 +207,17 @@ const optionalFacilityId = z
  * on the recommendation in #155): null, or a finite number from 0 with at most two decimals - `true`, `[5]`, `[]`,
  * `"0x10"`, `"1e2"` and `"450.555"`, each of which the loose `z.coerce.number()` turned into a number, are 400. Built
  * around the loose rent schema by strictMoneyAround (UnitTypeValidation.ts), so every other answer is the loose
- * schema's own - "" still reads as 0, a negative still answers zod's own words. The five rents of create, bulk
- * (defaults and rows) and update use it; the Management Charge override uses strictServiceChargeRate, the unit
- * type's own strict rate (#146).
+ * schema's own - a negative still answers zod's own words - except "", which is null (#170, below). The five rents
+ * of create, bulk (defaults and rows) and update use it; the Management Charge override uses
+ * strictServiceChargeRate, the unit type's own strict rate (#146).
+ *
+ * #170 (owner ruling 13 Dec 2026, on the recommendation in the #155 grilling; CONTEXT.md **Rent**): A CLEARED RENT IS
+ * NULL - that period is not offered. Only an explicit 0 (or "0") is a free Rent. Before #170 the loose
+ * `z.coerce.number()` read "" as 0, so clearing a Rent made the period free. Existing zeros are not rewritten: they
+ * cannot be told apart from cleared rents (#170's cutover), so only new writes change.
  */
-const strictRent = strictMoneyAround(z.coerce.number().min(0).optional().nullable());
+const clearedRentIsNull = (v: unknown) => (v === "" ? null : v);
+const strictRent = strictMoneyAround(z.preprocess(clearedRentIsNull, z.coerce.number().min(0).optional().nullable()));
 
 const optionalUnitTypeId = z
   .union([z.string(), z.null(), z.undefined()])

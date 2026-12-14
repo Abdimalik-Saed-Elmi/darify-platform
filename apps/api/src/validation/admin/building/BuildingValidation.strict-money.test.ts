@@ -11,9 +11,9 @@ import { ownerUnitServiceChargeSchema } from "@/validation/admin/owner/OwnerFina
  * unrounded).
  *
  * Built AROUND the loose schemas (strictMoneyAround), never by editing them: what the loose schema refused it still
- * refuses in its own words, and "" keeps the meaning it had ("" clears the override to null; on a rent the loose
- * z.coerce.number() read "" as 0, and still does). The owner service-charge route still on Express keeps the loose
- * override (its own port moves it).
+ * refuses in its own words, and "" clears the override to null. On a rent the loose z.coerce.number() read "" as 0;
+ * from #170 it is null (below). The owner service-charge route still on Express keeps the loose override (its own
+ * port moves it).
  */
 const RENTS = ["monthlyRent", "dailyRent", "weeklyRent", "biAnnualRent", "annualRent"] as const;
 const MONEY = [...RENTS, "serviceChargeOverride"] as const;
