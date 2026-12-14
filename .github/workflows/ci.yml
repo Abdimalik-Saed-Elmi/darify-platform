@@ -283,12 +283,14 @@ jobs:
           ASSOC_MONGO_TEST_URL: mongodb://127.0.0.1:27017/assoc_ci_test?replicaSet=rs0&directConnection=true
           RESERVATION_LINK_TEST_DB: b19_pm_reservation_link_ci_test
           #
-          # TICKETS 96 AND 90 - the two race suites added after the count above. Each has its own switch
-          # with the ASSOC shape (a database name ending _test, then "?"):
+          # TICKETS 96 AND 90 - two race suites, each with its own switch. (The 30/26 count above is from
+          # 54918df9; main at 542fc556 has 34 suites, 29 of them TIER2.) Both regexes require a database
+          # name ending _test, then "?" ([A-Za-z0-9_]+, a little wider than ASSOC's [a-z0-9_]+):
           #   CANCEL_RACE_TEST_URL    cancel-bill.race.mongo.test.ts:25
           #   REMINDER_RACE_TEST_URL  utility-bill-reminder.race.mongo.test.ts:26
           # Unset, both skipped and suite-shards.js failed the gate with "RAN NOTHING" (seen on #166's
-          # run 49129227880, attempt 4). Each suite drops its database before and after.
+          # run 49129227880, attempt 4). Each suite drops its database before and after. turbo.json
+          # passes both through; Turbo's strict env mode would strip them otherwise.
           CANCEL_RACE_TEST_URL: mongodb://127.0.0.1:27017/b96_cancel_race_ci_test?replicaSet=rs0&directConnection=true
           REMINDER_RACE_TEST_URL: mongodb://127.0.0.1:27017/b90_reminder_race_ci_test?replicaSet=rs0&directConnection=true
           #
