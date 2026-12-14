@@ -1,0 +1,23 @@
+{
+  "plant": "delete-audit-after-the-transaction",
+  "rule": "#171: a delete's audit row written after the mark commits (Express)",
+  "file": "apps/api/src/areas/core/unit/application/edit-units.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 3,
+  "numPassedTests": 34,
+  "failedTests": [
+    "#171, delete: the audit write fails inside PostgreSQL, and the Unit is still live",
+    "only ever MARKS a Unit deleted (the repository has no removal), then writes the audit row - in ONE transaction (#171)",
+    "#171, delete: the mark and its audit row are ONE transaction - a failing audit write leaves the Unit live"
+  ],
+  "reverted": true,
+  "hashObject": "4e553611d6c7cc2bb50bbafc9b0d66fd34fee926",
+  "headBlob": "4e553611d6c7cc2bb50bbafc9b0d66fd34fee926",
+  "tests": [
+    "src/areas/core/unit/unit-rulings.postgres.test.ts",
+    "src/gateway/units-handover.test.ts",
+    "src/areas/core/unit/application/unit-services.test.ts"
+  ],
+  "head": "79780efef064e432e7b9549b2cd8f38a4fd52fd0"
+}

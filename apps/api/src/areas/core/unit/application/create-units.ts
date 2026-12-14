@@ -18,7 +18,7 @@ import {
   type UnitScalarCreateData,
 } from "../domain/unit";
 import { assertBuildingInScope, assertMayUseUnits, assertWritable, type CompanyWritability, type UnitActor } from "./unit-access";
-import type { PlanLimitRefusal, UnitAuditTrail, UnitPlanLimits, UnitRepository, UnitRow, UnitTransactions } from "./unit-ports";
+import type { PlanLimitRefusal, UnitPlanLimits, UnitRepository, UnitRow, UnitTransactions } from "./unit-ports";
 
 /**
  * CREATE UNITS IN A BUILDING - the application services behind POST .../units and POST .../units/bulk (issue #108),
@@ -28,10 +28,8 @@ import type { PlanLimitRefusal, UnitAuditTrail, UnitPlanLimits, UnitRepository, 
  * Extracted from the Express handlers createUnit and createUnitsBulk (BuildingUnitController.ts, deleted with their
  * registrations in the same PR), with their ORDER kept, because the order is visible in the answer: the manager's
  * Building check, then (create) the plan limit, the Building, the request schema - so an invalid body to an unknown
- * Building is a 404, not a 400 - the floor, the facility, the catalogue type; then the Property, ONE transaction
- * writing each Unit and its pm RentalProfile, and the audit row after it with no transaction (a failing audit write
- * leaves the Units and fails the call). A unit number already taken - inside the transaction or, as Express caught
- * it, from the audit write - answers 409.
+ * Building is a 404, not a 400 - the floor, the facility, the catalogue type; then the Property, and ONE transaction
+ * writing each Unit, its pm RentalProfile and the audit row (#171 below). A unit number already taken answers 409.
  *
  * THE MONEY TERMS. The rents and serviceChargeOverride (the Management Charge override) are stored as given
  * (`?? undefined`), on the Unit (the ADR-018 mirror) and on the RentalProfile alike; unitTypeId points the Unit at
@@ -44,8 +42,12 @@ import type { PlanLimitRefusal, UnitAuditTrail, UnitPlanLimits, UnitRepository, 
  *   - THE RACE (#167 review): the catalogue type is checked where Express checked it, then LOCKED FOR SHARE and
  *     checked again INSIDE the transaction that writes the Unit (lockUnitTypeForAssignment), so a concurrent delete of
  *     the type either waits for this Unit and then refuses with 409, or wins and this create is refused with the same
- *     400 as a type that was never there. The audit row stays after the transaction, as Express wrote it: no ruling
- *     moves it on create.
+ *     400 as a type that was never there.
+ *
+ * #171 (owner ruling 13 Dec, on the recommendation in the #155 grilling): every unit write keeps its audit row in its
+ * transaction. Express wrote the audit row of a create and of a bulk create AFTER the transaction had committed, so a
+ * failing audit write left the Units (and their RentalProfiles) with no record of who made them, and answered 500.
+ * Here the audit row is the transaction's last write: a failing audit write still answers 500, and leaves nothing.
  *
  * THE RULES ARE CHECKED HERE AS WELL AS IN THE ROUTE: permission and the manager's Building, the Company's
  * writability through a port, and the request schema (the caller's parser, applied at the handler's step).
@@ -67,7 +69,6 @@ const planLimitRefused = (r: PlanLimitRefusal) =>
 export class CreateUnit {
   constructor(
     private readonly units: UnitRepository,
-    private readonly audit: UnitAuditTrail,
     private readonly transactions: UnitTransactions,
     private readonly companies: CompanyWritability,
     private readonly planLimits: UnitPlanLimits,
@@ -108,10 +109,11 @@ export class CreateUnit {
     try {
       const propertyId = await this.units.ensureBuildingProperty(buildingId);
       const scalars = unitScalarCreateData({ ...body, unitType: body.unitType ?? catalogTypeName });
-      const unit = await this.transactions.run(async (tx) => {
-        // #155: the type locked against its delete, and still live and active, in the Unit's own transaction.
+      const ctx = { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent };
+      // #155: the type's lock; #171: the Unit, its RentalProfile and its audit row - one transaction.
+      return await this.transactions.run(async (tx) => {
         if (body.unitTypeId && !(await tx.units.lockUnitTypeForAssignment(body.unitTypeId, companyId))) throw refused(UNIT_TYPE_UNAVAILABLE);
-        return tx.units.createUnit({
+        const unit = await tx.units.createUnit({
           ...scalars,
           ...(body.facilityId ? { facilityId: body.facilityId } : {}),
           ...(body.unitTypeId ? { unitTypeId: body.unitTypeId } : {}),
@@ -119,9 +121,9 @@ export class CreateUnit {
           buildingId,
           ...(propertyId ? { propertyId } : {}),
         });
+        await tx.audit.unitCreated(unit, buildingId, ctx);
+        return unit;
       });
-      await this.audit.unitCreated(unit, buildingId, { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent });
-      return unit;
     } catch (e) {
       if (isUniqueConstraintViolation(e)) throw new UnitRuleError("DUPLICATE_NUMBER", DUPLICATE_UNIT_NUMBER, 409);
       throw e;
@@ -142,7 +144,6 @@ export type BulkCreateResult = { created: UnitRow[]; skipped: Array<{ unitNumber
 export class BulkCreateUnits {
   constructor(
     private readonly units: UnitRepository,
-    private readonly audit: UnitAuditTrail,
     private readonly transactions: UnitTransactions,
     private readonly companies: CompanyWritability,
     private readonly planLimits: UnitPlanLimits,
@@ -226,15 +227,18 @@ export class BulkCreateUnits {
 
     try {
       const propertyId = await this.units.ensureBuildingProperty(buildingId);
+      const ctx = { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent };
       const created = await this.transactions.run(async (tx) => {
         // #155: every type the Units to be created name, locked against its delete in their own transaction.
         const named = new Set(toCreate.map((m) => m.unitTypeId).filter((t): t is string => !!t));
         for (const [unitTypeId, row] of typeRows) {
           if (named.has(unitTypeId) && !(await tx.units.lockUnitTypeForAssignment(unitTypeId, companyId))) throw refused(`Row ${row}: ${UNIT_TYPE_UNAVAILABLE}`);
         }
-        return tx.units.createUnits(toCreate.map((m) => ({ ...m, companyId, buildingId, ...(propertyId ? { propertyId } : {}) })));
+        const rows = await tx.units.createUnits(toCreate.map((m) => ({ ...m, companyId, buildingId, ...(propertyId ? { propertyId } : {}) })));
+        // #171: the batch's one audit row, in the batch's transaction.
+        await tx.audit.unitsBulkCreated(rows, skipped, buildingId, ctx);
+        return rows;
       });
-      await this.audit.unitsBulkCreated(created, skipped, buildingId, { companyId, actor, ipAddress: input.ipAddress, userAgent: input.userAgent });
       return { created, skipped };
     } catch (e) {
       if (isUniqueConstraintViolation(e)) throw new UnitRuleError("DUPLICATE_NUMBER", BULK_DUPLICATE_UNIT_NUMBERS, 409);

@@ -38,7 +38,9 @@ import jwt from "jsonwebtoken";
  * earlier entries are byte-identical. Five scenarios now answer differently ON PURPOSE - the strict money rule on the
  * rents and the override, and one transaction for a unit edit or reassignment and its audit row. They are listed
  * in RULED with their ruling and their hand-written answers and leave the byte replay; every other scenario still
- * replays its recording unchanged.
+ * replays its recording unchanged. #171 (owner ruling 13 Dec) adds a sixth: a create and its audit row are one
+ * transaction too, so the create whose audit write fails leaves no Unit (the bulk create's and the delete's have no
+ * scenario here; they are ruled in the comparator and on real PostgreSQL, unit-rulings.postgres.test.ts).
  */
 const h = vi.hoisted(() => {
   if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "units-handover-secret-32chars-xxxxx";
@@ -331,14 +333,19 @@ const SCENARIOS: Scenario[] = [
  * (the plant for backlog row 16: with the audit write failing, no rent and no type has changed). `readBack` = the
  * Owner's Units tab the ruled write leaves. Every scenario NOT named here still replays its recording unchanged.
  * "item 1" and "item 2" are the two parts of #155's owner ruling: cents (backlog 15), one transaction (backlog 16).
+ * "13 Dec, #171 item 1" is the owner's ruling that extends item 2 to every unit write: create, bulk create and delete.
+ * `rows: "recorded, no unit written"` = every row the Express recording left EXCEPT the units, rental profiles and
+ * audit rows, which are exactly the fixture's: the create's Building gains its Property before the transaction
+ * opens (Phase 0 step 3, unchanged by any ruling), so a failing audit write still leaves that, and only that.
  */
 const STRICT_MONEY = "Must be a number from 0 with at most two decimals";
 const notCents = (...fields: string[]) => ({ success: false, error: Object.fromEntries(fields.map((f) => [f, [STRICT_MONEY]])) });
-type Ruled = { ruling: string; status: number; body: unknown; rows: "fixture"; readBack?: Record<string, Charge> };
+type Ruled = { ruling: string; status: number; body: unknown; rows: "fixture" | "recorded, no unit written"; readBack?: Record<string, Charge> };
 const RULED: Record<string, Ruled> = {
   "admin POST unit 201 with a type and rents as strings: the plan's one-unit cap refuses nothing": { ruling: "7 Dec, #155 item 1, backlog 15: \"450.555\" is finer than a cent", status: 400, body: notCents("monthlyRent"), rows: "fixture" },
   "admin POST unit 201 an override of true is stored as 1 (Express behaviour, reproduced)": { ruling: "7 Dec, #155 item 1, backlog 15: true is not an amount", status: 400, body: notCents("serviceChargeOverride"), rows: "fixture" },
   "admin POST unit 201 an override of 12.345 is stored unrounded": { ruling: "7 Dec, #155 item 1, backlog 15: 12.345 is finer than a cent", status: 400, body: notCents("serviceChargeOverride"), rows: "fixture" },
+  "admin POST unit 500, the audit write fails after the row": { ruling: "13 Dec, #171 item 1: no Unit is created without its audit row", status: 500, body: { success: false, error: "Failed to create unit" }, rows: "recorded, no unit written" },
   "admin PUT 500 the audit write fails after the change": { ruling: "7 Dec, #155 item 2, backlog 16: no rent changes without its audit row", status: 500, body: { success: false, error: "Failed to update unit" }, rows: "fixture" },
   "admin bulk-assign 500 the audit write fails after the reassignment": { ruling: "7 Dec, #155 item 2, backlog 16: no type is reassigned without its audit row", status: 500, body: { success: false, error: "Failed to assign unit type" }, rows: "fixture" },
   "admin PUT 200 a sub-cent rent and override are stored as given (512.345, 12.125), read back in the Owner's Units tab (#155 F1)": {
@@ -506,12 +513,12 @@ describe("#108: every unit route through the gateway answers its Express recordi
     }
   });
 
-  it.skipIf(RECORD)("every OWNER-RULED scenario (#155): still differs from its recording, and answers exactly its hand-written answer", () => {
+  it.skipIf(RECORD)("every OWNER-RULED scenario (#155, #171): still differs from its recording, and answers exactly its hand-written answer", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     const names = SCENARIOS.map((s) => s.name);
     for (const [name, ruled] of Object.entries(RULED)) {
       expect(names, `ruled entry "${name}" names no scenario`).toContain(name);
-      expect(ruled.ruling, `ruled entry "${name}" has no ruling`).toMatch(/^7 Dec, #155 item [12], backlog 1[56]: /);
+      expect(ruled.ruling, `ruled entry "${name}" has no ruling`).toMatch(/^(7 Dec, #155 item [12], backlog 1[56]|13 Dec, #171 item 1): /);
       const i = at(name);
       const rec = recording.scenarios[i];
       const got = comparable(gatewayAnswers[i].answer);
@@ -528,7 +535,12 @@ describe("#108: every unit route through the gateway answers its Express recordi
       expect(headersBut(got.headers), `${name} (headers but Content-Length and ETag)`).toEqual(headersBut(rec.answer.headers));
       if (ruled.readBack) expect(charges(name), `${name} (read-back)`).toEqual(ruled.readBack);
       // Nothing written: no unit, no rent, no type, no audit row changed (backlog row 16's plant reads here).
-      expect(JSON.parse(JSON.stringify(gatewayAnswers[i].rows)), `${name} (rows)`).toEqual(JSON.parse(JSON.stringify(fixtureRows)));
+      const fixture = JSON.parse(JSON.stringify(fixtureRows)) as Record<string, unknown>;
+      const expected =
+        ruled.rows === "fixture"
+          ? fixture
+          : { ...(rec.rows as Record<string, unknown>), units: fixture.units, rentalProfiles: fixture.rentalProfiles, auditLogs: fixture.auditLogs };
+      expect(JSON.parse(JSON.stringify(gatewayAnswers[i].rows)), `${name} (rows)`).toEqual(expected);
     }
   });
 
@@ -574,7 +586,8 @@ describe("#108: every unit route through the gateway answers its Express recordi
     expect(status("admin POST unit 409, a stored number")).toBe(409);
     expect(status("admin POST unit 400, floor 0")).toBe(400);
     expect(status("admin POST unit 500, the audit write fails after the row")).toBe(500);
-    expect(unitRow("admin POST unit 500, the audit write fails after the row", "N6")).toBeTruthy();
+    // #171 (ruled): one transaction - the failing audit write leaves no Unit N6.
+    expect(unitRow("admin POST unit 500, the audit write fails after the row", "N6")).toBeUndefined();
     expect(body("admin POST unit 403 company switched off").reason).toBe("COMPANY_DISABLED");
     expect(body("POST unit 403 role TENANT, before the invalid body's 400").code).toBe("INSUFFICIENT_PERMISSIONS");
     expect(status("admin POST branch unit 201")).toBe(201);

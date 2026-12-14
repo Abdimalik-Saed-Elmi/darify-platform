@@ -1,0 +1,38 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27814 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 1e168e697cbd08772abae33a2a45fdb8e675c919 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4951
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2d 200 67.464ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01deb/units?limit=50 200 31.671ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2d 400 12.463ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 30.666ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1eaa312696421b86bc1924 200 63.741ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 34.145ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1eaa332696421b86bc1927 200 33.730ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 28.571ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1eaa342696421b86bc192a 200 32.428ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 31.724ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1eaa342696421b86bc192d 200 30.503ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 30.379ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1eaa342696421b86bc1930 200 28.533ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 29.168ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6b1eaa342696421b86bc1933 200 29.936ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating unit type:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w146-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w146-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2a 500 30.720ms
+[12:00:00 PM] GET /api/v1/admin/owners/6afd5935cb73743928a01de6/units?limit=50 200 41.420ms
+[12:00:00 PM] PUT /api/v1/admin/unit-types/6afd5936cb73743928a01e2a 400 16.376ms

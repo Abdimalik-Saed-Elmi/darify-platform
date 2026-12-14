@@ -26,8 +26,8 @@ import { UNIT_PM_FACTS, type PictureDocument, type UnitListFilter, type UnitPmFa
  * TRANSACTION as the Unit (Phase 0 step 9, ADR-005). No rounding, no conversion (#108).
  *
  * #155: the rows are read and written through the client this repository is bound to - the process's client, or a
- * write's TRANSACTION client (prisma-unit-transactions.ts) - so a Unit write, the lock on its Unit Type and (on PUT
- * and bulk-assign) its audit row are one transaction. Bound to a transaction, the methods that opened their own
+ * write's TRANSACTION client (prisma-unit-transactions.ts) - so a Unit write, the lock on its Unit Type and its audit
+ * row (#171: on every unit write) are one transaction. Bound to a transaction, the methods that opened their own
  * transaction (createUnit, createUnits, updateUnit) join it instead.
  */
 const facilityAndType = {

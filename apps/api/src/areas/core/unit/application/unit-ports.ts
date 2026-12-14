@@ -121,8 +121,9 @@ export interface UnitAuditTrail {
 /**
  * ONE TRANSACTION FOR A UNIT WRITE (#155; RUN.md backlog row 16 extended to the Unit, and the race of the #167 review).
  * `run` hands the work a repository and an audit trail bound to ONE database transaction: what it writes commits
- * together or not at all. PUT and bulk-assign write their audit row in it (no rent, override or type changes without
- * its audit row); every path that points a Unit at a type locks the type in it (lockUnitTypeForAssignment).
+ * together or not at all. Every unit write - create, bulk create, PUT, bulk-assign and delete - writes its audit row in
+ * it (#155, #171: no Unit is made, changed, re-typed or removed without its audit row); every path that points a Unit
+ * at a type locks the type in it (lockUnitTypeForAssignment).
  */
 export interface UnitTransactions {
   run<T>(work: (tx: { units: UnitRepository; audit: UnitAuditTrail }) => Promise<T>): Promise<T>;
@@ -177,7 +178,6 @@ export interface UnitPictureStore {
 }
 
 export const UNIT_REPOSITORY = Symbol("UNIT_REPOSITORY");
-export const UNIT_AUDIT_TRAIL = Symbol("UNIT_AUDIT_TRAIL");
 export const UNIT_TRANSACTIONS = Symbol("UNIT_TRANSACTIONS");
 export const UNIT_PM_FACTS = Symbol("UNIT_PM_FACTS");
 export const UNIT_PLAN_LIMITS = Symbol("UNIT_PLAN_LIMITS");

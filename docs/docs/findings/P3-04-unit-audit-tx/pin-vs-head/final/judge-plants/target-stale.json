@@ -1,0 +1,1 @@
+{"list":"stale","route":"POST /api/v1/admin/buildings/:buildingId/units","scenario":"create-number-and-floor-only"}

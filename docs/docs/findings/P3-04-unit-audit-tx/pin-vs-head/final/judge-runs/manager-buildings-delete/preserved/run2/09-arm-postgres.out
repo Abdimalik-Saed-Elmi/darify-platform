@@ -1,0 +1,28 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w171 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 5fbd3de33822d80547a0a80d0adb176d618a9189 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4954
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/c305zbds7kgvwfulod0xt2lus 200 155.607ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/c305zbds7kgvwfulod0xt2lus 404 22.529ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/c5wi6t4f97xsso37bxc54t5fv 200 60.413ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/ccazh58d2dle2bfy3rw71774q 400 30.742ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cmw9bepaaqboeydymy3ozpci1 404 24.216ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/units/cg140zsiey528qbthm7va3hdb 403 13.836ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 401 0.495ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 401 1.409ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 401 2.330ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.702ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 401 0.443ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 401 7.561ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 6.580ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 500 1.807ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 11.748ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 9.510ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 12.918ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 5.282ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 11.875ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 10.557ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 10.861ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 14.219ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 403 14.023ms
+[12:00:00 PM] DELETE /api/v1/manager/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/units/cnhfgijs1q5yho5y7j3wqcna8 404 13.581ms

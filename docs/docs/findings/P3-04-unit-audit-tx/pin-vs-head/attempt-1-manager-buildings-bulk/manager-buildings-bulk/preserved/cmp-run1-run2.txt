@@ -1,0 +1,2 @@
+/c/dev/w155/docs/docs/findings/P3-04-unit-audit-tx/pin-vs-head/final/manager-buildings-bulk/preserved/run1/report-run1.json /c/dev/w155/docs/docs/findings/P3-04-unit-audit-tx/pin-vs-head/final/manager-buildings-bulk/preserved/run2/report-run2.json differ: byte 6, line 2
+cmp preserved/run1/report-run1.json preserved/run2/report-run2.json -> exit 1
