@@ -54,7 +54,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
 // RULED_WRITES_GATE names another copy of the gate to prove (a mutant, when the prover itself is
 // being tested); by default it is the real one. The report records which gate was proved.
-const GATE = resolve(process.env.RULED_WRITES_GATE ?? resolve(HERE, "check-ruled-writes-of-record.mjs"));
+const REAL_GATE = resolve(HERE, "check-ruled-writes-of-record.mjs");
+const GATE = resolve(process.env.RULED_WRITES_GATE ?? REAL_GATE);
 const SELF = fileURLToPath(import.meta.url);
 const PARALLEL = 4;
 
@@ -63,6 +64,11 @@ function die(why) {
   process.stderr.write(`${NAME}: PROVER CANNOT RUN - ${why}\n`);
   process.exit(2);
 }
+// In CI the prover proves the real gate and nothing else. Otherwise a RULED_WRITES_GATE left in
+// the runner's environment would have the CI step prove some other file, while a check deleted
+// from the real gate went unnoticed (#184 re-review, finding 1).
+if ((process.env.CI || process.env.GITHUB_ACTIONS) && GATE !== REAL_GATE)
+  die(`RULED_WRITES_GATE points at ${GATE}, not the real gate ${REAL_GATE}; refused in CI`);
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 const fileSha = (f) => (existsSync(f) ? sha(readFileSync(f)) : "(absent)");
 const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));

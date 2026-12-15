@@ -42,6 +42,11 @@
 //     other and with git: the judged head in judge-trees.txt is self-declared (nothing proves the
 //     judge ran there), identity.txt is written by the same as-run as the report, and no check ties
 //     a pin's p3-pin/* tag to the route it served - any tagged pin satisfies any route.
+//   - That the scenario files still say what was run. The ruled scenario files in the tree
+//     (apps/api/scripts/p2/write-comparator/scenarios-*.json) are neither hashed nor tied to the
+//     routes judged: an edited scenario file, or a new ruled file with no entries, stays green until
+//     the comparator is re-run. Dropping a route together with its entries and the committed counts
+//     also stays green; this check trusts the committed run of record.
 //
 // IT NEEDS MERGE COMMITS. Every head that served the run, and the judged head, must be an ancestor
 // of the commit checked. A squash or rebase merge of a slice gives main new commits and leaves the
