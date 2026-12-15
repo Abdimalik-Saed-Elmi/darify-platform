@@ -211,4 +211,18 @@ describe.skipIf(!URL_)("#146 the unit-type rulings on a real PostgreSQL", () => 
     expect(await named("Sub Cent")).toEqual([]);
     expect(await rate("t-used")).toEqual({ r: 20, d: false });
   });
+
+  it("#168 item 2: a rate above 999,999,999.99 is refused by the service and nothing is written; -0 is stored as 0, not -0", async () => {
+    await expect(svc.create.execute({ actor: admin, companyId: C, fields: { name: "Huge", serviceChargeRate: 1e306 } })).rejects.toMatchObject({ code: "BAD_RATE", statusCode: 400 });
+    await expect(svc.update.execute({ actor: admin, companyId: C, unitTypeId: "t-used", patch: { serviceChargeRate: 1000000000 } })).rejects.toMatchObject({ code: "BAD_RATE", statusCode: 400 });
+    expect(await named("Huge")).toEqual([]);
+    expect(await rate("t-used")).toEqual({ r: 20, d: false });
+    const text = async (id: string) => (await raw.$queryRawUnsafe<Array<{ t: string }>>(`SELECT service_charge_rate::text AS t FROM unit_type WHERE id = $1`, id))[0].t;
+    const z = await svc.create.execute({ actor: admin, companyId: C, fields: { name: "Minus Zero", serviceChargeRate: -0 } });
+    expect(await text(z.id)).toBe("0");
+    await svc.update.execute({ actor: admin, companyId: C, unitTypeId: "t-used", patch: { serviceChargeRate: -0 } });
+    expect(await text("t-used")).toBe("0");
+    const top = await svc.create.execute({ actor: admin, companyId: C, fields: { name: "At The Bound", serviceChargeRate: 999999999.99 } });
+    expect(await text(top.id)).toBe("999999999.99");
+  });
 });
