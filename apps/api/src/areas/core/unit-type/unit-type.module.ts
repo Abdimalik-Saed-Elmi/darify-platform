@@ -1,7 +1,6 @@
 import { Module, type DynamicModule } from "@nestjs/common";
 import { COMPANY_WRITABILITY, type CompanyWritability } from "./application/unit-type-access";
 import {
-  UNIT_TYPE_AUDIT_TRAIL,
   UNIT_TYPE_REPOSITORY,
   UNIT_TYPE_TRANSACTIONS,
   type UnitTypeRepository,
@@ -10,9 +9,8 @@ import {
 import { BULK_CREATE_UNIT_TYPES, BulkCreateUnitTypes, CREATE_UNIT_TYPE, CreateUnitType } from "./application/create-unit-types";
 import { DELETE_UNIT_TYPE, DeleteUnitType, UPDATE_UNIT_TYPE, UpdateUnitType } from "./application/edit-unit-types";
 import { GET_UNIT_TYPE, GetUnitType, LIST_UNIT_TYPES, ListUnitTypes } from "./application/read-unit-types";
-import { AuditLogUnitTypeTrail } from "./infrastructure/audit-log.unit-type-audit-trail";
 import { PrismaUnitTypeRepository } from "./infrastructure/prisma-unit-type.repository";
-import { PrismaUnitTypeTransactions } from "./infrastructure/prisma.unit-type-transactions";
+import { PrismaUnitTypeTransactions } from "./infrastructure/prisma-unit-type-transactions";
 import { UnitTypeController } from "./presentation/unit-type.controller";
 
 /**
@@ -41,9 +39,7 @@ export class UnitTypeModule {
       controllers: [UnitTypeController],
       providers: [
         PrismaUnitTypeRepository,
-        AuditLogUnitTypeTrail,
         { provide: UNIT_TYPE_REPOSITORY, useExisting: PrismaUnitTypeRepository },
-        { provide: UNIT_TYPE_AUDIT_TRAIL, useExisting: AuditLogUnitTypeTrail },
         PrismaUnitTypeTransactions,
         { provide: UNIT_TYPE_TRANSACTIONS, useExisting: PrismaUnitTypeTransactions },
         { provide: COMPANY_WRITABILITY, useValue: ports.companyWritability },

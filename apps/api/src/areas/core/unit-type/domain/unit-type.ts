@@ -146,16 +146,22 @@ function size(v: number | null | undefined): number | null | undefined {
 /** The request schema's words for a rate that is not a number from 0 with at most two decimals (strictServiceChargeRate). */
 export const UNIT_TYPE_RATE_NOT_CENTS = "Must be a number from 0 with at most two decimals";
 
+/** #168 item 2: the request schema's bound (UnitTypeValidation.ts STRICT_MONEY_MAX, where its reason is), stated once more. */
+export const UNIT_TYPE_RATE_MAX = 999_999_999.99;
+export const UNIT_TYPE_RATE_TOO_LARGE = "Must be 999,999,999.99 or less";
+
 /**
- * The Management Charge rate: a finite number from 0 with at most two decimals, or null (no rate) - #146 item 2,
- * backlog row 15. Checked, NEVER changed: no rounding, no conversion; the value given is the value stored. The
- * request schema checks the same first; this is for a caller that passes no route (a job, an import).
+ * The Management Charge rate: a finite number from 0 with at most two decimals and at most UNIT_TYPE_RATE_MAX
+ * (#168 item 2), or null (no rate) - #146 item 2, backlog row 15. Checked, NEVER rounded or converted: the value
+ * given is the value stored, except that -0 is stored as 0 (#168 item 2). The request schema checks the same first;
+ * this is for a caller that passes no route (a job, an import).
  */
 export function serviceChargeRate(v: number | null | undefined): number | null | undefined {
   if (v === undefined || v === null) return v;
   if (typeof v !== "number" || !Number.isFinite(v) || v < 0) throw new UnitTypeRuleError("BAD_RATE", "Must be 0 or more");
   if (Math.round(v * 100) / 100 !== v) throw new UnitTypeRuleError("BAD_RATE", UNIT_TYPE_RATE_NOT_CENTS);
-  return v;
+  if (v > UNIT_TYPE_RATE_MAX) throw new UnitTypeRuleError("BAD_RATE", UNIT_TYPE_RATE_TOO_LARGE);
+  return v === 0 ? 0 : v;
 }
 
 /** The row a create writes for these fields: every absent number null, isActive true (the Express handlers' defaults). */

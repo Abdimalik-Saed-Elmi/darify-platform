@@ -85,12 +85,16 @@ export function isUniqueConstraintViolation(e: unknown): boolean {
 /** The request schemas' words for an amount that is not a number from 0 with at most two decimals (STRICT_RATE_MESSAGE). */
 export const UNIT_MONEY_NOT_CENTS = "Must be a number from 0 with at most two decimals";
 
+/** #168 item 2: the request schemas' bound (UnitTypeValidation.ts STRICT_MONEY_MAX, where its reason is), stated once more. */
+export const UNIT_MONEY_MAX = 999_999_999.99;
+export const UNIT_MONEY_TOO_LARGE = "Must be 999,999,999.99 or less";
+
 /** The Unit's money keys: the five rents and the Management Charge override. */
 export const UNIT_MONEY_FIELDS = ["monthlyRent", "dailyRent", "weeklyRent", "biAnnualRent", "annualRent", "serviceChargeOverride"] as const;
 
 /**
  * #155 (backlog row 15): the money keys of a Unit body that are NOT null, absent, or a finite number from 0 with at
- * most two decimals - as zod fieldErrors, empty when every one is fine. Checked, never changed: a caller refuses on a
+ * most two decimals and (#168 item 2) at most UNIT_MONEY_MAX - as zod fieldErrors, empty when every one is fine. Checked, never changed: a caller refuses on a
  * non-empty answer and writes exactly what it was given otherwise. The request schemas refuse the same first on the
  * HTTP path; this is for a caller that passes no route (a job, an import) - and it is the services' own check.
  */
@@ -101,6 +105,7 @@ export function unitMoneyNotInCents(body: Partial<Record<(typeof UNIT_MONEY_FIEL
     const v = body[key];
     if (v === undefined || v === null) continue;
     if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || Math.round(v * 100) / 100 !== v) errors[`${prefix}${key}`] = [UNIT_MONEY_NOT_CENTS];
+    else if (v > UNIT_MONEY_MAX) errors[`${prefix}${key}`] = [UNIT_MONEY_TOO_LARGE];
   }
   return errors;
 }

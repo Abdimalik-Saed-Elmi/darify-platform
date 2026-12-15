@@ -1,0 +1,4 @@
+base 41544d87 (origin/main after #182; C:/dev/w168 checked out detached)
+head 8d5ff226 (C:/dev/w168, p3/168-review-followups)
+GM_MONGO_PORT=27318. Each side started its own mongod on the same dbpath; each was stopped by PID after its run (mongod-pids.txt).
+compare exit 0: 31/31 files identical (compare.log).

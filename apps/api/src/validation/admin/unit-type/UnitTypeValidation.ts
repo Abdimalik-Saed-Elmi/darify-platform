@@ -41,6 +41,18 @@ export const optionalNonNegRate = z.preprocess(
  * 34-39); this rule makes every rate accepted from now on exact in cents.
  */
 export const STRICT_RATE_MESSAGE = "Must be a number from 0 with at most two decimals";
+
+/**
+ * THE LARGEST AMOUNT THE STRICT MONEY RULE ACCEPTS (#168 item 2, taken on the recommendation of the #167 review,
+ * 15 Dec): 999,999,999.99 in the Company's currency, for every field strictMoneyAround guards. Why this number: it is
+ * 99,999,999,999 minor units, far inside Number.MAX_SAFE_INTEGER, so every accepted amount converts exactly to the
+ * integer minor units of ADR-010/ADR-056 and x*100 never loses a cent; and it is above any rent or Management Charge
+ * a Unit carries. Without it "12345678901234567.89" was accepted and stored rounded (12345678901234568) and 1e306 was
+ * accepted. The domain rules state the same number once more (they import nothing): UNIT_TYPE_RATE_MAX,
+ * UNIT_MONEY_MAX, AUTO_GENERATE_RENT_MAX.
+ */
+export const STRICT_MONEY_MAX = 999_999_999.99;
+export const STRICT_MONEY_TOO_LARGE = "Must be 999,999,999.99 or less";
 const PLAIN_DECIMAL = /^\d+(\.\d{1,2})?$/;
 
 /** True when a finite number has at most two decimals: the nearest double to k/100 round-trips through k. */
@@ -57,17 +69,22 @@ function isStrictRateInput(raw: unknown): boolean {
  * THE STRICT MONEY RULE AROUND A LOOSE SCHEMA (#146 item 2; extended to the Unit by #155, RUN.md backlog row 15):
  * the rule above, built around ANY loose money schema - the schema it wraps keeps every answer it gave for what it
  * accepted or refused before, and the only new refusal is a value it would have COERCED that is not a two-decimal
- * amount on its face. undefined, null and "" are handed to the loose schema untouched, so each keeps the meaning the
- * loose schema gives it ("" clears a rate to null; a Unit's Rent reads "" as null too from #170 - its loose schema in
+ * amount on its face, or (#168 item 2) one above STRICT_MONEY_MAX; and a JSON -0 is handed on as 0. undefined, null
+ * and "" are handed to the loose schema untouched, so each keeps the meaning the loose schema gives it ("" clears a rate to null; a Unit's Rent reads "" as null too from #170 - its loose schema in
  * BuildingValidation.ts maps it first). The shared loose schemas themselves are never edited: a route that still
  * uses one keeps its coercion.
  */
 export function strictMoneyAround<T extends z.ZodType>(loose: T) {
   return z.preprocess((raw, ctx) => {
     if (raw === undefined || raw === null || raw === "") return raw;
+    // #168 item 2: a JSON -0 is the amount 0, and is written as 0 (PostgreSQL's double precision kept -0).
+    if (Object.is(raw, -0)) return 0;
     // The loose schema refuses it: let it refuse, in its own words.
-    if (!loose.safeParse(raw).success) return raw;
+    const parsed = loose.safeParse(raw);
+    if (!parsed.success) return raw;
     if (!isStrictRateInput(raw)) ctx.issues.push({ code: "custom", message: STRICT_RATE_MESSAGE, input: raw });
+    // #168 item 2: above STRICT_MONEY_MAX is refused, never stored rounded.
+    else if (typeof parsed.data === "number" && parsed.data > STRICT_MONEY_MAX) ctx.issues.push({ code: "custom", message: STRICT_MONEY_TOO_LARGE, input: raw });
     return raw;
   }, loose);
 }
