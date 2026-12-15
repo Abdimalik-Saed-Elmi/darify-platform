@@ -39,7 +39,7 @@
         ]
       },
       "headSha": "54e86f2b3994762ea209b5e33b3edbb19026c23c90d470e2808ae0fbb00cacc5",
-      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
       "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
     },
     {
@@ -57,7 +57,7 @@
         ]
       },
       "headSha": "2ea8ceea47d31ff6b062a8f6672cff208b2251ea0352ebd2b1e1c458d69a1deb",
-      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
       "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
     },
     {
@@ -75,7 +75,7 @@
         ]
       },
       "headSha": "d20c68d6f90ef9f68952912cb0439b364659893798ced4f0458691dbe33e9f36",
-      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
       "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
     },
     {
@@ -93,7 +93,7 @@
         ]
       },
       "headSha": "7c450ce7dcd6129c38b2edfbb0180882a20dd4615ce3afd0c5e83047b9307b31",
-      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
       "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
     },
     {
@@ -111,7 +111,7 @@
         ]
       },
       "headSha": "488a1e12dd34d822b4520d1ee64337070736d7200c5fe516a252d126dc6a9ee1",
-      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
       "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
     },
     {
@@ -133,7 +133,7 @@
         ]
       },
       "headSha": "9fa2f0aec8d4f725e5af29f439cbefd2a872245c11a6d9f0ef453a53579d93cb",
-      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
       "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
     },
     {
@@ -151,7 +151,7 @@
         ]
       },
       "headSha": "7b5a705875c8aa84670337b7707a2bf80143c64092e4957fe56fee89a5b8fd84",
-      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
       "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
     },
     {
@@ -169,7 +169,7 @@
         ]
       },
       "headSha": "8472c3ef279bc1f25f8cc8689eeeb06735e25235f495cd03fcd85b50b2666eee",
-      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
       "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
     },
     {
@@ -187,7 +187,7 @@
         ]
       },
       "headSha": "b585b818ac914baef91e5d56384d85e32e5f1aeb8a3dec0ee7f4e346cbce9b5b",
-      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
       "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
     },
     {
@@ -205,7 +205,7 @@
         ]
       },
       "headSha": "c12f9113992b247c0e98248dd3c1f9b9648c0b82538fc288ef5fdfab2affa5a7",
-      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
       "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
     },
     {
@@ -227,7 +227,7 @@
         ]
       },
       "headSha": "73314a8b82546c923b10b0c2f1815d0e6616ca2fdbfa7a7c24e6eddf0a99bb98",
-      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
       "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
     },
     {
@@ -249,8 +249,8 @@
         ]
       },
       "headSha": "2056c4c2e2681e1467c6d56b5947828256fc6531d91f5fd152afb221e67b9b9d",
-      "pinChecksum": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
-      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
     },
     {
       "ruling": "7 Dec, #146 item 2, backlog 15: \"19.995\" is finer than a cent - the whole update is refused 400",
@@ -269,8 +269,8 @@
         ]
       },
       "headSha": "1d1f17bb868dab2c8383b32b874b825455f5ad98cf0aa9f882827768e8a6296c",
-      "pinChecksum": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
-      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
     },
     {
       "ruling": "7 Dec, #146 item 2, backlog 15: [5], [], \"0x10\", \"12.345\" and true are not rates - each refused 400",
@@ -305,8 +305,8 @@
         ]
       },
       "headSha": "9e8123d830c219cf05d48ede6a5a9ba026f1fa5b01151f3a23d6e60675686a60",
-      "pinChecksum": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
-      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
     },
     {
       "ruling": "7 Dec, #146 item 4, backlog 16: no rate changes without its audit row - 2+1 keeps 20, read back in the Owner's Units tab",
@@ -327,8 +327,8 @@
         ]
       },
       "headSha": "3b7191a3906c56fcb3378ebce353ddf9cd533ac74405fe27983ff487c5dab807",
-      "pinChecksum": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
-      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
     },
     {
       "ruling": "7 Dec, #146 item 1, backlog 14: a type live Units use is refused 409 with their number, and stays live",
@@ -709,7 +709,7 @@
         ]
       },
       "headSha": "c50217a5a138a51fff96bd701c38b0514d301c3b82b5112b6f221af54ea38ff5",
-      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
       "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
@@ -727,7 +727,7 @@
         ]
       },
       "headSha": "7450664e3f5a8719455404aec38a885278eeca93f0b7be17aae5007ba3e744e7",
-      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
       "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
@@ -745,7 +745,7 @@
         ]
       },
       "headSha": "4d1f00506e5071ae10021337a97022713adc1e2b2bc3db217f735b68a7963a72",
-      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
       "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
@@ -763,7 +763,7 @@
         ]
       },
       "headSha": "92cf97e63ba2ca243b34f4d19c73d7b9c858cba73f1de73c47c2d3fce3621615",
-      "pinChecksum": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
       "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
     },
     {
@@ -781,7 +781,7 @@
         ]
       },
       "headSha": "7ff84f2ede1710b271cf6ba56e44fa1482b34bf683493db5b35f816d9ea37406",
-      "pinChecksum": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
       "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
     },
     {
@@ -803,7 +803,7 @@
         ]
       },
       "headSha": "6cb0c567fc3a07750c3b6480a869279a9ea6f372b9b8f60bf5e6d6fe6dcc63a0",
-      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
       "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
@@ -821,7 +821,7 @@
         ]
       },
       "headSha": "b88e9f38390c9bd7386936beab39e78c7793ec70b7d5a96cbe33d63bc8948929",
-      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
       "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
@@ -839,7 +839,7 @@
         ]
       },
       "headSha": "d796ad418c333b0decb491d4ee4b464e3586b00d580072224c29bd56a9433011",
-      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
       "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
@@ -857,7 +857,7 @@
         ]
       },
       "headSha": "eaffce7b371155971e971c92bec83346b197ab320b30cbc1657fe5f492fc224f",
-      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
       "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
@@ -1207,7 +1207,7 @@
         ]
       },
       "headSha": "c9261060503cfeaba93e6bb1a87ec6e30dacc0ab5c73f75bcccc5265bff2f46e",
-      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
@@ -1225,7 +1225,7 @@
         ]
       },
       "headSha": "4f0284349f41e5971f36c617255959652ce3268dc3fe122bd876ba4cdbaf4d32",
-      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
@@ -1243,7 +1243,7 @@
         ]
       },
       "headSha": "d8bca4d6265ec354c511dce923ba64e4d5db0d9e2a8aa9eea87eeb174aa3fdeb",
-      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
@@ -1261,7 +1261,7 @@
         ]
       },
       "headSha": "abd627278570fa384cb5923b69c325028639c945e869ac6c1c86d4637cdfbc1a",
-      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
       "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
@@ -1279,7 +1279,7 @@
         ]
       },
       "headSha": "012a6f47376ce13b55ae31e9b19f00046fa9969bc28e0bdfff4eab80c1f5b872",
-      "pinChecksum": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
       "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
     },
     {
@@ -1423,7 +1423,7 @@
         ]
       },
       "headSha": "8d8ce0ef4f13f107661db9de1af2c9c946f379d0be6f17c85f13ac40c0f8b89b",
-      "pinChecksum": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
       "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
@@ -1441,7 +1441,7 @@
         ]
       },
       "headSha": "c84f75b45c24c3034084fadfbd990a113f791dafaa6fbbcdf5caf084146e6806",
-      "pinChecksum": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
       "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
     },
     {
@@ -1459,7 +1459,7 @@
         ]
       },
       "headSha": "b40faed0eaede36bdc4a040977a3fb96509d36f1aab715d4fb31127a6b7a8231",
-      "pinChecksum": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
       "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
@@ -1585,7 +1585,7 @@
         ]
       },
       "headSha": "69726e1d8c49a1245fc4602e314102a653dd6e7ce457a05ee8cd4e66b3efcb1f",
-      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
@@ -1603,7 +1603,7 @@
         ]
       },
       "headSha": "07d961646bd818cdfb7d195b222a86607dd3d7544ae23b7527b2fdd672d1bebc",
-      "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
@@ -1625,8 +1625,8 @@
         ]
       },
       "headSha": "0000000000000000000000000000000000000000000000000000000000000000",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
     },
     {
       "ruling": "15 Dec, #168 item 2: a batch item's rate above 999,999,999.99 is refused 400, the batch with it, as for any schema refusal (Express stored each)",
@@ -1642,9 +1642,9 @@
           400
         ]
       },
-      "headSha": "",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "headSha": "bbdcb0c964d05527ea3f9f7fa3ef03a4a673835f1f45fa4d298f4a61256f7930",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
     },
     {
       "ruling": "15 Dec, #168 item 2: a rate edited to above 999,999,999.99 is refused 400 and the rate is unchanged (Express stored it, the long numeral rounded)",
@@ -1666,9 +1666,9 @@
           400
         ]
       },
-      "headSha": "",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "headSha": "b8cd56816437f30ce740f928bdd5aefe1c4a581930c32fe21a8ba6705d2cdbe4",
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
     },
     {
       "ruling": "15 Dec, #168 item 2: a Unit's Rent or override above 999,999,999.99 is refused 400 (Express stored it, the long numeral rounded)",
@@ -1684,9 +1684,9 @@
           400
         ]
       },
-      "headSha": "",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "headSha": "790f60034efe689cd12204798267f80cba1f064dad148fd3106b4dc6c2c68bd0",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
     },
     {
       "ruling": "15 Dec, #168 item 2: a batch's default or row Rent above 999,999,999.99 is refused 400 (Express stored it, the long numeral rounded)",
@@ -1702,9 +1702,9 @@
           400
         ]
       },
-      "headSha": "",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "headSha": "080632c7a32858d9bf378a55abd1c294d1e1002addc019829bdc537e54aecec7",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
     },
     {
       "ruling": "15 Dec, #168 item 2: a Unit's Rent or override edited to above 999,999,999.99 is refused 400 and the Unit is unchanged (Express stored it)",
@@ -1720,9 +1720,9 @@
           400
         ]
       },
-      "headSha": "",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "headSha": "20d1acd6d6d5fcfe005a6b6d5ccbf0ec0abb40bde2d1f4048be4f95056148889",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
     },
     {
       "ruling": "15 Dec, #168 item 2: a default rent above 999,999,999.99 for generated Units is refused 400 and nothing is registered (Express stored it on every generated Unit)",
@@ -1738,9 +1738,9 @@
           400
         ]
       },
-      "headSha": "",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "headSha": "6ecac87cc2666fca340220e539762cb09e0456eee07e8e4de8a33dfeaa6d2caf",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     }
   ],
   "writesUnmeasured": [
