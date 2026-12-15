@@ -236,6 +236,51 @@
           }
         }
       ]
+    },
+    {
+      "name": "bulk-money-above-the-bound",
+      "covers": [],
+      "why": "OWNER-RULED (15 Dec, #168 item 2, taken on the recommendation of the #167 review): an amount above 999,999,999.99 is refused 400 on PostgreSQL from Phase 3. Express coerces it and stores it (1e306 as given, \"12345678901234567.89\" rounded to 12345678901234568). Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/:buildingId/units/bulk",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "defaults": {
+              "floorNumber": 1,
+              "monthlyRent": 1000000000
+            },
+            "units": [
+              {
+                "unitNumber": "P2-B168"
+              },
+              {
+                "unitNumber": "P2-B169",
+                "dailyRent": 1e+306,
+                "weeklyRent": "12345678901234567.89"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
     }
   ]
 }

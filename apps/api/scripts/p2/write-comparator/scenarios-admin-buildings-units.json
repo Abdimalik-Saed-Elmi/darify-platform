@@ -1415,6 +1415,44 @@
           }
         }
       ]
+    },
+    {
+      "name": "create-money-at-the-bound",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#168 item 2: an amount AT the bound, 999,999,999.99, is still accepted and stored as given on both arms (the bound refuses only what is above it).",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings/:buildingId/units",
+          "params": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Hodan Towers"
+              }
+            }
+          },
+          "body": {
+            "unitNumber": "P2-168B",
+            "floorNumber": 1,
+            "monthlyRent": 999999999.99,
+            "annualRent": "999999999.99",
+            "serviceChargeOverride": 999999999.99
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
     }
   ]
 }
