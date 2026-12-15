@@ -1511,6 +1511,51 @@
           }
         }
       ]
+    },
+    {
+      "name": "update-rate-at-the-bound",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#168 item 2: an amount AT the bound, 999,999,999.99, is still accepted and stored as given on both arms (the bound refuses only what is above it).",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Edit To Bound"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Edit To Bound"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": 999999999.99
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

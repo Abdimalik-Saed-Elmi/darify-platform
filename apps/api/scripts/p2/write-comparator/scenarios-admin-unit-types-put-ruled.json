@@ -425,6 +425,85 @@
           }
         }
       ]
+    },
+    {
+      "name": "update-rate-above-the-bound",
+      "covers": [],
+      "why": "OWNER-RULED (15 Dec, #168 item 2, taken on the recommendation of the #167 review): an amount above 999,999,999.99 is refused 400 on PostgreSQL from Phase 3. Express coerces it and stores it (1e306 as given, \"12345678901234567.89\" rounded to 12345678901234568). Judged by scripts/p2/write-comparator/ruled-writes-judge.ts against its entry in scripts/owner-ruled-differences.json `writes`, never as identical. One type per value, each updated ONCE (the judge masks only the clock value a row ends with).",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Edit To 1e306"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Edit To 1e306"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": 1e+306
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/unit-types",
+          "body": {
+            "name": "P2 Edit To Long Numeral"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/unit-types/:unitTypeId",
+          "params": {
+            "unitTypeId": {
+              "model": "UnitType",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Edit To Long Numeral"
+              }
+            }
+          },
+          "body": {
+            "serviceChargeRate": "12345678901234567.89"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }
