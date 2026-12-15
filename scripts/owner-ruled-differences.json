@@ -22,7 +22,7 @@
       "note": "Same 501; ruled covered-as-preserved 2 Dec."
     }
   ],
-  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day. #155 (P3-3, the same rulings extended to the Unit): entries for the unit routes on their three registrations and POST /admin/buildings, from docs/findings/P3-03-unit-rulings (pin.txt and pin-buildings.txt), measured the same way with each arm's Unit and RentalProfile checksums. #171 (P3-4, the owner's ruling of 13 Dec extending #155 item 2 to every unit write): the failing-audit scenario of POST .../units, POST .../units/bulk and DELETE .../units/:unitId on the three registrations, from docs/findings/P3-04-unit-audit-tx (pin.txt), measured the same way. #170 (P3-5, the owner's ruling of 13 Dec: a cleared Rent is stored as null - the period is not offered - and only an explicit 0 is free): the cleared-Rent scenario of POST .../units, POST .../units/bulk and PUT .../units/:unitId on the three registrations, and the cleared (\"\") and null default rent of POST /admin/buildings, from docs/findings/P3-05-cleared-rent (pin.txt and pin-buildings.txt), measured the same way. ONE EXCEPTION, NOT IN `writes` because the judge cannot accept it: a `writes` entry no ruled run reports is refused as stale, and no comparator scenario can reach it. POST /units/bulk-assign-type (both mounts) with a failing audit write: Express left the Units re-typed and answered 500; on PostgreSQL the reassignment and its audit row are one transaction (#155 item 2, backlog 16), so no Unit is re-typed. The comparator's bulk-assign scenarios hold only refusals (its 2xx names Units and a type by id in the body). It is listed, unmeasured, in `writesUnmeasured` and proven by apps/api/src/areas/core/unit/unit-rulings.postgres.test.ts ('row 16, bulk reassignment') and src/gateway/units-handover.test.ts (RULED 'admin bulk-assign 500 the audit write fails after the reassignment').",
+  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day. #155 (P3-3, the same rulings extended to the Unit): entries for the unit routes on their three registrations and POST /admin/buildings, from docs/findings/P3-03-unit-rulings (pin.txt and pin-buildings.txt), measured the same way with each arm's Unit and RentalProfile checksums. #171 (P3-4, the owner's ruling of 13 Dec extending #155 item 2 to every unit write): the failing-audit scenario of POST .../units, POST .../units/bulk and DELETE .../units/:unitId on the three registrations, from docs/findings/P3-04-unit-audit-tx (pin.txt), measured the same way. #170 (P3-5, the owner's ruling of 13 Dec: a cleared Rent is stored as null - the period is not offered - and only an explicit 0 is free): the cleared-Rent scenario of POST .../units, POST .../units/bulk and PUT .../units/:unitId on the three registrations, and the cleared (\"\") and null default rent of POST /admin/buildings, from docs/findings/P3-05-cleared-rent (pin.txt and pin-buildings.txt), measured the same way. ONE EXCEPTION, NOT IN `writes` because the judge cannot accept it: a `writes` entry no ruled run reports is refused as stale, and no comparator scenario can reach it. POST /units/bulk-assign-type (both mounts) with a failing audit write: Express left the Units re-typed and answered 500; on PostgreSQL the reassignment and its audit row are one transaction (#155 item 2, backlog 16), so no Unit is re-typed. The comparator's bulk-assign scenarios hold only refusals (its 2xx names Units and a type by id in the body). It is listed, unmeasured, in `writesUnmeasured` and proven by apps/api/src/areas/core/unit/unit-rulings.postgres.test.ts ('row 16, bulk reassignment') and src/gateway/units-handover.test.ts (RULED 'admin bulk-assign 500 the audit write fails after the reassignment'). #168 item 2 (P3-6, taken on the recommendation of the #167 review, 15 Dec: every amount the strict money rule guards is refused above 999,999,999.99, and a JSON -0 is written as 0): the above-the-bound scenario of POST, POST bulk and PUT /admin/unit-types, from docs/findings/P3-06-168-followups (pin-unit-types.txt), measured with each arm's UnitType checksum; of POST .../units, POST .../units/bulk and PUT .../units/:unitId on /admin/buildings (pin-units.txt) and of POST /admin/buildings (pin-buildings.txt), measured with each arm's Unit and RentalProfile checksums. The /manager and /admin/branches mounts share the same request schemas and were not re-run. -0 is not in `writes`: a JSON body re-serialised by the comparator sends -0 as 0, so no scenario can carry it; it is proven by src/validation/admin/unit-type/strict-money-bound.test.ts and unit-type-rulings.postgres.test.ts.",
   "writes": [
     {
       "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" is finer than a cent - refused 400, never rounded",
@@ -1605,6 +1605,142 @@
       "headSha": "07d961646bd818cdfb7d195b222a86607dd3d7544ae23b7527b2fdd672d1bebc",
       "pinChecksum": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a unit type's rate above 999,999,999.99 (1e306, \"12345678901234567.89\", 1000000000) is refused 400 (Express stored it, the long numeral rounded)",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-above-the-bound",
+      "pin": {
+        "statuses": [
+          201,
+          201,
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          400,
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a batch item's rate above 999,999,999.99 is refused 400, the batch with it, as for any schema refusal (Express stored each)",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "bulk-rate-above-the-bound",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a rate edited to above 999,999,999.99 is refused 400 and the rate is unchanged (Express stored it, the long numeral rounded)",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "update-rate-above-the-bound",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400,
+          201,
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a Unit's Rent or override above 999,999,999.99 is refused 400 (Express stored it, the long numeral rounded)",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-money-above-the-bound",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a batch's default or row Rent above 999,999,999.99 is refused 400 (Express stored it, the long numeral rounded)",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-money-above-the-bound",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a Unit's Rent or override edited to above 999,999,999.99 is refused 400 and the Unit is unchanged (Express stored it)",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-money-above-the-bound",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a default rent above 999,999,999.99 for generated Units is refused 400 and nothing is registered (Express stored it on every generated Unit)",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-units-default-rent-above-the-bound",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
     }
   ],
   "writesUnmeasured": [
