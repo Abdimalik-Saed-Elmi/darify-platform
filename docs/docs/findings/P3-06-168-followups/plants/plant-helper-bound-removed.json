@@ -1,0 +1,37 @@
+{
+  "plant": "helper-bound-removed",
+  "rule": "#168 item 2: the request schemas accept above 999,999,999.99 again",
+  "file": "apps/api/src/validation/admin/unit-type/UnitTypeValidation.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 18,
+  "numPassedTests": 17,
+  "failedTests": [
+    "unit type rate 1000000000 is refused 400 on create, on a batch item, and on update",
+    "unit type rate \"1000000000\" is refused 400 on create, on a batch item, and on update",
+    "unit type rate 999999999.99 + 0.01 is refused 400 on create, on a batch item, and on update",
+    "unit type rate 1e306 is refused 400 on create, on a batch item, and on update",
+    "unit type rate \"12345678901234567.89\" is refused 400 on create, on a batch item, and on update",
+    "unit type rate 12345678901234567 is refused 400 on create, on a batch item, and on update",
+    "a Unit's money key 1000000000 is refused 400 on create, a batch's defaults and a row, and update",
+    "a Unit's money key \"1000000000\" is refused 400 on create, a batch's defaults and a row, and update",
+    "a Unit's money key 999999999.99 + 0.01 is refused 400 on create, a batch's defaults and a row, and update",
+    "a Unit's money key 1e306 is refused 400 on create, a batch's defaults and a row, and update",
+    "a Unit's money key \"12345678901234567.89\" is refused 400 on create, a batch's defaults and a row, and update",
+    "a Unit's money key 12345678901234567 is refused 400 on create, a batch's defaults and a row, and update",
+    "POST /buildings' default rent 1000000000 is refused 400",
+    "POST /buildings' default rent \"1000000000\" is refused 400",
+    "POST /buildings' default rent 999999999.99 + 0.01 is refused 400",
+    "POST /buildings' default rent 1e306 is refused 400",
+    "POST /buildings' default rent \"12345678901234567.89\" is refused 400",
+    "POST /buildings' default rent 12345678901234567 is refused 400"
+  ],
+  "reverted": true,
+  "hashObject": "78456d5fe9111542233e065b9476774cc614d06a",
+  "headBlob": "78456d5fe9111542233e065b9476774cc614d06a",
+  "tests": [
+    "src/validation/admin/unit-type/strict-money-bound.test.ts",
+    "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts"
+  ],
+  "head": "2556ff75a25ce242cefb3fa8a92ecc19245a3683"
+}

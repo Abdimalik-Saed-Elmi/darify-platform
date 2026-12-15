@@ -1,0 +1,216 @@
+{
+  "proof": "p2-01-core-write-inventory-gate",
+  "ref": "2556ff75a25ce242cefb3fa8a92ecc19245a3683",
+  "allAsStated": true,
+  "arms": [
+    {
+      "arm": "clean",
+      "cwd": "",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "PASS",
+      "asStated": true
+    },
+    {
+      "arm": "clean",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "PASS",
+      "asStated": true
+    },
+    {
+      "arm": "plant-add",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "addedSincePinned",
+      "value": [
+        "POST /api/v1/admin/units/:unitId/ownerships/planted-unlisted-write",
+        "POST /api/v1/manager/units/:unitId/ownerships/planted-unlisted-write"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-add",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "addedSincePinned",
+      "value": [
+        "POST /api/v1/admin/units/:unitId/ownerships/planted-unlisted-write",
+        "POST /api/v1/manager/units/:unitId/ownerships/planted-unlisted-write"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "regenerate-with-plant",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "verdict",
+      "value": "FAIL",
+      "asStated": true
+    },
+    {
+      "arm": "plant-remove",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "removedSincePinned",
+      "value": [
+        "POST /api/v1/admin/units/:unitId/ownerships",
+        "POST /api/v1/manager/units/:unitId/ownerships"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-remove",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "removedSincePinned",
+      "value": [
+        "POST /api/v1/admin/units/:unitId/ownerships",
+        "POST /api/v1/manager/units/:unitId/ownerships"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-beside",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "neighboursAdded",
+      "value": [
+        "POST /api/v1/admin/buildings/:buildingId/planted-beside"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-beside",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "neighboursAdded",
+      "value": [
+        "POST /api/v1/admin/buildings/:buildingId/planted-beside"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-class",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "problems",
+      "value": [
+        "CLASS NO (O1) cannot carry evidence rule money-model, which allows only MONEY: POST /api/v1/admin/units/:unitId/ownerships",
+        "CLASS NO (O1) but the observation of POST /api/v1/admin/units/:unitId/ownerships WRITES MONEY: columns [], money models [UnitFeeSettings]",
+        "CLASS NO (O1) cannot carry evidence rule money-model, which allows only MONEY: POST /api/v1/manager/units/:unitId/ownerships",
+        "CLASS NO (O1) but the observation of POST /api/v1/manager/units/:unitId/ownerships WRITES MONEY: columns [], money models [UnitFeeSettings]"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-class",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "problems",
+      "value": [
+        "CLASS NO (O1) cannot carry evidence rule money-model, which allows only MONEY: POST /api/v1/admin/units/:unitId/ownerships",
+        "CLASS NO (O1) but the observation of POST /api/v1/admin/units/:unitId/ownerships WRITES MONEY: columns [], money models [UnitFeeSettings]",
+        "CLASS NO (O1) cannot carry evidence rule money-model, which allows only MONEY: POST /api/v1/manager/units/:unitId/ownerships",
+        "CLASS NO (O1) but the observation of POST /api/v1/manager/units/:unitId/ownerships WRITES MONEY: columns [], money models [UnitFeeSettings]"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-class-write",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "problems",
+      "value": [
+        "CLASS NO (O1) cannot carry evidence rule money-model, which allows only MONEY: POST /api/v1/admin/units/:unitId/ownerships",
+        "CLASS NO (O1) but the observation of POST /api/v1/admin/units/:unitId/ownerships WRITES MONEY: columns [], money models [UnitFeeSettings]",
+        "CLASS NO (O1) cannot carry evidence rule money-model, which allows only MONEY: POST /api/v1/manager/units/:unitId/ownerships",
+        "CLASS NO (O1) but the observation of POST /api/v1/manager/units/:unitId/ownerships WRITES MONEY: columns [], money models [UnitFeeSettings]"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-no-money",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "problems",
+      "value": [
+        "CLASS NO (H1) but the observation of POST /api/v1/admin/units/:unitId/handover WRITES MONEY: columns [Unit.monthlyRent], money models []"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-no-money",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "problems",
+      "value": [
+        "CLASS NO (H1) but the observation of POST /api/v1/admin/units/:unitId/handover WRITES MONEY: columns [Unit.monthlyRent], money models []"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-no-money-write",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "problems",
+      "value": [
+        "CLASS NO (H1) but the observation of POST /api/v1/admin/units/:unitId/handover WRITES MONEY: columns [Unit.monthlyRent], money models []"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "rewrite-1",
+      "cwd": "",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "WRITTEN",
+      "asStated": true
+    },
+    {
+      "arm": "rewrite-1-byte-identical",
+      "inventorySha256": "fd911d999a728e8400d09a6044f23c921547c24948f5ce039f2477b69fed7d7a",
+      "equalsCommittedBlob": true
+    },
+    {
+      "arm": "rewrite-2",
+      "cwd": "",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "WRITTEN",
+      "asStated": true
+    },
+    {
+      "arm": "rewrite-2-byte-identical",
+      "inventorySha256": "fd911d999a728e8400d09a6044f23c921547c24948f5ce039f2477b69fed7d7a",
+      "equalsCommittedBlob": true
+    },
+    {
+      "arm": "clean-after",
+      "cwd": "/apps/api/src/routes",
+      "wantExit": 0,
+      "gotExit": 0,
+      "field": "verdict",
+      "value": "PASS",
+      "asStated": true
+    }
+  ]
+}
