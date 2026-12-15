@@ -57,6 +57,8 @@ The union type `DbClient = Prisma.TransactionClient | typeof prisma` is declared
 
 There are three ways to open a transaction.
 
+**In a NestJS area module (`src/areas/*/*/`), a write and its audit row share one transaction through a unit-of-work port**: the application layer declares `<Area>Transactions { run(work: (tx: { <repo>, audit }) => Promise<T>) }`, the infrastructure file `prisma-<area>-transactions.ts` implements it with `prisma.$transaction` and hands `work` the repository and audit trail bound to `tx`, and the module binds it to a token; a batch calls `run` once per item. Copy `unit-type/application/unit-type-ports.ts` (`UnitTypeTransactions`) with `unit-type/infrastructure/prisma-unit-type-transactions.ts`, as `unit/` already does (#146, #171).
+
 **3a. Retrying runner (most recent; required for stock and money).** `withStockTransaction` delegates to `withCashAndBankTransaction` (`financial/cash-and-bank-posting.service.ts:212`). That runner retries up to 5 times on `P2034` or `/write conflict|WriteConflict|TransientTransactionError/`, with a random back-off:
 
 ```ts

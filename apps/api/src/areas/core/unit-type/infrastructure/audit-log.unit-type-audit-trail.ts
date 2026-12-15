@@ -1,5 +1,3 @@
-import { Injectable } from "@nestjs/common";
-import prisma from "@/lib/prisma";
 import { createAuditLog, type AuditLogClient } from "@/lib/audit-log-writer";
 import type { UnitTypeRecord } from "../domain/unit-type";
 import type { AuditContext } from "../application/unit-type-access";
@@ -11,7 +9,7 @@ import type { UnitTypeAuditTrail } from "../application/unit-type-ports";
  * and the acting user). The rate is in the rows, so every change of a Management Charge rate is in the trail.
  *
  * #146 items 4 and 5: the rows are written through the client this trail is bound to - inside a write's
- * transaction that is the TRANSACTION's client (prisma.unit-type-transactions.ts), so the audit row commits or rolls back
+ * transaction that is the TRANSACTION's client (prisma-unit-type-transactions.ts), so the audit row commits or rolls back
  * with the row it records.
  */
 export class UnitTypeAuditRows implements UnitTypeAuditTrail {
@@ -73,10 +71,3 @@ export class UnitTypeAuditRows implements UnitTypeAuditTrail {
   }
 }
 
-/** The trail on the process's own client, for a caller outside a transaction. */
-@Injectable()
-export class AuditLogUnitTypeTrail extends UnitTypeAuditRows {
-  constructor() {
-    super(prisma);
-  }
-}

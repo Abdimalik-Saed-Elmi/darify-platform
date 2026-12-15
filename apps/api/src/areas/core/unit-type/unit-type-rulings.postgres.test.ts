@@ -133,7 +133,7 @@ describe.skipIf(!URL_)("#146 the unit-type rulings on a real PostgreSQL", () => 
     const { CreateUnitType, BulkCreateUnitTypes } = await import("./application/create-unit-types");
     const { UpdateUnitType, DeleteUnitType } = await import("./application/edit-unit-types");
     const { PrismaUnitTypeRepository } = await import("./infrastructure/prisma-unit-type.repository");
-    const { PrismaUnitTypeTransactions } = await import("./infrastructure/prisma.unit-type-transactions");
+    const { PrismaUnitTypeTransactions } = await import("./infrastructure/prisma-unit-type-transactions");
     const repo = new PrismaUnitTypeRepository();
     const tx = new PrismaUnitTypeTransactions();
     const writable = { readOnlyReason: async () => null };
