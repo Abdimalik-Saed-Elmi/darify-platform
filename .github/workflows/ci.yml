@@ -394,6 +394,21 @@ jobs:
       - name: Gate - the harness lanes typecheck, one file per lane (#121)
         run: pnpm --filter ./apps/api exec tsc -p scripts/postgres-boot/tsconfig.lanes.json
 
+      # #168 item 1 (owner-approved 15 Dec 2026). The owner-ruled write differences
+      # (scripts/owner-ruled-differences.json `writes`) used to be judged only when a slice's
+      # as-run.sh was re-run by hand. Here the REAL judge (ruled-writes.ts, no --write) runs over the
+      # committed run of record the file names in `writesRunOfRecord`, and each report's trees must
+      # equal the serving trees its identity.txt recorded, every head must be in the judged head's
+      # history and every pin a p3-pin/* tag. Committed artifacts only: no database, no Express pin.
+      # It proves the entries match their run; it cannot prove today's code still answers that way -
+      # only re-running the comparator can. Plain node, no turbo task, the judge's report written to
+      # a fresh temp directory on every run: no cache can answer for it. Measured: about 3 s.
+      - name: Gate - the owner-ruled write differences match their committed run of record (#168)
+        run: node scripts/check-ruled-writes-of-record.mjs --json=gate-report-ruled-writes.json
+
+      - name: Gate - and the plants prove the RULED-WRITES check would notice
+        run: node scripts/prove-ruled-writes-of-record.mjs > gate-report-ruled-writes-prover.json
+
       # `psql -f <file>` WITHOUT ON_ERROR_STOP=1 EXITS 0 WHILE PRINTING `ROLLBACK` - measured on a
       # real PostgreSQL 16.16 on 25 November 2026: one statement of a 230-line single-transaction
       # file failed, the transaction rolled back, and psql reported success on a total no-op. Both

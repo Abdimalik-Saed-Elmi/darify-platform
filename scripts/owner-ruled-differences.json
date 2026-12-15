@@ -1624,5 +1624,7 @@
         "apps/api/src/gateway/units-handover.test.ts: RULED admin bulk-assign 500 the audit write fails after the reassignment"
       ]
     }
-  ]
+  ],
+  "writesRunOfRecordComment": "#168 item 1. The one committed comparator run that every `writes` entry is judged against, in CI, by scripts/check-ruled-writes-of-record.mjs (step 'Gate - the owner-ruled write differences match their committed run of record'). It is a directory holding judge-runs/ (every route that has a ruled file, run 1 and run 2), judge-runs.txt, judge-trees.txt (head = the commit whose copy of this file was judged) and ruled-writes.json (that judge's PASS). A slice that adds or re-measures an entry re-runs its as-run.sh, JUDGE_ONLY=1 included, and points this at its own run of record in the same commit. CI re-runs the judge over the committed reports and checks their trees; it cannot re-run the comparator, so it proves the entries match the run, not that today's code still behaves that way.",
+  "writesRunOfRecord": "docs/docs/findings/P3-05-cleared-rent/pin-vs-head/final"
 }
