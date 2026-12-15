@@ -44,7 +44,7 @@
 // The JSON report goes to stdout, the human case list to stderr.
 import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,7 +52,9 @@ import { fileURLToPath } from "node:url";
 const NAME = "prove-ruled-writes-of-record";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
-const GATE = resolve(HERE, "check-ruled-writes-of-record.mjs");
+// RULED_WRITES_GATE names another copy of the gate to prove (a mutant, when the prover itself is
+// being tested); by default it is the real one. The report records which gate was proved.
+const GATE = resolve(process.env.RULED_WRITES_GATE ?? resolve(HERE, "check-ruled-writes-of-record.mjs"));
 const SELF = fileURLToPath(import.meta.url);
 const PARALLEL = 4;
 
@@ -120,6 +122,14 @@ try {
   offIsAncestor = false;
 }
 if (offIsAncestor) die(`the pin ${OFF_HISTORY} is in the judged head's history; the off-history plants would aim at nothing`);
+// A real commit no p3-pin/* tag points at: the judged head itself. And another tagged pin than the
+// entry's own, for the two-pins plant.
+const UNTAGGED = JUDGED_HEAD;
+const tagged = execFileSync("git", ["-C", ROOT, "for-each-ref", "--format=%(objectname) %(*objectname)", "refs/tags/p3-pin/"], { encoding: "utf8" })
+  .split("\n").filter(Boolean).map((l) => l.split(" ").filter(Boolean).at(-1));
+if (tagged.includes(UNTAGGED)) die(`the judged head ${UNTAGGED} carries a p3-pin tag; the untagged-pin plant would aim at nothing`);
+const OTHER_PIN = tagged.find((t) => t !== realTrees.mongo.sha);
+if (!OTHER_PIN) die("no second p3-pin tag to aim the two-pins plant with");
 const runFile = (dir, slug, kind, n, f) => join(dir, ...RUN_REL.split("/"), "judge-runs", slug, kind, `run${n}`, f);
 
 // ---- the cases ---------------------------------------------------------------------------------
@@ -135,6 +145,13 @@ const editJson = (f, fn) => {
   writeJson(f, v);
   return f;
 };
+// Re-point one route run's pin arm, in its report AND its identity.txt, so the two still agree.
+function setPin(d, slug, kind, n, to) {
+  const rep = editJson(runFile(d, slug, kind, n, `report-run${n}.json`), (r) => (r.trees.mongo.sha = to));
+  const idf = runFile(d, slug, kind, n, "identity.txt");
+  writeFileSync(idf, readFileSync(idf, "utf8").replaceAll(realTrees.mongo.sha, to));
+  return [rep, idf];
+}
 const flip = (hex) => (hex[0] === "0" ? "1" : "0") + hex.slice(1);
 
 const CASES = [
@@ -194,6 +211,41 @@ const CASES = [
         }),
       ),
     want: { exit: 1, check: "trees", also: mentions("trees", `head ${OFF_HISTORY} (${ENTRY_SLUG}) is not in the history of the judged head`) },
+  },
+  {
+    name: "a pin no p3-pin/* tag points at (a real commit, report and identity agreeing, all four runs)",
+    plant: (d) => ["preserved", "ruled"].flatMap((k) => [1, 2].flatMap((n) => setPin(d, ENTRY_SLUG, k, n, UNTAGGED))),
+    want: { exit: 1, check: "trees", also: mentions("trees", `pin ${UNTAGGED} (${ENTRY_SLUG}) has no p3-pin/* tag`) },
+  },
+  {
+    name: "one route's runs served by two pins (preserved run 2 alone re-pointed to another tagged pin)",
+    plant: (d) => setPin(d, ENTRY_SLUG, "preserved", 2, OTHER_PIN),
+    want: { exit: 1, check: "trees", also: mentions("trees", `${ENTRY_SLUG}: its four runs were served by different trees`) },
+  },
+  {
+    name: "a report whose trees say dirty (identity.txt still clean)",
+    plant: (d) => [editJson(runFile(d, ENTRY_SLUG, "ruled", 1, "report-run1.json"), (r) => (r.trees.postgres.dirty = true))],
+    want: { exit: 1, check: "trees", also: mentions("trees", `${ENTRY_SLUG}/ruled/run1: the report's trees are not two clean commits`) },
+  },
+  {
+    name: "a route judged twice (its directory duplicated under a new slug): the judge PASSes ruling more than every entry",
+    plant: (d) => {
+      const runs = join(d, ...RUN_REL.split("/"), "judge-runs");
+      cpSync(join(runs, ENTRY_SLUG), join(runs, `${ENTRY_SLUG}-planted-twice`), { recursive: true });
+      const idx = join(d, ...RUN_REL.split("/"), "judge-runs.txt");
+      writeFileSync(idx, readFileSync(idx, "utf8").trimEnd() + `\n${ENTRY_SLUG}-planted-twice\n`);
+      return [join(runs, `${ENTRY_SLUG}-planted-twice`, "ruled", "run1", "report-run1.json"), idx];
+    },
+    want: {
+      exit: 1,
+      check: "judge",
+      also: (rep) => rep.judge?.exit === 0 && rep.judge?.verdict === "PASS" && mentions("judge", "owner-ruled count is not the entry count")(rep),
+    },
+  },
+  {
+    name: "a committed judgement the judge no longer reproduces (committed identical count off by one, still a PASS)",
+    plant: (d) => [editJson(join(d, ...RUN_REL.split("/"), "ruled-writes.json"), (r) => (r.runs[0].judgement.identical -= 1))],
+    want: { exit: 1, check: "reproduced", also: (rep) => rep.failures.length === 1 },
   },
   {
     name: "a judged head that is not in the checked commit's history",
@@ -344,7 +396,7 @@ record("no byte of the real tree moved (sha256 before and after)", movedReal.len
 
 const pass = results.every((r) => r.ok);
 process.stdout.write(
-  JSON.stringify({ prover: NAME, pass, ran: true, exit_code: pass ? 0 : 1, entry_planted: { route: ENTRY.route, scenario: ENTRY.scenario }, real_files_hashed: realFiles.length, cases: results }, null, 2) + "\n",
+  JSON.stringify({ prover: NAME, pass, ran: true, exit_code: pass ? 0 : 1, gate: GATE, entry_planted: { route: ENTRY.route, scenario: ENTRY.scenario }, real_files_hashed: realFiles.length, cases: results }, null, 2) + "\n",
 );
 process.stderr.write(`${NAME}: ${pass ? "PASS" : "FAIL"} - ${results.filter((r) => r.ok).length}/${results.length} cases\n`);
 process.exit(pass ? 0 : 1);

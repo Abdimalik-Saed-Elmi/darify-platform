@@ -34,9 +34,23 @@
 //                          PASS with exit 0, every entry owner-ruled in both runs
 //   reproduced             the judge's judgement now equals the committed report's, run for run
 //
-// WHAT IT CANNOT PROVE: that the code at this commit still answers the way the run of record says.
-// The heads that served the run are this history's ancestors, not this commit; a later change to
-// a ported route is caught only by re-running the comparator (as-run.sh), never here.
+// WHAT IT CANNOT PROVE.
+//   - That the code at this commit still answers the way the run of record says. The heads that
+//     served the run are this history's ancestors, not this commit; a later change to a ported
+//     route is caught only by re-running the comparator (as-run.sh), never here.
+//   - That the committed files are true. The trees checks test only that they agree with each
+//     other and with git: the judged head in judge-trees.txt is self-declared (nothing proves the
+//     judge ran there), identity.txt is written by the same as-run as the report, and no check ties
+//     a pin's p3-pin/* tag to the route it served - any tagged pin satisfies any route.
+//
+// IT NEEDS MERGE COMMITS. Every head that served the run, and the judged head, must be an ancestor
+// of the commit checked. A squash or rebase merge of a slice gives main new commits and leaves the
+// slice's heads off main's history, and the gate turns main red until the slice is re-run from main.
+//
+// THE NEXT SLICE. A slice that adds or re-measures entries re-runs its as-run.sh (ruled-writes.ts
+// --write, then JUDGE_ONLY=1) and repoints writesRunOfRecord at its own run of record in the same
+// commit. as-run.sh's list of earlier runs of record to copy into judge-runs/ is HARD-CODED (P3-06's
+// names P3-05, P3-04, P3-03 and P3-02): the next slice's copy must add the current run of record.
 //
 //   node scripts/check-ruled-writes-of-record.mjs [--root=<tree>] [--git=<repo>] [--json=<file>]
 //     --root   the tree to judge (default: this repository). The prover hands it a copy.
@@ -98,7 +112,9 @@ const DIFFERENCES = join(ROOT, "scripts", "owner-ruled-differences.json");
 const JUDGE = join(ROOT, "apps", "api", "scripts", "p2", "write-comparator", "ruled-writes.ts");
 let TS_NODE;
 try {
-  TS_NODE = createRequire(join(REPO, "apps", "api", "package.json")).resolve("ts-node/dist/bin.js");
+  // From the repository the commits are read in (--git), not from this script's own directory, so a
+  // mutated copy of this gate can be run from anywhere against the real install.
+  TS_NODE = createRequire(join(GIT, "apps", "api", "package.json")).resolve("ts-node/dist/bin.js");
 } catch (e) {
   cannotRun(`ts-node is not installed for apps/api (pnpm install first): ${e.message}`);
 }
@@ -142,7 +158,10 @@ else {
   if (committed.verdict !== "PASS") bad.push(`verdict ${JSON.stringify(committed.verdict)}`);
   if (committed.exitCode !== 0) bad.push(`exitCode ${JSON.stringify(committed.exitCode)}`);
   if (committed.differences !== "scripts/owner-ruled-differences.json") bad.push(`differences ${JSON.stringify(committed.differences)}`);
-  if (committed.entries !== entries) bad.push(`entries ${JSON.stringify(committed.entries)}, the file holds ${entries}`);
+  if (committed.entries !== entries)
+    bad.push(
+      `entries ${JSON.stringify(committed.entries)}, the file holds ${entries} - re-measure (as-run.sh: ruled-writes.ts --write, then JUDGE_ONLY=1) and repoint writesRunOfRecord at the new run of record`,
+    );
   const runs = Array.isArray(committed.runs) ? committed.runs : [];
   if (runs.length !== 2 || !runs.every((r) => r?.judgement?.verdict === "PASS" && r.judgement.ownerRuled === entries))
     bad.push(`its two runs do not each judge PASS with ${entries} owner-ruled`);
@@ -266,7 +285,11 @@ if (r.error) fail("judge", `the judge could not be run: ${r.error.message}`);
 else if (r.status !== 0 || fresh.__unreadable || fresh.verdict !== "PASS" || fresh.exitCode !== 0)
   fail("judge", `the judge said exit ${r.status}${r.signal ? ` (${r.signal})` : ""}, report ${fresh.__unreadable ? `unreadable: ${fresh.__unreadable}` : `${JSON.stringify(fresh.verdict)} exit ${JSON.stringify(fresh.exitCode)}`}; both must be PASS and 0`);
 else if (fresh.entries !== entries || !fresh.runs?.every((x) => x.judgement?.ownerRuled === entries))
-  fail("judge", `the judge PASSed but did not rule every entry: entries ${fresh.entries}, owner-ruled ${fresh.runs?.map((x) => x.judgement?.ownerRuled).join("/")} of ${entries}`);
+  fail(
+    "judge",
+    `the judge PASSed but its owner-ruled count is not the entry count: entries ${fresh.entries}, owner-ruled ${fresh.runs?.map((x) => x.judgement?.ownerRuled).join("/")} of ${entries}` +
+      (fresh.entries !== entries ? " - re-measure and repoint writesRunOfRecord at the new run of record" : ""),
+  );
 
 // ---- reproduced ---------------------------------------------------------------------------------
 if (!fresh.__unreadable && !committed.__unreadable && Array.isArray(fresh.runs) && Array.isArray(committed.runs)) {

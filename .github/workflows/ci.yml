@@ -401,8 +401,12 @@ jobs:
       # equal the serving trees its identity.txt recorded, every head must be in the judged head's
       # history and every pin a p3-pin/* tag. Committed artifacts only: no database, no Express pin.
       # It proves the entries match their run; it cannot prove today's code still answers that way -
-      # only re-running the comparator can. Plain node, no turbo task, the judge's report written to
-      # a fresh temp directory on every run: no cache can answer for it. Measured: about 3 s.
+      # only re-running the comparator can - and its trees checks test only that the committed files
+      # agree with each other and with git (judge-trees.txt's head is self-declared; no check ties a
+      # pin's tag to its route). IT NEEDS MERGE COMMITS: a squash or rebase merge of a slice leaves
+      # its heads off main's history and turns main red. Plain node, no turbo task, the judge's
+      # report written to a fresh temp directory on every run: no cache can answer for it.
+      # Measured 15 Dec: the gate 1.4-3.1 s, the prover 38 s (25 cases, 4 gate copies at a time).
       - name: Gate - the owner-ruled write differences match their committed run of record (#168)
         run: node scripts/check-ruled-writes-of-record.mjs --json=gate-report-ruled-writes.json
 
