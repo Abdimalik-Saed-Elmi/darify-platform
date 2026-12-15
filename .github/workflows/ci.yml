@@ -43,14 +43,20 @@ env:
   MONGO_URL: mongodb://localhost:27017/sukaan_ci?replicaSet=rs0
   TURBO_TELEMETRY_DISABLED: "1"
   DO_NOT_TRACK: "1"
+  # One vitest worker per test shard (owner decision, 15 Dec; #179). With two, the self-hosted
+  # runner's 4 cores starve vitest's worker RPC ("Timeout calling onTaskUpdate") and hooks time
+  # out on an idle machine. Set here, not in the runner's .env, so it cannot drift from what a
+  # reviewer reads. The suite uses the forks pool; turbo.json passes both names through.
+  VITEST_MIN_FORKS: "1"
+  VITEST_MAX_FORKS: "1"
 
 jobs:
   gate:
     name: Gates on real Postgres 16 and a mongod replica set
     runs-on: [self-hosted, linux]
-    # 60, not 45 (owner decision, 15 Dec; #179): on the self-hosted runner each test shard now runs
-    # one vitest worker (VITEST_MAX_FORKS=1 in the runner's .env) to stop "Timeout calling
-    # onTaskUpdate", which makes Test longer; a first pnpm cache upload adds about 10 minutes.
+    # 60, not 45 (owner decision, 15 Dec; #179): each test shard now runs one vitest worker
+    # (VITEST_MAX_FORKS above), which makes Test longer; a first pnpm cache upload adds about
+    # 10 minutes.
     timeout-minutes: 60
 
     services:
