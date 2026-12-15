@@ -48,7 +48,10 @@ jobs:
   gate:
     name: Gates on real Postgres 16 and a mongod replica set
     runs-on: [self-hosted, linux]
-    timeout-minutes: 45
+    # 60, not 45 (owner decision, 15 Dec; #179): on the self-hosted runner each test shard now runs
+    # one vitest worker (VITEST_MAX_FORKS=1 in the runner's .env) to stop "Timeout calling
+    # onTaskUpdate", which makes Test longer; a first pnpm cache upload adds about 10 minutes.
+    timeout-minutes: 60
 
     services:
       postgres:
