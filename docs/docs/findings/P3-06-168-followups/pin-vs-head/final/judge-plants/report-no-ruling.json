@@ -1,0 +1,1091 @@
+{
+  "tool": "p3-ruled-writes (scripts/p2/write-comparator/ruled-writes.ts over ruled-writes-judge.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "differences": "../w168-cmp/final/judge-plants/differences-no-ruling.json",
+  "entries": 90,
+  "runs": [
+    {
+      "run": 1,
+      "files": [
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-post-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
+        }
+      ],
+      "judgement": {
+        "verdict": "FAIL",
+        "identical": 703,
+        "ownerRuled": 49,
+        "unexplained": [],
+        "stale": [],
+        "changed": [
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "pinChecksum",
+            "recorded": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-money-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "080632c7a32858d9bf378a55abd1c294d1e1002addc019829bdc537e54aecec7"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-money-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-money-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-money-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "790f60034efe689cd12204798267f80cba1f064dad148fd3106b4dc6c2c68bd0"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-money-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-money-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-money-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "20d1acd6d6d5fcfe005a6b6d5ccbf0ec0abb40bde2d1f4048be4f95056148889"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-money-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-money-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-with-pin-and-units",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-numeric-default-rent-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-default-rent-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "6ecac87cc2666fca340220e539762cb09e0456eee07e8e4de8a33dfeaa6d2caf"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-default-rent-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-default-rent-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-create-two",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-coercions",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-hex-string",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "reuse-the-name-of-a-deleted-type",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "bbdcb0c964d05527ea3f9f7fa3ef03a4a673835f1f45fa4d298f4a61256f7930"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-numbers-as-strings",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-one-element-array",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-large",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-refused-forms",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "8952b2f7fdfb997d81c0fb9f138f7d7878e138bf8f9a3695cd96a823997befc0"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-boolean-reads-back-one",
+            "field": "pinChecksum",
+            "recorded": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-boolean-reads-back-one",
+            "field": "headChecksum",
+            "recorded": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-every-field-of-a-new-type",
+            "field": "pinChecksum",
+            "recorded": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-every-field-of-a-new-type",
+            "field": "headChecksum",
+            "recorded": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-refused-forms",
+            "field": "pinChecksum",
+            "recorded": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-refused-forms",
+            "field": "headChecksum",
+            "recorded": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "partial-failure-audit-write-on-a-fixture-type",
+            "field": "pinChecksum",
+            "recorded": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "partial-failure-audit-write-on-a-fixture-type",
+            "field": "headChecksum",
+            "recorded": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "b8cd56816437f30ce740f928bdd5aefe1c4a581930c32fe21a8ba6705d2cdbe4"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          }
+        ],
+        "noRuling": [
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-above-the-bound",
+            "ruling": ""
+          }
+        ],
+        "identicalInRuledFile": [],
+        "duplicateEntries": []
+      }
+    },
+    {
+      "run": 2,
+      "files": [
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-post-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
+        }
+      ],
+      "judgement": {
+        "verdict": "FAIL",
+        "identical": 703,
+        "ownerRuled": 49,
+        "unexplained": [],
+        "stale": [],
+        "changed": [
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-explicit-rows",
+            "field": "pinChecksum",
+            "recorded": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-defaults-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "Unit 1c840ef101fdca81a69885ccae7d006ef4d7f10b0ec64532a88c2137866268a7 56 / RentalProfile e3cdec2fbd178ad2c36273f8739f4a6c5d6be47bd159ed8bcc152bf0e10f00ba 56",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-money-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "080632c7a32858d9bf378a55abd1c294d1e1002addc019829bdc537e54aecec7"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-money-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+            "scenario": "bulk-money-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-numbers-as-strings-unrounded",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-override-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "Unit 5ecfc8575f2cd1f59872e00e5680e4d4dedce1ad1086326728120c874b45d4a9 53 / RentalProfile ee64d303b08dc59d0815ca870ea4a1144290c9da1fe20ccbf67d48b200227ccd 53",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-money-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "790f60034efe689cd12204798267f80cba1f064dad148fd3106b4dc6c2c68bd0"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-money-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings/:buildingId/units",
+            "scenario": "create-money-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-override-set-reads-back",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-rents-to-the-rental-profile",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-other-rents-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-cleared-rents-are-not-offered",
+            "field": "pinChecksum",
+            "recorded": "Unit 6e7a4ca8bf5c4b8d4f90cfa80a1e4f21e8b37c16af503bd0446cc0a557ea0aa9 48 / RentalProfile d8bd3a353fd53c1992c3b384c54542451ebe6ead5c92ecdc660596212bfebdb4 48",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-money-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "20d1acd6d6d5fcfe005a6b6d5ccbf0ec0abb40bde2d1f4048be4f95056148889"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-money-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48"
+          },
+          {
+            "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+            "scenario": "update-money-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-with-pin-and-units",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-numeric-default-rent-finer-than-a-cent",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-cleared-default-rent",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-null-default-rent",
+            "field": "pinChecksum",
+            "recorded": "Unit e94f3663e6cfd618a01f8c07da993b8c2c8b804978f7a8d5f4d248e8b0287c94 61 / RentalProfile f87243807e2968bd5afa145d46ebc86129e84673bca5a75f3f68fa2e9f375006 61",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-default-rent-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "6ecac87cc2666fca340220e539762cb09e0456eee07e8e4de8a33dfeaa6d2caf"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-default-rent-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64"
+          },
+          {
+            "route": "POST /api/v1/admin/buildings",
+            "scenario": "register-units-default-rent-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-create-two",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-coercions",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-hex-string",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "reuse-the-name-of-a-deleted-type",
+            "field": "pinChecksum",
+            "recorded": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "bbdcb0c964d05527ea3f9f7fa3ef03a4a673835f1f45fa4d298f4a61256f7930"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types/bulk",
+            "scenario": "bulk-rate-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-numbers-as-strings",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-boolean-true-stored-as-one",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-one-element-array",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-large",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "partial-failure-audit-write",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-refused-forms",
+            "field": "pinChecksum",
+            "recorded": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "8952b2f7fdfb997d81c0fb9f138f7d7878e138bf8f9a3695cd96a823997befc0"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15"
+          },
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-boolean-reads-back-one",
+            "field": "pinChecksum",
+            "recorded": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-boolean-reads-back-one",
+            "field": "headChecksum",
+            "recorded": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-every-field-of-a-new-type",
+            "field": "pinChecksum",
+            "recorded": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-every-field-of-a-new-type",
+            "field": "headChecksum",
+            "recorded": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-refused-forms",
+            "field": "pinChecksum",
+            "recorded": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-refused-forms",
+            "field": "headChecksum",
+            "recorded": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "partial-failure-audit-write-on-a-fixture-type",
+            "field": "pinChecksum",
+            "recorded": "14f8ebc55ceea595424e8a02ac7e6d21120e16f43b4441b174bf428755dfc774 10",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "partial-failure-audit-write-on-a-fixture-type",
+            "field": "headChecksum",
+            "recorded": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-above-the-bound",
+            "field": "headSha",
+            "recorded": "",
+            "found": "b8cd56816437f30ce740f928bdd5aefe1c4a581930c32fe21a8ba6705d2cdbe4"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-above-the-bound",
+            "field": "pinChecksum",
+            "recorded": "",
+            "found": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12"
+          },
+          {
+            "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+            "scenario": "update-rate-above-the-bound",
+            "field": "headChecksum",
+            "recorded": "",
+            "found": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+          }
+        ],
+        "noRuling": [
+          {
+            "route": "POST /api/v1/admin/unit-types",
+            "scenario": "create-rate-above-the-bound",
+            "ruling": ""
+          }
+        ],
+        "identicalInRuledFile": [],
+        "duplicateEntries": []
+      }
+    }
+  ]
+}
