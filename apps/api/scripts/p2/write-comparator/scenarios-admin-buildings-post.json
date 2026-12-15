@@ -1483,6 +1483,58 @@
           }
         }
       ]
+    },
+    {
+      "name": "register-units-default-rent-at-the-bound",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxBuildings": 50
+          }
+        }
+      ],
+      "why": "#168 item 2: an amount AT the bound, 999,999,999.99, is still accepted and stored as given on both arms (the bound refuses only what is above it).",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/buildings",
+          "body": {
+            "name": "P2 Register Units Bound",
+            "streetAddress": "P2 Units Bound Road",
+            "city": "Hodan",
+            "country": "Somalia",
+            "floors": 2,
+            "pin": {
+              "latitude": 2.0371,
+              "longitude": 45.3438,
+              "accuracyM": 8
+            },
+            "autoGenerate": {
+              "enabled": true,
+              "unitPrefix": "A-",
+              "numberingScheme": "floor_based",
+              "padLength": 2,
+              "unitsPerFloor": [
+                2,
+                1
+              ],
+              "defaultSizeSqft": "55.5",
+              "defaultMonthlyRent": 999999999.99
+            }
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
     }
   ]
 }
