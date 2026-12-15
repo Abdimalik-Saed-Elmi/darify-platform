@@ -185,7 +185,7 @@ describe.skipIf(!URL_)("#155 the unit rulings and the unit-type race on a real P
     const { PrismaUnitRepository } = await import("./infrastructure/prisma-unit.repository");
     const { PrismaUnitTransactions } = await import("./infrastructure/prisma-unit-transactions");
     const { DeleteUnitType } = await import("../unit-type/application/edit-unit-types");
-    const { PrismaUnitTypeTransactions } = await import("../unit-type/infrastructure/prisma.unit-type-transactions");
+    const { PrismaUnitTypeTransactions } = await import("../unit-type/infrastructure/prisma-unit-type-transactions");
     const pm = { occupancyInclude: {}, withDerivedOccupancy: (u: unknown) => u, liveMaintenanceCount: async () => 0 } as unknown as UnitPmFacts;
     const units = new PrismaUnitRepository(pm);
     const tx = new PrismaUnitTransactions(pm);

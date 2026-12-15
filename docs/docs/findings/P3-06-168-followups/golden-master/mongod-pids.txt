@@ -1,0 +1,2 @@
+base mongod PID 6052 (dbpath C:\dev\w168\apps\.mongo-harness) stopped by PID after the base run
+head mongod PID 5536 (same dbpath, a new process) stopped by PID after the head run

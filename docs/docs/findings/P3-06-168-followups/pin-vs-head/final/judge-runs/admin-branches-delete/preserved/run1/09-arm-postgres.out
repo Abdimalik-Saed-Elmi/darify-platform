@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w171 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 5fbd3de33822d80547a0a80d0adb176d618a9189 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4954
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/cq6b1dxjrkttewvlevi5g2jo4 200 144.107ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/cq6b1dxjrkttewvlevi5g2jo4 404 21.017ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/czuqu5celaodneyhham2qle4a 200 60.755ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/cpnkwwroy9ut4gsm6durg3nn0 400 24.996ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/cg140zsiey528qbthm7va3hdb 404 21.263ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 401 0.490ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 401 1.597ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 401 1.399ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.963ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 401 0.568ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 401 4.929ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 5.079ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 500 1.772ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 6.660ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 10.562ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 11.382ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 5.380ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 11.620ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 14.847ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 13.857ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/cr1wjvcbi9b6u9ss4ikml5dv7/units/ca94q4l7hjxm8qk387z5aop4g 403 11.090ms

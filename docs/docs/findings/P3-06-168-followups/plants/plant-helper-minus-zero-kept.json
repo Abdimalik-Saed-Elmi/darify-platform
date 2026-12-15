@@ -1,0 +1,20 @@
+{
+  "plant": "helper-minus-zero-kept",
+  "rule": "#168 item 2: the request schemas hand a JSON -0 on as -0 again",
+  "file": "apps/api/src/validation/admin/unit-type/UnitTypeValidation.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 1,
+  "numPassedTests": 34,
+  "failedTests": [
+    "a JSON -0 is written as 0 on every field of the rule; a string \"-0\" is still refused (not a plain decimal)"
+  ],
+  "reverted": true,
+  "hashObject": "78456d5fe9111542233e065b9476774cc614d06a",
+  "headBlob": "78456d5fe9111542233e065b9476774cc614d06a",
+  "tests": [
+    "src/validation/admin/unit-type/strict-money-bound.test.ts",
+    "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts"
+  ],
+  "head": "2556ff75a25ce242cefb3fa8a92ecc19245a3683"
+}

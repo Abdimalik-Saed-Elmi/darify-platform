@@ -1,0 +1,6 @@
+Light gates, run on 2556ff75 (15 Dec 2026). Verdicts from exit codes and JSON reports only.
+green (the red tests plus unit-rulings.postgres, unit-services, create-building) on real PostgreSQL p3_168_scratch: vitest exit 0, 169/169 (green.vitest.json)
+apps/api tsc --noEmit -p tsconfig.json: exit 0 (tsc.log)
+reach.mjs: exit 0, reach.json verdict PASS, stale false
+core-writes gate.mjs: exit 0, core-writes-gate.json verdict PASS
+core-writes prove-gate.sh: exit 0, core-writes-prove-gate.json allAsStated true

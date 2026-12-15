@@ -270,6 +270,9 @@ export const AUTO_GENERATE_TOO_MANY = "Maximum 500 units per auto-generation bat
 
 /** #155: the words for a default rent that is not an amount from 0 with at most two decimals (the request schema's own). */
 export const AUTO_GENERATE_RENT_NOT_CENTS = "Must be a number from 0 with at most two decimals";
+/** #168 item 2: the request schema's bound (UnitTypeValidation.ts STRICT_MONEY_MAX, where its reason is), stated once more. */
+export const AUTO_GENERATE_RENT_MAX = 999_999_999.99;
+export const AUTO_GENERATE_RENT_TOO_LARGE = "Must be 999,999,999.99 or less";
 
 /**
  * Whether a registration's unit generation may go ahead, checked before anything is saved (createBuilding at the
@@ -290,6 +293,7 @@ export function autoGenerationCheck(body: BuildingRegistration): { refusal: stri
   if (rent !== undefined && rent !== null && !(Number.isFinite(rent) && rent >= 0 && Math.round(rent * 100) / 100 === rent)) {
     return { refusal: AUTO_GENERATE_RENT_NOT_CENTS };
   }
+  if (rent !== undefined && rent !== null && rent > AUTO_GENERATE_RENT_MAX) return { refusal: AUTO_GENERATE_RENT_TOO_LARGE };
   return { unitCount };
 }
 

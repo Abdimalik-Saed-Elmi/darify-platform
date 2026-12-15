@@ -15,7 +15,7 @@ import type { UnitTypeRepository } from "../application/unit-type-ports";
  * Management Charge rate, money - is passed through as given: no rounding, no conversion (#105).
  *
  * #146: the rows are read and written through the client this repository is bound to - the process's client, or a
- * write's TRANSACTION client (prisma.unit-type-transactions.ts), so the row and its audit row are one transaction.
+ * write's TRANSACTION client (prisma-unit-type-transactions.ts), so the row and its audit row are one transaction.
  */
 export type UnitTypeDb = Pick<Prisma.TransactionClient, "unitType" | "unit">;
 const isUniqueConstraintViolation = (e: unknown): boolean =>

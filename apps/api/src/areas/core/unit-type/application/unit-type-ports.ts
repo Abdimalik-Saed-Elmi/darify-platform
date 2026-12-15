@@ -48,4 +48,3 @@ export interface UnitTypeTransactions {
 
 export const UNIT_TYPE_REPOSITORY = Symbol("UNIT_TYPE_REPOSITORY");
 export const UNIT_TYPE_TRANSACTIONS = Symbol("UNIT_TYPE_TRANSACTIONS");
-export const UNIT_TYPE_AUDIT_TRAIL = Symbol("UNIT_TYPE_AUDIT_TRAIL");

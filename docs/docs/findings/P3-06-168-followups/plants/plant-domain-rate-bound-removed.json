@@ -1,0 +1,21 @@
+{
+  "plant": "domain-rate-bound-removed",
+  "rule": "#168 item 2: the unit type's domain rule accepts above the bound again",
+  "file": "apps/api/src/areas/core/unit-type/domain/unit-type.ts",
+  "landed": true,
+  "vitestExit": 1,
+  "numFailedTests": 2,
+  "numPassedTests": 33,
+  "failedTests": [
+    "#168 item 2: a rate above 999,999,999.99 is refused by the service and nothing is written; -0 is stored as 0, not -0",
+    "the unit type's rate"
+  ],
+  "reverted": true,
+  "hashObject": "fef640fe83aaf64151011e45a7cc8af366ccc9ae",
+  "headBlob": "fef640fe83aaf64151011e45a7cc8af366ccc9ae",
+  "tests": [
+    "src/validation/admin/unit-type/strict-money-bound.test.ts",
+    "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts"
+  ],
+  "head": "2556ff75a25ce242cefb3fa8a92ecc19245a3683"
+}
