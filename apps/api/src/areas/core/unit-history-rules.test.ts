@@ -167,3 +167,34 @@ describe("LEASE_RENEWED (round 4 Q4-12): a renewal or extension is not a Correct
     expect(neededTypes([unit])).toEqual({ LEASED: { written: 1, neededBy: 1 }, LEASE_RENEWED: { written: 1, neededBy: 1 } });
   });
 });
+
+describe("#159: facts read back from PostgreSQL's jsonb (keys re-ordered) are the same facts", () => {
+  /** What jsonb hands back: the same object with its keys re-ordered (shorter keys first). */
+  const asJsonb = <T extends object>(o: T): T =>
+    Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0))) as T;
+
+  it("an unchanged period writes nothing", () => {
+    expect(planSourceEvents({ kind: "LEASE", hadEvents: true, folded: asJsonb(lease()), current: lease(), now: NOW })).toEqual([]);
+    expect(planSourceEvents({ kind: "OWNERSHIP", hadEvents: true, folded: asJsonb(own()), current: own(), now: NOW })).toEqual([]);
+  });
+
+  it("an ended ownership is OWNERSHIP_ENDED, not a CORRECTION", () => {
+    const ended = own({ endDate: "2025-03-01T00:00:00.000Z", isActive: false });
+    const drafts = planSourceEvents({ kind: "OWNERSHIP", hadEvents: true, folded: asJsonb(own()), current: ended, now: NOW });
+    expect(drafts.map((d) => d.facts.type)).toEqual(["OWNERSHIP_ENDED"]);
+  });
+
+  it("a terminated lease is LEASE_TERMINATED, and an extension LEASE_RENEWED, not CORRECTIONs", () => {
+    const terminated = lease({ terminatedAt: "2025-03-17T00:00:00.000Z", endDate: "2025-03-17T00:00:00.000Z" });
+    expect(planSourceEvents({ kind: "LEASE", hadEvents: true, folded: asJsonb(lease()), current: terminated, now: NOW }).map((d) => d.facts.type)).toEqual(["LEASE_TERMINATED"]);
+    const extended = lease({ endDate: "2026-01-31T00:00:00.000Z" });
+    expect(planSourceEvents({ kind: "LEASE", hadEvents: true, folded: asJsonb(lease()), current: extended, now: NOW }).map((d) => d.facts.type)).toEqual(["LEASE_RENEWED"]);
+  });
+
+  it("a real change is still a CORRECTION, and array order still counts", () => {
+    const moved = lease({ startDate: "2024-03-01T00:00:00.000Z" });
+    expect(planSourceEvents({ kind: "LEASE", hadEvents: true, folded: asJsonb(lease()), current: moved, now: NOW }).map((d) => d.facts.type)).toEqual(["CORRECTION"]);
+    const two = lease({ tenantIds: ["t1", "t2"] });
+    expect(planSourceEvents({ kind: "LEASE", hadEvents: true, folded: lease({ tenantIds: ["t2", "t1"] }), current: two, now: NOW }).map((d) => d.facts.type)).toEqual(["CORRECTION"]);
+  });
+});

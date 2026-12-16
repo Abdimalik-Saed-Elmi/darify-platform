@@ -81,8 +81,22 @@ export function leaseState(row: { tenantIds: string[]; startDate: Date; endDate:
   return { tenantIds: [...row.tenantIds].sort(), startDate: iso(row.startDate) as string, endDate: iso(row.endDate), terminatedAt: iso(row.terminatedAt) };
 }
 
+/**
+ * The same JSON VALUE, whatever the order of each object's keys (#159). An event's facts come back from the
+ * database: MongoDB keeps the keys in the order they were written, but PostgreSQL's jsonb stores an object's keys
+ * re-ordered (shorter keys first). Comparing JSON.stringify output then saw a change where there was none, so on
+ * PostgreSQL every sync of a period wrote a CORRECTION, and an ended ownership or a terminated lease was recorded
+ * as a CORRECTION instead of OWNERSHIP_ENDED / LEASE_TERMINATED. Array order still counts.
+ */
+function canonicalJson(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(canonicalJson);
+  if (v && typeof v === "object" && !(v instanceof Date)) {
+    return Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, canonicalJson((v as Record<string, unknown>)[k])]));
+  }
+  return v;
+}
 function sameJson(a: unknown, b: unknown) {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return JSON.stringify(canonicalJson(a)) === JSON.stringify(canonicalJson(b));
 }
 
 /** Folds the events of ONE Unit into the current state of each source period on it (null = not on the screen). */
