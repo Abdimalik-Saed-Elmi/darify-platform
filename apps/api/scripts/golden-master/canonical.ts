@@ -151,8 +151,12 @@ function applySort(node: unknown, path: string[], rule: SortRule, at = ""): numb
   }
   const [head, ...rest] = path;
   if (head === "*") {
-    if (!Array.isArray(node)) return 0;
-    return node.reduce((n: number, el, i) => n + applySort(el, rest, rule, `${at}[${i}]`), 0);
+    if (Array.isArray(node)) return node.reduce((n: number, el, i) => n + applySort(el, rest, rule, `${at}[${i}]`), 0);
+    // #159 (R5): `*` also matches every value of an object, so a rule reaches outputs keyed by name.
+    if (node && typeof node === "object") {
+      return Object.keys(node as object).sort().reduce((n: number, k) => n + applySort((node as Record<string, unknown>)[k], rest, rule, `${at}[${JSON.stringify(k)}]`), 0);
+    }
+    return 0;
   }
   if (node && typeof node === "object" && head in (node as object)) {
     return applySort((node as Record<string, unknown>)[head], rest, rule, at);

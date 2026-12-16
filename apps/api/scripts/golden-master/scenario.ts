@@ -54,6 +54,24 @@ const OWNERSHIPS_SORT: SortRule = {
   },
 };
 
+/**
+ * Register entry R5 (#159): the Owner profile's Ownerships are ordered by startDate only, and most of the demo's
+ * Ownerships share one startDate. MongoDB returns those ties in insertion order; PostgreSQL in no defined order, so
+ * the same rows came back in a different order on the two arms. Under RUN.md's ruling "where MongoDB's own order
+ * cannot be reproduced, determinism wins" the canonical output orders the ties, as R4 does for the owner ledger.
+ */
+const OWNER_PROFILE_OWNERSHIPS_SORT: SortRule = {
+  register: "R5",
+  path: "*.body.data.ownerships",
+  describe:
+    "GET /owners/:ownerId orders Ownerships by startDate desc only (OwnerController.ts:199). Asserted; ties are ordered by Building name, Unit number, endDate, occupancyType",
+  primary: (el) => desc((el as { startDate: string }).startDate),
+  tie: (el) => {
+    const o = el as { unit: { unitNumber: string; building: { name: string } }; endDate: string | null; occupancyType: string | null };
+    return [o.unit.building.name, o.unit.unitNumber.padStart(8, " "), o.endDate ?? "", o.occupancyType ?? ""].join("|");
+  },
+};
+
 export async function runScenario(db: PrismaClient, log: (m: string) => void, net: NetworkGuard): Promise<Output[]> {
   const [{ DEMO_ADMIN_EMAIL, DEMO_COMPANY_EMAIL, DEMO_PHONE }, invoiceCtl, paymentCtl, ownerCtl, accountingCtl] = await Promise.all([
     import("../../src/prisma/demo-company"),
@@ -238,6 +256,7 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     endpoint: "GET /api/v1/admin/owners/:ownerId (every Owner), read before any occupancy reconcile",
     screen: "Owner profile header and Ownerships (stored Ownership.occupancyType, Unit fields)",
     value: ownerScreens,
+    sorts: [OWNER_PROFILE_OWNERSHIPS_SORT],
   });
   const shimUnits = ["Hodan Towers|101", "Hodan Towers|102", "Hodan Towers|201", "Bakara Plaza|G02", "Bakara Plaza|G03", "Bakara Plaza|G04", "Waberi Heights|301", "Waberi Heights|203", "Waberi Heights|305", "Waberi Heights|306"];
   const unitScreens: Record<string, Call> = {

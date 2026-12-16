@@ -201,6 +201,18 @@ async function main() {
     const omit = mergeOmit(FROZEN_RESPONSE_OMIT, translationAddedOmit(pgm.Prisma.dmmf.datamodel as never, MongoPrisma.dmmf.datamodel));
     base = new pgm.PrismaClient({ ...sharedPrismaClientOptions, omit, datasourceUrl: url }) as unknown as InstanceType<typeof PrismaClient>;
     engine = engineDefaults(frozen, buildModelInfo(pgm.Prisma.dmmf.datamodel.models, new Set(["cuid", "uuid", "auto"])));
+    /*
+     * Models that exist ON POSTGRESQL ONLY (the join tables the translation made of MongoDB's id lists, ticket 53)
+     * take their ids from the side range (controls.ts, as a --from-seed run's new models do). Their rows have no
+     * MongoDB counterpart, so drawing them from the main counter shifted every later id on this arm - and a value
+     * built from an id's tail (the WaafiPay reference `INV-<last 8 hex of the Invoice id>-...`) then differed
+     * between the arms although nothing about the Invoice did. With them on the side range both arms issue the
+     * same id to the same record.
+     */
+    const mongoModels = new Set(MongoPrisma.dmmf.datamodel.models.map((m) => m.name));
+    const postgresOnly = pgm.Prisma.dmmf.datamodel.models.map((m) => m.name).filter((m) => !mongoModels.has(m));
+    engine.setSideRangeModels(new Set(postgresOnly));
+    console.log(`  PostgreSQL-only models (side-range ids): ${postgresOnly.join(", ") || "none"}`);
   } else {
     base = new PrismaClient({ ...sharedPrismaClientOptions, datasources: { db: { url } } }) as unknown as InstanceType<typeof PrismaClient>;
     engine = engineDefaults(frozen);
