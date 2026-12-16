@@ -2,21 +2,21 @@
   "verdict": "PASS",
   "plants": [
     {
-      "removed": "financial_payment_company_id_gateway_reference_live_key",
-      "ownTest": "FinancialPayment (companyId, gatewayReference): one WaafiPay transaction, one live payment",
+      "removed": "financial_payment_company_id_gateway_reference_key",
+      "ownTest": "FinancialPayment (companyId, gatewayReference): one WaafiPay transaction, one payment, deleted or not",
       "ownTestStatus": "failed",
       "failed": [
-        "FinancialPayment (companyId, gatewayReference): one WaafiPay transaction, one live payment"
+        "FinancialPayment (companyId, gatewayReference): one WaafiPay transaction, one payment, deleted or not"
       ],
       "unexpectedFailures": [],
       "verdict": "RED AS REQUIRED"
     },
     {
-      "removed": "financial_payment_company_id_receipt_number_live_key",
-      "ownTest": "FinancialPayment (companyId, receiptNumber): no two live receipts of a Company share a number",
+      "removed": "financial_payment_company_id_receipt_number_key",
+      "ownTest": "FinancialPayment (companyId, receiptNumber): no two receipts of a Company share a number, deleted or not",
       "ownTestStatus": "failed",
       "failed": [
-        "FinancialPayment (companyId, receiptNumber): no two live receipts of a Company share a number",
+        "FinancialPayment (companyId, receiptNumber): no two receipts of a Company share a number, deleted or not",
         "isReceiptNumberTaken recognises the receipt-number index and not the gateway one"
       ],
       "unexpectedFailures": [],

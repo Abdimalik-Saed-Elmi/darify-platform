@@ -1,5 +1,5 @@
-baseline:  C:\Users\hp\AppData\Local\Temp\claude\s\599182558125\scratchpad\gm\mongo
-candidate: C:\Users\hp\AppData\Local\Temp\claude\s\599182558125\scratchpad\gm\postgres
+baseline:  C:\Users\hp\AppData\Local\Temp\claude\s\599182558125\scratchpad\f1-gm-out\mongo
+candidate: C:\Users\hp\AppData\Local\Temp\claude\s\599182558125\scratchpad\f1-gm-out\postgres
 
 file                                                            sha256 (baseline)                                                 result
 00-setup/actions.json                                           8275d96c3d4bf15bae9d43c56550fdac69e4618918b0cad27522f9fb6c2696bf  identical

@@ -17,12 +17,13 @@
     "notText": [],
     "sourceNotCollatedC": []
   },
-  "partialUniqueIndexes": {
+  "rawUniqueIndexes": {
     "verdict": "PASS",
     "expectedIndexes": 23,
-    "uniqueAndPartial": 23,
+    "expectedPartial": 22,
+    "asDeclared": 23,
     "missing": [],
-    "notUniquePartial": []
+    "notAsDeclared": []
   },
   "ddl": "C:\\dev\\wf1\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
   "ddlSha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
@@ -44,7 +45,7 @@
     },
     {
       "file": "0005_money_guards_partial_unique.sql",
-      "sha256": "8790d40d21a1d2e73e77e1a88358b165ce2710f94fbf4d3a528888df16771ed5",
+      "sha256": "7f50cfd324a5aed5a973a262cbc37a70724ed1665c15d5dc33d56efaf03309bb",
       "statements": 6
     }
   ],

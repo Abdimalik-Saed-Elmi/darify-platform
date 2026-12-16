@@ -1,12 +1,12 @@
 Golden-master run (postgres arm)
   database postgresql://***@localhost:5432/sukaan_golden_master_pg
-  output   C:\Users\hp\AppData\Local\Temp\claude\s\599182558125\scratchpad\gm\postgres
-  database re-created and migrated: 0001 baseline, 0002-0004 raw DDL (108.2s)
+  output   C:\Users\hp\AppData\Local\Temp\claude\s\599182558125\scratchpad\f1-gm-out\postgres
+  database re-created and migrated: 0001 baseline, 0002-0004 raw DDL (85.2s)
   PostgreSQL-only models (side-range ids): UtilityCompanyBuilding, UserUtilityCompany, PromoCodeCompany
   seeding demo Company at frozen now 2025-03-18T09:00:00.000Z
-(node:1076) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:18320) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-  seeded (100.4s): books start 2024-12-01, history December 2024, January 2025, February 2025
+  seeded (89.4s): books start 2024-12-01, history December 2024, January 2025, February 2025
   set-up: changes of Owner, fee settings, Management Charge rates
   unit and owner screens (ADR-018 shim responses, stored occupancy)
   invoice generation: manual invoice (Waberi Heights 305)
@@ -157,6 +157,6 @@ Golden-master run (postgres arm)
   journal lines: every line, natural keys
   posting-failure alarms
   engine defaults supplied: 4309 ids, 5471 audit stamps, 50 business 'now' stamps
-  wrote 30 outputs + manifest.json (245.1s total)
+  wrote 30 outputs + manifest.json (216.2s total)
   simulated provider calls: 6; refused outbound calls: 0
   leak check: no stored DateTime or harness id timestamp falls in the real run window, and every id is the harness's

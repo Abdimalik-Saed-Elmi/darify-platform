@@ -1,13 +1,12 @@
 Golden-master run (mongo arm)
   database mongodb://127.0.0.1:27117/sukaan_golden_master?replicaSet=rs0&directConnection=true
-  output   C:\Users\hp\AppData\Local\Temp\claude\s\599182558125\scratchpad\gm\mongo
+  output   C:\Users\hp\AppData\Local\Temp\claude\s\599182558125\scratchpad\f1-gm-out\mongo
   starting mongod on 127.0.0.1:27117 (dbpath C:\dev\wf1\apps\.mongo-harness)
-  rs.initiate()
-  database dropped and indexes pushed (42.0s)
+  database dropped and indexes pushed (41.2s)
   seeding demo Company at frozen now 2025-03-18T09:00:00.000Z
-(node:17888) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:19076) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-  seeded (68.6s): books start 2024-12-01, history December 2024, January 2025, February 2025
+  seeded (92.3s): books start 2024-12-01, history December 2024, January 2025, February 2025
   set-up: changes of Owner, fee settings, Management Charge rates
   unit and owner screens (ADR-018 shim responses, stored occupancy)
   invoice generation: manual invoice (Waberi Heights 305)
@@ -158,6 +157,6 @@ Golden-master run (mongo arm)
   journal lines: every line, natural keys
   posting-failure alarms
   engine defaults supplied: 4309 ids, 5471 audit stamps, 50 business 'now' stamps
-  wrote 30 outputs + manifest.json (180.1s total)
+  wrote 30 outputs + manifest.json (211.7s total)
   simulated provider calls: 6; refused outbound calls: 0
   leak check: no stored Date or ObjectId timestamp falls in the real run window

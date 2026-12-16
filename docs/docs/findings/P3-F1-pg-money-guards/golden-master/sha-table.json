@@ -1,7 +1,6 @@
 {
-  "canonicalFiles": 30,
-  "identical": 30,
-  "postgresOnly": [],
+  "filesIncludingManifest": 31,
+  "identical": 31,
   "rows": [
     {
       "file": "00-setup/actions.json",
@@ -152,6 +151,11 @@
       "file": "05-unit-and-owner-screens/units-and-owner-units.json",
       "mongo": "a74bba7de7f82b04d2d38202a1624bfc8ba7aa5398e67cee8946a64ea939cf60",
       "postgres": "a74bba7de7f82b04d2d38202a1624bfc8ba7aa5398e67cee8946a64ea939cf60"
+    },
+    {
+      "file": "manifest.json",
+      "mongo": "a86b99c37dbce27f0e3493d2a490b6ce2dd478ea9524328947de3c0f9cd08809",
+      "postgres": "a86b99c37dbce27f0e3493d2a490b6ce2dd478ea9524328947de3c0f9cd08809"
     }
   ]
 }
