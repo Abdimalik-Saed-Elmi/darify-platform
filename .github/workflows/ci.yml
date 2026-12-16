@@ -53,7 +53,10 @@ env:
 jobs:
   gate:
     name: Gates on real Postgres 16 and a mongod replica set
-    runs-on: [self-hosted, linux]
+    # GitHub-hosted again (owner decision, 16 Dec): the repository is public, standard hosted runners
+    # are free for public repositories, and GitHub advises never to run a public repository's jobs on a
+    # self-hosted runner (anyone can open a pull request). The WSL runner was a stopgap (13 Dec).
+    runs-on: ubuntu-24.04
     # 60, not 45 (owner decision, 15 Dec; #179): each test shard now runs one vitest worker
     # (VITEST_MAX_FORKS above), which makes Test longer; a first pnpm cache upload adds about
     # 10 minutes.
