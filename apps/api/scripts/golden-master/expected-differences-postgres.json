@@ -1,0 +1,4 @@
+{
+  "note": "#159: the files the golden master's PostgreSQL arm is EXPECTED to differ on from the MongoDB arm of the same commit. None. The two known differences of the first run were removed at their cause rather than recorded: (1) the WaafiPay reference INV-<last 8 hex of the Invoice id>- and the webhook signatures over it moved because PostgreSQL-only join-table models and 77 spurious UnitEvent CORRECTION rows drew ids from the main counter; the join tables now take side-range ids (run.ts) and the CORRECTIONs were a product bug (unit-history-rules.ts compared jsonb facts by key order), fixed. (2) The Owner profile's Ownerships tie on startDate; register R5 (scenario.ts) orders the ties in the canonical output. Any difference between the arms now fails the compare.",
+  "files": {}
+}
