@@ -23,6 +23,7 @@
  */
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
+import { withAddedCompanyId } from "@/lib/added-company-id";
 import { setBooksStartDate } from "@/services/books/accounting.service";
 import { linkExpenseCategory } from "@/services/books/books.service";
 import { postCashAndBankOpening, postTransfer } from "@/services/books/event-postings.service";
@@ -479,7 +480,7 @@ export async function seedDemoCompany(options: {
       data: { companyId: C, employeeId: e.id, basicSalary: s.basic, grossSalary: s.basic + (s.transport ? transport.amount : 0), effectiveFrom: cal.at(-6, 1), effectiveTo: null },
     });
     if (s.transport) {
-      await db.salaryStructureAllowance.create({ data: { salaryStructureId: structure.id, allowanceId: transport.id } });
+      await db.salaryStructureAllowance.create({ data: withAddedCompanyId({ salaryStructureId: structure.id, allowanceId: transport.id }, C) });
     }
     staff.push({ id: e.id, name: s.name });
   }
@@ -824,19 +825,22 @@ export async function seedDemoCompany(options: {
     });
     for (const line of lineData) {
       const created = await db.payrollLine.create({
-        data: {
-          payrollId: payroll.id,
-          employeeId: line.employeeId,
-          salaryStructureId: line.salaryStructureId,
-          basicSalary: line.basicSalary,
-          grossSalary: line.grossSalary,
-          totalAllowances: line.totalAllowances,
-          totalDeductions: line.totalDeductions,
-          advanceDeduction: line.advanceDeduction,
-          netSalary: line.netSalary,
-          allowanceBreakdown: line.allowanceBreakdown,
-          deductionBreakdown: line.deductionBreakdown,
-        },
+        data: withAddedCompanyId(
+          {
+            payrollId: payroll.id,
+            employeeId: line.employeeId,
+            salaryStructureId: line.salaryStructureId,
+            basicSalary: line.basicSalary,
+            grossSalary: line.grossSalary,
+            totalAllowances: line.totalAllowances,
+            totalDeductions: line.totalDeductions,
+            advanceDeduction: line.advanceDeduction,
+            netSalary: line.netSalary,
+            allowanceBreakdown: line.allowanceBreakdown,
+            deductionBreakdown: line.deductionBreakdown,
+          },
+          C,
+        ),
       });
       const name = staff.find((s) => s.id === line.employeeId)!.name;
       await run(async (tx) => {

@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
+import { withAddedCompanyId } from "@/lib/added-company-id";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {
@@ -247,19 +248,22 @@ export const createPayroll = async (req: Request, res: Response) => {
 
       for (const line of lineData) {
         await tx.payrollLine.create({
-          data: {
-            payrollId: created.id,
-            employeeId: line.employeeId,
-            salaryStructureId: line.salaryStructureId,
-            basicSalary: line.basicSalary,
-            grossSalary: line.grossSalary,
-            totalAllowances: line.totalAllowances,
-            totalDeductions: line.totalDeductions,
-            advanceDeduction: line.advanceDeduction,
-            netSalary: line.netSalary,
-            allowanceBreakdown: line.allowanceBreakdown,
-            deductionBreakdown: line.deductionBreakdown,
-          },
+          data: withAddedCompanyId(
+            {
+              payrollId: created.id,
+              employeeId: line.employeeId,
+              salaryStructureId: line.salaryStructureId,
+              basicSalary: line.basicSalary,
+              grossSalary: line.grossSalary,
+              totalAllowances: line.totalAllowances,
+              totalDeductions: line.totalDeductions,
+              advanceDeduction: line.advanceDeduction,
+              netSalary: line.netSalary,
+              allowanceBreakdown: line.allowanceBreakdown,
+              deductionBreakdown: line.deductionBreakdown,
+            },
+            companyId,
+          ),
         });
       }
 

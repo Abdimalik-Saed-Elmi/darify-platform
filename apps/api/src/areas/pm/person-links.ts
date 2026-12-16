@@ -8,6 +8,7 @@ import {
   updatePersonIdentity,
 } from "@/areas/core/person.service";
 import { normaliseEmail } from "@/areas/pm/person-backfill-rules";
+import { usePostgres } from "@/lib/db-provider";
 
 /**
  * Property Management's side of the Person link (Phase 0 step 5; ADR-003, ADR-024, ADR-026).
@@ -39,6 +40,13 @@ const tenantIdentitySelect = {
 
 async function setTenantPersonId(db: Db, tenantId: string, personId: string) {
   // Raw, so the link does not bump Tenant.updatedAt (it is not a business change).
+  if (usePostgres) {
+    // #190: the same single-column write on PostgreSQL. Prisma's @updatedAt is set by the client, so a
+    // raw UPDATE leaves updated_at alone exactly as MongoDB's raw $set does.
+    await (db as unknown as { $executeRaw: (q: TemplateStringsArray, ...v: unknown[]) => Promise<number> })
+      .$executeRaw`UPDATE "tenant" SET "person_id" = ${personId} WHERE "id" = ${tenantId}`;
+    return;
+  }
   await db.$runCommandRaw({
     update: "Tenant",
     updates: [{ q: { _id: { $oid: tenantId } }, u: { $set: { personId: { $oid: personId } } } }],
