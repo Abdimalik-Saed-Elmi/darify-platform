@@ -1,0 +1,45 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27827 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 1c726c97dacbd4e13ab5a488e42e88fb4061b254 DIRTY (19 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4997
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/6afd5936cb73743928a01e31/chain 201 95.529ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 200 53.474ms
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/6afd5936cb73743928a01e38/chain 201 75.910ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22addd7e4ae6714714b03f 200 51.349ms
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/6afd5936cb73743928a01e3e/chain 201 109.775ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22ade37e4ae6714714b042 200 51.723ms
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/6afd5937cb73743928a01e44/chain 201 43.199ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22ade77e4ae6714714b045 200 38.703ms
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/6afd5937cb73743928a01e4a/chain 201 126.295ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22adec7e4ae6714714b047 200 37.458ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 27.232ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 27.937ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 404 26.010ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 19.963ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 14.389ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 11.908ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 18.845ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 18.317ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 20.075ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 20.308ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 20.210ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 18.087ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 17.925ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 54.491ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 400 30.694ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 401 0.490ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 401 2.059ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 401 2.168ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.212ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 401 0.748ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 401 6.839ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 6.688ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 500 1.489ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 6.380ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 8.911ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 14.517ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 5.686ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 19.467ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 15.686ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 18.505ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/6b22add97e4ae6714714b03c 403 11.361ms

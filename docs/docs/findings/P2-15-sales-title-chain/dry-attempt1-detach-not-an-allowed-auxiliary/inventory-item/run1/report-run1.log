@@ -1,0 +1,1 @@
+p2-write-comparator: CANNOT ANSWER - scenario refuse-a-day-inside-a-closed-period sends POST /api/v1/admin/sales/units/:unitId/inventory-item/detach: neither POST /api/v1/admin/sales/units/:unitId/inventory-item nor an auxiliary request bindings.ts allows

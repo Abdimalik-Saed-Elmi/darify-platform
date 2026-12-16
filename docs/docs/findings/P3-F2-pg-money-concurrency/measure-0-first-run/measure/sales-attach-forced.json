@@ -1,0 +1,105 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "attachment": {
+        "id": "cmxqfxkn20000up648j3mawev",
+        "companyId": "000000000000000000000c0f",
+        "buildingId": "000000000000000000000b00",
+        "effectiveFrom": "2026-01-01T00:00:00.000Z",
+        "effectiveTo": null,
+        "ownerPersonId": "000000000000000000000d50",
+        "sellMode": "UNIT_BY_UNIT",
+        "capacity": "PRINCIPAL",
+        "costMinor": null,
+        "askingPriceMinor": null,
+        "currency": "USD",
+        "offerTerms": null,
+        "description": null,
+        "viewingArrangements": null,
+        "openSlot": "OPEN",
+        "attachedByUserId": null,
+        "detachedByUserId": null,
+        "createdAt": "2026-12-16T18:05:08.415Z",
+        "updatedAt": "2026-12-16T18:05:08.415Z",
+        "ownerOrigin": "RECORDED"
+      },
+      "attachedUnitIds": [
+        "00000000000000000000a001",
+        "00000000000000000000a002"
+      ],
+      "alreadyInSalesUnitIds": []
+    }
+  },
+  "b": {
+    "ok": false,
+    "error": {
+      "name": "PrismaClientKnownRequestError",
+      "code": "P2002",
+      "meta": {
+        "modelName": "SalesBuildingAttachment",
+        "target": [
+          "company_id",
+          "building_id",
+          "open_slot"
+        ]
+      },
+      "message": "→ 98     db.salesBuildingAttachment.create( | Unique constraint failed on the fields: (`company_id`,`building_id`,`open_slot`)"
+    },
+    "thrown": {
+      "name": "PrismaClientKnownRequestError",
+      "code": "P2002",
+      "meta": {
+        "modelName": "SalesBuildingAttachment",
+        "target": [
+          "company_id",
+          "building_id",
+          "open_slot"
+        ]
+      },
+      "message": "→ 98     db.salesBuildingAttachment.create( | Unique constraint failed on the fields: (`company_id`,`building_id`,`open_slot`)"
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 1
+  },
+  "options": {
+    "A": [
+      {
+        "maxWait": 10000,
+        "timeout": 60000
+      }
+    ],
+    "B": [
+      {
+        "maxWait": 10000,
+        "timeout": 60000
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2002",
+        "meta": {
+          "modelName": "SalesBuildingAttachment",
+          "target": [
+            "company_id",
+            "building_id",
+            "open_slot"
+          ]
+        },
+        "message": "→ 98     db.salesBuildingAttachment.create( | Unique constraint failed on the fields: (`company_id`,`building_id`,`open_slot`)"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "periods": 1,
+    "items": 2,
+    "unitEvents": 2
+  }
+}

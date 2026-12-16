@@ -1,0 +1,48 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27827 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 1c726c97dacbd4e13ab5a488e42e88fb4061b254 DIRTY (19 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4997
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5936cb73743928a01e31/inventory-item 201 142.089ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5936cb73743928a01e38/inventory-item 201 269.563ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5936cb73743928a01e3e/inventory-item 201 97.007ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5936cb73743928a01e31/inventory-item 409 20.363ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e44/inventory-item 201 71.517ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e44/inventory-item/detach 200 86.275ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e44/inventory-item 409 27.092ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5938cb73743928a01e8d/inventory-item 404 29.421ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError add the unit to sales inventory:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w194\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w194\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e50/inventory-item 500 49.573ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 14.081ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 12.409ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 400 14.735ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 401 0.966ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 401 1.799ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 401 1.412ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.764ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 401 1.329ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 401 6.282ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 5.537ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 500 1.754ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 6.449ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 15.282ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 16.358ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 7.169ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 16.183ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 19.590ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 18.489ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e62/inventory-item 403 17.600ms

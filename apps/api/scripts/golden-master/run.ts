@@ -343,9 +343,13 @@ async function main() {
   const unknown: string[] = [];
   const labelled = new Set<string>();
   const collectionOf = (label: string) => label.slice(0, label.lastIndexOf("#"));
-  const known = new Set([...labels.values()].map(collectionOf));
+  // F3 (review L3): a core output is canonicalised with the labels as the CORE scenario left them, so an appended step
+  // that creates or hard-deletes a record cannot move an R1 ordinal in the 31 core files; a step's own outputs use the
+  // labels after every step. With no step registered coreLabels is null and both are the one reading, as before.
+  const coreOrAll = coreLabels ?? labels;
+  const known = new Set([...coreOrAll.values()].map(collectionOf));
   for (const o of outputs) {
-    const { json, report } = canonicalize(o.value, labels, o.sorts ?? [], FROZEN_NOW_ISO);
+    const { json, report } = canonicalize(o.value, o.extension ? labels : coreOrAll, o.sorts ?? [], FROZEN_NOW_ISO);
     unknown.push(...report.unknownIds.map((id) => `${o.file}: ${id}`));
     if (!o.extension) for (const m of json.matchAll(/\b([A-Za-z][A-Za-z0-9_]*)#\d+\b/g)) if (known.has(m[1])) labelled.add(m[1]);
     const file = path.join(OUT, o.file);
@@ -367,7 +371,7 @@ async function main() {
   // the outputs never reference (a Phase 0 step's new collections, the audit log) are not listed, so
   // a backfill that writes only to them leaves the manifest unchanged.
   const counts = new Map<string, number>();
-  for (const l of (coreLabels ?? labels).values()) counts.set(collectionOf(l), (counts.get(collectionOf(l)) ?? 0) + 1);
+  for (const l of coreOrAll.values()) counts.set(collectionOf(l), (counts.get(collectionOf(l)) ?? 0) + 1);
   manifest.documentCounts = Object.fromEntries([...labelled].sort().map((c) => [c, counts.get(c) ?? 0]));
   fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 

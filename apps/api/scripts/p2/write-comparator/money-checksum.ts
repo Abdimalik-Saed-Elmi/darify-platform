@@ -125,8 +125,24 @@ export function moneyChecksumSql(model: string, opts: { key?: readonly string[];
   );
 }
 
+/**
+ * A number as PostgreSQL prints a float8 (`col::text`, extra_float_digits 1, the default since 12): the shortest
+ * round-trip digits - the same digits JavaScript's String() picks - but in exponent form when the decimal exponent is
+ * below -4 or at least 15 (DBL_DIG), with a sign and at least two exponent digits (`1e-07`, `5e-05`, `1e+15`), and
+ * `-0` for negative zero. String() alone writes `1e-7`, `0.00005`, `1000000000000000` and `0`, so a stored 0.00005 or
+ * -0 would read unequal on the two arms though the number is the same. NaN and the infinities print alike.
+ */
+export function pgFloat8Text(n: number): string {
+  if (Object.is(n, -0)) return "-0";
+  if (!Number.isFinite(n)) return String(n);
+  const [mantissa, exp] = n.toExponential().split("e");
+  const e = Number(exp);
+  if (e < -4 || e >= 15) return `${mantissa}e${e < 0 ? "-" : "+"}${String(Math.abs(e)).padStart(2, "0")}`;
+  return String(n);
+}
+
 /** A value as its database's own text, for a line. */
-const own = (v: unknown): string => (v === null || v === undefined ? "null" : String(v));
+const own = (v: unknown): string => (v === null || v === undefined ? "null" : typeof v === "number" ? pgFloat8Text(v) : String(v));
 
 /** The MongoDB side: one row's line. `key` are values prepended to it (the PostgreSQL side's `key`, read here). */
 export function moneyChecksumLine(model: string, doc: Readonly<Record<string, unknown>>, key: readonly unknown[] = [], map: Readonly<Record<string, MoneyChecksumTable>> = MONEY_CHECKSUM_TABLES): string {

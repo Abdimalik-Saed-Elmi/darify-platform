@@ -1,0 +1,137 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "cmxqhr6cu0001upc0nxz0gn3a",
+          "amount": 100,
+          "billedAmount": 100,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 0,
+          "allocatedDeposit": 0,
+          "allocatedWater": 100,
+          "allocatedElectricity": 0,
+          "allocatedWaste": 0,
+          "receiptNumber": "F2-R-1",
+          "paymentMonth": "2026-12",
+          "paymentPeriod": null,
+          "paidAt": "2026-12-16T09:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-16T18:56:09.198Z",
+          "updatedAt": "2026-12-16T18:56:09.198Z",
+          "companyId": "0000000000000000000c0f2a",
+          "invoiceId": "00000000000000000001a001",
+          "tenantId": "000000000000000000007e4a",
+          "unitId": null,
+          "leaseId": null,
+          "accountId": "000000000000000000acc002",
+          "paymentMethodId": "000000000000000000003e7d",
+          "recordedById": "0000000000000000000005e4",
+          "tenant": {
+            "id": "000000000000000000007e4a",
+            "displayName": null,
+            "contactEmail": null,
+            "contactPhone": null
+          },
+          "unit": null,
+          "account": {
+            "id": "000000000000000000acc002",
+            "name": "F2 till 2",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000003e7d",
+            "name": "Cash"
+          },
+          "invoice": {
+            "id": "00000000000000000001a001",
+            "invoiceNumber": "INV-F2-1",
+            "totalAmount": 100,
+            "balance": 0,
+            "status": "PAID",
+            "paidAmount": 100,
+            "rentAmount": 0,
+            "securityDepositAmount": null,
+            "includesSecurityDeposit": false,
+            "waterAmount": 100,
+            "electricityAmount": null,
+            "wasteAmount": null
+          },
+          "recordedBy": null,
+          "ownerAccount": null
+        },
+        "message": "Payment recorded"
+      }
+    }
+  },
+  "b": {
+    "ok": true,
+    "value": {
+      "status": 400,
+      "body": {
+        "success": false,
+        "error": "This would pay 200.00 of water on INV-F2-1, which billed only 100.00. Put the amount on the charges still owed (e.g. rent) instead."
+      }
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "Invoice"
+        },
+        "message": "→ 103 return db.invoice.update( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      },
+      {
+        "name": "JournalRuleError",
+        "message": "This would pay 200.00 of water on INV-F2-1, which billed only 100.00. Put the amount on the charges still owed (e.g. rent) instead."
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "invoice": {
+      "paid_amount": 100,
+      "balance": 0,
+      "status": "PAID"
+    },
+    "payments": {
+      "n": 1,
+      "sum": 100
+    },
+    "cash": 100
+  }
+}

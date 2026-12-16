@@ -19,9 +19,8 @@ export const salesController = makeSalesController({ readEncumbrance: (unit) => 
 const router = Router();
 router.use(requireModule("sales"));
 
-router.get("/units/:unitId/inventory-items", salesController.listInventory);
-router.post("/units/:unitId/inventory-item", salesController.attachInventory);
-router.post("/units/:unitId/inventory-item/detach", salesController.detachInventory);
+// #194 (P2-15): a Unit's inventory periods, its attach and its detach are NestJS's (areas/sales/title-chain), behind this
+// same switch in src/routes/nest/ported-routes.ts.
 
 // Brief 16 (contract 3.1): the Building in sales. #110 (P2-12): its periods read, its end and the building title chain
 // and evidence are NestJS's (areas/sales/building-door); the attach and its amendment write money and stay here.

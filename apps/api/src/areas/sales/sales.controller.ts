@@ -10,7 +10,7 @@ import { BuildingRoleRuleError } from "@/areas/core/building-roles";
 import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/areas/core/building-owner";
 import { resolveBuildingOwner } from "@/areas/core/building-owner.service";
 import { attachSalesBuilding, SalesBuildingRuleError, updateSalesBuildingAttachment } from "@/areas/sales/building-attachment.service";
-import { attachInventoryItem, detachInventoryItem, InventoryItemRuleError, listInventoryItemPeriods } from "@/areas/sales/inventory-item.service";
+import { InventoryItemRuleError } from "@/areas/sales/inventory-item.service";
 import { ListingRuleError } from "@/areas/sales/listing-rules";
 import {
   createListing,
@@ -25,8 +25,6 @@ import {
 import {
   buildingAttachmentUpdateSchema,
   buildingAttachSchema,
-  inventoryAttachSchema,
-  inventoryDetachSchema,
   listingCreateSchema,
   listingListQuerySchema,
   listingStateSchema,
@@ -108,50 +106,7 @@ const BULK_TX = { maxWait: 10_000, timeout: 60_000 };
 export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbranceReader } = {}) {
   const read = deps.readEncumbrance;
 
-  /** POST /sales/units/:unitId/inventory-item */
-  const attachInventory = async (req: Request, res: Response) => {
-    try {
-      const companyId = getCompanyIdOrRespond(req, res);
-      if (!companyId) return;
-      const parsed = inventoryAttachSchema.safeParse(req.body ?? {});
-      if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
-      const row = await prisma.$transaction((tx) =>
-        attachInventoryItem(tx, { companyId, unitId: req.params.unitId, effectiveFrom: parsed.data.effectiveFrom ?? new Date(), byUserId: who(req).id }),
-      );
-      await audit(req, companyId, "CREATE", "SALES_INVENTORY_ITEM", row.id, row, "Unit added to sales inventory");
-      return res.status(201).json({ success: true, data: row });
-    } catch (e) {
-      return fail(res, e, "add the unit to sales inventory");
-    }
-  };
-
-  /** POST /sales/units/:unitId/inventory-item/detach */
-  const detachInventory = async (req: Request, res: Response) => {
-    try {
-      const companyId = getCompanyIdOrRespond(req, res);
-      if (!companyId) return;
-      const parsed = inventoryDetachSchema.safeParse(req.body ?? {});
-      if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
-      const row = await prisma.$transaction((tx) =>
-        detachInventoryItem(tx, { companyId, unitId: req.params.unitId, effectiveTo: parsed.data.effectiveTo ?? new Date(), byUserId: who(req).id }),
-      );
-      await audit(req, companyId, "UPDATE", "SALES_INVENTORY_ITEM", row.id, row, "Unit taken out of sales inventory");
-      return res.status(200).json({ success: true, data: row });
-    } catch (e) {
-      return fail(res, e, "take the unit out of sales inventory");
-    }
-  };
-
-  /** GET /sales/units/:unitId/inventory-items: every period, closed ones included. */
-  const listInventory = async (req: Request, res: Response) => {
-    try {
-      const companyId = getCompanyIdOrRespond(req, res);
-      if (!companyId) return;
-      return res.status(200).json({ success: true, data: await listInventoryItemPeriods(prisma, companyId, req.params.unitId) });
-    } catch (e) {
-      return fail(res, e, "list sales inventory");
-    }
-  };
+  // #194 (P2-15): a Unit's inventory periods, its attach and its detach moved to NestJS (src/areas/sales/title-chain).
 
   /** POST /sales/buildings/:buildingId/attachment: opens the period and puts the building's units into inventory. */
   const attachBuilding = async (req: Request, res: Response) => {
@@ -289,5 +244,5 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
     }
   };
 
-  return { attachInventory, detachInventory, listInventory, attachBuilding, updateBuildingAttachment, create, list, getOne, update, changeState };
+  return { attachBuilding, updateBuildingAttachment, create, list, getOne, update, changeState };
 }

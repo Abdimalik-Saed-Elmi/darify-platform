@@ -1,0 +1,37 @@
+{
+  "round": "3: origin/main c266a474 merged (#199, #201 sales title chain); review L1 and L3; module-switch-proof fixed",
+  "verdict": "PASS",
+  "ciFailureFound": {
+    "run": "49898910433 attempt 3, job Gates, shard rest-3-of-4",
+    "test": "src/routes/admin/module-switch-proof.test.ts > the enumeration ... > only the switched route files, the handover and the Unit's history import assoc or sales code (static scan of src)",
+    "why": "its pinned list of files importing assoc/sales code named src/routes/nest/ported-routes.ts; after the split the importer is src/routes/nest/binders/business-doors.ts (and, after #201, binders/sales-title.ts)",
+    "fix": "the list names the two binders; comment says why"
+  },
+  "salesTitleBinder": "src/routes/nest/binders/sales-title.ts, composed by the root at #201's own positions (not APPENDED_BINDERS: appending would reorder it against maintenance and the reference lists, and the dump would not be identical)",
+  "routeStack": {
+    "before": "route-stack/before-main-c266a474.json (main c266a474's ported-routes.ts placed at the merged head)",
+    "after": "route-stack/after-merged-head.json",
+    "sha256": "93766ae3a9c7e8754b29cf808ac720da480e60b35667672fad16b92bf92e43ca",
+    "identical": true,
+    "dumpExitCodes": { "before": 0, "after": 0 }
+  },
+  "goldenMaster": {
+    "baseline": "main c59b9e7b outputs (../golden-master/main-*.log)",
+    "mongoMainVsHead": { "exit": 0, "identical": "31/31" },
+    "postgresMainVsHead": { "exit": 0, "identical": "31/31" },
+    "headMongoVsPostgresJudged": { "exit": 0, "registeredDifferences": 0 }
+  },
+  "L3": {
+    "how": "a throwaway step (f3-demo-step-l3.ts) that hard-deletes the core scenario's first Invoice and raises a new one, MongoDB arm",
+    "fixed": { "run": 0, "compare": 0, "result": "31/31 files identical; 3 added by appended steps" },
+    "controlWithoutL3": { "run": 1, "compare": 1, "result": "17/31 files identical; 14 differ (and the run refuses an ObjectId in a core output that no longer matches a record)" },
+    "registryRestored": true
+  },
+  "L1": "pgFloat8Text in money-checksum.ts: PostgreSQL float8 text (exponent form when exponent < -4 or >= 15, signed, >= 2 digits; -0); 20 cases in money-checksum.test.ts",
+  "gates": {
+    "tscApiSrc": 0,
+    "tscGoldenMaster": 0,
+    "targetedVitest": { "exit": 0, "report": "targeted-vitest.json", "suites": 110, "tests": 333, "passed": 331, "failed": 0, "skipped": 2, "files": "src/architecture, src/routes (all, incl. admin/module-switch-proof.test.ts), src/gateway/sales-title-handover.test.ts, src/gateway/business-doors-handover.test.ts, scripts/golden-master, money-checksum.test.ts, golden-master compare/canonical" },
+    "eslintChangedFiles": { "exit": 1, "note": "every finding is on a line identical on main c266a474: scenario.ts:415 balanceOf, architecture.test.ts:235 ternary, module-switch-proof.test.ts:36 (x3) and :155" }
+  }
+}

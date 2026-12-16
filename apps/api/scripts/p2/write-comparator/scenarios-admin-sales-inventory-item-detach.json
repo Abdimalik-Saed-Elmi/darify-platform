@@ -1,0 +1,1246 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "SalesInventoryItem": [
+      "unitId",
+      "effectiveFrom"
+    ],
+    "UnitEvent": [
+      "unitId",
+      "type",
+      "sourceKind",
+      "sourceRef"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "detach-on-a-day",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-11-01"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "detach-now",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "no day: the period closes now (the frozen clock)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "102"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-11-01"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "102"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 200
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an-array-body-is-read-as-an-empty-body",
+      "covers": [],
+      "why": "an array body is read as {}: 200, the period closes now (pins validation:body:not-an-object, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "103"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-11-01"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "103"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 200
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-not-in-inventory",
+      "covers": [],
+      "why": "Unit 104 was never put into sales inventory (pins handler:not-attached-409)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "104"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 409,
+            "code": "NOT_ATTACHED"
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-already-out-of-inventory",
+      "covers": [],
+      "why": "Unit 101's period was closed by the first scenario (pins handler:already-detached-409)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-25"
+          },
+          "expect": {
+            "status": 409,
+            "code": "ALREADY_DETACHED"
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-day-before-the-period-began",
+      "covers": [],
+      "why": "pins handler:detach-before-attach-409",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-11-01"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-10-01"
+          },
+          "expect": {
+            "status": 409,
+            "code": "DETACH_BEFORE_ATTACH"
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-unit-deleted",
+      "covers": [],
+      "why": "Unit 404 (unique fixture-wide, so a setup edit can name it by number alone) is soft-deleted by a setup edit on both arms (pins handler:unit-deleted-404)",
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        },
+        {
+          "model": "Unit",
+          "where": {
+            "unitNumber": "404"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "404"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 404,
+            "code": "UNIT_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "the fault holds for every request of the scenario: the auxiliary attach writes its period and its own audit write fails (500), then the close commits in its transaction, THEN createAuditLog fails: 500, the period stays closed, no audit row (pins handler:audit-write-fails-after-row)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "202"
+              }
+            }
+          },
+          "body": {
+            "effectiveFrom": "2026-11-01"
+          },
+          "expect": {
+            "status": 500
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "202"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-sales-suspended-before-validation",
+      "covers": [],
+      "why": "the fixture's sales Entitlement is suspended: the sales Module switch refuses before the body is read",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": {}
+          },
+          "expect": {
+            "status": 403,
+            "code": "MODULE_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "why": "the role 403 comes before the invalid body's 400 (owner ruling 6 Dec)",
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": {}
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-effectiveTo-wrong-type",
+      "covers": [
+        "validation:effectiveTo:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "301"
+              }
+            }
+          },
+          "body": {
+            "effectiveTo": "2026-11-20"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

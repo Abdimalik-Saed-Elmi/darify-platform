@@ -1,0 +1,4 @@
+tsc-src 0
+tsc-gm 0
+tests 0
+eslint 1

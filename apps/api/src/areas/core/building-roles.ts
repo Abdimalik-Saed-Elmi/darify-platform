@@ -79,7 +79,12 @@ export function isOpenSlotConflict(err: unknown): boolean {
   const raw = e.meta?.target;
   const target = Array.isArray(raw) ? raw.join("_") : typeof raw === "string" ? raw : "";
   const namesSlot = /openSlot/.test(target) || /openSlot/.test(message);
-  return namesSlot && (e.code === "P2002" || /E11000|Unique constraint/i.test(message));
+  if (namesSlot && (e.code === "P2002" || /E11000|Unique constraint/i.test(message))) return true;
+  // F2: PostgreSQL's P2002 names the COLUMNS, ["company_id", "building_id", "open_slot"] (measured), not the
+  // field or MongoDB's index name, so the test above answered false and a second tick was a 500, not
+  // ALREADY_ATTACHED. On MongoDB this adds nothing: its P2002 target is the index NAME, a string. (Spelled here,
+  // not through lib/unique-violation.ts: core may not import platform.)
+  return e.code === "P2002" && Array.isArray(raw) && raw.map(String).includes("open_slot");
 }
 
 /** Effective dates are calendar days: the UTC midnight of the day given (as assoc's `toUtcDay`). */

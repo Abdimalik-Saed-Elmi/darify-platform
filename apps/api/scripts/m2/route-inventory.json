@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-16T14:01:40.495Z",
+  "takenAt": "2026-12-16T18:57:30.998Z",
   "totals": {
-    "registrations": 883,
+    "registrations": 877,
     "byMethod": {
       "GET": 452,
-      "POST": 272,
+      "POST": 267,
       "PUT": 83,
       "DELETE": 57,
-      "PATCH": 19
+      "PATCH": 18
     },
     "reads": 452,
-    "writes": 431,
+    "writes": 425,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1136,7 +1136,6 @@
     "PATCH /api/v1/admin/pos/products/:productId/batches/:batchId/cost",
     "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
     "PATCH /api/v1/admin/sales/listings/:listingId",
-    "PATCH /api/v1/admin/sales/title/chains/:chainId",
     "PATCH /api/v1/admin/users/:userId/status",
     "PATCH /api/v1/admin/users/:userId/two-factor",
     "PATCH /api/v1/global/company/toggle-status/:id",
@@ -1263,13 +1262,8 @@
     "POST /api/v1/admin/sales/deals/:dealId/withdraw",
     "POST /api/v1/admin/sales/listings",
     "POST /api/v1/admin/sales/listings/:listingId/state",
-    "POST /api/v1/admin/sales/title/chains/:chainId/evidence",
-    "POST /api/v1/admin/sales/title/chains/:chainId/links",
     "POST /api/v1/admin/sales/title/deals/:dealId/double-sale",
     "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
-    "POST /api/v1/admin/sales/title/units/:unitId/chain",
-    "POST /api/v1/admin/sales/units/:unitId/inventory-item",
-    "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach",
     "POST /api/v1/admin/settings/company-profile/logo",
     "POST /api/v1/admin/settings/email-templates",
     "POST /api/v1/admin/settings/email-templates/:id/activate",
@@ -1838,6 +1832,61 @@
       "route": "POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/title/chains/:chainId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PATCH /api/v1/admin/sales/title/chains/:chainId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/title/chains/:chainId/completeness",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/title/chains/:chainId/evidence",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/title/chains/:chainId/links",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/title/rules",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/title/units/:unitId/chain",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/title/units/:unitId/chain",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/units/:unitId/inventory-item",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/sales/units/:unitId/inventory-items",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/admin/suppliers",

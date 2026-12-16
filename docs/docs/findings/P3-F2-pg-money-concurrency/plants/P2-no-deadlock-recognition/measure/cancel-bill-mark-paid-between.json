@@ -1,0 +1,15 @@
+{
+  "reply": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "code": "BILL_ALREADY_PAID",
+      "error": "This bill was recorded as paid a moment ago, so it cannot be cancelled. Nothing was changed. Undoing a paid bill is a refund, not a cancel."
+    }
+  },
+  "row": {
+    "status": "PAID",
+    "is_voided": false,
+    "paid_reference": "THE-OTHER-RECEIPT"
+  }
+}

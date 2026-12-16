@@ -1,0 +1,162 @@
+Golden-master run (mongo arm)
+  database mongodb://127.0.0.1:27317/sukaan_golden_master?replicaSet=rs0&directConnection=true
+  output   <scratch>\f3-gm\l3-fixed-mongo
+  database dropped and indexes pushed (20.5s)
+  seeding demo Company at frozen now 2025-03-18T09:00:00.000Z
+(node:15476) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  seeded (97.8s): books start 2024-12-01, history December 2024, January 2025, February 2025
+  set-up: changes of Owner, fee settings, Management Charge rates
+  unit and owner screens (ADR-018 shim responses, stored occupancy)
+  invoice generation: manual invoice (Waberi Heights 305)
+  invoice generation: bulk preview + bulk generate (Hodan Towers, Bakara Plaza, back rent on Waberi Heights 306), auto-generate (rest)
+  payment allocation: scripted payments
+  payment cancellation, WaafiPay (simulated provider, webhook), refund
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mInitiating WaafiPay purchase for company 67d936100000000000000001: INV-00000e11-m8e9j1c0, Amount: 1100 USD[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay response for INV-00000e11-m8e9j1c0:[0m
+[90m{
+  "schemaVersion": "1.0",
+  "timestamp": "2025-03-18 09:00:00.000",
+  "responseId": "SIM",
+  "responseCode": "2001",
+  "errorCode": "0",
+  "responseMsg": "RCS_SUCCESS",
+  "params": {
+    "state": "PENDING",
+    "referenceId": "INV-00000e11-m8e9j1c0"
+  }
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay webhook received[0m
+[90m{
+  "companyId": "67d936100000000000000001",
+  "event": "authorization",
+  "status": "APPROVED",
+  "referenceId": "INV-00000e11-m8e9j1c0",
+  "eventId": "evt-sim-0001",
+  "userAgent": ""
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay payment finalized: INV-00000e11-m8e9j1c0 → 67d936100000000000001032[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay webhook duplicate event acknowledged[0m
+[90m{
+  "companyId": "67d936100000000000000001",
+  "eventId": "evt-sim-0001"
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay webhook received[0m
+[90m{
+  "companyId": "67d936100000000000000001",
+  "event": "authorization",
+  "status": "APPROVED",
+  "referenceId": "INV-00000e11-m8e9j1c0",
+  "eventId": "evt-sim-0002",
+  "userAgent": ""
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mInitiating WaafiPay purchase for company 67d936100000000000000001: INV-00000f11-m8e9j1c0, Amount: 200 USD[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay response for INV-00000f11-m8e9j1c0:[0m
+[90m{
+  "schemaVersion": "1.0",
+  "timestamp": "2025-03-18 09:00:00.000",
+  "responseId": "SIM",
+  "responseCode": "2001",
+  "errorCode": "0",
+  "responseMsg": "RCS_SUCCESS",
+  "params": {
+    "state": "APPROVED",
+    "transactionId": "WP-SIM-0002",
+    "referenceId": "INV-00000f11-m8e9j1c0"
+  }
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay payment finalized: INV-00000f11-m8e9j1c0 → 67d93610000000000000103d[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mInitiating WaafiPay reversal for company 67d936100000000000000001: transactionId=WP-SIM-0002[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay reversal response for WP-SIM-0002:[0m
+[90m{
+  "schemaVersion": "1.0",
+  "timestamp": "2025-03-18 09:00:00.000",
+  "responseId": "SIM",
+  "responseCode": "2001",
+  "errorCode": "0",
+  "responseMsg": "RCS_SUCCESS",
+  "params": {
+    "state": "APPROVED",
+    "transactionId": "WP-SIM-0002"
+  }
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay payment refunded: 67d93610000000000000103d[0m
+  Owner Invoices: drafts, preview, generate, detail for March 2025
+  Owner Invoice payment from the balance: cancel
+  WaafiPay M1 probes: webhook amount mismatch; approval after a staff cancel
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mInitiating WaafiPay purchase for company 67d936100000000000000001: INV-00000f15-m8e9j1c0, Amount: 100 USD[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay response for INV-00000f15-m8e9j1c0:[0m
+[90m{
+  "schemaVersion": "1.0",
+  "timestamp": "2025-03-18 09:00:00.000",
+  "responseId": "SIM",
+  "responseCode": "2001",
+  "errorCode": "0",
+  "responseMsg": "RCS_SUCCESS",
+  "params": {
+    "state": "PENDING",
+    "referenceId": "INV-00000f15-m8e9j1c0"
+  }
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay webhook received[0m
+[90m{
+  "companyId": "67d936100000000000000001",
+  "event": "authorization",
+  "status": "APPROVED",
+  "referenceId": "INV-00000f15-m8e9j1c0",
+  "eventId": "evt-sim-0009",
+  "userAgent": ""
+}[0m
+[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31m[WAAFI_AMOUNT_MISMATCH] INV-00000f15-m8e9j1c0: the webhook reports 1 USD, the transaction is 100 USD; no payment recorded[0m
+[31m{
+  "companyId": "67d936100000000000000001"
+}[0m
+[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=67d936100000000000000001 operation=WAAFI_APPROVAL_REFUSED source=WAAFI_PAY_TRANSACTION:INV-00000f15-m8e9j1c0 error=AMOUNT_MISMATCH: Approval webhook reports 1 USD, the transaction is 100 USD; no payment recorded. Check with WaafiPay what was taken.[0m
+[31mAMOUNT_MISMATCH: Approval webhook reports 1 USD, the transaction is 100 USD; no payment recorded. Check with WaafiPay what was taken.
+    at recordRefusedApproval (C:\dev\wf3\apps\api\src\services\financial\waafi-invoice-payment.service.ts:101:12)
+    at handleWaafiPayHppWebhook (C:\dev\wf3\apps\api\src\services\financial\waafi-invoice-payment.service.ts:1878:11)
+    at async waafiPayCallbackWebhook (C:\dev\wf3\apps\api\src\controller\public\WaafiPayWebhookController.ts:205:7)
+    at async call (C:\dev\wf3\apps\api\scripts\golden-master\scenario.ts:150:5)
+    at async probeDeliver (C:\dev\wf3\apps\api\scripts\golden-master\scenario.ts:757:22)
+    at async runScenario (C:\dev\wf3\apps\api\scripts\golden-master\scenario.ts:764:3)
+    at async main (C:\dev\wf3\apps\api\scripts\golden-master\run.ts:313:19)[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mInitiating WaafiPay purchase for company 67d936100000000000000001: INV-00000f21-m8e9j1c0, Amount: 80 USD[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay response for INV-00000f21-m8e9j1c0:[0m
+[90m{
+  "schemaVersion": "1.0",
+  "timestamp": "2025-03-18 09:00:00.000",
+  "responseId": "SIM",
+  "responseCode": "2001",
+  "errorCode": "0",
+  "responseMsg": "RCS_SUCCESS",
+  "params": {
+    "state": "PENDING",
+    "referenceId": "INV-00000f21-m8e9j1c0"
+  }
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay webhook received[0m
+[90m{
+  "companyId": "67d936100000000000000001",
+  "event": "authorization",
+  "status": "APPROVED",
+  "referenceId": "INV-00000f21-m8e9j1c0",
+  "eventId": "evt-sim-0010",
+  "userAgent": ""
+}[0m
+[90m[09:00:00][0m [43m[30m[1m WARN [0m ⚠️ [33m[WAAFI_LATE_APPROVAL] approved after it was CANCELLED; recording the payment[0m
+[90m{
+  "referenceId": "INV-00000f21-m8e9j1c0",
+  "companyId": "67d936100000000000000001"
+}[0m
+[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34mWaafiPay payment finalized: INV-00000f21-m8e9j1c0 → 67d9361000000000000010c4[0m
+  invoice hard delete (M9 probe), then cancel
+  owner statement: every Owner, every page
+  trial balance: end of February and end of March
+  Cash & Bank: balances and latest movements
+  journal lines: every line, natural keys
+  posting-failure alarms
+  appended step 99-f3-demo: F3 L3 demo (evidence only)
+  engine defaults supplied: 4313 ids, 5476 audit stamps, 51 business 'now' stamps
+  wrote 32 outputs + manifest.json (155.6s total)
+  simulated provider calls: 6; refused outbound calls: 0
+  leak check: no stored Date or ObjectId timestamp falls in the real run window

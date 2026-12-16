@@ -1,0 +1,8 @@
+{
+  "errors": [
+    {
+      "name": "PrismaClientUnknownRequestError",
+      "message": "Error occurred during query execution: | ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"40P01\", message: \"deadlock detected\", severity: \"ERROR\", detail: Some(\"Process 2610 waits for ShareLock on transaction 421358; blocked by process 2609.\\nProcess 2609 waits for ShareLock on transaction 421359; blocked by process 2610.\"), column: None, hint: Some("
+    }
+  ]
+}

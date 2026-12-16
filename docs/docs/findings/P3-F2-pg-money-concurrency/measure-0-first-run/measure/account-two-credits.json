@@ -1,0 +1,56 @@
+{
+  "a": {
+    "ok": true,
+    "value": [
+      {
+        "accountId": "000000000000000000acc004",
+        "type": "CREDIT",
+        "amount": 100,
+        "transactionId": "cmxqfwkgd0001upg85e558416",
+        "balanceAfter": 100
+      }
+    ]
+  },
+  "b": {
+    "ok": true,
+    "value": [
+      {
+        "accountId": "000000000000000000acc004",
+        "type": "CREDIT",
+        "amount": 50,
+        "transactionId": "cmxqfwkhv0003upg8oxwdqmka",
+        "balanceAfter": 150
+      }
+    ]
+  },
+  "attempts": {
+    "A": 1,
+    "B": 1
+  },
+  "options": {
+    "A": [
+      null
+    ],
+    "B": [
+      null
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": []
+  },
+  "releasedBecause": "B waits on a lock",
+  "balance": 150,
+  "rows": [
+    {
+      "amount": 100,
+      "type": "CREDIT",
+      "balance_after": 100
+    },
+    {
+      "amount": 50,
+      "type": "CREDIT",
+      "balance_after": 150
+    }
+  ]
+}

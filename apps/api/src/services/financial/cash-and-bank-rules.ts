@@ -1,4 +1,5 @@
 import { JournalRuleError } from "@/services/books/journal-rules";
+import { usePostgres } from "@/lib/db-provider";
 /**
  * Pure Cash & Bank posting rules (no Prisma). A Cash & Bank Account's balance
  * only ever changes through an AccountTransaction, so every money-moving
@@ -363,11 +364,21 @@ export function orderStatementTransactions<
 /**
  * Two transactions changing the same account at once: MongoDB aborts one with
  * a write conflict (Prisma P2034). Re-running it is safe — nothing committed.
+ *
+ * F2, PostgreSQL only: a serialization failure (SQLSTATE 40001) comes as P2034
+ * (Prisma 6.12, measured), but a DEADLOCK (40P01) comes as a
+ * PrismaClientUnknownRequestError with no code, whose message carries
+ * `PostgresError { code: "40P01", message: "deadlock detected", ... }` (measured:
+ * docs/docs/findings/P3-F2-pg-money-concurrency). PostgreSQL rolled the loser
+ * back whole, so it is as safe to re-run as MongoDB's write conflict. Matched by
+ * that exact shape only: a business refusal that merely contains "40001" (an
+ * amount, an invoice or account name) must never be retried.
  */
 export function isRetryableWriteConflict(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   const e = err as { code?: unknown; message?: unknown };
   if (e.code === "P2034") return true;
   const message = typeof e.message === "string" ? e.message : "";
+  if (usePostgres && /PostgresError \{ code: "(40P01|40001)"/.test(message)) return true;
   return /write conflict|WriteConflict|TransientTransactionError/i.test(message);
 }

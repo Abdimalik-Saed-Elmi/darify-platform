@@ -6,10 +6,15 @@ import type { NodeMiddleware } from "./chain";
  * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
  *
  * ../ported-routes.ts is the one composition root of the routes NestJS serves. The areas already ported (facility,
- * building, person, unit type, unit, company overrides, the business doors, maintenance, the reference lists) keep
- * their exact place in it: their route lists, :param templates, Module registrations and door chains live in this
+ * building, person, unit type, unit, company overrides, the business doors, the sales title chain, maintenance, the reference
+ * lists) keep their exact place in it: their route lists, :param templates, Module registrations and door chains live in this
  * directory, one file per area, and the root composes them in the order it always did - the route-stack dump in
  * docs/docs/findings/P3-F3-parallel-kit/ is identical before and after the split.
+ * The sales title chain (sales-title.ts, #194 landed as #201 while this split was open) keeps the place #201 gave it,
+ * between the doors and maintenance, rather than going to APPENDED_BINDERS: moving it to the end would reorder its
+ * Module, its gateway steps and its bindings against maintenance and the reference lists, and the dump against main
+ * c266a474 would no longer be identical. It also reuses the sales door's own chain instance, which BinderContext does
+ * not carry. Every area ported from here on appends.
  *
  * A SLICE THAT PORTS A NEW AREA does not edit the root. It writes `binders/<area>.ts` exporting one AreaBinder and
  * appends it to APPENDED_BINDERS below, in merge order:

@@ -32,6 +32,15 @@ import {
   salesBuildingDoorModule,
 } from "./binders/business-doors";
 import {
+  SALES_INVENTORY_ROUTES,
+  SALES_TITLE_EVIDENCE,
+  SALES_TITLE_ROUTES,
+  salesInventoryParamTemplates,
+  salesTitleChains,
+  salesTitleModule,
+  salesTitleParamTemplates,
+} from "./binders/sales-title";
+import {
   byUndecodableSegment,
   maintenanceAdminChains,
   maintenanceBuildingByIdTemplateOf,
@@ -90,6 +99,7 @@ export class PortedRoutesModule implements NestModule {
         pmBuildingDoorModule(),
         assocBuildingDoorModule(),
         salesBuildingDoorModule(),
+        salesTitleModule(),
         maintenanceModule(),
         stockReferenceListsModule(),
         productCategoryModule(),
@@ -123,6 +133,8 @@ export class PortedRoutesModule implements NestModule {
     // #110: the three businesses' doors, each the admin mount's guards and then what its router mount ran (./binders/business-doors.ts).
     const adminChain = [authn, requireWritableCompany, authorize(UserRole.ADMIN)] as express.RequestHandler[];
     const { pmDoor, assocDoor, salesDoor } = businessDoorChains(input.front, adminChain);
+    // #194: the sales title chain's two chains, built where #201 built them (./binders/sales-title.ts).
+    const { salesTitle, salesTitleEvidence } = salesTitleChains(input.front, adminChain);
     // #104, #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
     // (src/gateway/undecodable-param.ts, the one implementation for every ported route). Path-less, on the
     // gateway's own Express instance, ahead of every layer the consumer binds below: Nest binds a plain path
@@ -153,6 +165,10 @@ export class PortedRoutesModule implements NestModule {
     gateway.use(undecodableParamOf(admin, PM_DOOR_ROUTES.map((r) => r.path)));
     gateway.use(undecodableParamOf(assocDoor, ASSOC_DOOR_ROUTES.map((r) => r.path)));
     gateway.use(undecodableParamOf(salesDoor, SALES_DOOR_ROUTES.map((r) => r.path)));
+    // #194: a raw :unitId failed Sales.Routes.ts's route layer after its switch; a raw :unitId or :chainId on /sales/title
+    // failed Title.Routes.ts's route layer after both switches and before the evidence's multer.
+    gateway.use(undecodableParamOf(salesDoor, salesInventoryParamTemplates()));
+    gateway.use(undecodableParamOf(salesTitle, salesTitleParamTemplates()));
     // #163: the maintenance requests. The company router's "/:maintenanceId" layers decoded after the mount's pm gate
     // (admin) or the manager guards; a Building's requests as byUndecodableSegment says (segment 5 is :buildingId /
     // :branchId in /api/v1/admin/<buildings|branches>/<id>/maintenance-requests/...).
@@ -198,6 +214,9 @@ export class PortedRoutesModule implements NestModule {
     consumer.apply(pmDoor).forRoutes(...PM_DOOR_ROUTES);
     consumer.apply(assocDoor).forRoutes(...ASSOC_DOOR_ROUTES);
     consumer.apply(salesDoor).forRoutes(...SALES_DOOR_ROUTES);
+    consumer.apply(salesDoor).forRoutes(...SALES_INVENTORY_ROUTES);
+    consumer.apply(salesTitle).forRoutes(...SALES_TITLE_ROUTES);
+    consumer.apply(salesTitleEvidence).forRoutes(SALES_TITLE_EVIDENCE);
     // #163: the maintenance requests - each admin registration behind its own pm write gate, the manager's behind none.
     consumer.apply(maintenanceAdmin).forRoutes(...maintenanceCompanyRoutesOf("admin"));
     consumer.apply(maintenanceBuildings).forRoutes(...maintenanceBuildingRoutesOf("admin"));

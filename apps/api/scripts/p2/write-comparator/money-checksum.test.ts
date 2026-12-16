@@ -10,6 +10,7 @@ import {
   moneyChecksumOfDocuments,
   moneyChecksumSql,
   parsePrismaModels,
+  pgFloat8Text,
   type MoneyChecksumTable,
 } from "./money-checksum";
 
@@ -106,6 +107,36 @@ describe("the money checksum (as-run.sh's money_checksum, generalised)", () => {
     const lines = ["\u{1F600}", "\uFF5E"];
     const expected = `${crypto.createHash("sha256").update("\uFF5E\n\u{1F600}", "utf8").digest("hex")} 2`;
     expect(checksumOfLines(lines)).toBe(expected);
+  });
+
+  it("writes a number as PostgreSQL's float8 text does: exponent form below 1e-4 and from 1e15, and -0", () => {
+    const cases: [number, string][] = [
+      [0, "0"],
+      [-0, "-0"],
+      [550, "550"],
+      [0.1, "0.1"],
+      [1234.56, "1234.56"],
+      [-12.5, "-12.5"],
+      [0.0001, "0.0001"],
+      [0.00005, "5e-05"],
+      [1e-7, "1e-07"],
+      [1.5e-10, "1.5e-10"],
+      [123456789012345, "123456789012345"],
+      [999999999999999.9, "999999999999999.9"],
+      [1e15, "1e+15"],
+      [1.25e15, "1.25e+15"],
+      [-3e20, "-3e+20"],
+      [1e100, "1e+100"],
+      [1e-100, "1e-100"],
+      [Infinity, "Infinity"],
+      [-Infinity, "-Infinity"],
+      [NaN, "NaN"],
+    ];
+    for (const [n, text] of cases) expect(pgFloat8Text(n), String(n)).toBe(text);
+    // and the line uses it, so a stored 0.00005 reads as PostgreSQL's `5e-05`, not String()'s `0.00005`
+    const t = MONEY_CHECKSUM_TABLES.Invoice;
+    const doc = Object.fromEntries(t.columns.map((c) => [c.mongoField, 0.00005]));
+    expect(moneyChecksumLine("Invoice", doc)).toBe(t.columns.map(() => "5e-05").join("|"));
   });
 
   it("refuses a model that is not a money table", () => {
