@@ -85,6 +85,17 @@ import {
   MAINTENANCE_COMPANY_ROUTES,
   MAINTENANCE_COSTS_ROUTES,
 } from "@/areas/pm/maintenance/presentation/maintenance.routes";
+import { StockReferenceListsModule } from "@/areas/stock/reference-lists/reference-lists.module";
+import {
+  INVENTORY_CATEGORIES_ROUTES,
+  INVENTORY_CATEGORY_BY_ID_ROUTES,
+  SUPPLIER_BY_ID_ROUTES,
+  SUPPLIERS_ROUTES,
+  UNIT_OF_MEASURE_BY_ID_ROUTES,
+  UNITS_OF_MEASURE_ROUTES,
+} from "@/areas/stock/reference-lists/presentation/reference-lists.routes";
+import { ProductCategoryModule } from "@/areas/shop/product-category/product-category.module";
+import { PRODUCT_CATEGORIES_ROUTES, PRODUCT_CATEGORY_BY_ID_ROUTES } from "@/areas/shop/product-category/presentation/product-category.routes";
 
 type NodeMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
 
@@ -336,6 +347,40 @@ function maintenanceBuildingRoutesOf(mount: "admin" | "branches" | "manager"): A
 }
 
 /**
+ * #189: the reference lists. Express mounted UnitsOfMeasure.Routes.ts at /units-of-measure, Supplier.Routes.ts at
+ * /suppliers, Inventory.Routes.ts at /inventory and Product.Routes.ts at /pos/products, on both mounts, behind the
+ * mount's guards alone - except the two Units of Measure writes, whose route added authorize(UserRole.ADMIN) after
+ * them (referenceListAdminOnlyRoutesOf). Each pair bound EXACTLY ONCE, HEAD not of its own - as facilityRoutesOf says.
+ */
+function referenceListRoutesOf(mount: "admin" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: UNITS_OF_MEASURE_ROUTES[mount], method: RequestMethod.GET },
+    { path: SUPPLIERS_ROUTES[mount], method: RequestMethod.GET },
+    { path: SUPPLIERS_ROUTES[mount], method: RequestMethod.POST },
+    { path: SUPPLIER_BY_ID_ROUTES[mount], method: RequestMethod.PATCH },
+    { path: INVENTORY_CATEGORIES_ROUTES[mount], method: RequestMethod.GET },
+    { path: INVENTORY_CATEGORIES_ROUTES[mount], method: RequestMethod.POST },
+    { path: INVENTORY_CATEGORY_BY_ID_ROUTES[mount], method: RequestMethod.GET },
+    { path: INVENTORY_CATEGORY_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+    { path: INVENTORY_CATEGORY_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+    { path: PRODUCT_CATEGORIES_ROUTES[mount], method: RequestMethod.GET },
+    { path: PRODUCT_CATEGORIES_ROUTES[mount], method: RequestMethod.POST },
+    { path: PRODUCT_CATEGORY_BY_ID_ROUTES[mount], method: RequestMethod.PUT },
+    { path: PRODUCT_CATEGORY_BY_ID_ROUTES[mount], method: RequestMethod.DELETE },
+  ];
+}
+function referenceListAdminOnlyRoutesOf(mount: "admin" | "manager"): Array<{ path: string; method: RequestMethod }> {
+  return [
+    { path: UNITS_OF_MEASURE_ROUTES[mount], method: RequestMethod.POST },
+    { path: UNIT_OF_MEASURE_BY_ID_ROUTES[mount], method: RequestMethod.PATCH },
+  ];
+}
+/** #189: the :params of the reference lists - each decoded by its router's route layer, after the mount's guards and before a route's own middleware. */
+function referenceListParamTemplatesOf(mount: "admin" | "manager"): string[] {
+  return [UNIT_OF_MEASURE_BY_ID_ROUTES[mount], SUPPLIER_BY_ID_ROUTES[mount], INVENTORY_CATEGORY_BY_ID_ROUTES[mount], PRODUCT_CATEGORY_BY_ID_ROUTES[mount]];
+}
+
+/**
  * #163: WHICH CHAIN AN UNDECODABLE :param MET on /admin/{buildings,branches}/:x/maintenance-requests/:maintenanceId.
  * The mount's own layer (adminRoutes.use("/buildings/:buildingId/maintenance-requests", requirePmForWrites(...), router))
  * decoded :buildingId BEFORE the pm write gate ran; the router's "/:maintenanceId" layer decoded :maintenanceId AFTER
@@ -374,6 +419,8 @@ export class PortedRoutesModule implements NestModule {
         SalesBuildingDoorModule.register(),
         SalesTitleModule.register(),
         MaintenanceModule.register(),
+        StockReferenceListsModule.register(),
+        ProductCategoryModule.register(),
       ],
       providers: [{ provide: PORTED_ROUTES_INPUT, useValue: input }],
     };
@@ -558,5 +605,15 @@ export class PortedRoutesModule implements NestModule {
     consumer.apply(maintenanceBuildings).forRoutes(...maintenanceBuildingRoutesOf("admin"));
     consumer.apply(maintenanceBranches).forRoutes(...maintenanceBuildingRoutesOf("branches"));
     consumer.apply(manager).forRoutes(...maintenanceCompanyRoutesOf("manager"), ...maintenanceBuildingRoutesOf("manager"));
+    // #189: the reference lists. A raw :unitId failed the route's decode BEFORE its authorize(ADMIN) ran, so the
+    // undecodable step runs the mount's chain alone (recorded in reference-lists-handover.test.ts).
+    gateway.use(undecodableParamOf(admin, referenceListParamTemplatesOf("admin")));
+    gateway.use(undecodableParamOf(manager, referenceListParamTemplatesOf("manager")));
+    const adminOnlyAfter = (guards: express.RequestHandler[]) => legacyChain(input.front, [...guards, authorize(UserRole.ADMIN)]);
+    const managerChain = [authn, requireWritableCompany, checkRole([UserRole.MANAGER]), requireManagerScope] as express.RequestHandler[];
+    consumer.apply(admin).forRoutes(...referenceListRoutesOf("admin"));
+    consumer.apply(manager).forRoutes(...referenceListRoutesOf("manager"));
+    consumer.apply(adminOnlyAfter(adminChain)).forRoutes(...referenceListAdminOnlyRoutesOf("admin"));
+    consumer.apply(adminOnlyAfter(managerChain)).forRoutes(...referenceListAdminOnlyRoutesOf("manager"));
   }
 }

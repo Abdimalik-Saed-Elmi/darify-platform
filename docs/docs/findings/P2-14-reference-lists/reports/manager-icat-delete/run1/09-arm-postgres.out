@@ -1,0 +1,30 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w189 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 224f84200971bd853f8849c473c80be6c25eeaf0 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4996
+[12:00:00 PM] POST /api/v1/manager/inventory/categories 201 100.542ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/cmxqf90m90001up08z6jfj4m2 200 29.673ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/c20ro09u50w5w6zejpyex3z8k 200 25.029ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 400 17.227ms
+[12:00:00 PM] POST /api/v1/manager/inventory/categories 201 21.721ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/cmxqf97d10003up081a0tnt7c 200 23.985ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/cmxqf97d10003up081a0tnt7c 404 16.122ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/ci7ifvggy8afau5ws0ec6b2fn 404 16.596ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 401 0.741ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 401 1.747ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 401 3.435ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.336ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 401 0.765ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 401 6.079ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 7.285ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 500 1.542ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 6.191ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 9.991ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 11.313ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 13.116ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 6.071ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 11.865ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 15.749ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 11.704ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 403 13.566ms
+[12:00:00 PM] DELETE /api/v1/manager/inventory/categories/crgx8by4odl7h9mbedzc0yzsd 404 14.693ms

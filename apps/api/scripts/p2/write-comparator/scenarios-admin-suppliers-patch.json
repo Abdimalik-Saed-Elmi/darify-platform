@@ -1,0 +1,1099 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PATCH /api/v1/admin/suppliers/:supplierId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Supplier": [
+      "companyId",
+      "name"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "rename-a-fixture-supplier",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "BECO"
+              }
+            }
+          },
+          "body": {
+            "name": "BECO Power"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "change-phone-and-clear-notes",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Banadir Waste Services"
+              }
+            }
+          },
+          "body": {
+            "phone": " +252 61 1111111 ",
+            "notes": null
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "deactivate",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Bakaara Hardware Store"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "change-own-name-case",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the same key (supplierNameKey) as its own name: the name-free check is skipped and the new case is stored",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Xamar Wholesale Foods"
+              }
+            }
+          },
+          "body": {
+            "name": "XAMAR wholesale foods"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "an-unparsed-isActive-deactivates",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "isActive 'yes' is neither true nor 'true': it deactivates",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/suppliers",
+          "body": {
+            "name": "P2 Patch A"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Patch A"
+              }
+            }
+          },
+          "body": {
+            "isActive": "yes"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body-rewrites-the-row",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "every field falls back to the stored one; the row is still written",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/suppliers",
+          "body": {
+            "name": "P2 Patch B",
+            "phone": "1"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Patch B"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "set-email-and-address",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/suppliers",
+          "body": {
+            "name": "P2 Patch C"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Patch C"
+              }
+            }
+          },
+          "body": {
+            "email": " Ops@Example.COM ",
+            "address": " Hodan  district "
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rename-to-another-by-case",
+      "covers": [],
+      "why": "another Supplier's name in another case (pins handler:duplicate-name-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/suppliers",
+          "body": {
+            "name": "P2 Patch D"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Patch D"
+              }
+            }
+          },
+          "body": {
+            "name": "mogadishu water agency"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-blank",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/suppliers",
+          "body": {
+            "name": "P2 Patch E"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Patch E"
+              }
+            }
+          },
+          "body": {
+            "name": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-not-an-address",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/suppliers",
+          "body": {
+            "name": "P2 Patch F"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Patch F"
+              }
+            }
+          },
+          "body": {
+            "email": "nope"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-too-long",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/suppliers",
+          "body": {
+            "name": "P2 Patch G"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Patch G"
+              }
+            }
+          },
+          "body": {
+            "name": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-not-a-supplier",
+      "covers": [],
+      "why": "the :supplierId is a real id of ANOTHER model (the Unit of Measure kg) on each arm: no Supplier of the Company has it, so 400 'Supplier not found' (pins handler:not-found-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "kg"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Nowhere"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "PATCH",
+          "path": "/api/v1/admin/suppliers/:supplierId",
+          "params": {
+            "supplierId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Mogadishu Water Agency"
+              }
+            }
+          },
+          "body": {
+            "notes": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -401,13 +401,59 @@ const SALES_TITLE_STEPS: Step[] = [
   { key: `POST ${A}/sales/title/chains/:chainId/evidence`, as: "admin", url: (c) => `${A}/sales/title/chains/${c.chain}/evidence`, upload: true,
     fields: { kind: "SALE_DEED", reference: "P2-15 deed", issuer: "Banadir" } },
 ];
+/**
+ * #189 (P2-14): THE REFERENCE LISTS, observed in a run of their own (P2_OBSERVE_SET=reference-lists) and merged the way
+ * the doors' and maintenance sets are. Twenty writes on four routers: POST and PATCH /units-of-measure, POST and PATCH
+ * /suppliers, POST /inventory/categories with PUT and DELETE /inventory/categories/:categoryId, and the same three on
+ * /pos/products/categories - each on the admin and the manager mount. No preparation. Each PUT and DELETE addresses
+ * the category its own POST created (a fixture category holds supplies or products, so its DELETE refuses), and the
+ * manager's two Units of Measure writes are refused by the route's own authorize(ADMIN) - refusing IS their
+ * representative answer. The set also measures GET /units-of-measure (it runs ensureStockSetup, so a read can write):
+ * `referenceLists.controls.getAdminUnitsOfMeasure` is what that read changed on this fixture.
+ */
+const REF_ROUTERS = [
+  "routes/admin/inventory/UnitsOfMeasure.Routes.ts#default",
+  "routes/admin/supplier/Supplier.Routes.ts#default",
+  "routes/admin/inventory/Inventory.Routes.ts#default",
+  "routes/admin/pos/Product.Routes.ts#default",
+];
+const MANAGER_ADMIN_ONLY = "by design: the route's own authorize(UserRole.ADMIN) (UnitsOfMeasure.Routes.ts) refuses every manager after the manager mount's guards; refusing IS its representative answer";
+const REF_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] => {
+  const X = as === "admin" ? A : M;
+  const tag = as === "admin" ? "A" : "M";
+  const unit = as === "admin" ? "bag" : "roll";
+  const supplier = as === "admin" ? "BECO" : "Mogadishu Water Agency";
+  const cat = (kind: "inventory" | "shop"): Step[] => {
+    const base = kind === "inventory" ? `${X}/inventory/categories` : `${X}/pos/products/categories`;
+    const coll = kind === "inventory" ? "InventoryCategory" : "SaleProductCategory";
+    const k = `${kind}${tag}`;
+    const name = `P2-14 Observed ${kind} ${tag}`;
+    return [
+      { key: `POST ${base}`, as, url: () => base, body: () => ({ name, description: "observed" }),
+        after: async (db, c) => { c[k] = await idOf(db, coll, { name }); } },
+      { key: `PUT ${base}/:categoryId`, as, url: (c) => `${base}/${c[k]}`, body: () => ({ name: `${name}, renamed`, isActive: false }) },
+      { key: `DELETE ${base}/:categoryId`, as, url: (c) => `${base}/${c[k]}` },
+    ];
+  };
+  return [
+    { key: `POST ${X}/units-of-measure`, as, url: () => `${X}/units-of-measure`, body: () => ({ name: `p2-14 observed ${tag}` }),
+      ...(as === "manager" ? { expectRefusal: MANAGER_ADMIN_ONLY } : {}) },
+    { key: `PATCH ${X}/units-of-measure/:unitId`, as, url: (c) => `${X}/units-of-measure/${c[`uom_${unit}`]}`, body: () => ({ isActive: false }),
+      ...(as === "manager" ? { expectRefusal: MANAGER_ADMIN_ONLY } : {}) },
+    { key: `POST ${X}/suppliers`, as, url: () => `${X}/suppliers`, body: () => ({ name: `P2-14 Observed ${tag}`, phone: "+252 61 0000000" }) },
+    { key: `PATCH ${X}/suppliers/:supplierId`, as, url: (c) => `${X}/suppliers/${c[`sup_${supplier}`]}`, body: () => ({ notes: "observed", isActive: true }) },
+    ...cat("inventory"),
+    ...cat("shop"),
+  ];
+});
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
+const REF = SET === "reference-lists";
 const SALES_TITLE = SET === "sales-title";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...SALES_TITLE_ROUTERS];
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -543,8 +589,21 @@ async function main() {
     if (r.matchedCount !== 1) die("the fixture Company holds no sales Entitlement to set active");
   }
 
+  const refControls: Record<string, unknown> = {};
+  if (REF) {
+    for (const u of ["bag", "roll"]) c[`uom_${u}`] = await idOf(db, "UnitOfMeasure", { companyId: c.company, name: u });
+    for (const n of ["BECO", "Mogadishu Water Agency"]) c[`sup_${n}`] = await idOf(db, "Supplier", { companyId: c.company, name: n });
+    // GET /units-of-measure and GET /inventory/items run ensureStockSetup (a read that can write): what each changed here.
+    for (const [k, p] of [["getAdminUnitsOfMeasure", `${A}/units-of-measure`], ["getAdminInventoryItems", `${A}/inventory/items`]]) {
+      const before = await settledSnapshot(db);
+      const res = await fetch(base + p, { headers: { Authorization: `Bearer ${tokens.admin}` } });
+      await res.text();
+      refControls[k] = { status: res.status, changed: diff(before, await settledSnapshot(db)) };
+    }
+  }
+
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : MAINT ? 2000 : SALES_TITLE ? 4000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -613,6 +672,25 @@ async function main() {
     fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
     await client.close();
     process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} sales-title steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
+  if (REF) {
+    // Merged under the reference lists' own keys, as the maintenance set is; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { referenceLists?: unknown };
+    const ownKeys = new Set(REF_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      referenceLists: {
+        $comment: "#189 (P2-14): the reference lists' twenty writes, observed in a run of their own (P2_OBSERVE_SET=reference-lists) and merged here; their orders start at 3001. controls.getAdminUnitsOfMeasure and getAdminInventoryItems: what the two reads that run ensureStockSetup changed on this fixture (the first of them in the process).",
+        fixture: report.fixture,
+        controls: { ...report.controls, ...refControls },
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} reference-list steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
     process.exit(unexpected.length ? 1 : 0);
   }
   if (MAINT) {

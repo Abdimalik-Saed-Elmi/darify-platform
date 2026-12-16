@@ -5130,6 +5130,497 @@
       ],
       "outboundCallsRefused": []
     },
+    "POST /api/v1/admin/units-of-measure": {
+      "order": 3001,
+      "as": "admin",
+      "request": {
+        "name": "p2-14 observed A"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UnitOfMeasure",
+          "collection": "UnitOfMeasure",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "isActive",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/admin/units-of-measure/:unitId": {
+      "order": 3002,
+      "as": "admin",
+      "request": {
+        "isActive": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UnitOfMeasure",
+          "collection": "UnitOfMeasure",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/suppliers": {
+      "order": 3003,
+      "as": "admin",
+      "request": {
+        "name": "P2-14 Observed A",
+        "phone": "+252 61 0000000"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Supplier",
+          "collection": "Supplier",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "address",
+            "companyId",
+            "createdAt",
+            "email",
+            "isActive",
+            "name",
+            "notes",
+            "phone",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/admin/suppliers/:supplierId": {
+      "order": 3004,
+      "as": "admin",
+      "request": {
+        "notes": "observed",
+        "isActive": true
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Supplier",
+          "collection": "Supplier",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "notes",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/inventory/categories": {
+      "order": 3005,
+      "as": "admin",
+      "request": {
+        "name": "P2-14 Observed inventory A",
+        "description": "observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "InventoryCategory",
+          "collection": "InventoryCategory",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/inventory/categories/:categoryId": {
+      "order": 3006,
+      "as": "admin",
+      "request": {
+        "name": "P2-14 Observed inventory A, renamed",
+        "isActive": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "InventoryCategory",
+          "collection": "InventoryCategory",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/inventory/categories/:categoryId": {
+      "order": 3007,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "InventoryCategory",
+          "collection": "InventoryCategory",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/pos/products/categories": {
+      "order": 3008,
+      "as": "admin",
+      "request": {
+        "name": "P2-14 Observed shop A",
+        "description": "observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SaleProductCategory",
+          "collection": "SaleProductCategory",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/pos/products/categories/:categoryId": {
+      "order": 3009,
+      "as": "admin",
+      "request": {
+        "name": "P2-14 Observed shop A, renamed",
+        "isActive": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SaleProductCategory",
+          "collection": "SaleProductCategory",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/pos/products/categories/:categoryId": {
+      "order": 3010,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SaleProductCategory",
+          "collection": "SaleProductCategory",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/units-of-measure": {
+      "order": 3011,
+      "as": "manager",
+      "request": {
+        "name": "p2-14 observed M"
+      },
+      "status": 403,
+      "outcome": "refused",
+      "refusal": {
+        "code": "INSUFFICIENT_PERMISSIONS",
+        "error": "Access denied. Insufficient permissions."
+      },
+      "whyNoSuccess": "by design: the route's own authorize(UserRole.ADMIN) (UnitsOfMeasure.Routes.ts) refuses every manager after the manager mount's guards; refusing IS its representative answer",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/manager/units-of-measure/:unitId": {
+      "order": 3012,
+      "as": "manager",
+      "request": {
+        "isActive": false
+      },
+      "status": 403,
+      "outcome": "refused",
+      "refusal": {
+        "code": "INSUFFICIENT_PERMISSIONS",
+        "error": "Access denied. Insufficient permissions."
+      },
+      "whyNoSuccess": "by design: the route's own authorize(UserRole.ADMIN) (UnitsOfMeasure.Routes.ts) refuses every manager after the manager mount's guards; refusing IS its representative answer",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/suppliers": {
+      "order": 3013,
+      "as": "manager",
+      "request": {
+        "name": "P2-14 Observed M",
+        "phone": "+252 61 0000000"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Supplier",
+          "collection": "Supplier",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "address",
+            "companyId",
+            "createdAt",
+            "email",
+            "isActive",
+            "name",
+            "notes",
+            "phone",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/manager/suppliers/:supplierId": {
+      "order": 3014,
+      "as": "manager",
+      "request": {
+        "notes": "observed",
+        "isActive": true
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Supplier",
+          "collection": "Supplier",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "notes",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/inventory/categories": {
+      "order": 3015,
+      "as": "manager",
+      "request": {
+        "name": "P2-14 Observed inventory M",
+        "description": "observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "InventoryCategory",
+          "collection": "InventoryCategory",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/inventory/categories/:categoryId": {
+      "order": 3016,
+      "as": "manager",
+      "request": {
+        "name": "P2-14 Observed inventory M, renamed",
+        "isActive": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "InventoryCategory",
+          "collection": "InventoryCategory",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/inventory/categories/:categoryId": {
+      "order": 3017,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "InventoryCategory",
+          "collection": "InventoryCategory",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/pos/products/categories": {
+      "order": 3018,
+      "as": "manager",
+      "request": {
+        "name": "P2-14 Observed shop M",
+        "description": "observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SaleProductCategory",
+          "collection": "SaleProductCategory",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/pos/products/categories/:categoryId": {
+      "order": 3019,
+      "as": "manager",
+      "request": {
+        "name": "P2-14 Observed shop M, renamed",
+        "isActive": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SaleProductCategory",
+          "collection": "SaleProductCategory",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/pos/products/categories/:categoryId": {
+      "order": 3020,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SaleProductCategory",
+          "collection": "SaleProductCategory",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
     "POST /api/v1/admin/sales/units/:unitId/inventory-item": {
       "order": 4001,
       "as": "admin",
@@ -5660,6 +6151,29 @@
       "idle": [],
       "getAdminFacilities": {
         "status": 404,
+        "changed": []
+      }
+    }
+  },
+  "referenceLists": {
+    "$comment": "#189 (P2-14): the reference lists' twenty writes, observed in a run of their own (P2_OBSERVE_SET=reference-lists) and merged here; their orders start at 3001. controls.getAdminUnitsOfMeasure and getAdminInventoryItems: what the two reads that run ensureStockSetup changed on this fixture (the first of them in the process).",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      },
+      "getAdminUnitsOfMeasure": {
+        "status": 200,
+        "changed": []
+      },
+      "getAdminInventoryItems": {
+        "status": 200,
         "changed": []
       }
     }

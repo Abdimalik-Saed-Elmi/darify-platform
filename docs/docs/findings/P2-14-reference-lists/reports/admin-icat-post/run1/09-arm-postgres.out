@@ -1,0 +1,32 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w189 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 224f84200971bd853f8849c473c80be6c25eeaf0 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4996
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 341.959ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 47.470ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 56.853ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 42.689ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 34.529ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 76.093ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 16.490ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 18.457ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 14.270ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 13.709ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 13.929ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 11.908ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 0.557ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 1.471ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 2.244ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.429ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 0.673ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 6.340ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 4.626ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 500 3.043ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 9.194ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 10.385ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 12.195ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 5.543ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 10.155ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 12.913ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 13.007ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 12.657ms

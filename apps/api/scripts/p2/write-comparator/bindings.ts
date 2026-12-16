@@ -109,6 +109,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...businessDoorBindings(),
   ...maintenanceBindings(),
   ...salesTitleBindings(),
+  ...referenceListBindings(),
 };
 
 /*
@@ -1522,6 +1523,153 @@ function businessDoorBindings(): Record<string, Binding> {
       "handler:building-not-found-404": handover("a Building outside the Company"),
     }, titleAux),
   ]);
+}
+
+/*
+ * #189 (P2-14, plan 03 slice 3): THE REFERENCE LISTS - the twenty writes of four Express routers, on the admin and the
+ * manager mounts (src/routes/admin/index.ts, Manager.Routes.ts):
+ *   UnitsOfMeasure.Routes.ts at /units-of-measure       POST, PATCH /:unitId - each behind the route's own authorize(ADMIN)
+ *   Supplier.Routes.ts at /suppliers                    POST, PATCH /:supplierId (suppliers use PATCH, not PUT)
+ *   Inventory.Routes.ts at /inventory                   POST /categories, PUT and DELETE /categories/:categoryId
+ *   Product.Routes.ts at /pos/products (Pos.Routes.ts)  POST /categories, PUT and DELETE /categories/:categoryId
+ * None of these mounts has the pm write gate. No handler writes an AuditLog, so there is no partial-failure scenario.
+ * Every handler reads its body by hand (no zod schema), so no validation tag is derived; each refusal is a handler branch
+ * pinned by its scenario. NOT SENT (compared in src/gateway/reference-lists-handover.test.ts): a category name or
+ * description that is not a string (both arms 500 - `name.trim` is not a function); a soft-deleted category's name again
+ * (MongoDB's unique index covers deleted rows, PostgreSQL's partial index does not: 400 vs 201, a finding).
+ */
+function referenceListBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  // The Units of Measure writes on the manager mount: the mount admits MANAGER, the route's own authorize(ADMIN) then
+  // refuses him - so NO role reaches the handler (guard:role:MANAGER is the route's refusal, current MANAGER).
+  const NOBODY = { roles: [] as string[], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const managerScopePinned: Record<string, Exclusion> = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
+    "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
+  };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const UM = "UnitsOfMeasureController.ts at the pinned ref; NestJS ReferenceListsController at HEAD";
+  const SU = "SupplierController.ts at the pinned ref; NestJS ReferenceListsController at HEAD";
+  const IC = "InventoryController.ts's category handlers at the pinned ref; NestJS ReferenceListsController at HEAD";
+  const PC = "ProductController.ts's category handlers at the pinned ref; NestJS ProductCategoryController at HEAD";
+  const SETUP: Exclusion = {
+    reason:
+      "ensureStockSetup's writes (the ten default Units of Measure for a Company with none; a base unit for a Supply or Shop Product without one) run once per Company per process. The fixture Company holds ten units and every item has a base unit, and a setup edit can set a field but never remove a row, so no scenario can reach them; HEAD calls the same function (src/services/stock/units-of-measure.service.ts), unchanged",
+  };
+  const out: Record<string, Binding> = {};
+  const bind = (route: string, file: string, admits: Binding["admits"], branches: Record<string, string>, exclusions: Record<string, Exclusion>, auxiliary: Record<string, string> = LOGOUT, manager = false) => {
+    out[route] = {
+      route,
+      scenarios: `scripts/p2/write-comparator/${file}`,
+      admits,
+      zod: null,
+      handlerBranches: { ...branches, ...(manager ? managerScope : {}) },
+      exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...exclusions, ...(manager ? managerScopePinned : {}) },
+      auxiliary,
+    };
+  };
+
+  for (const mount of ["admin", "manager"] as const) {
+    const manager = mount === "manager";
+    const A = `/api/v1/${mount}`;
+    const admits = manager ? MANAGER : ADMIN;
+
+    // ---- units of measure
+    if (manager) {
+      const refused = "the route's own authorize(UserRole.ADMIN) (UnitsOfMeasure.Routes.ts) refuses the manager after the mount's guards: no request reaches the handler on this mount";
+      bind(`POST ${A}/units-of-measure`, `scenarios-${mount}-units-of-measure-post.json`, NOBODY, { "handler:2xx": `createUnitOfMeasure answers 201 (${UM}) - unreachable here` }, {
+        "handler:2xx": { reason: refused },
+      }, LOGOUT, true);
+      bind(`PATCH ${A}/units-of-measure/:unitId`, `scenarios-${mount}-units-of-measure-patch.json`, NOBODY, { "handler:2xx": `updateUnitOfMeasure answers 200 (${UM}) - unreachable here` }, {
+        "handler:2xx": { reason: refused },
+      }, LOGOUT, true);
+    } else {
+      bind(`POST ${A}/units-of-measure`, `scenarios-${mount}-units-of-measure-post.json`, admits, {
+        "handler:2xx": `createUnitOfMeasure answers 201 after ensureStockSetup, normalizeUnitName and the case-blind duplicate check write one UnitOfMeasure (${UM})`,
+        "handler:duplicate-name-400": "a name equal to one of the Company's units ignoring case and spacing (unitNameKey, checked in the service, never the database's collation): 400",
+        "handler:name-invalid-400": "a name missing, not a string, blank or over 40 characters (normalizeUnitName): 400 StockRuleError",
+        "handler:stock-setup-writes": "ensureStockSetup seeds the defaults or maps legacy item units before the create",
+      }, {
+        "handler:duplicate-name-400": noTag("a handler 400", "refuse-name-differs-only-by-case"),
+        "handler:name-invalid-400": noTag("a handler 400", "refuse-name-missing"),
+        "handler:stock-setup-writes": SETUP,
+      });
+      bind(`PATCH ${A}/units-of-measure/:unitId`, `scenarios-${mount}-units-of-measure-patch.json`, admits, {
+        "handler:2xx": `updateUnitOfMeasure answers 200 after setUnitOfMeasureActive writes isActive (parseBool: true, 'true' and '1' are true, anything else false) (${UM})`,
+        "handler:is-active-required-400": "no isActive in the body: 400 'isActive is required', before anything is read",
+        "handler:not-found-400": "no Unit of Measure of the Company has the id: 400 StockRuleError 'Unit of Measure not found'",
+      }, {
+        "handler:is-active-required-400": noTag("a handler 400", "refuse-isActive-missing"),
+        "handler:not-found-400": noTag("a handler 400", "refuse-not-a-unit"),
+      });
+    }
+
+    // ---- suppliers (PATCH, not PUT)
+    bind(`POST ${A}/suppliers`, `scenarios-${mount}-suppliers-post.json`, admits, {
+      "handler:2xx": `createSupplier answers 201 after planSupplier and the case-blind name check write one Supplier (${SU})`,
+      "handler:duplicate-name-400": "a name equal to one of the Company's Suppliers ignoring case and spacing (supplierNameKey, in the service): 400",
+      "handler:rule-400": "a name missing, blank or over 120 characters, or an email that is not one (planSupplier): 400 SupplierRuleError",
+    }, {
+      "handler:duplicate-name-400": noTag("a handler 400", "refuse-name-differs-only-by-case"),
+      "handler:rule-400": noTag("a handler 400", "refuse-name-missing"),
+    }, LOGOUT, manager);
+    bind(`PATCH ${A}/suppliers/:supplierId`, `scenarios-${mount}-suppliers-patch.json`, admits, {
+      "handler:2xx": `updateSupplier answers 200 after planSupplier over the stored fields (a new name checked case-blind) writes the Supplier (${SU})`,
+      "handler:not-found-400": "no Supplier of the Company has the id: 400 SupplierRuleError 'Supplier not found'",
+      "handler:duplicate-name-400": "a new name equal to ANOTHER Supplier's ignoring case and spacing: 400",
+      "handler:rule-400": "a blank or over-long name, or an email that is not one: 400",
+    }, {
+      "handler:not-found-400": noTag("a handler 400", "refuse-not-a-supplier"),
+      "handler:duplicate-name-400": noTag("a handler 400", "refuse-rename-to-another-by-case"),
+      "handler:rule-400": noTag("a handler 400", "refuse-name-blank"),
+    }, { ...LOGOUT, [`POST ${A}/suppliers`]: "creates the Supplier the scenario then edits" }, manager);
+
+    // ---- categories: inventory (supplies) and shop (POS products), one shape
+    for (const kind of ["inventory", "shop"] as const) {
+      const base = kind === "inventory" ? `${A}/inventory/categories` : `${A}/pos/products/categories`;
+      const slug = kind === "inventory" ? "inventory-categories" : "shop-categories";
+      const src = kind === "inventory" ? IC : PC;
+      const items = kind === "inventory" ? "InventoryItem (supplies)" : "SaleProduct (products)";
+      const aux = { ...LOGOUT, [`POST ${base}`]: "creates the category the scenario then addresses" };
+      bind(`POST ${base}`, `scenarios-${mount}-${slug}-post.json`, admits, {
+        "handler:2xx": `the create handler answers 201 after it writes one category, name and description trimmed (a blank description is null) (${src})`,
+        "handler:duplicate-name-400": "P2002 on the (name, companyId) unique index - a byte comparison on both arms, so a name differing only by case is NEW: 400",
+        "handler:name-required-400": "a name missing or blank after trim: 400 'Category name is required'",
+        "handler:name-too-long-400": "#117 (owner ruling, 6 Dec 2026): a name over 200 characters after trim answers 400 'Name must be 200 characters or fewer' on both systems",
+      }, {
+        "handler:duplicate-name-400": noTag("a P2002 400", "refuse-duplicate-name"),
+        "handler:name-required-400": noTag("a handler 400", "refuse-name-missing"),
+        "handler:name-too-long-400": noTag("a handler 400", "refuse-name-over-two-hundred"),
+      }, LOGOUT, manager);
+      bind(`PUT ${base}/:categoryId`, `scenarios-${mount}-${slug}-put.json`, admits, {
+        "handler:2xx": `the update handler answers 200 after it writes the defined fields (name stringified and trimmed; isActive by parseBool) (${src})`,
+        "handler:not-found-404": "no live category of the Company has the id: 404",
+        "handler:name-empty-400": "a name blank after trim: 400 'Category name cannot be empty'",
+        "handler:name-too-long-400": "#117: a name over 200 characters after trim: 400",
+        "handler:duplicate-name-400": "P2002 on the (name, companyId) unique index: 400",
+      }, {
+        "handler:not-found-404": noTag("a handler 404", "refuse-soft-deleted-category"),
+        "handler:name-empty-400": noTag("a handler 400", "refuse-name-blank"),
+        "handler:name-too-long-400": noTag("a handler 400", "refuse-name-over-two-hundred"),
+        "handler:duplicate-name-400": noTag("a P2002 400", "refuse-rename-to-a-taken-name"),
+      }, aux, manager);
+      bind(`DELETE ${base}/:categoryId`, `scenarios-${mount}-${slug}-delete.json`, admits, {
+        "handler:2xx": `the delete handler answers 200 after it marks the category deleted (isDeleted, isActive false) - nothing is removed and no ${items} row is touched (${src})`,
+        "handler:not-found-404": "no live category of the Company has the id: 404",
+        "handler:has-items-400": `a live ${items} row is in the category: 400, nothing written`,
+      }, {
+        "handler:not-found-404": noTag("a handler 404", "refuse-not-a-category"),
+        "handler:has-items-400": noTag("a handler 400", "refuse-a-category-with-items"),
+      }, aux, manager);
+    }
+  }
+  return out;
 }
 
 export function authenticateCodes(): string[] {

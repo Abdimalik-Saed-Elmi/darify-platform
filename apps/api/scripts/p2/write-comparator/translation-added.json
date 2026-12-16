@@ -86,6 +86,29 @@
     },
     "CompanyOverride": {
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#153: the planted rows carry their MongoDB _id, as the import would)"
+    },
+    "UnitOfMeasure": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "Supplier": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+      "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+    },
+    "InventoryCategory": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+      "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+    },
+    "SaleProductCategory": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+      "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+    },
+    "InventoryItem": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+      "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+    },
+    "SaleProduct": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+      "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
     }
   }
 }

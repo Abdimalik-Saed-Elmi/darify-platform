@@ -1,0 +1,52 @@
+{
+  "verdict": "PASS",
+  "collation": {
+    "verdict": "PASS",
+    "expectedTextColumns": 64,
+    "collatesCAndIsText": 64,
+    "missingColumns": [],
+    "notCollatedC": [],
+    "notText": []
+  },
+  "generatedCompanions": {
+    "verdict": "PASS",
+    "expectedCompanions": 16,
+    "generatedAndText": 16,
+    "missingColumns": [],
+    "notGenerated": [],
+    "notText": [],
+    "sourceNotCollatedC": []
+  },
+  "ddl": "C:\\dev\\w189-pin\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
+  "ddlSha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+  "ddlFiles": [
+    {
+      "file": "0002_raw_ddl_prisma_cannot_express.sql",
+      "sha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+      "statements": 52
+    },
+    {
+      "file": "0003_text_collation_is_code_unit.sql",
+      "sha256": "b830e573eb135d8c9d3594115897cca46ee0c127f87bc0e84d6cf914f40e5007",
+      "statements": 64
+    },
+    {
+      "file": "0004_text_search_folded_companions.sql",
+      "sha256": "cdfbf7708a96223f6d4e30a916a1099e260d2bb228990a0aa9489101adfe644d",
+      "statements": 17
+    }
+  ],
+  "exceptionsFile": "C:\\dev\\w189-pin\\apps\\api\\scripts\\postgres-boot\\raw-ddl-exceptions.json",
+  "dryRun": false,
+  "counts": {
+    "files": 3,
+    "statements": 133,
+    "applied": 133,
+    "declaredSkip": 0,
+    "failed": 0,
+    "staleExceptions": 0
+  },
+  "declaredSkips": [],
+  "failures": [],
+  "staleExceptions": []
+}

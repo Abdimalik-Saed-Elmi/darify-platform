@@ -3,27 +3,20 @@ import { UserRole } from "@prisma/client";
 import { checkRole } from "@/middlewares/roles";
 import {
   createSaleProduct,
-  createSaleProductCategory,
   deleteSaleProduct,
-  deleteSaleProductCategory,
   getSaleProductBatches,
   getSaleProductById,
-  getSaleProductCategories,
   getSaleProductHistory,
   getSaleProducts,
   recordSaleProductAdjustment,
   recordSaleProductStockIn,
   setSaleProductBatchCost,
   updateSaleProduct,
-  updateSaleProductCategory,
 } from "@/controller/admin/pos/ProductController";
 
 const ProductRoute = Router({ mergeParams: true });
 
-ProductRoute.get("/categories", getSaleProductCategories);
-ProductRoute.post("/categories", createSaleProductCategory);
-ProductRoute.put("/categories/:categoryId", updateSaleProductCategory);
-ProductRoute.delete("/categories/:categoryId", deleteSaleProductCategory);
+// #189: the four /categories routes are served by NestJS (src/areas/shop/product-category).
 
 ProductRoute.get("/", getSaleProducts);
 ProductRoute.post("/", createSaleProduct);

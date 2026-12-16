@@ -1,0 +1,30 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w189 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 224f84200971bd853f8849c473c80be6c25eeaf0 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4996
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 107.867ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cmxqfoalm0001up34sanrxyao 200 41.772ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/c43136fqjmkj3575mtjf2kof4 200 26.696ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 400 18.347ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 20.600ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cmxqfohhg0003up34wgufs2vj 200 27.510ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cmxqfohhg0003up34wgufs2vj 404 21.000ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/ci7ifvggy8afau5ws0ec6b2fn 404 14.894ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 401 0.715ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 401 1.752ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 401 1.904ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.556ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 401 0.421ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 401 9.272ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 5.653ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 500 1.597ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 6.868ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 10.221ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 12.669ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 12.153ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 5.284ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 11.377ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 12.765ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 11.583ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 403 13.018ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/cyu6efc6y0k26s5xeqd27tsyh 404 14.121ms

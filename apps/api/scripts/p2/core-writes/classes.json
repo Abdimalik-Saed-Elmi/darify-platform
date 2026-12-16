@@ -422,6 +422,114 @@
         "AuditLog",
         "CompanyOverride"
       ]
+    },
+    "RL1": {
+      "what": "add a Unit of Measure (admins only: the route's own authorize(UserRole.ADMIN); a manager is refused on his mount)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one UnitOfMeasure (a name and a flag; not in MONEY_MODELS, no MONEY-verdict field) (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "UnitOfMeasure"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "UnitOfMeasure",
+            "InventoryItem",
+            "SaleProduct"
+          ],
+          "when": "ensureStockSetup (src/services/stock/units-of-measure.service.ts), once per Company per process: a Company with no Unit of Measure gets the ten defaults (UnitOfMeasure.createMany), and a Supply or Shop Product with no base unit gets one (InventoryItem.baseUnitId; SaleProduct.baseUnitId and unitOfMeasure - neither a MONEY-verdict column). Data-dependent: the fixture Company holds ten units and every item has a base unit, so no observed request writes them"
+        }
+      ]
+    },
+    "RL2": {
+      "what": "activate or deactivate a Unit of Measure (admins only; units are never deleted)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes UnitOfMeasure.isActive (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "UnitOfMeasure"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "UnitOfMeasure"
+          ],
+          "when": "the manager mount: the route's own authorize(UserRole.ADMIN) refuses every manager, so its observation writes nothing; the model an admin's request writes is declared for it too, so the manager mount's comparator run has the model to check stays unwritten"
+        }
+      ]
+    },
+    "RL3": {
+      "what": "add a Supplier",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one Supplier (a name and contact details; not in MONEY_MODELS, no MONEY-verdict field; its balance is SupplierAccount's, written by its own routes) (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "Supplier"
+      ]
+    },
+    "RL4": {
+      "what": "edit a Supplier (name, contact details, notes, active flag; suppliers are never deleted)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the Supplier row (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "Supplier"
+      ]
+    },
+    "RL5": {
+      "what": "add an inventory (supply) category",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one InventoryCategory (a name, a description and two flags) (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "InventoryCategory"
+      ]
+    },
+    "RL6": {
+      "what": "edit an inventory category (name, description, active flag)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the InventoryCategory row; its supplies are never touched (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "InventoryCategory"
+      ]
+    },
+    "RL7": {
+      "what": "delete an inventory category (soft: isDeleted, isActive false; refused while a live supply is in it)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes InventoryCategory.isDeleted and isActive only (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "InventoryCategory"
+      ]
+    },
+    "RL8": {
+      "what": "add a shop (POS product) category",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one SaleProductCategory (a name, a description and two flags; no price - the prices are SaleProduct's, written by its own routes) (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "SaleProductCategory"
+      ]
+    },
+    "RL9": {
+      "what": "edit a shop category (name, description, active flag)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the SaleProductCategory row; its products are never touched (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "SaleProductCategory"
+      ]
+    },
+    "RL10": {
+      "what": "delete a shop category (soft: isDeleted, isActive false; refused while a live product is in it)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes SaleProductCategory.isDeleted and isActive only (observed: P2_OBSERVE_SET=reference-lists)",
+      "planModels": [
+        "SaleProductCategory"
+      ]
     }
   },
   "routes": {

@@ -1,0 +1,23 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git bb7a8ac6fecb41fa5834dd02329d808a1474a297 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4995
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f39 403 52.039ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 401 0.937ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 401 2.581ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 401 1.986ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.444ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 401 0.920ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 401 11.541ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 5.331ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 500 2.527ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 16.177ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 11.221ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 14.758ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 14.392ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 8.945ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 11.505ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 17.213ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 12.518ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 403 10.930ms
+[12:00:00 PM] PATCH /api/v1/manager/units-of-measure/6afd5939cb73743928a01f34 404 16.098ms

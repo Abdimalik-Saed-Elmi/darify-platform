@@ -41,15 +41,15 @@
     }
   },
   "totals": {
-    "entries": 94,
-    "vitest": 41,
+    "entries": 95,
+    "vitest": 42,
     "harness": 49,
     "outsideApi": 4,
     "direct": 15,
-    "mount": 60,
+    "mount": 61,
     "http": 18,
     "path": 1,
-    "mountNamingModuleRoutes": 48,
+    "mountNamingModuleRoutes": 49,
     "mountNamingNoModuleRoute": 12,
     "walksRoutes": 38,
     "mountNamingNoneAndWalkingNone": 4,
@@ -91,7 +91,7 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 12,
+      "otherMounts": 11,
       "otherRouters": [
         "getPropertyOwnerUnitById",
         "getUnitBillingContext",
@@ -103,8 +103,7 @@
         "listPropertyOwnerUnits",
         "ownerRoutes",
         "unitAssignmentRoutes",
-        "unitFeeSettingsRoutes",
-        "unitsOfMeasureRoutes"
+        "unitFeeSettingsRoutes"
       ],
       "kind": "none"
     },
@@ -307,15 +306,14 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 7,
+      "otherMounts": 6,
       "otherRouters": [
         "getPropertyOwnerMaintenanceById",
         "listPropertyOwnerMaintenanceRequests",
         "listTenantMaintenanceRequests",
         "pmBuildingAttachmentRoutes",
         "reservationRoutes",
-        "supplierAccountRoutes",
-        "supplierRoutes"
+        "supplierAccountRoutes"
       ],
       "kind": "none"
     },
@@ -391,7 +389,7 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 9,
+      "otherMounts": 8,
       "otherRouters": [
         "coreAdminCompanyController",
         "getCompanyTimeZoneOptions",
@@ -400,8 +398,7 @@
         "ownerRoutes",
         "reservationUnderUnitRoutes",
         "unitAssignmentRoutes",
-        "unitFeeSettingsRoutes",
-        "unitsOfMeasureRoutes"
+        "unitFeeSettingsRoutes"
       ],
       "kind": "none"
     },
@@ -3492,6 +3489,25 @@
       "hitPaths": [
         "/api/v1/admin/facilities",
         "/api/v1/manager/facilities"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/gateway/reference-lists-handover.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/units",
+        "/api/v1/manager/units"
       ],
       "moduleSegments": [],
       "walksRoutes": false,
