@@ -105,7 +105,7 @@ const C = "665f0000000000000000c001";
 const BUILDING = "665f0000000000000000b001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
-const MEASURE = "665f0000000000000000e0f3";
+const DESIGNATION = "665f0000000000000000e0f3";
 
 function fresh() {
   h.db = new FakePrisma({ schema: true });
@@ -297,6 +297,38 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "get /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
       "put /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
       "delete /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      // #189: the reference lists - /units-of-measure and /suppliers on both mounts, and the category routes of
+      // /inventory and /pos/products
+      "get /api/v1/admin/units-of-measure",
+      "post /api/v1/admin/units-of-measure",
+      "patch /api/v1/admin/units-of-measure/:unitId",
+      "get /api/v1/admin/suppliers",
+      "post /api/v1/admin/suppliers",
+      "patch /api/v1/admin/suppliers/:supplierId",
+      "get /api/v1/admin/inventory/categories",
+      "post /api/v1/admin/inventory/categories",
+      "get /api/v1/admin/inventory/categories/:categoryId",
+      "put /api/v1/admin/inventory/categories/:categoryId",
+      "delete /api/v1/admin/inventory/categories/:categoryId",
+      "get /api/v1/admin/pos/products/categories",
+      "post /api/v1/admin/pos/products/categories",
+      "put /api/v1/admin/pos/products/categories/:categoryId",
+      "delete /api/v1/admin/pos/products/categories/:categoryId",
+      "get /api/v1/manager/units-of-measure",
+      "post /api/v1/manager/units-of-measure",
+      "patch /api/v1/manager/units-of-measure/:unitId",
+      "get /api/v1/manager/suppliers",
+      "post /api/v1/manager/suppliers",
+      "patch /api/v1/manager/suppliers/:supplierId",
+      "get /api/v1/manager/inventory/categories",
+      "post /api/v1/manager/inventory/categories",
+      "get /api/v1/manager/inventory/categories/:categoryId",
+      "put /api/v1/manager/inventory/categories/:categoryId",
+      "delete /api/v1/manager/inventory/categories/:categoryId",
+      "get /api/v1/manager/pos/products/categories",
+      "post /api/v1/manager/pos/products/categories",
+      "put /api/v1/manager/pos/products/categories/:categoryId",
+      "delete /api/v1/manager/pos/products/categories/:categoryId",
       // #153: the company overrides and the bill (the global mount's /selling)
       "get /api/v1/global/selling/:companyId/overrides",
       "post /api/v1/global/selling/:companyId/overrides",
@@ -432,15 +464,15 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   // again by #104 part 1 (POST /admin/facilities/bulk), and by #104's rest: every facility route is NestJS's
   // (facilities-rest-handover.test.ts). #105: every unit-type route is NestJS's too (unit-types-handover.test.ts).
   // #108: and every unit route, POST /units/bulk-assign-type among them (units-handover.test.ts), so the
-  // fall-through write is the stock router's PATCH /units-of-measure/:unitId, still an Express write.
-  it("a write: PATCH /admin/units-of-measure/:unitId answers identically and leaves identical rows", async () => {
-    const body = JSON.stringify({ isActive: false });
-    const r = { method: "PATCH", path: `/api/v1/admin/units-of-measure/${MEASURE}`, headers: { "content-type": "application/json", "content-length": Buffer.byteLength(body), "x-test-user": JSON.stringify(ADMIN) }, body };
+  // fall-through write was the stock router's PATCH /units-of-measure/:unitId; #189 moved every reference-list route to
+  // NestJS (reference-lists-handover.test.ts), so it is HRM's DELETE /hrm/designations/:designationId, still an Express write.
+  it("a write: DELETE /admin/hrm/designations/:designationId answers identically and leaves identical rows", async () => {
+    const r = { method: "DELETE", path: `/api/v1/admin/hrm/designations/${DESIGNATION}`, headers: { "x-test-user": JSON.stringify(ADMIN) } };
     const seeded = () => {
       fresh();
-      h.db.seed("unitOfMeasure", { id: MEASURE, companyId: C, name: "Crate", isActive: true });
+      h.db.seed("designation", { id: DESIGNATION, companyId: C, name: "Caretaker", code: null, description: null, isActive: true, isDeleted: false });
     };
-    const rows = async () => ({ units: await h.db.asGlobalClient.unitOfMeasure.findMany({}) });
+    const rows = async () => ({ designations: await h.db.asGlobalClient.designation.findMany({}) });
     seeded();
     const before = await send(arms.before, r);
     const rowsBefore = await rows();
@@ -449,7 +481,7 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     const rowsAfter = await rows();
     expect(comparable(after)).toEqual(comparable(before));
     expect(before.status).toBe(200);
-    expect(rowsBefore.units[0]).toMatchObject({ isActive: false });
+    expect(rowsBefore.designations[0]).toMatchObject({ isDeleted: true, isActive: false });
     expect(rowsAfter).toEqual(rowsBefore);
   });
 

@@ -37,8 +37,6 @@ import globalRoutes from "@/routes/global";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
-import unitsOfMeasureRoutes from "@/routes/admin/inventory/UnitsOfMeasure.Routes";
-import supplierRoutes from "@/routes/admin/supplier/Supplier.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
@@ -73,11 +71,11 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
   // are deleted - every maintenance-request route is served by NestJS (src/areas/pm/maintenance). Their fifteen writes
   // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
-  // #189 (P2-14, plan 03 slice 3): the reference lists. UnitsOfMeasure.Routes.ts and Supplier.Routes.ts are wholly
-  // reference lists; Inventory.Routes.ts and Product.Routes.ts carry the category writes beside the supplies' and the
-  // shop products' own, which are money and carved out below.
-  ["routes/admin/inventory/UnitsOfMeasure.Routes.ts#default", unitsOfMeasureRoutes],
-  ["routes/admin/supplier/Supplier.Routes.ts#default", supplierRoutes],
+  // #189 (P2-14, plan 03 slice 3): the reference lists. UnitsOfMeasure.Routes.ts and Supplier.Routes.ts are deleted -
+  // every route of them is served by NestJS (src/areas/stock/reference-lists) - and so are the category routes of
+  // Inventory.Routes.ts and Product.Routes.ts (src/areas/shop/product-category for the shop's). Their twenty writes were
+  // walked here at the pin, and observations.json keeps what each was observed to change (RL1-RL10). The two routers
+  // that remain are walked for their supplies' and shop products' writes, which are money and carved out below.
   ["routes/admin/inventory/Inventory.Routes.ts#default", inventoryRoutes],
   ["routes/admin/pos/Product.Routes.ts#default", productRoutes],
 ];

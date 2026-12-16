@@ -288,7 +288,8 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/validation/admin/utility/**",
   ),
   ...r("shop", "src/services/shop/**", "src/controller/admin/pos/**"),
-  ...r("stock", "src/services/stock/**", "src/services/supplier/**", "src/controller/admin/inventory/**", "src/controller/admin/supplier/**"),
+  ...r("stock", "src/services/stock/**", "src/services/supplier/**", "src/controller/admin/inventory/**"),
+  // #189: src/controller/admin/supplier/ is deleted (the Suppliers list is src/areas/stock/reference-lists).
   ...r("hr", "src/services/hrm/**", "src/controller/admin/hrm/**", "src/validation/admin/hrm/**"),
   ...r("platform",
     "src/lib/**",

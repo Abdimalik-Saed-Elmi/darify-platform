@@ -458,26 +458,6 @@
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/manager/ownerships/:ownershipId": "O2",
-    "POST /api/v1/admin/units-of-measure": "RL1",
-    "PATCH /api/v1/admin/units-of-measure/:unitId": "RL2",
-    "POST /api/v1/admin/suppliers": "RL3",
-    "PATCH /api/v1/admin/suppliers/:supplierId": "RL4",
-    "POST /api/v1/admin/inventory/categories": "RL5",
-    "PUT /api/v1/admin/inventory/categories/:categoryId": "RL6",
-    "DELETE /api/v1/admin/inventory/categories/:categoryId": "RL7",
-    "POST /api/v1/admin/pos/products/categories": "RL8",
-    "PUT /api/v1/admin/pos/products/categories/:categoryId": "RL9",
-    "DELETE /api/v1/admin/pos/products/categories/:categoryId": "RL10",
-    "POST /api/v1/manager/units-of-measure": "RL1",
-    "PATCH /api/v1/manager/units-of-measure/:unitId": "RL2",
-    "POST /api/v1/manager/suppliers": "RL3",
-    "PATCH /api/v1/manager/suppliers/:supplierId": "RL4",
-    "POST /api/v1/manager/inventory/categories": "RL5",
-    "PUT /api/v1/manager/inventory/categories/:categoryId": "RL6",
-    "DELETE /api/v1/manager/inventory/categories/:categoryId": "RL7",
-    "POST /api/v1/manager/pos/products/categories": "RL8",
-    "PUT /api/v1/manager/pos/products/categories/:categoryId": "RL9",
-    "DELETE /api/v1/manager/pos/products/categories/:categoryId": "RL10"
+    "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
   }
 }

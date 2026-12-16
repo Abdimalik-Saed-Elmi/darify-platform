@@ -15,7 +15,6 @@ import { requireManagerScope } from "@/utils/manager-scope";
 import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
-import unitsOfMeasureRoutes from "@/routes/admin/inventory/UnitsOfMeasure.Routes";
 import { getPropertyOwnerUnitById, listPropertyOwnerUnits } from "@/controller/property-owner/PropertyOwnerController";
 import { getUnitBillingContext, getUnitPendingBills, listMyUtilityCompanies, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
 import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
@@ -28,6 +27,8 @@ import { getUnitStatementReminderContextHandler } from "@/controller/utility/Uni
 export const ported = [
   "GET /api/v1/manager/buildings/:buildingId/maintenance-requests",
   "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+  // #189: the Units of Measure read (UnitsOfMeasure.Routes.ts is deleted).
+  "GET /api/v1/manager/units-of-measure",
 ] as const;
 
 export function mount(app: Express): void {
@@ -42,7 +43,7 @@ export function mount(app: Express): void {
   manager.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
   manager.use("/owners", ownerRoutes);
   // #163: /buildings/:buildingId/maintenance-requests is served by NestJS; see `ported`.
-  manager.use("/units-of-measure", unitsOfMeasureRoutes);
+  // #189: /units-of-measure is served by NestJS; see `ported`.
   app.use("/api/v1/manager", manager);
 
   // ---- the property-owner portal: the two unit reads, at PropertyOwner.Routes.ts's paths ----

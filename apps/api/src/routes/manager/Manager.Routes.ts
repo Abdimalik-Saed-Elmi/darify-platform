@@ -24,8 +24,6 @@ import {
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 import expenseRoutes from "@/routes/admin/expense/Expense.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
-import unitsOfMeasureRoutes from "@/routes/admin/inventory/UnitsOfMeasure.Routes";
-import supplierRoutes from "@/routes/admin/supplier/Supplier.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
@@ -90,8 +88,8 @@ router.use("/buildings", managerBuildingCoreRoutes);
 
 router.use("/expenses", expenseRoutes);
 router.use("/inventory", inventoryRoutes);
-router.use("/units-of-measure", unitsOfMeasureRoutes);
-router.use("/suppliers", supplierRoutes);
+// #189: /units-of-measure and /suppliers are served by NestJS, every route of them (src/areas/stock/reference-lists);
+// so are /inventory/categories and /pos/products/categories.
 // SECURITY #26 (owner's ruling, 6 Dec 2026): the POS routes that name one tenant refuse a tenant outside the
 // manager's buildings. A route guard, not an in-handler call, because shop code may not import pm.
 const posTenantInPath = requireManagerTenantVisible((req) => req.params.tenantId);
