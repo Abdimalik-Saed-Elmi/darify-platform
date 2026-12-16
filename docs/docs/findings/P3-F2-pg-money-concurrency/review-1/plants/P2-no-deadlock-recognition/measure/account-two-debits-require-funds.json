@@ -1,0 +1,70 @@
+{
+  "a": {
+    "ok": true,
+    "value": [
+      {
+        "accountId": "000000000000000000acc005",
+        "type": "DEBIT",
+        "amount": 80,
+        "transactionId": "cmxqkcbiy0005up0og0im7wfn",
+        "balanceAfter": 20
+      }
+    ]
+  },
+  "b": {
+    "ok": false,
+    "error": {
+      "name": "CashAndBankRuleError",
+      "message": "Insufficient balance in F2 account 5"
+    },
+    "thrown": {
+      "name": "CashAndBankRuleError",
+      "message": "Insufficient balance in F2 account 5"
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "Account"
+        },
+        "message": "→ 106 const updated = await tx.account.update( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      },
+      {
+        "name": "CashAndBankRuleError",
+        "message": "Insufficient balance in F2 account 5"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "balance": 20,
+  "rows": [
+    {
+      "amount": 80,
+      "type": "DEBIT",
+      "balance_after": 20
+    }
+  ]
+}

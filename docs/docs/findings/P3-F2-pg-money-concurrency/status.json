@@ -68,13 +68,27 @@
     "The unit-letting and re-post guards are proven at the guard (claim + an in-transaction check-then-write behind it, through the real runner), not end to end through createReservation, the Lease writers or repostSupplierUtilities.",
     "Numbering is proven at nextDocumentNumber and allocateSaleNumber in the real runners, not through a full sale or receipt route; the payment race goes through the real POST handler, without the books (no Books Start Date, no onCashAndBankPosted hooks registered, water-only Invoice so no owner credit).",
     "Only withCashAndBankTransaction/withStockTransaction changed isolation. Every other prisma.$transaction (Lease writers, owner-invoice, building-door, sales, etc.) stays READ COMMITTED; their races were not measured, except the building attachments (unique index).",
-    "REPEATABLE READ, like MongoDB's snapshot isolation, does not stop write skew between transactions that share no written row. Serializable was not evaluated.",
+    "UNPROTECTED AND UNMEASURED ON EITHER ENGINE - the Owner Ledger chain (follow-up for the owner-money slice, M06/M07). REPEATABLE READ, like MongoDB's snapshot isolation, refuses only a second writer of a COMMON row, and these write none: (1) postOwnerLedgerEntry (owner-ledger.service.ts:88-104) reads the Owner's last runningBalance and inserts a new row, so two concurrent entries for one Owner on different Accounts can both commit with a stale runningBalance; (2) the payout sufficiency check runs outside the transaction (OwnerFinanceController.ts:410, getOwnerBalance then the refusal), so two concurrent payouts can overdraw an Owner; (3) the same class at owner-invoice.service.ts:972 (an owner invoice paid from OWNER_BALANCE checks getOwnerBalance and writes no common row). Serializable was not evaluated.",
+    "UNMEASURED HYPOTHESIS for the owner-charges slice: ensureUnitLettingGuard called with a transaction (find, create, catch the duplicate) under REPEATABLE READ could turn a first-use collision into an aborted transaction - after a failed statement PostgreSQL answers 25P02 (current transaction is aborted) to the next one, a 500 rather than a retry. Not run.",
     "A real deadlock inside the money runner was not produced; the deadlock shape is measured on two raw writers, and the runner's retry of it is proven only by the unit test with that shape.",
     "Abort rate and latency under real load were not measured.",
     "Two concurrent typed receipt numbers that are EQUAL are F1's 0005 unique index, not this slice."
   ],
   "housekeeping": {
-    "scratchDatabase": "f2_races on sukaan-pg was NOT dropped: the sukaan-pg container exited (code 137) about a minute after the golden master finished, before the drop ran. Not restarted by this worker. Its schemas are f2_* only.",
+    "scratchDatabase": "f2_races: the coordinator dropped it after sukaan-pg exited (137) following the first golden master. Review round 1 re-created it for its run and dropped it again at the end (review-1/).",
     "scratchFiles": "C:/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/f2-work (f2- prefixed scripts)"
+  },
+  "reviewRound1": {
+    "review": "Fable on #199 at d7845ca7: MERGE-WITH-FIXES",
+    "fix": "isRetryableWriteConflict on PostgreSQL matches only /PostgresError \\{ code: \"(40P01|40001)\"/ - the measured shape (after-fix/run-1/measure/probe-deadlock.json carries PostgresError { code: \"40P01\" ...). The looser /\\b40001\\b|deadlock detected|.../ would have retried business refusals such as 'This would pay 40001.00 of water' or 'Insufficient balance in Bank 40001' five times before their 400.",
+    "tests": "cash-and-bank-rules.f2.test.ts: those messages (and INV-40001, amount: 40001 / 40P01) are not retryable on PostgreSQL",
+    "evidence": "review-1/: targeted unit tests, the six PostgreSQL suites once, plant P2 red and reverted by hash",
+    "results": {
+      "head": "6079f453d12361c5971d973c88a37dd7744c20a3",
+      "sixPostgresSuitesOnce": "25/25 passed, success true (review-1/suites/vitest.json)",
+      "plantP2": "isRetryableWriteConflict's PostgreSQL line removed: 1 test red (the deadlock probe: 'the loser's error is recognised as a retryable write conflict'), 24 passed; reverted by hash (review-1/plants/P2-no-deadlock-recognition/revert.json)",
+      "targetedUnitTests": "64 files, 694/694 passed, success true in the JSON, in two runs (review-1/targeted, review-1/targeted-rerun). Both runs exited 1, and that exit is NOT a test verdict: the default reporter (targeted-rerun/vitest.stderr.txt) names it as one unhandled harness error, '[vitest-worker]: Timeout calling \"onTaskUpdate\"', on a machine with free RAM near the 3500 MB floor. The run before the review (targeted/) exited 0 on the same file list. The PR's CI run is the suite proof.",
+      "scratchDb": "f2_races created for this run and dropped after it (log: create ok, drop ok)"
+    }
   }
 }
