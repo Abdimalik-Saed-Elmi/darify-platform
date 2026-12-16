@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { withAddedCompanyId } from "@/lib/added-company-id";
 
 /**
  * The per-Company books re-post guard (the owner's ruling D, 14 November 2026):
@@ -96,7 +97,8 @@ export async function ensureBooksRepostGuard(db: PlainClient, companyId: string)
   const found = await db.booksRepostGuard.findFirst({ where: { id: companyId }, select: { id: true } });
   if (found) return;
   try {
-    await db.booksRepostGuard.create({ data: { id: companyId, version: 0 } });
+    // ADR-054: on PostgreSQL the guard row restates its Company (its id IS the Company's id).
+    await db.booksRepostGuard.create({ data: withAddedCompanyId({ id: companyId, version: 0 }, companyId) });
   } catch (err) {
     if (!isDuplicateKey(err)) throw err;
   }

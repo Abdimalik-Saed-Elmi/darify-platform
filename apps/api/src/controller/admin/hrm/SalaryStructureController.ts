@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
+import { withAddedCompanyId } from "@/lib/added-company-id";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {
@@ -34,6 +35,7 @@ async function computeGross(
 }
 
 async function syncJunctions(
+  companyId: string,
   structureId: string,
   allowanceIds: string[],
   deductionIds: string[],
@@ -47,18 +49,16 @@ async function syncJunctions(
 
   if (allowanceIds.length) {
     await prisma.salaryStructureAllowance.createMany({
-      data: allowanceIds.map((allowanceId) => ({
-        salaryStructureId: structureId,
-        allowanceId,
-      })),
+      data: allowanceIds.map((allowanceId) =>
+        withAddedCompanyId({ salaryStructureId: structureId, allowanceId }, companyId),
+      ),
     });
   }
   if (deductionIds.length) {
     await prisma.salaryStructureDeduction.createMany({
-      data: deductionIds.map((deductionId) => ({
-        salaryStructureId: structureId,
-        deductionId,
-      })),
+      data: deductionIds.map((deductionId) =>
+        withAddedCompanyId({ salaryStructureId: structureId, deductionId }, companyId),
+      ),
     });
   }
 }
@@ -158,6 +158,7 @@ export const createSalaryStructure = async (req: Request, res: Response) => {
     });
 
     await syncJunctions(
+      companyId,
       created.id,
       parsed.data.allowanceIds,
       parsed.data.deductionIds,
@@ -245,7 +246,7 @@ export const updateSalaryStructure = async (req: Request, res: Response) => {
       parsed.data.allowanceIds !== undefined ||
       parsed.data.deductionIds !== undefined
     ) {
-      await syncJunctions(updated.id, allowanceIds, deductionIds);
+      await syncJunctions(companyId, updated.id, allowanceIds, deductionIds);
     } else if (parsed.data.basicSalary !== undefined) {
       await prisma.salaryStructure.update({
         where: { id: updated.id },
