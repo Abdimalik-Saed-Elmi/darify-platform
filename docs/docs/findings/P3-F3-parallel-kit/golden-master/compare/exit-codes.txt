@@ -1,0 +1,9 @@
+compare-demo-main-vs-demo.rc 0
+compare-demo-main-vs-demo-judged.rc 0
+compare-demo-negative-missing-file.rc 1
+compare-demo-negative-unregistered-dir.rc 1
+compare-demo-negative-unregistered-file.rc 1
+compare-demo-vs-demo.rc 0
+compare-head-mongo-vs-postgres-judged.rc 0
+compare-mongo-main-vs-head.rc 0
+compare-postgres-main-vs-head.rc 0

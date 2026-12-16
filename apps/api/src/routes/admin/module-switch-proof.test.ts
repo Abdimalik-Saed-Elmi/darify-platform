@@ -228,7 +228,10 @@ describe("the enumeration: every route, report and export that touches an assoc 
       "src/routes/admin/unit/UnitHandover.Routes.ts",
       // #110 (P2-12): the composition root of the NestJS routes registers the assoc and sales door modules, each behind
       // the same requireModule switch the Express router held (asserted by src/gateway/business-doors-handover.test.ts).
-      "src/routes/nest/ported-routes.ts",
+      // Since F3 (#202) that root is split one binder per area, so the importers are the two binders that register
+      // them: the doors, and #194's sales title chain (asserted by src/gateway/sales-title-handover.test.ts).
+      "src/routes/nest/binders/business-doors.ts",
+      "src/routes/nest/binders/sales-title.ts",
     ]);
   });
 

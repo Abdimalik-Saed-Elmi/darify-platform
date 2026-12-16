@@ -1,0 +1,55 @@
+{
+  "slice": "P3-F3 parallel-work kit",
+  "plan": "docs/plans/phase-3/02-remaining-money.md §1 Findings E and F, §3 row F3, §5",
+  "base": "origin/main c59b9e7b",
+  "productBehaviourChange": false,
+  "verdict": "PASS",
+  "verdictsFromExitCodesOrJson": true,
+  "proofs": {
+    "routeStack": {
+      "what": "Express route stack of the NestJS gateway as ported-routes.ts builds it: imports, gateway undecodable-param steps (probed raw and decodable), consumer bindings (chain identity, middleware names in order, path, method), real gateway layer stack",
+      "harness": "route-stack/route-stack-dump.harness.ts (run as a vitest file under src/routes/nest; not committed in src)",
+      "before": "route-stack/before.json",
+      "after": "route-stack/after.json",
+      "sha256Before": "d2b202ff16ff68d62f67c9458d9c4629b5ea629cb80b420c97bb9e9aa3e01cf8",
+      "sha256After": "d2b202ff16ff68d62f67c9458d9c4629b5ea629cb80b420c97bb9e9aa3e01cf8",
+      "identical": true
+    },
+    "goldenMaster": {
+      "baseline": "main c59b9e7b, both arms (golden-master/main-*.log, main-mongo.sha256)",
+      "head": "this branch, both arms (golden-master/head-*.log, head-*.sha256)",
+      "exitCodes": "golden-master/compare/exit-codes.txt",
+      "mongoMainVsHead": { "exit": 0, "identical": "31/31" },
+      "postgresMainVsHead": { "exit": 0, "identical": "31/31" },
+      "headMongoVsPostgresJudged": { "exit": 0, "expected": "scripts/golden-master/expected-differences-postgres.json", "registeredDifferences": 0, "differ": 0 }
+    },
+    "appendedStepMechanism": {
+      "how": "a throwaway step (golden-master/f3-demo-step.ts, registered as 99-f3-demo, never committed) raising a May rent invoice, run on the mongo arm; registry restored to empty afterwards (golden-master/phase2.sh)",
+      "demoRun": { "exit": 0, "outputs": "30 core + 2 step files + manifest.json + 99-f3-demo/manifest.json" },
+      "mainVsDemo": { "exit": 0, "result": "31/31 files identical; 3 added by appended steps" },
+      "mainVsDemoJudged": { "exit": 0 },
+      "negativeUnregisteredFileInStepDir": { "exit": 1 },
+      "negativeRegisteredFileMissing": { "exit": 1 },
+      "negativeDirNotRegistered": { "exit": 1 },
+      "demoVsDemo": { "exit": 0, "result": "34/34 files identical" }
+    },
+    "moneyChecksum": {
+      "map": "apps/api/scripts/p2/write-comparator/money-checksum.ts MONEY_CHECKSUM_TABLES: 47 models, 141 columns (MONEY, RATE, BASIS_POINTS, SPLIT + discriminator), derived from docs/scripts/money-verdicts/verdicts.json and both Prisma schemas; the test re-derives it",
+      "proof": "money-checksum/checksum-proof.json (script money-checksum/f3-checksum-proof.ts), run on the head golden-master databases",
+      "exit": 0,
+      "tables": 47,
+      "rows": 3971,
+      "mongoEqualsPostgresEveryTable": true,
+      "plantedCentSeenRed": true
+    }
+  },
+  "gates": {
+    "exitCodes": "gates/exit-codes.txt",
+    "tscApiSrc": 0,
+    "tscGoldenMaster": 0,
+    "targetedVitest": { "exit": 0, "report": "gates/targeted-vitest.json", "tests": 260, "passed": 260, "files": "src/architecture, src/routes/nest/ported-routes.test.ts, scripts/golden-master (incl. extensions.test.ts), money-checksum.test.ts, golden-master-compare/canonical tests" },
+    "tscScriptsTsconfig": { "exit": 2, "note": "pre-existing on main: errors only in scripts/m2/*, scripts/objectid-sweep/probe-expenses-299.ts, scripts/p2/write-comparator/bindings.ts - none touched here; not a CI gate" },
+    "eslintChangedFiles": { "exit": 1, "note": "two pre-existing lines carried unchanged from main: scenario.ts balanceOf (unused on main too), architecture.test.ts resolveSpec ternary (main line 202); nothing introduced" },
+    "fullSuite": "not run locally; the PR's CI run is the suite proof"
+  }
+}

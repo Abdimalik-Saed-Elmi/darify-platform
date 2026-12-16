@@ -1,0 +1,722 @@
+baseline:  <scratch>\f3-gm\main-mongo
+candidate: <scratch>\f3-gm\l3-control-mongo
+
+file                                                            sha256 (baseline)                                                 result
+00-setup/actions.json                                           8275d96c3d4bf15bae9d43c56550fdac69e4618918b0cad27522f9fb6c2696bf  identical
+01-invoice-generation/auto-generate.json                        abcd65a884be682b080257fd59cc5d45b87d08948e09606e5ea6a7d3ef663826  identical
+01-invoice-generation/bulk-generate.json                        bb2c2fa33db686f24faac03ea1d5844c78b08f2dc4897c29c02c462d2003362f  identical
+01-invoice-generation/bulk-preview.json                         ca3eb21c5b232b6f73672a73309860a4130852f984c18ac57c53fd4cf8938b0e  DIFFERS (candidate 58a8167f255feedc…)
+01-invoice-generation/invoice-delete-m9-probe.json              921d57e9b0eca9cbb3b538c0ff483ed1ebd093b2382dd72c1af2ff681499eca2  DIFFERS (candidate feef874a235833a2…)
+01-invoice-generation/invoice-details-2025-03.json              4541f5a2c2535befe98bddbbc4daece4e0d4501e296690d74d998c35297bce0e  DIFFERS (candidate 6ad68195a1325883…)
+01-invoice-generation/invoice-list-2025-03.json                 de9e45fcada0de01d5d19671d79f57cf8fbc18114bfea0daf6916aa1980d390f  DIFFERS (candidate a7dff66307ed67f0…)
+01-invoice-generation/manual-invoice.json                       7763f323a9339127e1412661796d967cad4d69ef0aa5bad52b476fdb278c988a  DIFFERS (candidate b3a2abfa3ff80d31…)
+02-payment-allocation/cancellation.json                         66786cc00ecc63e3f383d2574932b82dfb95176945b3a6d8fa31223dc47e2867  DIFFERS (candidate 1fc23eeba8ca9ec2…)
+02-payment-allocation/invoices-after.json                       1ff5a57bac31557b1b97a566757f1eb09621090bd761fb77c10773d50c4f93f7  DIFFERS (candidate f520f1852756e77c…)
+02-payment-allocation/owner-invoice-payment-cancel.json         1bc2ba6bd7e704c9693f4bb1c56a9875368ac86e287bafa3cacf2d2b0978ac69  identical
+02-payment-allocation/owner-invoices-2025-03.json               227dfc0269788e3097aa61d66e67549a33e13293614505dcec48bbf582c51e12  identical
+02-payment-allocation/payments.json                             63bb741be6742cb2bfd190607772646fdda2ad78b473b50c420afb29f95f4e91  DIFFERS (candidate bca14a20feeeb94d…)
+02-payment-allocation/transcript.json                           f7ddb3aba695c89f7942ff34c2edbba2be042114f3e130bfce05806da9f36417  DIFFERS (candidate da9671eaef6256c4…)
+02-payment-allocation/waafipay-m1-probes.json                   10dfef97a0460e62395e87e322c0568f17db2b9f2e53b850062693df504aa9e9  DIFFERS (candidate 3d81bbc56f8e3b6b…)
+02-payment-allocation/waafipay.json                             4fd36689da38413617557cc931d361e0ac9f87068e653ffada56337cb5bb558d  DIFFERS (candidate 02fb0a9c1e2afa7b…)
+03-owner-statement/owner-abdikarim-ledger.json                  479ddcd2bc3a7bc3764a99a98b14dcbcc78a726529eaea51ccb7ae8643136d6f  identical
+03-owner-statement/owner-abdirahman-ledger.json                 9e0ea8997e5f8a6d2cbb5a82a8bc7aec87091b1c892752830ad94f6773d6a659  identical
+03-owner-statement/owner-fadumo-ledger.json                     f0f6440e3dbb4038f4cff20389905fccc142a2fdc0d7b96414081707405e576d  identical
+03-owner-statement/owner-khadija-ledger.json                    413c182dcd5e6fdf853492b75008bbf7467d4454a2b5086c18d28f92b0967032  identical
+03-owner-statement/owner-mohamed-ledger.json                    c6008130b171f4127fe5414faf4be4fa6a989fd0cc3b39f7db1bd4bff381d715  identical
+03-owner-statement/owner-nimco-ledger.json                      f9cc13f13ed204682f4b6ee80e6920c9a9db2f9fe3c503b29695b7481285ef0e  identical
+04-trial-balance/books-health-check.json                        d61d70a7afcc3cfc5c2b55344ba9726230e7c39ac9928d8b5d2b49375a1e4ed5  identical
+04-trial-balance/cash-and-bank.json                             e9b63f075c74114e3b72a7ab0c06f84b3c16d01733e8da35b24e23712af82c5f  identical
+04-trial-balance/journal-lines.json                             b1605874457da27faf741f05dcd710d334d3e46a6b76926d6c1450fb767b654f  DIFFERS (candidate cab0a730a49a1da4…)
+04-trial-balance/trial-balance-2025-02-28.json                  a7324c51766dd55af9cdff428ba7bf6fb256d362ec25e82fc8c75525fccf93c2  identical
+04-trial-balance/trial-balance-2025-03-31.json                  dfaa9ab2ed8757a645ca94c8d6e9917cc3e6c45d28c8263759abfa308e7ccec8  identical
+05-alarms/posting-failures.json                                 9d2539f6ba07925a12d7f0450d347971261941635a661c59946419023af6c22a  identical
+05-unit-and-owner-screens/owner-profiles-stored-occupancy.json  8fff45230c93cdc6179e0ca00cf3d299bc571626ad8e40ba052cb0928bb60fda  identical
+05-unit-and-owner-screens/units-and-owner-units.json            a74bba7de7f82b04d2d38202a1624bfc8ba7aa5398e67cee8946a64ea939cf60  DIFFERS (candidate f8d5de6bd04223bd…)
+manifest.json                                                   a86b99c37dbce27f0e3493d2a490b6ce2dd478ea9524328947de3c0f9cd08809  DIFFERS (candidate 24cec2d4278dee34…)
+
+=== 01-invoice-generation/bulk-preview.json ===  (- baseline, + candidate)
+@@ line 2000 @@
+              "alreadyInvoiced": true,
+              "amount": 550,
+              "dueDate": "2025-03-05",
+-             "existingInvoiceId": "Invoice#93",
++             "existingInvoiceId": "Invoice#92",
+              "existingInvoiceNumber": "INV-25-000093",
+              "periodEnd": "2025-03-31",
+              "periodStart": "2025-03-01"
+
+=== 01-invoice-generation/invoice-delete-m9-probe.json ===  (- baseline, + candidate)
+@@ line 23 @@
+          "createdAt": "t#1",
+          "dueDate": "2025-04-05T00:00:00.000Z",
+          "electricityAmount": null,
+-         "id": "Invoice#127",
++         "id": "Invoice#126",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000127",
+@@ line 95 @@
+          "createdAt": "t#1",
+          "dueDate": "2025-04-05T00:00:00.000Z",
+          "electricityAmount": null,
+-         "id": "Invoice#127",
++         "id": "Invoice#126",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000127",
+@@ line 153 @@
+          "createdAt": "t#1",
+          "dueDate": "2025-04-05T00:00:00.000Z",
+          "electricityAmount": null,
+-         "id": "Invoice#127",
++         "id": "Invoice#126",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000127",
+@@ line 225 @@
+            "createdAt": "t#1",
+            "dueDate": "2025-04-05T00:00:00.000Z",
+            "electricityAmount": null,
+-           "id": "Invoice#127",
++           "id": "Invoice#126",
+            "includesSecurityDeposit": false,
+            "invoiceDate": "2025-03-18T09:00:00.000Z",
+            "invoiceNumber": "INV-25-000127",
+
+=== 01-invoice-generation/invoice-details-2025-03.json ===  (- baseline, + candidate)
+@@ line 23 @@
+          "createdAt": "t#6",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 81.2,
+-         "id": "Invoice#98",
++         "id": "Invoice#97",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000098",
+@@ line 131 @@
+          "createdAt": "t#7",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 86.4,
+-         "id": "Invoice#99",
++         "id": "Invoice#98",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000099",
+@@ line 239 @@
+          "createdAt": "t#8",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 91.6,
+-         "id": "Invoice#100",
++         "id": "Invoice#99",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000100",
+@@ line 347 @@
+          "createdAt": "t#9",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 60.4,
+-         "id": "Invoice#101",
++         "id": "Invoice#100",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000101",
+@@ line 455 @@
+          "createdAt": "t#10",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 65.6,
+-         "id": "Invoice#102",
++         "id": "Invoice#101",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000102",
+@@ line 563 @@
+          "createdAt": "t#11",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 70.8,
+-         "id": "Invoice#103",
++         "id": "Invoice#102",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000103",
+@@ line 671 @@
+          "createdAt": "t#2",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 60.4,
+-         "id": "Invoice#94",
++         "id": "Invoice#93",
+… 237 more diff lines (GM_DIFF_LINES to show more)
+
+=== 01-invoice-generation/invoice-list-2025-03.json ===  (- baseline, + candidate)
+@@ line 25 @@
+          "createdAt": "t#6",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 81.2,
+-         "id": "Invoice#98",
++         "id": "Invoice#97",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000098",
+@@ line 128 @@
+          "createdAt": "t#7",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 86.4,
+-         "id": "Invoice#99",
++         "id": "Invoice#98",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000099",
+@@ line 231 @@
+          "createdAt": "t#8",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 91.6,
+-         "id": "Invoice#100",
++         "id": "Invoice#99",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000100",
+@@ line 334 @@
+          "createdAt": "t#9",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 60.4,
+-         "id": "Invoice#101",
++         "id": "Invoice#100",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000101",
+@@ line 437 @@
+          "createdAt": "t#10",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 65.6,
+-         "id": "Invoice#102",
++         "id": "Invoice#101",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000102",
+@@ line 540 @@
+          "createdAt": "t#11",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 70.8,
+-         "id": "Invoice#103",
++         "id": "Invoice#102",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000103",
+@@ line 643 @@
+          "createdAt": "t#2",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 60.4,
+-         "id": "Invoice#94",
++         "id": "Invoice#93",
+… 237 more diff lines (GM_DIFF_LINES to show more)
+
+=== 01-invoice-generation/manual-invoice.json ===  (- baseline, + candidate)
+@@ line 23 @@
+          "createdAt": "t#1",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": null,
+-         "id": "Invoice#93",
++         "id": "Invoice#92",
+          "includesSecurityDeposit": true,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000093",
+@@ line 95 @@
+          "createdAt": "t#1",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": null,
+-         "id": "Invoice#93",
++         "id": "Invoice#92",
+          "includesSecurityDeposit": true,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000093",
+@@ line 161 @@
+      "response": {
+        "body": {
+          "error": "An invoice for this billing period already exists (INV-25-000093).",
+-         "existingInvoiceId": "Invoice#93",
++         "existingInvoiceId": "Invoice#92",
+          "invoiceNumber": "INV-25-000093",
+          "success": false
+        },
+
+=== 02-payment-allocation/cancellation.json ===  (- baseline, + candidate)
+@@ line 15 @@
+          "data": {
+            "id": "FinancialPayment#103",
+            "invoiceBalance": 565.4,
+-           "invoiceId": "Invoice#94",
++           "invoiceId": "Invoice#93",
+            "invoicePaidAmount": 0,
+            "invoiceStatus": "OVERDUE",
+            "receiptNumber": "RCP-2025-00102"
+
+=== 02-payment-allocation/invoices-after.json ===  (- baseline, + candidate)
+@@ line 23 @@
+          "createdAt": "t#8",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 81.2,
+-         "id": "Invoice#98",
++         "id": "Invoice#97",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000098",
+@@ line 61 @@
+              "fromSecurityDeposit": false,
+              "gatewayReference": null,
+              "id": "FinancialPayment#94",
+-             "invoiceId": "Invoice#98",
++             "invoiceId": "Invoice#97",
+              "isDeleted": false,
+              "leaseId": "Lease#8",
+              "notes": null,
+@@ line 174 @@
+          "createdAt": "t#9",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 86.4,
+-         "id": "Invoice#99",
++         "id": "Invoice#98",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000099",
+@@ line 212 @@
+              "fromSecurityDeposit": false,
+              "gatewayReference": null,
+              "id": "FinancialPayment#95",
+-             "invoiceId": "Invoice#99",
++             "invoiceId": "Invoice#98",
+              "isDeleted": false,
+              "leaseId": "Lease#19",
+              "notes": "Paid at the office",
+@@ line 325 @@
+          "createdAt": "t#10",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 91.6,
+-         "id": "Invoice#100",
++         "id": "Invoice#99",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000100",
+@@ line 363 @@
+              "fromSecurityDeposit": false,
+              "gatewayReference": null,
+              "id": "FinancialPayment#108",
+-             "invoiceId": "Invoice#100",
++             "invoiceId": "Invoice#99",
+              "isDeleted": false,
+              "leaseId": "Lease#20",
+              "notes": null,
+@@ line 405 @@
+              "fromSecurityDeposit": false,
+              "gatewayReference": null,
+              "id": "FinancialPayment#107",
+-             "invoiceId": "Invoice#100",
++             "invoiceId": "Invoice#99",
+… 336 more diff lines (GM_DIFF_LINES to show more)
+
+=== 02-payment-allocation/payments.json ===  (- baseline, + candidate)
+@@ line 37 @@
+            "invoice": {
+              "balance": 0,
+              "electricityAmount": 76,
+-             "id": "Invoice#104",
++             "id": "Invoice#103",
+              "includesSecurityDeposit": false,
+              "invoiceNumber": "INV-25-000104",
+              "paidAmount": 446,
+@@ line 48 @@
+              "wasteAmount": 5,
+              "waterAmount": 15
+            },
+-           "invoiceId": "Invoice#104",
++           "invoiceId": "Invoice#103",
+            "isCancelled": false,
+            "isDeleted": false,
+            "leaseId": "Lease#1",
+@@ line 127 @@
+            "currency": "USD",
+            "invoice": {
+              "balance": 0,
+-             "id": "Invoice#104",
++             "id": "Invoice#103",
+              "invoiceNumber": "INV-25-000104"
+            },
+            "mergeVars": {
+@@ line 217 @@
+            "invoice": {
+              "balance": 0,
+              "electricityAmount": 76,
+-             "id": "Invoice#104",
++             "id": "Invoice#103",
+              "includesSecurityDeposit": false,
+              "invoiceNumber": "INV-25-000104",
+              "paidAmount": 446,
+@@ line 228 @@
+              "wasteAmount": 5,
+              "waterAmount": 15
+            },
+-           "invoiceId": "Invoice#104",
++           "invoiceId": "Invoice#103",
+            "isCancelled": false,
+            "isDeleted": false,
+            "leaseId": "Lease#1",
+@@ line 307 @@
+            "currency": "USD",
+            "invoice": {
+              "balance": 0,
+-             "id": "Invoice#104",
++             "id": "Invoice#103",
+              "invoiceNumber": "INV-25-000104"
+            },
+            "mergeVars": {
+@@ line 397 @@
+            "invoice": {
+              "balance": 0,
+              "electricityAmount": 81.2,
+-             "id": "Invoice#105",
++             "id": "Invoice#104",
+… 552 more diff lines (GM_DIFF_LINES to show more)
+
+=== 02-payment-allocation/transcript.json ===  (- baseline, + candidate)
+@@ line 5 @@
+      "request": {
+        "accountId": "Account#3",
+        "amount": 100,
+-       "invoiceId": "Invoice#104",
++       "invoiceId": "Invoice#103",
+        "paidAt": "2025-03-10T09:00:00.000Z",
+        "paymentMethodId": "PaymentMethod#1",
+        "paymentMonth": "2025-03",
+@@ line 41 @@
+            "invoice": {
+              "balance": 346,
+              "electricityAmount": 76,
+-             "id": "Invoice#104",
++             "id": "Invoice#103",
+              "includesSecurityDeposit": false,
+              "invoiceNumber": "INV-25-000104",
+              "paidAmount": 100,
+@@ line 52 @@
+              "wasteAmount": 5,
+              "waterAmount": 15
+            },
+-           "invoiceId": "Invoice#104",
++           "invoiceId": "Invoice#103",
+            "isDeleted": false,
+            "leaseId": "Lease#1",
+            "notes": null,
+@@ line 113 @@
+      "request": {
+        "accountId": "Account#4",
+        "amount": 346,
+-       "invoiceId": "Invoice#104",
++       "invoiceId": "Invoice#103",
+        "paidAt": "2025-03-12T09:00:00.000Z",
+        "paymentMethodId": "PaymentMethod#2",
+        "paymentMonth": "2025-03",
+@@ line 149 @@
+            "invoice": {
+              "balance": 0,
+              "electricityAmount": 76,
+-             "id": "Invoice#104",
++             "id": "Invoice#103",
+              "includesSecurityDeposit": false,
+              "invoiceNumber": "INV-25-000104",
+              "paidAmount": 446,
+@@ line 160 @@
+              "wasteAmount": 5,
+              "waterAmount": 15
+            },
+-           "invoiceId": "Invoice#104",
++           "invoiceId": "Invoice#103",
+            "isDeleted": false,
+            "leaseId": "Lease#1",
+            "notes": null,
+@@ line 221 @@
+      "request": {
+        "accountId": "Account#3",
+        "amount": 10,
+-       "invoiceId": "Invoice#104",
++       "invoiceId": "Invoice#103",
+… 523 more diff lines (GM_DIFF_LINES to show more)
+
+=== 02-payment-allocation/waafipay-m1-probes.json ===  (- baseline, + candidate)
+@@ line 25 @@
+              "createdAt": "t#1",
+              "dueDate": "2025-03-05T00:00:00.000Z",
+              "electricityAmount": null,
+-             "id": "Invoice#123",
++             "id": "Invoice#122",
+              "includesSecurityDeposit": false,
+              "invoiceDate": "2025-03-18T09:00:00.000Z",
+              "invoiceNumber": "INV-25-000123",
+@@ line 87 @@
+              "initiatedByUserId": "User#1",
+              "invoice": {
+                "balance": 400,
+-               "id": "Invoice#123",
++               "id": "Invoice#122",
+                "invoiceNumber": "INV-25-000123",
+                "paidAmount": 0,
+                "status": "OVERDUE",
+                "totalAmount": 400
+              },
+-             "invoiceId": "Invoice#123",
++             "invoiceId": "Invoice#122",
+              "phone": "252616666886",
+              "rawResponse": {
+                "refused": "AMOUNT_MISMATCH",
+@@ line 150 @@
+              "createdAt": "t#2",
+              "dueDate": "2025-03-05T00:00:00.000Z",
+              "electricityAmount": null,
+-             "id": "Invoice#126",
++             "id": "Invoice#125",
+              "includesSecurityDeposit": false,
+              "invoiceDate": "2025-03-18T09:00:00.000Z",
+              "invoiceNumber": "INV-25-000126",
+@@ line 188 @@
+                  "fromSecurityDeposit": false,
+                  "gatewayReference": "INV-00000f21-m8e9j1c0",
+                  "id": "FinancialPayment#113",
+-                 "invoiceId": "Invoice#126",
++                 "invoiceId": "Invoice#125",
+                  "isDeleted": false,
+                  "leaseId": "Lease#32",
+                  "notes": "WaafiPay · INV-00000f21-m8e9j1c0",
+@@ line 279 @@
+                "invoice": {
+                  "balance": 320,
+                  "electricityAmount": null,
+-                 "id": "Invoice#126",
++                 "id": "Invoice#125",
+                  "includesSecurityDeposit": false,
+                  "invoiceNumber": "INV-25-000126",
+                  "paidAmount": 80,
+@@ line 290 @@
+                  "wasteAmount": null,
+                  "waterAmount": null
+                },
+-               "invoiceId": "Invoice#126",
++               "invoiceId": "Invoice#125",
+                "isCancelled": false,
+                "isDeleted": false,
+… 44 more diff lines (GM_DIFF_LINES to show more)
+
+=== 02-payment-allocation/waafipay.json ===  (- baseline, + candidate)
+@@ line 181 @@
+            "phone": "0616666886"
+          },
+          "params": {
+-           "invoiceId": "Invoice#93"
++           "invoiceId": "Invoice#92"
+          }
+        },
+        "response": {
+@@ line 300 @@
+            "phone": "616666886"
+          },
+          "params": {
+-           "invoiceId": "Invoice#122"
++           "invoiceId": "Invoice#121"
+          }
+        },
+        "response": {
+@@ line 364 @@
+                "invoice": {
+                  "balance": 320,
+                  "electricityAmount": null,
+-                 "id": "Invoice#122",
++                 "id": "Invoice#121",
+                  "includesSecurityDeposit": false,
+                  "invoiceNumber": "INV-25-000122",
+                  "paidAmount": 0,
+@@ line 375 @@
+                  "wasteAmount": null,
+                  "waterAmount": null
+                },
+-               "invoiceId": "Invoice#122",
++               "invoiceId": "Invoice#121",
+                "isDeleted": false,
+                "leaseId": "Lease#25",
+                "notes": "WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
+@@ line 448 @@
+        "intent": "transaction status as the payment screen polls it",
+        "request": {
+          "params": {
+-           "invoiceId": "Invoice#93",
++           "invoiceId": "Invoice#92",
+            "referenceId": "INV-00000e11-m8e9j1c0"
+          }
+        },
+@@ line 465 @@
+              "initiatedByUserId": "User#1",
+              "invoice": {
+                "balance": 0,
+-               "id": "Invoice#93",
++               "id": "Invoice#92",
+                "invoiceNumber": "INV-25-000093",
+                "paidAmount": 1100,
+                "status": "PAID",
+                "totalAmount": 1100
+              },
+-             "invoiceId": "Invoice#93",
++             "invoiceId": "Invoice#92",
+              "phone": "252616666886",
+              "rawResponse": {
+… 26 more diff lines (GM_DIFF_LINES to show more)
+
+=== 04-trial-balance/journal-lines.json ===  (- baseline, + candidate)
+@@ line 6 @@
+    "2024-11-30T21:00:00.000Z | OPENING_BALANCES - (books_repost_guards#1) | e1 L4 | 1200 Stock – Supplies | Dr 180.00 Cr 0.00 | - | Opening Balances at 2024-12-01: Balances carried over from the old books",
+    "2024-11-30T21:00:00.000Z | OPENING_BALANCES - (books_repost_guards#1) | e1 L5 | 1210 Stock – Shop | Dr 313.00 Cr 0.00 | - | Opening Balances at 2024-12-01: Balances carried over from the old books",
+    "2024-11-30T21:00:00.000Z | OPENING_BALANCES - (books_repost_guards#1) | e1 L6 | 3100 Opening Balances | Dr 0.00 Cr 26993.00 | - | Opening Balances at 2024-12-01: Balances carried over from the old books",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000001 (Invoice#1) | e2 L0 | 1100 Tenant Receivable | Dr 700.00 Cr 0.00 | unit=Hodan Towers|101 building=Hodan Towers | Invoice INV-25-000001",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000001 (Invoice#1) | e2 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 350.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|101 building=Hodan Towers | Invoice INV-25-000001",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000001 (Invoice#1) | e2 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 350.00 | unit=Hodan Towers|101 building=Hodan Towers | Invoice INV-25-000001",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000002 (Invoice#2) | e3 L0 | 1100 Tenant Receivable | Dr 700.00 Cr 0.00 | unit=Hodan Towers|102 building=Hodan Towers | Invoice INV-25-000002",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000002 (Invoice#2) | e3 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 350.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|102 building=Hodan Towers | Invoice INV-25-000002",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000002 (Invoice#2) | e3 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 350.00 | unit=Hodan Towers|102 building=Hodan Towers | Invoice INV-25-000002",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000003 (Invoice#3) | e4 L0 | 1100 Tenant Receivable | Dr 900.00 Cr 0.00 | unit=Hodan Towers|201 building=Hodan Towers | Invoice INV-25-000003",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000003 (Invoice#3) | e4 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 450.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|201 building=Hodan Towers | Invoice INV-25-000003",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000003 (Invoice#3) | e4 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 450.00 | unit=Hodan Towers|201 building=Hodan Towers | Invoice INV-25-000003",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000004 (Invoice#4) | e5 L0 | 1100 Tenant Receivable | Dr 900.00 Cr 0.00 | unit=Hodan Towers|202 building=Hodan Towers | Invoice INV-25-000004",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000004 (Invoice#4) | e5 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 450.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|202 building=Hodan Towers | Invoice INV-25-000004",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000004 (Invoice#4) | e5 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 450.00 | unit=Hodan Towers|202 building=Hodan Towers | Invoice INV-25-000004",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000005 (Invoice#5) | e6 L0 | 1100 Tenant Receivable | Dr 960.00 Cr 0.00 | unit=Hodan Towers|301 building=Hodan Towers | Invoice INV-25-000005",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000005 (Invoice#5) | e6 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 480.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|301 building=Hodan Towers | Invoice INV-25-000005",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000005 (Invoice#5) | e6 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 480.00 | unit=Hodan Towers|301 building=Hodan Towers | Invoice INV-25-000005",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000006 (Invoice#6) | e7 L0 | 1100 Tenant Receivable | Dr 1000.00 Cr 0.00 | unit=Bakara Plaza|G01 building=Bakara Plaza | Invoice INV-25-000006",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000006 (Invoice#6) | e7 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 500.00 | owner=nimco.owner@hamarhomes.test unit=Bakara Plaza|G01 building=Bakara Plaza | Invoice INV-25-000006",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000006 (Invoice#6) | e7 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 500.00 | unit=Bakara Plaza|G01 building=Bakara Plaza | Invoice INV-25-000006",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000007 (Invoice#7) | e8 L0 | 1100 Tenant Receivable | Dr 1000.00 Cr 0.00 | unit=Bakara Plaza|G02 building=Bakara Plaza | Invoice INV-25-000007",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000007 (Invoice#7) | e8 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 500.00 | owner=nimco.owner@hamarhomes.test unit=Bakara Plaza|G02 building=Bakara Plaza | Invoice INV-25-000007",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000007 (Invoice#7) | e8 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 500.00 | unit=Bakara Plaza|G02 building=Bakara Plaza | Invoice INV-25-000007",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000008 (Invoice#8) | e9 L0 | 1100 Tenant Receivable | Dr 840.00 Cr 0.00 | unit=Bakara Plaza|101 building=Bakara Plaza | Invoice INV-25-000008",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000008 (Invoice#8) | e9 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 420.00 | owner=mohamed.owner@hamarhomes.test unit=Bakara Plaza|101 building=Bakara Plaza | Invoice INV-25-000008",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000008 (Invoice#8) | e9 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 420.00 | unit=Bakara Plaza|101 building=Bakara Plaza | Invoice INV-25-000008",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000009 (Invoice#9) | e10 L0 | 1100 Tenant Receivable | Dr 720.00 Cr 0.00 | unit=Hodan Towers|103 building=Hodan Towers | Invoice INV-25-000009",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000009 (Invoice#9) | e10 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 360.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|103 building=Hodan Towers | Invoice INV-25-000009",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000009 (Invoice#9) | e10 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 360.00 | unit=Hodan Towers|103 building=Hodan Towers | Invoice INV-25-000009",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000010 (Invoice#10) | e11 L0 | 1100 Tenant Receivable | Dr 720.00 Cr 0.00 | unit=Hodan Towers|104 building=Hodan Towers | Invoice INV-25-000010",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000010 (Invoice#10) | e11 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 360.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|104 building=Hodan Towers | Invoice INV-25-000010",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000010 (Invoice#10) | e11 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 360.00 | unit=Hodan Towers|104 building=Hodan Towers | Invoice INV-25-000010",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000011 (Invoice#11) | e12 L0 | 1100 Tenant Receivable | Dr 920.00 Cr 0.00 | unit=Hodan Towers|203 building=Hodan Towers | Invoice INV-25-000011",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000011 (Invoice#11) | e12 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 460.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|203 building=Hodan Towers | Invoice INV-25-000011",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000011 (Invoice#11) | e12 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 460.00 | unit=Hodan Towers|203 building=Hodan Towers | Invoice INV-25-000011",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000012 (Invoice#12) | e13 L0 | 1100 Tenant Receivable | Dr 920.00 Cr 0.00 | unit=Hodan Towers|204 building=Hodan Towers | Invoice INV-25-000012",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000012 (Invoice#12) | e13 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 460.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|204 building=Hodan Towers | Invoice INV-25-000012",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000012 (Invoice#12) | e13 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 460.00 | unit=Hodan Towers|204 building=Hodan Towers | Invoice INV-25-000012",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000013 (Invoice#13) | e14 L0 | 1100 Tenant Receivable | Dr 960.00 Cr 0.00 | unit=Hodan Towers|302 building=Hodan Towers | Invoice INV-25-000013",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000013 (Invoice#13) | e14 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 480.00 | owner=abdirahman.owner@hamarhomes.test unit=Hodan Towers|302 building=Hodan Towers | Invoice INV-25-000013",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000013 (Invoice#13) | e14 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 480.00 | unit=Hodan Towers|302 building=Hodan Towers | Invoice INV-25-000013",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000014 (Invoice#14) | e15 L0 | 1100 Tenant Receivable | Dr 1300.00 Cr 0.00 | unit=Hodan Towers|401 building=Hodan Towers | Invoice INV-25-000014",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000014 (Invoice#14) | e15 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 650.00 | owner=fadumo.owner@hamarhomes.test unit=Hodan Towers|401 building=Hodan Towers | Invoice INV-25-000014",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000014 (Invoice#14) | e15 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 650.00 | unit=Hodan Towers|401 building=Hodan Towers | Invoice INV-25-000014",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000015 (Invoice#15) | e16 L0 | 1100 Tenant Receivable | Dr 1300.00 Cr 0.00 | unit=Hodan Towers|402 building=Hodan Towers | Invoice INV-25-000015",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000015 (Invoice#15) | e16 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 650.00 | owner=fadumo.owner@hamarhomes.test unit=Hodan Towers|402 building=Hodan Towers | Invoice INV-25-000015",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000015 (Invoice#15) | e16 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 650.00 | unit=Hodan Towers|402 building=Hodan Towers | Invoice INV-25-000015",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000016 (Invoice#16) | e17 L0 | 1100 Tenant Receivable | Dr 1300.00 Cr 0.00 | unit=Hodan Towers|403 building=Hodan Towers | Invoice INV-25-000016",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000016 (Invoice#16) | e17 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 650.00 | owner=fadumo.owner@hamarhomes.test unit=Hodan Towers|403 building=Hodan Towers | Invoice INV-25-000016",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000016 (Invoice#16) | e17 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 650.00 | unit=Hodan Towers|403 building=Hodan Towers | Invoice INV-25-000016",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000017 (Invoice#17) | e18 L0 | 1100 Tenant Receivable | Dr 1100.00 Cr 0.00 | unit=Bakara Plaza|G03 building=Bakara Plaza | Invoice INV-25-000017",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000017 (Invoice#17) | e18 L1 | 4000 Rent Income | Dr 0.00 Cr 550.00 | unit=Bakara Plaza|G03 building=Bakara Plaza | Invoice INV-25-000017",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000017 (Invoice#17) | e18 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 550.00 | unit=Bakara Plaza|G03 building=Bakara Plaza | Invoice INV-25-000017",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000018 (Invoice#18) | e19 L0 | 1100 Tenant Receivable | Dr 1100.00 Cr 0.00 | unit=Bakara Plaza|G04 building=Bakara Plaza | Invoice INV-25-000018",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000018 (Invoice#18) | e19 L1 | 4000 Rent Income | Dr 0.00 Cr 550.00 | unit=Bakara Plaza|G04 building=Bakara Plaza | Invoice INV-25-000018",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000018 (Invoice#18) | e19 L2 | 2000 Security Deposits Held | Dr 0.00 Cr 550.00 | unit=Bakara Plaza|G04 building=Bakara Plaza | Invoice INV-25-000018",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000019 (Invoice#19) | e20 L0 | 1100 Tenant Receivable | Dr 840.00 Cr 0.00 | unit=Bakara Plaza|102 building=Bakara Plaza | Invoice INV-25-000019",
+-   "2024-12-01T09:00:00.000Z | INVOICE INV-25-000019 (Invoice#19) | e20 L1 | 2110 Uncollected Owner Rent | Dr 0.00 Cr 420.00 | owner=mohamed.owner@hamarhomes.test unit=Bakara Plaza|102 building=Bakara Plaza | Invoice INV-25-000019",
+… 1030 more diff lines (GM_DIFF_LINES to show more)
+
+=== 05-unit-and-owner-screens/units-and-owner-units.json ===  (- baseline, + candidate)
+@@ line 55 @@
+            {
+              "balance": 602.6,
+              "dueDate": "2025-02-05T09:00:00.000Z",
+-             "id": "Invoice#67",
++             "id": "Invoice#66",
+              "invoiceDate": "2025-02-01T09:00:00.000Z",
+              "invoiceNumber": "INV-25-000067",
+              "paidAmount": 0,
+@@ line 72 @@
+            {
+              "balance": 0,
+              "dueDate": "2025-01-05T09:00:00.000Z",
+-             "id": "Invoice#35",
++             "id": "Invoice#34",
+              "invoiceDate": "2025-01-01T09:00:00.000Z",
+              "invoiceNumber": "INV-25-000035",
+              "paidAmount": 599.8,
+@@ line 100 @@
+            {
+              "balance": 0,
+              "dueDate": "2024-12-05T09:00:00.000Z",
+-             "id": "Invoice#7",
++             "id": "Invoice#6",
+              "invoiceDate": "2024-12-01T09:00:00.000Z",
+              "invoiceNumber": "INV-25-000007",
+              "paidAmount": 1000,
+@@ line 341 @@
+            {
+              "balance": 0,
+              "dueDate": "2025-02-05T09:00:00.000Z",
+-             "id": "Invoice#77",
++             "id": "Invoice#76",
+              "invoiceDate": "2025-02-01T09:00:00.000Z",
+              "invoiceNumber": "INV-25-000077",
+              "paidAmount": 659.8,
+@@ line 369 @@
+            {
+              "balance": 0,
+              "dueDate": "2025-01-05T09:00:00.000Z",
+-             "id": "Invoice#45",
++             "id": "Invoice#44",
+              "invoiceDate": "2025-01-01T09:00:00.000Z",
+              "invoiceNumber": "INV-25-000045",
+              "paidAmount": 657,
+@@ line 397 @@
+            {
+              "balance": 0,
+              "dueDate": "2024-12-05T09:00:00.000Z",
+-             "id": "Invoice#17",
++             "id": "Invoice#16",
+              "invoiceDate": "2024-12-01T09:00:00.000Z",
+              "invoiceNumber": "INV-25-000017",
+              "paidAmount": 1100,
+@@ line 650 @@
+            {
+              "balance": 667,
+              "dueDate": "2025-02-05T09:00:00.000Z",
+-             "id": "Invoice#78",
++             "id": "Invoice#77",
+… 129 more diff lines (GM_DIFF_LINES to show more)
+
+=== manifest.json ===  (- baseline, + candidate)
+@@ line 44 @@
+        "endpoint": "GET /units, /units/:unitId, /units/:unitId/fee-settings, /units/:unitId/assignment, /owners/:ownerId/units, /owners/:ownerId/summary, /unit-assignments",
+        "screen": "Units list and detail, Fee settings, Unit assignment, Owner profile > Units and summary (rents, Management Charge rate and source, occupancy)",
+        "register": {
+-         "idLabels": 276,
+-         "unknownIds": [],
++         "idLabels": 275,
++         "unknownIds": [
++           "67d93610000000000000033d"
++         ],
+          "auditStamps": 181,
+          "rawStamps": 0,
+          "sorts": [],
+@@ line 396 @@
+        "endpoint": "(database read) JournalEntry + JournalLine for the Company; what the trial balance, ledger account history and journal screens are drawn from",
+        "screen": "Accounting > Ledger account history / Journal entry detail (one row per journal line)",
+        "register": {
+-         "idLabels": 372,
++         "idLabels": 371,
+          "unknownIds": [],
+          "auditStamps": 0,
+          "rawStamps": 0,
+
+ADDED by a registered appended step (./extensions), absent from the baseline, not compared:
+  99-f3-demo/books-after.json  (F3 L3 demo (evidence only))
+  99-f3-demo/invoice.json  (F3 L3 demo (evidence only))
+  99-f3-demo/manifest.json  (F3 L3 demo (evidence only))
+
+17/31 files identical; 14 differ; 3 added by appended steps.

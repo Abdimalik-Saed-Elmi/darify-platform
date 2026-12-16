@@ -1,0 +1,6 @@
+tsc-src 0
+tsc-gm 0
+tsc-scripts 2
+dump-after 0
+tests 0
+eslint 1

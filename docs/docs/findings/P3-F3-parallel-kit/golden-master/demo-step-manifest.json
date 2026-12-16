@@ -1,0 +1,31 @@
+{
+  "register": {},
+  "files": [
+    {
+      "file": "99-f3-demo/invoice.json",
+      "endpoint": "POST /api/v1/admin/financial/invoices",
+      "screen": "New Invoice (F3 demo step)",
+      "register": {
+        "idLabels": 6,
+        "unknownIds": [],
+        "auditStamps": 1,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "99-f3-demo/books-after.json",
+      "endpoint": "(the books after the step)",
+      "screen": "Accounting",
+      "register": {
+        "idLabels": 589,
+        "unknownIds": [],
+        "auditStamps": 186,
+        "rawStamps": 1,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    }
+  ]
+}
