@@ -1,5 +1,4 @@
 import prisma from "@/lib/prisma";
-import { withAddedCompanyIdFrom } from "@/lib/added-company-id";
 import { getOrCreatePlatformIntegrationSettings } from "@/utils/platform-integration-settings";
 import {
   disconnectWhatsAppWebSession,
@@ -70,23 +69,16 @@ export function buildWhatsAppHooks(scope: WhatsAppWebScope): WhatsAppWebHooks {
       if (scope.type === "utility") {
         await prisma.utilityCompanyWhatsAppSettings.upsert({
           where: { utilityCompanyId: scope.utilityCompanyId },
-          // ADR-054: on PostgreSQL the row names its Company, the Utility Company's parent.
-          create: await withAddedCompanyIdFrom(
-            {
-              utilityCompanyId: scope.utilityCompanyId,
-              connectionMode: "web",
-              enabled: true,
-              webStatus: "ready",
-              linkedPhone: phone,
-              linkedPushName: pushName ?? null,
-              webClientId: sessionKey,
-              lastConnectedAt: new Date(),
-            },
-            () =>
-              prisma.utilityCompany
-                .findUniqueOrThrow({ where: { id: scope.utilityCompanyId }, select: { parentCompanyId: true } })
-                .then((u) => u.parentCompanyId),
-          ),
+          create: {
+            utilityCompanyId: scope.utilityCompanyId,
+            connectionMode: "web",
+            enabled: true,
+            webStatus: "ready",
+            linkedPhone: phone,
+            linkedPushName: pushName ?? null,
+            webClientId: sessionKey,
+            lastConnectedAt: new Date(),
+          },
           update: {
             connectionMode: "web",
             enabled: true,
@@ -224,20 +216,13 @@ async function markWhatsAppInitializing(
   if (scope.type === "utility") {
     await prisma.utilityCompanyWhatsAppSettings.upsert({
       where: { utilityCompanyId: scope.utilityCompanyId },
-      // ADR-054: on PostgreSQL the row names its Company, the Utility Company's parent.
-      create: await withAddedCompanyIdFrom(
-        {
-          utilityCompanyId: scope.utilityCompanyId,
-          connectionMode: "web",
-          enabled: false,
-          webStatus: "initializing",
-          webClientId: sessionKey,
-        },
-        () =>
-          prisma.utilityCompany
-            .findUniqueOrThrow({ where: { id: scope.utilityCompanyId }, select: { parentCompanyId: true } })
-            .then((u) => u.parentCompanyId),
-      ),
+      create: {
+        utilityCompanyId: scope.utilityCompanyId,
+        connectionMode: "web",
+        enabled: false,
+        webStatus: "initializing",
+        webClientId: sessionKey,
+      },
       update: {
         connectionMode: "web",
         webStatus: "initializing",
