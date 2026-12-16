@@ -33,6 +33,14 @@ describe("isRetryableWriteConflict (F2)", () => {
     expect(rule(UNIQUE)).toBe(false);
   });
 
+  it("on PostgreSQL: a business refusal that merely contains 40001 or 40P01 is NOT re-run (the Fable review of #199)", async () => {
+    const rule = await ruleOn("postgres");
+    expect(rule(new Error("This would pay 40001.00 of water on INV-7, which billed only 100.00"))).toBe(false);
+    expect(rule(new Error("Insufficient balance in Bank 40001"))).toBe(false);
+    expect(rule(new Error("Invoice INV-40001 is already paid"))).toBe(false);
+    expect(rule(new Error("Invalid value: amount: 40001, account 40P01"))).toBe(false);
+  });
+
   it("on MongoDB: exactly as before - P2034 and the write-conflict message are re-run, and a PostgreSQL deadlock message is not", async () => {
     const rule = await ruleOn("");
     expect(rule(SERIALIZATION)).toBe(true);

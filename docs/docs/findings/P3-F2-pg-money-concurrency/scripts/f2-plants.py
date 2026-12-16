@@ -5,7 +5,7 @@ P = {
    "return await (usePostgres ? client.$transaction(work, POSTGRES_MONEY_TRANSACTION) : client.$transaction(work));",
    "return await client.$transaction(work); // F2 PLANT P1"),
  "P2-no-deadlock-recognition": ("src/services/financial/cash-and-bank-rules.ts",
-   "  if (usePostgres && /\\b40P01\\b|deadlock detected|\\b40001\\b|could not serialize access/.test(message)) return true;\n",
+   "  if (usePostgres && /PostgresError \\{ code: \"(40P01|40001)\"/.test(message)) return true;\n",
    "  // F2 PLANT P2\n"),
  "P3-no-snake-case-open-slot": ("src/areas/core/building-roles.ts",
    "  return e.code === \"P2002\" && Array.isArray(raw) && raw.map(String).includes(\"open_slot\");\n}",
