@@ -1,0 +1,30 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git bb7a8ac6fecb41fa5834dd02329d808a1474a297 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4995
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 60.153ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6b22d12332dd2646a8faea7d 200 102.714ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f45 200 37.007ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 400 19.037ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 23.438ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6b22d12c32dd2646a8faea7e 200 34.942ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6b22d12c32dd2646a8faea7e 404 21.613ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd5939cb73743928a01f33 404 14.960ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 401 0.743ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 401 1.677ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 401 1.307ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.470ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 401 0.435ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 401 4.215ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 6.220ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 500 1.735ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 7.477ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 9.384ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 12.935ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 11.408ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 5.046ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 11.110ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 10.771ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 10.610ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 403 11.627ms
+[12:00:00 PM] DELETE /api/v1/manager/pos/products/categories/6afd593acb73743928a01f46 404 13.269ms

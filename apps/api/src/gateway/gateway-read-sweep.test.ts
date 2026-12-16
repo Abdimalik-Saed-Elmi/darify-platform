@@ -207,6 +207,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/buildings/:buildingId/units/:unitId",
       "/api/v1/admin/facilities",
       "/api/v1/admin/facilities/:facilityId",
+      // #189: the ten reference-list reads - /units-of-measure, /suppliers, /inventory/categories (and one), /pos/products/categories, on both mounts (reference-lists-handover.test.ts).
+      "/api/v1/admin/inventory/categories",
+      "/api/v1/admin/inventory/categories/:categoryId",
       "/api/v1/admin/maintenance-requests",
       "/api/v1/admin/maintenance-requests/:maintenanceId",
       "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
@@ -215,11 +218,14 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/persons/:personId",
       // #110: the business-door periods reads of pm and sales (and the association's, first in order) (business-doors-handover.test.ts).
       "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "/api/v1/admin/pos/products/categories",
       "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      "/api/v1/admin/suppliers",
       // #105: the four unit-type reads, both mounts (unit-types-handover.test.ts).
       "/api/v1/admin/unit-types",
       "/api/v1/admin/unit-types/:unitTypeId",
       "/api/v1/admin/units",
+      "/api/v1/admin/units-of-measure",
       "/api/v1/admin/units/:unitId",
       // #153: the two global/selling reads - the overrides and the bill (overrides-handover.test.ts).
       "/api/v1/global/selling/:companyId/billing",
@@ -230,12 +236,17 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/manager/buildings/:buildingId/units/:unitId",
       "/api/v1/manager/facilities",
       "/api/v1/manager/facilities/:facilityId",
+      "/api/v1/manager/inventory/categories",
+      "/api/v1/manager/inventory/categories/:categoryId",
       "/api/v1/manager/maintenance-requests",
       "/api/v1/manager/maintenance-requests/:maintenanceId",
       "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "/api/v1/manager/pos/products/categories",
+      "/api/v1/manager/suppliers",
       "/api/v1/manager/unit-types",
       "/api/v1/manager/unit-types/:unitTypeId",
       "/api/v1/manager/units",
+      "/api/v1/manager/units-of-measure",
       "/api/v1/manager/units/:unitId",
     ]);
   });
@@ -262,8 +273,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     console.info(`[gateway sweep] ${gets.length} GET registrations; statuses ${JSON.stringify(statuses)}; differing ${differ.length}`);
     // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452);
     // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads; #110: and the three
-    // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2);
+    // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads;
+    // #189: and the ten reference-list reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

@@ -1,0 +1,186 @@
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "financial_payment" ADD CONSTRAINT "financial_payment_discount_value_agrees_with_discount_type"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "lease" ADD CONSTRAINT "lease_discount_amount_agrees_with_discount_type"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "promo_code" ADD CONSTRAINT "promo_code_discount_value_agrees_with_discount_type"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "unit_fee_settings" ADD CONSTRAINT "unit_fee_settings_service_fee_value_agrees_with_service_fee_typ"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "company_override" ADD CONSTRAINT "company_override_kind_agrees_with_value"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "company_email_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "company_email_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "employee_company_id_employee_code_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "employee_company_id_employee_code_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "expense_category_name_company_id_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "expense_category_name_company_id_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "facility_company_id_name_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "facility_company_id_name_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "inventory_category_name_company_id_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "inventory_category_name_company_id_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "invoice_company_id_invoice_number_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "invoice_company_id_invoice_number_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "lease_tenant_lease_id_tenant_id_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "lease_tenant_lease_id_tenant_id_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "payment_method_company_id_name_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "payment_method_company_id_name_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "payroll_company_id_year_month_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "payroll_company_id_year_month_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "pos_sale_company_id_sale_number_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "pos_sale_company_id_sale_number_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "promo_code_code_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "promo_code_code_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "sale_product_category_name_company_id_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "sale_product_category_name_company_id_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "staff_assignment_user_id_building_id_role_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "staff_assignment_user_id_building_id_role_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "subscription_plan_name_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "subscription_plan_name_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "unit_building_id_unit_number_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "unit_building_id_unit_number_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "unit_type_company_id_name_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "unit_type_company_id_name_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  DROP INDEX "user_email_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  CREATE UNIQUE INDEX "user_email_live_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "lease" ADD CONSTRAINT "lease_id_company_id_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "payroll" ADD CONSTRAINT "payroll_id_company_id_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "salary_structure" ADD CONSTRAINT "salary_structure_id_company_id_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "utility_company" ADD CONSTRAINT "utility_company_id_company_id_key"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "lease_tenant" ADD CONSTRAINT "lease_tenant_scope_agrees_with_lease"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "payroll_line" ADD CONSTRAINT "payroll_line_scope_agrees_with_payroll"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "salary_structure_allowance" ADD CONSTRAINT "salary_structure_allowance_scope_agrees_with_salary_structure"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "salary_structure_deduction" ADD CONSTRAINT "salary_structure_deduction_scope_agrees_with_salary_structure"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "utility_company_integration_settings" ADD CONSTRAINT "utility_company_integration_settings_scope_agrees_with_utility_"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "utility_company_pdf_settings" ADD CONSTRAINT "utility_company_pdf_settings_scope_agrees_with_utility_company"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "utility_company_sms_settings" ADD CONSTRAINT "utility_company_sms_settings_scope_agrees_with_utility_company"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "utility_company_whats_app_settings" ADD CONSTRAINT "utility_company_whats_app_settings_scope_agrees_with_utility_co"
+  applied         0002_raw_ddl_prisma_cannot_express.sql  ALTER TABLE "books_repost_guards" ADD CONSTRAINT "books_repost_guards_id_is_its_company"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "account_transaction" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_associations" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_building_attachments" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_levies" ALTER COLUMN "levy_number"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_levy_allocations" ALTER COLUMN "levy_payment_id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_levy_exclusions" ALTER COLUMN "unit_id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_levy_payments" ALTER COLUMN "receipt_number"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_levy_runs" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_quotas" ALTER COLUMN "unit_id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_reconciliations" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "assoc_units" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "audit_log" ALTER COLUMN "action"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "audit_log" ALTER COLUMN "entity_type"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "audit_log" ALTER COLUMN "user_name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "building" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "building" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "core_persons" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "core_unit_events" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "employee" ALTER COLUMN "full_name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "facility" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "financial_payment" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "financial_payment" ALTER COLUMN "payment_month"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "inventory_category" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "inventory_item" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "invoice" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "invoice" ALTER COLUMN "invoice_number"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "lease" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "lease_tenant" ALTER COLUMN "tenant_id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "owner_invoice" ALTER COLUMN "invoice_number"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "owner_ledger_transaction" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "ownership" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "payment_method" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "pm_building_attachments" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "pm_building_owners" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "pm_management_mandates" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "pm_rental_units" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "pm_reservation_events" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "pm_reservation_links" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "pm_reservations" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sale_product" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sale_product_category" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_building_attachments" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_deal_documents" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_deal_events" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_deals" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_inventory_items" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_listings" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_title_chains" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_title_evidence" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_title_holds" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sales_title_links" ALTER COLUMN "title_chain_id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "sms_message" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "staff_assignment" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "subscription_feature_definition" ALTER COLUMN "feature_key"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "subscription_plan_feature" ALTER COLUMN "feature_key"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "supplier" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "unit" ALTER COLUMN "building_id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "unit" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "unit" ALTER COLUMN "unit_number"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "unit_fee_settings" ALTER COLUMN "id"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "unit_type" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "user" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "utility_company" ALTER COLUMN "name"
+  applied         0003_text_collation_is_code_unit.sql  ALTER TABLE "utility_customer" ALTER COLUMN "house_no"
+  applied         0004_text_search_folded_companions.sql  CREATE OR REPLACE FUNCTION sukaan_case_fold(
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "audit_log" ADD COLUMN "user_name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "building" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "facility" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "inventory_category" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "inventory_item" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "invoice" ADD COLUMN "invoice_number_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "owner_invoice" ADD COLUMN "invoice_number_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "payment_method" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "sale_product" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "sale_product_category" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "supplier" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "unit" ADD COLUMN "unit_number_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "unit_type" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "user" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "utility_company" ADD COLUMN "name_folded"
+  applied         0004_text_search_folded_companions.sql  ALTER TABLE "utility_customer" ADD COLUMN "house_no_folded"
+
+{
+  "verdict": "PASS",
+  "collation": {
+    "verdict": "PASS",
+    "expectedTextColumns": 64,
+    "collatesCAndIsText": 64,
+    "missingColumns": [],
+    "notCollatedC": [],
+    "notText": []
+  },
+  "generatedCompanions": {
+    "verdict": "PASS",
+    "expectedCompanions": 16,
+    "generatedAndText": 16,
+    "missingColumns": [],
+    "notGenerated": [],
+    "notText": [],
+    "sourceNotCollatedC": []
+  },
+  "ddl": "C:\\dev\\w189-pin\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
+  "ddlSha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+  "ddlFiles": [
+    {
+      "file": "0002_raw_ddl_prisma_cannot_express.sql",
+      "sha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+      "statements": 52
+    },
+    {
+      "file": "0003_text_collation_is_code_unit.sql",
+      "sha256": "b830e573eb135d8c9d3594115897cca46ee0c127f87bc0e84d6cf914f40e5007",
+      "statements": 64
+    },
+    {
+      "file": "0004_text_search_folded_companions.sql",
+      "sha256": "cdfbf7708a96223f6d4e30a916a1099e260d2bb228990a0aa9489101adfe644d",
+      "statements": 17
+    }
+  ],
+  "exceptionsFile": "C:\\dev\\w189-pin\\apps\\api\\scripts\\postgres-boot\\raw-ddl-exceptions.json",
+  "dryRun": false,
+  "counts": {
+    "files": 3,
+    "statements": 133,
+    "applied": 133,
+    "declaredSkip": 0,
+    "failed": 0,
+    "staleExceptions": 0
+  },
+  "declaredSkips": [],
+  "failures": [],
+  "staleExceptions": []
+}

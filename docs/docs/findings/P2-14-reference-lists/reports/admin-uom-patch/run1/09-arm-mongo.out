@@ -1,0 +1,28 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git bb7a8ac6fecb41fa5834dd02329d808a1474a297 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4995
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f39 200 270.727ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f3a 200 58.415ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f38 200 34.386ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f3b 200 83.015ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f37 200 83.844ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f36 400 12.686ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5936cb73743928a01e1c 400 14.710ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f35 400 19.599ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 401 1.287ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 401 2.256ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 401 1.557ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.429ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 401 0.666ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 401 4.635ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 4.225ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 500 1.793ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 6.347ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 10.412ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 11.359ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 5.247ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 19.536ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 10.989ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 11.987ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/6afd5939cb73743928a01f34 403 11.409ms

@@ -1,0 +1,24 @@
+PASS deactivate-a-unit  200/200 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":["UnitOfMeasure:6afd5939cb73743928a01f39"]}}
+PASS deactivate-with-the-string-false  200/200 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":["UnitOfMeasure:6afd5939cb73743928a01f3a"]}}
+PASS an-unparsed-value-deactivates  200/200 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":["UnitOfMeasure:6afd5939cb73743928a01f38"]}}
+FAIL deactivate-then-activate  200/200 different; 200/200 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":["UnitOfMeasure:6afd5939cb73743928a01f3b"]}}  1 difference(s)
+PASS activate-an-active-unit  200/200 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":["UnitOfMeasure:6afd5939cb73743928a01f37"]}}
+PASS refuse-isActive-missing  400/400 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-not-a-unit  400/400 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-body-not-an-object  400/400 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-global-admin  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: FAIL (23 scenario(s), 1 failed, coverage missing: none) -> exit 1

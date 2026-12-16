@@ -2,11 +2,6 @@ import { Router } from "express";
 import { UserRole } from "@prisma/client";
 import { checkRole } from "@/middlewares/roles";
 import {
-  getInventoryCategories,
-  getInventoryCategoryById,
-  createInventoryCategory,
-  updateInventoryCategory,
-  deleteInventoryCategory,
   getInventoryItems,
   getLowStockItems,
   exportInventoryItemsCsv,
@@ -26,12 +21,7 @@ import {
 
 const InventoryRoute = Router({ mergeParams: true });
 
-// Categories (register before /items/:itemId)
-InventoryRoute.get("/categories", getInventoryCategories);
-InventoryRoute.post("/categories", createInventoryCategory);
-InventoryRoute.get("/categories/:categoryId", getInventoryCategoryById);
-InventoryRoute.put("/categories/:categoryId", updateInventoryCategory);
-InventoryRoute.delete("/categories/:categoryId", deleteInventoryCategory);
+// #189: the five /categories routes are served by NestJS (src/areas/stock/reference-lists).
 
 // Items (static paths before /:itemId)
 InventoryRoute.get("/items/low-stock", getLowStockItems);

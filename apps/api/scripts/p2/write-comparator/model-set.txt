@@ -31,6 +31,10 @@
 # getOrCreateCompanySettings: with the fixture's row loaded, the alerts read maintenanceAlertsEnabled and the two
 # channel switches (both off) and write nothing, on both arms; unloaded, each arm would CREATE a settings row after
 # the answer.
+# #189 (P2-14): the reference lists - UnitOfMeasure, Supplier, InventoryCategory and SaleProductCategory, which the
+# twenty writes write; InventoryItem and SaleProduct, which the category DELETEs count (a live supply or product refuses
+# the delete) and ensureStockSetup may give a base unit (GET and POST /units-of-measure). Loaded so every load resets them
+# on BOTH arms; a Unit of Measure before the supplies and products that point at it, a category before its items.
 SubscriptionFeatureDefinition
 SubscriptionPlan
 SubscriptionPlanVersion
@@ -68,3 +72,9 @@ TitleEvidence
 UnitEvent
 CompanySettings
 MaintenanceRequest
+UnitOfMeasure
+Supplier
+InventoryCategory
+SaleProductCategory
+InventoryItem
+SaleProduct

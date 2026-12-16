@@ -82,6 +82,15 @@ import {
   MAINTENANCE_COSTS_ROUTES,
 } from "@/areas/pm/maintenance/presentation/maintenance.routes";
 import {
+  INVENTORY_CATEGORIES_ROUTES,
+  INVENTORY_CATEGORY_BY_ID_ROUTES,
+  SUPPLIER_BY_ID_ROUTES,
+  SUPPLIERS_ROUTES,
+  UNIT_OF_MEASURE_BY_ID_ROUTES,
+  UNITS_OF_MEASURE_ROUTES,
+} from "@/areas/stock/reference-lists/presentation/reference-lists.routes";
+import { PRODUCT_CATEGORIES_ROUTES, PRODUCT_CATEGORY_BY_ID_ROUTES } from "@/areas/shop/product-category/presentation/product-category.routes";
+import {
   BUILDING_UNIT_BY_ID_ROUTES,
   BUILDING_UNITS_BULK_ROUTES,
   BUILDING_UNITS_ROUTES,
@@ -204,6 +213,17 @@ const HANDED_OVER_TO_NEST = [
     `POST ${relative(MAINTENANCE_BUILDING_ROUTES[m])}`,
     ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(MAINTENANCE_BUILDING_BY_ID_ROUTES[m])}`),
   ]),
+  /* #189: the reference lists left too - /units-of-measure and /suppliers (every route of them), and the category routes
+     of /inventory and /pos/products (reference-lists-handover.test.ts). Their neighbours /inventory/items and
+     /pos/products stay. */
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(UNITS_OF_MEASURE_ROUTES.admin)}`),
+  `PATCH ${relative(UNIT_OF_MEASURE_BY_ID_ROUTES.admin)}`,
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(SUPPLIERS_ROUTES.admin)}`),
+  `PATCH ${relative(SUPPLIER_BY_ID_ROUTES.admin)}`,
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(INVENTORY_CATEGORIES_ROUTES.admin)}`),
+  ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(INVENTORY_CATEGORY_BY_ID_ROUTES.admin)}`),
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORIES_ROUTES.admin)}`),
+  ...(["PUT", "DELETE"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORY_BY_ID_ROUTES.admin)}`),
 ];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
