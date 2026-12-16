@@ -53,5 +53,13 @@
     "MongoDB's P2002 shape (index name as target) is what the existing recognisers and their tests assume; F1 did not re-measure it. Both MongoDB matches are kept unchanged.",
     "areas/core/building-roles.ts isOpenSlotConflict tests /openSlot/ against meta.target; on PostgreSQL the target would be 'open_slot'. Same class as Finding D, not money, not in F1's scope: not changed.",
     "Real data: on a database with imported rows, CREATE UNIQUE INDEX fails if duplicates already exist. That survey is T-IMPORT's (ADR-049 D3)."
-  ]
+  ],
+  "goldenMaster": {
+    "head": "6f99a856 (origin/main 8ea1474c merged in, #195's PostgreSQL arm)",
+    "howArmGets0005": "local-postgres.ts recreateAndMigrate runs scripts/postgres-boot/apply-raw-ddl.js, whose DDL_FILES now lists 0005: picked up automatically. Only its comments said 0002-0004; corrected. run.ts:170 still logs '0002-0004 raw DDL' - a log string, left unchanged so the run stays at the head it was run on.",
+    "mongoArm": "exit 0 (golden-master/mongo-arm.log)",
+    "postgresArm": "exit 0 (golden-master/postgres-arm.log); its raw DDL report golden-master/postgres-arm.raw-ddl.json: PASS, files 0002..0005, 139/139 applied, partialUniqueIndexes 23/23",
+    "judgedCompare": "exit 0, 'golden master verdict: PASS (0 differ)', compare.log '31/31 files identical' against expected-differences-postgres.json (0 entries). The 31 counts manifest.json, as #195's did; golden-master/sha-table.json: 30/30 canonical outputs byte-identical",
+    "harnessMongod": "started by the mongo arm on 127.0.0.1:27117 (nothing listened there before), stopped by local-mongo.ts down, exit 0"
+  }
 }
