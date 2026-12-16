@@ -1,0 +1,30 @@
+PASS rename-a-fixture-category  200/200 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":["SaleProductCategory:6afd593acb73743928a01f45"]}}
+PASS deactivate-a-fixture-category  200/200 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":["SaleProductCategory:6afd593acb73743928a01f46"]}}
+PASS rename-differs-only-by-case  201/201 identical; 200/200 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"GROCERIES\"}"],"deleted":[],"modified":[]}}
+PASS a-number-name-is-text  201/201 identical; 200/200 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"42\"}"],"deleted":[],"modified":[]}}
+PASS clear-description  201/201 identical; 200/200 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Put C\"}"],"deleted":[],"modified":[]}}
+PASS empty-body-rewrites-nothing-but-the-row  201/201 identical; 200/200 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Put D\"}"],"deleted":[],"modified":[]}}
+PASS an-unparsed-isActive-deactivates  201/201 identical; 200/200 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Put E\"}"],"deleted":[],"modified":[]}}
+PASS rename-to-two-hundred  201/201 identical; 200/200 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\"}"],"deleted":[],"modified":[]}}
+PASS refuse-rename-to-a-taken-name  201/201 identical; 400/400 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Put G\"}"],"deleted":[],"modified":[]}}
+PASS refuse-name-blank  201/201 identical; 400/400 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Put H\"}"],"deleted":[],"modified":[]}}
+PASS refuse-name-over-two-hundred  201/201 identical; 400/400 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Put I\"}"],"deleted":[],"modified":[]}}
+PASS refuse-name-longer-than-a-btree-entry  201/201 identical; 400/400 identical  delta {"SaleProductCategory":{"inserted":["SaleProductCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2 Put J\"}"],"deleted":[],"modified":[]}}
+PASS refuse-soft-deleted-category  404/404 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-not-a-category  404/404 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-global-admin  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"SaleProductCategory":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (29 scenario(s), 0 failed, coverage missing: none) -> exit 0

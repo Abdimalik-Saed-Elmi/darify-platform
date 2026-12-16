@@ -1,0 +1,34 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git bb7a8ac6fecb41fa5834dd02329d808a1474a297 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4995
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 663.069ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 340.308ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 247.368ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 495.728ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 201 29.100ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 400 328.509ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 400 134.400ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 400 23.772ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 400 23.384ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 400 27.534ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 400 21.111ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 400 46.790ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 401 0.585ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 401 1.517ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 401 1.355ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.261ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 401 0.650ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 401 4.155ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 5.258ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 500 131.387ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 6.236ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 9.945ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 12.332ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 14.930ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 5.683ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 11.214ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 11.440ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 11.364ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 403 11.734ms
+[12:00:00 PM] POST /api/v1/manager/pos/products/categories 404 13.966ms

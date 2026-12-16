@@ -1,0 +1,28 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w189 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 224f84200971bd853f8849c473c80be6c25eeaf0 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4996
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cr0fa40iyxcdpw8cn0fff91uu 200 139.307ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/c73xjj6impfii6bfete2p1yyh 200 40.727ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/claqmvqsept3pua1enjvfnnlg 200 32.994ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cl5vjx2alo1vr371fxbcwkyti 200 197.791ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cu447tbl3viifsmnp44ny2q1k 200 81.250ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cbra0oimrihj8g15yypuxvwmp 400 12.286ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/coqu60ow7cf2omjuf7fe6k6bl 400 14.916ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/c2sm38mrst6yxh3ay5ptyf1ag 400 10.236ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 401 3.345ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 401 2.798ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 401 1.588ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.648ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 401 0.605ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 401 5.721ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 4.487ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 500 2.031ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 6.402ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 9.984ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 12.161ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 5.633ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 20.361ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 11.758ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 13.411ms
+[12:00:00 PM] PATCH /api/v1/admin/units-of-measure/cmdciy3pszfhkl862j2qy3rj2 403 11.376ms
