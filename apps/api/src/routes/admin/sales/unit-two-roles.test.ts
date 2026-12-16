@@ -26,7 +26,7 @@ import { SalesTitle } from "@/areas/sales/title-chain/application/sales-title";
 import { PrismaSalesTitle } from "@/areas/sales/title-chain/infrastructure/prisma-sales-title";
 import { SalesTitleController } from "@/areas/sales/title-chain/presentation/sales-title.controller";
 const nest = new SalesTitleController(new SalesTitle(new PrismaSalesTitle()));
-const inventory = {
+const nestInventory = {
   attachInventory: (req: Request, res: Response) => nest.attachInventory(req, res),
   detachInventory: (req: Request, res: Response) => nest.detachInventory(req, res),
   listInventory: (req: Request, res: Response) => nest.listInventory(req, res),
@@ -76,7 +76,7 @@ describe("one Unit holds an active RentalUnit and an active SalesInventoryItem a
     const pmBefore = snapshot("unit", "lease", "leaseTenant");
 
     await h.db.runner.$transaction((tx) => attachRentalUnit(tx, { companyId: C, unitId, effectiveFrom: d("2026-01-01") }));
-    const attach = await call(inventory.attachInventory, { unitId }, { effectiveFrom: "2026-09-01" });
+    const attach = await call(nestInventory.attachInventory, { unitId }, { effectiveFrom: "2026-09-01" });
     expect(attach.status).toBe(201);
     const created = await call(salesController.create, {}, { unitId, askingPriceMinor: 12_500_000, state: "LISTED", availableFrom: "2026-10-01" });
     expect(created.status).toBe(201);
@@ -106,7 +106,7 @@ describe("one Unit holds an active RentalUnit and an active SalesInventoryItem a
 
   it("an owner-occupier's lease is not a tenancy the buyer takes on, and a vacant unit is vacant possession", async () => {
     h.db.all("lease")[0].occupantType = "OWNER";
-    await call(inventory.attachInventory, { unitId }, {});
+    await call(nestInventory.attachInventory, { unitId }, {});
     const created = await call(salesController.create, {}, { unitId, askingPriceMinor: 100 });
     expect(created.body.data).toMatchObject({ possession: "VACANT_POSSESSION", tenancyEndsOn: null });
     h.db.all("lease")[0].status = "TERMINATED";
@@ -116,7 +116,7 @@ describe("one Unit holds an active RentalUnit and an active SalesInventoryItem a
 
   it("an open-ended tenancy is subject to tenancy with no end date", async () => {
     h.db.all("lease")[0].endDate = null;
-    await call(inventory.attachInventory, { unitId }, {});
+    await call(nestInventory.attachInventory, { unitId }, {});
     const created = await call(salesController.create, {}, { unitId, askingPriceMinor: 100 });
     expect(created.body.data).toMatchObject({ possession: "SUBJECT_TO_TENANCY", tenancyEndsOn: null });
   });
@@ -124,15 +124,15 @@ describe("one Unit holds an active RentalUnit and an active SalesInventoryItem a
   it("answers rule failures with their codes, and writes an audit row per change", async () => {
     expect((await call(salesController.create, {}, { unitId, askingPriceMinor: 100 })).body.code).toBe("NO_INVENTORY_ITEM");
     expect((await call(salesController.create, {}, { unitId, askingPriceMinor: 10.5 })).status).toBe(400);
-    await call(inventory.attachInventory, { unitId }, {});
-    expect((await call(inventory.attachInventory, { unitId }, {})).body).toMatchObject({ code: "ALREADY_ATTACHED" });
+    await call(nestInventory.attachInventory, { unitId }, {});
+    expect((await call(nestInventory.attachInventory, { unitId }, {})).body).toMatchObject({ code: "ALREADY_ATTACHED" });
     const created = await call(salesController.create, {}, { unitId, askingPriceMinor: 100, state: "LISTED" });
-    expect((await call(inventory.detachInventory, { unitId }, {})).body).toMatchObject({ code: "OPEN_LISTING" });
+    expect((await call(nestInventory.detachInventory, { unitId }, {})).body).toMatchObject({ code: "OPEN_LISTING" });
     expect((await call(salesController.changeState, { listingId: created.body.data!.id }, { to: "UNDER_OFFER" })).status).toBe(400);
     expect((await call(salesController.changeState, { listingId: created.body.data!.id }, { to: "WITHDRAWN" })).body.data).toMatchObject({ state: "WITHDRAWN" });
     expect((await call(salesController.update, { listingId: created.body.data!.id }, { askingPriceMinor: 250 })).body.data).toMatchObject({ askingPriceMinor: 250 });
-    expect((await call(inventory.detachInventory, { unitId }, {})).status).toBe(200);
-    expect((await call(inventory.listInventory, { unitId })).body.data).toHaveLength(1);
+    expect((await call(nestInventory.detachInventory, { unitId }, {})).status).toBe(200);
+    expect((await call(nestInventory.listInventory, { unitId })).body.data).toHaveLength(1);
     expect(h.db.all("auditLog").map((a) => `${a.action} ${a.entityType}`)).toEqual([
       "CREATE SALES_INVENTORY_ITEM",
       "CREATE SALES_LISTING",

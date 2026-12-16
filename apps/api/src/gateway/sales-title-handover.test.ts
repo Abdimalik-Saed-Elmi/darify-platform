@@ -146,16 +146,27 @@ function token(actor: Actor, kind: "valid" | "expired" | "bad-signature" = "vali
 
 const S = "/api/v1/admin/sales";
 const T = `${S}/title`;
-/** The id of a row a prelude wrote, read off the shared database once the preludes ran. */
+/**
+ * The id of a row a prelude wrote, read off the shared database once the preludes ran. After the move the legacy app
+ * alone cannot run the chain or link preludes (those routes left it), and it is asked only for its 404s: on that pass
+ * (`lenient`) a missing row is named by NONE, which every moved route answers alike.
+ */
+let lenient = false;
 const chainOf = (unitId: string) => {
   const c = h.db.all("titleChain").find((r) => r.unitId === unitId);
-  if (!c) throw new Error(`no title chain on ${unitId}: the scenario needs the chain prelude`);
+  if (!c) {
+    if (lenient) return NONE;
+    throw new Error(`no title chain on ${unitId}: the scenario needs the chain prelude`);
+  }
   return String(c.id);
 };
 const linkOf = (unitId: string) => {
   const chain = chainOf(unitId);
   const l = h.db.all("titleLink").find((r) => r.titleChainId === chain);
-  if (!l) throw new Error(`no title link on ${unitId}'s chain: the scenario needs the link prelude`);
+  if (!l) {
+    if (lenient) return NONE;
+    throw new Error(`no title link on ${unitId}'s chain: the scenario needs the link prelude`);
+  }
   return String(l.id);
 };
 
@@ -356,7 +367,9 @@ beforeAll(async () => {
   arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
   // One pass per arm, in order, so each arm's rate limiter sees exactly the sequence the recording saw.
   for (const s of SCENARIOS) gatewayAnswers.push(await run(arms.after, s));
+  lenient = !RECORD;
   for (const s of SCENARIOS) legacyAnswers.push(await run(arms.before, s));
+  lenient = false;
 }, 300_000);
 
 afterAll(async () => {
