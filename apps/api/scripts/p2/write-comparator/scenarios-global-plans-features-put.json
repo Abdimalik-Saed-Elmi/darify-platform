@@ -122,11 +122,11 @@
       ]
     },
     {
-      "name": "replace-again",
+      "name": "replace-a-retired-plans-values",
       "covers": [
         "handler:2xx"
       ],
-      "why": "the values the first scenario wrote are deleted in their turn",
+      "why": "a retired plan's matrix may still be edited",
       "requests": [
         {
           "actor": "global",
@@ -136,7 +136,7 @@
             "id": {
               "model": "SubscriptionPlan",
               "where": {
-                "name": "Starter"
+                "name": "Unlimited"
               }
             }
           },

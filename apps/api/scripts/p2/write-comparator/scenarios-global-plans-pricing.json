@@ -155,8 +155,24 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "version 3, effective from a stated date; z.coerce on every number",
+      "why": "version 2 of a new plan, effective from a stated date; z.coerce on every number",
       "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Dated",
+            "monthlyPrice": 100,
+            "setupPrice": 0,
+            "pricePerExtraBuilding": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 201
+          }
+        },
         {
           "actor": "global",
           "method": "PUT",
@@ -165,7 +181,7 @@
             "id": {
               "model": "SubscriptionPlan",
               "where": {
-                "name": "Enterprise"
+                "name": "M25 Dated"
               }
             }
           },
@@ -193,13 +209,29 @@
       "requests": [
         {
           "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Sub-cent",
+            "monthlyPrice": 100,
+            "setupPrice": 0,
+            "pricePerExtraBuilding": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
           "method": "PUT",
           "path": "/api/v1/global/plans/:id/pricing",
           "params": {
             "id": {
               "model": "SubscriptionPlan",
               "where": {
-                "name": "Enterprise"
+                "name": "M25 Sub-cent"
               }
             }
           },
@@ -218,12 +250,28 @@
       ]
     },
     {
-      "name": "reprice-allowance-only",
+      "name": "reprice-allowance-only-then-the-same-again",
       "covers": [
         "handler:2xx"
       ],
-      "why": "a change of allowance alone is a new version too",
+      "why": "a change of allowance alone is a new version too; the same prices and allowances again are refused (pins handler:no-change-409)",
       "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Allowance",
+            "monthlyPrice": 100,
+            "setupPrice": 0,
+            "pricePerExtraBuilding": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 201
+          }
+        },
         {
           "actor": "global",
           "method": "PUT",
@@ -232,29 +280,22 @@
             "id": {
               "model": "SubscriptionPlan",
               "where": {
-                "name": "Enterprise"
+                "name": "M25 Allowance"
               }
             }
           },
           "body": {
-            "monthlyPrice": 33.335,
-            "setupPrice": 1500,
+            "monthlyPrice": 100,
+            "setupPrice": 0,
             "pricePerExtraBuilding": 0,
             "maxBuildings": 7,
-            "maxStaffUsers": -1,
+            "maxStaffUsers": 1,
             "reason": "M25 one more building"
           },
           "expect": {
             "status": 200
           }
-        }
-      ]
-    },
-    {
-      "name": "refuse-same-prices",
-      "covers": [],
-      "why": "pins handler:no-change-409 (bindings.ts)",
-      "requests": [
+        },
         {
           "actor": "global",
           "method": "PUT",
@@ -263,16 +304,16 @@
             "id": {
               "model": "SubscriptionPlan",
               "where": {
-                "name": "Enterprise"
+                "name": "M25 Allowance"
               }
             }
           },
           "body": {
-            "monthlyPrice": 33.335,
-            "setupPrice": 1500,
+            "monthlyPrice": 100,
+            "setupPrice": 0,
             "pricePerExtraBuilding": 0,
             "maxBuildings": 7,
-            "maxStaffUsers": -1,
+            "maxStaffUsers": 1,
             "reason": "M25 nothing"
           },
           "expect": {
@@ -1328,38 +1369,6 @@
           "expect": {
             "status": 403,
             "code": "INSUFFICIENT_PERMISSIONS"
-          }
-        }
-      ]
-    },
-    {
-      "name": "partial-failure-audit-write",
-      "covers": [],
-      "fault": "AuditLog.create",
-      "why": "the version is appended and the mirror moved, then the audit write fails: both stay and the answer is 500 on both arms",
-      "requests": [
-        {
-          "actor": "global",
-          "method": "PUT",
-          "path": "/api/v1/global/plans/:id/pricing",
-          "params": {
-            "id": {
-              "model": "SubscriptionPlan",
-              "where": {
-                "name": "Enterprise"
-              }
-            }
-          },
-          "body": {
-            "monthlyPrice": 777,
-            "setupPrice": 1500,
-            "pricePerExtraBuilding": 0,
-            "maxBuildings": 5,
-            "maxStaffUsers": -1,
-            "reason": "M25 no audit"
-          },
-          "expect": {
-            "status": 500
           }
         }
       ]

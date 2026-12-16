@@ -109,10 +109,11 @@
       ]
     },
     {
-      "name": "reorder-with-a-string",
+      "name": "reorder-with-a-string-keeping-its-own-name",
       "covers": [
         "handler:2xx"
       ],
+      "why": "the order coerced from a string; the duplicate check excludes the plan itself",
       "requests": [
         {
           "actor": "global",
@@ -127,6 +128,7 @@
             }
           },
           "body": {
+            "name": "Starter",
             "sortOrder": "7"
           },
           "expect": {
@@ -168,34 +170,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "requests": [
-        {
-          "actor": "global",
-          "method": "PUT",
-          "path": "/api/v1/global/plans/:id",
-          "params": {
-            "id": {
-              "model": "SubscriptionPlan",
-              "where": {
-                "name": "Enterprise"
-              }
-            }
-          },
-          "body": {
-            "isActive": true
-          },
-          "expect": {
-            "status": 200
-          }
-        }
-      ]
-    },
-    {
-      "name": "rename-to-its-own-name",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "the duplicate check excludes the plan itself",
+      "why": "a retired plan switched back on: retiredAt is NOT cleared (only unretire does that)",
       "requests": [
         {
           "actor": "global",
@@ -210,7 +185,7 @@
             }
           },
           "body": {
-            "name": "Unlimited"
+            "isActive": true
           },
           "expect": {
             "status": 200
@@ -219,11 +194,20 @@
       ]
     },
     {
-      "name": "empty-body-still-writes",
-      "covers": [
-        "handler:2xx"
+      "name": "an-empty-body-writes-nothing",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Starter"
+          },
+          "set": {
+            "updatedAt": "2026-11-30T00:00:00.000Z"
+          }
+        }
       ],
-      "why": "an update of nothing: updatedAt moves on both arms",
+      "why": "an update of nothing: 200 with the plan as it was, no row changes (observed on both arms)",
       "requests": [
         {
           "actor": "global",
@@ -335,9 +319,18 @@
       ]
     },
     {
-      "name": "refuse-body-not-an-object",
-      "covers": [
-        "validation:body:not-an-object"
+      "name": "an-array-body-is-read-as-an-empty-body",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Starter"
+          },
+          "set": {
+            "updatedAt": "2026-11-30T00:00:00.000Z"
+          }
+        }
       ],
       "requests": [
         {
@@ -356,7 +349,7 @@
             "x"
           ],
           "expect": {
-            "status": 400
+            "status": 200
           }
         }
       ]

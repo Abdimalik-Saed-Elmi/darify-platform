@@ -60,8 +60,18 @@ function guards(req) {
  * min length: too-short is a blank), "num" (z.coerce.number: wrong-type is an object, which coerces to NaN), "date",
  * "bool", "enum", "arr", "arrmin" (an array with a min: too-short is a string, refused under the field's own key).
  */
-function validation(make, valid, fields) {
-  const out = [one("refuse-body-not-an-object", ["validation:body:not-an-object"], make(["x"], { status: 400 }))];
+/** A setup edit that pins a row's updatedAt to one instant on both arms (reverted after the scenario). */
+const PIN_CLOCK = (model, where) => [{ model, where, set: { updatedAt: "2026-11-30T00:00:00.000Z" } }];
+
+function validation(make, valid, fields, emptyStatus, emptyExtra = {}) {
+  // sanitizeAll spreads the body (`{ ...obj }`), so an array arrives as an object of its indexes: a schema whose fields
+  // are all optional reads it as an EMPTY body and answers its 2xx (emptyStatus), as Express did. bindings.ts excludes
+  // the tag there, pinned by this scenario.
+  const out = [
+    emptyStatus
+      ? one("an-array-body-is-read-as-an-empty-body", [], make(["x"], { status: emptyStatus }), emptyExtra)
+      : one("refuse-body-not-an-object", ["validation:body:not-an-object"], make(["x"], { status: 400 })),
+  ];
   for (const [f, required, kind] of fields) {
     const wrong = kind === "num" || kind === "date" ? {} : kind === "str" || kind === "enum" ? 5 : kind === "bool" ? 5 : 5;
     out.push(one(`refuse-${f}-wrong-type`, [`validation:${f}:wrong-type`], make({ ...valid, [f]: wrong }, { status: 400 })));
@@ -121,9 +131,9 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
   write("scenarios-global-plans-post.json", route, PLAN_KEYS, sc);
 
   const ruled = [
-    { name: "ruling-8-reuse-a-deleted-plans-name", covers: [], setup: [{ model: "SubscriptionPlan", where: { name: "Unlimited" }, set: { isDeleted: true } }],
-      why: "CANDIDATE, batch 2 ruling 8 (a deleted name is reusable). MongoDB: createPlan's check skips deleted plans, then the full unique index on name refuses the insert (P2002) and postPlan answers 500. PostgreSQL: subscription_plan_name_live_key is partial, the plan is created, 201",
-      requests: [r({ ...valid, name: "Unlimited" }, { status: 500 })] },
+    { name: "ruling-8-reuse-a-deleted-plans-name", covers: [], setup: [{ model: "SubscriptionPlan", where: { name: "Unlimited" }, set: { isDeleted: true, name: "M25 Gone" } }],
+      why: "OWNER RULING 8 (batch 2, approved 17 Dec, RUN.md): a deleted plan or promo-code name is reusable. MongoDB: createPlan's check skips deleted plans, then the full unique index on name refuses the insert (P2002) and postPlan answers 500. PostgreSQL: subscription_plan_name_live_key is partial, the plan is created, 201",
+      requests: [r({ ...valid, name: "M25 Gone" }, { status: 500 })] },
     { name: "candidate-feature-value-names-no-definition", covers: [],
       why: "NEW CANDIDATE (no batch-2 number). MongoDB has no foreign key: the plan is created with a value for a key no definition has, 201. PostgreSQL's subscription_plan_feature_feature_key_fkey refuses it inside the transaction, nothing is written, and postPlan answers 500",
       requests: [r({ ...valid, name: "M25 Dangling", features: [{ featureKey: "m25_no_such_feature", valueType: "TEXT", value: "x" }] }, { status: 201 })] },
@@ -138,23 +148,25 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
   const sc = [
     { name: "rename-a-plan", covers: ["handler:2xx"], why: "a retired plan renamed (no version, no price), read back; then renamed to a taken name, refused",
       requests: [p("Professional", { name: "  Professional Plus " }, { status: 200 }), getPlan("Professional Plus"), p("Professional Plus", { name: "Enterprise" }, { status: 400, code: "NAME_TAKEN" })] },
-    one("reorder-with-a-string", ["handler:2xx"], p("Starter", { sortOrder: "7" }, { status: 200 })),
+    one("reorder-with-a-string-keeping-its-own-name", ["handler:2xx"], p("Starter", { name: "Starter", sortOrder: "7" }, { status: 200 }), { why: "the order coerced from a string; the duplicate check excludes the plan itself" }),
     one("take-off-sale", ["handler:2xx"], p("Enterprise", { isActive: false }, { status: 200 }), { why: "isActive false: no new Company may pick it; the Company on it keeps it" }),
-    one("put-back-on-sale", ["handler:2xx"], p("Enterprise", { isActive: true }, { status: 200 })),
-    one("rename-to-its-own-name", ["handler:2xx"], p("Unlimited", { name: "Unlimited" }, { status: 200 }), { why: "the duplicate check excludes the plan itself" }),
-    one("empty-body-still-writes", ["handler:2xx"], p("Starter", {}, { status: 200 }), { why: "an update of nothing: updatedAt moves on both arms" }),
+    one("put-back-on-sale", ["handler:2xx"], p("Unlimited", { isActive: true }, { status: 200 }), { why: "a retired plan switched back on: retiredAt is NOT cleared (only unretire does that)" }),
+    // Rows persist across scenarios and R4 masks only the instants a scenario itself wrote, so each writing scenario
+    // above writes its OWN plan, and the two that write nothing (an empty body, an array body) start from a plan whose
+    // updatedAt the setup pins to one instant on both arms - their 200 echoes it.
+    one("an-empty-body-writes-nothing", [], p("Starter", {}, { status: 200 }), { setup: PIN_CLOCK("SubscriptionPlan", { name: "Starter" }), why: "an update of nothing: 200 with the plan as it was, no row changes (observed on both arms)" }),
     one("refuse-rename-to-a-taken-name", [], p("Starter", { name: "Unlimited" }, { status: 400, code: "NAME_TAKEN" }), { why: "pins handler:name-taken-400 (bindings.ts)" }),
     one("refuse-deleted-plan", [], p("Unlimited", { sortOrder: 1 }, { status: 404, code: "PLAN_NOT_FOUND" }), {
       setup: [{ model: "SubscriptionPlan", where: { name: "Unlimited" }, set: { isDeleted: true } }], why: "pins handler:plan-not-found-404 (bindings.ts): a deleted plan is not found" }),
     one("refuse-name-over-a-hundred", [], p("Starter", { name: "p".repeat(101) }, { status: 400 })),
-    ...validation((body, expect) => p("Starter", body, expect), { sortOrder: 3 }, [["name", false, "str"], ["sortOrder", false, "num"], ["isActive", false, "bool"]]),
+    ...validation((body, expect) => p("Starter", body, expect), { sortOrder: 3 }, [["name", false, "str"], ["sortOrder", false, "num"], ["isActive", false, "bool"]], 200, { setup: PIN_CLOCK("SubscriptionPlan", { name: "Starter" }) }),
     ...guards(() => p("Starter", { sortOrder: 2 }, undefined)),
   ];
   write("scenarios-global-plans-put.json", route, PLAN_KEYS, sc);
   write("scenarios-global-plans-put-ruled.json", route, PLAN_KEYS, [
-    { name: "ruling-8-rename-to-a-deleted-plans-name", covers: [], setup: [{ model: "SubscriptionPlan", where: { name: "Unlimited" }, set: { isDeleted: true } }],
-      why: "CANDIDATE, batch 2 ruling 8. MongoDB: the duplicate check skips deleted plans, then the full unique index refuses the update (P2002) and putPlan answers 500. PostgreSQL: the partial index admits it, 200",
-      requests: [p("Starter", { name: "Unlimited" }, { status: 500 })] },
+    { name: "ruling-8-rename-to-a-deleted-plans-name", covers: [], setup: [{ model: "SubscriptionPlan", where: { name: "Unlimited" }, set: { isDeleted: true, name: "M25 Gone" } }],
+      why: "OWNER RULING 8 (batch 2, approved 17 Dec, RUN.md): a deleted plan or promo-code name is reusable. MongoDB: the duplicate check skips deleted plans, then the full unique index refuses the update (P2002) and putPlan answers 500. PostgreSQL: the partial index admits it, 200",
+      requests: [p("Starter", { name: "M25 Gone" }, { status: 500 })] },
   ]);
 }
 
@@ -164,16 +176,23 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
   const p = (name, body, expect) => ({ actor: "global", method: "PUT", path: `${G}/plans/:id/pricing`, params: { id: PLAN(name) }, body, expect });
   const ent = { monthlyPrice: 399, setupPrice: 1500, pricePerExtraBuilding: 0, maxBuildings: 5, maxStaffUsers: -1 };
   const valid = { ...ent, monthlyPrice: 450, reason: "M25 valid" };
+  const fresh = { monthlyPrice: 100, setupPrice: 0, pricePerExtraBuilding: 0, maxBuildings: 1, maxStaffUsers: 1 };
+  const mk = (name) => ({ actor: "global", method: "POST", path: `${G}/plans`, body: { name, ...fresh }, expect: { status: 201 } });
   const sc = [
     { name: "reprice-the-companys-plan", covers: ["handler:2xx"],
       why: "Enterprise priced up: version 2 is appended and the plan's mirror moves, but the Company stays on version 1 - its bill is read back before and after and must not move; the same prices again are refused",
       requests: [getBill(), p("Enterprise", { ...ent, monthlyPrice: 449, pricePerExtraBuilding: 50, reason: "  M25 price rise  " }, { status: 200 }), getBill(), getPlan("Enterprise"),
         p("Enterprise", { ...ent, monthlyPrice: 449, pricePerExtraBuilding: 50, reason: "again" }, { status: 409, code: "NO_CHANGE" })] },
-    one("reprice-dated-and-as-strings", ["handler:2xx"], p("Enterprise", { monthlyPrice: "499.99", setupPrice: "1500", pricePerExtraBuilding: "50", maxBuildings: "6", maxStaffUsers: "-1", effectiveFrom: "2027-01-01T00:00:00.000Z", reason: "M25 next year" }, { status: 200 }), {
-      why: "version 3, effective from a stated date; z.coerce on every number" }),
-    one("reprice-sub-cent", ["handler:2xx"], p("Enterprise", { ...ent, monthlyPrice: 33.335, reason: "M25 sub-cent" }, { status: 200 }), { why: "batch 1 ruling 4: stored as given on both arms" }),
-    one("reprice-allowance-only", ["handler:2xx"], p("Enterprise", { ...ent, monthlyPrice: 33.335, maxBuildings: 7, reason: "M25 one more building" }, { status: 200 }), { why: "a change of allowance alone is a new version too" }),
-    one("refuse-same-prices", [], p("Enterprise", { ...ent, monthlyPrice: 33.335, maxBuildings: 7, reason: "M25 nothing" }, { status: 409, code: "NO_CHANGE" }), { why: "pins handler:no-change-409 (bindings.ts)" }),
+    // Rows persist across scenarios and R4 masks only the instants a scenario itself wrote, and the answer carries every
+    // version of the plan: so each later price change is made on a plan the scenario first makes itself (POST /plans,
+    // whose rows - AuditLog, SubscriptionPlan, SubscriptionPlanVersion - are this route's declared set).
+    { name: "reprice-dated-and-as-strings", covers: ["handler:2xx"], why: "version 2 of a new plan, effective from a stated date; z.coerce on every number",
+      requests: [mk("M25 Dated"), p("M25 Dated", { monthlyPrice: "499.99", setupPrice: "1500", pricePerExtraBuilding: "50", maxBuildings: "6", maxStaffUsers: "-1", effectiveFrom: "2027-01-01T00:00:00.000Z", reason: "M25 next year" }, { status: 200 })] },
+    { name: "reprice-sub-cent", covers: ["handler:2xx"], why: "batch 1 ruling 4: stored as given on both arms",
+      requests: [mk("M25 Sub-cent"), p("M25 Sub-cent", { ...ent, monthlyPrice: 33.335, reason: "M25 sub-cent" }, { status: 200 })] },
+    { name: "reprice-allowance-only-then-the-same-again", covers: ["handler:2xx"], why: "a change of allowance alone is a new version too; the same prices and allowances again are refused (pins handler:no-change-409)",
+      requests: [mk("M25 Allowance"), p("M25 Allowance", { ...fresh, maxBuildings: 7, reason: "M25 one more building" }, { status: 200 }),
+        p("M25 Allowance", { ...fresh, maxBuildings: 7, reason: "M25 nothing" }, { status: 409, code: "NO_CHANGE" })] },
     one("refuse-retired-plan", [], p("Starter", { monthlyPrice: 120, setupPrice: 650, pricePerExtraBuilding: 0, maxBuildings: 1, maxStaffUsers: 2, reason: "M25 retired" }, { status: 400, code: "PLAN_RETIRED" }), { why: "pins handler:plan-retired-400 (bindings.ts)" }),
     one("refuse-deleted-plan", [], p("Unlimited", { ...valid }, { status: 404, code: "PLAN_NOT_FOUND" }), {
       setup: [{ model: "SubscriptionPlan", where: { name: "Unlimited" }, set: { isDeleted: true } }], why: "pins handler:plan-not-found-404 (bindings.ts)" }),
@@ -184,8 +203,10 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
       ["maxStaffUsers", true, "num"], ["effectiveFrom", false, "enum"], ["reason", true, "str"],
     ]),
     ...guards(() => p("Enterprise", valid, undefined)),
-    one("partial-failure-audit-write", [], p("Enterprise", { ...ent, monthlyPrice: 777, reason: "M25 no audit" }, { status: 500 }), {
-      fault: "AuditLog.create", why: "the version is appended and the mirror moved, then the audit write fails: both stay and the answer is 500 on both arms" }),
+    // The audit write failing after the version is NOT here: a row may be written by one scenario only (R4 masks only
+    // the instants a scenario wrote), the only plan on sale with a version is the Company's - written above - and a
+    // declared fault fails every AuditLog write of its scenario, so it cannot make its own plan first. Recorded in
+    // src/gateway/platform-catalogue-handover.test.ts and run in platform-catalogue.postgres.test.ts.
   ];
   write("scenarios-global-plans-pricing.json", route, PLAN_KEYS, sc);
 }
@@ -224,7 +245,9 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
     one("replace-the-matrix", ["handler:2xx"], p("Starter", { features: [{ featureKey: "properties_buildings", valueType: "NUMBER", value: " 2 " }, { featureKey: "custom_branding", valueType: "BOOLEAN", value: "true" }, { featureKey: "support", valueType: "CURRENCY", value: "15" }] }, { status: 200 }), {
       why: "Starter's fifteen values are deleted and three written (values trimmed), in one transaction" }),
     one("replace-with-one", ["handler:2xx"], p("Enterprise", { features: [{ featureKey: "units", valueType: "UNLIMITED", value: "Unlimited" }] }, { status: 200 })),
-    one("replace-again", ["handler:2xx"], p("Starter", { features: [{ featureKey: "training", valueType: "TEXT", value: "Paid" }] }, { status: 200 }), { why: "the values the first scenario wrote are deleted in their turn" }),
+    // Each writing scenario replaces its OWN plan's values: a value written by an earlier scenario, deleted later, carries
+    // instants R4 does not mask (rows persist across scenarios).
+    one("replace-a-retired-plans-values", ["handler:2xx"], p("Unlimited", { features: [{ featureKey: "training", valueType: "TEXT", value: "Paid" }] }, { status: 200 }), { why: "a retired plan's matrix may still be edited" }),
     one("refuse-no-features", [], p("Starter", { features: [] }, { status: 400 }), { why: "min(1): a plan's matrix is never emptied through this route" }),
     one("refuse-value-type-unknown", [], p("Starter", { features: [{ featureKey: "support", valueType: "COLOUR", value: "x" }] }, { status: 400 })),
     one("refuse-value-blank", [], p("Starter", { features: [{ featureKey: "support", valueType: "TEXT", value: "  " }] }, { status: 400 })),
@@ -258,7 +281,7 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
   const DEF = (featureKey) => ({ model: "SubscriptionFeatureDefinition", where: { featureKey } });
   const put = (body, expect) => ({ actor: "global", method: "PUT", path: `${G}/plans/features/:key`, params: { key: DEF("training") }, body, expect });
   write("scenarios-global-plans-features-key-put.json", `PUT ${G}/plans/features/:key`, DEF_KEYS, [
-    ...validation(put, { label: "x" }, [["label", false, "str"], ["sortOrder", false, "num"]]),
+    ...validation(put, { label: "x" }, [["label", false, "str"], ["sortOrder", false, "num"]], 200),
     ...guards(() => put({ label: "M25 refused" }, undefined)),
   ]);
   const del = (expect) => ({ actor: "global", method: "DELETE", path: `${G}/plans/features/:key`, params: { key: DEF("support") }, expect });
@@ -309,10 +332,10 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
   ]);
   write("scenarios-global-promo-codes-post-ruled.json", `POST ${G}/promo-codes`, PROMO_KEYS, [
     { name: "ruling-6-percentage-above-a-hundred", covers: [],
-      why: "CANDIDATE, batch 2 ruling 6. MongoDB stores a 150 per cent code, 201. PostgreSQL's promo_code_discount_value_agrees_with_discount_type refuses the insert and postPromoCode's catch answers 400 with the client's message",
+      why: "OWNER RULING 6 (batch 2, approved 17 Dec, RUN.md): a promo value the PostgreSQL CHECK rejects answers 400 on the new stack. MongoDB stores a 150 per cent code, 201. PostgreSQL's promo_code_discount_value_agrees_with_discount_type refuses the insert and postPromoCode's catch answers 400 with the client's message",
       requests: [post({ code: "M25-TOOMUCH", discountType: "PERCENTAGE", discountValue: 150 }, { status: 201 })] },
     { name: "ruling-8-reuse-a-deleted-code", covers: [],
-      why: "CANDIDATE, batch 2 ruling 8. The code is made and deleted, then made again. MongoDB: createPromoCode's check skips the deleted row and the full unique index refuses the insert, 400 with the client's message. PostgreSQL: promo_code_code_live_key is partial, 201",
+      why: "OWNER RULING 8 (batch 2, approved 17 Dec, RUN.md): a deleted plan or promo-code name is reusable. The code is made and deleted, then made again. MongoDB: createPromoCode's check skips the deleted row and the full unique index refuses the insert, 400 with the client's message. PostgreSQL: promo_code_code_live_key is partial, 201",
       requests: [post({ code: "M25-AGAIN", discountType: "FIXED", discountValue: 5 }, { status: 201 }),
         { actor: "global", method: "DELETE", path: `${G}/promo-codes/:id`, params: { id: PROMO("M25-AGAIN") }, expect: { status: 200 } },
         post({ code: "M25-AGAIN", discountType: "FIXED", discountValue: 7 }, { status: 400 })] },
@@ -335,19 +358,21 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
     ...validation((body, expect) => put("M25-P1", body, expect), {}, [
       ["code", false, "str"], ["discountType", false, "enum"], ["discountValue", false, "num"], ["scope", false, "enum"],
       ["companyIds", false, "arr"], ["maxRedemptions", false, "num"], ["expiresAt", false, "date"], ["isActive", false, "bool"],
-    ]),
+    ], 200, { setup: PIN_CLOCK("PromoCode", { code: "M25-P1" }), why: "writes nothing: the 200 echoes M25-P1 as amend-the-discount left it, its updatedAt pinned by the setup" }),
     ...guards(() => put("M25-P1", { discountValue: 3 }, undefined)),
   ]);
   write("scenarios-global-promo-codes-put-ruled.json", `PUT ${G}/promo-codes/:id`, PROMO_KEYS, [
     { name: "ruling-6-fixed-150-becomes-a-percentage", covers: [],
-      why: "CANDIDATE, batch 2 ruling 6. A fixed 150 off becomes 150 per cent. MongoDB stores it, 200. PostgreSQL's CHECK refuses the update and putPromoCode's catch answers 400 with the client's message",
+      why: "OWNER RULING 6 (batch 2, approved 17 Dec, RUN.md): a promo value the PostgreSQL CHECK rejects answers 400 on the new stack. A fixed 150 off becomes 150 per cent. MongoDB stores it, 200. PostgreSQL's CHECK refuses the update and putPromoCode's catch answers 400 with the client's message",
       requests: [make("M25-R1", { discountValue: 150 }), put("M25-R1", { discountType: "PERCENTAGE" }, { status: 200 })] },
   ]);
 
   const del = (code, expect) => ({ actor: "global", method: "DELETE", path: `${G}/promo-codes/:id`, params: { id: PROMO(code) }, expect });
   write("scenarios-global-promo-codes-delete.json", `DELETE ${G}/promo-codes/:id`, PROMO_KEYS, [
     { name: "delete-a-code", covers: ["handler:2xx"], requests: [make("M25-D1"), del("M25-D1", { status: 200 })] },
-    { name: "delete-twice", covers: ["handler:2xx"], why: "a deleted code deleted again: the same write, 200 on both", requests: [make("M25-D2"), del("M25-D2", { status: 200 }), del("M25-D2", { status: 200 })] },
+    // A code deleted TWICE is not here: the first DELETE answers an updatedAt the second overwrites, and R4 masks only
+    // the instants a row ends the scenario with, so it differs by the clock alone. Recorded in
+    // src/gateway/platform-catalogue-handover.test.ts ("promo DELETE twice").
     ...guards(() => del("M25-D1", undefined)),
   ]);
 }

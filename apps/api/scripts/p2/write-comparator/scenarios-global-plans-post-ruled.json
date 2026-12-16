@@ -54,18 +54,19 @@
             "name": "Unlimited"
           },
           "set": {
-            "isDeleted": true
+            "isDeleted": true,
+            "name": "M25 Gone"
           }
         }
       ],
-      "why": "CANDIDATE, batch 2 ruling 8 (a deleted name is reusable). MongoDB: createPlan's check skips deleted plans, then the full unique index on name refuses the insert (P2002) and postPlan answers 500. PostgreSQL: subscription_plan_name_live_key is partial, the plan is created, 201",
+      "why": "OWNER RULING 8 (batch 2, approved 17 Dec, RUN.md): a deleted plan or promo-code name is reusable. MongoDB: createPlan's check skips deleted plans, then the full unique index on name refuses the insert (P2002) and postPlan answers 500. PostgreSQL: subscription_plan_name_live_key is partial, the plan is created, 201",
       "requests": [
         {
           "actor": "global",
           "method": "POST",
           "path": "/api/v1/global/plans",
           "body": {
-            "name": "Unlimited",
+            "name": "M25 Gone",
             "monthlyPrice": 10,
             "setupPrice": 0,
             "maxBuildings": 1,

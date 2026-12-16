@@ -33,7 +33,7 @@
     {
       "name": "ruling-6-percentage-above-a-hundred",
       "covers": [],
-      "why": "CANDIDATE, batch 2 ruling 6. MongoDB stores a 150 per cent code, 201. PostgreSQL's promo_code_discount_value_agrees_with_discount_type refuses the insert and postPromoCode's catch answers 400 with the client's message",
+      "why": "OWNER RULING 6 (batch 2, approved 17 Dec, RUN.md): a promo value the PostgreSQL CHECK rejects answers 400 on the new stack. MongoDB stores a 150 per cent code, 201. PostgreSQL's promo_code_discount_value_agrees_with_discount_type refuses the insert and postPromoCode's catch answers 400 with the client's message",
       "requests": [
         {
           "actor": "global",
@@ -53,7 +53,7 @@
     {
       "name": "ruling-8-reuse-a-deleted-code",
       "covers": [],
-      "why": "CANDIDATE, batch 2 ruling 8. The code is made and deleted, then made again. MongoDB: createPromoCode's check skips the deleted row and the full unique index refuses the insert, 400 with the client's message. PostgreSQL: promo_code_code_live_key is partial, 201",
+      "why": "OWNER RULING 8 (batch 2, approved 17 Dec, RUN.md): a deleted plan or promo-code name is reusable. The code is made and deleted, then made again. MongoDB: createPromoCode's check skips the deleted row and the full unique index refuses the insert, 400 with the client's message. PostgreSQL: promo_code_code_live_key is partial, 201",
       "requests": [
         {
           "actor": "global",

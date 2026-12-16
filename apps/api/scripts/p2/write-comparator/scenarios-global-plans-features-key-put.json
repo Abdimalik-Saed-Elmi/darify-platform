@@ -35,10 +35,8 @@
   },
   "scenarios": [
     {
-      "name": "refuse-body-not-an-object",
-      "covers": [
-        "validation:body:not-an-object"
-      ],
+      "name": "an-array-body-is-read-as-an-empty-body",
+      "covers": [],
       "requests": [
         {
           "actor": "global",
@@ -56,7 +54,7 @@
             "x"
           ],
           "expect": {
-            "status": 400
+            "status": 200
           }
         }
       ]

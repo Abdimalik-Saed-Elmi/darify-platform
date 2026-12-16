@@ -68,60 +68,6 @@
       ]
     },
     {
-      "name": "delete-twice",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "a deleted code deleted again: the same write, 200 on both",
-      "requests": [
-        {
-          "actor": "global",
-          "method": "POST",
-          "path": "/api/v1/global/promo-codes",
-          "body": {
-            "code": "M25-D2",
-            "discountType": "FIXED",
-            "discountValue": 10
-          },
-          "expect": {
-            "status": 201
-          }
-        },
-        {
-          "actor": "global",
-          "method": "DELETE",
-          "path": "/api/v1/global/promo-codes/:id",
-          "params": {
-            "id": {
-              "model": "PromoCode",
-              "where": {
-                "code": "M25-D2"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "global",
-          "method": "DELETE",
-          "path": "/api/v1/global/promo-codes/:id",
-          "params": {
-            "id": {
-              "model": "PromoCode",
-              "where": {
-                "code": "M25-D2"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
-        }
-      ]
-    },
-    {
       "name": "refuse-no-token",
       "covers": [
         "guard:authenticate:NO_TOKEN"
