@@ -196,7 +196,9 @@ export const getOwnerById = async (req: Request, res: Response) => {
         updatedAt: true,
         ownerships: {
           where: { isDeleted: false },
-          orderBy: { startDate: "desc" },
+          // #159 (ruled, PR #58's "determinism wins"): startDate alone left ties in the database's own order,
+          // which MongoDB and PostgreSQL do not share; the id makes the order total.
+          orderBy: [{ startDate: "desc" }, { id: "asc" }],
           include: {
             unit: {
               select: {

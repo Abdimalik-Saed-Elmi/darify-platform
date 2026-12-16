@@ -198,3 +198,47 @@ describe("#159: facts read back from PostgreSQL's jsonb (keys re-ordered) are th
     expect(planSourceEvents({ kind: "LEASE", hadEvents: true, folded: lease({ tenantIds: ["t2", "t1"] }), current: two, now: NOW }).map((d) => d.facts.type)).toEqual(["CORRECTION"]);
   });
 });
+
+describe("#159 / #195 review: the rebuilt view's checks (mismatches, neededTypes) on facts read back from jsonb", () => {
+  /** jsonb's key order at every level: shorter keys first, then bytewise. Arrays keep their order. */
+  const jsonbDeep = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(jsonbDeep);
+    if (v && typeof v === "object") {
+      return Object.fromEntries(
+        Object.keys(v as object)
+          .sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0))
+          .map((k) => [k, jsonbDeep((v as Record<string, unknown>)[k])]),
+      );
+    }
+    return v;
+  };
+  const rowsOwn = [
+    { id: "o1", ownerId: "u1", startDate: new Date("2024-01-01"), endDate: new Date("2025-02-01"), isActive: false, isDeleted: false },
+    { id: "o2", ownerId: "u2", startDate: new Date("2025-02-01"), endDate: null, isActive: true, isDeleted: false },
+  ];
+  const rowsLease = [
+    { id: "l1", tenantIds: ["t2", "t1"], startDate: new Date("2024-02-01"), endDate: new Date("2024-10-05"), terminatedAt: new Date("2024-10-01"), isDeleted: false },
+  ];
+  const written: FoldableEvent[] = [
+    ...play("OWNERSHIP", "o1", [{ state: own() }, { state: own({ isActive: false, endDate: "2025-02-01T00:00:00.000Z" }) }]),
+    ...play("OWNERSHIP", "o2", [{ state: own({ ownerUserId: "u2", startDate: "2025-02-01T00:00:00.000Z" }) }]),
+    ...play("LEASE", "l1", [{ state: lease({ tenantIds: ["t1", "t2"] }) }, { state: lease({ tenantIds: ["t1", "t2"], terminatedAt: "2024-10-01T00:00:00.000Z", endDate: "2024-10-05T00:00:00.000Z" }) }]),
+  ];
+  const readBack = written.map((e) => ({ ...e, facts: jsonbDeep(e.facts) as FoldableEvent["facts"] }));
+  const rows = viewFromRows(rowsOwn, rowsLease);
+
+  it("the re-ordering is real: the facts' keys come back in another order", () => {
+    expect(JSON.stringify(readBack.map((e) => e.facts))).not.toBe(JSON.stringify(written.map((e) => e.facts)));
+  });
+
+  it("no Unit is reported as mismatched, and every type keeps the same necessity", () => {
+    expect(mismatches([{ unitId: "unit1", rows, events: written }])).toEqual([]);
+    expect(mismatches([{ unitId: "unit1", rows, events: readBack }])).toEqual([]);
+    expect(neededTypes([{ unitId: "unit1", rows, events: readBack }])).toEqual(neededTypes([{ unitId: "unit1", rows, events: written }]));
+  });
+
+  it("a real difference is still a mismatch after the read-back", () => {
+    const moved = viewFromRows([{ ...rowsOwn[0], startDate: new Date("2024-01-02") }, rowsOwn[1]], rowsLease);
+    expect(mismatches([{ unitId: "unit1", rows: moved, events: readBack }])).toEqual(["unit1"]);
+  });
+});

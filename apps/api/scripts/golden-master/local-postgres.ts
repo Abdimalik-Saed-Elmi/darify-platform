@@ -9,8 +9,10 @@
  *
  * THE DATABASE. One dedicated database, `sukaan_golden_master_pg`, on the local PostgreSQL the
  * harnesses already use: the `sukaan-pg` container on localhost:5432 (user sukaan), which is what
- * scripts/p2/write-comparator/run-lane.sh's `pgdb` step uses. GM_PG_PORT moves only the port (CI's
- * PostgreSQL 16 service is on 15432). The harness refuses any other host, user or database.
+ * scripts/p2/write-comparator/run-lane.sh's `pgdb` step uses. GM_PG_PORT moves only the port: the
+ * existing CI jobs' PostgreSQL 16 service listens on 15432 (a job reusing it sets GM_PG_PORT=15432);
+ * the CI job proposed in #195 brings its own service on 5432, the default. The harness refuses any
+ * other host, user or database, and any query string or fragment (below).
  *
  * Every run starts EMPTY and goes through the REAL migrations, in the order every lane applies them:
  *   1. DROP DATABASE ... WITH (FORCE) and CREATE DATABASE, on the server's `postgres` database;
@@ -46,6 +48,9 @@ export function assertHarnessPostgresUrl(url: string | undefined): asserts url i
   if (u.protocol !== "postgresql:" && u.protocol !== "postgres:") throw new Error(`Refusing ${shown}: not a postgresql:// URL`);
   if (!GM_PG_HOSTS.has(u.hostname)) throw new Error(`Refusing ${shown}: the golden-master PostgreSQL arm only runs on this machine`);
   if (Number(u.port || 5432) !== GM_PG_PORT) throw new Error(`Refusing ${shown}: the harness PostgreSQL is on port ${GM_PG_PORT} (GM_PG_PORT)`);
+  // Prisma honours query parameters such as ?host=, which override the URL's authority (measured in the
+  // #195 review): a URL that passes every check above could still connect elsewhere. None is allowed.
+  if (u.search !== "" || u.hash !== "") throw new Error(`Refusing ${shown}: no query string or fragment is allowed (?host= would override the host)`);
   if (decodeURIComponent(u.username) !== GM_PG_USER) throw new Error(`Refusing ${shown}: the harness connects as ${GM_PG_USER} only`);
   if (u.pathname !== `/${GM_PG_DB_NAME}`) throw new Error(`Refusing ${shown}: the harness database is ${GM_PG_DB_NAME} and nothing else`);
 }
