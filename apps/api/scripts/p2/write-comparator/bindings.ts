@@ -1182,6 +1182,9 @@ function companyOverrideBindings(): Record<string, Binding> {
     auxiliary: READS,
   };
   return { [grant.route]: grant, [revoke.route]: revoke };
+}
+
+/*
  * #110 (P2-12): THE BUSINESS DOORS' SEVEN NO-MONEY WRITES - the pm owner change, the association period's
  * amendment, shared parts and committee, the sales period's end, and the building-level title chain and its
  * evidence. Every one sits behind the admin chain (src/routes/admin/index.ts authorize(ADMIN)) and its business's

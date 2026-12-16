@@ -132,36 +132,12 @@
       ]
     },
     {
-      "name": "deactivate-then-activate",
+      "name": "activate-with-the-string-one",
       "covers": [
         "handler:2xx"
       ],
+      "why": "parseBool reads '1' as true; the unit is active already, so the row is written with isActive true (updatedAt moves on both arms)",
       "requests": [
-        {
-          "actor": "admin",
-          "method": "PATCH",
-          "path": "/api/v1/admin/units-of-measure/:unitId",
-          "params": {
-            "unitId": {
-              "model": "UnitOfMeasure",
-              "where": {
-                "companyId": {
-                  "model": "Company",
-                  "where": {
-                    "name": "Hamar Homes"
-                  }
-                },
-                "name": "set"
-              }
-            }
-          },
-          "body": {
-            "isActive": false
-          },
-          "expect": {
-            "status": 200
-          }
-        },
         {
           "actor": "admin",
           "method": "PATCH",

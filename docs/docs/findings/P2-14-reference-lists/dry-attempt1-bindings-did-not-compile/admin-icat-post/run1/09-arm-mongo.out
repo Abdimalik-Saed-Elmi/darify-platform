@@ -1,0 +1,4 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 53f3c1cc7c243585cdd212ab52b46ca8f24a7659 DIRTY (2 path(s): M  apps/api/src/controller/admin/inventory/InventoryController.ts; M  apps/api/src/controller/admin/pos/ProductController.ts)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4995

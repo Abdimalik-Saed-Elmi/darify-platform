@@ -1,0 +1,49 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w189 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 12d13cc3fdfbbb412b27cd3abd00d0af84eb47e3 DIRTY (2 path(s): M  apps/api/src/controller/admin/inventory/InventoryController.ts; M  apps/api/src/controller/admin/pos/ProductController.ts)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4996
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 114.988ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 117.129ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 100.690ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 74.698ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 122.486ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 99.506ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 19.584ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 12.764ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 24.162ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 201 51.339ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating inventory category:[0m
+[31mPrismaClientUnknownRequestError: 
+Invalid `prisma.inventoryCategory.create()` invocation in
+C:\dev\w189-pin\apps\api\src\controller\admin\inventory\InventoryController.ts:176:53
+
+  173   });
+  174 }
+  175 
+→ 176 const category = await prisma.inventoryCategory.create(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "54000", message: "index row size 3048 exceeds btree version 4 maximum 2704 for index \"inventory_category_name_company_id_live_key\"", severity: "ERROR", detail: Some("Index row references tuple (0,12) in relation \"inventory_category\"."), column: None, hint: Some("Values larger than 1/3 of a buffer page cannot be indexed.\nConsider a function index of an MD5 hash of the value, or use full text indexing.") }), transient: false })
+    at ri.handleRequestError (C:\dev\w189-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7649)
+    at ri.handleAndLogRequestError (C:\dev\w189-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w189-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w189-pin\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w189-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async createInventoryCategory (C:\dev\w189-pin\apps\api\src\controller\admin\inventory\InventoryController.ts:176:22)[0m
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 500 31.014ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 400 15.095ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 1.477ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 3.110ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 2.549ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.539ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 1.084ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 401 9.039ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 5.400ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 500 3.406ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 6.028ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 17.999ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 16.937ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 7.299ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 19.192ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 11.755ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 14.515ms
+[12:00:00 PM] POST /api/v1/admin/inventory/categories 403 13.937ms
