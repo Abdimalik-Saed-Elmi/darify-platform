@@ -1,0 +1,44 @@
+{
+  "issue": 190,
+  "verdict": "PASS",
+  "base": "origin/main 660f0ed4",
+  "harness": "the #159 PostgreSQL arm (branch p3/159-golden-master-pg at 60cf44d2) plus one fix, applied in the working tree only and not committed here: scenario.ts picks the PostingFailure read by SUKAAN_DB, because the PostgreSQL client HAS $runCommandRaw (it throws). The exact diff used is golden-master/harness-used.patch; it goes to #159.",
+  "mongoArm": {
+    "claim": "MongoDB behaviour unchanged",
+    "compare": "main (660f0ed4) vs head, both runs from empty",
+    "exit": 0,
+    "identical": "31/31",
+    "log": "golden-master/compare-mongo-main-vs-head190.log",
+    "note": "head here is 89bd1044 plus the harness; f12573b3 afterwards only restores whatsapp-settings.helper.ts to main's bytes"
+  },
+  "postgresArm": {
+    "claim": "the whole golden-master scenario completes on PostgreSQL",
+    "exit": 0,
+    "log": "golden-master/pg2.log",
+    "leakCheck": "clean: no stored DateTime or harness-id timestamp in the real run window; every id is the harness's",
+    "outputs": 30
+  },
+  "mongoVsPostgresPreview": {
+    "note": "Not this issue's gate; #159 judges it. Recorded so a money difference would have stopped this PR.",
+    "exit": 1,
+    "identical": "25/31",
+    "identicalMoney": ["04-trial-balance/* (both trial balances, journal lines, cash and bank, books health check)", "03-owner-statement/* (all six owner ledgers)", "01-invoice-generation/*", "02-payment-allocation/owner-invoices-2025-03.json, owner-invoice-payment-cancel.json, cancellation.json, transcript.json"],
+    "differing": {
+      "02-payment-allocation/invoices-after.json, payments.json, waafipay.json, waafipay-m1-probes.json, 05-alarms/posting-failures.json": "only the WaafiPay reference string INV-<8 hex of an id>-<...> (and the webhook signatures computed over it). The 8 hex are a slice of a harness-issued id, not a whole id, so R1 cannot label it; the PostgreSQL arm issues 77 more harness ids than the MongoDB arm (4386 vs 4309, from the run logs), so the slice moves; which rows draw the extra ids is for #159 to measure. No amount, status or allocation differs. A harness matter for #159.",
+      "05-unit-and-owner-screens/owner-profiles-stored-occupancy.json": "row ORDER of an owner's Ownerships: GET /owners/:ownerId orders by startDate desc only (OwnerController.ts:199), and most rows tie on startDate. MongoDB returns ties in insertion order, PostgreSQL in no defined order. Same rows, same values. Under RUN.md's ruling 'determinism wins', for #159 (a declared tie-sort like R4) or a total order in the code."
+    }
+  },
+  "test": {
+    "file": "src/services/books/repost-guard.postgres.test.ts",
+    "realPostgres": "passed (1/1) against a scratch database created and dropped for the run",
+    "plant": "the companyId fix removed from repost-guard.ts: the test FAILS (no guard row, so the re-post was skipped); restored by hash a0037b51f7a1df8c61755c85756f37f1eee198f9",
+    "reports": ["tests/module-tests.vitest.json", "tests/plant-repost-red.vitest.json"]
+  },
+  "moduleTests": { "tests": 1018, "passed": 947, "failed": 0, "skipped": 71, "report": "tests/module-tests.vitest.json" },
+  "typecheck": { "command": "tsc --noEmit (apps/api)", "exit": 0 },
+  "suite": { "command": "node apps/api/scripts/suite-shards.js --no-mongo --no-postgres", "pass": true, "files": "397/397", "tests": 4233, "report": "suite/verdict.json" },
+  "notPorted": {
+    "rawCalls": "remaining-raw-sites.txt: index creation (mandate-index, bill-index), the step-9 down backfill, purge-company-data, architecture checkers, fake-prisma. None is on the golden-master path; each is ported with its own module.",
+    "adr054Creates": "src/services/integration/whatsapp-settings.helper.ts (2 upserts of UtilityCompanyWhatsAppSettings): platform code may not read UtilityCompany (ADR-019; the architecture test refuses it), so the scope must carry the parent Company. Left for the WhatsApp module."
+  }
+}

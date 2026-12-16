@@ -1,5 +1,6 @@
 import { Response } from "express";
 import prisma from "@/lib/prisma";
+import { withAddedCompanyIdFrom } from "@/lib/added-company-id";
 import crypto from "crypto";
 import type { AuthRequest } from "@/middlewares/auth";
 import { resolveUtilityContext } from "@/controller/utility/utility.helpers";
@@ -230,14 +231,21 @@ export const putUtilitySmsSettings = async (req: AuthRequest, res: Response) => 
           },
         })
       : await prisma.utilityCompanySmsSettings.create({
-          data: {
-            utilityCompanyId: ctx.utilityCompanyId,
-            username: username.trim(),
-            apiPasswordEncrypted: encrypted,
-            senderId: senderId.trim(),
-            dlrWebhookSecret: dlrSecret,
-            lastVerifiedAt,
-          },
+          // ADR-054: on PostgreSQL the row names its Company, the Utility Company's parent.
+          data: await withAddedCompanyIdFrom(
+            {
+              utilityCompanyId: ctx.utilityCompanyId,
+              username: username.trim(),
+              apiPasswordEncrypted: encrypted,
+              senderId: senderId.trim(),
+              dlrWebhookSecret: dlrSecret,
+              lastVerifiedAt,
+            },
+            () =>
+            prisma.utilityCompany
+              .findUniqueOrThrow({ where: { id: ctx.utilityCompanyId }, select: { parentCompanyId: true } })
+              .then((u) => u.parentCompanyId),
+          ),
         });
 
     const meta = utilityIntegrationMeta(integrationCtx, true);

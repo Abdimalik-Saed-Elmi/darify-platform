@@ -125,6 +125,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { withAddedCompanyId } from "@/lib/added-company-id";
 import { assertUnitInCompany } from "@/utils/unit-access";
 import { leaseCreateSchema } from "@/validation/admin/lease/LeaseValidation";
 import type { z } from "zod";
@@ -445,12 +446,17 @@ export async function runCreateLeaseTransaction(input: {
         discountType: data.discountType ?? undefined,
         discountAmount: data.discountAmount ?? undefined,
         tenants: {
-          create: tenantLines.map((t) => ({
-            tenantId: t.tenantId,
-            role: t.role,
-            startDate: t.startDate ?? undefined,
-            endDate: t.endDate ?? undefined,
-          })),
+          create: tenantLines.map((t) =>
+            withAddedCompanyId(
+              {
+                tenantId: t.tenantId,
+                role: t.role,
+                startDate: t.startDate ?? undefined,
+                endDate: t.endDate ?? undefined,
+              },
+              companyId,
+            ),
+          ),
         },
       },
       include: { tenants: true },
@@ -619,11 +625,14 @@ export async function applyLeaseOccupancyUpdate(
     }
   } else {
     await tx.leaseTenant.create({
-      data: {
-        leaseId,
-        tenantId: primaryTenantId,
-        role: LeaseTenantRole.PRIMARY,
-      },
+      data: withAddedCompanyId(
+        {
+          leaseId,
+          tenantId: primaryTenantId,
+          role: LeaseTenantRole.PRIMARY,
+        },
+        companyId,
+      ),
     });
   }
 
