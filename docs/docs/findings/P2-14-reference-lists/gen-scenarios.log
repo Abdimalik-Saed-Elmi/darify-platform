@@ -1,0 +1,23 @@
+scenarios-admin-units-of-measure-post.json: 26 scenarios, 27 requests per arm
+scenarios-admin-units-of-measure-patch.json: 23 scenarios, 24 requests per arm
+scenarios-admin-suppliers-post.json: 27 scenarios, 28 requests per arm
+scenarios-admin-suppliers-patch.json: 27 scenarios, 35 requests per arm
+scenarios-admin-inventory-categories-post.json: 27 scenarios, 28 requests per arm
+scenarios-admin-inventory-categories-put.json: 29 scenarios, 40 requests per arm
+scenarios-admin-inventory-categories-delete.json: 20 scenarios, 24 requests per arm
+scenarios-admin-shop-categories-post.json: 27 scenarios, 28 requests per arm
+scenarios-admin-shop-categories-put.json: 29 scenarios, 40 requests per arm
+scenarios-admin-shop-categories-delete.json: 20 scenarios, 24 requests per arm
+scenarios-manager-units-of-measure-post.json: 18 scenarios, 19 requests per arm
+scenarios-manager-units-of-measure-patch.json: 18 scenarios, 19 requests per arm
+scenarios-manager-suppliers-post.json: 29 scenarios, 30 requests per arm
+scenarios-manager-suppliers-patch.json: 29 scenarios, 37 requests per arm
+scenarios-manager-inventory-categories-post.json: 29 scenarios, 30 requests per arm
+scenarios-manager-inventory-categories-put.json: 31 scenarios, 42 requests per arm
+scenarios-manager-inventory-categories-delete.json: 22 scenarios, 26 requests per arm
+scenarios-manager-shop-categories-post.json: 29 scenarios, 30 requests per arm
+scenarios-manager-shop-categories-put.json: 31 scenarios, 42 requests per arm
+scenarios-manager-shop-categories-delete.json: 22 scenarios, 26 requests per arm
+ .../scenarios-admin-units-of-measure-patch.json    | 28 ++--------------------
+ .../P2-14-reference-lists/gen-scenarios.mjs        |  9 ++++++-
+ 2 files changed, 10 insertions(+), 27 deletions(-)

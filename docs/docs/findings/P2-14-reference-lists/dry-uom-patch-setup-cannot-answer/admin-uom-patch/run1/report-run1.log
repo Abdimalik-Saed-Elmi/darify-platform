@@ -1,0 +1,4 @@
+PASS deactivate-a-unit  200/200 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":["UnitOfMeasure:6afd5939cb73743928a01f39"]}}
+PASS deactivate-with-the-string-false  200/200 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":["UnitOfMeasure:6afd5939cb73743928a01f3a"]}}
+PASS an-unparsed-value-deactivates  200/200 identical  delta {"UnitOfMeasure":{"inserted":[],"deleted":[],"modified":["UnitOfMeasure:6afd5939cb73743928a01f38"]}}
+p2-write-comparator: CANNOT ANSWER - setup UnitOfMeasure {"companyId":{"model":"Company","where":{"name":"Hamar Homes"}},"name":"set"} matches 0 MongoDB documents, not 1

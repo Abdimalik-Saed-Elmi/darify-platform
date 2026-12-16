@@ -140,7 +140,14 @@ for (const mount of ["admin", "manager"]) {
             one("deactivate-a-unit", ["handler:2xx"], p("bag", { isActive: false }, { status: 200 })),
             one("deactivate-with-the-string-false", ["handler:2xx"], p("roll", { isActive: "false" }, { status: 200 })),
             one("an-unparsed-value-deactivates", ["handler:2xx"], p("metre", { isActive: "yes" }, { status: 200 }), { why: "parseBool reads anything but true, 'true' and '1' as false" }),
-            { name: "deactivate-then-activate", covers: ["handler:2xx"], requests: [p("set", { isActive: false }, { status: 200 }), p("set", { isActive: "1" }, { status: 200 })] },
+            // Was deactivate-then-activate (two PATCHes of one row): the first answer's updatedAt is an instant no row
+            // holds after the second, so R4 cannot mask it and the dry run failed on the clock alone (dry-capped/
+            // admin-uom-patch at 12d13cc3). A setup edit cannot name the unit (run.ts matches a setup `where` by literal
+            // value, and companyId is an ObjectId on MongoDB: dry-capped-uom-patch-fixed, CANNOT ANSWER), so the string
+            // '1' is sent to an active unit once: parseBool still reads it as true, and the row is written.
+            one("activate-with-the-string-one", ["handler:2xx"], p("set", { isActive: "1" }, { status: 200 }), {
+              why: "parseBool reads '1' as true; the unit is active already, so the row is written with isActive true (updatedAt moves on both arms)",
+            }),
             one("activate-an-active-unit", ["handler:2xx"], p("litre", { isActive: true }, { status: 200 }), { why: "the row is written although nothing changes (updatedAt moves on both arms)" }),
             one("refuse-isActive-missing", [], p("gram", { name: "grams" }, { status: 400 }), { why: "pins handler:is-active-required-400 (bindings.ts); a name is never written by this route" }),
             one("refuse-not-a-unit", [], p(null, { isActive: false }, { status: 400 }, SUP("BECO")), {
