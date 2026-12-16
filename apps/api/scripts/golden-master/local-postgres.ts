@@ -17,7 +17,7 @@
  * Every run starts EMPTY and goes through the REAL migrations, in the order every lane applies them:
  *   1. DROP DATABASE ... WITH (FORCE) and CREATE DATABASE, on the server's `postgres` database;
  *   2. prisma/migrations-postgres/0001_prisma_baseline.sql, through `prisma db execute`;
- *   3. 0002-0004 through scripts/postgres-boot/apply-raw-ddl.js, whose verdict is its exit code.
+ *   3. 0002-0005 through scripts/postgres-boot/apply-raw-ddl.js (its DDL_FILES list), whose verdict is its exit code.
  */
 import { spawnSync } from "child_process";
 import path from "path";
@@ -95,7 +95,7 @@ export async function recreateAndMigrate(url: string, rawDdlReport: string): Pro
     if (r.status !== 0) throw new Error(`${what} failed (exit ${r.status}):\n${r.stdout}\n${r.stderr}`);
   };
   run("the PostgreSQL baseline (0001)", "npx", ["prisma", "db", "execute", "--url", url, "--file", BASELINE]);
-  run("the raw DDL (0002-0004)", "node", ["scripts/postgres-boot/apply-raw-ddl.js", `--report=${rawDdlReport}`]);
+  run("the raw DDL (0002-0005)", "node", ["scripts/postgres-boot/apply-raw-ddl.js", `--report=${rawDdlReport}`]);
 }
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
