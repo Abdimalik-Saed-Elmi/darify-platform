@@ -886,7 +886,8 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
 /** PostingFailure rows (raw collection read), the source resolved to its natural key. */
 async function postingFailures(db: PrismaClient, companyId: string): Promise<unknown[]> {
   let rows: Array<Record<string, unknown>>;
-  if (typeof (db as { $runCommandRaw?: unknown }).$runCommandRaw === "function") {
+  // #159: the PostgreSQL client HAS $runCommandRaw (it throws), so the arm is read from the switch the app reads.
+  if ((process.env.SUKAAN_DB || "").toLowerCase() !== "postgres") {
     const raw = (await db.$runCommandRaw({ find: "PostingFailure", filter: { companyId: { $oid: companyId } }, sort: { _id: 1 } })) as {
       cursor?: { firstBatch?: Array<Record<string, unknown>> };
     };
