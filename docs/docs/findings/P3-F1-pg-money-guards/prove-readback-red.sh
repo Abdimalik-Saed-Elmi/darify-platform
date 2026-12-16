@@ -30,6 +30,6 @@ rc=$?
 MSYS_NO_PATHCONV=1 docker exec sukaan-pg psql -U sukaan -d postgres -c "DROP DATABASE $DB" >/dev/null
 echo "planted apply-raw-ddl exit $rc (required: 1)"
 node -e '
-const j=require(process.argv[1]);const m=j.partialUniqueIndexes.missing.map(x=>x.index);
+const j=require(process.argv[1]);const m=j.rawUniqueIndexes.missing.map(x=>x.index);
 const ok=j.verdict==="FAIL"&&j.counts.failed===0&&j.counts.declaredSkip===1&&m.length===1&&m[0]==="one_active_mandate_per_unit";
 console.log(JSON.stringify({readbackRed:ok,verdict:j.verdict,missing:m,declaredSkip:j.counts.declaredSkip,failed:j.counts.failed}));process.exit(ok?0:1);' "$(cygpath -w "$HERE/apply-raw-ddl-plant-report.json")" && [ "$rc" = "1" ]

@@ -20,23 +20,26 @@
 -- back at T-IMPORT, when imported historical rows exist to be tolerated; on a fresh database
 -- there is nothing to partition, so the index is full over live rows. It is not built here.
 --
--- "LIVE" FOR THE TWO FinancialPayment INDEXES. MongoDB's filter has no deletion term, so on
--- MongoDB a soft-deleted payment still holds its receipt number and gateway reference. Here they
--- are `WHERE is_deleted = false`, which is ADR-055's rule for every uniqueness rule on a
--- soft-delete model (0002 §2) and the ruling's "over live rows". The application already reads
--- both rules that way or stricter, so no sequential request answers differently:
---   - the receipt number: generateReceiptNumber refuses a typed number held by ANY receipt of
---     the Company, deleted or not (account-ledger.service.ts, ReceiptNumberTakenError);
---   - the gateway reference: the WaafiPay finalize looks for `isDeleted: false` before it
---     creates, and its P2002 fallback looks for the winner `isDeleted: false`
---     (waafi-invoice-payment.service.ts), and a gateway payment cannot be cancelled, only
---     refunded (payment-delete.service.ts).
--- The other four already carry their own liveness term on MongoDB (isDeleted, state, isActive,
--- isVoided), so theirs is copied as it is.
+-- THE TWO FinancialPayment INDEXES HAVE NO DELETION TERM, EXACTLY AS ON MONGODB. A soft-deleted
+-- payment keeps its gateway reference and its receipt number, and no new payment may take either.
+-- This is NOT ADR-055's soft-delete partial (0002 §2), on purpose; the ruling is "the six guards
+-- MongoDB already has", and a live-only form was measured to be weaker where money is concerned
+-- (Fable's review of #196):
+--   - the gateway reference: a WaafiPay payment that was REFUNDED may then be cancelled
+--     (payment-delete.service.ts allows a gateway payment once REFUNDED), which soft-deletes it.
+--     The finalize's own lookups read `isDeleted: false` (waafi-invoice-payment.service.ts), so a
+--     redelivered authorization webhook would record the same gateway money a SECOND time. Only
+--     the index refuses it, and only if the deleted row still counts;
+--   - the receipt number: the application's rule is "held by ANY receipt of the Company, deleted
+--     or not" (account-ledger.service.ts, generateReceiptNumber / ReceiptNumberTakenError). A
+--     live-only index would leave the concurrent form of that rule open.
+-- The other four carry their own liveness term on MongoDB (isDeleted, state, isActive, isVoided),
+-- so theirs is copied as it is.
 --
 -- NAMES. The two that already had snake-case names on MongoDB keep them, so one name reads on
 -- both engines. The four Tier 2 names are camelCase Prisma-style names on MongoDB; here they
--- follow 0002's `<table>_<columns>_live_key`. The P2002 recognisers match both
+-- follow 0002's naming: `<table>_<columns>_key` for the two FinancialPayment ones, which cover deleted
+-- rows too, and `_live_key` / `_held_key` where the predicate is a liveness term. The P2002 recognisers match both
 -- (src/lib/unique-violation.ts), from what Prisma was MEASURED to report for a raw PostgreSQL
 -- index: docs/docs/findings/P3-F1-pg-money-guards/p2002-meta.json.
 --
@@ -51,11 +54,14 @@ BEGIN;
 -- 1. M1: one WaafiPay transaction gives at most one payment.
 --    MongoDB: FinancialPayment_companyId_gatewayReference_key, { companyId, gatewayReference },
 --    partial { gatewayReference: { $type: "string" } } (lib/partial-unique-indexes.ts).
-CREATE UNIQUE INDEX "financial_payment_company_id_gateway_reference_live_key" ON "financial_payment" ("company_id", "gateway_reference") WHERE "gateway_reference" IS NOT NULL AND "is_deleted" = false;
+--    No deletion term: a refunded-then-cancelled payment's reference stays taken (see the header).
+CREATE UNIQUE INDEX "financial_payment_company_id_gateway_reference_key" ON "financial_payment" ("company_id", "gateway_reference") WHERE "gateway_reference" IS NOT NULL;
 
 -- 2. M2: no two receipts of a Company share a number.
---    MongoDB: FinancialPayment_companyId_receiptNumber_key, { companyId, receiptNumber }.
-CREATE UNIQUE INDEX "financial_payment_company_id_receipt_number_live_key" ON "financial_payment" ("company_id", "receipt_number") WHERE "is_deleted" = false;
+--    MongoDB: FinancialPayment_companyId_receiptNumber_key, { companyId, receiptNumber }, no filter
+--    besides the date, so here no filter at all: a FULL unique over every row, deleted or not
+--    (receipt_number is NOT NULL, so nothing is left out).
+CREATE UNIQUE INDEX "financial_payment_company_id_receipt_number_key" ON "financial_payment" ("company_id", "receipt_number");
 
 -- 3. M14: one Utility Charge per Unit, utility type and period start (not deleted).
 --    MongoDB: UtilityCharge_companyId_unitId_type_periodStart_key, partial { isDeleted: false }.

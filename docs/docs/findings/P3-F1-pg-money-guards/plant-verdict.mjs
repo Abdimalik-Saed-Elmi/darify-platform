@@ -6,8 +6,8 @@ import { join } from "node:path";
 const dir = process.argv[2];
 // Each removed index -> the title fragment of its own test, and the recogniser test that reads its error (if any).
 const PLANTS = {
-  financial_payment_company_id_gateway_reference_live_key: { own: "FinancialPayment (companyId, gatewayReference)", alsoMay: [] },
-  financial_payment_company_id_receipt_number_live_key: { own: "FinancialPayment (companyId, receiptNumber)", alsoMay: ["isReceiptNumberTaken", "isUtilityChargePeriodTaken"] },
+  financial_payment_company_id_gateway_reference_key: { own: "FinancialPayment (companyId, gatewayReference)", alsoMay: [] },
+  financial_payment_company_id_receipt_number_key: { own: "FinancialPayment (companyId, receiptNumber)", alsoMay: ["isReceiptNumberTaken", "isUtilityChargePeriodTaken"] },
   utility_charge_company_id_unit_id_type_period_start_live_key: { own: "UtilityCharge (companyId, unitId, type, periodStart)", alsoMay: ["isUtilityChargePeriodTaken"] },
   pm_reservations_company_id_unit_id_held_key: { own: "pm_reservations (companyId, unitId) where HELD", alsoMay: [] },
   one_active_mandate_per_unit: { own: "one_active_mandate_per_unit", alsoMay: [] },

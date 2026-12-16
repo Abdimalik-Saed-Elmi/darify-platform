@@ -12,7 +12,9 @@
  *   - the guarded duplicate is REFUSED with P2002 (red when the index is removed from 0005 - proven
  *     by plant, docs/docs/findings/P3-F1-pg-money-guards/plants/), and
  *   - the rows the predicate leaves out are ACCEPTED (deleted, voided, not HELD, inactive, null),
- *     so the index is not stricter than MongoDB's.
+ *     so the index is not stricter than MongoDB's - and, for the two FinancialPayment indexes, whose
+ *     MongoDB filter has no deletion term, a deleted row's value is REFUSED to a new live row, so the
+ *     index is not weaker either.
  * Then the three recognisers of Finding D are fed the REAL PostgreSQL errors: each must say yes to
  * its own index and no to a neighbour's.
  *
@@ -140,29 +142,32 @@ describe.skipIf(!URL_)("P3 F1: the six money guards on a real PostgreSQL", () =>
     vi.unstubAllEnvs();
   });
 
-  it("FinancialPayment (companyId, gatewayReference): one WaafiPay transaction, one live payment", async () => {
+  it("FinancialPayment (companyId, gatewayReference): one WaafiPay transaction, one payment, deleted or not", async () => {
     const row = { companyId: "co-a", gatewayReference: "WAAFI-1", discountType: "NONE", isDeleted: false };
     await create("FinancialPayment", row);
     const err = await secondFails("FinancialPayment", row);
     expect(err?.code).toBe("P2002");
     caught.gateway = err;
-    // Outside the predicate: no reference (twice), another Company, and a deleted payment's reference.
+    // Outside the predicate: no reference (twice), and another Company.
     await create("FinancialPayment", { companyId: "co-a", gatewayReference: null, discountType: "NONE" });
     await create("FinancialPayment", { companyId: "co-a", gatewayReference: null, discountType: "NONE" });
     await create("FinancialPayment", { ...row, companyId: "co-b" });
+    // Inside it, as on MongoDB: a refunded-then-cancelled (soft-deleted) payment keeps its reference, so a
+    // redelivered authorization webhook cannot record the same gateway money a second time.
     await create("FinancialPayment", { ...row, gatewayReference: "WAAFI-2", isDeleted: true });
-    await create("FinancialPayment", { ...row, gatewayReference: "WAAFI-2" });
+    expect((await secondFails("FinancialPayment", { ...row, gatewayReference: "WAAFI-2" }))?.code).toBe("P2002");
   });
 
-  it("FinancialPayment (companyId, receiptNumber): no two live receipts of a Company share a number", async () => {
+  it("FinancialPayment (companyId, receiptNumber): no two receipts of a Company share a number, deleted or not", async () => {
     const row = { companyId: "co-a", receiptNumber: "RCP-1", discountType: "NONE", isDeleted: false };
     await create("FinancialPayment", row);
     const err = await secondFails("FinancialPayment", row);
     expect(err?.code).toBe("P2002");
     caught.receipt = err;
     await create("FinancialPayment", { ...row, companyId: "co-b" });
+    // A deleted receipt still holds its number (the application's rule: account-ledger.service.ts).
     await create("FinancialPayment", { ...row, receiptNumber: "RCP-2", isDeleted: true });
-    await create("FinancialPayment", { ...row, receiptNumber: "RCP-2" });
+    expect((await secondFails("FinancialPayment", { ...row, receiptNumber: "RCP-2" }))?.code).toBe("P2002");
   });
 
   it("UtilityCharge (companyId, unitId, type, periodStart): one live charge per Unit, type and period start", async () => {

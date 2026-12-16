@@ -254,21 +254,23 @@ async function checkGeneratedCompanions(db) {
 }
 
 /*
- * P3 F1 - THE PARTIAL UNIQUE INDEXES ARE READ BACK TOO. A `CREATE UNIQUE INDEX ... WHERE` that
- * "applied" is not the claim; the claim is a UNIQUE index of that name, on that table, WITH a
- * predicate, in the live schema. Each one the raw DDL creates (0002's soft-delete partials and
- * 0005's money guards) is looked up in pg_index. A missing one, one that is not unique, or one
- * that lost its WHERE (a full unique would refuse rows the rule allows) is this step's FAILURE.
+ * P3 F1 - THE UNIQUE INDEXES OF THE RAW DDL ARE READ BACK TOO. A `CREATE UNIQUE INDEX` that
+ * "applied" is not the claim; the claim is a UNIQUE index of that name, on that table, in the live
+ * schema, partial exactly when the statement has a WHERE. Each one the raw DDL creates (0002's
+ * soft-delete partials, 0005's money guards - one of which, the receipt number, is full like
+ * MongoDB's) is looked up in pg_index. A missing one, one that is not unique, one that lost its
+ * WHERE (it would refuse rows the rule allows) or one that gained a WHERE (it would let through rows
+ * the rule refuses) is this step's FAILURE.
  */
 async function checkPartialUniqueIndexes(db) {
   const expected = [];
   for (const file of DDL_FILES) {
     const text = fs.readFileSync(file, "utf8");
-    for (const m of text.matchAll(/^CREATE UNIQUE INDEX "([^"]+)" ON "([^"]+)" \([^)]*\) WHERE /gm)) {
-      expected.push({ index: m[1], table: m[2], from: path.basename(file) });
+    for (const m of text.matchAll(/^CREATE UNIQUE INDEX "([^"]+)" ON "([^"]+)" \([^)]*\)( WHERE )?/gm)) {
+      expected.push({ index: m[1], table: m[2], partial: !!m[3], from: path.basename(file) });
     }
   }
-  if (expected.length === 0) return { verdict: "FAIL", reason: "no CREATE UNIQUE INDEX ... WHERE found in the raw DDL", expectedIndexes: 0, missing: [], notUniquePartial: [] };
+  if (expected.length === 0) return { verdict: "FAIL", reason: "no CREATE UNIQUE INDEX found in the raw DDL", expectedIndexes: 0, missing: [], notAsDeclared: [] };
   const live = await db.$queryRawUnsafe(
     `select ic.relname as index, tc.relname as table, i.indisunique as is_unique, i.indpred is not null as is_partial
        from pg_index i
@@ -283,10 +285,17 @@ async function checkPartialUniqueIndexes(db) {
   for (const e of expected) {
     const row = byName.get(e.index);
     if (!row) missing.push({ ...e, reason: "no such index in the live database" });
-    else if (row.table !== e.table || row.is_unique !== true || row.is_partial !== true)
-      wrong.push({ ...e, liveTable: row.table, unique: row.is_unique, partial: row.is_partial, reason: "not a unique partial index on that table" });
+    else if (row.table !== e.table || row.is_unique !== true || row.is_partial !== e.partial)
+      wrong.push({ ...e, liveTable: row.table, unique: row.is_unique, livePartial: row.is_partial, reason: `not a unique ${e.partial ? "partial" : "full"} index on that table` });
   }
-  return { verdict: missing.length + wrong.length === 0 ? "PASS" : "FAIL", expectedIndexes: expected.length, uniqueAndPartial: expected.length - missing.length - wrong.length, missing, notUniquePartial: wrong };
+  return {
+    verdict: missing.length + wrong.length === 0 ? "PASS" : "FAIL",
+    expectedIndexes: expected.length,
+    expectedPartial: expected.filter((e) => e.partial).length,
+    asDeclared: expected.length - missing.length - wrong.length,
+    missing,
+    notAsDeclared: wrong,
+  };
 }
 
 async function main() {
@@ -354,7 +363,7 @@ async function main() {
     verdict: ok ? "PASS" : "FAIL",
     collation,
     generatedCompanions: companions,
-    partialUniqueIndexes: partialUniques,
+    rawUniqueIndexes: partialUniques,
     ddl: DDL,
     ddlSha256: crypto.createHash("sha256").update(fs.readFileSync(DDL)).digest("hex"),
     ddlFiles: files,

@@ -25,7 +25,7 @@ restore() {
 trap restore EXIT
 echo "{\"file\":\"apps/api/prisma/migrations-postgres/0005_money_guards_partial_unique.sql\",\"sha256\":\"$SHA\"}" > "$OUT/original-0005.json"
 
-for index in financial_payment_company_id_gateway_reference_live_key financial_payment_company_id_receipt_number_live_key \
+for index in financial_payment_company_id_gateway_reference_key financial_payment_company_id_receipt_number_key \
              utility_charge_company_id_unit_id_type_period_start_live_key pm_reservations_company_id_unit_id_held_key \
              one_active_mandate_per_unit one_live_bill_per_unit_period; do
   n="$(grep -c "^CREATE UNIQUE INDEX \"$index\"" "$ORIG")"
