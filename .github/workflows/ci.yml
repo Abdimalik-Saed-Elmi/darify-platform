@@ -511,7 +511,7 @@ jobs:
           # The harness's own port (local-postgres.ts, GM_PG_PORT default 5432); this job's service only.
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U sukaan"
+          --health-cmd "pg_isready -U sukaan -d postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
@@ -548,11 +548,13 @@ jobs:
         run: |
           set -euo pipefail
           # The harness only talks to a mongod on 127.0.0.1:27117 (local-mongo.ts). A hosted runner has no
-          # mongod binary, so it runs in a container on that port, and the replica set is initiated with
-          # 127.0.0.1:27117 as its member: the address the harness itself connects to.
+          # mongod binary, so it runs in a container published on 127.0.0.1:27117; the replica set is initiated with
+          # 127.0.0.1:27017, the container's own address. The harness connects with directConnection=true, so the
+          # member host is never dialled from outside.
           docker run -d --name gm-mongod -p 127.0.0.1:27117:27017 mongo:8.0 mongod --replSet rs0 --bind_ip_all
           for i in $(seq 1 60); do
             if docker exec gm-mongod mongosh --quiet --eval 'db.runCommand({ ping: 1 })' >/dev/null 2>&1; then break; fi
+            if [ "$i" = 60 ]; then echo "::error::the harness mongod never answered a ping"; exit 1; fi
             sleep 2
           done
           docker exec gm-mongod mongosh --quiet --eval \
@@ -587,8 +589,11 @@ jobs:
           path: |
             ${{ runner.temp }}/gm-mongo
             ${{ runner.temp }}/gm-pg
+            ${{ runner.temp }}/gm-pg.raw-ddl.json
           if-no-files-found: ignore
 
       - name: Stop the harness mongod
         if: always()
-        run: docker rm -f gm-mongod || true
+        run: |
+          docker logs --tail 80 gm-mongod 2>&1 || true
+          docker rm -f gm-mongod || true
