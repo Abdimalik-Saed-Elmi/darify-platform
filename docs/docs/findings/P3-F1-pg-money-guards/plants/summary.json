@@ -1,0 +1,67 @@
+{
+  "verdict": "PASS",
+  "plants": [
+    {
+      "removed": "financial_payment_company_id_gateway_reference_key",
+      "ownTest": "FinancialPayment (companyId, gatewayReference): one WaafiPay transaction, one payment, deleted or not",
+      "ownTestStatus": "failed",
+      "failed": [
+        "FinancialPayment (companyId, gatewayReference): one WaafiPay transaction, one payment, deleted or not"
+      ],
+      "unexpectedFailures": [],
+      "verdict": "RED AS REQUIRED"
+    },
+    {
+      "removed": "financial_payment_company_id_receipt_number_key",
+      "ownTest": "FinancialPayment (companyId, receiptNumber): no two receipts of a Company share a number, deleted or not",
+      "ownTestStatus": "failed",
+      "failed": [
+        "FinancialPayment (companyId, receiptNumber): no two receipts of a Company share a number, deleted or not",
+        "isReceiptNumberTaken recognises the receipt-number index and not the gateway one"
+      ],
+      "unexpectedFailures": [],
+      "verdict": "RED AS REQUIRED"
+    },
+    {
+      "removed": "utility_charge_company_id_unit_id_type_period_start_live_key",
+      "ownTest": "UtilityCharge (companyId, unitId, type, periodStart): one live charge per Unit, type and period start",
+      "ownTestStatus": "failed",
+      "failed": [
+        "UtilityCharge (companyId, unitId, type, periodStart): one live charge per Unit, type and period start",
+        "isUtilityChargePeriodTaken recognises the utility-charge period index and not another"
+      ],
+      "unexpectedFailures": [],
+      "verdict": "RED AS REQUIRED"
+    },
+    {
+      "removed": "pm_reservations_company_id_unit_id_held_key",
+      "ownTest": "pm_reservations (companyId, unitId) where HELD: one held reservation per Unit",
+      "ownTestStatus": "failed",
+      "failed": [
+        "pm_reservations (companyId, unitId) where HELD: one held reservation per Unit"
+      ],
+      "unexpectedFailures": [],
+      "verdict": "RED AS REQUIRED"
+    },
+    {
+      "removed": "one_active_mandate_per_unit",
+      "ownTest": "one_active_mandate_per_unit: one active, undeleted Mandate per Unit",
+      "ownTestStatus": "failed",
+      "failed": [
+        "one_active_mandate_per_unit: one active, undeleted Mandate per Unit"
+      ],
+      "unexpectedFailures": [],
+      "verdict": "RED AS REQUIRED"
+    },
+    {
+      "removed": "one_live_bill_per_unit_period",
+      "ownTest": "one_live_bill_per_unit_period: one unvoided bill per Unit and billing period",
+      "ownTestStatus": "failed",
+      "failed": [
+        "one_live_bill_per_unit_period: one unvoided bill per Unit and billing period"
+      ],
+      "unexpectedFailures": [],
+      "verdict": "RED AS REQUIRED"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { uniqueViolationNamesField } from "@/lib/unique-violation";
 import { highestSequence, nextDocumentNumber } from "@/services/books/document-numbering";
 
 // The counter and its floor-on-first-use live in books (brief 8 lift): document-numbering.ts.
@@ -56,6 +57,19 @@ export class ReceiptNumberTakenError extends Error {
     super(`Receipt number ${receiptNumber} is already used`);
     this.name = "ReceiptNumberTakenError";
   }
+}
+
+/**
+ * A typed receipt number already used: RC1's lookup in the Payment's transaction
+ * (any receipt of the Company, before T or after), or M2's P2002 on the receipt-number index
+ * (a concurrent typed collision): FinancialPayment_companyId_receiptNumber_key on MongoDB, which
+ * names the field in the index name, and financial_payment_company_id_receipt_number_key on
+ * PostgreSQL (migration 0005), which reports only the columns ["company_id", "receipt_number"]
+ * (P3 F1, measured). Moved here from PaymentController.ts so it can be tested on its own.
+ */
+export function isReceiptNumberTaken(err: unknown): boolean {
+  if (err instanceof ReceiptNumberTakenError) return true;
+  return uniqueViolationNamesField(err, "receiptNumber");
 }
 
 /**

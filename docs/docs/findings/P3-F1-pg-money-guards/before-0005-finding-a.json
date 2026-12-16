@@ -1,0 +1,73 @@
+{
+    "guards": [
+        {
+            "guard": "FinancialPayment (companyId, gatewayReference)",
+            "table": "financial_payment",
+            "doubleInsert": {
+                "duplicate": "ACCEPTED",
+                "refusedBy": null,
+                "rowsAdded": 2
+            },
+            "uniqueIndexOnColumns": [
+            ]
+        },
+        {
+            "guard": "FinancialPayment (companyId, receiptNumber)",
+            "table": "financial_payment",
+            "doubleInsert": {
+                "duplicate": "ACCEPTED",
+                "refusedBy": null,
+                "rowsAdded": 2
+            },
+            "uniqueIndexOnColumns": [
+            ]
+        },
+        {
+            "guard": "UtilityCharge (companyId, unitId, type, periodStart) live",
+            "table": "utility_charge",
+            "doubleInsert": {
+                "duplicate": "ACCEPTED",
+                "refusedBy": null,
+                "rowsAdded": 2
+            },
+            "uniqueIndexOnColumns": [
+            ]
+        },
+        {
+            "guard": "pm_reservations (companyId, unitId) where HELD",
+            "table": "pm_reservations",
+            "doubleInsert": {
+                "duplicate": "ACCEPTED",
+                "refusedBy": null,
+                "rowsAdded": 2
+            },
+            "uniqueIndexOnColumns": [
+            ]
+        },
+        {
+            "guard": "one_active_mandate_per_unit",
+            "table": "pm_management_mandates",
+            "doubleInsert": {
+                "duplicate": "ACCEPTED",
+                "refusedBy": null,
+                "rowsAdded": 2
+            },
+            "uniqueIndexOnColumns": [
+            ]
+        },
+        {
+            "guard": "one_live_bill_per_unit_period",
+            "table": "utility_bill",
+            "doubleInsert": {
+                "duplicate": "ACCEPTED",
+                "refusedBy": null,
+                "rowsAdded": 2
+            },
+            "uniqueIndexOnColumns": [
+            ]
+        }
+    ],
+    "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+    "database": "f1_before_0005",
+    "migrationsApplied": "0001_prisma_baseline.sql,0002_raw_ddl_prisma_cannot_express.sql,0003_text_collation_is_code_unit.sql,0004_text_search_folded_companions.sql"
+}

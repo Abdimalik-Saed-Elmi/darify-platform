@@ -1,0 +1,74 @@
+{
+  "slice": "P3 F1 - PostgreSQL money guards (docs/plans/phase-3/02-remaining-money.md, Finding A and D)",
+  "ruling": "Owner ruling 1 of plan 02-remaining-money section 7, approved 16 Dec 2026 (RUN.md): PostgreSQL gets the six unique guards MongoDB already has, over live rows.",
+  "base": "origin/main ae2bc580",
+  "environment": "PostgreSQL 16.16 (sukaan-pg, Docker Desktop), Prisma client 6.12.0 via src/lib/prisma.ts with SUKAAN_DB=postgres; scratch databases f1_* created and dropped",
+  "findingA": {
+    "verdict": "CONFIRMED on a real migrated database",
+    "how": "measure-finding-a.sh: 0001..0004 applied with psql ON_ERROR_STOP, pg_index read for a UNIQUE index on exactly each guard's columns, then a double insert of each guarded duplicate (foreign keys off for the session, every NOT NULL column filled)",
+    "before0005": "before-0005-finding-a.json: 6 of 6 guards have NO unique index on their columns; 6 of 6 duplicates ACCEPTED (rowsAdded 2)",
+    "after0005": "after-0005-finding-a.json (re-run at c5efd343): 6 of 6 duplicates REFUSED, each by its 0005 index; the two FinancialPayment ones report predicates '(gateway_reference IS NOT NULL)' and none (full)",
+    "pgIndexes": [
+      "before-0005-pg-indexes.txt",
+      "after-0005-pg-indexes.txt"
+    ]
+  },
+  "prismaP2002OnPostgres": {
+    "verdict": "MEASURED",
+    "file": "p2002-meta.json (with 0005), p2002-meta-without-0005.json (before)",
+    "harness": "measure-p2002-meta.postgres.test.ts.txt (run once from src/lib, then moved here; not part of the suite)",
+    "result": "code P2002, PrismaClientKnownRequestError, meta = { modelName, target: [snake_case COLUMNS] } for Prisma-declared @@unique AND raw partial indexes alike (10 of 10 cases). The index name appears nowhere in the error.",
+    "note": "p2002-meta.json was measured at the first head, when the two FinancialPayment indexes were named *_live_key and live-only; its case labels keep those names. The finding (target = snake_case columns, never the index name) is independent of the index's name or predicate: the Prisma-declared FULL uniques in the same file report the same shape."
+  },
+  "findingD": {
+    "verdict": "CONFIRMED: all three recognisers answered false on PostgreSQL (the 409 became a 500); fixed",
+    "isReceiptNumberTaken": "tested /receiptNumber/ against 'company_id,receipt_number' -> false. Now uniqueViolationNamesField(err, 'receiptNumber'); moved from PaymentController.ts to account-ledger.service.ts beside ReceiptNumberTakenError",
+    "isUtilityChargePeriodTaken": "tested for the MongoDB index name -> false. Now uniqueViolationIsIndex(err, name, [companyId, unitId, type, periodStart]): the name on MongoDB, exactly those columns on PostgreSQL",
+    "ownerInvoiceIsUniqueViolation": "tested camelCase field against snake_case columns -> false, EVEN for the Prisma-declared full @@unique indexes (periodKey, invoiceNumber, receiptNumber). Now uniqueViolationNamesField; exported",
+    "unitLettingGuardAndRepostGuard": "isDuplicateKey matches code === 'P2002' first; the E11000 / 'Unique constraint' text is only an alternative. P2002 is what PostgreSQL produces (measured), so both already work on PostgreSQL. Not changed.",
+    "proof": "recogniser-plants/summary.json: each recogniser put back to main's body turns its own real-PostgreSQL test red, nothing else; files restored and checked by sha256 and git hash-object",
+    "messageFallback": "NEW BEHAVIOUR, stated: uniqueViolationTarget falls back to err.message when meta.target is absent. isReceiptNumberTaken and isUtilityChargePeriodTaken had such a fallback on main; owner-invoice isUniqueViolation did not (String(target ?? '')), so for it a P2002 with no target whose message names the column now counts. Not observed: every measured P2002 carried meta.target."
+  },
+  "migration0005": {
+    "file": "apps/api/prisma/migrations-postgres/0005_money_guards_partial_unique.sql",
+    "appliedBy": "scripts/postgres-boot/apply-raw-ddl.js (added to DDL_FILES), which now also reads back every CREATE UNIQUE INDEX ... WHERE of the raw DDL as a unique partial index (partialUniqueIndexes in its report)",
+    "predicates": "MongoDB's, term for term, minus createdAt >= UNIQUENESS_CUTOFF (by-date form returns at T-IMPORT). FinancialPayment: gateway WHERE gateway_reference IS NOT NULL; receipt FULL - no deletion term, as on MongoDB (review fix). The other four keep their MongoDB liveness term.",
+    "schemaPostgresPrisma": "not changed: none of the six was ever an @@unique; Prisma cannot state a partial index. There is no prisma migrate diff / drift gate in CI (.github/workflows/ci.yml has none); the deliberate drift is 0002's.",
+    "applyRawDdlProof": "apply-raw-ddl-report.json (re-run at c5efd343): PASS, 4 files, 139/139 applied, rawUniqueIndexes 23/23 as declared (22 partial + the full receipt index), collation and companions PASS",
+    "readBackProvenRed": "prove-readback-red.out (re-run): one_active_mandate_per_unit declared-skipped -> runner exit 1, verdict FAIL, missing [one_active_mandate_per_unit]; exceptions file restored (sha256 and git hash-object)"
+  },
+  "tests": {
+    "added": [
+      "apps/api/src/lib/pg-money-guards.postgres.test.ts (9 tests: one per index with its predicate's exclusions accepted, three recogniser tests on the real errors)",
+      "apps/api/src/lib/unique-violation.test.ts (5, pure)"
+    ],
+    "registered": "scripts/suite-shards.js POSTGRES_SUITES, LEDGER_TOTALS_PG_URL",
+    "targeted": "targeted-tests.json (re-run at c5efd343): 52 passed, 0 failed, 0 skipped; the real-PostgreSQL file 9 of 9",
+    "indexPlants": "plants/summary.json (re-run, all six): PASS - each index removed turns its own test red; 0005 restored by sha256 after each and checked by git hash-object",
+    "fullSuite": "NOT run locally by instruction; the PR's CI run is the suite proof",
+    "typecheck": "tsc --noEmit on apps/api (re-run): exit 0",
+    "lint": "eslint on the changed files (re-run): 0 errors, 0 warnings",
+    "recogniserPlants": "recogniser-plants/summary.json from the first head; the recognisers did not change in the review fix, so not re-run"
+  },
+  "notProven": [
+    "Concurrency: the tests are sequential double inserts. That a unique index refuses the second of two CONCURRENT transactions is PostgreSQL's documented behaviour, not measured here; Finding B (isolation, retries) is F2.",
+    "The 409 is proven at the recogniser on the real error, not through each HTTP route end to end.",
+    "MongoDB's P2002 shape (index name as target) is what the existing recognisers and their tests assume; F1 did not re-measure it. Both MongoDB matches are kept unchanged.",
+    "areas/core/building-roles.ts isOpenSlotConflict tests /openSlot/ against meta.target; on PostgreSQL the target would be 'open_slot'. Same class as Finding D, not money, not in F1's scope: not changed.",
+    "Real data: on a database with imported rows, CREATE UNIQUE INDEX fails if duplicates already exist. That survey is T-IMPORT's (ADR-049 D3)."
+  ],
+  "goldenMaster": {
+    "head": "c5efd343 (re-run after the review fix; the first run was at 6f99a856, also PASS 31/31)",
+    "howArmGets0005": "local-postgres.ts recreateAndMigrate runs scripts/postgres-boot/apply-raw-ddl.js, whose DDL_FILES now lists 0005: picked up automatically. Only its comments said 0002-0004; corrected. run.ts:170 still logs '0002-0004 raw DDL' - a log string, left unchanged so the run stays at the head it was run on.",
+    "mongoArm": "exit 0 (golden-master/mongo-arm.log)",
+    "postgresArm": "exit 0 (golden-master/postgres-arm.log); golden-master/postgres-arm.raw-ddl.json: PASS, files 0002..0005, 139/139 applied, rawUniqueIndexes 23/23 as declared",
+    "judgedCompare": "exit 0, 'golden master verdict: PASS (0 differ)', compare.log '31/31 files identical' against expected-differences-postgres.json (0 entries); golden-master/sha-table.json 31/31 (30 canonical outputs + manifest.json) byte-identical",
+    "harnessMongod": "started by the mongo arm on 127.0.0.1:27117 (nothing listened there before), stopped by local-mongo.ts down, exit 0"
+  },
+  "reviewFix": {
+    "review": "Fable on #196 at 5e23794a: MERGE-WITH-FIXES",
+    "gap": "On PostgreSQL a WaafiPay payment refunded and then cancelled (soft-deleted; payment-delete.service.ts allows it once REFUNDED) could be recorded a second time on a redelivered authorization webhook: the finalize's lookups read isDeleted:false and the live-only gateway index did not cover the deleted row. MongoDB's index has no deletion term and refuses it.",
+    "fix": "Both FinancialPayment indexes are now exactly MongoDB's: financial_payment_company_id_gateway_reference_key WHERE gateway_reference IS NOT NULL; financial_payment_company_id_receipt_number_key FULL (no WHERE; MongoDB's filter has none besides the date, and receipt_number is NOT NULL). Tests now assert a deleted payment's reference and receipt number are REFUSED to a new live payment.",
+    "readBack": "apply-raw-ddl.js reads back every raw CREATE UNIQUE INDEX, partial exactly when the statement has a WHERE (report key rawUniqueIndexes; was partialUniqueIndexes)"
+  }
+}
