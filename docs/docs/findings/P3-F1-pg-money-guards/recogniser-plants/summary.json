@@ -1,0 +1,44 @@
+{
+  "verdict": "PASS",
+  "plants": [
+    {
+      "planted": "isReceiptNumberTaken",
+      "file": "src/services/financial/account-ledger.service.ts",
+      "sha256Restored": "c75de1c74df71183fc48e50be2f7a32a39c43f089b510a3d118e899b1920e05c",
+      "testsReported": 9,
+      "ownTest": "isReceiptNumberTaken recognises the receipt-number index and not the gateway one",
+      "ownTestStatus": "failed",
+      "failed": [
+        "isReceiptNumberTaken recognises the receipt-number index and not the gateway one"
+      ],
+      "otherFailures": [],
+      "verdict": "RED AS REQUIRED"
+    },
+    {
+      "planted": "isUtilityChargePeriodTaken",
+      "file": "src/services/utility/utility-charge.service.ts",
+      "sha256Restored": "c308741abc105fafb76bdb23e93eaff3e84ebd9c3ffdde64b624ca9f29ca50f1",
+      "testsReported": 9,
+      "ownTest": "isUtilityChargePeriodTaken recognises the utility-charge period index and not another",
+      "ownTestStatus": "failed",
+      "failed": [
+        "isUtilityChargePeriodTaken recognises the utility-charge period index and not another"
+      ],
+      "otherFailures": [],
+      "verdict": "RED AS REQUIRED"
+    },
+    {
+      "planted": "owner-invoice isUniqueViolation",
+      "file": "src/services/owner-invoice/owner-invoice.service.ts",
+      "sha256Restored": "4c46d5f2a739ab27d5c3c8e4394bf2fa32c5e33599860775403ed850034dad26",
+      "testsReported": 9,
+      "ownTest": "owner-invoice isUniqueViolation names the field of a real PostgreSQL @@unique violation",
+      "ownTestStatus": "failed",
+      "failed": [
+        "owner-invoice isUniqueViolation names the field of a real PostgreSQL @@unique violation"
+      ],
+      "otherFailures": [],
+      "verdict": "RED AS REQUIRED"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+/**
+ * P3 F1 MEASUREMENT (not a test that stays): what the process's REAL Prisma client (src/lib/prisma.ts,
+ * SUKAAN_DB=postgres, the translation extension and the omit included) reports for a unique violation
+ * on PostgreSQL - code, meta.target, the whole meta, and the message - for:
+ *   - a Prisma-KNOWN full unique (@@unique in schema.postgres.prisma): owner_invoice (ownerId, periodKey),
+ *     owner_invoice (companyId, invoiceNumber), owner_invoice_payment (companyId, receiptNumber);
+ *   - a RAW partial unique index Prisma does not know: 0002's invoice_company_id_invoice_number_live_key;
+ *   - each of 0005's six raw partial unique indexes, when F1_WITH_0005=1.
+ * Writes F1_MEASURE_OUT (JSON). Rows are built from the client's own DMMF (every required scalar without
+ * a default gets a typed value), in a schema of their own with 0001's tables and indexes and no foreign
+ * keys, so the only thing that can refuse the second row is a unique index.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+const URL_ = process.env.F1_MEASURE_PG_URL ?? "";
+const OUT = process.env.F1_MEASURE_OUT ?? "";
+const WITH_0005 = process.env.F1_WITH_0005 === "1";
+const API = path.resolve(__dirname, "..", "..");
+const SCHEMA = `f1_measure_${process.pid}`;
+const MIGRATIONS = path.join(API, "prisma", "migrations-postgres");
+const read = (f: string) => fs.readFileSync(path.join(MIGRATIONS, f), "utf8").replace(/\r\n/g, "\n");
+
+type Raw = { $executeRawUnsafe: (q: string, ...v: unknown[]) => Promise<number>; $disconnect: () => Promise<void> };
+type Dmmf = { datamodel: { models: Array<{ name: string; fields: Array<{ name: string; kind: string; type: string; isRequired: boolean; isList: boolean; hasDefaultValue: boolean; isUpdatedAt?: boolean }> }>; enums: Array<{ name: string; values: Array<{ name: string }> }> } };
+
+function ddl(): string[] {
+  const parts = (f: string, keep: RegExp) =>
+    read(f)
+      .split(/;\n/)
+      .map((s) => s.replace(/^(\s*--[^\n]*\n)+/g, "").trim())
+      .filter((s) => keep.test(s));
+  const out = [...parts("0001_prisma_baseline.sql", /^CREATE (TYPE|TABLE|UNIQUE INDEX|INDEX)\b/)];
+  // 0002's invoice partial index only (the raw-index sample on main).
+  out.push('DROP INDEX "invoice_company_id_invoice_number_key"');
+  out.push('CREATE UNIQUE INDEX "invoice_company_id_invoice_number_live_key" ON "invoice" ("company_id", "invoice_number") WHERE "is_deleted" = false');
+  if (WITH_0005) out.push(...parts("0005_money_guards_partial_unique.sql", /^CREATE UNIQUE INDEX\b/));
+  return out;
+}
+
+let raw: Raw;
+let db: Record<string, { create: (a: { data: Record<string, unknown> }) => Promise<unknown> }>;
+let dmmf: Dmmf;
+
+function fill(model: string, overrides: Record<string, unknown>): Record<string, unknown> {
+  const m = dmmf.datamodel.models.find((x) => x.name === model);
+  if (!m) throw new Error(`no model ${model}`);
+  const data: Record<string, unknown> = {};
+  for (const f of m.fields) {
+    if (f.kind === "object" || !f.isRequired || f.hasDefaultValue || f.isList || f.isUpdatedAt) continue;
+    if (f.kind === "enum") data[f.name] = dmmf.datamodel.enums.find((e) => e.name === f.type)!.values[0].name;
+    else if (f.type === "String") data[f.name] = `f1-${f.name}-${Math.random().toString(36).slice(2, 10)}`;
+    else if (f.type === "DateTime") data[f.name] = new Date("2026-01-01T00:00:00.000Z");
+    else if (f.type === "Boolean") data[f.name] = false;
+    else if (f.type === "Json") data[f.name] = {};
+    else data[f.name] = 0;
+  }
+  return { ...data, ...overrides };
+}
+
+const delegate = (model: string) => db[model[0].toLowerCase() + model.slice(1)];
+
+async function violate(model: string, overrides: Record<string, unknown>) {
+  await delegate(model).create({ data: fill(model, overrides) });
+  try {
+    await delegate(model).create({ data: fill(model, overrides) });
+    return { refused: false };
+  } catch (e) {
+    const err = e as { code?: unknown; meta?: unknown; message?: unknown; name?: unknown; constructor?: { name?: string } };
+    return {
+      refused: true,
+      errorClass: err?.constructor?.name ?? null,
+      name: err?.name ?? null,
+      code: err?.code ?? null,
+      meta: err?.meta ?? null,
+      metaTarget: (err?.meta as { target?: unknown } | undefined)?.target ?? null,
+      message: typeof err?.message === "string" ? err.message.split("\n").filter(Boolean).slice(-3).join(" | ") : null,
+    };
+  }
+}
+
+describe.skipIf(!URL_)("F1 measurement: Prisma's P2002 on PostgreSQL", () => {
+  beforeAll(async () => {
+    const pg = createRequire(__filename)(path.join(API, "node_modules", ".prisma", "client-postgres")) as {
+      PrismaClient: new (o: unknown) => Raw;
+      Prisma: { dmmf: Dmmf; prismaVersion?: unknown };
+    };
+    dmmf = pg.Prisma.dmmf;
+    const sep = URL_.includes("?") ? "&" : "?";
+    const scoped = `${URL_}${sep}schema=${SCHEMA}`;
+    const admin = new pg.PrismaClient({ datasources: { db: { url: URL_ } } });
+    await admin.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${SCHEMA}" CASCADE`);
+    await admin.$executeRawUnsafe(`CREATE SCHEMA "${SCHEMA}"`);
+    await admin.$disconnect();
+    raw = new pg.PrismaClient({ datasources: { db: { url: scoped } } });
+    for (const s of ddl()) await raw.$executeRawUnsafe(s);
+    vi.stubEnv("SUKAAN_DB", "postgres");
+    vi.stubEnv("DATABASE_URL_POSTGRES", scoped);
+    vi.resetModules();
+    db = (await import("@/lib/prisma")).default as never;
+  }, 120_000);
+
+  afterAll(async () => {
+    if (db) await (db as unknown as { $disconnect: () => Promise<void> }).$disconnect();
+    if (raw) {
+      await raw.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${SCHEMA}" CASCADE`);
+      await raw.$disconnect();
+    }
+    vi.unstubAllEnvs();
+  });
+
+  it("measures", async () => {
+    const C = "co-f1";
+    const cases: Array<[string, string, Record<string, unknown>]> = [
+      ["prisma-known @@unique owner_invoice_owner_id_period_key_key", "OwnerInvoice", { companyId: C, ownerId: "owner-1", periodKey: "2026-01" }],
+      ["prisma-known @@unique owner_invoice_company_id_invoice_number_key", "OwnerInvoice", { companyId: C, invoiceNumber: "OI-0001" }],
+      ["prisma-known @@unique owner_invoice_payment_company_id_receipt_number_key", "OwnerInvoicePayment", { companyId: C, receiptNumber: "OR-0001" }],
+      ["raw partial (0002) invoice_company_id_invoice_number_live_key", "Invoice", { companyId: C, invoiceNumber: "INV-0001", isDeleted: false }],
+    ];
+    if (WITH_0005) {
+      cases.push(
+        ["raw partial (0005) financial_payment_company_id_gateway_reference_live_key", "FinancialPayment", { companyId: C, gatewayReference: "WAAFI-1", discountType: "NONE", isDeleted: false }],
+        ["raw partial (0005) financial_payment_company_id_receipt_number_live_key", "FinancialPayment", { companyId: C, receiptNumber: "RCP-1", discountType: "NONE", isDeleted: false }],
+        ["raw partial (0005) utility_charge_company_id_unit_id_type_period_start_live_key", "UtilityCharge", { companyId: C, unitId: "u-1", type: "WATER", periodStart: new Date("2026-01-01T00:00:00Z"), isDeleted: false }],
+        ["raw partial (0005) pm_reservations_company_id_unit_id_held_key", "Reservation", { companyId: C, unitId: "u-1", state: "HELD" }],
+        ["raw partial (0005) one_active_mandate_per_unit", "ManagementMandate", { companyId: C, unitId: "u-1", isActive: true, isDeleted: false }],
+        ["raw partial (0005) one_live_bill_per_unit_period", "UtilityBill", { companyId: C, unitId: "u-1", billingPeriodStart: new Date("2026-01-01T00:00:00Z"), billingPeriodEnd: new Date("2026-01-31T00:00:00Z"), isVoided: false }],
+      );
+    }
+    const results: Array<Record<string, unknown>> = [];
+    for (const [label, model, overrides] of cases) results.push({ case: label, model, ...(await violate(model, overrides)) });
+    const pkg = JSON.parse(fs.readFileSync(path.join(API, "node_modules", "@prisma", "client", "package.json"), "utf8"));
+    if (OUT) fs.writeFileSync(OUT, JSON.stringify({ prismaClient: pkg.version, with0005: WITH_0005, results }, null, 2));
+    expect(results.length).toBe(cases.length);
+  });
+});
