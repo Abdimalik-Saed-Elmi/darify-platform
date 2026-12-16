@@ -9,7 +9,6 @@
   "register": {
     "R1": "ObjectIds -> <collection>#<n>, n = creation ordinal (rank by _id) within the collection; also inside strings",
     "R2": "createdAt/updatedAt written by the harness (>= frozenNow) -> t#<rank> among those stamps in the file; earlier stamps raw",
-    "R5": "GET /owners/:ownerId orders Ownerships by startDate desc only (OwnerController.ts:199). Asserted; ties are ordered by Building name, Unit number, endDate, occupancyType",
     "R3": "GET /invoices sorts by invoiceDate desc only (InvoiceController.ts:255). Asserted; rows tying on invoiceDate are ordered by Building name, Unit number, periodStartDate",
     "R4": "GET /owners/:ownerId/ledger orders Ownerships by startDate desc only (OwnerFinanceController.ts:225). Asserted; ties are ordered by Building name, Unit number"
   },
@@ -36,9 +35,7 @@
         "unknownIds": [],
         "auditStamps": 84,
         "rawStamps": 0,
-        "sorts": [
-          "R5 *.body.data.ownerships (6 array(s))"
-        ],
+        "sorts": [],
         "providerRefs": 0
       }
     },
