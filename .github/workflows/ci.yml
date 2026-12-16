@@ -489,3 +489,106 @@ jobs:
           docker inspect -f 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} finished={{.State.FinishedAt}}' mongod || true
           docker logs --tail 80 mongod 2>&1 || true
           docker rm -f mongod
+
+  golden-master-postgres:
+    # Owner decision, 16 Dec (F0 of docs/plans/phase-3/02-remaining-money.md): the money oracle on BOTH
+    # engines, on every push and pull request. The same scenario (invoices, payments, owner statement,
+    # trial balance) runs once on MongoDB and once on PostgreSQL 16, and the judged compare must find the
+    # two outputs identical apart from the entries in expected-differences-postgres.json (none today).
+    # The verdict is the compare's exit code. It runs beside the gate job, so CI takes no longer.
+    name: Golden master - MongoDB and PostgreSQL give the same money output
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sukaan
+          POSTGRES_PASSWORD: sukaan
+          POSTGRES_DB: postgres
+        ports:
+          # The harness's own port (local-postgres.ts, GM_PG_PORT default 5432); this job's service only.
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sukaan"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Check out the whole history
+        uses: actions/checkout@v4
+        with:
+          # The golden master stamps `git rev-parse --short HEAD` into its manifest.
+          fetch-depth: 0
+
+      - name: Install pnpm ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Install Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies with a frozen lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate both Prisma clients
+        run: |
+          set -euo pipefail
+          pnpm --filter ./apps/api exec prisma generate
+          pnpm --filter ./apps/api exec prisma generate --schema prisma/schema.postgres.prisma
+
+      - name: Start the harness mongod (replica set rs0 on 127.0.0.1:27117)
+        run: |
+          set -euo pipefail
+          # The harness only talks to a mongod on 127.0.0.1:27117 (local-mongo.ts). A hosted runner has no
+          # mongod binary, so it runs in a container on that port, and the replica set is initiated with
+          # 127.0.0.1:27117 as its member: the address the harness itself connects to.
+          docker run -d --name gm-mongod -p 127.0.0.1:27117:27017 mongo:8.0 mongod --replSet rs0 --bind_ip_all
+          for i in $(seq 1 60); do
+            if docker exec gm-mongod mongosh --quiet --eval 'db.runCommand({ ping: 1 })' >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          docker exec gm-mongod mongosh --quiet --eval \
+            'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
+          for i in $(seq 1 60); do
+            if [ "$(docker exec gm-mongod mongosh --quiet --eval 'db.hello().isWritablePrimary')" = "true" ]; then
+              echo "rs0 PRIMARY"; exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::the harness mongod never became PRIMARY"; exit 1
+
+      - name: Golden master - the MongoDB arm
+        working-directory: apps/api
+        run: npm run -s golden-master:run -- --out "$RUNNER_TEMP/gm-mongo"
+
+      - name: Golden master - the PostgreSQL arm
+        working-directory: apps/api
+        run: npm run -s golden-master:run -- --arm postgres --out "$RUNNER_TEMP/gm-pg"
+
+      - name: Golden master - the judged compare (the verdict is its exit code)
+        working-directory: apps/api
+        run: |
+          npm run -s golden-master:compare -- "$RUNNER_TEMP/gm-mongo" "$RUNNER_TEMP/gm-pg" \
+            --expected=scripts/golden-master/expected-differences-postgres.json
+
+      - name: Upload both outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-master-outputs
+          path: |
+            ${{ runner.temp }}/gm-mongo
+            ${{ runner.temp }}/gm-pg
+          if-no-files-found: ignore
+
+      - name: Stop the harness mongod
+        if: always()
+        run: docker rm -f gm-mongod || true
