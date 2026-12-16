@@ -8,7 +8,10 @@
     "how": "measure-finding-a.sh: 0001..0004 applied with psql ON_ERROR_STOP, pg_index read for a UNIQUE index on exactly each guard's columns, then a double insert of each guarded duplicate (foreign keys off for the session, every NOT NULL column filled)",
     "before0005": "before-0005-finding-a.json: 6 of 6 guards have NO unique index on their columns; 6 of 6 duplicates ACCEPTED (rowsAdded 2)",
     "after0005": "after-0005-finding-a.json: 6 of 6 duplicates REFUSED, each by the 0005 index named for it (rowsAdded 1)",
-    "pgIndexes": ["before-0005-pg-indexes.txt", "after-0005-pg-indexes.txt"]
+    "pgIndexes": [
+      "before-0005-pg-indexes.txt",
+      "after-0005-pg-indexes.txt"
+    ]
   },
   "prismaP2002OnPostgres": {
     "verdict": "MEASURED",
@@ -28,14 +31,21 @@
     "file": "apps/api/prisma/migrations-postgres/0005_money_guards_partial_unique.sql",
     "appliedBy": "scripts/postgres-boot/apply-raw-ddl.js (added to DDL_FILES), which now also reads back every CREATE UNIQUE INDEX ... WHERE of the raw DDL as a unique partial index (partialUniqueIndexes in its report)",
     "predicates": "MongoDB's, term for term, minus createdAt >= UNIQUENESS_CUTOFF (the by-date form returns at T-IMPORT, 0002 section 3, ADR-055; not built). FinancialPayment's two gain is_deleted = false (ADR-055's rule for soft-delete models; the ruling's 'over live rows').",
-    "schemaPostgresPrisma": "not changed: none of the six was ever an @@unique; Prisma cannot state a partial index. There is no prisma migrate diff / drift gate in CI (.github/workflows/ci.yml has none); the deliberate drift is 0002's."
+    "schemaPostgresPrisma": "not changed: none of the six was ever an @@unique; Prisma cannot state a partial index. There is no prisma migrate diff / drift gate in CI (.github/workflows/ci.yml has none); the deliberate drift is 0002's.",
+    "applyRawDdlProof": "apply-raw-ddl-report.json: PASS on a fresh database with 0001 - 4 files, 139/139 statements applied, partialUniqueIndexes 23/23 (0002's 17 + 0005's 6), collation and companions PASS",
+    "readBackProvenRed": "prove-readback-red.sh -> prove-readback-red.out, apply-raw-ddl-plant-report.json: with one_active_mandate_per_unit declared-skipped the runner exits 1, verdict FAIL, missing [one_active_mandate_per_unit]; exceptions file restored by sha256"
   },
   "tests": {
-    "added": ["apps/api/src/lib/pg-money-guards.postgres.test.ts (9 tests: one per index with its predicate's exclusions accepted, three recogniser tests on the real errors)", "apps/api/src/lib/unique-violation.test.ts (5, pure)"],
+    "added": [
+      "apps/api/src/lib/pg-money-guards.postgres.test.ts (9 tests: one per index with its predicate's exclusions accepted, three recogniser tests on the real errors)",
+      "apps/api/src/lib/unique-violation.test.ts (5, pure)"
+    ],
     "registered": "scripts/suite-shards.js POSTGRES_SUITES, LEDGER_TOTALS_PG_URL",
     "targeted": "targeted-tests.json: 52 passed, 0 failed, 0 skipped (the real-PostgreSQL file ran 9 of 9)",
     "indexPlants": "plants/summary.json: PASS - each of the six indexes removed from 0005 turns its own test red (P2002 expected, got none); 0005 restored by sha256 after each",
-    "fullSuite": "NOT run locally by instruction; the PR's CI run is the suite proof"
+    "fullSuite": "NOT run locally by instruction; the PR's CI run is the suite proof",
+    "typecheck": "tsc --noEmit on apps/api: exit 0",
+    "lint": "eslint on the 9 changed source files: 0 errors, 0 warnings (JSON reporter)"
   },
   "notProven": [
     "Concurrency: the tests are sequential double inserts. That a unique index refuses the second of two CONCURRENT transactions is PostgreSQL's documented behaviour, not measured here; Finding B (isolation, retries) is F2.",
