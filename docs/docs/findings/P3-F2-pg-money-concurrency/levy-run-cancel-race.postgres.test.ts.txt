@@ -1,0 +1,125 @@
+/**
+ * F2 (phase 3; owner ruling 2, 16 Dec): THE POSTGRESQL TWIN OF levy-run-cancel-race.mongo.test.ts (brief 11 S11,
+ * ledger review D2).
+ *
+ * A budget cancellation deletes the budget's AssocBudgetMonth claim rows in its transaction; a levy run writes its
+ * id onto the same rows in its claiming transaction. On MongoDB the two cannot both commit: the second writer gets
+ * a write conflict, withCashAndBankTransaction re-runs it, and the re-run sees the other's record and refuses
+ * (the mongo test asserts exactly 2 attempts). This file asserts the same on PostgreSQL, through the same services
+ * and the process's real client, with the same two interleavings forced (src/test-support/pg-race.ts: the held
+ * side stays uncommitted after its writes until the other side waits on its row locks):
+ *   - the cancellation held: the run is refused (/cancelled/) and issues nothing;
+ *   - the run held: the cancellation is refused (/Levies were issued/), and the run's levies stand.
+ * Either way the other side is re-run once (2 attempts), as on MongoDB.
+ *
+ * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (registered in scripts/suite-shards.js
+ * POSTGRES_SUITES). Makes and drops its own schema, `f2_levy_<pid>`.
+ */
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { dropScratchSchema, hexId, insertRow, makeScratchSchema, PG_URL, race, record, type Raw } from "@/test-support/pg-race";
+
+vi.mock("@/lib/prisma", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("@/lib/prisma")>();
+  const { observeTransactions } = await import("@/test-support/pg-race");
+  return { ...mod, default: observeTransactions(mod.default as object) };
+});
+
+const SCHEMA = `f2_levy_${process.pid}`;
+const C = hexId(0xc2);
+const A = hexId(0xa2);
+const STAFF = hexId(0x5a);
+const day = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
+const REASON = "Keyed to March; the committee approved this budget for April";
+const NOW = new Date("2026-12-16T10:00:00.000Z");
+
+type Service = typeof import("./levy-run.service");
+
+let raw: Raw;
+let svc: Service;
+let prisma: { $disconnect: () => Promise<void> };
+
+/** Every table the services write, emptied between cases (the seed is re-made). */
+const TABLES = [
+  "assoc_associations", "assoc_units", "assoc_quotas", "ownership", "books_settings", "assoc_budgets", "assoc_budget_months",
+  "assoc_budget_cancellations", "assoc_levy_runs", "assoc_levies", "assoc_levy_exclusions", "journal_entry", "journal_line",
+  "ledger_account", "document_number_counter",
+];
+
+describe.skipIf(!PG_URL)("F2: a cancellation and a levy run of one budget cannot both commit, on a real PostgreSQL", { timeout: 120_000 }, () => {
+  beforeAll(async () => {
+    const made = await makeScratchSchema(SCHEMA);
+    raw = made.raw;
+    vi.stubEnv("SUKAAN_DB", "postgres");
+    vi.stubEnv("DATABASE_URL_POSTGRES", made.url);
+    vi.resetModules();
+    svc = await import("./levy-run.service");
+    prisma = (await import("@/lib/prisma")).default as unknown as typeof prisma;
+  }, 180_000);
+
+  afterAll(async () => {
+    if (prisma) await prisma.$disconnect();
+    await dropScratchSchema(raw, SCHEMA);
+    vi.unstubAllEnvs();
+  });
+
+  /** Two Units at 5000 bp, one Owner each; the Books Start Date 1 Jan 2026. As the mongo twin. */
+  beforeEach(async () => {
+    const present = await raw.$queryRawUnsafe<Array<{ t: string }>>(`SELECT table_name AS t FROM information_schema.tables WHERE table_schema = $1`, SCHEMA);
+    const names = new Set(present.map((p) => p.t));
+    for (const t of TABLES) if (names.has(t)) await raw.$executeRawUnsafe(`TRUNCATE "${t}"`);
+    await insertRow(raw, SCHEMA, "assoc_associations", { id: A, company_id: C, name: "Invented Owners (race)", period_apportionment: "WHOLE_PERIOD", is_deleted: false, updated_at: NOW });
+    const units = [hexId(0x1101), hexId(0x1102)];
+    for (const [i, unitId] of units.entries()) {
+      await insertRow(raw, SCHEMA, "assoc_units", { id: hexId(0x5101 + i), company_id: C, association_id: A, unit_id: unitId, effective_from: day(2025, 1, 1), effective_to: null, updated_at: NOW });
+      await insertRow(raw, SCHEMA, "assoc_quotas", { id: hexId(0x6101 + i), company_id: C, association_id: A, unit_id: unitId, basis_points: 5000, version: 1, effective_from: day(2025, 1, 1), effective_to: null, updated_at: NOW });
+      await insertRow(raw, SCHEMA, "ownership", {
+        id: hexId(0x7101 + i), company_id: C, unit_id: unitId, owner_id: hexId(0x9000), person_id: hexId(0x2100 + i), owner_share: 10_000,
+        start_date: day(2024, 1, 1), end_date: null, occupancy_type: "VACANT", is_active: true, is_deleted: false, updated_at: NOW,
+      });
+    }
+    await insertRow(raw, SCHEMA, "books_settings", { id: hexId(0xb5), company_id: C, books_start_date: day(2026, 1, 1), chart_version: 0, last_manual_journal_number: 0, utility_supplier_version: 0, updated_at: NOW });
+  });
+
+  const ids = { companyId: C, associationId: A };
+  const budget = (totalMinor: number) => svc.createAssocBudget({ ...ids, periodStart: day(2026, 3, 1), totalMinor, createdById: STAFF });
+  const run = () => svc.runLevyRun({ ...ids, periodStart: day(2026, 3, 1), createdById: STAFF });
+  const cancel = (budgetId: string) => svc.cancelAssocBudget({ ...ids, budgetId, reason: REASON, cancelledById: STAFF });
+  const months = () => raw.$queryRawUnsafe<Array<{ month: string; budget_id: string; levy_run_id: string | null }>>(`SELECT month, budget_id, levy_run_id FROM assoc_budget_months ORDER BY month`);
+  const count = async (t: string) => (await raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM "${t}"`))[0].n;
+
+  it("the cancellation holds its transaction open (months deleted, uncommitted) while the run claims: the cancellation commits, the run refuses and posts nothing", async () => {
+    const b = await budget(100_000);
+    const out = await race(raw, SCHEMA, () => cancel(b.id), () => run());
+    const after = { cancellations: await count("assoc_budget_cancellations"), runs: await count("assoc_levy_runs"), levies: await count("assoc_levies"), journal: await count("journal_entry"), months: await months() };
+    record("levy-cancellation-held", { ...out, after });
+    expect(out.a.ok).toBe(true);
+    expect(out.b.ok ? "committed" : out.b.error.message).toMatch(/cancelled/);
+    expect(after).toEqual({ cancellations: 1, runs: 0, levies: 0, journal: 0, months: [] });
+    expect(out.attempts.B).toBe(2);
+    // The replacement budget's run is its own.
+    const b2 = await budget(120_000);
+    const again = await run();
+    expect(again.status).toBe("CREATED");
+    expect(again.run.budgetId).toBe(b2.id);
+    expect(again.levies.reduce((s, l) => s + l.amountMinor, 0)).toBe(120_000);
+    expect((await months()).map((m) => [m.month, m.budget_id, m.levy_run_id])).toEqual([["2026-03", b2.id, again.run.id]]);
+  });
+
+  it("the run holds its claiming transaction open (LevyRun inserted, months written, uncommitted) while the budget is cancelled: the run commits, the cancellation is refused", async () => {
+    const b = await budget(100_000);
+    const out = await race(raw, SCHEMA, () => run(), () => cancel(b.id));
+    const after = { cancellations: await count("assoc_budget_cancellations"), runs: await count("assoc_levy_runs"), months: await months() };
+    record("levy-run-held", { ...out, after });
+    expect(out.b.ok ? "committed" : out.b.error.message).toMatch(/Levies were issued against this budget/);
+    expect(out.a.ok).toBe(true);
+    if (!out.a.ok) return;
+    expect(out.a.value.status).toBe("CREATED");
+    expect(out.a.value.run.status).toBe("ISSUED");
+    expect(out.a.value.levies).toHaveLength(2);
+    expect(out.a.value.levies.reduce((s, l) => s + l.amountMinor, 0)).toBe(100_000);
+    expect(after.cancellations).toBe(0);
+    expect(after.runs).toBe(1);
+    expect(after.months.map((m) => [m.month, m.budget_id, m.levy_run_id])).toEqual([["2026-03", b.id, out.a.value.run.id]]);
+    expect(out.attempts.B).toBe(2);
+  });
+});
