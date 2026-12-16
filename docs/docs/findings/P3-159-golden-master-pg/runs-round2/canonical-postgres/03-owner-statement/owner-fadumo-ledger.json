@@ -1,0 +1,1467 @@
+[
+  {
+    "body": {
+      "data": {
+        "balance": 7953.6,
+        "owner": {
+          "email": "fadumo.owner@hamarhomes.test",
+          "id": "User#3",
+          "isActive": true,
+          "name": "Fadumo Ali Nur",
+          "phone": "+252616666886"
+        },
+        "ownerships": [
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#18",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 12
+            },
+            "id": "Ownership#42",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2025-02-01T00:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#18",
+              "status": "OCCUPIED",
+              "unitNumber": "G02"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#13",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 8
+            },
+            "id": "Ownership#13",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "status": "OCCUPIED",
+              "unitNumber": "401"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#14",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 8
+            },
+            "id": "Ownership#14",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#14",
+              "status": "OCCUPIED",
+              "unitNumber": "402"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#15",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 8
+            },
+            "id": "Ownership#15",
+            "isActive": true,
+            "occupancyType": "VACANT",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#15",
+              "status": "AVAILABLE",
+              "unitNumber": "403"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#16",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 8
+            },
+            "id": "Ownership#16",
+            "isActive": true,
+            "occupancyType": "VACANT",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#16",
+              "status": "AVAILABLE",
+              "unitNumber": "404"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#31",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 8
+            },
+            "id": "Ownership#31",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "status": "OCCUPIED",
+              "unitNumber": "201"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#32",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 8
+            },
+            "id": "Ownership#32",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#34",
+              "status": "OCCUPIED",
+              "unitNumber": "202"
+            }
+          }
+        ],
+        "transactions": [
+          {
+            "amount": 6.4,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#38",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#228",
+            "isDeleted": false,
+            "note": "Service fee $6.40",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#113",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 7953.6,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#34",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#34",
+            "updatedAt": "t#38"
+          },
+          {
+            "amount": 80,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#37",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#227",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00112",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#113",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 7960,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#34",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#34",
+            "updatedAt": "t#37"
+          },
+          {
+            "amount": 150,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#36",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#220",
+            "isDeleted": false,
+            "note": "Damage deducted from security deposit",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "Lease#16",
+            "referenceType": "DEPOSIT_SETTLEMENT",
+            "runningBalance": 7880,
+            "type": "DAMAGE_DEDUCTION",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#15",
+              "unitNumber": "403"
+            },
+            "unitId": "Unit#15",
+            "updatedAt": "t#36"
+          },
+          {
+            "amount": 32,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#35",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#219",
+            "isDeleted": false,
+            "note": "Service fee $32.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#109",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 7730,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#15",
+              "unitNumber": "403"
+            },
+            "unitId": "Unit#15",
+            "updatedAt": "t#35"
+          },
+          {
+            "amount": 400,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#34",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#218",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00108",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#109",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 7762,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#15",
+              "unitNumber": "403"
+            },
+            "unitId": "Unit#15",
+            "updatedAt": "t#34"
+          },
+          {
+            "amount": 60,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#33",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#211",
+            "isDeleted": false,
+            "note": "Service fee $60.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#106",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 7362,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#18",
+              "unitNumber": "G02"
+            },
+            "unitId": "Unit#18",
+            "updatedAt": "t#33"
+          },
+          {
+            "amount": 500,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#32",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#210",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00105",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#106",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 7422,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#18",
+              "unitNumber": "G02"
+            },
+            "unitId": "Unit#18",
+            "updatedAt": "t#32"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#31",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#200",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#100",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 6922,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "unitNumber": "401"
+            },
+            "unitId": "Unit#13",
+            "updatedAt": "t#31"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#30",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#199",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00099",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#100",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 6974,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "unitNumber": "401"
+            },
+            "unitId": "Unit#13",
+            "updatedAt": "t#30"
+          },
+          {
+            "amount": 300,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#29",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#176",
+            "isDeleted": false,
+            "note": "Owner payout (2025-02), bank transfer",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": null,
+            "referenceType": "OWNER_PAYOUT",
+            "runningBalance": 6324,
+            "type": "OWNER_PAYOUT",
+            "unit": null,
+            "unitId": null,
+            "updatedAt": "t#29"
+          },
+          {
+            "amount": 32,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#28",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#173",
+            "isDeleted": false,
+            "note": "Service fee $32.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#89",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 6624,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#34",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#34",
+            "updatedAt": "t#28"
+          },
+          {
+            "amount": 400,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#27",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#172",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00089",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#89",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 6656,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#34",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#34",
+            "updatedAt": "t#27"
+          },
+          {
+            "amount": 32,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#26",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#163",
+            "isDeleted": false,
+            "note": "Service fee $32.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#84",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 6256,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#26"
+          },
+          {
+            "amount": 400,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#25",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#162",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00084",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#84",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 6288,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#25"
+          },
+          {
+            "amount": 10.72,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#24",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#161",
+            "isDeleted": false,
+            "note": "Service fee $10.72",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#83",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 5888,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#24"
+          },
+          {
+            "amount": 134,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#23",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#160",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00083",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#83",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 5898.72,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#23"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#22",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#145",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#74",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 5764.72,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#14",
+              "unitNumber": "402"
+            },
+            "unitId": "Unit#14",
+            "updatedAt": "t#22"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#21",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#144",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00074",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#74",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 5816.72,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#14",
+              "unitNumber": "402"
+            },
+            "unitId": "Unit#14",
+            "updatedAt": "t#21"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#20",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#143",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#73",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 5166.72,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "unitNumber": "401"
+            },
+            "unitId": "Unit#13",
+            "updatedAt": "t#20"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#19",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#142",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00073",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#73",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 5218.72,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "unitNumber": "401"
+            },
+            "unitId": "Unit#13",
+            "updatedAt": "t#19"
+          },
+          {
+            "amount": 32,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#18",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#110",
+            "isDeleted": false,
+            "note": "Service fee $32.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#59",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 4568.72,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#34",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#34",
+            "updatedAt": "t#18"
+          },
+          {
+            "amount": 400,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#17",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#109",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00059",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#59",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 4600.72,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#34",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#34",
+            "updatedAt": "t#17"
+          },
+          {
+            "amount": 21.28,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#16",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#98",
+            "isDeleted": false,
+            "note": "Service fee $21.28",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#53",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 4200.72,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#16"
+          },
+          {
+            "amount": 266,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#15",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#97",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00053",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#53",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 4222,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#15"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#14",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#82",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#43",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 3956,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#15",
+              "unitNumber": "403"
+            },
+            "unitId": "Unit#15",
+            "updatedAt": "t#14"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#13",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#81",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00043",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#43",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 4008,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#15",
+              "unitNumber": "403"
+            },
+            "unitId": "Unit#15",
+            "updatedAt": "t#13"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#12",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#80",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#42",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 3358,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#14",
+              "unitNumber": "402"
+            },
+            "unitId": "Unit#14",
+            "updatedAt": "t#12"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#11",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#79",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00042",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#42",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 3410,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#14",
+              "unitNumber": "402"
+            },
+            "unitId": "Unit#14",
+            "updatedAt": "t#11"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#10",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#78",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#41",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2760,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "unitNumber": "401"
+            },
+            "unitId": "Unit#13",
+            "updatedAt": "t#10"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#9",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#77",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00041",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#41",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2812,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "unitNumber": "401"
+            },
+            "unitId": "Unit#13",
+            "updatedAt": "t#9"
+          },
+          {
+            "amount": 32,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#8",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#48",
+            "isDeleted": false,
+            "note": "Service fee $32.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#26",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2162,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#8"
+          },
+          {
+            "amount": 400,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#7",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#47",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00026",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#26",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2194,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#7"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#6",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#32",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#16",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1794,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#15",
+              "unitNumber": "403"
+            },
+            "unitId": "Unit#15",
+            "updatedAt": "t#6"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#5",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#31",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00016",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#16",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1846,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#15",
+              "unitNumber": "403"
+            },
+            "unitId": "Unit#15",
+            "updatedAt": "t#5"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#4",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#30",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#15",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1196,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#14",
+              "unitNumber": "402"
+            },
+            "unitId": "Unit#14",
+            "updatedAt": "t#4"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#3",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#29",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00015",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#15",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1248,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#14",
+              "unitNumber": "402"
+            },
+            "unitId": "Unit#14",
+            "updatedAt": "t#3"
+          },
+          {
+            "amount": 52,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#2",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#28",
+            "isDeleted": false,
+            "note": "Service fee $52.00",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#14",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 598,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "unitNumber": "401"
+            },
+            "unitId": "Unit#13",
+            "updatedAt": "t#2"
+          },
+          {
+            "amount": 650,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#1",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#27",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00014",
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            },
+            "ownerId": "User#3",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#14",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 650,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#13",
+              "unitNumber": "401"
+            },
+            "unitId": "Unit#13",
+            "updatedAt": "t#1"
+          }
+        ]
+      },
+      "pagination": {
+        "limit": 200,
+        "page": 1,
+        "totalItems": 38,
+        "totalPages": 1
+      },
+      "success": true
+    },
+    "status": 200
+  }
+]

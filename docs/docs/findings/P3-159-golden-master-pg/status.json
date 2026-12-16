@@ -1,0 +1,60 @@
+{
+  "issue": 159,
+  "verdict": "PASS",
+  "verdictReason": "The golden master runs on PostgreSQL from an empty, freshly migrated harness database. Its 31 canonical outputs are byte-identical to the MongoDB arm's at the same commit, judged through the governed register (expected-differences-postgres.json, 0 entries): verdict PASS, exit 0. A one-cent plant on the PostgreSQL money path turns it red (exit 1, both trial balances); reverted by hash.",
+  "runCommit": "0e9d57c0 (later commits add only the register JSON, an ObjectId-sweep verdict, and main's workflow files; none is read by a run)",
+  "round1": "runs/status-round1-blocked.json (BLOCKED on unported writes; fixed by #190, merged 1c726c97)",
+  "arms": {
+    "mongo": { "exit": 0, "log": "runs-round2/mongo-b.log", "engineIds": 4309, "auditStamps": 5471, "leakCheck": "clean" },
+    "postgres": {
+      "exit": 0, "log": "runs-round2/pg-b.log", "engineIds": 4309, "auditStamps": 5471, "leakCheck": "clean, every id the harness's",
+      "database": "sukaan_golden_master_pg on the local sukaan-pg (127.0.0.1:5432), dropped and created per run",
+      "migrations": { "0001": "prisma db execute", "0002-0004": "apply-raw-ddl.js PASS", "report": "runs-round2/pg-b.raw-ddl.json" },
+      "canonicalOutput": "runs-round2/canonical-postgres/ (all 31 files; the MongoDB arm's are byte-identical, see the sha table)"
+    }
+  },
+  "compares": {
+    "mongoVsPostgres": { "exit": 0, "identical": "31/31", "log": "runs-round2/compare-mongo-vs-pg.log" },
+    "mongoVsPostgresJudged": { "expected": "apps/api/scripts/golden-master/expected-differences-postgres.json (0 entries)", "exit": 0, "verdict": "PASS", "log": "runs-round2/compare-mongo-vs-pg-judged.log" },
+    "mongoMainVsHead": {
+      "exit": 1, "identical": "30/31", "log": "runs-round2/compare-mongo-main-vs-head.log",
+      "onlyDifference": "manifest.json: register R5 added (its description, and the sorts entry 'R5 *.body.data.ownerships (6 array(s))'). Every one of the 30 data files is identical, so R5 changed no MongoDB output. The landing gate's expected-differences.json is untouched; whoever records the next baseline takes the new manifest.",
+      "manifests": ["runs-round2/manifest-mongo-main.json", "runs-round2/manifest-mongo-head.json"]
+    }
+  },
+  "knownDifferencesOfRunA": {
+    "runA": "the first run of both arms on main + the harness, before the fixes: 25/31 identical (runs-round2/compare-run-a-mongo-vs-pg-before-fixes.log)",
+    "fullDiff": "runs-round2/run-a-full-diff.txt (complete, untruncated unified diff of the 6 files)",
+    "maskedRecomputation": "runs-round2/run-a-masked-diff.txt (complete): with INV-<8 hex>- and x-webhook-signature masked, 5 of the 6 files are identical; only owner-profiles-stored-occupancy.json (Ownership order) remains",
+    "idShift": {
+      "chosen": "FIXED at the cause, not registered",
+      "cause1": "PostgreSQL-only join-table models (UtilityCompanyBuilding, UserUtilityCompany, PromoCodeCompany) drew from the main id counter. Now on the side range (run.ts), as a --from-seed run's new models are. They wrote 0 rows in this scenario, so this is prevention.",
+      "cause2": "A PRODUCT BUG on PostgreSQL: 77 extra UnitEvent rows (78 CORRECTION on LEASE, 2 on OWNERSHIP, in place of 2 OWNERSHIP_ENDED and 1 LEASE_TERMINATED). unit-history-rules.ts compared an event's facts with JSON.stringify; jsonb re-orders object keys, so every sync saw a change. Fixed with a key-order-free comparison and 4 tests (runs-round2/unit-history-tests.json: 34/34). These 77 ids shifted every later id, hence the INV-<last 8 hex of Invoice id> reference and its signatures.",
+      "result": "both arms issue 4309 ids and the same id to the same record"
+    },
+    "ownershipTieOrder": {
+      "chosen": "declared tie-sort R5 in the canonical output (scenario.ts), not a register entry",
+      "rule": "GET /owners/:ownerId orders by startDate desc only (OwnerController.ts:199); the primary is asserted, ties ordered by Building name, Unit number, endDate, occupancyType",
+      "canonicalChange": "canonical.ts: '*' in a sort path also matches every value of an object (this output is keyed by owner)"
+    }
+  },
+  "plant": {
+    "site": "apps/api/src/services/books/books.service.ts ledgerTotalsOnPostgres (runs only on PostgreSQL): +0.01 on the first account's debit",
+    "compareExit": 1,
+    "judgeVerdict": "FAIL (2 unexpected: trial-balance-2025-02-28.json, trial-balance-2025-03-31.json)",
+    "log": "runs-round2/compare-plant.log", "runLog": "runs-round2/pg-plant.log",
+    "revertedByHash": { "before": "992530c9ed54b15018cdadafdf01078e9a974cd5", "after": "992530c9ed54b15018cdadafdf01078e9a974cd5" }
+  },
+  "typecheck": { "apps/api": 0, "scripts/golden-master": 0 },
+  "suite": {
+    "command": "node apps/api/scripts/suite-shards.js --no-mongo --no-postgres", "commit": "ec0535b4",
+    "verdict": "pass", "files": 397, "tests": 4237, "failed": 0, "reports": "runs-round2/suite/",
+    "firstRun": "red at 0e9d57c0: the ObjectId sweep (ticket 54) found local-postgres.ts's HARNESS_ID regex without a verdict (round-1 code never through the suite). Verdict added (8f0f98ff); runs-round2/suite/verdict-first-run-sweep-red.json"
+  },
+  "unproven": [
+    "Not run in CI: the PostgreSQL arm is a local proof until the owner adds the proposed step.",
+    "Repeat-run determinism of the PostgreSQL arm rests on the plant run: a second PostgreSQL run from a fresh database gave the other 29 files byte-identical to run B (only the two planted trial balances differ); no unplanted second run was made.",
+    "The landing gate's expected-differences.json (MongoDB vs the recorded baseline) is not re-recorded; the manifest gains R5.",
+    "The remaining MongoDB-only raw sites listed in #190 (docs/docs/findings/P3-190-pg-money-path/remaining-raw-sites.txt) are off this scenario's path and stay unported."
+  ]
+}

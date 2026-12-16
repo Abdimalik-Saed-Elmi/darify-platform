@@ -1,0 +1,332 @@
+baseline:  C:\dev\w159-out\g159-mongo-a
+candidate: C:\dev\w159-out\g159-pg-a
+
+file                                                            sha256 (baseline)                                                 result
+00-setup/actions.json                                           8275d96c3d4bf15bae9d43c56550fdac69e4618918b0cad27522f9fb6c2696bf  identical
+01-invoice-generation/auto-generate.json                        abcd65a884be682b080257fd59cc5d45b87d08948e09606e5ea6a7d3ef663826  identical
+01-invoice-generation/bulk-generate.json                        bb2c2fa33db686f24faac03ea1d5844c78b08f2dc4897c29c02c462d2003362f  identical
+01-invoice-generation/bulk-preview.json                         ca3eb21c5b232b6f73672a73309860a4130852f984c18ac57c53fd4cf8938b0e  identical
+01-invoice-generation/invoice-delete-m9-probe.json              921d57e9b0eca9cbb3b538c0ff483ed1ebd093b2382dd72c1af2ff681499eca2  identical
+01-invoice-generation/invoice-details-2025-03.json              4541f5a2c2535befe98bddbbc4daece4e0d4501e296690d74d998c35297bce0e  identical
+01-invoice-generation/invoice-list-2025-03.json                 de9e45fcada0de01d5d19671d79f57cf8fbc18114bfea0daf6916aa1980d390f  identical
+01-invoice-generation/manual-invoice.json                       7763f323a9339127e1412661796d967cad4d69ef0aa5bad52b476fdb278c988a  identical
+02-payment-allocation/cancellation.json                         66786cc00ecc63e3f383d2574932b82dfb95176945b3a6d8fa31223dc47e2867  identical
+02-payment-allocation/invoices-after.json                       1ff5a57bac31557b1b97a566757f1eb09621090bd761fb77c10773d50c4f93f7  DIFFERS (candidate 760a218fb5f5628b…)
+02-payment-allocation/owner-invoice-payment-cancel.json         1bc2ba6bd7e704c9693f4bb1c56a9875368ac86e287bafa3cacf2d2b0978ac69  identical
+02-payment-allocation/owner-invoices-2025-03.json               227dfc0269788e3097aa61d66e67549a33e13293614505dcec48bbf582c51e12  identical
+02-payment-allocation/payments.json                             63bb741be6742cb2bfd190607772646fdda2ad78b473b50c420afb29f95f4e91  DIFFERS (candidate 3bfa9f8d1fae7f3c…)
+02-payment-allocation/transcript.json                           f7ddb3aba695c89f7942ff34c2edbba2be042114f3e130bfce05806da9f36417  identical
+02-payment-allocation/waafipay-m1-probes.json                   10dfef97a0460e62395e87e322c0568f17db2b9f2e53b850062693df504aa9e9  DIFFERS (candidate 59158815bac48dd4…)
+02-payment-allocation/waafipay.json                             4fd36689da38413617557cc931d361e0ac9f87068e653ffada56337cb5bb558d  DIFFERS (candidate a906420bb74d42c8…)
+03-owner-statement/owner-abdikarim-ledger.json                  479ddcd2bc3a7bc3764a99a98b14dcbcc78a726529eaea51ccb7ae8643136d6f  identical
+03-owner-statement/owner-abdirahman-ledger.json                 9e0ea8997e5f8a6d2cbb5a82a8bc7aec87091b1c892752830ad94f6773d6a659  identical
+03-owner-statement/owner-fadumo-ledger.json                     f0f6440e3dbb4038f4cff20389905fccc142a2fdc0d7b96414081707405e576d  identical
+03-owner-statement/owner-khadija-ledger.json                    413c182dcd5e6fdf853492b75008bbf7467d4454a2b5086c18d28f92b0967032  identical
+03-owner-statement/owner-mohamed-ledger.json                    c6008130b171f4127fe5414faf4be4fa6a989fd0cc3b39f7db1bd4bff381d715  identical
+03-owner-statement/owner-nimco-ledger.json                      f9cc13f13ed204682f4b6ee80e6920c9a9db2f9fe3c503b29695b7481285ef0e  identical
+04-trial-balance/books-health-check.json                        d61d70a7afcc3cfc5c2b55344ba9726230e7c39ac9928d8b5d2b49375a1e4ed5  identical
+04-trial-balance/cash-and-bank.json                             e9b63f075c74114e3b72a7ab0c06f84b3c16d01733e8da35b24e23712af82c5f  identical
+04-trial-balance/journal-lines.json                             b1605874457da27faf741f05dcd710d334d3e46a6b76926d6c1450fb767b654f  identical
+04-trial-balance/trial-balance-2025-02-28.json                  a7324c51766dd55af9cdff428ba7bf6fb256d362ec25e82fc8c75525fccf93c2  identical
+04-trial-balance/trial-balance-2025-03-31.json                  dfaa9ab2ed8757a645ca94c8d6e9917cc3e6c45d28c8263759abfa308e7ccec8  identical
+05-alarms/posting-failures.json                                 9d2539f6ba07925a12d7f0450d347971261941635a661c59946419023af6c22a  DIFFERS (candidate 26cdf4df85eee4ab…)
+05-unit-and-owner-screens/owner-profiles-stored-occupancy.json  8fff45230c93cdc6179e0ca00cf3d299bc571626ad8e40ba052cb0928bb60fda  DIFFERS (candidate 9dfd3b1f89faba6a…)
+05-unit-and-owner-screens/units-and-owner-units.json            a74bba7de7f82b04d2d38202a1624bfc8ba7aa5398e67cee8946a64ea939cf60  identical
+manifest.json                                                   3e517cbb5b2eec675cb54495fd2fcb8758fd76c2abd637447236f6440cd11aab  identical
+
+=== 02-payment-allocation/invoices-after.json ===  (- baseline, + candidate)
+@@ line 2607 @@
+              "discountType": "NONE",
+              "discountValue": null,
+              "fromSecurityDeposit": false,
+-             "gatewayReference": "INV-00000f11-m8e9j1c0",
++             "gatewayReference": "INV-00000f3d-m8e9j1c0",
+              "id": "FinancialPayment#112",
+              "invoiceId": "Invoice#122",
+              "isDeleted": false,
+              "leaseId": "Lease#25",
+-             "notes": "WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
++             "notes": "WaafiPay · INV-00000f3d-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
+              "paidAt": "2025-03-18T09:00:00.000Z",
+              "paymentMethod": {
+                "id": "PaymentMethod#5",
+@@ line 2837 @@
+              "discountType": "NONE",
+              "discountValue": null,
+              "fromSecurityDeposit": false,
+-             "gatewayReference": "INV-00000e11-m8e9j1c0",
++             "gatewayReference": "INV-00000e3d-m8e9j1c0",
+              "id": "FinancialPayment#111",
+              "invoiceId": "Invoice#93",
+              "isDeleted": false,
+              "leaseId": "Lease#33",
+-             "notes": "WaafiPay · INV-00000e11-m8e9j1c0",
++             "notes": "WaafiPay · INV-00000e3d-m8e9j1c0",
+              "paidAt": "2025-03-18T09:00:00.000Z",
+              "paymentMethod": {
+                "id": "PaymentMethod#5",
+
+=== 02-payment-allocation/payments.json ===  (- baseline, + candidate)
+@@ line 3728 @@
+            "discountType": "NONE",
+            "discountValue": null,
+            "fromSecurityDeposit": false,
+-           "gatewayReference": "INV-00000e11-m8e9j1c0",
++           "gatewayReference": "INV-00000e3d-m8e9j1c0",
+            "id": "FinancialPayment#111",
+            "invoice": {
+              "balance": 0,
+@@ line 3748 @@
+            "isCancelled": false,
+            "isDeleted": false,
+            "leaseId": "Lease#33",
+-           "notes": "WaafiPay · INV-00000e11-m8e9j1c0",
++           "notes": "WaafiPay · INV-00000e3d-m8e9j1c0",
+            "ownerAccount": {
+              "creditedAmount": 550,
+              "feesTotal": 0,
+@@ line 3795 @@
+            "updatedAt": "t#24",
+            "waafiRefund": {
+              "canRefund": true,
+-             "referenceId": "INV-00000e11-m8e9j1c0",
++             "referenceId": "INV-00000e3d-m8e9j1c0",
+              "refundableAmount": 1100,
+              "waafiStatus": "COMPLETED"
+            }
+@@ line 3833 @@
+              "company": "Hamar Homes",
+              "companyLogo": "",
+              "invoiceNumber": "INV-25-000093",
+-             "notes": "WaafiPay · INV-00000e11-m8e9j1c0",
++             "notes": "WaafiPay · INV-00000e3d-m8e9j1c0",
+              "paidAmount": "$1,100.00",
+              "paymentDate": "Mar 18, 2025",
+              "periodLabel": "Mar 18, 2025",
+@@ line 3847 @@
+            "payment": {
+              "amount": 1100,
+              "id": "FinancialPayment#111",
+-             "notes": "WaafiPay · INV-00000e11-m8e9j1c0",
++             "notes": "WaafiPay · INV-00000e3d-m8e9j1c0",
+              "paidAt": "2025-03-18T09:00:00.000Z",
+              "receiptNumber": "RCP-2025-00110",
+              "status": "PAID"
+            },
+            "preview": {
+-             "emailBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/></head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:32px 16px\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:4px;overflow:hidden;border:1px solid #e2e8f0\">\n        <tr>\n          <td style=\"background:#0f172a;padding:28px 32px;border-bottom:3px solid #0d9488\">\n            \n            <p style=\"margin:0 0 6px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.65)\">Payment confirmation</p>\n            <h1 style=\"margin:0;font-size:22px;font-weight:700;color:#ffffff;line-height:1.3;letter-spacing:-0.01em\">Hamar Homes</h1>\n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:32px\">\n            <p style=\"margin:0 0 8px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#0d9488;font-weight:700\">Official receipt</p>\n            <p style=\"margin:0 0 24px;font-size:15px;line-height:1.65;color:#0f172a\">Dear Ayaan Mohamed Dirie, we confirm receipt of your payment of <strong>$1,100.00</strong> on <strong>Mar 18, 2025</strong>. Please retain this email for your records.</p>\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-top:1px solid #e2e8f0\">\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Receipt number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">RCP-2025-00110</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Invoice number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">INV-25-000093</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Amount paid</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#059669;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$1,100.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Remaining balance</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$0.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Property</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Waberi Heights</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Unit</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">305</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Payment date</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Mar 18, 2025</td>\n      </tr></table>\n            \n            <div data-if=\"notes\" style=\"margin:24px 0 0;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px\">\n              <p style=\"margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;font-weight:600\">Notes</p>\n              <p style=\"margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;color:#0f172a\">WaafiPay · INV-00000e11-m8e9j1c0</p>\n            </div>\n            <p style=\"margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a\">Your payment receipt PDF is attached when available. Thank you for your payment.</p>\n            \n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0\">\n            <p style=\"margin:0;font-size:12px;color:#64748b;text-align:center;line-height:1.5\">© 2025 Hamar Homes. All rights reserved.<br/>This is an official notice regarding your account.</p>\n          </td>\n        </tr>\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>",
++             "emailBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/></head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:32px 16px\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:4px;overflow:hidden;border:1px solid #e2e8f0\">\n        <tr>\n          <td style=\"background:#0f172a;padding:28px 32px;border-bottom:3px solid #0d9488\">\n            \n            <p style=\"margin:0 0 6px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.65)\">Payment confirmation</p>\n            <h1 style=\"margin:0;font-size:22px;font-weight:700;color:#ffffff;line-height:1.3;letter-spacing:-0.01em\">Hamar Homes</h1>\n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:32px\">\n            <p style=\"margin:0 0 8px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#0d9488;font-weight:700\">Official receipt</p>\n            <p style=\"margin:0 0 24px;font-size:15px;line-height:1.65;color:#0f172a\">Dear Ayaan Mohamed Dirie, we confirm receipt of your payment of <strong>$1,100.00</strong> on <strong>Mar 18, 2025</strong>. Please retain this email for your records.</p>\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-top:1px solid #e2e8f0\">\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Receipt number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">RCP-2025-00110</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Invoice number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">INV-25-000093</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Amount paid</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#059669;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$1,100.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Remaining balance</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$0.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Property</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Waberi Heights</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Unit</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">305</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Payment date</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Mar 18, 2025</td>\n      </tr></table>\n            \n            <div data-if=\"notes\" style=\"margin:24px 0 0;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px\">\n              <p style=\"margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;font-weight:600\">Notes</p>\n              <p style=\"margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;color:#0f172a\">WaafiPay · INV-00000e3d-m8e9j1c0</p>\n            </div>\n            <p style=\"margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a\">Your payment receipt PDF is attached when available. Thank you for your payment.</p>\n            \n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0\">\n            <p style=\"margin:0;font-size:12px;color:#64748b;text-align:center;line-height:1.5\">© 2025 Hamar Homes. All rights reserved.<br/>This is an official notice regarding your account.</p>\n          </td>\n        </tr>\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>",
+              "emailSubject": "Payment received — RCP-2025-00110",
+              "sms": "Hi Ayaan Mohamed Dirie, payment received: $1,100.00. Remaining balance: $0.00. Receipt RCP-2025-00110. - Hamar Homes",
+              "whatsapp": "Hi Ayaan Mohamed Dirie! ✅\n\nThank you for your payment of *$1,100.00*.\n\nRemaining balance: *$0.00*\nReceipt: RCP-2025-00110\nInvoice: INV-25-000093\n\nYour receipt PDF is attached.\n\nHamar Homes"
+@@ line 3911 @@
+            "discountType": "NONE",
+            "discountValue": null,
+            "fromSecurityDeposit": false,
+-           "gatewayReference": "INV-00000f11-m8e9j1c0",
++           "gatewayReference": "INV-00000f3d-m8e9j1c0",
+            "id": "FinancialPayment#112",
+            "invoice": {
+… 44 more diff lines (GM_DIFF_LINES to show more)
+
+=== 02-payment-allocation/waafipay-m1-probes.json ===  (- baseline, + candidate)
+@@ line 106 @@
+                    "currency": "USD",
+                    "date": "2025-03-18 09:00:00",
+                    "payment_method": "MWALLET_ACCOUNT",
+-                   "reference_id": "INV-00000f15-m8e9j1c0",
++                   "reference_id": "INV-00000f41-m8e9j1c0",
+                    "status": "APPROVED",
+                    "transaction_id": "WP-SIM-0009"
+                  }
+                }
+              },
+-             "referenceId": "INV-00000f15-m8e9j1c0",
++             "referenceId": "INV-00000f41-m8e9j1c0",
+              "responseCode": null,
+              "responseMsg": "Webhook amount 1 does not match 100; not recorded",
+              "status": "AMOUNT_REFUSED",
+@@ line 186 @@
+                  "discountType": "NONE",
+                  "discountValue": null,
+                  "fromSecurityDeposit": false,
+-                 "gatewayReference": "INV-00000f21-m8e9j1c0",
++                 "gatewayReference": "INV-00000f4d-m8e9j1c0",
+                  "id": "FinancialPayment#113",
+                  "invoiceId": "Invoice#126",
+                  "isDeleted": false,
+                  "leaseId": "Lease#32",
+-                 "notes": "WaafiPay · INV-00000f21-m8e9j1c0",
++                 "notes": "WaafiPay · INV-00000f4d-m8e9j1c0",
+                  "paidAt": "2025-03-18T09:00:00.000Z",
+                  "paymentMethod": {
+                    "id": "PaymentMethod#5",
+@@ line 274 @@
+                "discountType": "NONE",
+                "discountValue": null,
+                "fromSecurityDeposit": false,
+-               "gatewayReference": "INV-00000f21-m8e9j1c0",
++               "gatewayReference": "INV-00000f4d-m8e9j1c0",
+                "id": "FinancialPayment#113",
+                "invoice": {
+                  "balance": 320,
+@@ line 294 @@
+                "isCancelled": false,
+                "isDeleted": false,
+                "leaseId": "Lease#32",
+-               "notes": "WaafiPay · INV-00000f21-m8e9j1c0",
++               "notes": "WaafiPay · INV-00000f4d-m8e9j1c0",
+                "ownerAccount": {
+                  "creditedAmount": 80,
+                  "feesTotal": 6.4,
+@@ line 341 @@
+                "updatedAt": "t#6",
+                "waafiRefund": {
+                  "canRefund": true,
+-                 "referenceId": "INV-00000f21-m8e9j1c0",
++                 "referenceId": "INV-00000f4d-m8e9j1c0",
+                  "refundableAmount": 80,
+                  "waafiStatus": "COMPLETED"
+                }
+@@ line 374 @@
+              "phone": "252616666886",
+… 82 more diff lines (GM_DIFF_LINES to show more)
+
+=== 02-payment-allocation/waafipay.json ===  (- baseline, + candidate)
+@@ line 29 @@
+        "reply": {
+          "errorCode": "0",
+          "params": {
+-           "referenceId": "INV-00000e11-m8e9j1c0",
++           "referenceId": "INV-00000e3d-m8e9j1c0",
+            "state": "PENDING"
+          },
+          "responseCode": "2001",
+@@ line 56 @@
+              "currency": "USD",
+              "description": "Invoice INV-25-000093",
+              "invoiceId": "providerRef#frozen",
+-             "referenceId": "INV-00000e11-m8e9j1c0"
++             "referenceId": "INV-00000e3d-m8e9j1c0"
+            }
+          },
+          "timestamp": 1742288400000
+@@ line 68 @@
+        "reply": {
+          "errorCode": "0",
+          "params": {
+-           "referenceId": "INV-00000f11-m8e9j1c0",
++           "referenceId": "INV-00000f3d-m8e9j1c0",
+            "state": "APPROVED",
+            "transactionId": "WP-SIM-0002"
+          },
+@@ line 96 @@
+              "currency": "USD",
+              "description": "Invoice INV-25-000122",
+              "invoiceId": "providerRef#frozen",
+-             "referenceId": "INV-00000f11-m8e9j1c0"
++             "referenceId": "INV-00000f3d-m8e9j1c0"
+            }
+          },
+          "timestamp": 1742288400000
+@@ line 187 @@
+        "response": {
+          "body": {
+            "data": {
+-             "referenceId": "INV-00000e11-m8e9j1c0",
++             "referenceId": "INV-00000e3d-m8e9j1c0",
+              "responseCode": "2001",
+              "responseMsg": "RCS_SUCCESS",
+              "status": "PROCESSING",
+@@ line 214 @@
+              "currency": "USD",
+              "date": "2025-03-18 09:00:00",
+              "payment_method": "MWALLET_ACCOUNT",
+-             "reference_id": "INV-00000e11-m8e9j1c0",
++             "reference_id": "INV-00000e3d-m8e9j1c0",
+              "status": "APPROVED",
+              "transaction_id": "WP-SIM-0001"
+            }
+          },
+          "headers": {
+            "x-webhook-event-id": "evt-sim-0001",
+-           "x-webhook-signature": "c5970bf52fd2df901d34f1bfd960717b103b876f6a638506c979f6472a4ec5b8",
++           "x-webhook-signature": "57bba9195f4094a71d76c2669de91c0ebd884847768281047ff43da7415bcd7c",
+            "x-webhook-timestamp": "1742288400"
+… 133 more diff lines (GM_DIFF_LINES to show more)
+
+=== 05-alarms/posting-failures.json ===  (- baseline, + candidate)
+@@ line 3 @@
+      "errorMessage": "Approval webhook reports 1 USD, the transaction is 100 USD; no payment recorded. Check with WaafiPay what was taken.",
+      "errorName": "AMOUNT_MISMATCH",
+      "operation": "WAAFI_APPROVAL_REFUSED",
+-     "source": "INV-00000f15-m8e9j1c0",
++     "source": "INV-00000f41-m8e9j1c0",
+      "sourceType": "WAAFI_PAY_TRANSACTION"
+    }
+  ]
+
+=== 05-unit-and-owner-screens/owner-profiles-stored-occupancy.json ===  (- baseline, + candidate)
+@@ line 34 @@
+            },
+            {
+              "companyId": "books_repost_guards#1",
+-             "createdAt": "t#29",
++             "createdAt": "t#32",
+              "endDate": null,
+-             "id": "Ownership#23",
++             "id": "Ownership#26",
+              "isActive": true,
+              "isDeleted": false,
+-             "occupancyType": "RENTAL",
++             "occupancyType": "VACANT",
+              "ownerId": "User#6",
+              "startDate": "2023-12-01T09:00:00.000Z",
+              "unit": {
+@@ line 48 @@
+                  "name": "Bakara Plaza"
+                },
+                "buildingId": "Building#2",
+-               "id": "Unit#25",
+-               "status": "OCCUPIED",
+-               "unitNumber": "201"
++               "id": "Unit#28",
++               "status": "AVAILABLE",
++               "unitNumber": "204"
+              },
+-             "unitId": "Unit#25",
+-             "updatedAt": "t#69"
++             "unitId": "Unit#28",
++             "updatedAt": "t#32"
+            },
+            {
+              "companyId": "books_repost_guards#1",
+-             "createdAt": "t#30",
++             "createdAt": "t#31",
+              "endDate": null,
+-             "id": "Ownership#24",
++             "id": "Ownership#25",
+              "isActive": true,
+              "isDeleted": false,
+              "occupancyType": "RENTAL",
+@@ line 71 @@
+                  "name": "Bakara Plaza"
+                },
+                "buildingId": "Building#2",
+-               "id": "Unit#26",
++               "id": "Unit#27",
+                "status": "OCCUPIED",
+-               "unitNumber": "202"
++               "unitNumber": "203"
+              },
+-             "unitId": "Unit#26",
+-             "updatedAt": "t#71"
++             "unitId": "Unit#27",
++             "updatedAt": "t#61"
+            },
+            {
+              "companyId": "books_repost_guards#1",
+-             "createdAt": "t#31",
+… 628 more diff lines (GM_DIFF_LINES to show more)
+
+25/31 files identical; 6 differ.
