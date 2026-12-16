@@ -1,0 +1,917 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PATCH /api/v1/admin/units-of-measure/:unitId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "UnitOfMeasure": [
+      "companyId",
+      "name"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "deactivate-a-unit",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "bag"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "deactivate-with-the-string-false",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "roll"
+              }
+            }
+          },
+          "body": {
+            "isActive": "false"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "an-unparsed-value-deactivates",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "parseBool reads anything but true, 'true' and '1' as false",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "metre"
+              }
+            }
+          },
+          "body": {
+            "isActive": "yes"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "deactivate-then-activate",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "set"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "set"
+              }
+            }
+          },
+          "body": {
+            "isActive": "1"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "activate-an-active-unit",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the row is written although nothing changes (updatedAt moves on both arms)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "litre"
+              }
+            }
+          },
+          "body": {
+            "isActive": true
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-isActive-missing",
+      "covers": [],
+      "why": "pins handler:is-active-required-400 (bindings.ts); a name is never written by this route",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "gram"
+              }
+            }
+          },
+          "body": {
+            "name": "grams"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-not-a-unit",
+      "covers": [],
+      "why": "the :unitId is a real id of ANOTHER model (the Supplier BECO) on each arm: no Unit of Measure of the Company has it, so 400 'Unit of Measure not found' (pins handler:not-found-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "Supplier",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "BECO"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "kg"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "PATCH",
+          "path": "/api/v1/admin/units-of-measure/:unitId",
+          "params": {
+            "unitId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "pack"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

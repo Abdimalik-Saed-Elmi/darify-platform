@@ -1,0 +1,1299 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/manager/pos/products/categories/:categoryId",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "SaleProductCategory": [
+      "companyId",
+      "name"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "rename-a-fixture-category",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Drinks"
+              }
+            }
+          },
+          "body": {
+            "name": "Drinks works",
+            "description": "renamed"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "deactivate-a-fixture-category",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "isActive": "false"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "rename-differs-only-by-case",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "another category's name in another case is a new name on both arms (byte comparison)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put A"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put A"
+              }
+            }
+          },
+          "body": {
+            "name": "GROCERIES"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "a-number-name-is-text",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the update handler stringifies the name (String(name).trim())",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put B"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put B"
+              }
+            }
+          },
+          "body": {
+            "name": 42
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear-description",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put C",
+            "description": "old"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put C"
+              }
+            }
+          },
+          "body": {
+            "description": "  "
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-body-rewrites-nothing-but-the-row",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "no field defined: Prisma updates with empty data on both arms",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put D"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put D"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "an-unparsed-isActive-deactivates",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "parseBool reads 'yes' as false",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put E"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put E"
+              }
+            }
+          },
+          "body": {
+            "isActive": "yes"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "rename-to-two-hundred",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put F"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put F"
+              }
+            }
+          },
+          "body": {
+            "name": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-rename-to-a-taken-name",
+      "covers": [],
+      "why": "P2002 on both arms: 400 (pins handler:duplicate-name-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put G"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put G"
+              }
+            }
+          },
+          "body": {
+            "name": "Groceries"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-blank",
+      "covers": [],
+      "why": "pins handler:name-empty-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put H"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put H"
+              }
+            }
+          },
+          "body": {
+            "name": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-over-two-hundred",
+      "covers": [],
+      "why": "#117 cap (pins handler:name-too-long-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put I"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put I"
+              }
+            }
+          },
+          "body": {
+            "name": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-longer-than-a-btree-entry",
+      "covers": [],
+      "why": "without the #117 cap: 200 on MongoDB, 500 on PostgreSQL; with it, 400 on both",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/pos/products/categories",
+          "body": {
+            "name": "P2 Put J"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "P2 Put J"
+              }
+            }
+          },
+          "body": {
+            "name": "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"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-soft-deleted-category",
+      "covers": [],
+      "why": "soft-deleted by a setup edit on both arms: the lookup finds no live category (pins handler:not-found-404, bindings.ts)",
+      "setup": [
+        {
+          "model": "SaleProductCategory",
+          "where": {
+            "name": "Groceries"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-not-a-category",
+      "covers": [],
+      "why": "the :categoryId is a real id of ANOTHER model (the Unit of Measure box) on each arm",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "UnitOfMeasure",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "box"
+              }
+            }
+          },
+          "body": {
+            "name": "P2 Refused"
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-no-building",
+      "covers": [],
+      "why": "requireManagerScope: sahra's one StaffAssignment (Bakara Plaza) is made inactive on both arms, so the guard answers 403 MANAGER_NO_BUILDING (pins guard:manager-scope:MANAGER_NO_BUILDING, bindings.ts)",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-building-not-found",
+      "covers": [],
+      "why": "requireManagerScope: sahra's one assigned Building is soft-deleted on both arms, so the guard finds none and answers 404 BUILDING_NOT_FOUND (pins guard:manager-scope:BUILDING_NOT_FOUND, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Bakara Plaza"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "PUT",
+          "path": "/api/v1/manager/pos/products/categories/:categoryId",
+          "params": {
+            "categoryId": {
+              "model": "SaleProductCategory",
+              "where": {
+                "companyId": {
+                  "model": "Company",
+                  "where": {
+                    "name": "Hamar Homes"
+                  }
+                },
+                "name": "Groceries"
+              }
+            }
+          },
+          "body": {
+            "description": "P2 Refused"
+          },
+          "expect": {
+            "status": 404,
+            "code": "BUILDING_NOT_FOUND"
+          }
+        }
+      ]
+    }
+  ]
+}
