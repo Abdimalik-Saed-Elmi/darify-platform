@@ -1,0 +1,110 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/global/plans",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action",
+      "description"
+    ],
+    "SubscriptionPlan": [
+      "name"
+    ],
+    "SubscriptionPlanVersion": [
+      "planId",
+      "version"
+    ],
+    "SubscriptionPlanFeature": [
+      "planId",
+      "featureKey"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "ruling-8-reuse-a-deleted-plans-name",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Unlimited"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "why": "CANDIDATE, batch 2 ruling 8 (a deleted name is reusable). MongoDB: createPlan's check skips deleted plans, then the full unique index on name refuses the insert (P2002) and postPlan answers 500. PostgreSQL: subscription_plan_name_live_key is partial, the plan is created, 201",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "Unlimited",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "candidate-feature-value-names-no-definition",
+      "covers": [],
+      "why": "NEW CANDIDATE (no batch-2 number). MongoDB has no foreign key: the plan is created with a value for a key no definition has, 201. PostgreSQL's subscription_plan_feature_feature_key_fkey refuses it inside the transaction, nothing is written, and postPlan answers 500",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Dangling",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1,
+            "features": [
+              {
+                "featureKey": "m25_no_such_feature",
+                "valueType": "TEXT",
+                "value": "x"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    }
+  ]
+}

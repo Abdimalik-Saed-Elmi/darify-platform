@@ -1,0 +1,955 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/global/promo-codes/:id/apply",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "PromoCode": [
+      "code"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "preview-fixed-discount",
+      "covers": [],
+      "why": "20 off 100: 80, and nothing written (pins handler:2xx, bindings.ts)",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes",
+          "body": {
+            "code": "M25-A1",
+            "discountType": "FIXED",
+            "discountValue": 20
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "preview-fixed-above-the-amount",
+      "covers": [],
+      "why": "a fixed discount is capped at the amount: 15 off 15, final 0",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": "15"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "preview-percentage-rounded",
+      "covers": [],
+      "why": "12.5 per cent of 99.99 rounded to the cent in JavaScript on both arms (12.5)",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes",
+          "body": {
+            "code": "M25-A2",
+            "discountType": "PERCENTAGE",
+            "discountValue": 12.5
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A2"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 99.99
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "preview-sub-cent-amount",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A2"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 0.015
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired",
+      "covers": [],
+      "why": "expired against the arms' frozen clock (2026-12-01): 400 PROMO_EXPIRED",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes",
+          "body": {
+            "code": "M25-A3",
+            "discountType": "FIXED",
+            "discountValue": 20,
+            "expiresAt": "2026-11-01T00:00:00.000Z"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A3"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 400,
+            "code": "PROMO_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-outside-its-list",
+      "covers": [],
+      "why": "a COMPANY_LIST code with no Company on its list: 400 PROMO_SCOPE",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes",
+          "body": {
+            "code": "M25-A4",
+            "discountType": "FIXED",
+            "discountValue": 20,
+            "scope": "COMPANY_LIST",
+            "companyIds": []
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A4"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 400,
+            "code": "PROMO_SCOPE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-switched-off",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes",
+          "body": {
+            "code": "M25-A5",
+            "discountType": "FIXED",
+            "discountValue": 20
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/global/promo-codes/:id",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A5"
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A5"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 400,
+            "code": "PROMO_INVALID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-deleted-code",
+      "covers": [],
+      "why": "pins handler:promo-refused-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes",
+          "body": {
+            "code": "M25-A6",
+            "discountType": "FIXED",
+            "discountValue": 20
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "DELETE",
+          "path": "/api/v1/global/promo-codes/:id",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A6"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A6"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 400,
+            "code": "PROMO_INVALID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-amount-zero",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 0
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-companyId-wrong-type",
+      "covers": [
+        "validation:companyId:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": 5,
+            "amount": 100
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-companyId-missing",
+      "covers": [
+        "validation:companyId:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "amount": 100
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-companyId-too-short",
+      "covers": [
+        "validation:companyId:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "   ",
+            "amount": 100
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-amount-wrong-type",
+      "covers": [
+        "validation:amount:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-amount-missing",
+      "covers": [
+        "validation:amount:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "global@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "global@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes/:id/apply",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-A1"
+              }
+            }
+          },
+          "body": {
+            "companyId": "665f0000000000000000c0de",
+            "amount": 100
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

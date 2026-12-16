@@ -1,0 +1,73 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/global/promo-codes/:id",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "PromoCode": [
+      "code"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "ruling-6-fixed-150-becomes-a-percentage",
+      "covers": [],
+      "why": "CANDIDATE, batch 2 ruling 6. A fixed 150 off becomes 150 per cent. MongoDB stores it, 200. PostgreSQL's CHECK refuses the update and putPromoCode's catch answers 400 with the client's message",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/promo-codes",
+          "body": {
+            "code": "M25-R1",
+            "discountType": "FIXED",
+            "discountValue": 150
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/global/promo-codes/:id",
+          "params": {
+            "id": {
+              "model": "PromoCode",
+              "where": {
+                "code": "M25-R1"
+              }
+            }
+          },
+          "body": {
+            "discountType": "PERCENTAGE"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

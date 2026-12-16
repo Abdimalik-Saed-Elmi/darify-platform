@@ -1,0 +1,85 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/global/plans/:id",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action",
+      "description"
+    ],
+    "SubscriptionPlan": [
+      "name"
+    ],
+    "SubscriptionPlanVersion": [
+      "planId",
+      "version"
+    ],
+    "SubscriptionPlanFeature": [
+      "planId",
+      "featureKey"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "ruling-8-rename-to-a-deleted-plans-name",
+      "covers": [],
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Unlimited"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "why": "CANDIDATE, batch 2 ruling 8. MongoDB: the duplicate check skips deleted plans, then the full unique index refuses the update (P2002) and putPlan answers 500. PostgreSQL: the partial index admits it, 200",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/global/plans/:id",
+          "params": {
+            "id": {
+              "model": "SubscriptionPlan",
+              "where": {
+                "name": "Starter"
+              }
+            }
+          },
+          "body": {
+            "name": "Unlimited"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}
