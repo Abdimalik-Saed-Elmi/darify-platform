@@ -1,0 +1,39 @@
+{
+  "rounds": [
+    {
+      "round": 0,
+      "won": 1,
+      "lost": [
+        "ALREADY_ATTACHED"
+      ]
+    },
+    {
+      "round": 1,
+      "won": 1,
+      "lost": [
+        "ALREADY_ATTACHED"
+      ]
+    },
+    {
+      "round": 2,
+      "won": 1,
+      "lost": [
+        "ALREADY_ATTACHED"
+      ]
+    },
+    {
+      "round": 3,
+      "won": 1,
+      "lost": [
+        "ALREADY_ATTACHED"
+      ]
+    },
+    {
+      "round": 4,
+      "won": 1,
+      "lost": [
+        "ALREADY_ATTACHED"
+      ]
+    }
+  ]
+}

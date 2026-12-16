@@ -1,0 +1,14 @@
+{
+  "reply": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Bill cancelled"
+    }
+  },
+  "row": {
+    "status": "CANCELLED",
+    "is_voided": true,
+    "paid_reference": "THE-OTHER-RECEIPT"
+  }
+}

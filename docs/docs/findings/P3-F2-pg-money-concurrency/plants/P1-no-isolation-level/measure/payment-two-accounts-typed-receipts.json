@@ -1,0 +1,183 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "cmxqgyg1r0001uppg36wbc4tb",
+          "amount": 100,
+          "billedAmount": 100,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 0,
+          "allocatedDeposit": 0,
+          "allocatedWater": 100,
+          "allocatedElectricity": 0,
+          "allocatedWaste": 0,
+          "receiptNumber": "F2-R-1",
+          "paymentMonth": "2026-12",
+          "paymentPeriod": null,
+          "paidAt": "2026-12-16T09:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-16T18:33:48.735Z",
+          "updatedAt": "2026-12-16T18:33:48.735Z",
+          "companyId": "0000000000000000000c0f2a",
+          "invoiceId": "00000000000000000001a001",
+          "tenantId": "000000000000000000007e4a",
+          "unitId": null,
+          "leaseId": null,
+          "accountId": "000000000000000000acc002",
+          "paymentMethodId": "000000000000000000003e7d",
+          "recordedById": "0000000000000000000005e4",
+          "tenant": {
+            "id": "000000000000000000007e4a",
+            "displayName": null,
+            "contactEmail": null,
+            "contactPhone": null
+          },
+          "unit": null,
+          "account": {
+            "id": "000000000000000000acc002",
+            "name": "F2 till 2",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000003e7d",
+            "name": "Cash"
+          },
+          "invoice": {
+            "id": "00000000000000000001a001",
+            "invoiceNumber": "INV-F2-1",
+            "totalAmount": 100,
+            "balance": 0,
+            "status": "PAID",
+            "paidAmount": 100,
+            "rentAmount": 0,
+            "securityDepositAmount": null,
+            "includesSecurityDeposit": false,
+            "waterAmount": 100,
+            "electricityAmount": null,
+            "wasteAmount": null
+          },
+          "recordedBy": null,
+          "ownerAccount": null
+        },
+        "message": "Payment recorded"
+      }
+    }
+  },
+  "b": {
+    "ok": true,
+    "value": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "cmxqgyg6k0005uppgitti44m8",
+          "amount": 100,
+          "billedAmount": 100,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 0,
+          "allocatedDeposit": 0,
+          "allocatedWater": 100,
+          "allocatedElectricity": 0,
+          "allocatedWaste": 0,
+          "receiptNumber": "F2-R-2",
+          "paymentMonth": "2026-12",
+          "paymentPeriod": null,
+          "paidAt": "2026-12-16T09:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-16T18:33:48.908Z",
+          "updatedAt": "2026-12-16T18:33:48.908Z",
+          "companyId": "0000000000000000000c0f2a",
+          "invoiceId": "00000000000000000001a001",
+          "tenantId": "000000000000000000007e4a",
+          "unitId": null,
+          "leaseId": null,
+          "accountId": "000000000000000000acc003",
+          "paymentMethodId": "000000000000000000003e7d",
+          "recordedById": "0000000000000000000005e4",
+          "tenant": {
+            "id": "000000000000000000007e4a",
+            "displayName": null,
+            "contactEmail": null,
+            "contactPhone": null
+          },
+          "unit": null,
+          "account": {
+            "id": "000000000000000000acc003",
+            "name": "F2 till 3",
+            "type": "BANK"
+          },
+          "paymentMethod": {
+            "id": "000000000000000000003e7d",
+            "name": "Cash"
+          },
+          "invoice": {
+            "id": "00000000000000000001a001",
+            "invoiceNumber": "INV-F2-1",
+            "totalAmount": 100,
+            "balance": 0,
+            "status": "PAID",
+            "paidAmount": 100,
+            "rentAmount": 0,
+            "securityDepositAmount": null,
+            "includesSecurityDeposit": false,
+            "waterAmount": 100,
+            "electricityAmount": null,
+            "wasteAmount": null
+          },
+          "recordedBy": null,
+          "ownerAccount": null
+        },
+        "message": "Payment recorded"
+      }
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 1
+  },
+  "options": {
+    "A": [
+      null
+    ],
+    "B": [
+      null
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": []
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "invoice": {
+      "paid_amount": 100,
+      "balance": 0,
+      "status": "PAID"
+    },
+    "payments": {
+      "n": 2,
+      "sum": 200
+    },
+    "cash": 200
+  }
+}

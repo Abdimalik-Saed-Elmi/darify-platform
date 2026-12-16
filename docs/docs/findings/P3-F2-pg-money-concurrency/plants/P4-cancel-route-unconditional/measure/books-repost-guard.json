@@ -1,0 +1,44 @@
+{
+  "a": {
+    "ok": true,
+    "value": "wrote"
+  },
+  "b": {
+    "ok": true,
+    "value": "seen"
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "BooksRepostGuard"
+        },
+        "message": "→ 113   const bumped = await tx.booksRepostGuard.updateMany( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "marks": 1
+}
