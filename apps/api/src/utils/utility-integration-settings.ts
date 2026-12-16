@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { withAddedCompanyIdFrom } from "@/lib/added-company-id";
 
 /** Returns utility email integration row if the utility admin saved a custom override. */
 export async function getUtilityIntegrationSettings(utilityCompanyId: string) {
@@ -13,11 +14,18 @@ export async function ensureUtilityIntegrationSettings(utilityCompanyId: string)
 
   if (!settings) {
     settings = await prisma.utilityCompanyIntegrationSettings.create({
-      data: {
-        utilityCompanyId,
-        smtpPort: 587,
-        smtpUseTls: true,
-      },
+      // ADR-054: on PostgreSQL the row names its Company, the Utility Company's parent.
+      data: await withAddedCompanyIdFrom(
+        {
+          utilityCompanyId,
+          smtpPort: 587,
+          smtpUseTls: true,
+        },
+        () =>
+          prisma.utilityCompany
+            .findUniqueOrThrow({ where: { id: utilityCompanyId }, select: { parentCompanyId: true } })
+            .then((u) => u.parentCompanyId),
+      ),
     });
   }
 

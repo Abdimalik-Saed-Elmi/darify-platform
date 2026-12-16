@@ -2,6 +2,7 @@ import { syncLeaseHistoryForLease } from "@/areas/pm/lease-history";
 import { Request as ExpressRequest, Response } from "express";
 import { LeaseTenantRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { withAddedCompanyId } from "@/lib/added-company-id";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
@@ -144,13 +145,16 @@ export const addLeaseTenant = async (req: Request, res: Response) => {
     // brief 15 C (ledger review F1): the parties change writes the Unit's guard and meets the hold.
     const created = await withLeasePartiesChange({ companyId, leaseId }, (db) =>
       db.leaseTenant.create({
-        data: {
-          leaseId,
-          tenantId: body.tenantId,
-          role,
-          startDate: body.startDate ?? undefined,
-          endDate: body.endDate ?? undefined,
-        },
+        data: withAddedCompanyId(
+          {
+            leaseId,
+            tenantId: body.tenantId,
+            role,
+            startDate: body.startDate ?? undefined,
+            endDate: body.endDate ?? undefined,
+          },
+          companyId,
+        ),
         include: {
           tenant: {
             select: tenantWithUserSelect,

@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { withAddedCompanyIdFrom } from "@/lib/added-company-id";
 import { decodeStoredUrl } from "@/lib/sanitize";
 import { withCacheBust } from "@/utils/cache-bust-url";
 
@@ -333,21 +334,28 @@ export async function getOrCreateUtilityPdfSettings(utilityCompanyId: string) {
 
   if (!settings) {
     settings = await prisma.utilityCompanyPdfSettings.create({
-      data: {
-        utilityCompanyId,
-        pdfBrandColor: PDF_SETTINGS_BASELINE.pdfBrandColor,
-        pdfAccentColor: PDF_SETTINGS_BASELINE.pdfAccentColor,
-        pdfShowLogo: PDF_SETTINGS_BASELINE.pdfShowLogo,
-        pdfShowQrCode: PDF_SETTINGS_BASELINE.pdfShowQrCode,
-        pdfShowBankDetails: PDF_SETTINGS_BASELINE.pdfShowBankDetails,
-        pdfShowFooterContact: PDF_SETTINGS_BASELINE.pdfShowFooterContact,
-        pdfShowTaxId: PDF_SETTINGS_BASELINE.pdfShowTaxId,
-        pdfShowWebsite: PDF_SETTINGS_BASELINE.pdfShowWebsite,
-        pdfShowPaidStamp: PDF_SETTINGS_BASELINE.pdfShowPaidStamp,
-        pdfShowSubtitle: PDF_SETTINGS_BASELINE.pdfShowSubtitle,
-        pdfLogoWidth: PDF_SETTINGS_BASELINE.pdfLogoWidth,
-        pdfLogoHeight: PDF_SETTINGS_BASELINE.pdfLogoHeight,
-      },
+      // ADR-054: on PostgreSQL the row names its Company, the Utility Company's parent.
+      data: await withAddedCompanyIdFrom(
+        {
+          utilityCompanyId,
+          pdfBrandColor: PDF_SETTINGS_BASELINE.pdfBrandColor,
+          pdfAccentColor: PDF_SETTINGS_BASELINE.pdfAccentColor,
+          pdfShowLogo: PDF_SETTINGS_BASELINE.pdfShowLogo,
+          pdfShowQrCode: PDF_SETTINGS_BASELINE.pdfShowQrCode,
+          pdfShowBankDetails: PDF_SETTINGS_BASELINE.pdfShowBankDetails,
+          pdfShowFooterContact: PDF_SETTINGS_BASELINE.pdfShowFooterContact,
+          pdfShowTaxId: PDF_SETTINGS_BASELINE.pdfShowTaxId,
+          pdfShowWebsite: PDF_SETTINGS_BASELINE.pdfShowWebsite,
+          pdfShowPaidStamp: PDF_SETTINGS_BASELINE.pdfShowPaidStamp,
+          pdfShowSubtitle: PDF_SETTINGS_BASELINE.pdfShowSubtitle,
+          pdfLogoWidth: PDF_SETTINGS_BASELINE.pdfLogoWidth,
+          pdfLogoHeight: PDF_SETTINGS_BASELINE.pdfLogoHeight,
+        },
+        () =>
+          prisma.utilityCompany
+            .findUniqueOrThrow({ where: { id: utilityCompanyId }, select: { parentCompanyId: true } })
+            .then((u) => u.parentCompanyId),
+      ),
     });
   }
 
