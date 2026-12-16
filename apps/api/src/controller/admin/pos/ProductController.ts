@@ -26,6 +26,7 @@ import {
 } from "@/services/stock/stock.service";
 import { getStockHistory } from "@/services/stock/stock-history.service";
 import { stockStatusesFor } from "@/services/stock/stock-status.service";
+import { CATEGORY_NAME_MAX, CATEGORY_NAME_TOO_LONG } from "@/services/stock/category-name";
 import {
   ensureStockSetup,
   resolveItemUnits,
@@ -100,6 +101,10 @@ export const createSaleProductCategory = async (req: Request, res: Response) => 
         error: "Category name is required",
       });
     }
+    // #117 (owner ruling, 6 Dec 2026): a name is at most 200 characters on both systems; made at #189's pin.
+    if (name.trim().length > CATEGORY_NAME_MAX) {
+      return res.status(400).json({ success: false, error: CATEGORY_NAME_TOO_LONG });
+    }
 
     const category = await prisma.saleProductCategory.create({
       data: {
@@ -154,6 +159,10 @@ export const updateSaleProductCategory = async (req: Request, res: Response) => 
           success: false,
           error: "Category name cannot be empty",
         });
+      }
+      // #117: a name is at most 200 characters on both systems.
+      if (String(name).trim().length > CATEGORY_NAME_MAX) {
+        return res.status(400).json({ success: false, error: CATEGORY_NAME_TOO_LONG });
       }
       data.name = String(name).trim();
     }
