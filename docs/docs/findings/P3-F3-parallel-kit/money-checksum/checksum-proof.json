@@ -1,0 +1,343 @@
+{
+  "verdict": "PASS",
+  "tables": 47,
+  "rowsChecked": 3971,
+  "unequal": [],
+  "red": {
+    "planted": "UPDATE invoice SET balance = balance + 0.01 WHERE id = (SELECT id FROM invoice ORDER BY id LIMIT 1)",
+    "before": "f5e64791564d6ea2f21b7242f30fd5a8356594226c1c5f7b695f56708d4cd94b 127",
+    "after": "a1131f0cf802a95f3d92061a4972f38d445ca8473284184ab4516756aa11352d 127",
+    "seenRed": true
+  },
+  "perTable": [
+    {
+      "model": "Account",
+      "rows": 4,
+      "equal": true,
+      "mongo": "f247da2e8371bdd17e1efb7eedab4acb96fc1910b8f185637048493fd2b5c4ab 4",
+      "postgres": "f247da2e8371bdd17e1efb7eedab4acb96fc1910b8f185637048493fd2b5c4ab 4"
+    },
+    {
+      "model": "AccountTransaction",
+      "rows": 198,
+      "equal": true,
+      "mongo": "197ee92bcc5c2891f3edc129704a38c39f2c3ae115ad112e9838d41e95c788cd 198",
+      "postgres": "197ee92bcc5c2891f3edc129704a38c39f2c3ae115ad112e9838d41e95c788cd 198"
+    },
+    {
+      "model": "Allowance",
+      "rows": 1,
+      "equal": true,
+      "mongo": "1a6562590ef19d1045d06c4055742d38288e9e6dcd71ccde5cee80f1d5a774eb 1",
+      "postgres": "1a6562590ef19d1045d06c4055742d38288e9e6dcd71ccde5cee80f1d5a774eb 1"
+    },
+    {
+      "model": "BankDeposit",
+      "rows": 3,
+      "equal": true,
+      "mongo": "bc0b81ffab5403aed708e9e253be29b981f3d7230b2a01c8161d15d5d25da80d 3",
+      "postgres": "bc0b81ffab5403aed708e9e253be29b981f3d7230b2a01c8161d15d5d25da80d 3"
+    },
+    {
+      "model": "BulkUtilityBill",
+      "rows": 18,
+      "equal": true,
+      "mongo": "f09068380a57ae5a342b889435bd5c36664c34c905167e83d0cc8f70c5ab36aa 18",
+      "postgres": "f09068380a57ae5a342b889435bd5c36664c34c905167e83d0cc8f70c5ab36aa 18"
+    },
+    {
+      "model": "BulkUtilityBillPayment",
+      "rows": 12,
+      "equal": true,
+      "mongo": "af8e20d9dcd391b49318cb712271651011c7c5ef9079f1cd66a537fc53c32b0e 12",
+      "postgres": "af8e20d9dcd391b49318cb712271651011c7c5ef9079f1cd66a537fc53c32b0e 12"
+    },
+    {
+      "model": "CompanyOverride",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "Deduction",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "Expense",
+      "rows": 20,
+      "equal": true,
+      "mongo": "f5478d577c88bf276c2329a7887a0c2bb15674417bb3f67d902fe09e8170c932 20",
+      "postgres": "f5478d577c88bf276c2329a7887a0c2bb15674417bb3f67d902fe09e8170c932 20"
+    },
+    {
+      "model": "FinancialPayment",
+      "rows": 113,
+      "equal": true,
+      "mongo": "3ed11c45d175ade4817f10a2f2c84a36da14568c278cb032ea2f5bad96948a73 113",
+      "postgres": "3ed11c45d175ade4817f10a2f2c84a36da14568c278cb032ea2f5bad96948a73 113"
+    },
+    {
+      "model": "InventoryUsage",
+      "rows": 4,
+      "equal": true,
+      "mongo": "4ef916edb289b5f52f56280593581798285c7d72aeb49cfaeb30a9854439bddf 4",
+      "postgres": "4ef916edb289b5f52f56280593581798285c7d72aeb49cfaeb30a9854439bddf 4"
+    },
+    {
+      "model": "Invoice",
+      "rows": 127,
+      "equal": true,
+      "mongo": "f5e64791564d6ea2f21b7242f30fd5a8356594226c1c5f7b695f56708d4cd94b 127",
+      "postgres": "f5e64791564d6ea2f21b7242f30fd5a8356594226c1c5f7b695f56708d4cd94b 127"
+    },
+    {
+      "model": "JournalEntry",
+      "rows": 382,
+      "equal": true,
+      "mongo": "2245274afd1ef4c911ea5bfb924e1b6aac41bce4ab7b7074f6e4d1dd1da4c418 382",
+      "postgres": "2245274afd1ef4c911ea5bfb924e1b6aac41bce4ab7b7074f6e4d1dd1da4c418 382"
+    },
+    {
+      "model": "JournalLine",
+      "rows": 1745,
+      "equal": true,
+      "mongo": "4f5ffc1bf7e4cb4cbd9c7aeebcbce086139831ea7191c95345ef2a7d8fbaeeae 1745",
+      "postgres": "4f5ffc1bf7e4cb4cbd9c7aeebcbce086139831ea7191c95345ef2a7d8fbaeeae 1745"
+    },
+    {
+      "model": "Lease",
+      "rows": 34,
+      "equal": true,
+      "mongo": "cb47891a6c67aa8571a9f4e76ecdc0e6afee6b764373c33e9f8ee618fcf259da 34",
+      "postgres": "cb47891a6c67aa8571a9f4e76ecdc0e6afee6b764373c33e9f8ee618fcf259da 34"
+    },
+    {
+      "model": "OwnerInvoice",
+      "rows": 24,
+      "equal": true,
+      "mongo": "59c23766d42195419211ab34aae8ba124674f06efffdd009642641a8dc03a92f 24",
+      "postgres": "59c23766d42195419211ab34aae8ba124674f06efffdd009642641a8dc03a92f 24"
+    },
+    {
+      "model": "OwnerInvoiceLine",
+      "rows": 155,
+      "equal": true,
+      "mongo": "ff20de780ab9e985dcc944485beed2e486e681f6460732b94146fbd86401dde9 155",
+      "postgres": "ff20de780ab9e985dcc944485beed2e486e681f6460732b94146fbd86401dde9 155"
+    },
+    {
+      "model": "OwnerInvoicePayment",
+      "rows": 8,
+      "equal": true,
+      "mongo": "07d286d7bfd94ad7fded3896dcc92c9f2a4e79a4628131c3d04cd5a76b06d0db 8",
+      "postgres": "07d286d7bfd94ad7fded3896dcc92c9f2a4e79a4628131c3d04cd5a76b06d0db 8"
+    },
+    {
+      "model": "OwnerLedgerTransaction",
+      "rows": 228,
+      "equal": true,
+      "mongo": "2f6aa8ba9ed3ff21f809f89e14d2533ccf8c624e259bc13629631d196ce7eb55 228",
+      "postgres": "2f6aa8ba9ed3ff21f809f89e14d2533ccf8c624e259bc13629631d196ce7eb55 228"
+    },
+    {
+      "model": "PayrollLine",
+      "rows": 15,
+      "equal": true,
+      "mongo": "9c179d68c00b7b3074660586567bbe4fed311b30bfda5a1555543a88abcd5054 15",
+      "postgres": "9c179d68c00b7b3074660586567bbe4fed311b30bfda5a1555543a88abcd5054 15"
+    },
+    {
+      "model": "Payslip",
+      "rows": 15,
+      "equal": true,
+      "mongo": "9c179d68c00b7b3074660586567bbe4fed311b30bfda5a1555543a88abcd5054 15",
+      "postgres": "9c179d68c00b7b3074660586567bbe4fed311b30bfda5a1555543a88abcd5054 15"
+    },
+    {
+      "model": "PlatformPayment",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "PlatformWaafiPayTransaction",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "PosSale",
+      "rows": 10,
+      "equal": true,
+      "mongo": "e6ab1990722b96bfb0792638502aeed288ea9f16128ce3407668bc1cd975ac0a 10",
+      "postgres": "e6ab1990722b96bfb0792638502aeed288ea9f16128ce3407668bc1cd975ac0a 10"
+    },
+    {
+      "model": "PosSaleLineItem",
+      "rows": 19,
+      "equal": true,
+      "mongo": "4923906eea9afad41baf1efa2380486bbf41ecc6ea5241dc4a14fac3316d5645 19",
+      "postgres": "4923906eea9afad41baf1efa2380486bbf41ecc6ea5241dc4a14fac3316d5645 19"
+    },
+    {
+      "model": "PosTenantPayment",
+      "rows": 2,
+      "equal": true,
+      "mongo": "31a397d106e88b67da6789b17f652f66f6ea08ec967c3439c5d0dfb071542bd3 2",
+      "postgres": "31a397d106e88b67da6789b17f652f66f6ea08ec967c3439c5d0dfb071542bd3 2"
+    },
+    {
+      "model": "PromoCode",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "PromoCodeUsage",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "RentSchedule",
+      "rows": 408,
+      "equal": true,
+      "mongo": "949561bcae09bdc1bab6b450dcc3b6bfb60151720319a81fe3333b142ffca5cb 408",
+      "postgres": "949561bcae09bdc1bab6b450dcc3b6bfb60151720319a81fe3333b142ffca5cb 408"
+    },
+    {
+      "model": "RentalProfile",
+      "rows": 42,
+      "equal": true,
+      "mongo": "7a533591cf86fa9cd94c7c3c5c28b4ae05687039fc6c129dca7e2e4f124aab3e 42",
+      "postgres": "7a533591cf86fa9cd94c7c3c5c28b4ae05687039fc6c129dca7e2e4f124aab3e 42"
+    },
+    {
+      "model": "SalaryAdvance",
+      "rows": 1,
+      "equal": true,
+      "mongo": "0c7f02c803ac9ffbe505dc338b55d84c31c2d3297fe87ff478c5f2141345f08e 1",
+      "postgres": "0c7f02c803ac9ffbe505dc338b55d84c31c2d3297fe87ff478c5f2141345f08e 1"
+    },
+    {
+      "model": "SalaryStructure",
+      "rows": 5,
+      "equal": true,
+      "mongo": "62d5578fb608cd98146b0c0d33e872cf7b63b4a8655080137c7be6eb86bf86f2 5",
+      "postgres": "62d5578fb608cd98146b0c0d33e872cf7b63b4a8655080137c7be6eb86bf86f2 5"
+    },
+    {
+      "model": "SaleProduct",
+      "rows": 4,
+      "equal": true,
+      "mongo": "d00eb52591cdcf45263070e437f57f26425bc8618167ddafbf8f94578f512d31 4",
+      "postgres": "d00eb52591cdcf45263070e437f57f26425bc8618167ddafbf8f94578f512d31 4"
+    },
+    {
+      "model": "StockAdjustment",
+      "rows": 2,
+      "equal": true,
+      "mongo": "cc3e39c4b7f41d51062a27bdb13adabcdfedfded1c1fef53376ba41cef811f81 2",
+      "postgres": "cc3e39c4b7f41d51062a27bdb13adabcdfedfded1c1fef53376ba41cef811f81 2"
+    },
+    {
+      "model": "StockBatch",
+      "rows": 12,
+      "equal": true,
+      "mongo": "2fa6cc00b12283f8e6a0d6bf7de9b24f8370ee9bf74c8a95f922e3b3e15c337b 12",
+      "postgres": "2fa6cc00b12283f8e6a0d6bf7de9b24f8370ee9bf74c8a95f922e3b3e15c337b 12"
+    },
+    {
+      "model": "StockBatchDraw",
+      "rows": 25,
+      "equal": true,
+      "mongo": "825db4a334947266fe7891abc1f9310ee818901fee2e089f71e81e51b3a3cef9 25",
+      "postgres": "825db4a334947266fe7891abc1f9310ee818901fee2e089f71e81e51b3a3cef9 25"
+    },
+    {
+      "model": "SubscriptionPlan",
+      "rows": 1,
+      "equal": true,
+      "mongo": "39d456ec24236014a10810a114b926c578e223bf486ca066bc9d9bef3fee0bf7 1",
+      "postgres": "39d456ec24236014a10810a114b926c578e223bf486ca066bc9d9bef3fee0bf7 1"
+    },
+    {
+      "model": "SubscriptionPlanVersion",
+      "rows": 1,
+      "equal": true,
+      "mongo": "39d456ec24236014a10810a114b926c578e223bf486ca066bc9d9bef3fee0bf7 1",
+      "postgres": "39d456ec24236014a10810a114b926c578e223bf486ca066bc9d9bef3fee0bf7 1"
+    },
+    {
+      "model": "SupplierBill",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "SupplierPayment",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "Unit",
+      "rows": 42,
+      "equal": true,
+      "mongo": "7a533591cf86fa9cd94c7c3c5c28b4ae05687039fc6c129dca7e2e4f124aab3e 42",
+      "postgres": "7a533591cf86fa9cd94c7c3c5c28b4ae05687039fc6c129dca7e2e4f124aab3e 42"
+    },
+    {
+      "model": "UnitFeeSettings",
+      "rows": 39,
+      "equal": true,
+      "mongo": "4b3cfa9341e6c2c23aca2d5976be90783f3e427747b7a43afafd7df7995c734c 39",
+      "postgres": "4b3cfa9341e6c2c23aca2d5976be90783f3e427747b7a43afafd7df7995c734c 39"
+    },
+    {
+      "model": "UnitType",
+      "rows": 4,
+      "equal": true,
+      "mongo": "0a142fb7a3ade7f7add44c25d601de1ae48e5903c4ed0e5d6ab9d4493907397e 4",
+      "postgres": "0a142fb7a3ade7f7add44c25d601de1ae48e5903c4ed0e5d6ab9d4493907397e 4"
+    },
+    {
+      "model": "UtilityBill",
+      "rows": 0,
+      "equal": true,
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0"
+    },
+    {
+      "model": "UtilityCharge",
+      "rows": 241,
+      "equal": true,
+      "mongo": "c99c4ab4800a132c986daa5413989353193be1fa590d7cfaa4aa1e6417169685 241",
+      "postgres": "c99c4ab4800a132c986daa5413989353193be1fa590d7cfaa4aa1e6417169685 241"
+    },
+    {
+      "model": "UtilityCompany",
+      "rows": 3,
+      "equal": true,
+      "mongo": "5ab66e613f7c587d3495537c9a6f3c5b4411e044e0429af1c7e33fc6a56d2d71 3",
+      "postgres": "5ab66e613f7c587d3495537c9a6f3c5b4411e044e0429af1c7e33fc6a56d2d71 3"
+    },
+    {
+      "model": "WaafiPayTransaction",
+      "rows": 4,
+      "equal": true,
+      "mongo": "62149b816c4d99b7bacfb88adb1fd649dc1fedce1721bf131b5770a88b951ef3 4",
+      "postgres": "62149b816c4d99b7bacfb88adb1fd649dc1fedce1721bf131b5770a88b951ef3 4"
+    }
+  ]
+}

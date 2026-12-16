@@ -11,6 +11,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { judgeExpectedDifferences, type ExpectedDifferencesFile } from "./expected-differences-judge";
+import { addedByExtensionSteps } from "./extensions";
 
 const MAX_DIFF_LINES = Number(process.env.GM_DIFF_LINES || 60);
 
@@ -93,7 +94,16 @@ function main() {
       process.exit(2);
     }
   }
-  const files = [...new Set([...listFiles(left), ...listFiles(right)])].sort();
+  const leftFiles = listFiles(left);
+  const rightFiles = listFiles(right);
+  /*
+   * F3 (./extensions): a step appended after the baseline was recorded writes files the baseline cannot have. They are
+   * ADDED - listed, never compared, never counted as differing - only when the baseline has nothing under the step's
+   * registered directory and the candidate has exactly the files the step registers there. Anything else under it
+   * (a registered file missing, a file not registered) is compared as before, so it differs and the gate fails.
+   */
+  const { added, notes: addedNotes } = addedByExtensionSteps(leftFiles, rightFiles);
+  const files = [...new Set([...leftFiles, ...rightFiles])].filter((f) => !added.has(f)).sort();
   const width = Math.max(...files.map((f) => f.length), 4);
   console.log(`baseline:  ${path.resolve(left)}`);
   console.log(`candidate: ${path.resolve(right)}\n`);
@@ -126,7 +136,14 @@ function main() {
     if (diff.length > MAX_DIFF_LINES) console.log(`… ${diff.length - MAX_DIFF_LINES} more diff lines (GM_DIFF_LINES to show more)`);
   }
   if (note) console.log(`\n${note}`);
-  console.log(`\n${files.length - differing.length}/${files.length} files identical${differing.length ? `; ${differing.length} differ` : ""}.`);
+  if (added.size) {
+    console.log(`\nADDED by a registered appended step (./extensions), absent from the baseline, not compared:`);
+    for (const [f, step] of [...added].sort(([a], [b]) => (a < b ? -1 : 1))) console.log(`  ${f}  (${step})`);
+  }
+  for (const n of addedNotes) console.log(`\nNOT ACCEPTED AS ADDED: ${n}`);
+  console.log(
+    `\n${files.length - differing.length}/${files.length} files identical${differing.length ? `; ${differing.length} differ` : ""}${added.size ? `; ${added.size} added by appended steps` : ""}.`,
+  );
 
   /*
    * THE VERDICT IS THE EXIT CODE, AND THE EXPECTED DIFFERENCES ARE DATA (the owner's standing rule

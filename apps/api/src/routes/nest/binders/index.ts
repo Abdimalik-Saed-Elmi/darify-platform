@@ -1,0 +1,49 @@
+import type express from "express";
+import type { DynamicModule, MiddlewareConsumer } from "@nestjs/common";
+import type { NodeMiddleware } from "./chain";
+
+/**
+ * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
+ *
+ * ../ported-routes.ts is the one composition root of the routes NestJS serves. The areas already ported (facility,
+ * building, person, unit type, unit, company overrides, the business doors, maintenance, the reference lists) keep
+ * their exact place in it: their route lists, :param templates, Module registrations and door chains live in this
+ * directory, one file per area, and the root composes them in the order it always did - the route-stack dump in
+ * docs/docs/findings/P3-F3-parallel-kit/ is identical before and after the split.
+ *
+ * A SLICE THAT PORTS A NEW AREA does not edit the root. It writes `binders/<area>.ts` exporting one AreaBinder and
+ * appends it to APPENDED_BINDERS below, in merge order:
+ *   - `modules()`  the area's Nest Module registrations; the root imports them after every existing one;
+ *   - `bind(ctx)`  the area's bindings: `ctx.gateway.use(undecodableParamOf(chain, templates))` for each :param its
+ *                  legacy router decoded, then `ctx.consumer.apply(chain).forRoutes(...)` for each route - each pair
+ *                  bound EXACTLY ONCE, HEAD not of its own (binders/facility.ts says why). The mount chains are in
+ *                  `ctx.chains`; a chain of its own (a router mount's gate, a route's multer) is
+ *                  `ctx.legacyChain([...ctx.adminChain, gate])`, as business-doors.ts and maintenance.ts build theirs.
+ * The root runs every appended binder after its own bindings, so nothing bound before can move.
+ */
+export type BinderContext = {
+  /** The legacy app's front middleware instances, in its order. */
+  front: readonly express.RequestHandler[];
+  /** The authentication step at the head of each mount's guards (the real authenticate unless a harness passes one). */
+  authn: express.RequestHandler;
+  /** The admin mount's guards and the manager mount's, as their router files apply them. */
+  adminChain: readonly express.RequestHandler[];
+  managerChain: readonly express.RequestHandler[];
+  /** The mount chains the root built - the same instances its own bindings use. */
+  chains: { admin: NodeMiddleware; manager: NodeMiddleware; adminUpload: NodeMiddleware; managerUpload: NodeMiddleware; global: NodeMiddleware };
+  /** A chain of the area's own: `front`, the upload error middleware, then these guards. */
+  legacyChain: (guards: readonly express.RequestHandler[]) => NodeMiddleware;
+  /** The gateway's own Express instance, for the path-less undecodable-:param steps. */
+  gateway: { use: (step: NodeMiddleware) => void };
+  consumer: MiddlewareConsumer;
+};
+
+export type AreaBinder = {
+  /** The area, as plan 02 §3 names its slice (e.g. "M02 invoices"). */
+  area: string;
+  modules: () => DynamicModule[];
+  bind: (ctx: BinderContext) => void;
+};
+
+/** Appended in merge order. Never insert, never reorder. */
+export const APPENDED_BINDERS: readonly AreaBinder[] = [];

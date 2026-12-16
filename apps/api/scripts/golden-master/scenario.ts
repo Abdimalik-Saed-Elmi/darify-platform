@@ -15,8 +15,20 @@ import type { PrismaClient } from "@prisma/client";
 import { createHmac } from "crypto";
 import { desc, type SortRule } from "./canonical";
 import { withSeededRandomBytes, type NetworkGuard } from "./controls";
+import type { Handler } from "./handlers/handler";
+import { accountingHandlers } from "./handlers/accounting";
+import { cashAndBankHandlers } from "./handlers/cash-and-bank";
+import { invoiceHandlers } from "./handlers/invoices";
+import { leaseHandlers } from "./handlers/leases";
+import { ownerInvoiceHandlers } from "./handlers/owner-invoices";
+import { ownerAdminHandlers, ownerProfileHandlers, ownerStatementHandlers } from "./handlers/owners";
+import { ownershipHandlers, unitAssignmentHandlers, unitFeeSettingsHandlers } from "./handlers/ownership";
+import { paymentHandlers } from "./handlers/payments";
+import { tenantHandlers } from "./handlers/tenants";
+import { unitScreenHandlers } from "./handlers/units";
+import { waafiInvoiceHandlers, waafiSettingsHandlers, waafiWebhookHandlers } from "./handlers/waafipay";
+import { EXTENSION_STEPS, registryProblems, stepOutputProblems, type ExtensionContext } from "./extensions";
 
-type Handler = (req: Request, res: Response) => Promise<unknown> | unknown;
 export type Call = { status: number; body: unknown };
 export type Output = {
   file: string;
@@ -24,6 +36,14 @@ export type Output = {
   screen: string;
   value: unknown;
   sorts?: SortRule[];
+  /** F3: set on an output an appended step wrote (./extensions) - its step's directory. */
+  extension?: string;
+};
+
+/** F3: what run.ts is told between the core scenario and the appended steps (./extensions). */
+export type ScenarioHooks = {
+  /** Called once, after the core scenario's last output and before the first appended step - only when a step is registered. */
+  beforeExtensions?: () => Promise<void>;
 };
 
 const PERIOD = { start: "2025-03-01", end: "2025-03-31" } as const;
@@ -54,32 +74,34 @@ const OWNERSHIPS_SORT: SortRule = {
   },
 };
 
-export async function runScenario(db: PrismaClient, log: (m: string) => void, net: NetworkGuard): Promise<Output[]> {
+export async function runScenario(db: PrismaClient, log: (m: string) => void, net: NetworkGuard, hooks: ScenarioHooks = {}): Promise<Output[]> {
+  // F3: every handler comes from its area's file under ./handlers/ (one loader per module, in the order these groups
+  // always loaded them - ./handlers/handler.ts). A slice that ports a handler re-points its area's file, not this one.
   const [{ DEMO_ADMIN_EMAIL, DEMO_COMPANY_EMAIL, DEMO_PHONE }, invoiceCtl, paymentCtl, ownerCtl, accountingCtl] = await Promise.all([
     import("../../src/prisma/demo-company"),
-    import("../../src/controller/admin/financial/InvoiceController"),
-    import("../../src/controller/admin/financial/PaymentController"),
-    import("../../src/controller/admin/owner/OwnerFinanceController"),
-    import("../../src/controller/admin/accounting/AccountingController"),
+    invoiceHandlers(),
+    paymentHandlers(),
+    ownerStatementHandlers(),
+    accountingHandlers(),
   ]);
   const [ownershipCtl, feeCtl, ownerProfileCtl, ownerAdminCtl, unitModule, assignmentCtl, leaseCtl, ownerInvoiceCtl] = await Promise.all([
-    import("../../src/controller/admin/unit/OwnershipController"),
-    import("../../src/controller/admin/owner/UnitFeeSettingsController"),
-    import("../../src/controller/admin/owner/OwnerProfileController"),
-    import("../../src/controller/admin/owner/OwnerController"),
+    ownershipHandlers(),
+    unitFeeSettingsHandlers(),
+    ownerProfileHandlers(),
+    ownerAdminHandlers(),
     // #108: the unit list and unit detail screens are NestJS's (src/areas/core/unit); the Express handlers are deleted.
-    import("./unit-screens"),
-    import("../../src/controller/admin/owner/UnitAssignmentController"),
-    import("../../src/controller/admin/lease/LeaseController"),
-    import("../../src/controller/admin/financial/OwnerInvoiceController"),
+    unitScreenHandlers(),
+    unitAssignmentHandlers(),
+    leaseHandlers(),
+    ownerInvoiceHandlers(),
   ]);
   const [tenantCtl, waafiInvoiceCtl, waafiSettingsCtl, waafiWebhookCtl] = await Promise.all([
-    import("../../src/controller/admin/tenant/TenantController"),
-    import("../../src/controller/admin/financial/WaafiPayInvoiceController"),
-    import("../../src/controller/admin/setting/WaafiIntegrarion"),
-    import("../../src/controller/public/WaafiPayWebhookController"),
+    tenantHandlers(),
+    waafiInvoiceHandlers(),
+    waafiSettingsHandlers(),
+    waafiWebhookHandlers(),
   ]);
-  const accountCtl = await import("../../src/controller/admin/financial/AccountController");
+  const accountCtl = await cashAndBankHandlers();
   // #108 (owner ruling: re-pointed IN THE SAME PR that deletes the Express unit reads, so the screen check never goes
   // dark): the unit list and unit detail screens are answered by the NestJS UnitController, composed as the
   // composition root composes it (kernel split K-C6: platform's currency lookup handed in) - see ./unit-screens.ts.
@@ -879,6 +901,46 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     screen: "none (operator query: the M4 alarm record)",
     value: await postingFailures(db, company.id),
   });
+
+  // ================================================================ appended steps (F3, ./extensions)
+  // Each runs after stage 05, in EXTENSION_STEPS order, and writes only its own directory. Empty list: nothing runs,
+  // nothing is called, and the run is exactly the core scenario's.
+  if (EXTENSION_STEPS.length) {
+    const coreDirs = new Set(outputs.map((o) => o.file.split("/")[0]));
+    const problems = registryProblems(EXTENSION_STEPS, coreDirs);
+    if (problems.length) throw new Error(`golden-master extension registry refused:\n  ${problems.join("\n  ")}`);
+    await hooks.beforeExtensions?.();
+    const ctx: ExtensionContext = {
+      db,
+      log,
+      net,
+      company: { id: company.id },
+      user,
+      call,
+      ok,
+      booksAfter: async () => ({
+        trialBalance: ok(await call(accountingCtl.getTrialBalance as Handler, { query: { asOf: "2025-03-31" } }), "trial balance"),
+        journalLines: await journalLines(db, company.id),
+        cashAndBank: await (async () => {
+          const list = ok(await call(accountCtl.listAccounts as Handler, {}), "cash and bank accounts");
+          const byAccount: Record<string, Call> = { list };
+          const all = await db.account.findMany({ where: { companyId: company.id } });
+          for (const a of [...all].sort((x, y) => (x.code ?? x.name).localeCompare(y.code ?? y.name))) {
+            byAccount[a.code ?? a.name] = ok(await call(accountCtl.getAccountById as Handler, { params: { accountId: a.id } }), "cash and bank account");
+          }
+          return byAccount;
+        })(),
+      }),
+    };
+    for (const step of EXTENSION_STEPS) {
+      log(`  appended step ${step.dir}: ${step.name}`);
+      const { run } = await step.load();
+      const written = await run(ctx);
+      const refused = stepOutputProblems(step, written);
+      if (refused.length) throw new Error(`golden-master appended step refused:\n  ${refused.join("\n  ")}`);
+      for (const o of written) outputs.push({ ...o, file: `${step.dir}/${o.file}`, extension: step.dir });
+    }
+  }
 
   return outputs;
 }

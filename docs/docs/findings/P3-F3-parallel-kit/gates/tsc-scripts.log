@@ -1,0 +1,75 @@
+scripts/m2/fixture-lane.ts(652,5): error TS2353: Object literal may only specify known properties, and 'linkLists' does not exist in type 'FixtureReport'.
+scripts/m2/measure-by-name-band-routes.ts(53,20): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'PathLike'.
+  Type 'null' is not assignable to type 'PathLike'.
+scripts/m2/measure-by-name-band-routes.ts(54,50): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(path: PathOrFileDescriptor, options?: { encoding?: null | undefined; flag?: string | undefined; } | null | undefined): NonSharedBuffer', gave the following error.
+    Argument of type 'string | null' is not assignable to parameter of type 'PathOrFileDescriptor'.
+      Type 'null' is not assignable to type 'PathOrFileDescriptor'.
+  Overload 2 of 3, '(path: PathOrFileDescriptor, options: BufferEncoding | { encoding: BufferEncoding; flag?: string | undefined; }): string', gave the following error.
+    Argument of type 'string | null' is not assignable to parameter of type 'PathOrFileDescriptor'.
+      Type 'null' is not assignable to type 'PathOrFileDescriptor'.
+  Overload 3 of 3, '(path: PathOrFileDescriptor, options?: BufferEncoding | (ObjectEncodingOptions & { flag?: string | undefined; }) | null | undefined): string | NonSharedBuffer', gave the following error.
+    Argument of type 'string | null' is not assignable to parameter of type 'PathOrFileDescriptor'.
+      Type 'null' is not assignable to type 'PathOrFileDescriptor'.
+scripts/m2/measure-missing-relation-sort.ts(146,58): error TS18047: 'planted' is possibly 'null'.
+scripts/m2/measure-utility-company-ids-link-list.ts(62,32): error TS2339: Property '$queryRawUnsafe' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+scripts/m2/probe-helper-arms-live.ts(77,17): error TS2345: Argument of type '{ site: string; helper: "nullOrUnset" | "notTrue" | "nullOrUnsetArms"; callers: string; total: number; matched: number; where: string; }' is not assignable to parameter of type 'never'.
+scripts/m2/probe-helper-arms-live.ts(84,48): error TS2339: Property 'site' does not exist on type 'never'.
+scripts/m2/probe-helper-arms-live.ts(84,69): error TS2339: Property 'helper' does not exist on type 'never'.
+scripts/m2/probe-helper-arms-live.ts(84,100): error TS2339: Property 'matched' does not exist on type 'never'.
+scripts/m2/probe-helper-arms-live.ts(84,116): error TS2339: Property 'total' does not exist on type 'never'.
+scripts/m2/probe-security-26-lease-tenants.ts(53,166): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+scripts/m2/probe-staff-default-building.ts(64,16): error TS2345: Argument of type '{ user: string; reads: number; defaultBuildingTally: Record<string, number>; distinctOrders: any[]; stable: boolean; }' is not assignable to parameter of type 'never'.
+scripts/m2/probe-staff-default-building.ts(66,60): error TS2339: Property 'stable' does not exist on type 'never'.
+scripts/m2/probe-staff-default-building.ts(69,87): error TS2339: Property 'user' does not exist on type 'never'.
+scripts/m2/probe-staff-default-building.ts(69,95): error TS2339: Property 'defaultBuildingTally' does not exist on type 'never'.
+scripts/m2/rejudge-committed-report.ts(57,17): error TS18048: 'found' is possibly 'undefined'.
+scripts/objectid-sweep/probe-expenses-299.ts(69,33): error TS2339: Property '$queryRawUnsafe' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+scripts/objectid-sweep/probe-expenses-299.ts(85,16): error TS2345: Argument of type '{ status: number; total: number | undefined; answeredBuildingId: string | null; matchesMongo: boolean; widenedToCompany: boolean; name: string; buildingId: string; mongoTotal: number; }' is not assignable to parameter of type 'never'.
+scripts/objectid-sweep/probe-expenses-299.ts(98,30): error TS2339: Property 'widenedToCompany' does not exist on type 'never'.
+scripts/objectid-sweep/probe-expenses-299.ts(99,30): error TS2339: Property 'matchesMongo' does not exist on type 'never'.
+scripts/p2/write-comparator/bindings.ts(178,7): error TS2322: Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:request-outside-scope-403": string; "handler:2xx": string; "handler:not-found-404": string; ... 4 more ...; "handler:audit-write-fails-after-row": string; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'Record<string, string>'.
+  Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:request-outside-scope-403"?: undefined; "handler:2xx": string; "handler:not-found-404": string; ... 4 more ...; "handler:audit-write-fails-after-row": string; }' is not assignable to type 'Record<string, string>'.
+    Property '"handler:request-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'string'.
+scripts/p2/write-comparator/bindings.ts(189,7): error TS2322: Type '{ "handler:request-outside-scope-403": Exclusion; "handler:not-found-404": Exclusion; "handler:unit-not-in-building-400": Exclusion; "handler:assignee-not-in-company-400": Exclusion; "handler:unit-assigned": Exclusion; "handler:assignee-assigned": Exclusion; "handler:audit-write-fails-after-row": Exclusion; "guard:a...' is not assignable to type 'Record<string, Exclusion>'.
+  Type '{ "handler:request-outside-scope-403"?: undefined; "handler:not-found-404": Exclusion; "handler:unit-not-in-building-400": Exclusion; "handler:assignee-not-in-company-400": Exclusion; "handler:unit-assigned": Exclusion; "handler:assignee-assigned": Exclusion; "handler:audit-write-fails-after-row": Exclusion; "guard:...' is not assignable to type 'Record<string, Exclusion>'.
+    Property '"handler:request-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'Exclusion'.
+scripts/p2/write-comparator/bindings.ts(206,7): error TS2322: Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:request-outside-scope-403": string; "handler:2xx": string; "handler:not-found-404": string; "handler:audit-write-fails-after-row": string; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'Record<string, string>'.
+  Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:request-outside-scope-403"?: undefined; "handler:2xx": string; "handler:not-found-404": string; "handler:audit-write-fails-after-row": string; }' is not assignable to type 'Record<string, string>'.
+    Property '"handler:request-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'string'.
+scripts/p2/write-comparator/bindings.ts(213,7): error TS2322: Type '{ "handler:request-outside-scope-403": Exclusion; "handler:not-found-404": Exclusion; "handler:audit-write-fails-after-row": Exclusion; "guard:authenticate:CONFIG_ERROR": Exclusion; } | { ...; }' is not assignable to type 'Record<string, Exclusion>'.
+  Type '{ "handler:request-outside-scope-403"?: undefined; "handler:not-found-404": Exclusion; "handler:audit-write-fails-after-row": Exclusion; "guard:authenticate:CONFIG_ERROR": Exclusion; }' is not assignable to type 'Record<string, Exclusion>'.
+    Property '"handler:request-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'Exclusion'.
+scripts/p2/write-comparator/bindings.ts(240,7): error TS2322: Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:building-outside-scope-403": string; "handler:building-not-found-404"?: string | undefined; "handler:2xx": string; "handler:unit-not-in-building-400": string; "handler:unit-assigned": string; "handler:audi...' is not assignable to type 'Record<string, string>'.
+  Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:building-outside-scope-403"?: undefined; "handler:building-not-found-404"?: string | undefined; "handler:2xx": string; "handler:unit-not-in-building-400": string; "handler:unit-assigned": string; "handler:...' is not assignable to type 'Record<string, string>'.
+    Property '"handler:building-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'string'.
+scripts/p2/write-comparator/bindings.ts(249,7): error TS2322: Type '{ "handler:building-outside-scope-403": Exclusion; "handler:building-not-found-404"?: Exclusion | undefined; "handler:unit-not-in-building-400": Exclusion; "handler:unit-assigned": Exclusion; "handler:audit-write-fails-after-row": Exclusion; "guard:authenticate:CONFIG_ERROR": Exclusion; } | { ...; }' is not assignable to type 'Record<string, Exclusion>'.
+  Type '{ "handler:building-outside-scope-403"?: undefined; "handler:building-not-found-404"?: Exclusion | undefined; "handler:unit-not-in-building-400": Exclusion; "handler:unit-assigned": Exclusion; "handler:audit-write-fails-after-row": Exclusion; "guard:authenticate:CONFIG_ERROR": Exclusion; }' is not assignable to type 'Record<string, Exclusion>'.
+    Property '"handler:building-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'Exclusion'.
+scripts/p2/write-comparator/bindings.ts(264,7): error TS2322: Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:building-outside-scope-403": string; "handler:2xx": string; "handler:not-found-404": string; ... 5 more ...; "handler:audit-write-fails-after-row": string; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'Record<string, string>'.
+  Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:building-outside-scope-403"?: undefined; "handler:2xx": string; "handler:not-found-404": string; ... 5 more ...; "handler:audit-write-fails-after-row": string; }' is not assignable to type 'Record<string, string>'.
+    Property '"handler:building-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'string'.
+scripts/p2/write-comparator/bindings.ts(276,7): error TS2322: Type '{ "handler:building-outside-scope-403": Exclusion; "handler:not-found-404": Exclusion; "handler:request-in-another-building-404": Exclusion; "handler:unit-not-in-building-400": Exclusion; ... 4 more ...; "guard:authenticate:CONFIG_ERROR": Exclusion; } | { ...; }' is not assignable to type 'Record<string, Exclusion>'.
+  Type '{ "handler:building-outside-scope-403"?: undefined; "handler:not-found-404": Exclusion; "handler:request-in-another-building-404": Exclusion; "handler:unit-not-in-building-400": Exclusion; ... 4 more ...; "guard:authenticate:CONFIG_ERROR": Exclusion; }' is not assignable to type 'Record<string, Exclusion>'.
+    Property '"handler:building-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'Exclusion'.
+scripts/p2/write-comparator/bindings.ts(294,7): error TS2322: Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:building-outside-scope-403": string; "handler:2xx": string; "handler:not-found-404": string; "handler:request-in-another-building-404": string; "handler:audit-write-fails-after-row": string; } | { ...; } |...' is not assignable to type 'Record<string, string>'.
+  Type '{ "guard:manager-scope:MANAGER_NO_BUILDING": string; "guard:manager-scope:BUILDING_NOT_FOUND": string; "handler:building-outside-scope-403"?: undefined; "handler:2xx": string; "handler:not-found-404": string; "handler:request-in-another-building-404": string; "handler:audit-write-fails-after-row": string; }' is not assignable to type 'Record<string, string>'.
+    Property '"handler:building-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'string'.
+scripts/p2/write-comparator/bindings.ts(302,7): error TS2322: Type '{ "handler:building-outside-scope-403": Exclusion; "handler:not-found-404": Exclusion; "handler:request-in-another-building-404": Exclusion; "handler:audit-write-fails-after-row": Exclusion; "guard:authenticate:CONFIG_ERROR": Exclusion; } | { ...; }' is not assignable to type 'Record<string, Exclusion>'.
+  Type '{ "handler:building-outside-scope-403"?: undefined; "handler:not-found-404": Exclusion; "handler:request-in-another-building-404": Exclusion; "handler:audit-write-fails-after-row": Exclusion; "guard:authenticate:CONFIG_ERROR": Exclusion; }' is not assignable to type 'Record<string, Exclusion>'.
+    Property '"handler:building-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'Exclusion'.
+scripts/p2/write-comparator/bindings.ts(1008,9): error TS2322: Type '{ "guard:manager-scope:MANAGER_NO_BUILDING"?: string | undefined; "guard:manager-scope:BUILDING_NOT_FOUND"?: string | undefined; "handler:unit-outside-scope-403": string; "handler:2xx": string; "handler:no-picture-400": string; "handler:unit-not-found-404": string; "handler:too-large-400": string; "handler:storage-f...' is not assignable to type 'Record<string, string>'.
+  Type '{ "guard:manager-scope:MANAGER_NO_BUILDING"?: string | undefined; "guard:manager-scope:BUILDING_NOT_FOUND"?: string | undefined; "handler:unit-outside-scope-403"?: undefined; "handler:2xx": string; "handler:no-picture-400": string; "handler:unit-not-found-404": string; "handler:too-large-400": string; "handler:stora...' is not assignable to type 'Record<string, string>'.
+    Property '"handler:unit-outside-scope-403"' is incompatible with index signature.
+      Type 'undefined' is not assignable to type 'string'.

@@ -40,6 +40,7 @@ import { buildModelInfo, engineDefaults, FROZEN_NOW_ISO, installClock, installNe
 import { restoreSeed, saveSeed, type SeedMeta } from "./seed-store";
 import { canonicalize, ID_SHADOWING_COLLECTIONS, labelsFromDatabase, type CanonicalReport } from "./canonical";
 import { assertHarnessPostgresUrl, harnessPostgresUrl, labelsFromPostgres, leakCheckPostgres, postgresModule, recreateAndMigrate } from "./local-postgres";
+import { STEP_MANIFEST } from "./extensions";
 
 const argOut = (() => {
   const i = process.argv.indexOf("--out");
@@ -301,12 +302,24 @@ async function main() {
    * the thing this gate has been audited twice to remove.
    */
   assertPinnedEnvHeld();
-  const outputs = await runScenario(app, log, net);
+  const readLabels = () => (pg ? labelsFromPostgres(url, MongoPrisma.dmmf.datamodel.models as never, ID_SHADOWING_COLLECTIONS) : labelsFromDatabase(url));
+  /*
+   * F3: the labels as the CORE scenario left them, read only when an appended step is registered (scenario.ts calls
+   * the hook between stage 05 and the first step). manifest.json's document counts are taken from these, so a step
+   * that creates records does not move manifest.json - one of the 31 core files. With no step registered this is
+   * never read and the run is exactly what it was.
+   */
+  let coreLabels: Awaited<ReturnType<typeof readLabels>> | null = null;
+  const outputs = await runScenario(app, log, net, {
+    beforeExtensions: async () => {
+      coreLabels = await withRealClock(readLabels);
+    },
+  });
 
   // ------------------------------------------------------------ real clock again, then write
   await client.$disconnect();
   (globalThis as { Date: unknown }).Date = RealDate;
-  const labels = pg ? await labelsFromPostgres(url, MongoPrisma.dmmf.datamodel.models as never, ID_SHADOWING_COLLECTIONS) : await labelsFromDatabase(url);
+  const labels = await readLabels();
   fs.rmSync(OUT, { recursive: true, force: true });
   const manifest: {
     frozenNow: string;
@@ -323,7 +336,10 @@ async function main() {
     },
     files: [],
   };
-  for (const o of outputs) for (const r of o.sorts ?? []) manifest.register[r.register] = r.describe;
+  // F3: manifest.json describes the CORE outputs only; each appended step's own files go in its own <dir>/manifest.json.
+  const core = outputs.filter((o) => !o.extension);
+  for (const o of core) for (const r of o.sorts ?? []) manifest.register[r.register] = r.describe;
+  const stepManifests = new Map<string, { register: Record<string, string>; files: typeof manifest.files }>();
   const unknown: string[] = [];
   const labelled = new Set<string>();
   const collectionOf = (label: string) => label.slice(0, label.lastIndexOf("#"));
@@ -331,19 +347,27 @@ async function main() {
   for (const o of outputs) {
     const { json, report } = canonicalize(o.value, labels, o.sorts ?? [], FROZEN_NOW_ISO);
     unknown.push(...report.unknownIds.map((id) => `${o.file}: ${id}`));
-    for (const m of json.matchAll(/\b([A-Za-z][A-Za-z0-9_]*)#\d+\b/g)) if (known.has(m[1])) labelled.add(m[1]);
+    if (!o.extension) for (const m of json.matchAll(/\b([A-Za-z][A-Za-z0-9_]*)#\d+\b/g)) if (known.has(m[1])) labelled.add(m[1]);
     const file = path.join(OUT, o.file);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, json, "utf8");
-    manifest.files.push({ file: o.file, endpoint: o.endpoint, screen: o.screen, register: report });
+    const entry = { file: o.file, endpoint: o.endpoint, screen: o.screen, register: report };
+    if (!o.extension) manifest.files.push(entry);
+    else {
+      const sm = stepManifests.get(o.extension) ?? { register: {}, files: [] };
+      for (const r of o.sorts ?? []) sm.register[r.register] = r.describe;
+      sm.files.push(entry);
+      stepManifests.set(o.extension, sm);
+    }
   }
+  for (const [dir, sm] of stepManifests) fs.writeFileSync(path.join(OUT, dir, STEP_MANIFEST), JSON.stringify(sm, null, 2) + "\n", "utf8");
   // Documents per collection, for every collection whose R1 labels appear in the outputs. compare.ts
   // prints a NOTE when these differ: R1 labels are creation ordinals, so one extra document shifts
   // every later label in that collection and the diff looks much larger than the change. Collections
   // the outputs never reference (a Phase 0 step's new collections, the audit log) are not listed, so
   // a backfill that writes only to them leaves the manifest unchanged.
   const counts = new Map<string, number>();
-  for (const l of labels.values()) counts.set(collectionOf(l), (counts.get(collectionOf(l)) ?? 0) + 1);
+  for (const l of (coreLabels ?? labels).values()) counts.set(collectionOf(l), (counts.get(collectionOf(l)) ?? 0) + 1);
   manifest.documentCounts = Object.fromEntries([...labelled].sort().map((c) => [c, counts.get(c) ?? 0]));
   fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 

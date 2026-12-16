@@ -3,6 +3,7 @@
  * ADR-021, ADR-033, ADR-041). On MongoDB this is the only enforcement of the
  * area boundaries there is. Run alone with: npx vitest run src/architecture
  */
+import { posix as pathPosix } from "path";
 import { describe, expect, it } from "vitest";
 import { AREAS, ruleInvariantFailures } from "./areas";
 import { AREA_REGISTER, OPAQUE_REFERENCE_MODELS, RESERVED_PLACEMENTS } from "./area-register";
@@ -26,6 +27,10 @@ const schemaResult = checkSchema({
 });
 
 const report = (failures: string[]) => (failures.length ? `\n  - ${failures.join("\n  - ")}\n` : "");
+
+/** Phase 3 F3: the NestJS composition root and the directory it was split into, one binder file per area. */
+const PORTED_ROUTES = "src/routes/nest/ported-routes.ts";
+const PORTED_BINDERS = "src/routes/nest/binders";
 
 describe("area rules", () => {
   it("keep every approved and restrictive invariant (ADR-019, ADR-009, ADR-041(c), (d))", () => {
@@ -131,7 +136,11 @@ describe("code dependencies between areas", () => {
   });
 
   it("checks most production files; the rest are composition roots or not yet mapped", () => {
-    const roots = codeResult.unmappedFiles.filter((p) => isCompositionRoot(p)).length;
+    // Phase 3 F3: src/routes/nest/binders/** IS src/routes/nest/ported-routes.ts, split one file per area so that three
+    // workers porting money slices stop editing one file. It is one composition root in several files, so it is counted
+    // once, as the file it was - and the next test holds that nothing but that root (and the binders themselves) imports
+    // a binder, so the directory cannot become a door of its own.
+    const roots = new Set(codeResult.unmappedFiles.filter((p) => isCompositionRoot(p)).map((p) => (p.startsWith(`${PORTED_BINDERS}/`) ? PORTED_ROUTES : p))).size;
     // Coverage summary, printed for the report. Not an assertion on exact counts.
     console.info(
       `[architecture] files: ${files.length}, mapped: ${codeResult.mappedFiles.length} ${JSON.stringify(codeResult.filesByArea)}, ` +
@@ -183,6 +192,30 @@ describe("code dependencies between areas", () => {
     // And the original comparison stays, because it is still true and costs nothing.
     expect(codeResult.mappedFiles.length).toBeGreaterThan(codeResult.unmappedFiles.length);
   });
+
+  it("F3: a binder under src/routes/nest/binders/ is imported only by ported-routes.ts and by other binders", () => {
+    const binders = files.filter((f) => f.path.startsWith(`${PORTED_BINDERS}/`));
+    expect(binders.length, "the binder directory is gone - fold this test and the count above back").toBeGreaterThan(0);
+    const resolveSpec = (spec: string, from: string): string | null => {
+      if (spec.startsWith("@/")) return `src/${spec.slice(2)}`;
+      if (spec.startsWith(".")) return pathPosix.normalize(pathPosix.join(pathPosix.dirname(from), spec));
+      return null;
+    };
+    const importers = files
+      // Only a file that names "binders" can import one; parsing every file costs seconds for nothing.
+      .filter((f) => f.path !== PORTED_ROUTES && !f.path.startsWith(`${PORTED_BINDERS}/`) && f.text.includes("binders"))
+      .flatMap((f) =>
+        analyseSource(f.path, f.text, new Map())
+          .imports.filter((i) => {
+            const target = resolveSpec(i.spec, f.path);
+            return target !== null && (target === PORTED_BINDERS || target.startsWith(`${PORTED_BINDERS}/`));
+          })
+          .map((i) => `${f.path}:${i.line} imports ${i.spec}`),
+      );
+    expect(importers, importers.join("\n")).toEqual([]);
+    // and the root does import them - the count above folds a directory that is really part of it
+    expect(files.find((f) => f.path === PORTED_ROUTES)?.text).toMatch(/from "\.\/binders/);
+  }, 60_000);
 });
 
 describe("brief 8 B: assoc code on disk reads only core and platform", () => {
