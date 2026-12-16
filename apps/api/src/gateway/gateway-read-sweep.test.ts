@@ -220,6 +220,12 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/pm/buildings/:buildingId/attachments",
       "/api/v1/admin/pos/products/categories",
       "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      // #194: the five sales title-chain and inventory-item reads - the rules, a Unit's chain, a chain, its completeness, a Unit's inventory periods (sales-title-handover.test.ts).
+      "/api/v1/admin/sales/title/chains/:chainId",
+      "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "/api/v1/admin/sales/title/rules",
+      "/api/v1/admin/sales/title/units/:unitId/chain",
+      "/api/v1/admin/sales/units/:unitId/inventory-items",
       "/api/v1/admin/suppliers",
       // #105: the four unit-type reads, both mounts (unit-types-handover.test.ts).
       "/api/v1/admin/unit-types",
@@ -274,8 +280,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     // #104: the four facility reads NestJS serves left the legacy app's router (the first test holds them to the 452);
     // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads; #110: and the three
     // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads;
-    // #189: and the ten reference-list reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10);
+    // #189: and the ten reference-list reads; #194: and the five sales title-chain and inventory-item reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });
