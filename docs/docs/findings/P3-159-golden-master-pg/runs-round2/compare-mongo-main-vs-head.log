@@ -1,0 +1,58 @@
+baseline:  C:\dev\w159-out\g159-mongo-main
+candidate: C:\dev\w159-out\g159-mongo-b
+
+file                                                            sha256 (baseline)                                                 result
+00-setup/actions.json                                           8275d96c3d4bf15bae9d43c56550fdac69e4618918b0cad27522f9fb6c2696bf  identical
+01-invoice-generation/auto-generate.json                        abcd65a884be682b080257fd59cc5d45b87d08948e09606e5ea6a7d3ef663826  identical
+01-invoice-generation/bulk-generate.json                        bb2c2fa33db686f24faac03ea1d5844c78b08f2dc4897c29c02c462d2003362f  identical
+01-invoice-generation/bulk-preview.json                         ca3eb21c5b232b6f73672a73309860a4130852f984c18ac57c53fd4cf8938b0e  identical
+01-invoice-generation/invoice-delete-m9-probe.json              921d57e9b0eca9cbb3b538c0ff483ed1ebd093b2382dd72c1af2ff681499eca2  identical
+01-invoice-generation/invoice-details-2025-03.json              4541f5a2c2535befe98bddbbc4daece4e0d4501e296690d74d998c35297bce0e  identical
+01-invoice-generation/invoice-list-2025-03.json                 de9e45fcada0de01d5d19671d79f57cf8fbc18114bfea0daf6916aa1980d390f  identical
+01-invoice-generation/manual-invoice.json                       7763f323a9339127e1412661796d967cad4d69ef0aa5bad52b476fdb278c988a  identical
+02-payment-allocation/cancellation.json                         66786cc00ecc63e3f383d2574932b82dfb95176945b3a6d8fa31223dc47e2867  identical
+02-payment-allocation/invoices-after.json                       1ff5a57bac31557b1b97a566757f1eb09621090bd761fb77c10773d50c4f93f7  identical
+02-payment-allocation/owner-invoice-payment-cancel.json         1bc2ba6bd7e704c9693f4bb1c56a9875368ac86e287bafa3cacf2d2b0978ac69  identical
+02-payment-allocation/owner-invoices-2025-03.json               227dfc0269788e3097aa61d66e67549a33e13293614505dcec48bbf582c51e12  identical
+02-payment-allocation/payments.json                             63bb741be6742cb2bfd190607772646fdda2ad78b473b50c420afb29f95f4e91  identical
+02-payment-allocation/transcript.json                           f7ddb3aba695c89f7942ff34c2edbba2be042114f3e130bfce05806da9f36417  identical
+02-payment-allocation/waafipay-m1-probes.json                   10dfef97a0460e62395e87e322c0568f17db2b9f2e53b850062693df504aa9e9  identical
+02-payment-allocation/waafipay.json                             4fd36689da38413617557cc931d361e0ac9f87068e653ffada56337cb5bb558d  identical
+03-owner-statement/owner-abdikarim-ledger.json                  479ddcd2bc3a7bc3764a99a98b14dcbcc78a726529eaea51ccb7ae8643136d6f  identical
+03-owner-statement/owner-abdirahman-ledger.json                 9e0ea8997e5f8a6d2cbb5a82a8bc7aec87091b1c892752830ad94f6773d6a659  identical
+03-owner-statement/owner-fadumo-ledger.json                     f0f6440e3dbb4038f4cff20389905fccc142a2fdc0d7b96414081707405e576d  identical
+03-owner-statement/owner-khadija-ledger.json                    413c182dcd5e6fdf853492b75008bbf7467d4454a2b5086c18d28f92b0967032  identical
+03-owner-statement/owner-mohamed-ledger.json                    c6008130b171f4127fe5414faf4be4fa6a989fd0cc3b39f7db1bd4bff381d715  identical
+03-owner-statement/owner-nimco-ledger.json                      f9cc13f13ed204682f4b6ee80e6920c9a9db2f9fe3c503b29695b7481285ef0e  identical
+04-trial-balance/books-health-check.json                        d61d70a7afcc3cfc5c2b55344ba9726230e7c39ac9928d8b5d2b49375a1e4ed5  identical
+04-trial-balance/cash-and-bank.json                             e9b63f075c74114e3b72a7ab0c06f84b3c16d01733e8da35b24e23712af82c5f  identical
+04-trial-balance/journal-lines.json                             b1605874457da27faf741f05dcd710d334d3e46a6b76926d6c1450fb767b654f  identical
+04-trial-balance/trial-balance-2025-02-28.json                  a7324c51766dd55af9cdff428ba7bf6fb256d362ec25e82fc8c75525fccf93c2  identical
+04-trial-balance/trial-balance-2025-03-31.json                  dfaa9ab2ed8757a645ca94c8d6e9917cc3e6c45d28c8263759abfa308e7ccec8  identical
+05-alarms/posting-failures.json                                 9d2539f6ba07925a12d7f0450d347971261941635a661c59946419023af6c22a  identical
+05-unit-and-owner-screens/owner-profiles-stored-occupancy.json  8fff45230c93cdc6179e0ca00cf3d299bc571626ad8e40ba052cb0928bb60fda  identical
+05-unit-and-owner-screens/units-and-owner-units.json            a74bba7de7f82b04d2d38202a1624bfc8ba7aa5398e67cee8946a64ea939cf60  identical
+manifest.json                                                   a86b99c37dbce27f0e3493d2a490b6ce2dd478ea9524328947de3c0f9cd08809  DIFFERS (candidate b197896c8acbb0f1…)
+
+=== manifest.json ===  (- baseline, + candidate)
+@@ line 9 @@
+    "register": {
+      "R1": "ObjectIds -> <collection>#<n>, n = creation ordinal (rank by _id) within the collection; also inside strings",
+      "R2": "createdAt/updatedAt written by the harness (>= frozenNow) -> t#<rank> among those stamps in the file; earlier stamps raw",
++     "R5": "GET /owners/:ownerId orders Ownerships by startDate desc only (OwnerController.ts:199). Asserted; ties are ordered by Building name, Unit number, endDate, occupancyType",
+      "R3": "GET /invoices sorts by invoiceDate desc only (InvoiceController.ts:255). Asserted; rows tying on invoiceDate are ordered by Building name, Unit number, periodStartDate",
+      "R4": "GET /owners/:ownerId/ledger orders Ownerships by startDate desc only (OwnerFinanceController.ts:225). Asserted; ties are ordered by Building name, Unit number"
+    },
+@@ line 35 @@
+          "unknownIds": [],
+          "auditStamps": 84,
+          "rawStamps": 0,
+-         "sorts": [],
++         "sorts": [
++           "R5 *.body.data.ownerships (6 array(s))"
++         ],
+          "providerRefs": 0
+        }
+      },
+
+30/31 files identical; 1 differ.

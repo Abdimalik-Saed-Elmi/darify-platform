@@ -1,0 +1,459 @@
+{
+  "frozenNow": "2025-03-18T09:00:00.000Z",
+  "seeds": {
+    "mathRandom": 1592590337,
+    "randomInt": 1592590338,
+    "randomUUID": 1592590339,
+    "randomBytes": 1592590340
+  },
+  "register": {
+    "R1": "ObjectIds -> <collection>#<n>, n = creation ordinal (rank by _id) within the collection; also inside strings",
+    "R2": "createdAt/updatedAt written by the harness (>= frozenNow) -> t#<rank> among those stamps in the file; earlier stamps raw",
+    "R5": "GET /owners/:ownerId orders Ownerships by startDate desc only (OwnerController.ts:199). Asserted; ties are ordered by Building name, Unit number, endDate, occupancyType",
+    "R3": "GET /invoices sorts by invoiceDate desc only (InvoiceController.ts:255). Asserted; rows tying on invoiceDate are ordered by Building name, Unit number, periodStartDate",
+    "R4": "GET /owners/:ownerId/ledger orders Ownerships by startDate desc only (OwnerFinanceController.ts:225). Asserted; ties are ordered by Building name, Unit number"
+  },
+  "files": [
+    {
+      "file": "00-setup/actions.json",
+      "endpoint": "POST /units/:unitId/ownerships, PUT /units/:unitId/fee-settings, PUT /owners/:ownerId/units/:unitId/service-charge, POST /tenants, POST /units/:unitId/leases",
+      "screen": "Unit > Ownership, Unit > Fee settings, Owner profile > Units (service charge), Tenants > New, Unit > New lease",
+      "register": {
+        "idLabels": 23,
+        "unknownIds": [],
+        "auditStamps": 14,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "05-unit-and-owner-screens/owner-profiles-stored-occupancy.json",
+      "endpoint": "GET /api/v1/admin/owners/:ownerId (every Owner), read before any occupancy reconcile",
+      "screen": "Owner profile header and Ownerships (stored Ownership.occupancyType, Unit fields)",
+      "register": {
+        "idLabels": 94,
+        "unknownIds": [],
+        "auditStamps": 84,
+        "rawStamps": 0,
+        "sorts": [
+          "R5 *.body.data.ownerships (6 array(s))"
+        ],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "05-unit-and-owner-screens/units-and-owner-units.json",
+      "endpoint": "GET /units, /units/:unitId, /units/:unitId/fee-settings, /units/:unitId/assignment, /owners/:ownerId/units, /owners/:ownerId/summary, /unit-assignments",
+      "screen": "Units list and detail, Fee settings, Unit assignment, Owner profile > Units and summary (rents, Management Charge rate and source, occupancy)",
+      "register": {
+        "idLabels": 276,
+        "unknownIds": [],
+        "auditStamps": 181,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "01-invoice-generation/manual-invoice.json",
+      "endpoint": "POST /api/v1/admin/financial/invoices (request recorded), then the same period again, then GET /invoices/:invoiceId",
+      "screen": "Invoices > New Invoice (manual), its duplicate-period refusal, and the invoice detail",
+      "register": {
+        "idLabels": 6,
+        "unknownIds": [],
+        "auditStamps": 1,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "01-invoice-generation/bulk-preview.json",
+      "endpoint": "GET /api/v1/admin/financial/invoices/bulk-generate/preview?periodStart=2025-03-01&periodEnd=2025-03-31",
+      "screen": "Invoices > Bulk generate (preview table)",
+      "register": {
+        "idLabels": 106,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "01-invoice-generation/bulk-generate.json",
+      "endpoint": "POST /api/v1/admin/financial/invoices/bulk-generate",
+      "screen": "Invoices > Bulk generate (Generate button); request body recorded alongside",
+      "register": {
+        "idLabels": 25,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "01-invoice-generation/auto-generate.json",
+      "endpoint": "POST /api/v1/admin/financial/invoices/auto-generate",
+      "screen": "Invoices > Auto-generate (same service as the auto-generate-invoices job)",
+      "register": {
+        "idLabels": 0,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "01-invoice-generation/invoice-list-2025-03.json",
+      "endpoint": "GET /api/v1/admin/financial/invoices?month=3&year=2025&limit=100",
+      "screen": "Invoices list, March 2025",
+      "register": {
+        "idLabels": 136,
+        "unknownIds": [],
+        "auditStamps": 33,
+        "rawStamps": 0,
+        "sorts": [
+          "R3 body.data (1 array(s))"
+        ],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "01-invoice-generation/invoice-details-2025-03.json",
+      "endpoint": "GET /api/v1/admin/financial/invoices/:invoiceId (one per March invoice, keyed Building|Unit)",
+      "screen": "Invoice detail drawer and the invoice PDF (drawn in the browser from this data)",
+      "register": {
+        "idLabels": 136,
+        "unknownIds": [],
+        "auditStamps": 33,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "02-payment-allocation/cancellation.json",
+      "endpoint": "POST /api/v1/admin/financial/payments/:paymentId/cancel (request, status and body of each step)",
+      "screen": "Payment detail > Cancel payment (by Reversal)",
+      "register": {
+        "idLabels": 4,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "02-payment-allocation/waafipay.json",
+      "endpoint": "PUT /settings/waafipay, POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi, POST /api/v1/webhooks/waafipay/callback, POST /api/v1/admin/financial/payments/:paymentId/refund-waafi, GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId; plus every call the app made to the (simulated) WaafiPay API",
+      "screen": "Settings > WaafiPay; Invoice > Pay with WaafiPay; the provider's callback; Payment > Refund WaafiPay",
+      "register": {
+        "idLabels": 15,
+        "unknownIds": [],
+        "auditStamps": 6,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 2
+      }
+    },
+    {
+      "file": "02-payment-allocation/transcript.json",
+      "endpoint": "POST /api/v1/admin/financial/payments and POST /api/v1/admin/financial/payments/bulk (request, status and body of each scripted step)",
+      "screen": "Record Payment dialog and Bulk record payments",
+      "register": {
+        "idLabels": 116,
+        "unknownIds": [],
+        "auditStamps": 22,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "02-payment-allocation/payments.json",
+      "endpoint": "GET /api/v1/admin/financial/payments/:paymentId and GET …/payments/:paymentId/receipt-context (in creation order)",
+      "screen": "Payment detail, and the rent receipt PDF / SMS / email (drawn from receipt-context)",
+      "register": {
+        "idLabels": 123,
+        "unknownIds": [],
+        "auditStamps": 26,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "02-payment-allocation/invoices-after.json",
+      "endpoint": "GET /api/v1/admin/financial/invoices/:invoiceId for every invoice the script paid (keyed Building|Unit|month)",
+      "screen": "Invoice detail after payment (status, balance, per-charge collected split)",
+      "register": {
+        "idLabels": 121,
+        "unknownIds": [],
+        "auditStamps": 67,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "02-payment-allocation/owner-invoices-2025-03.json",
+      "endpoint": "GET /financial/owner-invoices/draft?ownerId&month (every Owner), GET …/generate/preview, POST …/generate, POST /financial/owner-invoices (Khadija, by hand), GET …/owner-invoices/:id",
+      "screen": "Owner Invoices: draft lines (rate, rate source), Generate, New Owner Invoice, invoice detail and PDF data",
+      "register": {
+        "idLabels": 101,
+        "unknownIds": [],
+        "auditStamps": 6,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "02-payment-allocation/owner-invoice-payment-cancel.json",
+      "endpoint": "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId, POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel (twice), GET /api/v1/admin/financial/owner-invoice-payments/:paymentId, GET /financial/owner-invoices/:id",
+      "screen": "Owner Invoice > Payments > Cancel (a payment taken from the Owner's balance)",
+      "register": {
+        "idLabels": 40,
+        "unknownIds": [],
+        "auditStamps": 2,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "02-payment-allocation/waafipay-m1-probes.json",
+      "endpoint": "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi, POST /api/v1/webhooks/waafipay/callback, POST /api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId; then GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId, GET /invoices/:id and GET /payments/:id for each probe",
+      "screen": "Invoice > Pay with WaafiPay; the provider's callback; Cancel WaafiPay attempt",
+      "register": {
+        "idLabels": 17,
+        "unknownIds": [],
+        "auditStamps": 8,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "01-invoice-generation/invoice-delete-m9-probe.json",
+      "endpoint": "POST /financial/invoices, DELETE /financial/invoices/:invoiceId, GET /invoices/:id, POST /invoices/:id/cancel, GET /invoices/:id",
+      "screen": "Invoice detail > Delete permanently (HardDeleteConfirmDialog), then Cancel invoice",
+      "register": {
+        "idLabels": 6,
+        "unknownIds": [],
+        "auditStamps": 2,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "03-owner-statement/owner-abdikarim-ledger.json",
+      "endpoint": "GET /api/v1/admin/owners/:ownerId/ledger?page=N&limit=200&includeOwnerships=true (every page)",
+      "screen": "Owner profile > Ledger (the owner statement as delivered today; it has no period filter)",
+      "register": {
+        "idLabels": 45,
+        "unknownIds": [],
+        "auditStamps": 18,
+        "rawStamps": 0,
+        "sorts": [
+          "R4 *.body.data.ownerships (1 array(s))"
+        ],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "03-owner-statement/owner-abdirahman-ledger.json",
+      "endpoint": "GET /api/v1/admin/owners/:ownerId/ledger?page=N&limit=200&includeOwnerships=true (every page)",
+      "screen": "Owner profile > Ledger (the owner statement as delivered today; it has no period filter)",
+      "register": {
+        "idLabels": 215,
+        "unknownIds": [],
+        "auditStamps": 125,
+        "rawStamps": 0,
+        "sorts": [
+          "R4 *.body.data.ownerships (1 array(s))"
+        ],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "03-owner-statement/owner-fadumo-ledger.json",
+      "endpoint": "GET /api/v1/admin/owners/:ownerId/ledger?page=N&limit=200&includeOwnerships=true (every page)",
+      "screen": "Owner profile > Ledger (the owner statement as delivered today; it has no period filter)",
+      "register": {
+        "idLabels": 84,
+        "unknownIds": [],
+        "auditStamps": 38,
+        "rawStamps": 0,
+        "sorts": [
+          "R4 *.body.data.ownerships (1 array(s))"
+        ],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "03-owner-statement/owner-khadija-ledger.json",
+      "endpoint": "GET /api/v1/admin/owners/:ownerId/ledger?page=N&limit=200&includeOwnerships=true (every page)",
+      "screen": "Owner profile > Ledger (the owner statement as delivered today; it has no period filter)",
+      "register": {
+        "idLabels": 58,
+        "unknownIds": [],
+        "auditStamps": 19,
+        "rawStamps": 0,
+        "sorts": [
+          "R4 *.body.data.ownerships (1 array(s))"
+        ],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "03-owner-statement/owner-mohamed-ledger.json",
+      "endpoint": "GET /api/v1/admin/owners/:ownerId/ledger?page=N&limit=200&includeOwnerships=true (every page)",
+      "screen": "Owner profile > Ledger (the owner statement as delivered today; it has no period filter)",
+      "register": {
+        "idLabels": 58,
+        "unknownIds": [],
+        "auditStamps": 28,
+        "rawStamps": 0,
+        "sorts": [
+          "R4 *.body.data.ownerships (1 array(s))"
+        ],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "03-owner-statement/owner-nimco-ledger.json",
+      "endpoint": "GET /api/v1/admin/owners/:ownerId/ledger?page=N&limit=200&includeOwnerships=true (every page)",
+      "screen": "Owner profile > Ledger (the owner statement as delivered today; it has no period filter)",
+      "register": {
+        "idLabels": 25,
+        "unknownIds": [],
+        "auditStamps": 10,
+        "rawStamps": 0,
+        "sorts": [
+          "R4 *.body.data.ownerships (1 array(s))"
+        ],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "04-trial-balance/trial-balance-2025-02-28.json",
+      "endpoint": "GET /api/v1/admin/accounting/reports/trial-balance?asOf=2025-02-28",
+      "screen": "Accounting > Account balances (Trial Balance)",
+      "register": {
+        "idLabels": 36,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "04-trial-balance/trial-balance-2025-03-31.json",
+      "endpoint": "GET /api/v1/admin/accounting/reports/trial-balance?asOf=2025-03-31",
+      "screen": "Accounting > Account balances (Trial Balance)",
+      "register": {
+        "idLabels": 37,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "04-trial-balance/books-health-check.json",
+      "endpoint": "GET /api/v1/admin/accounting/reports/health-check",
+      "screen": "Accounting > Books health check (ledger against Owner Ledger, Cash & Bank, stock, receivables)",
+      "register": {
+        "idLabels": 18,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "04-trial-balance/cash-and-bank.json",
+      "endpoint": "GET /api/v1/admin/financial/accounts, GET /api/v1/admin/financial/accounts/:accountId (every account; latest 50 movements, createdAt desc)",
+      "screen": "Financial > Cash & Bank: account balances and each account's movements",
+      "register": {
+        "idLabels": 358,
+        "unknownIds": [],
+        "auditStamps": 186,
+        "rawStamps": 1,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "04-trial-balance/journal-lines.json",
+      "endpoint": "(database read) JournalEntry + JournalLine for the Company; what the trial balance, ledger account history and journal screens are drawn from",
+      "screen": "Accounting > Ledger account history / Journal entry detail (one row per journal line)",
+      "register": {
+        "idLabels": 372,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "05-alarms/posting-failures.json",
+      "endpoint": "(database read) PostingFailure for the Company, in creation order; what the operator's alarm query returns",
+      "screen": "none (operator query: the M4 alarm record)",
+      "register": {
+        "idLabels": 0,
+        "unknownIds": [],
+        "auditStamps": 0,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    }
+  ],
+  "documentCounts": {
+    "Account": 4,
+    "AccountTransaction": 198,
+    "BankDeposit": 3,
+    "Building": 3,
+    "BulkUtilityBill": 18,
+    "BulkUtilityBillPayment": 12,
+    "Expense": 20,
+    "FinancialPayment": 113,
+    "InventoryUsage": 4,
+    "Invoice": 127,
+    "JournalEntry": 382,
+    "Lease": 34,
+    "LeaseTenant": 34,
+    "LedgerAccount": 36,
+    "OwnerInvoice": 24,
+    "OwnerInvoiceLine": 155,
+    "OwnerInvoicePayment": 8,
+    "OwnerLedgerTransaction": 228,
+    "Ownership": 43,
+    "PaymentMethod": 5,
+    "PayrollLine": 15,
+    "PosSale": 10,
+    "PosTenantPayment": 2,
+    "SalaryAdvance": 1,
+    "StockAdjustment": 2,
+    "StockBatch": 12,
+    "Tenant": 34,
+    "Unit": 42,
+    "UnitFeeSettings": 39,
+    "UnitType": 4,
+    "User": 12,
+    "books_repost_guards": 1,
+    "waafipay_transactions": 4
+  }
+}

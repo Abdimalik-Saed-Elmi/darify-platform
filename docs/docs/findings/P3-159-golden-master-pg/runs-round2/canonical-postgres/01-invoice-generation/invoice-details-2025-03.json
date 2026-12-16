@@ -1,0 +1,3206 @@
+{
+  "Bakara Plaza|101": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 518.2,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 81.2,
+          "RENT": 420,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 12
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#6",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 81.2,
+        "id": "Invoice#98",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000098",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-008",
+          "id": "Lease#8",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#8",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 420,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 420,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Liban Ahmed Egal",
+          "id": "Tenant#8"
+        },
+        "tenantId": "Tenant#8",
+        "totalAmount": 518.2,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#21",
+          "unitNumber": "101"
+        },
+        "unitId": "Unit#21",
+        "updatedAt": "t#6",
+        "utilityCharges": [
+          {
+            "amount": 81.2,
+            "currentReading": 792,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 589,
+            "type": "ELECTRICITY",
+            "unitsUsed": 203
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 12,
+            "currentReading": 25,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 17,
+            "type": "WATER",
+            "unitsUsed": 8
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 12
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|102": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 524.9,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 86.4,
+          "RENT": 420,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 13.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#7",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 86.4,
+        "id": "Invoice#99",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000099",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-019",
+          "id": "Lease#19",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#19",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 420,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 420,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Hamdi Farah Yusuf",
+          "id": "Tenant#19"
+        },
+        "tenantId": "Tenant#19",
+        "totalAmount": 524.9,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#22",
+          "unitNumber": "102"
+        },
+        "unitId": "Unit#22",
+        "updatedAt": "t#7",
+        "utilityCharges": [
+          {
+            "amount": 86.4,
+            "currentReading": 841,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 625,
+            "type": "ELECTRICITY",
+            "unitsUsed": 216
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 13.5,
+            "currentReading": 28,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 19,
+            "type": "WATER",
+            "unitsUsed": 9
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 13.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|103": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 531.6,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 91.6,
+          "RENT": 420,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 15
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#8",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 91.6,
+        "id": "Invoice#100",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000100",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-020",
+          "id": "Lease#20",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#20",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 420,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 420,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Said Mohamed Abdille",
+          "id": "Tenant#20"
+        },
+        "tenantId": "Tenant#20",
+        "totalAmount": 531.6,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#23",
+          "unitNumber": "103"
+        },
+        "unitId": "Unit#23",
+        "updatedAt": "t#8",
+        "utilityCharges": [
+          {
+            "amount": 91.6,
+            "currentReading": 890,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 661,
+            "type": "ELECTRICITY",
+            "unitsUsed": 229
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 15,
+            "currentReading": 31,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 21,
+            "type": "WATER",
+            "unitsUsed": 10
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 15
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|201": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 541.9,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 60.4,
+          "RENT": 460,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 16.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#9",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 60.4,
+        "id": "Invoice#101",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000101",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-029",
+          "id": "Lease#29",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#29",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 460,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 460,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Ifrah Osman Dahir",
+          "id": "Tenant#29"
+        },
+        "tenantId": "Tenant#29",
+        "totalAmount": 541.9,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#25",
+          "unitNumber": "201"
+        },
+        "unitId": "Unit#25",
+        "updatedAt": "t#9",
+        "utilityCharges": [
+          {
+            "amount": 60.4,
+            "currentReading": 305,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 154,
+            "type": "ELECTRICITY",
+            "unitsUsed": 151
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 16.5,
+            "currentReading": 20,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 9,
+            "type": "WATER",
+            "unitsUsed": 11
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 16.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|202": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 542.6,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 65.6,
+          "RENT": 460,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 12
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#10",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 65.6,
+        "id": "Invoice#102",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000102",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-031",
+          "id": "Lease#31",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#31",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 460,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 460,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Muna Hassan Ali",
+          "id": "Tenant#31"
+        },
+        "tenantId": "Tenant#31",
+        "totalAmount": 542.6,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#26",
+          "unitNumber": "202"
+        },
+        "unitId": "Unit#26",
+        "updatedAt": "t#10",
+        "utilityCharges": [
+          {
+            "amount": 65.6,
+            "currentReading": 336,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 172,
+            "type": "ELECTRICITY",
+            "unitsUsed": 164
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 12,
+            "currentReading": 18,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 10,
+            "type": "WATER",
+            "unitsUsed": 8
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 12
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|203": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 549.3,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 70.8,
+          "RENT": 460,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 13.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#11",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 70.8,
+        "id": "Invoice#103",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000103",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-021",
+          "id": "Lease#21",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#21",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 460,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 460,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Abdinasir Ahmed Elmi",
+          "id": "Tenant#21"
+        },
+        "tenantId": "Tenant#21",
+        "totalAmount": 549.3,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#27",
+          "unitNumber": "203"
+        },
+        "unitId": "Unit#27",
+        "updatedAt": "t#11",
+        "utilityCharges": [
+          {
+            "amount": 70.8,
+            "currentReading": 550,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 373,
+            "type": "ELECTRICITY",
+            "unitsUsed": 177
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 13.5,
+            "currentReading": 30,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 21,
+            "type": "WATER",
+            "unitsUsed": 9
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 13.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|G01": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 565.4,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 60.4,
+          "RENT": 500,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#2",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 60.4,
+        "id": "Invoice#94",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000094",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-006",
+          "id": "Lease#6",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#6",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 500,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 500,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Bashir Mohamed Yusuf",
+          "id": "Tenant#6"
+        },
+        "tenantId": "Tenant#6",
+        "totalAmount": 565.4,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#17",
+          "unitNumber": "G01"
+        },
+        "unitId": "Unit#17",
+        "updatedAt": "t#2",
+        "utilityCharges": [
+          {
+            "amount": 60.4,
+            "currentReading": 596,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 445,
+            "type": "ELECTRICITY",
+            "unitsUsed": 151
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|G02": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 570.6,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 65.6,
+          "RENT": 500,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#3",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 65.6,
+        "id": "Invoice#95",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000095",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-007",
+          "id": "Lease#7",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#7",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 500,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 500,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Hawa Abdullahi Hussein",
+          "id": "Tenant#7"
+        },
+        "tenantId": "Tenant#7",
+        "totalAmount": 570.6,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#18",
+          "unitNumber": "G02"
+        },
+        "unitId": "Unit#18",
+        "updatedAt": "t#3",
+        "utilityCharges": [
+          {
+            "amount": 65.6,
+            "currentReading": 645,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 481,
+            "type": "ELECTRICITY",
+            "unitsUsed": 164
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|G03": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 625.8,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 70.8,
+          "RENT": 550,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#4",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 70.8,
+        "id": "Invoice#96",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000096",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-017",
+          "id": "Lease#17",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#17",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 550,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 550,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Ayaan Abdi Mohamud",
+          "id": "Tenant#17"
+        },
+        "tenantId": "Tenant#17",
+        "totalAmount": 625.8,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#19",
+          "unitNumber": "G03"
+        },
+        "unitId": "Unit#19",
+        "updatedAt": "t#4",
+        "utilityCharges": [
+          {
+            "amount": 70.8,
+            "currentReading": 694,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 517,
+            "type": "ELECTRICITY",
+            "unitsUsed": 177
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Bakara Plaza|G04": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 631,
+        "buildingId": "Building#2",
+        "charges": {
+          "ELECTRICITY": 76,
+          "RENT": 550,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#5",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 76,
+        "id": "Invoice#97",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000097",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-018",
+          "id": "Lease#18",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#18",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 550,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 550,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Abdikadir Osman Ali",
+          "id": "Tenant#18"
+        },
+        "tenantId": "Tenant#18",
+        "totalAmount": 631,
+        "unit": {
+          "building": {
+            "id": "Building#2",
+            "name": "Bakara Plaza"
+          },
+          "id": "Unit#20",
+          "unitNumber": "G04"
+        },
+        "unitId": "Unit#20",
+        "updatedAt": "t#5",
+        "utilityCharges": [
+          {
+            "amount": 76,
+            "currentReading": 743,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 553,
+            "type": "ELECTRICITY",
+            "unitsUsed": 190
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|101": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 446,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 76,
+          "RENT": 350,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 15
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#12",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 76,
+        "id": "Invoice#104",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000104",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-001",
+          "id": "Lease#1",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#1",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 350,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 350,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": "hodan.tenant@hamarhomes.test",
+          "contactPhone": "+252616666886",
+          "displayName": "Hodan Abdi Farah",
+          "id": "Tenant#1"
+        },
+        "tenantId": "Tenant#1",
+        "totalAmount": 446,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#1",
+          "unitNumber": "101"
+        },
+        "unitId": "Unit#1",
+        "updatedAt": "t#12",
+        "utilityCharges": [
+          {
+            "amount": 76,
+            "currentReading": 491,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 301,
+            "type": "ELECTRICITY",
+            "unitsUsed": 190
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 15,
+            "currentReading": 27,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 17,
+            "type": "WATER",
+            "unitsUsed": 10
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 15
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|102": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 452.7,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 81.2,
+          "RENT": 350,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 16.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#13",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 81.2,
+        "id": "Invoice#105",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000105",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-002",
+          "id": "Lease#2",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#2",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 350,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 350,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": "yusuf.tenant@hamarhomes.test",
+          "contactPhone": "+252616666886",
+          "displayName": "Yusuf Omar Mohamud",
+          "id": "Tenant#2"
+        },
+        "tenantId": "Tenant#2",
+        "totalAmount": 452.7,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#2",
+          "unitNumber": "102"
+        },
+        "unitId": "Unit#2",
+        "updatedAt": "t#13",
+        "utilityCharges": [
+          {
+            "amount": 81.2,
+            "currentReading": 540,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 337,
+            "type": "ELECTRICITY",
+            "unitsUsed": 203
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 16.5,
+            "currentReading": 30,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 19,
+            "type": "WATER",
+            "unitsUsed": 11
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 16.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|103": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 463.4,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 86.4,
+          "RENT": 360,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 12
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#14",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 86.4,
+        "id": "Invoice#106",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000106",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-009",
+          "id": "Lease#9",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#9",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 360,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 360,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Mustafe Abdi Nur",
+          "id": "Tenant#9"
+        },
+        "tenantId": "Tenant#9",
+        "totalAmount": 463.4,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#3",
+          "unitNumber": "103"
+        },
+        "unitId": "Unit#3",
+        "updatedAt": "t#14",
+        "utilityCharges": [
+          {
+            "amount": 86.4,
+            "currentReading": 589,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 373,
+            "type": "ELECTRICITY",
+            "unitsUsed": 216
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 12,
+            "currentReading": 29,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 21,
+            "type": "WATER",
+            "unitsUsed": 8
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 12
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|104": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 470.1,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 91.6,
+          "RENT": 360,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 13.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#15",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 91.6,
+        "id": "Invoice#107",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000107",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-010",
+          "id": "Lease#10",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#10",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 360,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 360,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Fartun Ali Mohamed",
+          "id": "Tenant#10"
+        },
+        "tenantId": "Tenant#10",
+        "totalAmount": 470.1,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#4",
+          "unitNumber": "104"
+        },
+        "unitId": "Unit#4",
+        "updatedAt": "t#15",
+        "utilityCharges": [
+          {
+            "amount": 91.6,
+            "currentReading": 638,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 409,
+            "type": "ELECTRICITY",
+            "unitsUsed": 229
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 13.5,
+            "currentReading": 32,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 23,
+            "type": "WATER",
+            "unitsUsed": 9
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 13.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|201": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 530.4,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 60.4,
+          "RENT": 450,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 15
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#16",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 60.4,
+        "id": "Invoice#108",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000108",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-003",
+          "id": "Lease#3",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#3",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 450,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 450,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": "asha.tenant@hamarhomes.test",
+          "contactPhone": "+252616666886",
+          "displayName": "Asha Ahmed Jama",
+          "id": "Tenant#3"
+        },
+        "tenantId": "Tenant#3",
+        "totalAmount": 530.4,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#5",
+          "unitNumber": "201"
+        },
+        "unitId": "Unit#5",
+        "updatedAt": "t#16",
+        "utilityCharges": [
+          {
+            "amount": 60.4,
+            "currentReading": 596,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 445,
+            "type": "ELECTRICITY",
+            "unitsUsed": 151
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 15,
+            "currentReading": 27,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 17,
+            "type": "WATER",
+            "unitsUsed": 10
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 15
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|202": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 537.1,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 65.6,
+          "RENT": 450,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 16.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#17",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 65.6,
+        "id": "Invoice#109",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000109",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-004",
+          "id": "Lease#4",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#4",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 450,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 450,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Abdullahi Ismail Aden",
+          "id": "Tenant#4"
+        },
+        "tenantId": "Tenant#4",
+        "totalAmount": 537.1,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#6",
+          "unitNumber": "202"
+        },
+        "unitId": "Unit#6",
+        "updatedAt": "t#17",
+        "utilityCharges": [
+          {
+            "amount": 65.6,
+            "currentReading": 645,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 481,
+            "type": "ELECTRICITY",
+            "unitsUsed": 164
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 16.5,
+            "currentReading": 30,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 19,
+            "type": "WATER",
+            "unitsUsed": 11
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 16.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|203": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 547.8,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 70.8,
+          "RENT": 460,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 12
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#18",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 70.8,
+        "id": "Invoice#110",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000110",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-011",
+          "id": "Lease#11",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#11",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 460,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 460,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Abdiweli Hassan Farah",
+          "id": "Tenant#11"
+        },
+        "tenantId": "Tenant#11",
+        "totalAmount": 547.8,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#7",
+          "unitNumber": "203"
+        },
+        "unitId": "Unit#7",
+        "updatedAt": "t#18",
+        "utilityCharges": [
+          {
+            "amount": 70.8,
+            "currentReading": 694,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 517,
+            "type": "ELECTRICITY",
+            "unitsUsed": 177
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 12,
+            "currentReading": 29,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 21,
+            "type": "WATER",
+            "unitsUsed": 8
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 12
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|204": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 554.5,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 76,
+          "RENT": 460,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 13.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#19",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 76,
+        "id": "Invoice#111",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000111",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-012",
+          "id": "Lease#12",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#12",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 460,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 460,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Najma Yusuf Ahmed",
+          "id": "Tenant#12"
+        },
+        "tenantId": "Tenant#12",
+        "totalAmount": 554.5,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#8",
+          "unitNumber": "204"
+        },
+        "unitId": "Unit#8",
+        "updatedAt": "t#19",
+        "utilityCharges": [
+          {
+            "amount": 76,
+            "currentReading": 743,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 553,
+            "type": "ELECTRICITY",
+            "unitsUsed": 190
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 13.5,
+            "currentReading": 32,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 23,
+            "type": "WATER",
+            "unitsUsed": 9
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 13.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|301": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 581.2,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 81.2,
+          "RENT": 480,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 15
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#20",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 81.2,
+        "id": "Invoice#112",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000112",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-005",
+          "id": "Lease#5",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#5",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 480,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 480,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Sahra Mohamed Osman",
+          "id": "Tenant#5"
+        },
+        "tenantId": "Tenant#5",
+        "totalAmount": 581.2,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#9",
+          "unitNumber": "301"
+        },
+        "unitId": "Unit#9",
+        "updatedAt": "t#20",
+        "utilityCharges": [
+          {
+            "amount": 81.2,
+            "currentReading": 792,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 589,
+            "type": "ELECTRICITY",
+            "unitsUsed": 203
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 15,
+            "currentReading": 27,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 17,
+            "type": "WATER",
+            "unitsUsed": 10
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 15
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|302": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 587.9,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 86.4,
+          "RENT": 480,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 16.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#21",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 86.4,
+        "id": "Invoice#113",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000113",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-013",
+          "id": "Lease#13",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#13",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 480,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 480,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Abdirashid Omar Warsame",
+          "id": "Tenant#13"
+        },
+        "tenantId": "Tenant#13",
+        "totalAmount": 587.9,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#10",
+          "unitNumber": "302"
+        },
+        "unitId": "Unit#10",
+        "updatedAt": "t#21",
+        "utilityCharges": [
+          {
+            "amount": 86.4,
+            "currentReading": 841,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 625,
+            "type": "ELECTRICITY",
+            "unitsUsed": 216
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 16.5,
+            "currentReading": 30,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 19,
+            "type": "WATER",
+            "unitsUsed": 11
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 16.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|303": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 588.6,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 91.6,
+          "RENT": 480,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 12
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#22",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 91.6,
+        "id": "Invoice#114",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000114",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-030",
+          "id": "Lease#30",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#30",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 480,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 480,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Sagal Ibrahim Ali",
+          "id": "Tenant#30"
+        },
+        "tenantId": "Tenant#30",
+        "totalAmount": 588.6,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#11",
+          "unitNumber": "303"
+        },
+        "unitId": "Unit#11",
+        "updatedAt": "t#22",
+        "utilityCharges": [
+          {
+            "amount": 91.6,
+            "currentReading": 563,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 334,
+            "type": "ELECTRICITY",
+            "unitsUsed": 229
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 12,
+            "currentReading": 19,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 11,
+            "type": "WATER",
+            "unitsUsed": 8
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 12
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|401": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 728.9,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 60.4,
+          "RENT": 650,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 13.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#23",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 60.4,
+        "id": "Invoice#115",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000115",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-014",
+          "id": "Lease#14",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#14",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 650,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 650,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Mahad Abdullahi Jama",
+          "id": "Tenant#14"
+        },
+        "tenantId": "Tenant#14",
+        "totalAmount": 728.9,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#13",
+          "unitNumber": "401"
+        },
+        "unitId": "Unit#13",
+        "updatedAt": "t#23",
+        "utilityCharges": [
+          {
+            "amount": 60.4,
+            "currentReading": 452,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 301,
+            "type": "ELECTRICITY",
+            "unitsUsed": 151
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 13.5,
+            "currentReading": 26,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 17,
+            "type": "WATER",
+            "unitsUsed": 9
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 13.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|402": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 735.6,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 65.6,
+          "RENT": 650,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 15
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#24",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 65.6,
+        "id": "Invoice#116",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000116",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-015",
+          "id": "Lease#15",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#15",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 650,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 650,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Ubah Mohamed Hirsi",
+          "id": "Tenant#15"
+        },
+        "tenantId": "Tenant#15",
+        "totalAmount": 735.6,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#14",
+          "unitNumber": "402"
+        },
+        "unitId": "Unit#14",
+        "updatedAt": "t#24",
+        "utilityCharges": [
+          {
+            "amount": 65.6,
+            "currentReading": 501,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 337,
+            "type": "ELECTRICITY",
+            "unitsUsed": 164
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 15,
+            "currentReading": 29,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 19,
+            "type": "WATER",
+            "unitsUsed": 10
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 15
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Hodan Towers|403": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 742.3,
+        "buildingId": "Building#1",
+        "charges": {
+          "ELECTRICITY": 70.8,
+          "RENT": 650,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 5,
+          "WATER": 16.5
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#25",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": 70.8,
+        "id": "Invoice#117",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000117",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-016",
+          "id": "Lease#16",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#16",
+        "notes": "Bulk-generated invoice",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 650,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": [
+          {
+            "amount": 650,
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "kind": "CURRENT",
+            "periodEnd": "2025-03-31T00:00:00.000Z",
+            "periodStart": "2025-03-01T00:00:00.000Z"
+          }
+        ],
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Guled Ahmed Hussein",
+          "id": "Tenant#16"
+        },
+        "tenantId": "Tenant#16",
+        "totalAmount": 742.3,
+        "unit": {
+          "building": {
+            "id": "Building#1",
+            "name": "Hodan Towers"
+          },
+          "id": "Unit#15",
+          "unitNumber": "403"
+        },
+        "unitId": "Unit#15",
+        "updatedAt": "t#25",
+        "utilityCharges": [
+          {
+            "amount": 70.8,
+            "currentReading": 550,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 373,
+            "type": "ELECTRICITY",
+            "unitsUsed": 177
+          },
+          {
+            "amount": 5,
+            "currentReading": null,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": null,
+            "type": "WASTE",
+            "unitsUsed": null
+          },
+          {
+            "amount": 16.5,
+            "currentReading": 32,
+            "periodEnd": "2025-02-28T00:00:00.000Z",
+            "periodStart": "2025-02-01T00:00:00.000Z",
+            "previousReading": 21,
+            "type": "WATER",
+            "unitsUsed": 11
+          }
+        ],
+        "wasteAmount": 5,
+        "waterAmount": 16.5
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|101": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 320,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 320,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#26",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#119",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000119",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-022",
+          "id": "Lease#22",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#22",
+        "notes": "Auto-generated from lease rent",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 320,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Zamzam Abdullahi Omar",
+          "id": "Tenant#22"
+        },
+        "tenantId": "Tenant#22",
+        "totalAmount": 320,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#29",
+          "unitNumber": "101"
+        },
+        "unitId": "Unit#29",
+        "updatedAt": "t#26",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|102": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 320,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 320,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#27",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#120",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000120",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-023",
+          "id": "Lease#23",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#23",
+        "notes": "Auto-generated from lease rent",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 320,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Mohamud Ali Hassan",
+          "id": "Tenant#23"
+        },
+        "tenantId": "Tenant#23",
+        "totalAmount": 320,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#30",
+          "unitNumber": "102"
+        },
+        "unitId": "Unit#30",
+        "updatedAt": "t#27",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|103": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 320,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 320,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#28",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#121",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000121",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-024",
+          "id": "Lease#24",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#24",
+        "notes": "Auto-generated from lease rent",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 320,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Deeqa Ismail Farah",
+          "id": "Tenant#24"
+        },
+        "tenantId": "Tenant#24",
+        "totalAmount": 320,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#31",
+          "unitNumber": "103"
+        },
+        "unitId": "Unit#31",
+        "updatedAt": "t#28",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|104": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 320,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 320,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#29",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#122",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000122",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-025",
+          "id": "Lease#25",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#25",
+        "notes": "Auto-generated from lease rent",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 320,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Hassan Yusuf Mohamed",
+          "id": "Tenant#25"
+        },
+        "tenantId": "Tenant#25",
+        "totalAmount": 320,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#32",
+          "unitNumber": "104"
+        },
+        "unitId": "Unit#32",
+        "updatedAt": "t#29",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|201": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 400,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 400,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#30",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#123",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000123",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-026",
+          "id": "Lease#26",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#26",
+        "notes": "Auto-generated from lease rent",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 400,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Khadra Ahmed Abdi",
+          "id": "Tenant#26"
+        },
+        "tenantId": "Tenant#26",
+        "totalAmount": 400,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#33",
+          "unitNumber": "201"
+        },
+        "unitId": "Unit#33",
+        "updatedAt": "t#30",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|202": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 400,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 400,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#33",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#126",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000126",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-032",
+          "id": "Lease#32",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#32",
+        "notes": "Auto-generated from lease rent",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 400,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Ilyas Mohamed Nur",
+          "id": "Tenant#32"
+        },
+        "tenantId": "Tenant#32",
+        "totalAmount": 400,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#34",
+          "unitNumber": "202"
+        },
+        "unitId": "Unit#34",
+        "updatedAt": "t#33",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|301": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 550,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 550,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#31",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#124",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000124",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-027",
+          "id": "Lease#27",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#27",
+        "notes": "Auto-generated from lease rent",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 550,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Rahma Abdirahman Ali",
+          "id": "Tenant#27"
+        },
+        "tenantId": "Tenant#27",
+        "totalAmount": 550,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#37",
+          "unitNumber": "301"
+        },
+        "unitId": "Unit#37",
+        "updatedAt": "t#31",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|302": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 550,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 550,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#32",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#125",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000125",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2024-028",
+          "id": "Lease#28",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#28",
+        "notes": "Auto-generated from lease rent",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 550,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Omar Abdi Hussein",
+          "id": "Tenant#28"
+        },
+        "tenantId": "Tenant#28",
+        "totalAmount": 550,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#38",
+          "unitNumber": "302"
+        },
+        "unitId": "Unit#38",
+        "updatedAt": "t#32",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "Waberi Heights|305": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 1100,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 550,
+          "SECURITY_DEPOSIT": 550,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#1",
+        "dueDate": "2025-03-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#93",
+        "includesSecurityDeposit": true,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000093",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2025-033",
+          "id": "Lease#33",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#33",
+        "notes": "First month's rent and Security Deposit",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-03-31T00:00:00.000Z",
+        "periodStartDate": "2025-03-01T00:00:00.000Z",
+        "rentAmount": 550,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": 550,
+        "status": "OVERDUE",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Ayaan Mohamed Dirie",
+          "id": "Tenant#33"
+        },
+        "tenantId": "Tenant#33",
+        "totalAmount": 1100,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#41",
+          "unitNumber": "305"
+        },
+        "unitId": "Unit#41",
+        "updatedAt": "t#1",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  }
+}

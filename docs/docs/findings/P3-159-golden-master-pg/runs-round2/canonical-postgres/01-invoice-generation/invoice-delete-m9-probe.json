@@ -1,0 +1,285 @@
+{
+  "afterCancel": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 0,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 550,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#1",
+        "dueDate": "2025-04-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#127",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000127",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2025-033",
+          "id": "Lease#33",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#33",
+        "notes": "M9 probe: April rent issued early by mistake",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-04-30T00:00:00.000Z",
+        "periodStartDate": "2025-04-01T00:00:00.000Z",
+        "rentAmount": 550,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "CANCELLED",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Ayaan Mohamed Dirie",
+          "id": "Tenant#33"
+        },
+        "tenantId": "Tenant#33",
+        "totalAmount": 550,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#41",
+          "unitNumber": "305"
+        },
+        "unitId": "Unit#41",
+        "updatedAt": "t#2",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "afterDelete": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 550,
+        "buildingId": "Building#3",
+        "charges": {
+          "ELECTRICITY": 0,
+          "RENT": 550,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "collected": {
+          "ELECTRICITY": 0,
+          "RENT": 0,
+          "SECURITY_DEPOSIT": 0,
+          "WASTE": 0,
+          "WATER": 0
+        },
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#1",
+        "dueDate": "2025-04-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#127",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000127",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2025-033",
+          "id": "Lease#33",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#33",
+        "notes": "M9 probe: April rent issued early by mistake",
+        "paidAmount": 0,
+        "payments": [],
+        "periodEndDate": "2025-04-30T00:00:00.000Z",
+        "periodStartDate": "2025-04-01T00:00:00.000Z",
+        "rentAmount": 550,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "PENDING",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Ayaan Mohamed Dirie",
+          "id": "Tenant#33"
+        },
+        "tenantId": "Tenant#33",
+        "totalAmount": 550,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#41",
+          "unitNumber": "305"
+        },
+        "unitId": "Unit#41",
+        "updatedAt": "t#1",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "cancel": {
+    "body": {
+      "data": {
+        "allowWaafiPay": true,
+        "balance": 0,
+        "buildingId": "Building#3",
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#1",
+        "dueDate": "2025-04-05T00:00:00.000Z",
+        "electricityAmount": null,
+        "id": "Invoice#127",
+        "includesSecurityDeposit": false,
+        "invoiceDate": "2025-03-18T09:00:00.000Z",
+        "invoiceNumber": "INV-25-000127",
+        "isDeleted": false,
+        "isUtilityOnly": false,
+        "lease": {
+          "contractNumber": "HH-2025-033",
+          "id": "Lease#33",
+          "paymentFrequency": "MONTHLY"
+        },
+        "leaseId": "Lease#33",
+        "notes": "M9 probe: April rent issued early by mistake",
+        "paidAmount": 0,
+        "periodEndDate": "2025-04-30T00:00:00.000Z",
+        "periodStartDate": "2025-04-01T00:00:00.000Z",
+        "rentAmount": 550,
+        "rentPeriod": "MONTHLY",
+        "rentPeriods": null,
+        "securityDepositAmount": null,
+        "status": "CANCELLED",
+        "tenant": {
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "displayName": "Ayaan Mohamed Dirie",
+          "id": "Tenant#33"
+        },
+        "tenantId": "Tenant#33",
+        "totalAmount": 550,
+        "unit": {
+          "building": {
+            "id": "Building#3",
+            "name": "Waberi Heights"
+          },
+          "id": "Unit#41",
+          "unitNumber": "305"
+        },
+        "unitId": "Unit#41",
+        "updatedAt": "t#2",
+        "utilityCharges": [],
+        "wasteAmount": null,
+        "waterAmount": null
+      },
+      "message": "Invoice cancelled",
+      "success": true
+    },
+    "status": 200
+  },
+  "create": {
+    "request": {
+      "dueDate": "2025-04-05",
+      "includeRent": true,
+      "includeSecurityDeposit": false,
+      "leaseId": "Lease#33",
+      "notes": "M9 probe: April rent issued early by mistake",
+      "periodEndDate": "2025-04-30",
+      "periodStartDate": "2025-04-01",
+      "rentAmount": 550,
+      "rentPeriod": "MONTHLY",
+      "tenantId": "Tenant#33",
+      "unitId": "Unit#41"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "allowWaafiPay": true,
+          "balance": 550,
+          "buildingId": "Building#3",
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#1",
+          "dueDate": "2025-04-05T00:00:00.000Z",
+          "electricityAmount": null,
+          "id": "Invoice#127",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000127",
+          "isDeleted": false,
+          "isUtilityOnly": false,
+          "lease": {
+            "contractNumber": "HH-2025-033",
+            "id": "Lease#33",
+            "paymentFrequency": "MONTHLY"
+          },
+          "leaseId": "Lease#33",
+          "notes": "M9 probe: April rent issued early by mistake",
+          "paidAmount": 0,
+          "periodEndDate": "2025-04-30T00:00:00.000Z",
+          "periodStartDate": "2025-04-01T00:00:00.000Z",
+          "rentAmount": 550,
+          "rentPeriod": "MONTHLY",
+          "rentPeriods": null,
+          "securityDepositAmount": null,
+          "status": "PENDING",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Ayaan Mohamed Dirie",
+            "id": "Tenant#33"
+          },
+          "tenantId": "Tenant#33",
+          "totalAmount": 550,
+          "unit": {
+            "building": {
+              "id": "Building#3",
+              "name": "Waberi Heights"
+            },
+            "id": "Unit#41",
+            "unitNumber": "305"
+          },
+          "unitId": "Unit#41",
+          "updatedAt": "t#1",
+          "utilityCharges": [],
+          "wasteAmount": null,
+          "waterAmount": null
+        },
+        "message": "Invoice created",
+        "success": true
+      },
+      "status": 201
+    }
+  },
+  "delete": {
+    "body": {
+      "code": "INVOICE_DELETE_NOT_ALLOWED",
+      "error": "Invoices can't be deleted. Cancel INV-25-000127 instead (cancel its payments first): it stays listed as Cancelled.",
+      "success": false
+    },
+    "status": 409
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "after": {
+    "body": {
+      "data": {
+        "account": null,
+        "amount": 400,
+        "cancelReason": "Owner asked to pay this invoice by bank transfer instead",
+        "cancelledAt": "2025-03-18T09:00:00.000Z",
+        "createdAt": "t#2",
+        "id": "OwnerInvoicePayment#6",
+        "invoiceBalanceAfter": 0,
+        "isCancelled": true,
+        "notes": null,
+        "owner": {
+          "email": "abdirahman.owner@hamarhomes.test",
+          "id": "User#2",
+          "name": "Abdirahman Warsame Ali",
+          "phone": "+252616666886"
+        },
+        "ownerBalanceAfter": 13062.3,
+        "ownerId": "User#2",
+        "ownerInvoice": {
+          "balance": 400,
+          "id": "OwnerInvoice#7",
+          "invoiceNumber": "OSC-2025-0001",
+          "periodEnd": "2025-01-31T00:00:00.000Z",
+          "periodStart": "2025-01-01T00:00:00.000Z",
+          "status": "OVERDUE",
+          "totalAmount": 400
+        },
+        "ownerInvoiceId": "OwnerInvoice#7",
+        "paidAt": "2025-02-12T09:00:00.000Z",
+        "paymentMethod": null,
+        "receiptNumber": "OSR-2025-0006",
+        "recordedBy": {
+          "id": "User#1",
+          "name": "Ahmed"
+        },
+        "reference": null,
+        "source": "OWNER_BALANCE"
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "before": {
+    "body": {
+      "data": {
+        "account": null,
+        "amount": 400,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "createdAt": "t#2",
+        "id": "OwnerInvoicePayment#6",
+        "invoiceBalanceAfter": 0,
+        "isCancelled": false,
+        "notes": null,
+        "owner": {
+          "email": "abdirahman.owner@hamarhomes.test",
+          "id": "User#2",
+          "name": "Abdirahman Warsame Ali",
+          "phone": "+252616666886"
+        },
+        "ownerBalanceAfter": 13062.3,
+        "ownerId": "User#2",
+        "ownerInvoice": {
+          "balance": 0,
+          "id": "OwnerInvoice#7",
+          "invoiceNumber": "OSC-2025-0001",
+          "periodEnd": "2025-01-31T00:00:00.000Z",
+          "periodStart": "2025-01-01T00:00:00.000Z",
+          "status": "PAID",
+          "totalAmount": 400
+        },
+        "ownerInvoiceId": "OwnerInvoice#7",
+        "paidAt": "2025-02-12T09:00:00.000Z",
+        "paymentMethod": null,
+        "receiptNumber": "OSR-2025-0006",
+        "recordedBy": {
+          "id": "User#1",
+          "name": "Ahmed"
+        },
+        "reference": null,
+        "source": "OWNER_BALANCE"
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "cancel": {
+    "body": {
+      "data": {
+        "account": null,
+        "amount": 400,
+        "cancelReason": "Owner asked to pay this invoice by bank transfer instead",
+        "cancelledAt": "2025-03-18T09:00:00.000Z",
+        "createdAt": "t#2",
+        "id": "OwnerInvoicePayment#6",
+        "invoiceBalanceAfter": 0,
+        "isCancelled": true,
+        "notes": null,
+        "owner": {
+          "email": "abdirahman.owner@hamarhomes.test",
+          "id": "User#2",
+          "name": "Abdirahman Warsame Ali",
+          "phone": "+252616666886"
+        },
+        "ownerBalanceAfter": 13062.3,
+        "ownerId": "User#2",
+        "ownerInvoice": {
+          "balance": 400,
+          "id": "OwnerInvoice#7",
+          "invoiceNumber": "OSC-2025-0001",
+          "periodEnd": "2025-01-31T00:00:00.000Z",
+          "periodStart": "2025-01-01T00:00:00.000Z",
+          "status": "OVERDUE",
+          "totalAmount": 400
+        },
+        "ownerInvoiceId": "OwnerInvoice#7",
+        "paidAt": "2025-02-12T09:00:00.000Z",
+        "paymentMethod": null,
+        "receiptNumber": "OSR-2025-0006",
+        "recordedBy": {
+          "id": "User#1",
+          "name": "Ahmed"
+        },
+        "reference": null,
+        "source": "OWNER_BALANCE"
+      },
+      "message": "Payment cancelled",
+      "success": true
+    },
+    "status": 200
+  },
+  "cancel-again": {
+    "body": {
+      "error": "Payment is already cancelled",
+      "success": false
+    },
+    "status": 409
+  },
+  "invoice-after": {
+    "body": {
+      "data": {
+        "balance": 400,
+        "cancelReason": null,
+        "cancelledAt": null,
+        "cancelledById": null,
+        "createdAt": "t#1",
+        "dueDate": "2025-01-10T09:00:00.000Z",
+        "id": "OwnerInvoice#7",
+        "invoiceDate": "2025-01-02T09:00:00.000Z",
+        "invoiceNumber": "OSC-2025-0001",
+        "isOverdue": true,
+        "lines": [
+          {
+            "amount": 20,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#39",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#1",
+            "unitLabel": "101",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#40",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#2",
+            "unitLabel": "102",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#41",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#3",
+            "unitLabel": "103",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#42",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#4",
+            "unitLabel": "104",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#43",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#5",
+            "unitLabel": "201",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#44",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#6",
+            "unitLabel": "202",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#45",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#7",
+            "unitLabel": "203",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#46",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#8",
+            "unitLabel": "204",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#47",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#9",
+            "unitLabel": "301",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#48",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#10",
+            "unitLabel": "302",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#49",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#11",
+            "unitLabel": "303",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 30,
+            "buildingId": "Building#1",
+            "buildingName": "Hodan Towers",
+            "id": "OwnerInvoiceLine#50",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 30,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#12",
+            "unitLabel": "304",
+            "unitTypeId": "UnitType#2",
+            "unitTypeName": "3+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#51",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#29",
+            "unitLabel": "101",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#52",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#30",
+            "unitLabel": "102",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#53",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#31",
+            "unitLabel": "103",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          },
+          {
+            "amount": 20,
+            "buildingId": "Building#3",
+            "buildingName": "Waberi Heights",
+            "id": "OwnerInvoiceLine#54",
+            "periodEnd": "2025-01-31T00:00:00.000Z",
+            "periodStart": "2025-01-01T00:00:00.000Z",
+            "rate": 20,
+            "rateSource": "UNIT_TYPE",
+            "unitId": "Unit#32",
+            "unitLabel": "104",
+            "unitTypeId": "UnitType#1",
+            "unitTypeName": "2+1"
+          }
+        ],
+        "maxFromBalance": 400,
+        "notes": null,
+        "owner": {
+          "email": "abdirahman.owner@hamarhomes.test",
+          "id": "User#2",
+          "name": "Abdirahman Warsame Ali",
+          "phone": "+252616666886"
+        },
+        "ownerBalance": 13885.41,
+        "paidAmount": 0,
+        "payments": [
+          {
+            "account": null,
+            "amount": 400,
+            "cancelReason": "Owner asked to pay this invoice by bank transfer instead",
+            "cancelledAt": "2025-03-18T09:00:00.000Z",
+            "createdAt": "t#2",
+            "id": "OwnerInvoicePayment#6",
+            "invoiceBalanceAfter": 0,
+            "isCancelled": true,
+            "notes": null,
+            "owner": {
+              "email": "abdirahman.owner@hamarhomes.test",
+              "id": "User#2",
+              "name": "Abdirahman Warsame Ali",
+              "phone": "+252616666886"
+            },
+            "ownerBalanceAfter": 13062.3,
+            "ownerId": "User#2",
+            "ownerInvoice": {
+              "balance": 400,
+              "id": "OwnerInvoice#7",
+              "invoiceNumber": "OSC-2025-0001",
+              "periodEnd": "2025-01-31T00:00:00.000Z",
+              "periodStart": "2025-01-01T00:00:00.000Z",
+              "status": "OVERDUE",
+              "totalAmount": 400
+            },
+            "ownerInvoiceId": "OwnerInvoice#7",
+            "paidAt": "2025-02-12T09:00:00.000Z",
+            "paymentMethod": null,
+            "receiptNumber": "OSR-2025-0006",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "reference": null,
+            "source": "OWNER_BALANCE"
+          }
+        ],
+        "periodEnd": "2025-01-31T00:00:00.000Z",
+        "periodKey": "2025-01",
+        "periodStart": "2025-01-01T00:00:00.000Z",
+        "status": "OVERDUE",
+        "summary": {
+          "rows": [
+            {
+              "amount": 160,
+              "description": "Owner Service Charge — 2+1",
+              "rate": 20,
+              "unitTypeName": "2+1",
+              "units": 8
+            },
+            {
+              "amount": 240,
+              "description": "Owner Service Charge — 3+1",
+              "rate": 30,
+              "unitTypeName": "3+1",
+              "units": 8
+            }
+          ],
+          "totalAmount": 400,
+          "totalUnits": 16
+        },
+        "totalAmount": 400,
+        "unitCount": 16
+      },
+      "success": true
+    },
+    "status": 200
+  }
+}

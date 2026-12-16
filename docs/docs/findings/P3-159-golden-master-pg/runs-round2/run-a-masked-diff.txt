@@ -1,0 +1,694 @@
+=== 02-payment-allocation/invoices-after.json
+=== 02-payment-allocation/payments.json
+=== 02-payment-allocation/waafipay-m1-probes.json
+=== 02-payment-allocation/waafipay.json
+=== 05-alarms/posting-failures.json
+=== 05-unit-and-owner-screens/owner-profiles-stored-occupancy.json
+@@ -34,12 +34,12 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#29",
++            "createdAt": "t#32",
+             "endDate": null,
+-            "id": "Ownership#23",
++            "id": "Ownership#26",
+             "isActive": true,
+             "isDeleted": false,
+-            "occupancyType": "RENTAL",
++            "occupancyType": "VACANT",
+             "ownerId": "User#6",
+             "startDate": "2023-12-01T09:00:00.000Z",
+             "unit": {
+@@ -48,18 +48,18 @@
+                 "name": "Bakara Plaza"
+               },
+               "buildingId": "Building#2",
+-              "id": "Unit#25",
+-              "status": "OCCUPIED",
+-              "unitNumber": "201"
++              "id": "Unit#28",
++              "status": "AVAILABLE",
++              "unitNumber": "204"
+             },
+-            "unitId": "Unit#25",
+-            "updatedAt": "t#69"
++            "unitId": "Unit#28",
++            "updatedAt": "t#32"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#30",
++            "createdAt": "t#31",
+             "endDate": null,
+-            "id": "Ownership#24",
++            "id": "Ownership#25",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -71,18 +71,18 @@
+                 "name": "Bakara Plaza"
+               },
+               "buildingId": "Building#2",
+-              "id": "Unit#26",
++              "id": "Unit#27",
+               "status": "OCCUPIED",
+-              "unitNumber": "202"
++              "unitNumber": "203"
+             },
+-            "unitId": "Unit#26",
+-            "updatedAt": "t#71"
++            "unitId": "Unit#27",
++            "updatedAt": "t#61"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#31",
++            "createdAt": "t#29",
+             "endDate": null,
+-            "id": "Ownership#25",
++            "id": "Ownership#23",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -94,21 +94,21 @@
+                 "name": "Bakara Plaza"
+               },
+               "buildingId": "Building#2",
+-              "id": "Unit#27",
++              "id": "Unit#25",
+               "status": "OCCUPIED",
+-              "unitNumber": "203"
++              "unitNumber": "201"
+             },
+-            "unitId": "Unit#27",
+-            "updatedAt": "t#61"
++            "unitId": "Unit#25",
++            "updatedAt": "t#69"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#32",
++            "createdAt": "t#30",
+             "endDate": null,
+-            "id": "Ownership#26",
++            "id": "Ownership#24",
+             "isActive": true,
+             "isDeleted": false,
+-            "occupancyType": "VACANT",
++            "occupancyType": "RENTAL",
+             "ownerId": "User#6",
+             "startDate": "2023-12-01T09:00:00.000Z",
+             "unit": {
+@@ -117,12 +117,12 @@
+                 "name": "Bakara Plaza"
+               },
+               "buildingId": "Building#2",
+-              "id": "Unit#28",
+-              "status": "AVAILABLE",
+-              "unitNumber": "204"
++              "id": "Unit#26",
++              "status": "OCCUPIED",
++              "unitNumber": "202"
+             },
+-            "unitId": "Unit#28",
+-            "updatedAt": "t#32"
++            "unitId": "Unit#26",
++            "updatedAt": "t#71"
+           }
+         ],
+         "phone": "+252616666886",
+@@ -145,12 +145,12 @@
+         "ownerships": [
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#7",
++            "createdAt": "t#18",
+             "endDate": null,
+-            "id": "Ownership#1",
++            "id": "Ownership#12",
+             "isActive": true,
+             "isDeleted": false,
+-            "occupancyType": "RENTAL",
++            "occupancyType": "VACANT",
+             "ownerId": "User#2",
+             "startDate": "2023-12-01T09:00:00.000Z",
+             "unit": {
+@@ -159,12 +159,12 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#1",
+-              "status": "OCCUPIED",
+-              "unitNumber": "101"
++              "id": "Unit#12",
++              "status": "AVAILABLE",
++              "unitNumber": "304"
+             },
+-            "unitId": "Unit#1",
+-            "updatedAt": "t#45"
++            "unitId": "Unit#12",
++            "updatedAt": "t#18"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+@@ -191,9 +191,9 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#9",
++            "createdAt": "t#12",
+             "endDate": null,
+-            "id": "Ownership#3",
++            "id": "Ownership#6",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -205,18 +205,18 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#3",
++              "id": "Unit#6",
+               "status": "OCCUPIED",
+-              "unitNumber": "103"
++              "unitNumber": "202"
+             },
+-            "unitId": "Unit#3",
+-            "updatedAt": "t#51"
++            "unitId": "Unit#6",
++            "updatedAt": "t#47"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#10",
++            "createdAt": "t#15",
+             "endDate": null,
+-            "id": "Ownership#4",
++            "id": "Ownership#9",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -228,19 +228,19 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#4",
++              "id": "Unit#9",
+               "status": "OCCUPIED",
+-              "unitNumber": "104"
++              "unitNumber": "301"
+             },
+-            "unitId": "Unit#4",
+-            "updatedAt": "t#52"
++            "unitId": "Unit#9",
++            "updatedAt": "t#48"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#11",
+-            "endDate": "2025-02-01T00:00:00.000Z",
+-            "id": "Ownership#5",
+-            "isActive": false,
++            "createdAt": "t#9",
++            "endDate": null,
++            "id": "Ownership#3",
++            "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+             "ownerId": "User#2",
+@@ -251,18 +251,18 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#5",
++              "id": "Unit#3",
+               "status": "OCCUPIED",
+-              "unitNumber": "201"
++              "unitNumber": "103"
+             },
+-            "unitId": "Unit#5",
+-            "updatedAt": "t#75"
++            "unitId": "Unit#3",
++            "updatedAt": "t#51"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#12",
++            "createdAt": "t#10",
+             "endDate": null,
+-            "id": "Ownership#6",
++            "id": "Ownership#4",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -274,12 +274,12 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#6",
++              "id": "Unit#4",
+               "status": "OCCUPIED",
+-              "unitNumber": "202"
++              "unitNumber": "104"
+             },
+-            "unitId": "Unit#6",
+-            "updatedAt": "t#47"
++            "unitId": "Unit#4",
++            "updatedAt": "t#52"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+@@ -329,29 +329,6 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#15",
+-            "endDate": null,
+-            "id": "Ownership#9",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "RENTAL",
+-            "ownerId": "User#2",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#1",
+-                "name": "Hodan Towers"
+-              },
+-              "buildingId": "Building#1",
+-              "id": "Unit#9",
+-              "status": "OCCUPIED",
+-              "unitNumber": "301"
+-            },
+-            "unitId": "Unit#9",
+-            "updatedAt": "t#48"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+             "createdAt": "t#16",
+             "endDate": null,
+             "id": "Ownership#10",
+@@ -375,52 +352,6 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#17",
+-            "endDate": null,
+-            "id": "Ownership#11",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "RENTAL",
+-            "ownerId": "User#2",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#1",
+-                "name": "Hodan Towers"
+-              },
+-              "buildingId": "Building#1",
+-              "id": "Unit#11",
+-              "status": "OCCUPIED",
+-              "unitNumber": "303"
+-            },
+-            "unitId": "Unit#11",
+-            "updatedAt": "t#70"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+-            "createdAt": "t#18",
+-            "endDate": null,
+-            "id": "Ownership#12",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "VACANT",
+-            "ownerId": "User#2",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#1",
+-                "name": "Hodan Towers"
+-              },
+-              "buildingId": "Building#1",
+-              "id": "Unit#12",
+-              "status": "AVAILABLE",
+-              "unitNumber": "304"
+-            },
+-            "unitId": "Unit#12",
+-            "updatedAt": "t#18"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+             "createdAt": "t#33",
+             "endDate": null,
+             "id": "Ownership#27",
+@@ -510,6 +441,75 @@
+             },
+             "unitId": "Unit#32",
+             "updatedAt": "t#65"
++          },
++          {
++            "companyId": "books_repost_guards#1",
++            "createdAt": "t#17",
++            "endDate": null,
++            "id": "Ownership#11",
++            "isActive": true,
++            "isDeleted": false,
++            "occupancyType": "RENTAL",
++            "ownerId": "User#2",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#1",
++                "name": "Hodan Towers"
++              },
++              "buildingId": "Building#1",
++              "id": "Unit#11",
++              "status": "OCCUPIED",
++              "unitNumber": "303"
++            },
++            "unitId": "Unit#11",
++            "updatedAt": "t#70"
++          },
++          {
++            "companyId": "books_repost_guards#1",
++            "createdAt": "t#11",
++            "endDate": "2025-02-01T00:00:00.000Z",
++            "id": "Ownership#5",
++            "isActive": false,
++            "isDeleted": false,
++            "occupancyType": "RENTAL",
++            "ownerId": "User#2",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#1",
++                "name": "Hodan Towers"
++              },
++              "buildingId": "Building#1",
++              "id": "Unit#5",
++              "status": "OCCUPIED",
++              "unitNumber": "201"
++            },
++            "unitId": "Unit#5",
++            "updatedAt": "t#75"
++          },
++          {
++            "companyId": "books_repost_guards#1",
++            "createdAt": "t#7",
++            "endDate": null,
++            "id": "Ownership#1",
++            "isActive": true,
++            "isDeleted": false,
++            "occupancyType": "RENTAL",
++            "ownerId": "User#2",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#1",
++                "name": "Hodan Towers"
++              },
++              "buildingId": "Building#1",
++              "id": "Unit#1",
++              "status": "OCCUPIED",
++              "unitNumber": "101"
++            },
++            "unitId": "Unit#1",
++            "updatedAt": "t#45"
+           }
+         ],
+         "phone": "+252616666886",
+@@ -601,29 +601,6 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#21",
+-            "endDate": null,
+-            "id": "Ownership#15",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "RENTAL",
+-            "ownerId": "User#3",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#1",
+-                "name": "Hodan Towers"
+-              },
+-              "buildingId": "Building#1",
+-              "id": "Unit#15",
+-              "status": "OCCUPIED",
+-              "unitNumber": "403"
+-            },
+-            "unitId": "Unit#15",
+-            "updatedAt": "t#58"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+             "createdAt": "t#22",
+             "endDate": null,
+             "id": "Ownership#16",
+@@ -690,6 +667,29 @@
+             },
+             "unitId": "Unit#34",
+             "updatedAt": "t#72"
++          },
++          {
++            "companyId": "books_repost_guards#1",
++            "createdAt": "t#21",
++            "endDate": null,
++            "id": "Ownership#15",
++            "isActive": true,
++            "isDeleted": false,
++            "occupancyType": "RENTAL",
++            "ownerId": "User#3",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#1",
++                "name": "Hodan Towers"
++              },
++              "buildingId": "Building#1",
++              "id": "Unit#15",
++              "status": "OCCUPIED",
++              "unitNumber": "403"
++            },
++            "unitId": "Unit#15",
++            "updatedAt": "t#58"
+           }
+         ],
+         "phone": "+252616666886",
+@@ -781,9 +781,9 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#39",
++            "createdAt": "t#44",
+             "endDate": null,
+-            "id": "Ownership#33",
++            "id": "Ownership#38",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "VACANT",
+@@ -795,18 +795,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#35",
++              "id": "Unit#40",
+               "status": "AVAILABLE",
+-              "unitNumber": "203"
++              "unitNumber": "304"
+             },
+-            "unitId": "Unit#35",
+-            "updatedAt": "t#39"
++            "unitId": "Unit#40",
++            "updatedAt": "t#44"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#40",
++            "createdAt": "t#39",
+             "endDate": null,
+-            "id": "Ownership#34",
++            "id": "Ownership#33",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "VACANT",
+@@ -818,18 +818,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#36",
++              "id": "Unit#35",
+               "status": "AVAILABLE",
+-              "unitNumber": "204"
++              "unitNumber": "203"
+             },
+-            "unitId": "Unit#36",
+-            "updatedAt": "t#40"
++            "unitId": "Unit#35",
++            "updatedAt": "t#39"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#41",
++            "createdAt": "t#42",
+             "endDate": null,
+-            "id": "Ownership#35",
++            "id": "Ownership#36",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -841,18 +841,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#37",
++              "id": "Unit#38",
+               "status": "OCCUPIED",
+-              "unitNumber": "301"
++              "unitNumber": "302"
+             },
+-            "unitId": "Unit#37",
+-            "updatedAt": "t#67"
++            "unitId": "Unit#38",
++            "updatedAt": "t#68"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#42",
++            "createdAt": "t#41",
+             "endDate": null,
+-            "id": "Ownership#36",
++            "id": "Ownership#35",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -864,18 +864,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#38",
++              "id": "Unit#37",
+               "status": "OCCUPIED",
+-              "unitNumber": "302"
++              "unitNumber": "301"
+             },
+-            "unitId": "Unit#38",
+-            "updatedAt": "t#68"
++            "unitId": "Unit#37",
++            "updatedAt": "t#67"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#43",
++            "createdAt": "t#40",
+             "endDate": null,
+-            "id": "Ownership#37",
++            "id": "Ownership#34",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "VACANT",
+@@ -887,18 +887,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#39",
++              "id": "Unit#36",
+               "status": "AVAILABLE",
+-              "unitNumber": "303"
++              "unitNumber": "204"
+             },
+-            "unitId": "Unit#39",
+-            "updatedAt": "t#43"
++            "unitId": "Unit#36",
++            "updatedAt": "t#40"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#44",
++            "createdAt": "t#43",
+             "endDate": null,
+-            "id": "Ownership#38",
++            "id": "Ownership#37",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "VACANT",
+@@ -910,12 +910,12 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#40",
++              "id": "Unit#39",
+               "status": "AVAILABLE",
+-              "unitNumber": "304"
++              "unitNumber": "303"
+             },
+-            "unitId": "Unit#40",
+-            "updatedAt": "t#44"
++            "unitId": "Unit#39",
++            "updatedAt": "t#43"
+           }
+         ],
+         "phone": "+252616666886",
+@@ -938,6 +938,29 @@
+         "ownerships": [
+           {
+             "companyId": "books_repost_guards#1",
++            "createdAt": "t#28",
++            "endDate": null,
++            "id": "Ownership#22",
++            "isActive": true,
++            "isDeleted": false,
++            "occupancyType": "VACANT",
++            "ownerId": "User#4",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#2",
++                "name": "Bakara Plaza"
++              },
++              "buildingId": "Building#2",
++              "id": "Unit#24",
++              "status": "AVAILABLE",
++              "unitNumber": "104"
++            },
++            "unitId": "Unit#24",
++            "updatedAt": "t#28"
++          },
++          {
++            "companyId": "books_repost_guards#1",
+             "createdAt": "t#25",
+             "endDate": null,
+             "id": "Ownership#19",
+@@ -1004,29 +1027,6 @@
+             },
+             "unitId": "Unit#23",
+             "updatedAt": "t#60"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+-            "createdAt": "t#28",
+-            "endDate": null,
+-            "id": "Ownership#22",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "VACANT",
+-            "ownerId": "User#4",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#2",
+-                "name": "Bakara Plaza"
+-              },
+-              "buildingId": "Building#2",
+-              "id": "Unit#24",
+-              "status": "AVAILABLE",
+-              "unitNumber": "104"
+-            },
+-            "unitId": "Unit#24",
+-            "updatedAt": "t#28"
+           }
+         ],
+         "phone": "+252616666886",

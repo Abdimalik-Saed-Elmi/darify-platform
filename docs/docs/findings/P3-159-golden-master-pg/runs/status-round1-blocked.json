@@ -1,0 +1,43 @@
+{
+  "issue": 159,
+  "verdict": "BLOCKED",
+  "verdictReason": "The PostgreSQL arm is built and runs from an empty, migrated harness database, but the app cannot finish the golden-master scenario on PostgreSQL: product write paths not yet ported. No comparison of money outputs is possible until they are.",
+  "mongoArmUnchanged": { "mainVsBranchCompareExit": 0, "identical": "31/31", "log": "runs/compare-mongo-main-vs-branch.log" },
+  "postgresArm": {
+    "migrations": { "baseline0001": "applied (prisma db execute)", "rawDdl0002to0004": "PASS", "report": "runs/pg1.raw-ddl.json" },
+    "run": { "exit": 1, "log": "runs/pg1.log", "stoppedAt": "seed: SalaryStructureAllowance.create" },
+    "measurementRun": {
+      "note": "MEASUREMENT ONLY, never committed: the harness filled ADR-054's added companyId with the sole Company's id, to see what lies behind the first blocker. Reverted by hash (controls.ts 194c4b29876a1f0a8adc487c8733840e5a0d588a before and after).",
+      "exit": 1, "log": "runs/pg-measure.log",
+      "filled": { "BooksRepostGuard": 1, "SalaryStructureAllowance": 3, "LeaseTenant": 32, "PayrollLine": 15 },
+      "seedCompleted": true,
+      "stoppedAt": "scenario S07: POST tenant -> 500 (src/areas/pm/person-links.ts:42 $runCommandRaw)"
+    }
+  },
+  "blockers": [
+    {
+      "id": "B1",
+      "what": "ADR-054 added a REQUIRED companyId to 9 PostgreSQL models that the MongoDB schema lacks; the app's creates do not supply it, so every such create is a PrismaClientValidationError on PostgreSQL.",
+      "models": ["LeaseTenant", "SalaryStructureAllowance", "SalaryStructureDeduction", "PayrollLine", "BooksRepostGuard", "UtilityCompanyPdfSettings", "UtilityCompanySmsSettings", "UtilityCompanyWhatsAppSettings", "UtilityCompanyIntegrationSettings"],
+      "createSites": [
+        "src/services/lease.service.ts:621 (leaseTenant.create)",
+        "src/controller/admin/lease/LeaseTenantController.ts:146",
+        "src/services/books/repost-guard.ts:99 (booksRepostGuard.create; the failure is CAUGHT and logged, so on PostgreSQL the supplier-utility re-post is silently skipped and 'stays due')",
+        "src/prisma/demo-company.ts:482, :826",
+        "src/controller/admin/hrm/SalaryStructureController.ts:49, :57",
+        "src/controller/admin/hrm/PayrollController.ts:249",
+        "src/controller/utility/setting/UtilitySmsSettingsController.ts:232",
+        "src/services/integration/whatsapp-settings.helper.ts:70, :217",
+        "src/utils/pdf-settings.ts:335",
+        "src/utils/utility-integration-settings.ts:15"
+      ],
+      "whyNotFixedHere": "The MongoDB schema has no companyId on these models, so a create cannot simply add it: each site needs a per-engine shape, or the PostgreSQL client seam (src/lib/prisma.ts, like ticket 53's translated fields) must derive it from the parent. Either is a product design choice on money paths (leases, payroll, books), not harness work."
+    },
+    {
+      "id": "B2",
+      "what": "MongoDB-only raw commands ($runCommandRaw / aggregateRaw / findRaw) on the scenario's path. The first hit: creating a tenant calls src/areas/pm/person-links.ts:42 setTenantPersonId -> $runCommandRaw, which the PostgreSQL client does not have, so POST tenant answers 500.",
+      "allSites": "runs/mongo-raw-call-sites.txt (33 matching lines, comments included, across 12 files, incl. mandate-index, rental-profile-backfill, bill-index, partial-unique-indexes)",
+      "unmeasuredBeyond": "Nothing after scenario step S07 has run on PostgreSQL, so invoices, payments, the owner statement and the trial balance are unmeasured."
+    }
+  ]
+}

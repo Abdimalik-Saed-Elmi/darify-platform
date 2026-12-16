@@ -1,0 +1,2202 @@
+[
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "partial payment, default split (deposit, rent, water, electricity, waste)",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 100,
+      "invoiceId": "Invoice#104",
+      "paidAt": "2025-03-10T09:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#1",
+      "unitId": "Unit#1"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 0,
+          "allocatedRent": 100,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 100,
+          "billedAmount": 446,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#5",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#90",
+          "invoice": {
+            "balance": 346,
+            "electricityAmount": 76,
+            "id": "Invoice#104",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000104",
+            "paidAmount": 100,
+            "rentAmount": 350,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "totalAmount": 446,
+            "wasteAmount": 5,
+            "waterAmount": 15
+          },
+          "invoiceId": "Invoice#104",
+          "isDeleted": false,
+          "leaseId": "Lease#1",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 100,
+            "feesTotal": 10,
+            "netAmount": 90,
+            "owner": {
+              "email": "abdirahman.owner@hamarhomes.test",
+              "id": "User#2",
+              "name": "Abdirahman Warsame Ali"
+            }
+          },
+          "paidAt": "2025-03-10T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00090",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PARTIAL",
+          "tenant": {
+            "contactEmail": "hodan.tenant@hamarhomes.test",
+            "contactPhone": "+252616666886",
+            "displayName": "Hodan Abdi Farah",
+            "id": "Tenant#1"
+          },
+          "tenantId": "Tenant#1",
+          "unit": {
+            "building": {
+              "id": "Building#1",
+              "name": "Hodan Towers"
+            },
+            "id": "Unit#1",
+            "unitNumber": "101"
+          },
+          "unitId": "Unit#1",
+          "updatedAt": "t#5"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P01"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "pays the exact remaining balance of the same invoice",
+    "request": {
+      "accountId": "Account#4",
+      "amount": 346,
+      "invoiceId": "Invoice#104",
+      "paidAt": "2025-03-12T09:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#2",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#1",
+      "unitId": "Unit#1"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#4",
+            "name": "EVC Plus",
+            "type": "MOBILE_MONEY"
+          },
+          "accountId": "Account#4",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 76,
+          "allocatedRent": 250,
+          "allocatedWaste": 5,
+          "allocatedWater": 15,
+          "amount": 346,
+          "billedAmount": 446,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#6",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#91",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 76,
+            "id": "Invoice#104",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000104",
+            "paidAmount": 446,
+            "rentAmount": 350,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 446,
+            "wasteAmount": 5,
+            "waterAmount": 15
+          },
+          "invoiceId": "Invoice#104",
+          "isDeleted": false,
+          "leaseId": "Lease#1",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 250,
+            "feesTotal": 25,
+            "netAmount": 225,
+            "owner": {
+              "email": "abdirahman.owner@hamarhomes.test",
+              "id": "User#2",
+              "name": "Abdirahman Warsame Ali"
+            }
+          },
+          "paidAt": "2025-03-12T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#2",
+            "name": "EVC Plus"
+          },
+          "paymentMethodId": "PaymentMethod#2",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00091",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": "hodan.tenant@hamarhomes.test",
+            "contactPhone": "+252616666886",
+            "displayName": "Hodan Abdi Farah",
+            "id": "Tenant#1"
+          },
+          "tenantId": "Tenant#1",
+          "unit": {
+            "building": {
+              "id": "Building#1",
+              "name": "Hodan Towers"
+            },
+            "id": "Unit#1",
+            "unitNumber": "101"
+          },
+          "unitId": "Unit#1",
+          "updatedAt": "t#6"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P02"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "payment on an invoice that is now PAID (rejected)",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 10,
+      "invoiceId": "Invoice#104",
+      "paidAt": "2025-03-12T10:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#1",
+      "unitId": "Unit#1"
+    },
+    "response": {
+      "body": {
+        "error": "Cannot record payment on cancelled or fully paid invoice",
+        "success": false
+      },
+      "status": 400
+    },
+    "step": "P03"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "overpays by 0.01, inside the 0.02 allocation tolerance",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 452.71,
+      "invoiceId": "Invoice#105",
+      "paidAt": "2025-03-11T09:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#2",
+      "unitId": "Unit#2"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 81.2,
+          "allocatedRent": 350.01,
+          "allocatedWaste": 5,
+          "allocatedWater": 16.5,
+          "amount": 452.71,
+          "billedAmount": 452.7,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#7",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#92",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 81.2,
+            "id": "Invoice#105",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000105",
+            "paidAmount": 452.71,
+            "rentAmount": 350,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 452.7,
+            "wasteAmount": 5,
+            "waterAmount": 16.5
+          },
+          "invoiceId": "Invoice#105",
+          "isDeleted": false,
+          "leaseId": "Lease#2",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 350.01,
+            "feesTotal": 35,
+            "netAmount": 315.01,
+            "owner": {
+              "email": "abdirahman.owner@hamarhomes.test",
+              "id": "User#2",
+              "name": "Abdirahman Warsame Ali"
+            }
+          },
+          "paidAt": "2025-03-11T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00092",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": "yusuf.tenant@hamarhomes.test",
+            "contactPhone": "+252616666886",
+            "displayName": "Yusuf Omar Mohamud",
+            "id": "Tenant#2"
+          },
+          "tenantId": "Tenant#2",
+          "unit": {
+            "building": {
+              "id": "Building#1",
+              "name": "Hodan Towers"
+            },
+            "id": "Unit#2",
+            "unitNumber": "102"
+          },
+          "unitId": "Unit#2",
+          "updatedAt": "t#7"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P04"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "overpays by 50 (rejected by allocation)",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 513.4,
+      "invoiceId": "Invoice#106",
+      "paidAt": "2025-03-11T09:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#9",
+      "unitId": "Unit#3"
+    },
+    "response": {
+      "body": {
+        "error": "Payment exceeds what the invoice still owes (463.40)",
+        "success": false
+      },
+      "status": 400
+    },
+    "step": "P05"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "requested split: rent and electricity named by the user",
+    "request": {
+      "accountId": "Account#3",
+      "allocatedElectricity": 50,
+      "allocatedRent": 150,
+      "amount": 200,
+      "invoiceId": "Invoice#107",
+      "paidAt": "2025-03-13T09:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#10",
+      "unitId": "Unit#4"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 50,
+          "allocatedRent": 150,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 200,
+          "billedAmount": 470.1,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#8",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#93",
+          "invoice": {
+            "balance": 270.1,
+            "electricityAmount": 91.6,
+            "id": "Invoice#107",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000107",
+            "paidAmount": 200,
+            "rentAmount": 360,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "totalAmount": 470.1,
+            "wasteAmount": 5,
+            "waterAmount": 13.5
+          },
+          "invoiceId": "Invoice#107",
+          "isDeleted": false,
+          "leaseId": "Lease#10",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 150,
+            "feesTotal": 15,
+            "netAmount": 135,
+            "owner": {
+              "email": "abdirahman.owner@hamarhomes.test",
+              "id": "User#2",
+              "name": "Abdirahman Warsame Ali"
+            }
+          },
+          "paidAt": "2025-03-13T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00093",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PARTIAL",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Fartun Ali Mohamed",
+            "id": "Tenant#10"
+          },
+          "tenantId": "Tenant#10",
+          "unit": {
+            "building": {
+              "id": "Building#1",
+              "name": "Hodan Towers"
+            },
+            "id": "Unit#4",
+            "unitNumber": "104"
+          },
+          "unitId": "Unit#4",
+          "updatedAt": "t#8"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P06"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "fractional amount 33.335 (rounding at the half cent)",
+    "request": {
+      "accountId": "Account#4",
+      "amount": 33.335,
+      "invoiceId": "Invoice#98",
+      "paidAt": "2025-03-14T09:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#2",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#8",
+      "unitId": "Unit#21"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#4",
+            "name": "EVC Plus",
+            "type": "MOBILE_MONEY"
+          },
+          "accountId": "Account#4",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 0,
+          "allocatedRent": 33.34,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 33.335,
+          "billedAmount": 518.2,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#9",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#94",
+          "invoice": {
+            "balance": 484.86,
+            "electricityAmount": 81.2,
+            "id": "Invoice#98",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000098",
+            "paidAmount": 33.34,
+            "rentAmount": 420,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "totalAmount": 518.2,
+            "wasteAmount": 5,
+            "waterAmount": 12
+          },
+          "invoiceId": "Invoice#98",
+          "isDeleted": false,
+          "leaseId": "Lease#8",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 33.34,
+            "feesTotal": 25,
+            "netAmount": 8.34,
+            "owner": {
+              "email": "mohamed.owner@hamarhomes.test",
+              "id": "User#4",
+              "name": "Mohamed Hassan Abdi"
+            }
+          },
+          "paidAt": "2025-03-14T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#2",
+            "name": "EVC Plus"
+          },
+          "paymentMethodId": "PaymentMethod#2",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00094",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PARTIAL",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Liban Ahmed Egal",
+            "id": "Tenant#8"
+          },
+          "tenantId": "Tenant#8",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#21",
+            "unitNumber": "101"
+          },
+          "unitId": "Unit#21",
+          "updatedAt": "t#9"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P07"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "receipt number typed by the user",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 120,
+      "invoiceId": "Invoice#99",
+      "notes": "Paid at the office",
+      "paidAt": "2025-03-14T10:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "receiptNumber": "MANUAL-0001",
+      "tenantId": "Tenant#19",
+      "unitId": "Unit#22"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 0,
+          "allocatedRent": 120,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 120,
+          "billedAmount": 524.9,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#10",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#95",
+          "invoice": {
+            "balance": 404.9,
+            "electricityAmount": 86.4,
+            "id": "Invoice#99",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000099",
+            "paidAmount": 120,
+            "rentAmount": 420,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "totalAmount": 524.9,
+            "wasteAmount": 5,
+            "waterAmount": 13.5
+          },
+          "invoiceId": "Invoice#99",
+          "isDeleted": false,
+          "leaseId": "Lease#19",
+          "notes": "Paid at the office",
+          "ownerAccount": {
+            "creditedAmount": 120,
+            "feesTotal": 25,
+            "netAmount": 95,
+            "owner": {
+              "email": "mohamed.owner@hamarhomes.test",
+              "id": "User#4",
+              "name": "Mohamed Hassan Abdi"
+            }
+          },
+          "paidAt": "2025-03-14T10:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "MANUAL-0001",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PARTIAL",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Hamdi Farah Yusuf",
+            "id": "Tenant#19"
+          },
+          "tenantId": "Tenant#19",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#22",
+            "unitNumber": "102"
+          },
+          "unitId": "Unit#22",
+          "updatedAt": "t#10"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P08"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "partial payment on February's unpaid invoice (arrears)",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 200,
+      "invoiceId": "Invoice#63",
+      "paidAt": "2025-03-15T09:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-02",
+      "tenantId": "Tenant#3",
+      "unitId": "Unit#5"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 0,
+          "allocatedRent": 200,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 200,
+          "billedAmount": 558.9,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#11",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#96",
+          "invoice": {
+            "balance": 358.9,
+            "electricityAmount": 90.4,
+            "id": "Invoice#63",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000063",
+            "paidAmount": 200,
+            "rentAmount": 450,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "totalAmount": 558.9,
+            "wasteAmount": 5,
+            "waterAmount": 13.5
+          },
+          "invoiceId": "Invoice#63",
+          "isDeleted": false,
+          "leaseId": "Lease#3",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 200,
+            "feesTotal": 20,
+            "netAmount": 180,
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            }
+          },
+          "paidAt": "2025-03-15T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-02",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00095",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PARTIAL",
+          "tenant": {
+            "contactEmail": "asha.tenant@hamarhomes.test",
+            "contactPhone": "+252616666886",
+            "displayName": "Asha Ahmed Jama",
+            "id": "Tenant#3"
+          },
+          "tenantId": "Tenant#3",
+          "unit": {
+            "building": {
+              "id": "Building#1",
+              "name": "Hodan Towers"
+            },
+            "id": "Unit#5",
+            "unitNumber": "201"
+          },
+          "unitId": "Unit#5",
+          "updatedAt": "t#11"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P09"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments/bulk",
+    "intent": "bulk: three invoices in one request (full, partial, full)",
+    "request": {
+      "payments": [
+        {
+          "accountId": "Account#4",
+          "amount": 320,
+          "invoiceId": "Invoice#119",
+          "paidAt": "2025-03-16T09:00:00.000Z",
+          "paymentMethodId": "PaymentMethod#2",
+          "paymentMonth": "2025-03",
+          "tenantId": "Tenant#22",
+          "unitId": "Unit#29"
+        },
+        {
+          "accountId": "Account#4",
+          "amount": 123.45,
+          "invoiceId": "Invoice#120",
+          "paidAt": "2025-03-16T09:00:00.000Z",
+          "paymentMethodId": "PaymentMethod#2",
+          "paymentMonth": "2025-03",
+          "tenantId": "Tenant#23",
+          "unitId": "Unit#30"
+        },
+        {
+          "accountId": "Account#4",
+          "amount": 320,
+          "invoiceId": "Invoice#121",
+          "paidAt": "2025-03-16T09:00:00.000Z",
+          "paymentMethodId": "PaymentMethod#2",
+          "paymentMonth": "2025-03",
+          "tenantId": "Tenant#24",
+          "unitId": "Unit#31"
+        }
+      ]
+    },
+    "response": {
+      "body": {
+        "data": {
+          "createdCount": 3,
+          "failedCount": 0,
+          "failures": [],
+          "successes": [
+            {
+              "amount": 320,
+              "index": 0,
+              "invoiceId": "Invoice#119",
+              "paymentId": "FinancialPayment#97",
+              "receiptNumber": "RCP-2025-00096"
+            },
+            {
+              "amount": 123.45,
+              "index": 1,
+              "invoiceId": "Invoice#120",
+              "paymentId": "FinancialPayment#98",
+              "receiptNumber": "RCP-2025-00097"
+            },
+            {
+              "amount": 320,
+              "index": 2,
+              "invoiceId": "Invoice#121",
+              "paymentId": "FinancialPayment#99",
+              "receiptNumber": "RCP-2025-00098"
+            }
+          ]
+        },
+        "message": "3 payments recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P10"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments/bulk",
+    "intent": "bulk with a duplicated invoice: whole request rejected, nothing saved",
+    "request": {
+      "payments": [
+        {
+          "accountId": "Account#3",
+          "amount": 50,
+          "invoiceId": "Invoice#122",
+          "paidAt": "2025-03-17T09:00:00.000Z",
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "tenantId": "Tenant#25",
+          "unitId": "Unit#32"
+        },
+        {
+          "accountId": "Account#3",
+          "amount": 50,
+          "invoiceId": "Invoice#122",
+          "paidAt": "2025-03-17T09:00:00.000Z",
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "tenantId": "Tenant#25",
+          "unitId": "Unit#32"
+        }
+      ]
+    },
+    "response": {
+      "body": {
+        "data": {
+          "createdCount": 0,
+          "failedCount": 1,
+          "failures": [
+            {
+              "error": "Duplicate invoice in bulk payload",
+              "index": 1,
+              "invoiceId": "Invoice#122"
+            }
+          ],
+          "successes": []
+        },
+        "error": "Bulk payment validation failed",
+        "success": false
+      },
+      "status": 400
+    },
+    "step": "P11"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments/bulk",
+    "intent": "bulk: amount above the balance (rejected by the bulk pre-check)",
+    "request": {
+      "payments": [
+        {
+          "accountId": "Account#3",
+          "amount": 320.01,
+          "invoiceId": "Invoice#122",
+          "paidAt": "2025-03-17T09:00:00.000Z",
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "tenantId": "Tenant#25",
+          "unitId": "Unit#32"
+        }
+      ]
+    },
+    "response": {
+      "body": {
+        "data": {
+          "createdCount": 0,
+          "failedCount": 1,
+          "failures": [
+            {
+              "error": "Amount exceeds balance due (320.00)",
+              "index": 0,
+              "invoiceId": "Invoice#122"
+            }
+          ],
+          "successes": []
+        },
+        "error": "Bulk payment validation failed",
+        "success": false
+      },
+      "status": 400
+    },
+    "step": "P12"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Fadumo's Hodan Towers 401 (PERCENTAGE 8), March in full",
+    "request": {
+      "accountId": "Account#4",
+      "amount": 728.9,
+      "invoiceId": "Invoice#115",
+      "paidAt": "2025-03-16T10:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#2",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#14",
+      "unitId": "Unit#13"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#4",
+            "name": "EVC Plus",
+            "type": "MOBILE_MONEY"
+          },
+          "accountId": "Account#4",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 60.4,
+          "allocatedRent": 650,
+          "allocatedWaste": 5,
+          "allocatedWater": 13.5,
+          "amount": 728.9,
+          "billedAmount": 728.9,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#12",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#100",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 60.4,
+            "id": "Invoice#115",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000115",
+            "paidAmount": 728.9,
+            "rentAmount": 650,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 728.9,
+            "wasteAmount": 5,
+            "waterAmount": 13.5
+          },
+          "invoiceId": "Invoice#115",
+          "isDeleted": false,
+          "leaseId": "Lease#14",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 650,
+            "feesTotal": 52,
+            "netAmount": 598,
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            }
+          },
+          "paidAt": "2025-03-16T10:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#2",
+            "name": "EVC Plus"
+          },
+          "paymentMethodId": "PaymentMethod#2",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00099",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Mahad Abdullahi Jama",
+            "id": "Tenant#14"
+          },
+          "tenantId": "Tenant#14",
+          "unit": {
+            "building": {
+              "id": "Building#1",
+              "name": "Hodan Towers"
+            },
+            "id": "Unit#13",
+            "unitNumber": "401"
+          },
+          "unitId": "Unit#13",
+          "updatedAt": "t#12"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P13"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Khadija's Waberi Heights 301 with two additional fees, March in full",
+    "request": {
+      "accountId": "Account#4",
+      "amount": 550,
+      "invoiceId": "Invoice#124",
+      "paidAt": "2025-03-16T11:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#2",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#27",
+      "unitId": "Unit#37"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#4",
+            "name": "EVC Plus",
+            "type": "MOBILE_MONEY"
+          },
+          "accountId": "Account#4",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 0,
+          "allocatedRent": 550,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 550,
+          "billedAmount": 550,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#13",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#101",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": null,
+            "id": "Invoice#124",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000124",
+            "paidAmount": 550,
+            "rentAmount": 550,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 550,
+            "wasteAmount": null,
+            "waterAmount": null
+          },
+          "invoiceId": "Invoice#124",
+          "isDeleted": false,
+          "leaseId": "Lease#27",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 550,
+            "feesTotal": 76.09,
+            "netAmount": 473.91,
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            }
+          },
+          "paidAt": "2025-03-16T11:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#2",
+            "name": "EVC Plus"
+          },
+          "paymentMethodId": "PaymentMethod#2",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00100",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Rahma Abdirahman Ali",
+            "id": "Tenant#27"
+          },
+          "tenantId": "Tenant#27",
+          "unit": {
+            "building": {
+              "id": "Building#3",
+              "name": "Waberi Heights"
+            },
+            "id": "Unit#37",
+            "unitNumber": "301"
+          },
+          "unitId": "Unit#37",
+          "updatedAt": "t#13"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P14"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Abdikarim's Bakara Plaza 203 (PERCENTAGE 9), March partial 200",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 200,
+      "invoiceId": "Invoice#103",
+      "paidAt": "2025-03-16T12:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#21",
+      "unitId": "Unit#27"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 0,
+          "allocatedRent": 200,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 200,
+          "billedAmount": 549.3,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#14",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#102",
+          "invoice": {
+            "balance": 349.3,
+            "electricityAmount": 70.8,
+            "id": "Invoice#103",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000103",
+            "paidAmount": 200,
+            "rentAmount": 460,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "totalAmount": 549.3,
+            "wasteAmount": 5,
+            "waterAmount": 13.5
+          },
+          "invoiceId": "Invoice#103",
+          "isDeleted": false,
+          "leaseId": "Lease#21",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 200,
+            "feesTotal": 18,
+            "netAmount": 182,
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            }
+          },
+          "paidAt": "2025-03-16T12:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00101",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PARTIAL",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Abdinasir Ahmed Elmi",
+            "id": "Tenant#21"
+          },
+          "tenantId": "Tenant#21",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#27",
+            "unitNumber": "203"
+          },
+          "unitId": "Unit#27",
+          "updatedAt": "t#14"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P15"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Nimco's Bakara Plaza G01 (PERCENTAGE 12), March in full",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 565.4,
+      "invoiceId": "Invoice#94",
+      "paidAt": "2025-03-16T13:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#6",
+      "unitId": "Unit#17"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 60.4,
+          "allocatedRent": 500,
+          "allocatedWaste": 5,
+          "allocatedWater": 0,
+          "amount": 565.4,
+          "billedAmount": 565.4,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#15",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#103",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 60.4,
+            "id": "Invoice#94",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000094",
+            "paidAmount": 565.4,
+            "rentAmount": 500,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 565.4,
+            "wasteAmount": 5,
+            "waterAmount": null
+          },
+          "invoiceId": "Invoice#94",
+          "isDeleted": false,
+          "leaseId": "Lease#6",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 500,
+            "feesTotal": 60,
+            "netAmount": 440,
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            }
+          },
+          "paidAt": "2025-03-16T13:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00102",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Bashir Mohamed Yusuf",
+            "id": "Tenant#6"
+          },
+          "tenantId": "Tenant#6",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#17",
+            "unitNumber": "G01"
+          },
+          "unitId": "Unit#17",
+          "updatedAt": "t#15"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P16"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Company-owned Bakara Plaza G03 (no Owner: Rent Income side), March in full",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 625.8,
+      "invoiceId": "Invoice#96",
+      "paidAt": "2025-03-16T14:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#17",
+      "unitId": "Unit#19"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 70.8,
+          "allocatedRent": 550,
+          "allocatedWaste": 5,
+          "allocatedWater": 0,
+          "amount": 625.8,
+          "billedAmount": 625.8,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#16",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#104",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 70.8,
+            "id": "Invoice#96",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000096",
+            "paidAmount": 625.8,
+            "rentAmount": 550,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 625.8,
+            "wasteAmount": 5,
+            "waterAmount": null
+          },
+          "invoiceId": "Invoice#96",
+          "isDeleted": false,
+          "leaseId": "Lease#17",
+          "notes": null,
+          "ownerAccount": null,
+          "paidAt": "2025-03-16T14:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00103",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Ayaan Abdi Mohamud",
+            "id": "Tenant#17"
+          },
+          "tenantId": "Tenant#17",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#19",
+            "unitNumber": "G03"
+          },
+          "unitId": "Unit#19",
+          "updatedAt": "t#16"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P17"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Bakara Plaza G04, Owner since 1 Mar with NO fee settings, March in full",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 631,
+      "invoiceId": "Invoice#97",
+      "paidAt": "2025-03-16T15:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#18",
+      "unitId": "Unit#20"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 76,
+          "allocatedRent": 550,
+          "allocatedWaste": 5,
+          "allocatedWater": 0,
+          "amount": 631,
+          "billedAmount": 631,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#17",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#105",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 76,
+            "id": "Invoice#97",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000097",
+            "paidAmount": 631,
+            "rentAmount": 550,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 631,
+            "wasteAmount": 5,
+            "waterAmount": null
+          },
+          "invoiceId": "Invoice#97",
+          "isDeleted": false,
+          "leaseId": "Lease#18",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 550,
+            "feesTotal": 0,
+            "netAmount": 550,
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            }
+          },
+          "paidAt": "2025-03-16T15:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00104",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Abdikadir Osman Ali",
+            "id": "Tenant#18"
+          },
+          "tenantId": "Tenant#18",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#20",
+            "unitNumber": "G04"
+          },
+          "unitId": "Unit#20",
+          "updatedAt": "t#17"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P18"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "February invoice of Bakara Plaza G02 paid AFTER its change of Owner (Nimco -> Fadumo from 1 Feb)",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 602.6,
+      "invoiceId": "Invoice#67",
+      "paidAt": "2025-03-17T09:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-02",
+      "tenantId": "Tenant#7",
+      "unitId": "Unit#18"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 97.6,
+          "allocatedRent": 500,
+          "allocatedWaste": 5,
+          "allocatedWater": 0,
+          "amount": 602.6,
+          "billedAmount": 602.6,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#18",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#106",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 97.6,
+            "id": "Invoice#67",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000067",
+            "paidAmount": 602.6,
+            "rentAmount": 500,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 602.6,
+            "wasteAmount": 5,
+            "waterAmount": null
+          },
+          "invoiceId": "Invoice#67",
+          "isDeleted": false,
+          "leaseId": "Lease#7",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 500,
+            "feesTotal": 60,
+            "netAmount": 440,
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            }
+          },
+          "paidAt": "2025-03-17T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-02",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00105",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Hawa Abdullahi Hussein",
+            "id": "Tenant#7"
+          },
+          "tenantId": "Tenant#7",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#18",
+            "unitNumber": "G02"
+          },
+          "unitId": "Unit#18",
+          "updatedAt": "t#18"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P19"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Mohamed's FIXED 25 fee, March paid in two parts: part 1 of 2",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 200,
+      "invoiceId": "Invoice#100",
+      "paidAt": "2025-03-17T10:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#20",
+      "unitId": "Unit#23"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 0,
+          "allocatedRent": 200,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 200,
+          "billedAmount": 531.6,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#19",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#107",
+          "invoice": {
+            "balance": 331.6,
+            "electricityAmount": 91.6,
+            "id": "Invoice#100",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000100",
+            "paidAmount": 200,
+            "rentAmount": 420,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "totalAmount": 531.6,
+            "wasteAmount": 5,
+            "waterAmount": 15
+          },
+          "invoiceId": "Invoice#100",
+          "isDeleted": false,
+          "leaseId": "Lease#20",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 200,
+            "feesTotal": 25,
+            "netAmount": 175,
+            "owner": {
+              "email": "mohamed.owner@hamarhomes.test",
+              "id": "User#4",
+              "name": "Mohamed Hassan Abdi"
+            }
+          },
+          "paidAt": "2025-03-17T10:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00106",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PARTIAL",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Said Mohamed Abdille",
+            "id": "Tenant#20"
+          },
+          "tenantId": "Tenant#20",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#23",
+            "unitNumber": "103"
+          },
+          "unitId": "Unit#23",
+          "updatedAt": "t#19"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P20"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Mohamed's FIXED 25 fee, March paid in two parts: part 2 of 2",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 331.6,
+      "invoiceId": "Invoice#100",
+      "paidAt": "2025-03-17T11:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#20",
+      "unitId": "Unit#23"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 91.6,
+          "allocatedRent": 220,
+          "allocatedWaste": 5,
+          "allocatedWater": 15,
+          "amount": 331.6,
+          "billedAmount": 531.6,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#20",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#108",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 91.6,
+            "id": "Invoice#100",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000100",
+            "paidAmount": 531.6,
+            "rentAmount": 420,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 531.6,
+            "wasteAmount": 5,
+            "waterAmount": 15
+          },
+          "invoiceId": "Invoice#100",
+          "isDeleted": false,
+          "leaseId": "Lease#20",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 220,
+            "feesTotal": 25,
+            "netAmount": 195,
+            "owner": {
+              "email": "mohamed.owner@hamarhomes.test",
+              "id": "User#4",
+              "name": "Mohamed Hassan Abdi"
+            }
+          },
+          "paidAt": "2025-03-17T11:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00107",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Said Mohamed Abdille",
+            "id": "Tenant#20"
+          },
+          "tenantId": "Tenant#20",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#23",
+            "unitNumber": "103"
+          },
+          "unitId": "Unit#23",
+          "updatedAt": "t#20"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P21"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/accounting/payments/:paymentId/split",
+    "intent": "fixPaymentSplit: P06 (rent 150 + electricity 50) re-split as rent 200",
+    "request": {
+      "body": {
+        "ELECTRICITY": 0,
+        "RENT": 200,
+        "SECURITY_DEPOSIT": 0,
+        "WASTE": 0,
+        "WATER": 0
+      },
+      "params": {
+        "paymentId": "FinancialPayment#93"
+      }
+    },
+    "response": {
+      "body": {
+        "data": {
+          "paymentId": "FinancialPayment#93",
+          "reposted": 1,
+          "split": {
+            "ELECTRICITY": 0,
+            "RENT": 200,
+            "SECURITY_DEPOSIT": 0,
+            "WASTE": 0,
+            "WATER": 0
+          }
+        },
+        "message": "Payment split fixed",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "P22"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/leases/:leaseId/terminate",
+    "intent": "terminate Hodan Towers 403 (Fadumo's Unit): deposit 650 applied 400 to unpaid rent, 150 damages to the Owner, 50 cleaning, 50 refunded",
+    "request": {
+      "body": {
+        "depositDeductionCleaning": 50,
+        "depositDeductionDamages": 150,
+        "depositDeductionUnpaidRent": 400,
+        "moveOutDate": "2025-03-17",
+        "refundAccountId": "Account#3",
+        "refundAmount": 50,
+        "refundDate": "2025-03-17",
+        "refundStatus": "REFUNDED",
+        "terminationDate": "2025-03-17",
+        "terminationReason": "Moved abroad"
+      },
+      "params": {
+        "leaseId": "Lease#16"
+      }
+    },
+    "response": {
+      "body": {
+        "data": {
+          "additionalNotes": null,
+          "autoRenew": false,
+          "billingDay": null,
+          "billingPeriodMonths": 1,
+          "companyId": "books_repost_guards#1",
+          "contractNumber": "HH-2024-016",
+          "createdAt": "t#2",
+          "currency": null,
+          "deductionNotes": null,
+          "depositDeductionCleaning": 50,
+          "depositDeductionDamages": 150,
+          "depositDeductionOther": null,
+          "depositDeductionUnpaidRent": 400,
+          "depositSettlement": {
+            "damagesToOwner": 150,
+            "held": 650,
+            "refundToTenant": 50,
+            "rentApplications": [
+              {
+                "amount": 400,
+                "invoiceId": "Invoice#76"
+              }
+            ],
+            "retainedByCompany": 50,
+            "unpaidRentToOwner": 400
+          },
+          "discountAmount": null,
+          "discountType": null,
+          "endDate": "2025-03-17T00:00:00.000Z",
+          "forwardingAddress": null,
+          "forwardingEmail": null,
+          "forwardingPhone": null,
+          "id": "Lease#16",
+          "isArchived": false,
+          "isDeleted": false,
+          "isHistorical": false,
+          "leasePeriodMonths": 12,
+          "moveOutDate": "2025-03-17T00:00:00.000Z",
+          "notes": null,
+          "numberOfMonths": 12,
+          "occupantType": "TENANT",
+          "paymentFrequency": "MONTHLY",
+          "refundAmount": 50,
+          "refundDate": "2025-03-17T00:00:00.000Z",
+          "refundStatus": "REFUNDED",
+          "rentAmount": 650,
+          "securityDeposit": 650,
+          "startDate": "2024-12-01T00:00:00.000Z",
+          "status": "TERMINATED",
+          "tenants": [
+            {
+              "createdAt": "t#3",
+              "endDate": null,
+              "id": "LeaseTenant#16",
+              "isActive": true,
+              "isDeleted": false,
+              "leaseId": "Lease#16",
+              "role": "PRIMARY",
+              "startDate": null,
+              "tenantId": "Tenant#16",
+              "updatedAt": "t#3"
+            }
+          ],
+          "terminatedAt": "2025-03-17T00:00:00.000Z",
+          "terminationNotes": null,
+          "terminationReason": "Moved abroad",
+          "termsAndConditions": "Rent is due on the 5th of each month. One month's rent is held as Security Deposit.",
+          "unit": {
+            "annualRent": 7800,
+            "bathrooms": 3,
+            "biAnnualRent": null,
+            "buildingId": "Building#1",
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#1",
+            "dailyRent": null,
+            "electricityMeterSerial": "EM-HT-403",
+            "facilityId": null,
+            "floorNumber": 4,
+            "id": "Unit#15",
+            "imageUrl": null,
+            "isDeleted": false,
+            "kitchens": 1,
+            "laundryRooms": null,
+            "monthlyRent": 650,
+            "rooms": 4,
+            "serviceChargeOverride": null,
+            "sizeSqft": null,
+            "sizeSqm": 165,
+            "status": "OCCUPIED",
+            "unitNumber": "403",
+            "unitType": "4+1",
+            "unitTypeId": "UnitType#3",
+            "updatedAt": "t#4",
+            "usagePurpose": "Residential",
+            "waterMeterSerial": "WM-HT-403",
+            "weeklyRent": null
+          },
+          "unitId": "Unit#15",
+          "updatedAt": "t#21"
+        },
+        "message": "Lease terminated successfully",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "P23"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments",
+    "intent": "Waberi Heights 306's back-rent invoice (Jan, Feb, Mar + deposit) paid in full; Khadija owns it from 1 Mar, no fee settings",
+    "request": {
+      "accountId": "Account#3",
+      "amount": 1205,
+      "invoiceId": "Invoice#118",
+      "paidAt": "2025-03-17T12:00:00.000Z",
+      "paymentMethodId": "PaymentMethod#1",
+      "paymentMonth": "2025-03",
+      "tenantId": "Tenant#34",
+      "unitId": "Unit#42"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 300,
+          "allocatedElectricity": 0,
+          "allocatedRent": 900,
+          "allocatedWaste": 5,
+          "allocatedWater": 0,
+          "amount": 1205,
+          "billedAmount": 1205,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#22",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#110",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": null,
+            "id": "Invoice#118",
+            "includesSecurityDeposit": true,
+            "invoiceNumber": "INV-25-000118",
+            "paidAmount": 1205,
+            "rentAmount": 900,
+            "securityDepositAmount": 300,
+            "status": "PAID",
+            "totalAmount": 1205,
+            "wasteAmount": 5,
+            "waterAmount": null
+          },
+          "invoiceId": "Invoice#118",
+          "isDeleted": false,
+          "leaseId": "Lease#34",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 900,
+            "feesTotal": 0,
+            "netAmount": 900,
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            }
+          },
+          "paidAt": "2025-03-17T12:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-01",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00109",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Abdullahi Hassan Gelle",
+            "id": "Tenant#34"
+          },
+          "tenantId": "Tenant#34",
+          "unit": {
+            "building": {
+              "id": "Building#3",
+              "name": "Waberi Heights"
+            },
+            "id": "Unit#42",
+            "unitNumber": "306"
+          },
+          "unitId": "Unit#42",
+          "updatedAt": "t#22"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "P24"
+  }
+]
