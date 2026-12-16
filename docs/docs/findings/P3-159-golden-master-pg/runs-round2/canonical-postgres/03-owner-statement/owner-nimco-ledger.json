@@ -1,0 +1,412 @@
+[
+  {
+    "body": {
+      "data": {
+        "balance": 2200,
+        "owner": {
+          "email": "nimco.owner@hamarhomes.test",
+          "id": "User#7",
+          "isActive": true,
+          "name": "Nimco Abdi Warsame",
+          "phone": "+252616666886"
+        },
+        "ownerships": [
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#17",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 12
+            },
+            "id": "Ownership#17",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#17",
+              "status": "OCCUPIED",
+              "unitNumber": "G01"
+            }
+          },
+          {
+            "endDate": "2025-02-01T00:00:00.000Z",
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#18",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 12
+            },
+            "id": "Ownership#18",
+            "isActive": false,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#18",
+              "status": "OCCUPIED",
+              "unitNumber": "G02"
+            }
+          }
+        ],
+        "transactions": [
+          {
+            "amount": 60,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#10",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#127",
+            "isDeleted": false,
+            "note": "Service fee $60.00",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#65",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2200,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#17",
+              "unitNumber": "G01"
+            },
+            "unitId": "Unit#17",
+            "updatedAt": "t#10"
+          },
+          {
+            "amount": 500,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#9",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#126",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00065",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#65",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2260,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#17",
+              "unitNumber": "G01"
+            },
+            "unitId": "Unit#17",
+            "updatedAt": "t#9"
+          },
+          {
+            "amount": 60,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#8",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#66",
+            "isDeleted": false,
+            "note": "Service fee $60.00",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#35",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1760,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#18",
+              "unitNumber": "G02"
+            },
+            "unitId": "Unit#18",
+            "updatedAt": "t#8"
+          },
+          {
+            "amount": 500,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#7",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#65",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00035",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#35",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1820,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#18",
+              "unitNumber": "G02"
+            },
+            "unitId": "Unit#18",
+            "updatedAt": "t#7"
+          },
+          {
+            "amount": 60,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#6",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#64",
+            "isDeleted": false,
+            "note": "Service fee $60.00",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#34",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1320,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#17",
+              "unitNumber": "G01"
+            },
+            "unitId": "Unit#17",
+            "updatedAt": "t#6"
+          },
+          {
+            "amount": 500,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#5",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#63",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00034",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#34",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1380,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#17",
+              "unitNumber": "G01"
+            },
+            "unitId": "Unit#17",
+            "updatedAt": "t#5"
+          },
+          {
+            "amount": 60,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#4",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#14",
+            "isDeleted": false,
+            "note": "Service fee $60.00",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#7",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 880,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#18",
+              "unitNumber": "G02"
+            },
+            "unitId": "Unit#18",
+            "updatedAt": "t#4"
+          },
+          {
+            "amount": 500,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#3",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#13",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00007",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#7",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 940,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#18",
+              "unitNumber": "G02"
+            },
+            "unitId": "Unit#18",
+            "updatedAt": "t#3"
+          },
+          {
+            "amount": 60,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#2",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#12",
+            "isDeleted": false,
+            "note": "Service fee $60.00",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#6",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 440,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#17",
+              "unitNumber": "G01"
+            },
+            "unitId": "Unit#17",
+            "updatedAt": "t#2"
+          },
+          {
+            "amount": 500,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#1",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#11",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00006",
+            "owner": {
+              "email": "nimco.owner@hamarhomes.test",
+              "id": "User#7",
+              "name": "Nimco Abdi Warsame"
+            },
+            "ownerId": "User#7",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#6",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 500,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#17",
+              "unitNumber": "G01"
+            },
+            "unitId": "Unit#17",
+            "updatedAt": "t#1"
+          }
+        ]
+      },
+      "pagination": {
+        "limit": 200,
+        "page": 1,
+        "totalItems": 10,
+        "totalPages": 1
+      },
+      "success": true
+    },
+    "status": 200
+  }
+]

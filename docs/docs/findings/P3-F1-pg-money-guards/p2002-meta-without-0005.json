@@ -1,0 +1,86 @@
+{
+  "prismaClient": "6.12.0",
+  "with0005": false,
+  "results": [
+    {
+      "case": "prisma-known @@unique owner_invoice_owner_id_period_key_key",
+      "model": "OwnerInvoice",
+      "refused": true,
+      "errorClass": "PrismaClientKnownRequestError",
+      "name": "PrismaClientKnownRequestError",
+      "code": "P2002",
+      "meta": {
+        "modelName": "OwnerInvoice",
+        "target": [
+          "owner_id",
+          "period_key"
+        ]
+      },
+      "metaTarget": [
+        "owner_id",
+        "period_key"
+      ],
+      "message": "  67   try { | → 68     await delegate(model).create( | Unique constraint failed on the fields: (`owner_id`,`period_key`)"
+    },
+    {
+      "case": "prisma-known @@unique owner_invoice_company_id_invoice_number_key",
+      "model": "OwnerInvoice",
+      "refused": true,
+      "errorClass": "PrismaClientKnownRequestError",
+      "name": "PrismaClientKnownRequestError",
+      "code": "P2002",
+      "meta": {
+        "modelName": "OwnerInvoice",
+        "target": [
+          "company_id",
+          "invoice_number"
+        ]
+      },
+      "metaTarget": [
+        "company_id",
+        "invoice_number"
+      ],
+      "message": "  67   try { | → 68     await delegate(model).create( | Unique constraint failed on the fields: (`company_id`,`invoice_number`)"
+    },
+    {
+      "case": "prisma-known @@unique owner_invoice_payment_company_id_receipt_number_key",
+      "model": "OwnerInvoicePayment",
+      "refused": true,
+      "errorClass": "PrismaClientKnownRequestError",
+      "name": "PrismaClientKnownRequestError",
+      "code": "P2002",
+      "meta": {
+        "modelName": "OwnerInvoicePayment",
+        "target": [
+          "company_id",
+          "receipt_number"
+        ]
+      },
+      "metaTarget": [
+        "company_id",
+        "receipt_number"
+      ],
+      "message": "  67   try { | → 68     await delegate(model).create( | Unique constraint failed on the fields: (`company_id`,`receipt_number`)"
+    },
+    {
+      "case": "raw partial (0002) invoice_company_id_invoice_number_live_key",
+      "model": "Invoice",
+      "refused": true,
+      "errorClass": "PrismaClientKnownRequestError",
+      "name": "PrismaClientKnownRequestError",
+      "code": "P2002",
+      "meta": {
+        "modelName": "Invoice",
+        "target": [
+          "company_id",
+          "invoice_number"
+        ]
+      },
+      "metaTarget": [
+        "company_id",
+        "invoice_number"
+      ],
+      "message": "  67   try { | → 68     await delegate(model).create( | Unique constraint failed on the fields: (`company_id`,`invoice_number`)"
+    }
+  ]
+}

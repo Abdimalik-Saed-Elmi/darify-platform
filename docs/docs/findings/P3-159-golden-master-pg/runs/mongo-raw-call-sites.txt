@@ -1,0 +1,33 @@
+src/architecture/code-check.ts:63:  "delete", "deleteMany", "count", "aggregate", "groupBy", "findRaw", "aggregateRaw",
+src/architecture/composition-root.ts:34:const CLIENT_MEMBERS = new Set(["$transaction", "$runCommandRaw", "$queryRaw", "$queryRawUnsafe", "$executeRaw", "$executeRawUnsafe", "$extends", "$connect", "$disconnect"]);
+src/architecture/detached-promises.ts:65:const PRISMA_OPERATIONS = new Set(["create", "createMany", "update", "updateMany", "upsert", "delete", "deleteMany", "findMany", "findFirst", "findUnique", "findFirstOrThrow", "findUniqueOrThrow", "count", "aggregate", "groupBy", "$transaction", "$runCommandRaw"]);
+src/architecture/kernel-dynamic-delegate.ts:28:  "delete", "deleteMany", "count", "aggregate", "groupBy", "findRaw", "aggregateRaw",
+src/architecture/occupancy-boundary.ts:49:  "delete", "deleteMany", "count", "aggregate", "groupBy", "findRaw", "aggregateRaw",
+src/architecture/occupancy-boundary.ts:53:const RAW_METHODS = new Set(["findRaw", "aggregateRaw"]);
+src/architecture/occupancy-boundary.ts:308:      if (ts.isPropertyAccessExpression(n) && ["$runCommandRaw", "$queryRaw", "$queryRawUnsafe"].includes(n.name.text)) {
+src/areas/pm/mandate/mandate-index.ts:18:type RawDb = Pick<PrismaClient, "$runCommandRaw">;
+src/areas/pm/mandate/mandate-index.ts:23:  await db.$runCommandRaw({ createIndexes: MANDATE_COLLECTION, indexes: [{ ...ONE_ACTIVE_MANDATE_INDEX }] });
+src/areas/pm/mandate/mandate-index.ts:30:  await db.$runCommandRaw({ dropIndexes: MANDATE_COLLECTION, index: ONE_ACTIVE_MANDATE_INDEX.name });
+src/areas/pm/mandate/mandate-index.ts:36:    const out = (await db.$runCommandRaw({ listIndexes: MANDATE_COLLECTION })) as { cursor?: { firstBatch?: Array<{ name: string }> } };
+src/areas/pm/person-links.ts:42:  await db.$runCommandRaw({
+src/areas/pm/rental-profile/rental-profile-backfill.ts:31:export type BackfillDb = Pick<Prisma.TransactionClient, "rentalProfile" | "unit"> & Partial<Pick<PrismaClient, "$runCommandRaw">>;
+src/areas/pm/rental-profile/rental-profile-backfill.ts:164:    if (!db.$runCommandRaw) throw new Error("step 9 down needs $runCommandRaw to repair Unit mirrors without touching updatedAt");
+src/areas/pm/rental-profile/rental-profile-backfill.ts:167:      await db.$runCommandRaw({
+src/areas/utility/bill-index.ts:61:type RawDb = Pick<PrismaClient, "$runCommandRaw">;
+src/areas/utility/bill-index.ts:87:  const out = (await db.$runCommandRaw({
+src/areas/utility/bill-index.ts:98:    await db.$runCommandRaw({
+src/areas/utility/bill-index.ts:115: * One value out of MongoDB EXTENDED JSON, which is what `$runCommandRaw` hands back: an ObjectId
+src/areas/utility/bill-index.ts:179:  const out = (await db.$runCommandRaw({
+src/areas/utility/bill-index.ts:229:  Number(((await db.$runCommandRaw({ count: UTILITY_BILL_COLLECTION, query })) as { n?: number }).n ?? 0);
+src/areas/utility/bill-index.ts:272:    const out = (await db.$runCommandRaw({
+src/areas/utility/bill-index.ts:309:    const out = (await db.$runCommandRaw({
+src/lib/partial-unique-indexes.ts:18: * $runCommandRaw (golden-master hook) and the mongodb driver (the script).
+src/prisma/purge-company-data.ts:76:      .$runCommandRaw({ delete: "RentPayment", deletes: [{ q: {}, limit: 0 }] })
+src/test-support/fake-prisma.ts:818:     * `$runCommandRaw`, because the app really uses it and its absence was reported as a product bug.
+src/test-support/fake-prisma.ts:822:     * Without this, every path through `syncTenantPerson` threw `db.$runCommandRaw is not a function`,
+src/test-support/fake-prisma.ts:845:            throw new Error(`FakePrisma.$runCommandRaw: only $set is implemented, was asked for ${Object.keys(u.u ?? {}).join(", ")}`);
+src/test-support/fake-prisma.ts:849:            throw new Error(`FakePrisma.$runCommandRaw: only a query on _id is implemented, was asked for { ${Object.keys(q).join(", ")} }`);
+src/test-support/fake-prisma.ts:863:        `FakePrisma.$runCommandRaw: not implemented for { ${Object.keys(command ?? {}).join(", ")} }. ` +
+src/test-support/fake-prisma.ts:871:        if (prop === "$runCommandRaw") return runCommandRaw;
+src/test-support/read-only-client.ts:12: * client itself (`$transaction`, `$runCommandRaw`); any other name is a method of every model delegate
+src/validation/admin/tenant/TenantValidation.ts:68: * (FakePrisma had no `$runCommandRaw`), so the characterisation recorded it as a 500 and the 201 was

@@ -1,0 +1,1178 @@
+--- g159-mongo-a/02-payment-allocation/invoices-after.json	2026-12-16 17:06:20.596684400 +0300
++++ g159-pg-a/02-payment-allocation/invoices-after.json	2026-12-16 17:04:02.171854200 +0300
+@@ -2607,12 +2607,12 @@
+             "discountType": "NONE",
+             "discountValue": null,
+             "fromSecurityDeposit": false,
+-            "gatewayReference": "INV-00000f11-m8e9j1c0",
++            "gatewayReference": "INV-00000f3d-m8e9j1c0",
+             "id": "FinancialPayment#112",
+             "invoiceId": "Invoice#122",
+             "isDeleted": false,
+             "leaseId": "Lease#25",
+-            "notes": "WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
++            "notes": "WaafiPay · INV-00000f3d-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
+             "paidAt": "2025-03-18T09:00:00.000Z",
+             "paymentMethod": {
+               "id": "PaymentMethod#5",
+@@ -2837,12 +2837,12 @@
+             "discountType": "NONE",
+             "discountValue": null,
+             "fromSecurityDeposit": false,
+-            "gatewayReference": "INV-00000e11-m8e9j1c0",
++            "gatewayReference": "INV-00000e3d-m8e9j1c0",
+             "id": "FinancialPayment#111",
+             "invoiceId": "Invoice#93",
+             "isDeleted": false,
+             "leaseId": "Lease#33",
+-            "notes": "WaafiPay · INV-00000e11-m8e9j1c0",
++            "notes": "WaafiPay · INV-00000e3d-m8e9j1c0",
+             "paidAt": "2025-03-18T09:00:00.000Z",
+             "paymentMethod": {
+               "id": "PaymentMethod#5",
+--- g159-mongo-a/02-payment-allocation/payments.json	2026-12-16 17:06:20.592056000 +0300
++++ g159-pg-a/02-payment-allocation/payments.json	2026-12-16 17:04:02.166674800 +0300
+@@ -3728,7 +3728,7 @@
+           "discountType": "NONE",
+           "discountValue": null,
+           "fromSecurityDeposit": false,
+-          "gatewayReference": "INV-00000e11-m8e9j1c0",
++          "gatewayReference": "INV-00000e3d-m8e9j1c0",
+           "id": "FinancialPayment#111",
+           "invoice": {
+             "balance": 0,
+@@ -3748,7 +3748,7 @@
+           "isCancelled": false,
+           "isDeleted": false,
+           "leaseId": "Lease#33",
+-          "notes": "WaafiPay · INV-00000e11-m8e9j1c0",
++          "notes": "WaafiPay · INV-00000e3d-m8e9j1c0",
+           "ownerAccount": {
+             "creditedAmount": 550,
+             "feesTotal": 0,
+@@ -3795,7 +3795,7 @@
+           "updatedAt": "t#24",
+           "waafiRefund": {
+             "canRefund": true,
+-            "referenceId": "INV-00000e11-m8e9j1c0",
++            "referenceId": "INV-00000e3d-m8e9j1c0",
+             "refundableAmount": 1100,
+             "waafiStatus": "COMPLETED"
+           }
+@@ -3833,7 +3833,7 @@
+             "company": "Hamar Homes",
+             "companyLogo": "",
+             "invoiceNumber": "INV-25-000093",
+-            "notes": "WaafiPay · INV-00000e11-m8e9j1c0",
++            "notes": "WaafiPay · INV-00000e3d-m8e9j1c0",
+             "paidAmount": "$1,100.00",
+             "paymentDate": "Mar 18, 2025",
+             "periodLabel": "Mar 18, 2025",
+@@ -3847,13 +3847,13 @@
+           "payment": {
+             "amount": 1100,
+             "id": "FinancialPayment#111",
+-            "notes": "WaafiPay · INV-00000e11-m8e9j1c0",
++            "notes": "WaafiPay · INV-00000e3d-m8e9j1c0",
+             "paidAt": "2025-03-18T09:00:00.000Z",
+             "receiptNumber": "RCP-2025-00110",
+             "status": "PAID"
+           },
+           "preview": {
+-            "emailBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/></head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:32px 16px\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:4px;overflow:hidden;border:1px solid #e2e8f0\">\n        <tr>\n          <td style=\"background:#0f172a;padding:28px 32px;border-bottom:3px solid #0d9488\">\n            \n            <p style=\"margin:0 0 6px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.65)\">Payment confirmation</p>\n            <h1 style=\"margin:0;font-size:22px;font-weight:700;color:#ffffff;line-height:1.3;letter-spacing:-0.01em\">Hamar Homes</h1>\n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:32px\">\n            <p style=\"margin:0 0 8px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#0d9488;font-weight:700\">Official receipt</p>\n            <p style=\"margin:0 0 24px;font-size:15px;line-height:1.65;color:#0f172a\">Dear Ayaan Mohamed Dirie, we confirm receipt of your payment of <strong>$1,100.00</strong> on <strong>Mar 18, 2025</strong>. Please retain this email for your records.</p>\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-top:1px solid #e2e8f0\">\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Receipt number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">RCP-2025-00110</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Invoice number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">INV-25-000093</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Amount paid</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#059669;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$1,100.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Remaining balance</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$0.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Property</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Waberi Heights</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Unit</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">305</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Payment date</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Mar 18, 2025</td>\n      </tr></table>\n            \n            <div data-if=\"notes\" style=\"margin:24px 0 0;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px\">\n              <p style=\"margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;font-weight:600\">Notes</p>\n              <p style=\"margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;color:#0f172a\">WaafiPay · INV-00000e11-m8e9j1c0</p>\n            </div>\n            <p style=\"margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a\">Your payment receipt PDF is attached when available. Thank you for your payment.</p>\n            \n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0\">\n            <p style=\"margin:0;font-size:12px;color:#64748b;text-align:center;line-height:1.5\">© 2025 Hamar Homes. All rights reserved.<br/>This is an official notice regarding your account.</p>\n          </td>\n        </tr>\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>",
++            "emailBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/></head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:32px 16px\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:4px;overflow:hidden;border:1px solid #e2e8f0\">\n        <tr>\n          <td style=\"background:#0f172a;padding:28px 32px;border-bottom:3px solid #0d9488\">\n            \n            <p style=\"margin:0 0 6px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.65)\">Payment confirmation</p>\n            <h1 style=\"margin:0;font-size:22px;font-weight:700;color:#ffffff;line-height:1.3;letter-spacing:-0.01em\">Hamar Homes</h1>\n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:32px\">\n            <p style=\"margin:0 0 8px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#0d9488;font-weight:700\">Official receipt</p>\n            <p style=\"margin:0 0 24px;font-size:15px;line-height:1.65;color:#0f172a\">Dear Ayaan Mohamed Dirie, we confirm receipt of your payment of <strong>$1,100.00</strong> on <strong>Mar 18, 2025</strong>. Please retain this email for your records.</p>\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-top:1px solid #e2e8f0\">\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Receipt number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">RCP-2025-00110</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Invoice number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">INV-25-000093</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Amount paid</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#059669;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$1,100.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Remaining balance</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$0.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Property</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Waberi Heights</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Unit</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">305</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Payment date</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Mar 18, 2025</td>\n      </tr></table>\n            \n            <div data-if=\"notes\" style=\"margin:24px 0 0;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px\">\n              <p style=\"margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;font-weight:600\">Notes</p>\n              <p style=\"margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;color:#0f172a\">WaafiPay · INV-00000e3d-m8e9j1c0</p>\n            </div>\n            <p style=\"margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a\">Your payment receipt PDF is attached when available. Thank you for your payment.</p>\n            \n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0\">\n            <p style=\"margin:0;font-size:12px;color:#64748b;text-align:center;line-height:1.5\">© 2025 Hamar Homes. All rights reserved.<br/>This is an official notice regarding your account.</p>\n          </td>\n        </tr>\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>",
+             "emailSubject": "Payment received — RCP-2025-00110",
+             "sms": "Hi Ayaan Mohamed Dirie, payment received: $1,100.00. Remaining balance: $0.00. Receipt RCP-2025-00110. - Hamar Homes",
+             "whatsapp": "Hi Ayaan Mohamed Dirie! ✅\n\nThank you for your payment of *$1,100.00*.\n\nRemaining balance: *$0.00*\nReceipt: RCP-2025-00110\nInvoice: INV-25-000093\n\nYour receipt PDF is attached.\n\nHamar Homes"
+@@ -3911,7 +3911,7 @@
+           "discountType": "NONE",
+           "discountValue": null,
+           "fromSecurityDeposit": false,
+-          "gatewayReference": "INV-00000f11-m8e9j1c0",
++          "gatewayReference": "INV-00000f3d-m8e9j1c0",
+           "id": "FinancialPayment#112",
+           "invoice": {
+             "balance": 320,
+@@ -3931,7 +3931,7 @@
+           "isCancelled": false,
+           "isDeleted": false,
+           "leaseId": "Lease#25",
+-          "notes": "WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
++          "notes": "WaafiPay · INV-00000f3d-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
+           "ownerAccount": {
+             "creditedAmount": 140,
+             "feesTotal": 14,
+@@ -3978,7 +3978,7 @@
+           "updatedAt": "t#26",
+           "waafiRefund": {
+             "canRefund": false,
+-            "referenceId": "INV-00000f11-m8e9j1c0",
++            "referenceId": "INV-00000f3d-m8e9j1c0",
+             "refundableAmount": 200,
+             "waafiStatus": "REFUNDED"
+           }
+@@ -4016,7 +4016,7 @@
+             "company": "Hamar Homes",
+             "companyLogo": "",
+             "invoiceNumber": "INV-25-000122",
+-            "notes": "WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
++            "notes": "WaafiPay · INV-00000f3d-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
+             "paidAmount": "$200.00",
+             "paymentDate": "Mar 18, 2025",
+             "periodLabel": "Mar 18, 2025",
+@@ -4030,13 +4030,13 @@
+           "payment": {
+             "amount": 200,
+             "id": "FinancialPayment#112",
+-            "notes": "WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
++            "notes": "WaafiPay · INV-00000f3d-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
+             "paidAt": "2025-03-18T09:00:00.000Z",
+             "receiptNumber": "RCP-2025-00111",
+             "status": "REFUNDED"
+           },
+           "preview": {
+-            "emailBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/></head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:32px 16px\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:4px;overflow:hidden;border:1px solid #e2e8f0\">\n        <tr>\n          <td style=\"background:#0f172a;padding:28px 32px;border-bottom:3px solid #0d9488\">\n            \n            <p style=\"margin:0 0 6px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.65)\">Payment confirmation</p>\n            <h1 style=\"margin:0;font-size:22px;font-weight:700;color:#ffffff;line-height:1.3;letter-spacing:-0.01em\">Hamar Homes</h1>\n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:32px\">\n            <p style=\"margin:0 0 8px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#0d9488;font-weight:700\">Official receipt</p>\n            <p style=\"margin:0 0 24px;font-size:15px;line-height:1.65;color:#0f172a\">Dear Hassan Yusuf Mohamed, we confirm receipt of your payment of <strong>$200.00</strong> on <strong>Mar 18, 2025</strong>. Please retain this email for your records.</p>\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-top:1px solid #e2e8f0\">\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Receipt number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">RCP-2025-00111</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Invoice number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">INV-25-000122</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Amount paid</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#059669;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$200.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Remaining balance</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$320.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Property</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Waberi Heights</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Unit</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">104</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Payment date</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Mar 18, 2025</td>\n      </tr></table>\n            \n            <div data-if=\"notes\" style=\"margin:24px 0 0;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px\">\n              <p style=\"margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;font-weight:600\">Notes</p>\n              <p style=\"margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;color:#0f172a\">WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay</p>\n            </div>\n            <p style=\"margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a\">Your payment receipt PDF is attached when available. Thank you for your payment.</p>\n            \n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0\">\n            <p style=\"margin:0;font-size:12px;color:#64748b;text-align:center;line-height:1.5\">© 2025 Hamar Homes. All rights reserved.<br/>This is an official notice regarding your account.</p>\n          </td>\n        </tr>\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>",
++            "emailBody": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/></head>\n<body style=\"margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;padding:32px 16px\">\n    <tr><td align=\"center\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:4px;overflow:hidden;border:1px solid #e2e8f0\">\n        <tr>\n          <td style=\"background:#0f172a;padding:28px 32px;border-bottom:3px solid #0d9488\">\n            \n            <p style=\"margin:0 0 6px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.65)\">Payment confirmation</p>\n            <h1 style=\"margin:0;font-size:22px;font-weight:700;color:#ffffff;line-height:1.3;letter-spacing:-0.01em\">Hamar Homes</h1>\n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:32px\">\n            <p style=\"margin:0 0 8px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#0d9488;font-weight:700\">Official receipt</p>\n            <p style=\"margin:0 0 24px;font-size:15px;line-height:1.65;color:#0f172a\">Dear Hassan Yusuf Mohamed, we confirm receipt of your payment of <strong>$200.00</strong> on <strong>Mar 18, 2025</strong>. Please retain this email for your records.</p>\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-top:1px solid #e2e8f0\">\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Receipt number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">RCP-2025-00111</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Invoice number</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">INV-25-000122</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Amount paid</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#059669;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$200.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Remaining balance</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">$320.00</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Property</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Waberi Heights</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Unit</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">104</td>\n      </tr>\n      <tr>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:42%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Payment date</td>\n        <td style=\"padding:12px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;text-align:right;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">Mar 18, 2025</td>\n      </tr></table>\n            \n            <div data-if=\"notes\" style=\"margin:24px 0 0;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px\">\n              <p style=\"margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;font-weight:600\">Notes</p>\n              <p style=\"margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;color:#0f172a\">WaafiPay · INV-00000f3d-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay</p>\n            </div>\n            <p style=\"margin:24px 0 0;font-size:14px;line-height:1.65;color:#0f172a\">Your payment receipt PDF is attached when available. Thank you for your payment.</p>\n            \n          </td>\n        </tr>\n        <tr>\n          <td style=\"padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0\">\n            <p style=\"margin:0;font-size:12px;color:#64748b;text-align:center;line-height:1.5\">© 2025 Hamar Homes. All rights reserved.<br/>This is an official notice regarding your account.</p>\n          </td>\n        </tr>\n      </table>\n    </td></tr>\n  </table>\n</body>\n</html>",
+             "emailSubject": "Payment received — RCP-2025-00111",
+             "sms": "Hi Hassan Yusuf Mohamed, payment received: $200.00. Remaining balance: $320.00. Receipt RCP-2025-00111. - Hamar Homes",
+             "whatsapp": "Hi Hassan Yusuf Mohamed! ✅\n\nThank you for your payment of *$200.00*.\n\nRemaining balance: *$320.00*\nReceipt: RCP-2025-00111\nInvoice: INV-25-000122\n\nYour receipt PDF is attached.\n\nHamar Homes"
+--- g159-mongo-a/02-payment-allocation/waafipay-m1-probes.json	2026-12-16 17:06:20.601824500 +0300
++++ g159-pg-a/02-payment-allocation/waafipay-m1-probes.json	2026-12-16 17:04:02.180463400 +0300
+@@ -106,13 +106,13 @@
+                   "currency": "USD",
+                   "date": "2025-03-18 09:00:00",
+                   "payment_method": "MWALLET_ACCOUNT",
+-                  "reference_id": "INV-00000f15-m8e9j1c0",
++                  "reference_id": "INV-00000f41-m8e9j1c0",
+                   "status": "APPROVED",
+                   "transaction_id": "WP-SIM-0009"
+                 }
+               }
+             },
+-            "referenceId": "INV-00000f15-m8e9j1c0",
++            "referenceId": "INV-00000f41-m8e9j1c0",
+             "responseCode": null,
+             "responseMsg": "Webhook amount 1 does not match 100; not recorded",
+             "status": "AMOUNT_REFUSED",
+@@ -186,12 +186,12 @@
+                 "discountType": "NONE",
+                 "discountValue": null,
+                 "fromSecurityDeposit": false,
+-                "gatewayReference": "INV-00000f21-m8e9j1c0",
++                "gatewayReference": "INV-00000f4d-m8e9j1c0",
+                 "id": "FinancialPayment#113",
+                 "invoiceId": "Invoice#126",
+                 "isDeleted": false,
+                 "leaseId": "Lease#32",
+-                "notes": "WaafiPay · INV-00000f21-m8e9j1c0",
++                "notes": "WaafiPay · INV-00000f4d-m8e9j1c0",
+                 "paidAt": "2025-03-18T09:00:00.000Z",
+                 "paymentMethod": {
+                   "id": "PaymentMethod#5",
+@@ -274,7 +274,7 @@
+               "discountType": "NONE",
+               "discountValue": null,
+               "fromSecurityDeposit": false,
+-              "gatewayReference": "INV-00000f21-m8e9j1c0",
++              "gatewayReference": "INV-00000f4d-m8e9j1c0",
+               "id": "FinancialPayment#113",
+               "invoice": {
+                 "balance": 320,
+@@ -294,7 +294,7 @@
+               "isCancelled": false,
+               "isDeleted": false,
+               "leaseId": "Lease#32",
+-              "notes": "WaafiPay · INV-00000f21-m8e9j1c0",
++              "notes": "WaafiPay · INV-00000f4d-m8e9j1c0",
+               "ownerAccount": {
+                 "creditedAmount": 80,
+                 "feesTotal": 6.4,
+@@ -341,7 +341,7 @@
+               "updatedAt": "t#6",
+               "waafiRefund": {
+                 "canRefund": true,
+-                "referenceId": "INV-00000f21-m8e9j1c0",
++                "referenceId": "INV-00000f4d-m8e9j1c0",
+                 "refundableAmount": 80,
+                 "waafiStatus": "COMPLETED"
+               }
+@@ -374,13 +374,13 @@
+             "phone": "252616666886",
+             "rawResponse": {
+               "params": {
+-                "referenceId": "INV-00000f21-m8e9j1c0",
++                "referenceId": "INV-00000f4d-m8e9j1c0",
+                 "state": "SUCCESS"
+               },
+               "responseCode": "2001",
+               "responseMsg": "Payment approved"
+             },
+-            "referenceId": "INV-00000f21-m8e9j1c0",
++            "referenceId": "INV-00000f4d-m8e9j1c0",
+             "responseCode": "2001",
+             "responseMsg": "Payment approved",
+             "status": "COMPLETED",
+@@ -410,7 +410,7 @@
+       "response": {
+         "body": {
+           "data": {
+-            "referenceId": "INV-00000f15-m8e9j1c0",
++            "referenceId": "INV-00000f41-m8e9j1c0",
+             "responseCode": "2001",
+             "responseMsg": "RCS_SUCCESS",
+             "status": "PROCESSING",
+@@ -437,14 +437,14 @@
+             "currency": "USD",
+             "date": "2025-03-18 09:00:00",
+             "payment_method": "MWALLET_ACCOUNT",
+-            "reference_id": "INV-00000f15-m8e9j1c0",
++            "reference_id": "INV-00000f41-m8e9j1c0",
+             "status": "APPROVED",
+             "transaction_id": "WP-SIM-0009"
+           }
+         },
+         "headers": {
+           "x-webhook-event-id": "evt-sim-0009",
+-          "x-webhook-signature": "a0771a70bc990864b276e571c5b523b892c2c72cb6227db75f37b3119ce5cf0a",
++          "x-webhook-signature": "7547eec7912d3d5dbe1a5883a5bf0c6ced526e323e248383ba927bcd042d5ae6",
+           "x-webhook-timestamp": "1742288400"
+         }
+       },
+@@ -469,7 +469,7 @@
+       "response": {
+         "body": {
+           "data": {
+-            "referenceId": "INV-00000f21-m8e9j1c0",
++            "referenceId": "INV-00000f4d-m8e9j1c0",
+             "responseCode": "2001",
+             "responseMsg": "RCS_SUCCESS",
+             "status": "PROCESSING",
+@@ -489,13 +489,13 @@
+       "request": {
+         "params": {
+           "invoiceId": "Invoice#126",
+-          "referenceId": "INV-00000f21-m8e9j1c0"
++          "referenceId": "INV-00000f4d-m8e9j1c0"
+         }
+       },
+       "response": {
+         "body": {
+           "data": {
+-            "referenceId": "INV-00000f21-m8e9j1c0",
++            "referenceId": "INV-00000f4d-m8e9j1c0",
+             "status": "CANCELLED"
+           },
+           "success": true
+@@ -517,14 +517,14 @@
+             "currency": "USD",
+             "date": "2025-03-18 09:00:00",
+             "payment_method": "MWALLET_ACCOUNT",
+-            "reference_id": "INV-00000f21-m8e9j1c0",
++            "reference_id": "INV-00000f4d-m8e9j1c0",
+             "status": "APPROVED",
+             "transaction_id": "WP-SIM-0010"
+           }
+         },
+         "headers": {
+           "x-webhook-event-id": "evt-sim-0010",
+-          "x-webhook-signature": "f28715f5813ef413126502fd7616bcfd10c5aedf565a41655dc9232607876ab0",
++          "x-webhook-signature": "08a128a950a71dec29870cbfe4a00b18282643923b22fa7c126b810ff85226dd",
+           "x-webhook-timestamp": "1742288400"
+         }
+       },
+--- g159-mongo-a/02-payment-allocation/waafipay.json	2026-12-16 17:06:20.572949100 +0300
++++ g159-pg-a/02-payment-allocation/waafipay.json	2026-12-16 17:04:02.139718500 +0300
+@@ -29,7 +29,7 @@
+       "reply": {
+         "errorCode": "0",
+         "params": {
+-          "referenceId": "INV-00000e11-m8e9j1c0",
++          "referenceId": "INV-00000e3d-m8e9j1c0",
+           "state": "PENDING"
+         },
+         "responseCode": "2001",
+@@ -56,7 +56,7 @@
+             "currency": "USD",
+             "description": "Invoice INV-25-000093",
+             "invoiceId": "providerRef#frozen",
+-            "referenceId": "INV-00000e11-m8e9j1c0"
++            "referenceId": "INV-00000e3d-m8e9j1c0"
+           }
+         },
+         "timestamp": 1742288400000
+@@ -68,7 +68,7 @@
+       "reply": {
+         "errorCode": "0",
+         "params": {
+-          "referenceId": "INV-00000f11-m8e9j1c0",
++          "referenceId": "INV-00000f3d-m8e9j1c0",
+           "state": "APPROVED",
+           "transactionId": "WP-SIM-0002"
+         },
+@@ -96,7 +96,7 @@
+             "currency": "USD",
+             "description": "Invoice INV-25-000122",
+             "invoiceId": "providerRef#frozen",
+-            "referenceId": "INV-00000f11-m8e9j1c0"
++            "referenceId": "INV-00000f3d-m8e9j1c0"
+           }
+         },
+         "timestamp": 1742288400000
+@@ -187,7 +187,7 @@
+       "response": {
+         "body": {
+           "data": {
+-            "referenceId": "INV-00000e11-m8e9j1c0",
++            "referenceId": "INV-00000e3d-m8e9j1c0",
+             "responseCode": "2001",
+             "responseMsg": "RCS_SUCCESS",
+             "status": "PROCESSING",
+@@ -214,14 +214,14 @@
+             "currency": "USD",
+             "date": "2025-03-18 09:00:00",
+             "payment_method": "MWALLET_ACCOUNT",
+-            "reference_id": "INV-00000e11-m8e9j1c0",
++            "reference_id": "INV-00000e3d-m8e9j1c0",
+             "status": "APPROVED",
+             "transaction_id": "WP-SIM-0001"
+           }
+         },
+         "headers": {
+           "x-webhook-event-id": "evt-sim-0001",
+-          "x-webhook-signature": "c5970bf52fd2df901d34f1bfd960717b103b876f6a638506c979f6472a4ec5b8",
++          "x-webhook-signature": "57bba9195f4094a71d76c2669de91c0ebd884847768281047ff43da7415bcd7c",
+           "x-webhook-timestamp": "1742288400"
+         }
+       },
+@@ -244,14 +244,14 @@
+             "currency": "USD",
+             "date": "2025-03-18 09:00:00",
+             "payment_method": "MWALLET_ACCOUNT",
+-            "reference_id": "INV-00000e11-m8e9j1c0",
++            "reference_id": "INV-00000e3d-m8e9j1c0",
+             "status": "APPROVED",
+             "transaction_id": "WP-SIM-0001"
+           }
+         },
+         "headers": {
+           "x-webhook-event-id": "evt-sim-0001",
+-          "x-webhook-signature": "c5970bf52fd2df901d34f1bfd960717b103b876f6a638506c979f6472a4ec5b8",
++          "x-webhook-signature": "57bba9195f4094a71d76c2669de91c0ebd884847768281047ff43da7415bcd7c",
+           "x-webhook-timestamp": "1742288400"
+         }
+       },
+@@ -274,14 +274,14 @@
+             "currency": "USD",
+             "date": "2025-03-18 09:00:00",
+             "payment_method": "MWALLET_ACCOUNT",
+-            "reference_id": "INV-00000e11-m8e9j1c0",
++            "reference_id": "INV-00000e3d-m8e9j1c0",
+             "status": "APPROVED",
+             "transaction_id": "WP-SIM-0001"
+           }
+         },
+         "headers": {
+           "x-webhook-event-id": "evt-sim-0002",
+-          "x-webhook-signature": "8514c936fd844d90351ac4a44592829e764311af459b67f568a99bf515570a19",
++          "x-webhook-signature": "b687d0c66b865e8d4c5a3ae18136d74b433067befd2414b2e8f0faad4ed90cc2",
+           "x-webhook-timestamp": "1742288400"
+         }
+       },
+@@ -307,7 +307,7 @@
+         "body": {
+           "data": {
+             "financialPaymentId": "FinancialPayment#112",
+-            "referenceId": "INV-00000f11-m8e9j1c0",
++            "referenceId": "INV-00000f3d-m8e9j1c0",
+             "responseCode": "2001",
+             "responseMsg": "RCS_SUCCESS",
+             "status": "COMPLETED",
+@@ -359,7 +359,7 @@
+               "discountType": "NONE",
+               "discountValue": null,
+               "fromSecurityDeposit": false,
+-              "gatewayReference": "INV-00000f11-m8e9j1c0",
++              "gatewayReference": "INV-00000f3d-m8e9j1c0",
+               "id": "FinancialPayment#112",
+               "invoice": {
+                 "balance": 320,
+@@ -378,7 +378,7 @@
+               "invoiceId": "Invoice#122",
+               "isDeleted": false,
+               "leaseId": "Lease#25",
+-              "notes": "WaafiPay · INV-00000f11-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
++              "notes": "WaafiPay · INV-00000f3d-m8e9j1c0\nRefunded 2025-03-18 — Refund processed via WaafiPay",
+               "paidAt": "2025-03-18T09:00:00.000Z",
+               "paymentMethod": {
+                 "id": "PaymentMethod#5",
+@@ -414,7 +414,7 @@
+               "updatedAt": "t#5"
+             },
+             "paymentId": "FinancialPayment#112",
+-            "referenceId": "INV-00000f11-m8e9j1c0",
++            "referenceId": "INV-00000f3d-m8e9j1c0",
+             "status": "REFUNDED"
+           },
+           "message": "Refund processed — payment cancelled",
+@@ -449,7 +449,7 @@
+       "request": {
+         "params": {
+           "invoiceId": "Invoice#93",
+-          "referenceId": "INV-00000e11-m8e9j1c0"
++          "referenceId": "INV-00000e3d-m8e9j1c0"
+         }
+       },
+       "response": {
+@@ -476,7 +476,7 @@
+             "rawResponse": {
+               "mapped": {
+                 "params": {
+-                  "referenceId": "INV-00000e11-m8e9j1c0",
++                  "referenceId": "INV-00000e3d-m8e9j1c0",
+                   "state": "SUCCESS"
+                 },
+                 "responseCode": "2001",
+@@ -491,13 +491,13 @@
+                   "currency": "USD",
+                   "date": "2025-03-18 09:00:00",
+                   "payment_method": "MWALLET_ACCOUNT",
+-                  "reference_id": "INV-00000e11-m8e9j1c0",
++                  "reference_id": "INV-00000e3d-m8e9j1c0",
+                   "status": "APPROVED",
+                   "transaction_id": "WP-SIM-0001"
+                 }
+               }
+             },
+-            "referenceId": "INV-00000e11-m8e9j1c0",
++            "referenceId": "INV-00000e3d-m8e9j1c0",
+             "responseCode": "2001",
+             "responseMsg": "Payment approved",
+             "status": "COMPLETED",
+@@ -517,7 +517,7 @@
+       "request": {
+         "params": {
+           "invoiceId": "Invoice#122",
+-          "referenceId": "INV-00000f11-m8e9j1c0"
++          "referenceId": "INV-00000f3d-m8e9j1c0"
+         }
+       },
+       "response": {
+@@ -544,7 +544,7 @@
+             "rawResponse": {
+               "errorCode": "0",
+               "params": {
+-                "referenceId": "INV-00000f11-m8e9j1c0",
++                "referenceId": "INV-00000f3d-m8e9j1c0",
+                 "state": "APPROVED",
+                 "transactionId": "WP-SIM-0002"
+               },
+@@ -566,7 +566,7 @@
+               "schemaVersion": "1.0",
+               "timestamp": "2025-03-18 09:00:00.000"
+             },
+-            "referenceId": "INV-00000f11-m8e9j1c0",
++            "referenceId": "INV-00000f3d-m8e9j1c0",
+             "responseCode": "2001",
+             "responseMsg": "Refund processed via WaafiPay",
+             "status": "REFUNDED",
+--- g159-mongo-a/05-alarms/posting-failures.json	2026-12-16 17:06:20.647245600 +0300
++++ g159-pg-a/05-alarms/posting-failures.json	2026-12-16 17:04:02.233105000 +0300
+@@ -3,7 +3,7 @@
+     "errorMessage": "Approval webhook reports 1 USD, the transaction is 100 USD; no payment recorded. Check with WaafiPay what was taken.",
+     "errorName": "AMOUNT_MISMATCH",
+     "operation": "WAAFI_APPROVAL_REFUSED",
+-    "source": "INV-00000f15-m8e9j1c0",
++    "source": "INV-00000f41-m8e9j1c0",
+     "sourceType": "WAAFI_PAY_TRANSACTION"
+   }
+ ]
+--- g159-mongo-a/05-unit-and-owner-screens/owner-profiles-stored-occupancy.json	2026-12-16 17:06:20.535360100 +0300
++++ g159-pg-a/05-unit-and-owner-screens/owner-profiles-stored-occupancy.json	2026-12-16 17:04:02.079958600 +0300
+@@ -34,12 +34,12 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#29",
++            "createdAt": "t#32",
+             "endDate": null,
+-            "id": "Ownership#23",
++            "id": "Ownership#26",
+             "isActive": true,
+             "isDeleted": false,
+-            "occupancyType": "RENTAL",
++            "occupancyType": "VACANT",
+             "ownerId": "User#6",
+             "startDate": "2023-12-01T09:00:00.000Z",
+             "unit": {
+@@ -48,18 +48,18 @@
+                 "name": "Bakara Plaza"
+               },
+               "buildingId": "Building#2",
+-              "id": "Unit#25",
+-              "status": "OCCUPIED",
+-              "unitNumber": "201"
++              "id": "Unit#28",
++              "status": "AVAILABLE",
++              "unitNumber": "204"
+             },
+-            "unitId": "Unit#25",
+-            "updatedAt": "t#69"
++            "unitId": "Unit#28",
++            "updatedAt": "t#32"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#30",
++            "createdAt": "t#31",
+             "endDate": null,
+-            "id": "Ownership#24",
++            "id": "Ownership#25",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -71,18 +71,18 @@
+                 "name": "Bakara Plaza"
+               },
+               "buildingId": "Building#2",
+-              "id": "Unit#26",
++              "id": "Unit#27",
+               "status": "OCCUPIED",
+-              "unitNumber": "202"
++              "unitNumber": "203"
+             },
+-            "unitId": "Unit#26",
+-            "updatedAt": "t#71"
++            "unitId": "Unit#27",
++            "updatedAt": "t#61"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#31",
++            "createdAt": "t#29",
+             "endDate": null,
+-            "id": "Ownership#25",
++            "id": "Ownership#23",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -94,21 +94,21 @@
+                 "name": "Bakara Plaza"
+               },
+               "buildingId": "Building#2",
+-              "id": "Unit#27",
++              "id": "Unit#25",
+               "status": "OCCUPIED",
+-              "unitNumber": "203"
++              "unitNumber": "201"
+             },
+-            "unitId": "Unit#27",
+-            "updatedAt": "t#61"
++            "unitId": "Unit#25",
++            "updatedAt": "t#69"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#32",
++            "createdAt": "t#30",
+             "endDate": null,
+-            "id": "Ownership#26",
++            "id": "Ownership#24",
+             "isActive": true,
+             "isDeleted": false,
+-            "occupancyType": "VACANT",
++            "occupancyType": "RENTAL",
+             "ownerId": "User#6",
+             "startDate": "2023-12-01T09:00:00.000Z",
+             "unit": {
+@@ -117,12 +117,12 @@
+                 "name": "Bakara Plaza"
+               },
+               "buildingId": "Building#2",
+-              "id": "Unit#28",
+-              "status": "AVAILABLE",
+-              "unitNumber": "204"
++              "id": "Unit#26",
++              "status": "OCCUPIED",
++              "unitNumber": "202"
+             },
+-            "unitId": "Unit#28",
+-            "updatedAt": "t#32"
++            "unitId": "Unit#26",
++            "updatedAt": "t#71"
+           }
+         ],
+         "phone": "+252616666886",
+@@ -145,12 +145,12 @@
+         "ownerships": [
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#7",
++            "createdAt": "t#18",
+             "endDate": null,
+-            "id": "Ownership#1",
++            "id": "Ownership#12",
+             "isActive": true,
+             "isDeleted": false,
+-            "occupancyType": "RENTAL",
++            "occupancyType": "VACANT",
+             "ownerId": "User#2",
+             "startDate": "2023-12-01T09:00:00.000Z",
+             "unit": {
+@@ -159,12 +159,12 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#1",
+-              "status": "OCCUPIED",
+-              "unitNumber": "101"
++              "id": "Unit#12",
++              "status": "AVAILABLE",
++              "unitNumber": "304"
+             },
+-            "unitId": "Unit#1",
+-            "updatedAt": "t#45"
++            "unitId": "Unit#12",
++            "updatedAt": "t#18"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+@@ -191,9 +191,9 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#9",
++            "createdAt": "t#12",
+             "endDate": null,
+-            "id": "Ownership#3",
++            "id": "Ownership#6",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -205,18 +205,18 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#3",
++              "id": "Unit#6",
+               "status": "OCCUPIED",
+-              "unitNumber": "103"
++              "unitNumber": "202"
+             },
+-            "unitId": "Unit#3",
+-            "updatedAt": "t#51"
++            "unitId": "Unit#6",
++            "updatedAt": "t#47"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#10",
++            "createdAt": "t#15",
+             "endDate": null,
+-            "id": "Ownership#4",
++            "id": "Ownership#9",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -228,19 +228,19 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#4",
++              "id": "Unit#9",
+               "status": "OCCUPIED",
+-              "unitNumber": "104"
++              "unitNumber": "301"
+             },
+-            "unitId": "Unit#4",
+-            "updatedAt": "t#52"
++            "unitId": "Unit#9",
++            "updatedAt": "t#48"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#11",
+-            "endDate": "2025-02-01T00:00:00.000Z",
+-            "id": "Ownership#5",
+-            "isActive": false,
++            "createdAt": "t#9",
++            "endDate": null,
++            "id": "Ownership#3",
++            "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+             "ownerId": "User#2",
+@@ -251,18 +251,18 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#5",
++              "id": "Unit#3",
+               "status": "OCCUPIED",
+-              "unitNumber": "201"
++              "unitNumber": "103"
+             },
+-            "unitId": "Unit#5",
+-            "updatedAt": "t#75"
++            "unitId": "Unit#3",
++            "updatedAt": "t#51"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#12",
++            "createdAt": "t#10",
+             "endDate": null,
+-            "id": "Ownership#6",
++            "id": "Ownership#4",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -274,12 +274,12 @@
+                 "name": "Hodan Towers"
+               },
+               "buildingId": "Building#1",
+-              "id": "Unit#6",
++              "id": "Unit#4",
+               "status": "OCCUPIED",
+-              "unitNumber": "202"
++              "unitNumber": "104"
+             },
+-            "unitId": "Unit#6",
+-            "updatedAt": "t#47"
++            "unitId": "Unit#4",
++            "updatedAt": "t#52"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+@@ -329,29 +329,6 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#15",
+-            "endDate": null,
+-            "id": "Ownership#9",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "RENTAL",
+-            "ownerId": "User#2",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#1",
+-                "name": "Hodan Towers"
+-              },
+-              "buildingId": "Building#1",
+-              "id": "Unit#9",
+-              "status": "OCCUPIED",
+-              "unitNumber": "301"
+-            },
+-            "unitId": "Unit#9",
+-            "updatedAt": "t#48"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+             "createdAt": "t#16",
+             "endDate": null,
+             "id": "Ownership#10",
+@@ -375,52 +352,6 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#17",
+-            "endDate": null,
+-            "id": "Ownership#11",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "RENTAL",
+-            "ownerId": "User#2",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#1",
+-                "name": "Hodan Towers"
+-              },
+-              "buildingId": "Building#1",
+-              "id": "Unit#11",
+-              "status": "OCCUPIED",
+-              "unitNumber": "303"
+-            },
+-            "unitId": "Unit#11",
+-            "updatedAt": "t#70"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+-            "createdAt": "t#18",
+-            "endDate": null,
+-            "id": "Ownership#12",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "VACANT",
+-            "ownerId": "User#2",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#1",
+-                "name": "Hodan Towers"
+-              },
+-              "buildingId": "Building#1",
+-              "id": "Unit#12",
+-              "status": "AVAILABLE",
+-              "unitNumber": "304"
+-            },
+-            "unitId": "Unit#12",
+-            "updatedAt": "t#18"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+             "createdAt": "t#33",
+             "endDate": null,
+             "id": "Ownership#27",
+@@ -510,6 +441,75 @@
+             },
+             "unitId": "Unit#32",
+             "updatedAt": "t#65"
++          },
++          {
++            "companyId": "books_repost_guards#1",
++            "createdAt": "t#17",
++            "endDate": null,
++            "id": "Ownership#11",
++            "isActive": true,
++            "isDeleted": false,
++            "occupancyType": "RENTAL",
++            "ownerId": "User#2",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#1",
++                "name": "Hodan Towers"
++              },
++              "buildingId": "Building#1",
++              "id": "Unit#11",
++              "status": "OCCUPIED",
++              "unitNumber": "303"
++            },
++            "unitId": "Unit#11",
++            "updatedAt": "t#70"
++          },
++          {
++            "companyId": "books_repost_guards#1",
++            "createdAt": "t#11",
++            "endDate": "2025-02-01T00:00:00.000Z",
++            "id": "Ownership#5",
++            "isActive": false,
++            "isDeleted": false,
++            "occupancyType": "RENTAL",
++            "ownerId": "User#2",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#1",
++                "name": "Hodan Towers"
++              },
++              "buildingId": "Building#1",
++              "id": "Unit#5",
++              "status": "OCCUPIED",
++              "unitNumber": "201"
++            },
++            "unitId": "Unit#5",
++            "updatedAt": "t#75"
++          },
++          {
++            "companyId": "books_repost_guards#1",
++            "createdAt": "t#7",
++            "endDate": null,
++            "id": "Ownership#1",
++            "isActive": true,
++            "isDeleted": false,
++            "occupancyType": "RENTAL",
++            "ownerId": "User#2",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#1",
++                "name": "Hodan Towers"
++              },
++              "buildingId": "Building#1",
++              "id": "Unit#1",
++              "status": "OCCUPIED",
++              "unitNumber": "101"
++            },
++            "unitId": "Unit#1",
++            "updatedAt": "t#45"
+           }
+         ],
+         "phone": "+252616666886",
+@@ -601,29 +601,6 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#21",
+-            "endDate": null,
+-            "id": "Ownership#15",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "RENTAL",
+-            "ownerId": "User#3",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#1",
+-                "name": "Hodan Towers"
+-              },
+-              "buildingId": "Building#1",
+-              "id": "Unit#15",
+-              "status": "OCCUPIED",
+-              "unitNumber": "403"
+-            },
+-            "unitId": "Unit#15",
+-            "updatedAt": "t#58"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+             "createdAt": "t#22",
+             "endDate": null,
+             "id": "Ownership#16",
+@@ -690,6 +667,29 @@
+             },
+             "unitId": "Unit#34",
+             "updatedAt": "t#72"
++          },
++          {
++            "companyId": "books_repost_guards#1",
++            "createdAt": "t#21",
++            "endDate": null,
++            "id": "Ownership#15",
++            "isActive": true,
++            "isDeleted": false,
++            "occupancyType": "RENTAL",
++            "ownerId": "User#3",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#1",
++                "name": "Hodan Towers"
++              },
++              "buildingId": "Building#1",
++              "id": "Unit#15",
++              "status": "OCCUPIED",
++              "unitNumber": "403"
++            },
++            "unitId": "Unit#15",
++            "updatedAt": "t#58"
+           }
+         ],
+         "phone": "+252616666886",
+@@ -781,9 +781,9 @@
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#39",
++            "createdAt": "t#44",
+             "endDate": null,
+-            "id": "Ownership#33",
++            "id": "Ownership#38",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "VACANT",
+@@ -795,18 +795,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#35",
++              "id": "Unit#40",
+               "status": "AVAILABLE",
+-              "unitNumber": "203"
++              "unitNumber": "304"
+             },
+-            "unitId": "Unit#35",
+-            "updatedAt": "t#39"
++            "unitId": "Unit#40",
++            "updatedAt": "t#44"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#40",
++            "createdAt": "t#39",
+             "endDate": null,
+-            "id": "Ownership#34",
++            "id": "Ownership#33",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "VACANT",
+@@ -818,18 +818,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#36",
++              "id": "Unit#35",
+               "status": "AVAILABLE",
+-              "unitNumber": "204"
++              "unitNumber": "203"
+             },
+-            "unitId": "Unit#36",
+-            "updatedAt": "t#40"
++            "unitId": "Unit#35",
++            "updatedAt": "t#39"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#41",
++            "createdAt": "t#42",
+             "endDate": null,
+-            "id": "Ownership#35",
++            "id": "Ownership#36",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -841,18 +841,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#37",
++              "id": "Unit#38",
+               "status": "OCCUPIED",
+-              "unitNumber": "301"
++              "unitNumber": "302"
+             },
+-            "unitId": "Unit#37",
+-            "updatedAt": "t#67"
++            "unitId": "Unit#38",
++            "updatedAt": "t#68"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#42",
++            "createdAt": "t#41",
+             "endDate": null,
+-            "id": "Ownership#36",
++            "id": "Ownership#35",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "RENTAL",
+@@ -864,18 +864,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#38",
++              "id": "Unit#37",
+               "status": "OCCUPIED",
+-              "unitNumber": "302"
++              "unitNumber": "301"
+             },
+-            "unitId": "Unit#38",
+-            "updatedAt": "t#68"
++            "unitId": "Unit#37",
++            "updatedAt": "t#67"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#43",
++            "createdAt": "t#40",
+             "endDate": null,
+-            "id": "Ownership#37",
++            "id": "Ownership#34",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "VACANT",
+@@ -887,18 +887,18 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#39",
++              "id": "Unit#36",
+               "status": "AVAILABLE",
+-              "unitNumber": "303"
++              "unitNumber": "204"
+             },
+-            "unitId": "Unit#39",
+-            "updatedAt": "t#43"
++            "unitId": "Unit#36",
++            "updatedAt": "t#40"
+           },
+           {
+             "companyId": "books_repost_guards#1",
+-            "createdAt": "t#44",
++            "createdAt": "t#43",
+             "endDate": null,
+-            "id": "Ownership#38",
++            "id": "Ownership#37",
+             "isActive": true,
+             "isDeleted": false,
+             "occupancyType": "VACANT",
+@@ -910,12 +910,12 @@
+                 "name": "Waberi Heights"
+               },
+               "buildingId": "Building#3",
+-              "id": "Unit#40",
++              "id": "Unit#39",
+               "status": "AVAILABLE",
+-              "unitNumber": "304"
++              "unitNumber": "303"
+             },
+-            "unitId": "Unit#40",
+-            "updatedAt": "t#44"
++            "unitId": "Unit#39",
++            "updatedAt": "t#43"
+           }
+         ],
+         "phone": "+252616666886",
+@@ -938,6 +938,29 @@
+         "ownerships": [
+           {
+             "companyId": "books_repost_guards#1",
++            "createdAt": "t#28",
++            "endDate": null,
++            "id": "Ownership#22",
++            "isActive": true,
++            "isDeleted": false,
++            "occupancyType": "VACANT",
++            "ownerId": "User#4",
++            "startDate": "2023-12-01T09:00:00.000Z",
++            "unit": {
++              "building": {
++                "id": "Building#2",
++                "name": "Bakara Plaza"
++              },
++              "buildingId": "Building#2",
++              "id": "Unit#24",
++              "status": "AVAILABLE",
++              "unitNumber": "104"
++            },
++            "unitId": "Unit#24",
++            "updatedAt": "t#28"
++          },
++          {
++            "companyId": "books_repost_guards#1",
+             "createdAt": "t#25",
+             "endDate": null,
+             "id": "Ownership#19",
+@@ -1004,29 +1027,6 @@
+             },
+             "unitId": "Unit#23",
+             "updatedAt": "t#60"
+-          },
+-          {
+-            "companyId": "books_repost_guards#1",
+-            "createdAt": "t#28",
+-            "endDate": null,
+-            "id": "Ownership#22",
+-            "isActive": true,
+-            "isDeleted": false,
+-            "occupancyType": "VACANT",
+-            "ownerId": "User#4",
+-            "startDate": "2023-12-01T09:00:00.000Z",
+-            "unit": {
+-              "building": {
+-                "id": "Building#2",
+-                "name": "Bakara Plaza"
+-              },
+-              "buildingId": "Building#2",
+-              "id": "Unit#24",
+-              "status": "AVAILABLE",
+-              "unitNumber": "104"
+-            },
+-            "unitId": "Unit#24",
+-            "updatedAt": "t#28"
+           }
+         ],
+         "phone": "+252616666886",

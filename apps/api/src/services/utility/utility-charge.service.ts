@@ -8,6 +8,7 @@ import prisma from "@/lib/prisma";
 import { assertUnitsInPm } from "@/areas/pm/pm-unit-scope";
 import { utcDayOf } from "@/areas/pm/reservation/reservation-rules";
 import { UTILITY_CHARGE_PERIOD_INDEX } from "@/lib/partial-unique-indexes";
+import { uniqueViolationIsIndex } from "@/lib/unique-violation";
 import {
   computeInvoiceStatus,
   generateInvoiceNumber,
@@ -34,15 +35,15 @@ export function utilityChargeOverlapError(type: UtilityChargeType): UtilityCharg
 }
 
 /**
- * M14: a P2002 on UtilityCharge_companyId_unitId_type_periodStart_key. A second charge for the
- * same Unit, type and period start written by a concurrent run (both passed the overlap check)
- * is refused by the native partial unique index; the caller answers it as the overlap refusal.
+ * M14: a P2002 on UtilityCharge_companyId_unitId_type_periodStart_key (MongoDB) or
+ * utility_charge_company_id_unit_id_type_period_start_live_key (PostgreSQL, migration 0005). A
+ * second charge for the same Unit, type and period start written by a concurrent run (both passed
+ * the overlap check) is refused by the native partial unique index; the caller answers it as the
+ * overlap refusal. MongoDB names the index; PostgreSQL names only its columns (P3 F1, measured), so
+ * both are matched (src/lib/unique-violation.ts).
  */
 export function isUtilityChargePeriodTaken(err: unknown): boolean {
-  if (!err || typeof err !== "object" || (err as { code?: unknown }).code !== "P2002") return false;
-  const target = (err as { meta?: { target?: unknown } }).meta?.target;
-  const text = Array.isArray(target) ? target.join(",") : String(target ?? (err as Error).message ?? "");
-  return text.includes(UTILITY_CHARGE_PERIOD_INDEX);
+  return uniqueViolationIsIndex(err, UTILITY_CHARGE_PERIOD_INDEX, ["companyId", "unitId", "type", "periodStart"]);
 }
 
 /**

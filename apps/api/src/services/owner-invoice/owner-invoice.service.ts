@@ -7,6 +7,7 @@ import {
   UserRole,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { uniqueViolationNamesField } from "@/lib/unique-violation";
 import { unitBuildingId, unitPlaceName, unitPlaceNamer } from "@/utils/unit-place";
 import { RentalProfileMissingError } from "@/areas/pm/rental-profile/rental-profile.service";
 import { formatMoney } from "@/utils/money";
@@ -414,12 +415,13 @@ async function nextNumber(
   return nextSequenceNumber(prefix, year, highestSequenceNumber(prefix, year, numbers));
 }
 
-function isUniqueViolation(err: unknown, field: string): boolean {
-  const e = err as { code?: string; meta?: { target?: unknown } };
-  if (e?.code !== "P2002") return false;
-  const target = e.meta?.target;
-  const text = Array.isArray(target) ? target.join(",") : String(target ?? "");
-  return text.includes(field);
+/**
+ * A P2002 naming `field`. MongoDB reports the index name (camelCase fields inside it); PostgreSQL
+ * reports the snake_case columns, even for these Prisma-declared @@unique indexes (P3 F1, measured:
+ * ["owner_id", "period_key"]), so a camelCase test alone never matched there.
+ */
+export function isUniqueViolation(err: unknown, field: string): boolean {
+  return uniqueViolationNamesField(err, field);
 }
 
 // ------------------------------------------------------------------ create

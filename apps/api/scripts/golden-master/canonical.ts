@@ -173,7 +173,7 @@ function walk(v: unknown, visit: (key: string | null, value: unknown) => void, k
  * them (Brief 16: pm_unit_letting_guards uses the Unit's id, and turned "Unit#41" into
  * "pm_unit_letting_guards#1" in every output that names that Unit).
  */
-const ID_SHADOWING_COLLECTIONS = new Set(["pm_unit_letting_guards"]);
+export const ID_SHADOWING_COLLECTIONS: ReadonlySet<string> = new Set(["pm_unit_letting_guards"]);
 
 export async function labelsFromDatabase(url: string): Promise<Map<string, string>> {
   const { MongoClient } = await import("mongodb");

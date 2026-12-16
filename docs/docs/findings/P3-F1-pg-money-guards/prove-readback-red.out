@@ -1,0 +1,3 @@
+NOTICE:  database "f1_readback" does not exist, skipping
+planted apply-raw-ddl exit 1 (required: 1)
+{"readbackRed":true,"verdict":"FAIL","missing":["one_active_mandate_per_unit"],"declaredSkip":1,"failed":0}

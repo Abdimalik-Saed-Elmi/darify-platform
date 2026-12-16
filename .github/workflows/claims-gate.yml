@@ -21,7 +21,7 @@ permissions:
 jobs:
   route-claims:
     name: Route-count claims name committed reports (ruling J)
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-24.04 # GitHub-hosted again: the repository is public (owner decision, 16 Dec)
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

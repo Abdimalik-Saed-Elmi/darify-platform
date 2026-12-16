@@ -1,0 +1,866 @@
+[
+  {
+    "body": {
+      "data": {
+        "balance": 3978.91,
+        "owner": {
+          "email": "khadija.owner@hamarhomes.test",
+          "id": "User#5",
+          "isActive": true,
+          "name": "Khadija Abdullahi Farah",
+          "phone": "+252616666886"
+        },
+        "ownerships": [
+          {
+            "endDate": null,
+            "feeSettings": null,
+            "id": "Ownership#39",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2025-03-01T00:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#41",
+              "status": "OCCUPIED",
+              "unitNumber": "305"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": null,
+            "id": "Ownership#40",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2025-03-01T00:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#42",
+              "status": "OCCUPIED",
+              "unitNumber": "306"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#5",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10
+            },
+            "id": "Ownership#41",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2025-02-01T00:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#5",
+              "status": "OCCUPIED",
+              "unitNumber": "201"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#33",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10
+            },
+            "id": "Ownership#33",
+            "isActive": true,
+            "occupancyType": "VACANT",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#35",
+              "status": "AVAILABLE",
+              "unitNumber": "203"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#34",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10
+            },
+            "id": "Ownership#34",
+            "isActive": true,
+            "occupancyType": "VACANT",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#36",
+              "status": "AVAILABLE",
+              "unitNumber": "204"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [
+                {
+                  "name": "Generator levy",
+                  "type": "FIXED",
+                  "value": 7.335
+                },
+                {
+                  "name": "Maintenance reserve",
+                  "type": "PERCENTAGE",
+                  "value": 2.5
+                }
+              ],
+              "id": "UnitFeeSettings#35",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10
+            },
+            "id": "Ownership#35",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "status": "OCCUPIED",
+              "unitNumber": "301"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#36",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10
+            },
+            "id": "Ownership#36",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#38",
+              "status": "OCCUPIED",
+              "unitNumber": "302"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#37",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10
+            },
+            "id": "Ownership#37",
+            "isActive": true,
+            "occupancyType": "VACANT",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#39",
+              "status": "AVAILABLE",
+              "unitNumber": "303"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#38",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 10
+            },
+            "id": "Ownership#38",
+            "isActive": true,
+            "occupancyType": "VACANT",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#40",
+              "status": "AVAILABLE",
+              "unitNumber": "304"
+            }
+          }
+        ],
+        "transactions": [
+          {
+            "amount": 550,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#19",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#222",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00110",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#111",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 3978.91,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#41",
+              "unitNumber": "305"
+            },
+            "unitId": "Unit#41",
+            "updatedAt": "t#19"
+          },
+          {
+            "amount": 900,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#18",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#221",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00109",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#110",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 3428.91,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#42",
+              "unitNumber": "306"
+            },
+            "unitId": "Unit#42",
+            "updatedAt": "t#18"
+          },
+          {
+            "amount": 13.75,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#17",
+            "feeName": "Maintenance reserve",
+            "id": "OwnerLedgerTransaction#204",
+            "isDeleted": false,
+            "note": "Maintenance reserve $13.75",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#101",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2528.91,
+            "type": "OTHER_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#17"
+          },
+          {
+            "amount": 7.34,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#16",
+            "feeName": "Generator levy",
+            "id": "OwnerLedgerTransaction#203",
+            "isDeleted": false,
+            "note": "Generator levy $7.34",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#101",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2542.66,
+            "type": "OTHER_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#16"
+          },
+          {
+            "amount": 55,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#15",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#202",
+            "isDeleted": false,
+            "note": "Service fee $55.00",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#101",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2550,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#15"
+          },
+          {
+            "amount": 550,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#14",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#201",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00100",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#101",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2605,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#14"
+          },
+          {
+            "amount": 20,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#13",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#192",
+            "isDeleted": false,
+            "note": "Service fee $20.00",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#96",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2055,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#5",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#5",
+            "updatedAt": "t#13"
+          },
+          {
+            "amount": 200,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#12",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#191",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00095",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#96",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2075,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#1",
+                "name": "Hodan Towers"
+              },
+              "id": "Unit#5",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#5",
+            "updatedAt": "t#12"
+          },
+          {
+            "amount": 600,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#11",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#177",
+            "isDeleted": false,
+            "note": "Owner payout (2025-02), bank transfer",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": null,
+            "referenceType": "OWNER_PAYOUT",
+            "runningBalance": 1875,
+            "type": "OWNER_PAYOUT",
+            "unit": null,
+            "unitId": null,
+            "updatedAt": "t#11"
+          },
+          {
+            "amount": 55,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#10",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#165",
+            "isDeleted": false,
+            "note": "Service fee $55.00",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#85",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2475,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#10"
+          },
+          {
+            "amount": 550,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#9",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#164",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00085",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#85",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2530,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#9"
+          },
+          {
+            "amount": 55,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#8",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#102",
+            "isDeleted": false,
+            "note": "Service fee $55.00",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#55",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1980,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#38",
+              "unitNumber": "302"
+            },
+            "unitId": "Unit#38",
+            "updatedAt": "t#8"
+          },
+          {
+            "amount": 550,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#7",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#101",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00055",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#55",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2035,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#38",
+              "unitNumber": "302"
+            },
+            "unitId": "Unit#38",
+            "updatedAt": "t#7"
+          },
+          {
+            "amount": 55,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#6",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#100",
+            "isDeleted": false,
+            "note": "Service fee $55.00",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#54",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1485,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#6"
+          },
+          {
+            "amount": 550,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#5",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#99",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00054",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#54",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1540,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#5"
+          },
+          {
+            "amount": 55,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#4",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#52",
+            "isDeleted": false,
+            "note": "Service fee $55.00",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#28",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 990,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#38",
+              "unitNumber": "302"
+            },
+            "unitId": "Unit#38",
+            "updatedAt": "t#4"
+          },
+          {
+            "amount": 550,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#3",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#51",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00028",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#28",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1045,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#38",
+              "unitNumber": "302"
+            },
+            "unitId": "Unit#38",
+            "updatedAt": "t#3"
+          },
+          {
+            "amount": 55,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#2",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#50",
+            "isDeleted": false,
+            "note": "Service fee $55.00",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#27",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 495,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#2"
+          },
+          {
+            "amount": 550,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#1",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#49",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00027",
+            "owner": {
+              "email": "khadija.owner@hamarhomes.test",
+              "id": "User#5",
+              "name": "Khadija Abdullahi Farah"
+            },
+            "ownerId": "User#5",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#27",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 550,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#37",
+              "unitNumber": "301"
+            },
+            "unitId": "Unit#37",
+            "updatedAt": "t#1"
+          }
+        ]
+      },
+      "pagination": {
+        "limit": 200,
+        "page": 1,
+        "totalItems": 19,
+        "totalPages": 1
+      },
+      "success": true
+    },
+    "status": 200
+  }
+]

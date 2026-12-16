@@ -1,0 +1,738 @@
+[
+  {
+    "body": {
+      "data": {
+        "balance": 3040.16,
+        "owner": {
+          "email": "abdikarim.owner@hamarhomes.test",
+          "id": "User#6",
+          "isActive": true,
+          "name": "Abdikarim Yusuf Hersi",
+          "phone": "+252616666886"
+        },
+        "ownerships": [
+          {
+            "endDate": null,
+            "feeSettings": null,
+            "id": "Ownership#43",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2025-03-01T00:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#20",
+              "status": "OCCUPIED",
+              "unitNumber": "G04"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#23",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 9
+            },
+            "id": "Ownership#23",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#25",
+              "status": "OCCUPIED",
+              "unitNumber": "201"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#24",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 9
+            },
+            "id": "Ownership#24",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#26",
+              "status": "OCCUPIED",
+              "unitNumber": "202"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#25",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 9
+            },
+            "id": "Ownership#25",
+            "isActive": true,
+            "occupancyType": "RENTAL",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "status": "OCCUPIED",
+              "unitNumber": "203"
+            }
+          },
+          {
+            "endDate": null,
+            "feeSettings": {
+              "additionalFees": [],
+              "id": "UnitFeeSettings#26",
+              "serviceFeeType": "PERCENTAGE",
+              "serviceFeeValue": 9
+            },
+            "id": "Ownership#26",
+            "isActive": true,
+            "occupancyType": "VACANT",
+            "startDate": "2023-12-01T09:00:00.000Z",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#28",
+              "status": "AVAILABLE",
+              "unitNumber": "204"
+            }
+          }
+        ],
+        "transactions": [
+          {
+            "amount": 550,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#18",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#209",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00104",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#105",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 3040.16,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#20",
+              "unitNumber": "G04"
+            },
+            "unitId": "Unit#20",
+            "updatedAt": "t#18"
+          },
+          {
+            "amount": 18,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#17",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#206",
+            "isDeleted": false,
+            "note": "Service fee $18.00",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#102",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2490.16,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "unitNumber": "203"
+            },
+            "unitId": "Unit#27",
+            "updatedAt": "t#17"
+          },
+          {
+            "amount": 200,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#16",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#205",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00101",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#102",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2508.16,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "unitNumber": "203"
+            },
+            "unitId": "Unit#27",
+            "updatedAt": "t#16"
+          },
+          {
+            "amount": 400,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#15",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#178",
+            "isDeleted": false,
+            "note": "Owner payout (2025-02), bank transfer",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": null,
+            "referenceType": "OWNER_PAYOUT",
+            "runningBalance": 2308.16,
+            "type": "OWNER_PAYOUT",
+            "unit": null,
+            "unitId": null,
+            "updatedAt": "t#15"
+          },
+          {
+            "amount": 41.4,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#14",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#171",
+            "isDeleted": false,
+            "note": "Service fee $41.40",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#88",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2708.16,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#26",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#26",
+            "updatedAt": "t#14"
+          },
+          {
+            "amount": 460,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#13",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#170",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00088",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#88",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2749.56,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#26",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#26",
+            "updatedAt": "t#13"
+          },
+          {
+            "amount": 19.44,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#12",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#167",
+            "isDeleted": false,
+            "note": "Service fee $19.44",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#86",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2289.56,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#25",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#25",
+            "updatedAt": "t#12"
+          },
+          {
+            "amount": 216,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#11",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#166",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00086",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#86",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2309,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#25",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#25",
+            "updatedAt": "t#11"
+          },
+          {
+            "amount": 41.4,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#10",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#151",
+            "isDeleted": false,
+            "note": "Service fee $41.40",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#78",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2093,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "unitNumber": "203"
+            },
+            "unitId": "Unit#27",
+            "updatedAt": "t#10"
+          },
+          {
+            "amount": 460,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#9",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#150",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00078",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#78",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 2134.4,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "unitNumber": "203"
+            },
+            "unitId": "Unit#27",
+            "updatedAt": "t#9"
+          },
+          {
+            "amount": 41.4,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#8",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#108",
+            "isDeleted": false,
+            "note": "Service fee $41.40",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#58",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1674.4,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#26",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#26",
+            "updatedAt": "t#8"
+          },
+          {
+            "amount": 460,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#7",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#107",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00058",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#58",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1715.8,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#26",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#26",
+            "updatedAt": "t#7"
+          },
+          {
+            "amount": 41.4,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#6",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#104",
+            "isDeleted": false,
+            "note": "Service fee $41.40",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#56",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1255.8,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#25",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#25",
+            "updatedAt": "t#6"
+          },
+          {
+            "amount": 460,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#5",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#103",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00056",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#56",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 1297.2,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#25",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#25",
+            "updatedAt": "t#5"
+          },
+          {
+            "amount": 41.4,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#4",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#88",
+            "isDeleted": false,
+            "note": "Service fee $41.40",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#48",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 837.2,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "unitNumber": "203"
+            },
+            "unitId": "Unit#27",
+            "updatedAt": "t#4"
+          },
+          {
+            "amount": 460,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#3",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#87",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00048",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#48",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 878.6,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "unitNumber": "203"
+            },
+            "unitId": "Unit#27",
+            "updatedAt": "t#3"
+          },
+          {
+            "amount": 41.4,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#2",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#38",
+            "isDeleted": false,
+            "note": "Service fee $41.40",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#21",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 418.6,
+            "type": "SERVICE_FEE",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "unitNumber": "203"
+            },
+            "unitId": "Unit#27",
+            "updatedAt": "t#2"
+          },
+          {
+            "amount": 460,
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#1",
+            "feeName": null,
+            "id": "OwnerLedgerTransaction#37",
+            "isDeleted": false,
+            "note": "Rent payment RCP-2025-00021",
+            "owner": {
+              "email": "abdikarim.owner@hamarhomes.test",
+              "id": "User#6",
+              "name": "Abdikarim Yusuf Hersi"
+            },
+            "ownerId": "User#6",
+            "recordedBy": {
+              "id": "User#1",
+              "name": "Ahmed"
+            },
+            "recordedById": "User#1",
+            "referenceId": "FinancialPayment#21",
+            "referenceType": "FINANCIAL_PAYMENT",
+            "runningBalance": 460,
+            "type": "RENT_INCOME",
+            "unit": {
+              "building": {
+                "id": "Building#2",
+                "name": "Bakara Plaza"
+              },
+              "id": "Unit#27",
+              "unitNumber": "203"
+            },
+            "unitId": "Unit#27",
+            "updatedAt": "t#1"
+          }
+        ]
+      },
+      "pagination": {
+        "limit": 200,
+        "page": 1,
+        "totalItems": 18,
+        "totalPages": 1
+      },
+      "success": true
+    },
+    "status": 200
+  }
+]

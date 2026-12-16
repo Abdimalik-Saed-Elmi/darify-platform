@@ -215,7 +215,7 @@ export function installNetworkGuard(): NetworkGuard {
 // ------------------------------------------------------------------------- C4
 
 type Field = Prisma.DMMF.Field;
-type ModelInfo = {
+export type ModelInfo = {
   name: string;
   idField: string | null;
   nowFields: string[];
@@ -225,13 +225,21 @@ type ModelInfo = {
 
 export type IdRegistry = Map<string, string>; // ObjectId hex -> model name
 
-export function buildModelInfo(): Map<string, ModelInfo> {
+/**
+ * The engine's defaults per model, read from a client's DMMF. The MongoDB client is the default; the
+ * PostgreSQL arm (#159) passes its own client's models, whose ids are `@default(cuid())` - which the
+ * engine would also draw itself, outside C2/C3 - so `cuid` is an engine-chosen id there as `auto` is here.
+ */
+export function buildModelInfo(
+  dmmfModels: ReadonlyArray<{ name: string; fields: readonly unknown[] }> = Prisma.dmmf.datamodel.models,
+  engineIdDefaults: ReadonlySet<string> = new Set(["auto"]),
+): Map<string, ModelInfo> {
   const out = new Map<string, ModelInfo>();
-  for (const m of Prisma.dmmf.datamodel.models) {
+  for (const m of dmmfModels) {
     const info: ModelInfo = { name: m.name, idField: null, nowFields: [], auditFields: [], relations: new Map() };
     for (const f of m.fields as Field[]) {
       const def = f.default as { name?: string } | undefined;
-      if (f.isId && def && def.name === "auto") info.idField = f.name;
+      if (f.isId && def && def.name && engineIdDefaults.has(def.name)) info.idField = f.name;
       if (f.isUpdatedAt || (f.name === "createdAt" && def && def.name === "now")) info.auditFields.push(f.name);
       else if (def && def.name === "now") info.nowFields.push(f.name);
       if (f.kind === "object") info.relations.set(f.name, f.type);
@@ -266,8 +274,7 @@ export type EngineDefaults = {
   setSideRangeModels: (models: ReadonlySet<string>) => void;
 };
 
-export function engineDefaults(frozenMs: number): EngineDefaults {
-  const models = buildModelInfo();
+export function engineDefaults(frozenMs: number, models: Map<string, ModelInfo> = buildModelInfo()): EngineDefaults {
   const ids: IdRegistry = new Map();
   const stats = { ids: 0, audit: 0, now: 0 };
   const tsHex = Math.floor(frozenMs / 1000).toString(16).padStart(8, "0");
@@ -355,11 +362,12 @@ export function engineDefaults(frozenMs: number): EngineDefaults {
         $allModels: {
           async $allOperations({ model, operation, args, query }) {
             const a = args as Record<string, unknown>;
-            switch (operation) {
+            switch (operation as string) { // string: the PostgreSQL client also has createManyAndReturn
               case "create":
                 fillCreate(model, a.data as Record<string, unknown>);
                 break;
               case "createMany":
+              case "createManyAndReturn": // PostgreSQL only; the same rows, returned
                 for (const d of asList(a.data)) fillCreate(model, d as Record<string, unknown>);
                 break;
               case "upsert":
