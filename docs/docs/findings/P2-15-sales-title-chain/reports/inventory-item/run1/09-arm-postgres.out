@@ -1,0 +1,48 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w194 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git f64f7079de38fd351e726cf342d1e1896b60e36e clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4998
+[12:00:00 PM] POST /api/v1/admin/sales/units/csufeiihx3t74r88mfkntqx6s/inventory-item 201 229.702ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/cu6islcam22mpo9u11iquv4gv/inventory-item 201 38.261ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/cy6gwziqd4evhbo1qht0wzin6/inventory-item 201 39.612ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/csufeiihx3t74r88mfkntqx6s/inventory-item 409 28.598ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/cmbvrx78lu93zdm7gpwa7fmzs/inventory-item 201 198.793ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/cmbvrx78lu93zdm7gpwa7fmzs/inventory-item/detach 200 60.908ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/cmbvrx78lu93zdm7gpwa7fmzs/inventory-item 409 27.387ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/cu5de940fc4n7a42fpjq2546o/inventory-item 404 19.253ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError add the unit to sales inventory:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w194\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w194\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/sales/units/c1ufni64hi92p50ekse26vgx4/inventory-item 500 47.304ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 15.242ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 12.237ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 400 17.748ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 401 0.887ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 401 3.022ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 401 1.622ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.901ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 401 0.541ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 401 5.524ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 5.204ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 500 1.409ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 7.207ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 9.255ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 18.392ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 5.252ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 14.045ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 11.572ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 11.877ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/c6e93nxn36ojx1pf5590lw36k/inventory-item 403 13.933ms
