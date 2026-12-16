@@ -11,7 +11,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { judgeExpectedDifferences, type ExpectedDifferencesFile } from "./expected-differences-judge";
-import { addedByExtensionSteps } from "./extensions";
+import { addedByExtensionSteps } from "./extensions/registry";
 
 const MAX_DIFF_LINES = Number(process.env.GM_DIFF_LINES || 60);
 

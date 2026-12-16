@@ -1,15 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { addedByExtensionSteps, EXTENSION_STEPS, registryProblems, stepOutputProblems, type ExtensionStep } from "./index";
+// The pure registry only: importing ./index would reach the scenario and the app through its types, and the P2-04
+// reach gate counts a test that does (./registry.ts says why).
+import { addedByExtensionSteps, loaderProblems, registryProblems, STEP_REGISTRY, stepOutputProblems, type StepRegistration } from "./registry";
 
 /** F3: the appended-steps registry, a step's own outputs, and how the landing gate reads a step the baseline predates. */
 
-const step = (dir: string, files: string[], name = `step ${dir}`): ExtensionStep => ({ name, dir, files, load: async () => ({ run: async () => [] }) });
+const step = (dir: string, files: string[], name = `step ${dir}`): StepRegistration => ({ name, dir, files });
 const CORE = ["00-setup/changes.json", "01-invoice-generation/invoices.json", "05-alarms/posting-failures.json", "manifest.json"];
 const C1 = step("06-c1-bank-deposit", ["deposits.json", "books-after.json"], "C1 bank deposit");
 
 describe("golden-master appended steps (./extensions)", () => {
   it("is empty until the first money slice appends a step", () => {
-    expect(EXTENSION_STEPS).toEqual([]);
+    expect(STEP_REGISTRY).toEqual([]);
+  });
+
+  it("refuses a registered step with no loader, and a loader with no registered step", () => {
+    expect(loaderProblems([C1], ["06-c1-bank-deposit"])).toEqual([]);
+    expect(loaderProblems([C1], [])).toEqual([expect.stringMatching(/no loader for "06-c1-bank-deposit"/)]);
+    expect(loaderProblems([], ["06-c1-bank-deposit"])).toEqual([expect.stringMatching(/has no step in extensions\/registry.ts/)]);
   });
 
   it("refuses a registry with a core stage's directory, a shared or nested directory, no files, a duplicate or the step manifest", () => {

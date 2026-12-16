@@ -27,7 +27,7 @@ import { paymentHandlers } from "./handlers/payments";
 import { tenantHandlers } from "./handlers/tenants";
 import { unitScreenHandlers } from "./handlers/units";
 import { waafiInvoiceHandlers, waafiSettingsHandlers, waafiWebhookHandlers } from "./handlers/waafipay";
-import { EXTENSION_STEPS, registryProblems, stepOutputProblems, type ExtensionContext } from "./extensions";
+import { EXTENSION_STEPS, loaderProblems, registryProblems, STEP_LOADERS, STEP_REGISTRY, stepOutputProblems, type ExtensionContext } from "./extensions";
 
 export type Call = { status: number; body: unknown };
 export type Output = {
@@ -905,6 +905,8 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
   // ================================================================ appended steps (F3, ./extensions)
   // Each runs after stage 05, in EXTENSION_STEPS order, and writes only its own directory. Empty list: nothing runs,
   // nothing is called, and the run is exactly the core scenario's.
+  const loaders = loaderProblems(STEP_REGISTRY, Object.keys(STEP_LOADERS));
+  if (loaders.length) throw new Error(`golden-master extension loaders refused:\n  ${loaders.join("\n  ")}`);
   if (EXTENSION_STEPS.length) {
     const coreDirs = new Set(outputs.map((o) => o.file.split("/")[0]));
     const problems = registryProblems(EXTENSION_STEPS, coreDirs);

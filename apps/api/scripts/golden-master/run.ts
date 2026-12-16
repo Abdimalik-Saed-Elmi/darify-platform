@@ -40,7 +40,7 @@ import { buildModelInfo, engineDefaults, FROZEN_NOW_ISO, installClock, installNe
 import { restoreSeed, saveSeed, type SeedMeta } from "./seed-store";
 import { canonicalize, ID_SHADOWING_COLLECTIONS, labelsFromDatabase, type CanonicalReport } from "./canonical";
 import { assertHarnessPostgresUrl, harnessPostgresUrl, labelsFromPostgres, leakCheckPostgres, postgresModule, recreateAndMigrate } from "./local-postgres";
-import { STEP_MANIFEST } from "./extensions";
+import { STEP_MANIFEST } from "./extensions/registry";
 
 const argOut = (() => {
   const i = process.argv.indexOf("--out");
