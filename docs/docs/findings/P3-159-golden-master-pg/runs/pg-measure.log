@@ -1,0 +1,25 @@
+Golden-master run (postgres arm)
+  database postgresql://***@localhost:5432/sukaan_golden_master_pg
+  output   C:\dev\w159-out\pg-measure
+  database re-created and migrated: 0001 baseline, 0002-0004 raw DDL (21.9s)
+  seeding demo Company at frozen now 2025-03-18T09:00:00.000Z
+(node:7972) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  seeded (65.3s): books start 2024-12-01, history December 2024, January 2025, February 2025
+  set-up: changes of Owner, fee settings, Management Charge rates
+[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mPrismaClientValidationError: The postgresql provider does not support $runCommandRaw. Use the mongodb provider.
+    at Proxy.$runCommandRaw (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:5776)
+    at setTenantPersonId (C:\dev\w159\apps\api\src\areas\pm\person-links.ts:42:12)
+    at syncTenantPerson (C:\dev\w159\apps\api\src\areas\pm\person-links.ts:88:11)
+    at async createTenant (C:\dev\w159\apps\api\src\controller\admin\tenant\TenantController.ts:570:5)
+    at async call (C:\dev\w159\apps\api\scripts\golden-master\scenario.ts:128:5)
+    at async act (C:\dev\w159\apps\api\scripts\golden-master\scenario.ts:159:25)
+    at async runScenario (C:\dev\w159\apps\api\scripts\golden-master\scenario.ts:214:21)
+    at async main (C:\dev\w159\apps\api\scripts\golden-master\run.ts:292:19)[0m
+Golden-master run failed: Error: S07 tenant for Waberi Heights 305 (the Unit whose fee settings were deleted) failed: 500 {"success":false,"error":"Failed to create tenant"}
+    at ok (C:\dev\w159\apps\api\scripts\golden-master\scenario.ts:132:32)
+    at act (C:\dev\w159\apps\api\scripts\golden-master\scenario.ts:159:22)
+    at async runScenario (C:\dev\w159\apps\api\scripts\golden-master\scenario.ts:214:21)
+    at async main (C:\dev\w159\apps\api\scripts\golden-master\run.ts:292:19)
+  MEASUREMENT FILL (not a verdict): BooksRepostGuard 1, SalaryStructureAllowance 3, LeaseTenant 32, PayrollLine 15

@@ -885,10 +885,19 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
 
 /** PostingFailure rows (raw collection read), the source resolved to its natural key. */
 async function postingFailures(db: PrismaClient, companyId: string): Promise<unknown[]> {
-  const raw = (await db.$runCommandRaw({ find: "PostingFailure", filter: { companyId: { $oid: companyId } }, sort: { _id: 1 } })) as {
-    cursor?: { firstBatch?: Array<Record<string, unknown>> };
-  };
-  const rows = raw.cursor?.firstBatch ?? [];
+  let rows: Array<Record<string, unknown>>;
+  if (typeof (db as { $runCommandRaw?: unknown }).$runCommandRaw === "function") {
+    const raw = (await db.$runCommandRaw({ find: "PostingFailure", filter: { companyId: { $oid: companyId } }, sort: { _id: 1 } })) as {
+      cursor?: { firstBatch?: Array<Record<string, unknown>> };
+    };
+    rows = raw.cursor?.firstBatch ?? [];
+  } else {
+    // #159: the PostgreSQL arm has no raw command; the same rows through the model, in the same (id) order.
+    rows = await (db as unknown as { postingFailure: { findMany: (a: unknown) => Promise<Array<Record<string, unknown>>> } }).postingFailure.findMany({
+      where: { companyId },
+      orderBy: { id: "asc" },
+    });
+  }
   const invoices = await db.invoice.findMany({ where: { companyId }, select: { id: true, invoiceNumber: true } });
   const invoiceNumber = new Map(invoices.map((i) => [i.id, i.invoiceNumber]));
   return rows.map((r) => {
