@@ -1,0 +1,538 @@
+{
+  "after": {
+    "W09": {
+      "invoice": {
+        "body": {
+          "data": {
+            "allowWaafiPay": true,
+            "balance": 400,
+            "buildingId": "Building#3",
+            "charges": {
+              "ELECTRICITY": 0,
+              "RENT": 400,
+              "SECURITY_DEPOSIT": 0,
+              "WASTE": 0,
+              "WATER": 0
+            },
+            "collected": {
+              "ELECTRICITY": 0,
+              "RENT": 0,
+              "SECURITY_DEPOSIT": 0,
+              "WASTE": 0,
+              "WATER": 0
+            },
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#1",
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "electricityAmount": null,
+            "id": "Invoice#123",
+            "includesSecurityDeposit": false,
+            "invoiceDate": "2025-03-18T09:00:00.000Z",
+            "invoiceNumber": "INV-25-000123",
+            "isDeleted": false,
+            "isUtilityOnly": false,
+            "lease": {
+              "contractNumber": "HH-2024-026",
+              "id": "Lease#26",
+              "paymentFrequency": "MONTHLY"
+            },
+            "leaseId": "Lease#26",
+            "notes": "Auto-generated from lease rent",
+            "paidAmount": 0,
+            "payments": [],
+            "periodEndDate": "2025-03-31T00:00:00.000Z",
+            "periodStartDate": "2025-03-01T00:00:00.000Z",
+            "rentAmount": 400,
+            "rentPeriod": "MONTHLY",
+            "rentPeriods": null,
+            "securityDepositAmount": null,
+            "status": "OVERDUE",
+            "tenant": {
+              "contactEmail": null,
+              "contactPhone": "+252616666886",
+              "displayName": "Khadra Ahmed Abdi",
+              "id": "Tenant#26"
+            },
+            "tenantId": "Tenant#26",
+            "totalAmount": 400,
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#33",
+              "unitNumber": "201"
+            },
+            "unitId": "Unit#33",
+            "updatedAt": "t#1",
+            "utilityCharges": [],
+            "wasteAmount": null,
+            "waterAmount": null
+          },
+          "success": true
+        },
+        "status": 200
+      },
+      "payments": [],
+      "status": {
+        "body": {
+          "data": {
+            "amount": 100,
+            "companyId": "books_repost_guards#1",
+            "completedAt": null,
+            "createdAt": "t#3",
+            "currency": "USD",
+            "financialPaymentId": null,
+            "id": "waafipay_transactions#3",
+            "initiatedByUserId": "User#1",
+            "invoice": {
+              "balance": 400,
+              "id": "Invoice#123",
+              "invoiceNumber": "INV-25-000123",
+              "paidAmount": 0,
+              "status": "OVERDUE",
+              "totalAmount": 400
+            },
+            "invoiceId": "Invoice#123",
+            "phone": "252616666886",
+            "rawResponse": {
+              "refused": "AMOUNT_MISMATCH",
+              "webhook": {
+                "event": "authorization",
+                "merchant_uid": "M0910291",
+                "payment": {
+                  "amount": 1,
+                  "channel": "EVC Plus",
+                  "currency": "USD",
+                  "date": "2025-03-18 09:00:00",
+                  "payment_method": "MWALLET_ACCOUNT",
+                  "reference_id": "INV-00000f15-m8e9j1c0",
+                  "status": "APPROVED",
+                  "transaction_id": "WP-SIM-0009"
+                }
+              }
+            },
+            "referenceId": "INV-00000f15-m8e9j1c0",
+            "responseCode": null,
+            "responseMsg": "Webhook amount 1 does not match 100; not recorded",
+            "status": "AMOUNT_REFUSED",
+            "tenantId": "Tenant#26",
+            "updatedAt": "t#4",
+            "waafiRequestId": null
+          },
+          "success": true
+        },
+        "status": 200
+      }
+    },
+    "W10": {
+      "invoice": {
+        "body": {
+          "data": {
+            "allowWaafiPay": true,
+            "balance": 320,
+            "buildingId": "Building#3",
+            "charges": {
+              "ELECTRICITY": 0,
+              "RENT": 400,
+              "SECURITY_DEPOSIT": 0,
+              "WASTE": 0,
+              "WATER": 0
+            },
+            "collected": {
+              "ELECTRICITY": 0,
+              "RENT": 80,
+              "SECURITY_DEPOSIT": 0,
+              "WASTE": 0,
+              "WATER": 0
+            },
+            "companyId": "books_repost_guards#1",
+            "createdAt": "t#2",
+            "dueDate": "2025-03-05T00:00:00.000Z",
+            "electricityAmount": null,
+            "id": "Invoice#126",
+            "includesSecurityDeposit": false,
+            "invoiceDate": "2025-03-18T09:00:00.000Z",
+            "invoiceNumber": "INV-25-000126",
+            "isDeleted": false,
+            "isUtilityOnly": false,
+            "lease": {
+              "contractNumber": "HH-2024-032",
+              "id": "Lease#32",
+              "paymentFrequency": "MONTHLY"
+            },
+            "leaseId": "Lease#32",
+            "notes": "Auto-generated from lease rent",
+            "paidAmount": 80,
+            "payments": [
+              {
+                "account": {
+                  "id": "Account#4",
+                  "name": "EVC Plus"
+                },
+                "accountId": "Account#4",
+                "allocatedDeposit": 0,
+                "allocatedElectricity": 0,
+                "allocatedRent": 80,
+                "allocatedWaste": 0,
+                "allocatedWater": 0,
+                "amount": 80,
+                "billedAmount": 400,
+                "cancelReason": null,
+                "cancelledAt": null,
+                "cancelledById": null,
+                "companyId": "books_repost_guards#1",
+                "createdAt": "t#6",
+                "discountType": "NONE",
+                "discountValue": null,
+                "fromSecurityDeposit": false,
+                "gatewayReference": "INV-00000f21-m8e9j1c0",
+                "id": "FinancialPayment#113",
+                "invoiceId": "Invoice#126",
+                "isDeleted": false,
+                "leaseId": "Lease#32",
+                "notes": "WaafiPay · INV-00000f21-m8e9j1c0",
+                "paidAt": "2025-03-18T09:00:00.000Z",
+                "paymentMethod": {
+                  "id": "PaymentMethod#5",
+                  "name": "WaafiPay"
+                },
+                "paymentMethodId": "PaymentMethod#5",
+                "paymentMonth": "2025-03",
+                "paymentPeriod": "2025-03-01 – 2025-03-31",
+                "receiptNumber": "RCP-2025-00112",
+                "recordedById": "User#1",
+                "status": "PARTIAL",
+                "tenantId": "Tenant#32",
+                "unitId": "Unit#34",
+                "updatedAt": "t#6"
+              }
+            ],
+            "periodEndDate": "2025-03-31T00:00:00.000Z",
+            "periodStartDate": "2025-03-01T00:00:00.000Z",
+            "rentAmount": 400,
+            "rentPeriod": "MONTHLY",
+            "rentPeriods": null,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "tenant": {
+              "contactEmail": null,
+              "contactPhone": "+252616666886",
+              "displayName": "Ilyas Mohamed Nur",
+              "id": "Tenant#32"
+            },
+            "tenantId": "Tenant#32",
+            "totalAmount": 400,
+            "unit": {
+              "building": {
+                "id": "Building#3",
+                "name": "Waberi Heights"
+              },
+              "id": "Unit#34",
+              "unitNumber": "202"
+            },
+            "unitId": "Unit#34",
+            "updatedAt": "t#7",
+            "utilityCharges": [],
+            "wasteAmount": null,
+            "waterAmount": null
+          },
+          "success": true
+        },
+        "status": 200
+      },
+      "payments": [
+        {
+          "body": {
+            "data": {
+              "account": {
+                "id": "Account#4",
+                "name": "EVC Plus",
+                "type": "MOBILE_MONEY"
+              },
+              "accountId": "Account#4",
+              "allocatedDeposit": 0,
+              "allocatedElectricity": 0,
+              "allocatedRent": 80,
+              "allocatedWaste": 0,
+              "allocatedWater": 0,
+              "amount": 80,
+              "billedAmount": 400,
+              "cancelReason": null,
+              "cancelledAt": null,
+              "cancelledById": null,
+              "chargeAllocations": {
+                "ELECTRICITY": 0,
+                "RENT": 80,
+                "SECURITY_DEPOSIT": 0,
+                "WASTE": 0,
+                "WATER": 0
+              },
+              "companyId": "books_repost_guards#1",
+              "createdAt": "t#6",
+              "depositAllocated": 0,
+              "discountType": "NONE",
+              "discountValue": null,
+              "fromSecurityDeposit": false,
+              "gatewayReference": "INV-00000f21-m8e9j1c0",
+              "id": "FinancialPayment#113",
+              "invoice": {
+                "balance": 320,
+                "electricityAmount": null,
+                "id": "Invoice#126",
+                "includesSecurityDeposit": false,
+                "invoiceNumber": "INV-25-000126",
+                "paidAmount": 80,
+                "rentAmount": 400,
+                "securityDepositAmount": null,
+                "status": "PARTIALLY_PAID",
+                "totalAmount": 400,
+                "wasteAmount": null,
+                "waterAmount": null
+              },
+              "invoiceId": "Invoice#126",
+              "isCancelled": false,
+              "isDeleted": false,
+              "leaseId": "Lease#32",
+              "notes": "WaafiPay · INV-00000f21-m8e9j1c0",
+              "ownerAccount": {
+                "creditedAmount": 80,
+                "feesTotal": 6.4,
+                "netAmount": 73.6,
+                "owner": {
+                  "email": "fadumo.owner@hamarhomes.test",
+                  "id": "User#3",
+                  "name": "Fadumo Ali Nur"
+                }
+              },
+              "paidAt": "2025-03-18T09:00:00.000Z",
+              "paymentMethod": {
+                "id": "PaymentMethod#5",
+                "name": "WaafiPay"
+              },
+              "paymentMethodId": "PaymentMethod#5",
+              "paymentMonth": "2025-03",
+              "paymentPeriod": "2025-03-01 – 2025-03-31",
+              "receiptNumber": "RCP-2025-00112",
+              "recordedBy": {
+                "email": "ahmed@gmail.com",
+                "id": "User#1",
+                "name": "Ahmed"
+              },
+              "recordedById": "User#1",
+              "rentAllocated": 80,
+              "status": "PARTIAL",
+              "tenant": {
+                "contactEmail": null,
+                "contactPhone": "+252616666886",
+                "displayName": "Ilyas Mohamed Nur",
+                "id": "Tenant#32"
+              },
+              "tenantId": "Tenant#32",
+              "unit": {
+                "building": {
+                  "id": "Building#3",
+                  "name": "Waberi Heights"
+                },
+                "id": "Unit#34",
+                "unitNumber": "202"
+              },
+              "unitId": "Unit#34",
+              "updatedAt": "t#6",
+              "waafiRefund": {
+                "canRefund": true,
+                "referenceId": "INV-00000f21-m8e9j1c0",
+                "refundableAmount": 80,
+                "waafiStatus": "COMPLETED"
+              }
+            },
+            "success": true
+          },
+          "status": 200
+        }
+      ],
+      "status": {
+        "body": {
+          "data": {
+            "amount": 80,
+            "companyId": "books_repost_guards#1",
+            "completedAt": "2025-03-18T09:00:00.000Z",
+            "createdAt": "t#5",
+            "currency": "USD",
+            "financialPaymentId": "FinancialPayment#113",
+            "id": "waafipay_transactions#4",
+            "initiatedByUserId": "User#1",
+            "invoice": {
+              "balance": 320,
+              "id": "Invoice#126",
+              "invoiceNumber": "INV-25-000126",
+              "paidAmount": 80,
+              "status": "PARTIALLY_PAID",
+              "totalAmount": 400
+            },
+            "invoiceId": "Invoice#126",
+            "phone": "252616666886",
+            "rawResponse": {
+              "params": {
+                "referenceId": "INV-00000f21-m8e9j1c0",
+                "state": "SUCCESS"
+              },
+              "responseCode": "2001",
+              "responseMsg": "Payment approved"
+            },
+            "referenceId": "INV-00000f21-m8e9j1c0",
+            "responseCode": "2001",
+            "responseMsg": "Payment approved",
+            "status": "COMPLETED",
+            "tenantId": "Tenant#32",
+            "updatedAt": "t#8",
+            "waafiRequestId": "WP-SIM-0010"
+          },
+          "success": true
+        },
+        "status": 200
+      }
+    }
+  },
+  "steps": [
+    {
+      "endpoint": "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
+      "intent": "initiate WaafiPay on Waberi Heights 201 for 100; the provider answers 'waiting for the customer to approve'",
+      "request": {
+        "body": {
+          "amount": 100,
+          "phone": "616666886"
+        },
+        "params": {
+          "invoiceId": "Invoice#123"
+        }
+      },
+      "response": {
+        "body": {
+          "data": {
+            "referenceId": "INV-00000f15-m8e9j1c0",
+            "responseCode": "2001",
+            "responseMsg": "RCS_SUCCESS",
+            "status": "PROCESSING",
+            "transactionId": "waafipay_transactions#3",
+            "userMessage": "RCS_SUCCESS"
+          },
+          "message": "Payment initiated — tenant must approve on their phone",
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "W09a"
+    },
+    {
+      "endpoint": "POST /api/v1/webhooks/waafipay/callback",
+      "intent": "a correctly signed approval webhook whose amount (1.00) is not the transaction's 100",
+      "request": {
+        "body": {
+          "event": "authorization",
+          "merchant_uid": "M0910291",
+          "payment": {
+            "amount": 1,
+            "channel": "EVC Plus",
+            "currency": "USD",
+            "date": "2025-03-18 09:00:00",
+            "payment_method": "MWALLET_ACCOUNT",
+            "reference_id": "INV-00000f15-m8e9j1c0",
+            "status": "APPROVED",
+            "transaction_id": "WP-SIM-0009"
+          }
+        },
+        "headers": {
+          "x-webhook-event-id": "evt-sim-0009",
+          "x-webhook-signature": "a0771a70bc990864b276e571c5b523b892c2c72cb6227db75f37b3119ce5cf0a",
+          "x-webhook-timestamp": "1742288400"
+        }
+      },
+      "response": {
+        "body": "OK",
+        "status": 200
+      },
+      "step": "W09b"
+    },
+    {
+      "endpoint": "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
+      "intent": "initiate WaafiPay on Waberi Heights 202 for 80; the provider answers 'waiting for the customer to approve'",
+      "request": {
+        "body": {
+          "amount": 80,
+          "phone": "616666886"
+        },
+        "params": {
+          "invoiceId": "Invoice#126"
+        }
+      },
+      "response": {
+        "body": {
+          "data": {
+            "referenceId": "INV-00000f21-m8e9j1c0",
+            "responseCode": "2001",
+            "responseMsg": "RCS_SUCCESS",
+            "status": "PROCESSING",
+            "transactionId": "waafipay_transactions#4",
+            "userMessage": "RCS_SUCCESS"
+          },
+          "message": "Payment initiated — tenant must approve on their phone",
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "W10a"
+    },
+    {
+      "endpoint": "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
+      "intent": "staff cancel the attempt while it is waiting",
+      "request": {
+        "params": {
+          "invoiceId": "Invoice#126",
+          "referenceId": "INV-00000f21-m8e9j1c0"
+        }
+      },
+      "response": {
+        "body": {
+          "data": {
+            "referenceId": "INV-00000f21-m8e9j1c0",
+            "status": "CANCELLED"
+          },
+          "success": true
+        },
+        "status": 200
+      },
+      "step": "W10b"
+    },
+    {
+      "endpoint": "POST /api/v1/webhooks/waafipay/callback",
+      "intent": "the customer approves anyway: the signed approval webhook for the cancelled attempt (80, the transaction's amount)",
+      "request": {
+        "body": {
+          "event": "authorization",
+          "merchant_uid": "M0910291",
+          "payment": {
+            "amount": 80,
+            "channel": "EVC Plus",
+            "currency": "USD",
+            "date": "2025-03-18 09:00:00",
+            "payment_method": "MWALLET_ACCOUNT",
+            "reference_id": "INV-00000f21-m8e9j1c0",
+            "status": "APPROVED",
+            "transaction_id": "WP-SIM-0010"
+          }
+        },
+        "headers": {
+          "x-webhook-event-id": "evt-sim-0010",
+          "x-webhook-signature": "f28715f5813ef413126502fd7616bcfd10c5aedf565a41655dc9232607876ab0",
+          "x-webhook-timestamp": "1742288400"
+        }
+      },
+      "response": {
+        "body": "OK",
+        "status": 200
+      },
+      "step": "W10c"
+    }
+  ]
+}

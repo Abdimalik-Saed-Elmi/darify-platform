@@ -26,6 +26,12 @@
       "reason": "Mask-register R1 applied to ids embedded in strings. Same verdict as OBJECT_ID above."
     },
     {
+      "file": "apps/api/scripts/golden-master/local-postgres.ts",
+      "match": "const HARNESS_ID = /^[0-9a-f]{24}$/;",
+      "class": "harness-mask",
+      "reason": "#159: the golden master's PostgreSQL-arm leak check. It asserts every stored id is one the harness issued (the harness issues 24-hex ids on both arms, so R1 labels them alike); an id in another shape means the app minted its own (cuid) and the run is not reproducible. A check of the harness's own output, not an input validator."
+    },
+    {
       "file": "apps/api/scripts/m2/fixture-lane.ts",
       "match": "v.replace(/[a-f0-9]{24}/gi, (hex) => {",
       "class": "harness-fixture-translation",

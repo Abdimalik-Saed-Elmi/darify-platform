@@ -17,14 +17,29 @@
  *   7. checks that no real wall-clock time leaked into the database (leak check), and fails if so.
  *
  * It refuses any DATABASE_URL other than the harness's own 127.0.0.1:27117 mongod.
+ *
+ * THE POSTGRESQL ARM (#159, ticket 22): `--arm postgres` (or GM_ARM=postgres) runs the same steps 2-7
+ * with the app on PostgreSQL, switched the way the app switches (SUKAAN_DB=postgres,
+ * DATABASE_URL_POSTGRES). Step 1 becomes: drop and re-create the harness's own PostgreSQL database and
+ * apply the real migrations (local-postgres.ts). The harness client is built with the options
+ * src/lib/prisma.ts gives the PostgreSQL client (the ADR-018 omit) under the same engine-default
+ * extension, and src/lib/prisma.ts wraps it in the translated-fields extension as it does in production;
+ * the seed and the scenario get that wrapped client, as every service does. Ids are the same harness
+ * ObjectId-shaped strings on both arms (C4), so R1 labels the same record the same way on both.
+ * The R1 labels and the leak check read PostgreSQL (local-postgres.ts). --save-seed, --from-seed and
+ * GM_BEFORE_EXERCISE are MongoDB-arm tools and are refused on this arm.
+ *
+ *   npm run golden-master:run -- --arm postgres --out <dir>
+ *   npm run golden-master:compare -- <mongoOut> <postgresOut> --expected=scripts/golden-master/expected-differences-postgres.json
  */
 import { spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { assertHarnessUrl, dropDatabase, ensureReplicaSet, harnessDatabaseUrl, pushSchema } from "./local-mongo";
-import { engineDefaults, FROZEN_NOW_ISO, installClock, installNetworkGuard, installRandomness, RealDate, realNow, SEEDS, streams } from "./controls";
+import { buildModelInfo, engineDefaults, FROZEN_NOW_ISO, installClock, installNetworkGuard, installRandomness, RealDate, realNow, SEEDS, streams } from "./controls";
 import { restoreSeed, saveSeed, type SeedMeta } from "./seed-store";
-import { canonicalize, labelsFromDatabase, type CanonicalReport } from "./canonical";
+import { canonicalize, ID_SHADOWING_COLLECTIONS, labelsFromDatabase, type CanonicalReport } from "./canonical";
+import { assertHarnessPostgresUrl, harnessPostgresUrl, labelsFromPostgres, leakCheckPostgres, postgresModule, recreateAndMigrate } from "./local-postgres";
 
 const argOut = (() => {
   const i = process.argv.indexOf("--out");
@@ -39,6 +54,13 @@ const argOf = (flag: string) => {
 const SAVE_SEED = argOf("--save-seed");
 /** Restore a saved seed instead of seeding (candidate runs; see seed-store.ts). */
 const FROM_SEED = argOf("--from-seed");
+/** #159: which database the app runs on. */
+const ARM: "mongo" | "postgres" = (() => {
+  const i = process.argv.indexOf("--arm");
+  const v = (i > 0 ? process.argv[i + 1] : process.env.GM_ARM) || "mongo";
+  if (v !== "mongo" && v !== "postgres") throw new Error(`--arm must be mongo or postgres, not ${v}`);
+  return v;
+})();
 
 function codeRef(): string {
   const root = path.resolve(__dirname, "..", "..");
@@ -90,6 +112,8 @@ const PINNED_ENV: Record<string, string | undefined> = {
   PORT: "3000",
   SMTP_HOST: "",
   RESEND_API_KEY: "",
+  // #159: which client src/lib/prisma.ts builds, pinned by value so a developer's .env cannot switch it.
+  SUKAAN_DB: ARM,
 };
 
 function applyPinnedEnv() {
@@ -121,17 +145,35 @@ function assertPinnedEnvHeld(): void {
 async function main() {
   const t0 = realNow();
   applyPinnedEnv();
-  const url = process.env.GM_DATABASE_URL || harnessDatabaseUrl();
-  assertHarnessUrl(url);
-  process.env.DATABASE_URL = url;
+  const pg = ARM === "postgres";
+  let url: string;
+  if (pg) {
+    if (SAVE_SEED || FROM_SEED || process.env.GM_BEFORE_EXERCISE) {
+      throw new Error("--save-seed, --from-seed and GM_BEFORE_EXERCISE are MongoDB-arm tools; the PostgreSQL arm always seeds from empty");
+    }
+    url = process.env.GM_POSTGRES_URL || harnessPostgresUrl();
+    assertHarnessPostgresUrl(url);
+    process.env.DATABASE_URL_POSTGRES = url;
+    // Nothing on this arm may reach MongoDB: a URL no server answers, so a stray Mongo read fails loudly.
+    process.env.DATABASE_URL = "mongodb://127.0.0.1:1/golden_master_postgres_arm_reads_no_mongodb";
+  } else {
+    url = process.env.GM_DATABASE_URL || harnessDatabaseUrl();
+    assertHarnessUrl(url);
+    process.env.DATABASE_URL = url;
+  }
 
-  console.log("Golden-master run");
-  console.log(`  database ${url}`);
+  console.log(`Golden-master run (${ARM} arm)`);
+  console.log(`  database ${url.replace(/\/\/[^@/]*@/, "//***@")}`);
   console.log(`  output   ${OUT}`);
-  await ensureReplicaSet((m) => console.log(m));
-  await dropDatabase(url);
-  pushSchema(url);
-  console.log(`  database dropped and indexes pushed (${((realNow() - t0) / 1000).toFixed(1)}s)`);
+  if (pg) {
+    await recreateAndMigrate(url, `${OUT}.raw-ddl.json`);
+    console.log(`  database re-created and migrated: 0001 baseline, 0002-0004 raw DDL (${((realNow() - t0) / 1000).toFixed(1)}s)`);
+  } else {
+    await ensureReplicaSet((m) => console.log(m));
+    await dropDatabase(url);
+    pushSchema(url);
+    console.log(`  database dropped and indexes pushed (${((realNow() - t0) / 1000).toFixed(1)}s)`);
+  }
   if (SAVE_SEED && FROM_SEED) throw new Error("use either --save-seed or --from-seed, not both");
   const ref = codeRef();
   let restored: SeedMeta | null = null;
@@ -146,23 +188,55 @@ async function main() {
   const frozen = installClock(FROZEN_NOW_ISO);
   installRandomness();
   const net = installNetworkGuard();
-  const { PrismaClient } = await import("@prisma/client");
+  const { PrismaClient, Prisma: MongoPrisma } = await import("@prisma/client");
   // The app's own construction options (transaction timeouts, the ADR-018 omit list), so the
   // harness client returns exactly what src/lib/prisma.ts's client would.
-  const { sharedPrismaClientOptions } = await import("../../src/lib/prisma-client-options");
-  const base = new PrismaClient({ ...sharedPrismaClientOptions, datasources: { db: { url } } }) as unknown as InstanceType<typeof PrismaClient>;
-  const engine = engineDefaults(frozen);
+  const { sharedPrismaClientOptions, FROZEN_RESPONSE_OMIT } = await import("../../src/lib/prisma-client-options");
+  let base: InstanceType<typeof PrismaClient>;
+  let engine: ReturnType<typeof engineDefaults>;
+  if (pg) {
+    // #159: src/lib/prisma.ts's PostgreSQL construction - the same options, the same omit (ADR-018 shim part 2).
+    const pgm = postgresModule();
+    const { mergeOmit, translationAddedOmit } = await import("../../src/lib/translation-added-omit");
+    const omit = mergeOmit(FROZEN_RESPONSE_OMIT, translationAddedOmit(pgm.Prisma.dmmf.datamodel as never, MongoPrisma.dmmf.datamodel));
+    base = new pgm.PrismaClient({ ...sharedPrismaClientOptions, omit, datasourceUrl: url }) as unknown as InstanceType<typeof PrismaClient>;
+    engine = engineDefaults(frozen, buildModelInfo(pgm.Prisma.dmmf.datamodel.models, new Set(["cuid", "uuid", "auto"])));
+    /*
+     * Models that exist ON POSTGRESQL ONLY (the join tables the translation made of MongoDB's id lists, ticket 53)
+     * take their ids from the side range (controls.ts, as a --from-seed run's new models do). Their rows have no
+     * MongoDB counterpart, so drawing them from the main counter shifted every later id on this arm - and a value
+     * built from an id's tail (the WaafiPay reference `INV-<last 8 hex of the Invoice id>-...`) then differed
+     * between the arms although nothing about the Invoice did. With them on the side range both arms issue the
+     * same id to the same record.
+     */
+    const mongoModels = new Set(MongoPrisma.dmmf.datamodel.models.map((m) => m.name));
+    const postgresOnly = pgm.Prisma.dmmf.datamodel.models.map((m) => m.name).filter((m) => !mongoModels.has(m));
+    engine.setSideRangeModels(new Set(postgresOnly));
+    console.log(`  PostgreSQL-only models (side-range ids): ${postgresOnly.join(", ") || "none"}`);
+  } else {
+    base = new PrismaClient({ ...sharedPrismaClientOptions, datasources: { db: { url } } }) as unknown as InstanceType<typeof PrismaClient>;
+    engine = engineDefaults(frozen);
+  }
   const client = engine.extend(base);
   // src/lib/prisma.ts reuses globalThis.__prisma, so every service shares the controlled client.
   (globalThis as { __prisma?: unknown }).__prisma = client;
 
   // Same locality guard as scripts/seed-demo-company.ts, then the seed itself.
   const { decideDemoSeedRun } = await import("../../src/prisma/demo-seed-guard");
-  const decision = decideDemoSeedRun({ databaseUrl: url, productionUrl: undefined, confirmed: true, allowRemote: false });
+  // #159: the guard reads hosts out of a mongodb:// string; the PostgreSQL URL is handed over in that form
+  // (scheme swapped, host and credentials as they are) so its locality is checked by the same code.
+  const guardUrl = pg ? url.replace(/^postgres(ql)?:\/\//, "mongodb://") : url;
+  const decision = decideDemoSeedRun({ databaseUrl: guardUrl, productionUrl: undefined, confirmed: true, allowRemote: false });
   if (!decision.ok) throw new Error(`demo seed guard refused: ${decision.reason}`);
   const { seedDemoCompany } = await import("../../src/prisma/demo-company");
   const lib = (await import("../../src/lib/prisma")).default;
-  if ((lib as unknown) !== client) throw new Error("src/lib/prisma did not pick up the harness client");
+  if ((globalThis as { __prisma?: unknown }).__prisma !== client) throw new Error("src/lib/prisma replaced the harness client");
+  if (!pg && (lib as unknown) !== client) throw new Error("src/lib/prisma did not pick up the harness client");
+  // #159: on PostgreSQL src/lib/prisma.ts exports the harness client wrapped in its translated-fields
+  // extension (ticket 53), exactly as it wraps its own client in production; that wrapper is what every
+  // service sees, so it is what the seed and the scenario get too. On MongoDB it is the client itself.
+  if (pg && (lib as unknown) === client) throw new Error("src/lib/prisma did not wrap the harness client for PostgreSQL");
+  const app = lib as unknown as typeof client;
 
   const log = (m: string) => console.log(m);
   const FrozenDate = (globalThis as { Date: unknown }).Date;
@@ -187,7 +261,7 @@ async function main() {
   } else {
     console.log(`  seeding demo Company at frozen now ${FROZEN_NOW_ISO}`);
     const tSeed = realNow();
-    const summary = await seedDemoCompany({ client: client as never, log: () => {} });
+    const summary = await seedDemoCompany({ client: app as never, log: () => {} });
     console.log(`  seeded (${((realNow() - tSeed) / 1000).toFixed(1)}s): books start ${summary.booksStartDate}, history ${summary.months.join(", ")}`);
     if (SAVE_SEED) {
       const random = Object.fromEntries(Object.entries(streams).map(([k, v]) => [k, v.getState()]));
@@ -227,12 +301,12 @@ async function main() {
    * the thing this gate has been audited twice to remove.
    */
   assertPinnedEnvHeld();
-  const outputs = await runScenario(client, log, net);
+  const outputs = await runScenario(app, log, net);
 
   // ------------------------------------------------------------ real clock again, then write
   await client.$disconnect();
   (globalThis as { Date: unknown }).Date = RealDate;
-  const labels = await labelsFromDatabase(url);
+  const labels = pg ? await labelsFromPostgres(url, MongoPrisma.dmmf.datamodel.models as never, ID_SHADOWING_COLLECTIONS) : await labelsFromDatabase(url);
   fs.rmSync(OUT, { recursive: true, force: true });
   const manifest: {
     frozenNow: string;
@@ -275,7 +349,9 @@ async function main() {
 
   // ------------------------------------------------------------ leak check
   const realEnd = realNow();
-  const leaks = await leakCheck(url, realStart - 10 * 60_000, realEnd + 10 * 60_000);
+  const leaks = pg
+    ? await leakCheckPostgres(url, realStart - 10 * 60_000, realEnd + 10 * 60_000, RealDate)
+    : await leakCheck(url, realStart - 10 * 60_000, realEnd + 10 * 60_000);
   console.log(`  engine defaults supplied: ${engine.stats.ids} ids, ${engine.stats.audit} audit stamps, ${engine.stats.now} business 'now' stamps`);
   console.log(`  wrote ${outputs.length} outputs + manifest.json (${((realEnd - t0) / 1000).toFixed(1)}s total)`);
   console.log(`  simulated provider calls: ${net.served.length}; refused outbound calls: ${net.refused.length}`);
@@ -295,7 +371,7 @@ async function main() {
     for (const l of leaks.slice(0, 30)) console.error(`  ${l}`);
     process.exitCode = 1;
   } else {
-    console.log("  leak check: no stored Date or ObjectId timestamp falls in the real run window");
+    console.log(`  leak check: no stored ${pg ? "DateTime or harness id timestamp falls in the real run window, and every id is the harness's" : "Date or ObjectId timestamp falls in the real run window"}`);
   }
 }
 

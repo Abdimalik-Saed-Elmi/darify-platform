@@ -1,0 +1,69 @@
+Golden-master run (postgres arm)
+  database postgresql://***@localhost:5432/sukaan_golden_master_pg
+  output   C:\dev\w159-out\pg1
+  database re-created and migrated: 0001 baseline, 0002-0004 raw DDL (18.5s)
+  seeding demo Company at frozen now 2025-03-18T09:00:00.000Z
+(node:10016) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mSupplier utility re-post for 67d936100000000000000001: the re-post guard could not be made; the re-post is skipped and stays due[0m
+[31mPrismaClientValidationError: 
+Invalid `db.booksRepostGuard.create()` invocation in
+C:\dev\w159\apps\api\src\services\books\repost-guard.ts:99:31
+
+  96 const found = await db.booksRepostGuard.findFirst({ where: { id: companyId }, select: { id: true } });
+  97 if (found) return;
+  98 try {
+→ 99   await db.booksRepostGuard.create({
+         data: {
+           id: "67d936100000000000000001",
+           version: 0,
+       +   company: {
+       +     create: CompanyCreateWithoutBooksRepostGuardsInput | CompanyUncheckedCreateWithoutBooksRepostGuardsInput,
+       +     connectOrCreate: CompanyCreateOrConnectWithoutBooksRepostGuardsInput,
+       +     connect: CompanyWhereUniqueInput
+       +   }
+         }
+       })
+
+Argument `company` is missing.
+    at Dn (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w159\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async ensureBooksRepostGuard (C:\dev\w159\apps\api\src\services\books\repost-guard.ts:99:5)
+    at async repostSupplierUtilities (C:\dev\w159\apps\api\src\services\financial\supplier-utility-repost.service.ts:103:5)
+    at async Object.beforeCatchUp (C:\dev\w159\apps\api\src\services\financial\pm-books-adapter.ts:976:24)
+    at async C:\dev\w159\apps\api\src\services\books\books-catch-up.service.ts:244:25[0m
+Golden-master run failed: PrismaClientValidationError: 
+Invalid `db.salaryStructureAllowance.create()` invocation in
+C:\dev\w159\apps\api\src\prisma\demo-company.ts:482:41
+
+  479   data: { companyId: C, employeeId: e.id, basicSalary: s.basic, grossSalary: s.basic + (s.transport ? transport.amount : 0), effectiveFrom: cal.at(-6, 1), effectiveTo: null },
+  480 });
+  481 if (s.transport) {
+→ 482   await db.salaryStructureAllowance.create({
+          data: {
+            salaryStructureId: "67d936100000000000000145",
+            allowanceId: "67d936100000000000000140",
+            id: "67d936100000000000000146",
+        +   salaryStructure: {
+        +     create: SalaryStructureCreateWithoutAllowancesInput | SalaryStructureUncheckedCreateWithoutAllowancesInput,
+        +     connectOrCreate: SalaryStructureCreateOrConnectWithoutAllowancesInput,
+        +     connect: SalaryStructureWhereUniqueInput
+        +   }
+          }
+        })
+
+Argument `salaryStructure` is missing.
+    at Dn (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w159\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w159\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async seedDemoCompany (C:\dev\w159\apps\api\src\prisma\demo-company.ts:482:7)
+    at async main (C:\dev\w159\apps\api\scripts\golden-master\run.ts:252:21) {
+  clientVersion: '6.12.0'
+}

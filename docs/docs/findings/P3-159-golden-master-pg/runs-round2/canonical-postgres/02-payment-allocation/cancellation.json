@@ -1,0 +1,92 @@
+[
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments/:paymentId/cancel",
+    "intent": "cancel P16 (Nimco's Bakara Plaza G01, PERCENTAGE 12, paid in full): its cash, Owner Ledger rent share and Journal Entry are reversed",
+    "request": {
+      "body": {
+        "reason": "Recorded against the wrong invoice"
+      },
+      "params": {
+        "paymentId": "FinancialPayment#103"
+      }
+    },
+    "response": {
+      "body": {
+        "data": {
+          "id": "FinancialPayment#103",
+          "invoiceBalance": 565.4,
+          "invoiceId": "Invoice#94",
+          "invoicePaidAmount": 0,
+          "invoiceStatus": "OVERDUE",
+          "receiptNumber": "RCP-2025-00102"
+        },
+        "message": "Payment RCP-2025-00102 cancelled",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "C01"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments/:paymentId/cancel",
+    "intent": "cancel P16 again (refused: already cancelled)",
+    "request": {
+      "body": {
+        "reason": "Second attempt"
+      },
+      "params": {
+        "paymentId": "FinancialPayment#103"
+      }
+    },
+    "response": {
+      "body": {
+        "error": "Payment not found",
+        "success": false
+      },
+      "status": 404
+    },
+    "step": "C02"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments/:paymentId/cancel",
+    "intent": "cancel P13 with no reason (refused: REASON_REQUIRED)",
+    "request": {
+      "body": {
+        "reason": "  "
+      },
+      "params": {
+        "paymentId": "FinancialPayment#100"
+      }
+    },
+    "response": {
+      "body": {
+        "code": "REASON_REQUIRED",
+        "error": "Give a reason for cancelling this payment",
+        "success": false
+      },
+      "status": 400
+    },
+    "step": "C03"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/financial/payments/:paymentId/cancel",
+    "intent": "cancel the WaafiPay payment of Waberi Heights 305 (refused: gateway payments are refunded, not cancelled)",
+    "request": {
+      "body": {
+        "reason": "Tenant asked to pay cash"
+      },
+      "params": {
+        "paymentId": "FinancialPayment#111"
+      }
+    },
+    "response": {
+      "body": {
+        "code": "GATEWAY_PAYMENT_USE_REFUND",
+        "error": "WaafiPay gateway payments cannot be cancelled. Use Refund WaafiPay instead so the gateway and ledger stay in sync.",
+        "success": false
+      },
+      "status": 409
+    },
+    "step": "C04"
+  }
+]

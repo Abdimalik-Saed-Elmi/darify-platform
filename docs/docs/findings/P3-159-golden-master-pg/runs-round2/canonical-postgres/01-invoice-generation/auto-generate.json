@@ -1,0 +1,20 @@
+{
+  "body": {
+    "data": {
+      "createdCount": 8,
+      "invoiceNumbers": [
+        "INV-25-000119",
+        "INV-25-000120",
+        "INV-25-000121",
+        "INV-25-000122",
+        "INV-25-000123",
+        "INV-25-000124",
+        "INV-25-000125",
+        "INV-25-000126"
+      ]
+    },
+    "message": "Generated 8 invoice(s)",
+    "success": true
+  },
+  "status": 201
+}

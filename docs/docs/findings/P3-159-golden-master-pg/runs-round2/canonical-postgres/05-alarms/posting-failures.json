@@ -1,0 +1,9 @@
+[
+  {
+    "errorMessage": "Approval webhook reports 1 USD, the transaction is 100 USD; no payment recorded. Check with WaafiPay what was taken.",
+    "errorName": "AMOUNT_MISMATCH",
+    "operation": "WAAFI_APPROVAL_REFUSED",
+    "source": "INV-00000f15-m8e9j1c0",
+    "sourceType": "WAAFI_PAY_TRANSACTION"
+  }
+]

@@ -1,0 +1,510 @@
+[
+  {
+    "endpoint": "POST /api/v1/admin/units/:unitId/ownerships",
+    "intent": "change of Owner on Hodan Towers 201: Khadija from 1 Feb (Abdirahman ends); February is unpaid",
+    "params": {
+      "unitId": "Unit#5"
+    },
+    "request": {
+      "ownerId": "User#5",
+      "startDate": "2025-02-01"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#2",
+          "endDate": null,
+          "id": "Ownership#41",
+          "isActive": true,
+          "isDeleted": false,
+          "occupancyType": "RENTAL",
+          "owner": {
+            "email": "khadija.owner@hamarhomes.test",
+            "id": "User#5",
+            "name": "Khadija Abdullahi Farah",
+            "phone": "+252616666886",
+            "role": "PROPERTY_OWNER"
+          },
+          "ownerId": "User#5",
+          "startDate": "2025-02-01T00:00:00.000Z",
+          "unitId": "Unit#5",
+          "updatedAt": "t#3"
+        },
+        "message": "Ownership created successfully",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "S01"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/units/:unitId/ownerships",
+    "intent": "change of Owner on Bakara Plaza G02: Fadumo from 1 Feb (Nimco ends); February is unpaid",
+    "params": {
+      "unitId": "Unit#18"
+    },
+    "request": {
+      "ownerId": "User#3",
+      "startDate": "2025-02-01"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#4",
+          "endDate": null,
+          "id": "Ownership#42",
+          "isActive": true,
+          "isDeleted": false,
+          "occupancyType": "RENTAL",
+          "owner": {
+            "email": "fadumo.owner@hamarhomes.test",
+            "id": "User#3",
+            "name": "Fadumo Ali Nur",
+            "phone": "+252616666886",
+            "role": "PROPERTY_OWNER"
+          },
+          "ownerId": "User#3",
+          "startDate": "2025-02-01T00:00:00.000Z",
+          "unitId": "Unit#18",
+          "updatedAt": "t#5"
+        },
+        "message": "Ownership created successfully",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "S02"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/units/:unitId/ownerships",
+    "intent": "Company-owned, leased Bakara Plaza G04 gets an Owner (Abdikarim) from 1 Mar, with NO fee settings",
+    "params": {
+      "unitId": "Unit#20"
+    },
+    "request": {
+      "ownerId": "User#6",
+      "startDate": "2025-03-01"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#6",
+          "endDate": null,
+          "id": "Ownership#43",
+          "isActive": true,
+          "isDeleted": false,
+          "occupancyType": "RENTAL",
+          "owner": {
+            "email": "abdikarim.owner@hamarhomes.test",
+            "id": "User#6",
+            "name": "Abdikarim Yusuf Hersi",
+            "phone": "+252616666886",
+            "role": "PROPERTY_OWNER"
+          },
+          "ownerId": "User#6",
+          "startDate": "2025-03-01T00:00:00.000Z",
+          "unitId": "Unit#20",
+          "updatedAt": "t#7"
+        },
+        "message": "Ownership created successfully",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "S03"
+  },
+  {
+    "endpoint": "PUT /api/v1/admin/units/:unitId/fee-settings",
+    "intent": "Waberi Heights 301 fee settings with two additional fees (FIXED 7.335, PERCENTAGE 2.5)",
+    "params": {
+      "unitId": "Unit#37"
+    },
+    "request": {
+      "additionalFees": [
+        {
+          "name": "Generator levy",
+          "type": "FIXED",
+          "value": 7.335
+        },
+        {
+          "name": "Maintenance reserve",
+          "type": "PERCENTAGE",
+          "value": 2.5
+        }
+      ],
+      "serviceFeeType": "PERCENTAGE",
+      "serviceFeeValue": 10
+    },
+    "response": {
+      "body": {
+        "data": {
+          "additionalFees": [
+            {
+              "name": "Generator levy",
+              "type": "FIXED",
+              "value": 7.335
+            },
+            {
+              "name": "Maintenance reserve",
+              "type": "PERCENTAGE",
+              "value": 2.5
+            }
+          ],
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#1",
+          "id": "UnitFeeSettings#35",
+          "isDeleted": false,
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "unitId": "Unit#37",
+          "updatedAt": "t#8"
+        },
+        "message": "Fee settings saved",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "S04"
+  },
+  {
+    "endpoint": "PUT /api/v1/admin/owners/:ownerId/units/:unitId/service-charge",
+    "intent": "Management Charge override 55 on Hodan Towers 101 (Unit Type rate 20)",
+    "params": {
+      "ownerId": "User#2",
+      "unitId": "Unit#1"
+    },
+    "request": {
+      "serviceChargeOverride": 55
+    },
+    "response": {
+      "body": {
+        "data": {
+          "amount": 55,
+          "override": 55,
+          "source": "OVERRIDE",
+          "unitId": "Unit#1"
+        },
+        "message": "Service charge updated",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "S05"
+  },
+  {
+    "endpoint": "PUT /api/v1/admin/owners/:ownerId/units/:unitId/service-charge",
+    "intent": "Management Charge override 0 (explicitly free) on Hodan Towers 102",
+    "params": {
+      "ownerId": "User#2",
+      "unitId": "Unit#2"
+    },
+    "request": {
+      "serviceChargeOverride": 0
+    },
+    "response": {
+      "body": {
+        "data": {
+          "amount": 0,
+          "override": 0,
+          "source": "OVERRIDE",
+          "unitId": "Unit#2"
+        },
+        "message": "Service charge updated",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "S06"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/tenants",
+    "intent": "tenant for Waberi Heights 305 (the Unit whose fee settings were deleted)",
+    "params": {},
+    "request": {
+      "contactPhone": "+252616666886",
+      "displayName": "Ayaan Mohamed Dirie",
+      "emergencyContactName": "Family contact",
+      "emergencyContactPhone": "+252616666886",
+      "gender": "Female",
+      "idType": "National ID",
+      "nationalId": "SO-2400305",
+      "nationality": "Somali",
+      "occupation": "Accountant"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "companyId": "books_repost_guards#1",
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "createdAt": "t#9",
+          "dateOfBirth": null,
+          "displayName": "Ayaan Mohamed Dirie",
+          "emergencyContactName": "Family contact",
+          "emergencyContactPhone": "+252616666886",
+          "employer": null,
+          "gender": "Female",
+          "id": "Tenant#33",
+          "idType": "National ID",
+          "isActive": true,
+          "isDeleted": false,
+          "nationalId": "SO-2400305",
+          "nationality": "Somali",
+          "notes": null,
+          "occupation": "Accountant",
+          "passportNumber": null,
+          "photoUrl": null,
+          "reference2Name": null,
+          "reference2Phone": null,
+          "title": null,
+          "updatedAt": "t#9",
+          "user": null,
+          "userId": null
+        },
+        "message": "Tenant created successfully",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "S07"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/units/:unitId/leases",
+    "intent": "lease on Waberi Heights 305 from 1 Mar 2025, rent 550, deposit 550",
+    "params": {
+      "unitId": "Unit#41"
+    },
+    "request": {
+      "billingPeriodMonths": 1,
+      "contractNumber": "HH-2025-033",
+      "endDate": "2026-02-28",
+      "leasePeriodMonths": 12,
+      "numberOfMonths": 12,
+      "paymentFrequency": "MONTHLY",
+      "rentAmount": 550,
+      "securityDeposit": 550,
+      "startDate": "2025-03-01",
+      "status": "ACTIVE",
+      "tenants": [
+        {
+          "role": "PRIMARY",
+          "tenantId": "Tenant#33"
+        }
+      ],
+      "termsAndConditions": "Rent is due on the 5th of each month. One month's rent is held as Security Deposit."
+    },
+    "response": {
+      "body": {
+        "data": {
+          "additionalNotes": null,
+          "autoRenew": false,
+          "billingDay": null,
+          "billingPeriodMonths": 1,
+          "companyId": "books_repost_guards#1",
+          "contractNumber": "HH-2025-033",
+          "createdAt": "t#10",
+          "currency": null,
+          "deductionNotes": null,
+          "depositDeductionCleaning": null,
+          "depositDeductionDamages": null,
+          "depositDeductionOther": null,
+          "depositDeductionUnpaidRent": null,
+          "discountAmount": null,
+          "discountType": null,
+          "endDate": "2026-02-28T00:00:00.000Z",
+          "forwardingAddress": null,
+          "forwardingEmail": null,
+          "forwardingPhone": null,
+          "id": "Lease#33",
+          "isArchived": false,
+          "isDeleted": false,
+          "isHistorical": false,
+          "leasePeriodMonths": 12,
+          "moveOutDate": null,
+          "notes": null,
+          "numberOfMonths": 12,
+          "occupantType": "TENANT",
+          "paymentFrequency": "MONTHLY",
+          "refundAmount": null,
+          "refundDate": null,
+          "refundStatus": null,
+          "rentAmount": 550,
+          "securityDeposit": 550,
+          "startDate": "2025-03-01T00:00:00.000Z",
+          "status": "ACTIVE",
+          "tenants": [
+            {
+              "createdAt": "t#11",
+              "endDate": null,
+              "id": "LeaseTenant#33",
+              "isActive": true,
+              "isDeleted": false,
+              "leaseId": "Lease#33",
+              "role": "PRIMARY",
+              "startDate": null,
+              "tenantId": "Tenant#33",
+              "updatedAt": "t#11"
+            }
+          ],
+          "terminatedAt": null,
+          "terminationNotes": null,
+          "terminationReason": null,
+          "termsAndConditions": "Rent is due on the 5th of each month. One month's rent is held as Security Deposit.",
+          "unitId": "Unit#41",
+          "updatedAt": "t#10"
+        },
+        "message": "Lease created successfully",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "S08"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/tenants",
+    "intent": "tenant for Waberi Heights 306 (the Unit with no Unit Type)",
+    "params": {},
+    "request": {
+      "contactPhone": "+252616666886",
+      "displayName": "Abdullahi Hassan Gelle",
+      "emergencyContactName": "Family contact",
+      "emergencyContactPhone": "+252616666886",
+      "gender": "Male",
+      "idType": "National ID",
+      "nationalId": "SO-2400306",
+      "nationality": "Somali",
+      "occupation": "Mechanic"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "companyId": "books_repost_guards#1",
+          "contactEmail": null,
+          "contactPhone": "+252616666886",
+          "createdAt": "t#12",
+          "dateOfBirth": null,
+          "displayName": "Abdullahi Hassan Gelle",
+          "emergencyContactName": "Family contact",
+          "emergencyContactPhone": "+252616666886",
+          "employer": null,
+          "gender": "Male",
+          "id": "Tenant#34",
+          "idType": "National ID",
+          "isActive": true,
+          "isDeleted": false,
+          "nationalId": "SO-2400306",
+          "nationality": "Somali",
+          "notes": null,
+          "occupation": "Mechanic",
+          "passportNumber": null,
+          "photoUrl": null,
+          "reference2Name": null,
+          "reference2Phone": null,
+          "title": null,
+          "updatedAt": "t#12",
+          "user": null,
+          "userId": null
+        },
+        "message": "Tenant created successfully",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "S09"
+  },
+  {
+    "endpoint": "POST /api/v1/admin/units/:unitId/leases",
+    "intent": "lease on Waberi Heights 306 entered late: it began 1 Jan 2025, so January and February are back rent; rent 300, deposit 300",
+    "params": {
+      "unitId": "Unit#42"
+    },
+    "request": {
+      "billingPeriodMonths": 1,
+      "contractNumber": "HH-2025-034",
+      "endDate": "2025-12-31",
+      "leasePeriodMonths": 12,
+      "numberOfMonths": 12,
+      "paymentFrequency": "MONTHLY",
+      "rentAmount": 300,
+      "securityDeposit": 300,
+      "startDate": "2025-01-01",
+      "status": "ACTIVE",
+      "tenants": [
+        {
+          "role": "PRIMARY",
+          "tenantId": "Tenant#34"
+        }
+      ],
+      "termsAndConditions": "Rent is due on the 5th of each month. One month's rent is held as Security Deposit."
+    },
+    "response": {
+      "body": {
+        "data": {
+          "additionalNotes": null,
+          "autoRenew": false,
+          "billingDay": null,
+          "billingPeriodMonths": 1,
+          "companyId": "books_repost_guards#1",
+          "contractNumber": "HH-2025-034",
+          "createdAt": "t#13",
+          "currency": null,
+          "deductionNotes": null,
+          "depositDeductionCleaning": null,
+          "depositDeductionDamages": null,
+          "depositDeductionOther": null,
+          "depositDeductionUnpaidRent": null,
+          "discountAmount": null,
+          "discountType": null,
+          "endDate": "2025-12-31T00:00:00.000Z",
+          "forwardingAddress": null,
+          "forwardingEmail": null,
+          "forwardingPhone": null,
+          "id": "Lease#34",
+          "isArchived": false,
+          "isDeleted": false,
+          "isHistorical": false,
+          "leasePeriodMonths": 12,
+          "moveOutDate": null,
+          "notes": null,
+          "numberOfMonths": 12,
+          "occupantType": "TENANT",
+          "paymentFrequency": "MONTHLY",
+          "refundAmount": null,
+          "refundDate": null,
+          "refundStatus": null,
+          "rentAmount": 300,
+          "securityDeposit": 300,
+          "startDate": "2025-01-01T00:00:00.000Z",
+          "status": "ACTIVE",
+          "tenants": [
+            {
+              "createdAt": "t#14",
+              "endDate": null,
+              "id": "LeaseTenant#34",
+              "isActive": true,
+              "isDeleted": false,
+              "leaseId": "Lease#34",
+              "role": "PRIMARY",
+              "startDate": null,
+              "tenantId": "Tenant#34",
+              "updatedAt": "t#14"
+            }
+          ],
+          "terminatedAt": null,
+          "terminationNotes": null,
+          "terminationReason": null,
+          "termsAndConditions": "Rent is due on the 5th of each month. One month's rent is held as Security Deposit.",
+          "unitId": "Unit#42",
+          "updatedAt": "t#13"
+        },
+        "message": "Lease created successfully",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "S10"
+  }
+]
