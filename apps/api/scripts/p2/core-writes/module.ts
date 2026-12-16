@@ -71,9 +71,10 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // are deleted - every maintenance-request route is served by NestJS (src/areas/pm/maintenance). Their fifteen writes
   // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
   // #194 (P2-15, plan 03 slice 4): sales' title chain router (/sales/title). Its four no-money writes (a Unit's chain,
-  // its location, an owner, a piece of evidence) are module writes, so their observed model sets are pinned here before
-  // they leave Express; the two holds that decide whether a sale may close are carved out below. The inventory-item
-  // attach and detach on Sales.Routes.ts (walked above) are no longer carved out: they are the slice's other two.
+  // its location, an owner, a piece of evidence) and the inventory-item attach and detach on Sales.Routes.ts were walked
+  // here at the pin, and observations.json keeps what each was observed to change (SI1, SI2, ST1-ST4); all six are
+  // served by NestJS now (src/areas/sales/title-chain). The router stays walked: the two holds that decide whether a sale
+  // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
   ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
 ];
 

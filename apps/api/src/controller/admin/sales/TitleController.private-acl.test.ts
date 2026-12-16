@@ -23,7 +23,25 @@ vi.mock("@/lib/digitalocean-spaces", async (importOriginal) => {
   };
 });
 
-import * as C from "./TitleController";
+// #194 (P2-15): the title chain itself is NestJS's; the controller is built here as its module builds it, under the
+// names the Express handlers had (the double-sale check and the holds are still Express's).
+import * as ExpressTitle from "./TitleController";
+import { SalesTitle } from "@/areas/sales/title-chain/application/sales-title";
+import { PrismaSalesTitle } from "@/areas/sales/title-chain/infrastructure/prisma-sales-title";
+import { SalesTitleController } from "@/areas/sales/title-chain/presentation/sales-title.controller";
+const salesTitle = new SalesTitleController(new SalesTitle(new PrismaSalesTitle()));
+type H = (req: never, res: never) => Promise<void> | void;
+const nestTitle = {
+  getRules: ((req, res) => salesTitle.rules(req, res)) as H,
+  getChainForUnit: ((req, res) => salesTitle.unitChain(req, res)) as H,
+  createChainForUnit: ((req, res) => salesTitle.createChain(req, res)) as H,
+  getChain: ((req, res) => salesTitle.chain(req, res)) as H,
+  updateChain: ((req, res) => salesTitle.updateChain(req, res)) as H,
+  addLink: ((req, res) => salesTitle.addLink(req, res)) as H,
+  addEvidence: ((req, res) => salesTitle.addEvidence(req, res)) as H,
+  getCompleteness: ((req, res) => salesTitle.completeness(req, res)) as H,
+};
+const C = { ...ExpressTitle, ...nestTitle };
 import { activeCompanyCurrency } from "@/services/company-currency";
 import { GetCompanyUnit } from "@/areas/core/unit/application/read-units";
 import { PrismaUnitRepository } from "@/areas/core/unit/infrastructure/prisma-unit.repository";

@@ -268,6 +268,18 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "post /api/v1/admin/sales/buildings/:buildingId/attachment/end",
       "post /api/v1/admin/sales/buildings/:buildingId/title-chain",
       "post /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+      // #194: sales' title chain and a Unit's inventory items, in the controller's order
+      "get /api/v1/admin/sales/title/rules",
+      "get /api/v1/admin/sales/title/units/:unitId/chain",
+      "post /api/v1/admin/sales/title/units/:unitId/chain",
+      "get /api/v1/admin/sales/title/chains/:chainId",
+      "patch /api/v1/admin/sales/title/chains/:chainId",
+      "post /api/v1/admin/sales/title/chains/:chainId/links",
+      "post /api/v1/admin/sales/title/chains/:chainId/evidence",
+      "get /api/v1/admin/sales/title/chains/:chainId/completeness",
+      "get /api/v1/admin/sales/units/:unitId/inventory-items",
+      "post /api/v1/admin/sales/units/:unitId/inventory-item",
+      "post /api/v1/admin/sales/units/:unitId/inventory-item/detach",
       // #163: every maintenance-request route of the five registrations - /maintenance-requests on both mounts (with
       // the costs read) and a Building's requests on /admin/buildings, /admin/branches and /manager/buildings
       "get /api/v1/admin/maintenance-requests",
