@@ -15,7 +15,7 @@ import {
   managerBuildingIdFilter,
   denyIfManagerTenantDenied,
 } from "@/utils/manager-scope";
-import { ReceiptNumberTakenError, resolveReceiptNumber } from "@/services/financial/account-ledger.service";
+import { isReceiptNumberTaken, resolveReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
   postCashAndBank,
   withCashAndBankTransaction,
@@ -622,19 +622,6 @@ export const createPayment = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, error: "Failed to record payment" });
   }
 };
-
-/**
- * A typed receipt number already used: RC1's lookup in the Payment's transaction
- * (any receipt of the Company, before T or after), or M2's P2002 on
- * FinancialPayment_companyId_receiptNumber_key (a concurrent typed collision since T).
- */
-function isReceiptNumberTaken(err: unknown): boolean {
-  if (err instanceof ReceiptNumberTakenError) return true;
-  if (!err || typeof err !== "object" || (err as { code?: unknown }).code !== "P2002") return false;
-  const target = (err as { meta?: { target?: unknown } }).meta?.target;
-  const text = Array.isArray(target) ? target.join(",") : String(target ?? (err as Error).message ?? "");
-  return /receiptNumber/.test(text);
-}
 
 type BulkPaymentItem = z.infer<typeof paymentBulkCreateSchema>["payments"][number];
 

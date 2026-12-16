@@ -1,0 +1,97 @@
+{
+    "guards": [
+        {
+            "guard": "FinancialPayment (companyId, gatewayReference)",
+            "table": "financial_payment",
+            "doubleInsert": {
+                "duplicate": "REFUSED",
+                "refusedBy": "financial_payment_company_id_gateway_reference_live_key",
+                "rowsAdded": 1
+            },
+            "uniqueIndexOnColumns": [
+                {
+                    "index": "financial_payment_company_id_gateway_reference_live_key",
+                    "predicate": "((gateway_reference IS NOT NULL) AND (is_deleted = false))"
+                }
+            ]
+        },
+        {
+            "guard": "FinancialPayment (companyId, receiptNumber)",
+            "table": "financial_payment",
+            "doubleInsert": {
+                "duplicate": "REFUSED",
+                "refusedBy": "financial_payment_company_id_receipt_number_live_key",
+                "rowsAdded": 1
+            },
+            "uniqueIndexOnColumns": [
+                {
+                    "index": "financial_payment_company_id_receipt_number_live_key",
+                    "predicate": "(is_deleted = false)"
+                }
+            ]
+        },
+        {
+            "guard": "UtilityCharge (companyId, unitId, type, periodStart) live",
+            "table": "utility_charge",
+            "doubleInsert": {
+                "duplicate": "REFUSED",
+                "refusedBy": "utility_charge_company_id_unit_id_type_period_start_live_key",
+                "rowsAdded": 1
+            },
+            "uniqueIndexOnColumns": [
+                {
+                    "index": "utility_charge_company_id_unit_id_type_period_start_live_key",
+                    "predicate": "(is_deleted = false)"
+                }
+            ]
+        },
+        {
+            "guard": "pm_reservations (companyId, unitId) where HELD",
+            "table": "pm_reservations",
+            "doubleInsert": {
+                "duplicate": "REFUSED",
+                "refusedBy": "pm_reservations_company_id_unit_id_held_key",
+                "rowsAdded": 1
+            },
+            "uniqueIndexOnColumns": [
+                {
+                    "index": "pm_reservations_company_id_unit_id_held_key",
+                    "predicate": "(state = 'HELD'::\"PmReservationState\")"
+                }
+            ]
+        },
+        {
+            "guard": "one_active_mandate_per_unit",
+            "table": "pm_management_mandates",
+            "doubleInsert": {
+                "duplicate": "REFUSED",
+                "refusedBy": "one_active_mandate_per_unit",
+                "rowsAdded": 1
+            },
+            "uniqueIndexOnColumns": [
+                {
+                    "index": "one_active_mandate_per_unit",
+                    "predicate": "((is_active = true) AND (is_deleted = false))"
+                }
+            ]
+        },
+        {
+            "guard": "one_live_bill_per_unit_period",
+            "table": "utility_bill",
+            "doubleInsert": {
+                "duplicate": "REFUSED",
+                "refusedBy": "one_live_bill_per_unit_period",
+                "rowsAdded": 1
+            },
+            "uniqueIndexOnColumns": [
+                {
+                    "index": "one_live_bill_per_unit_period",
+                    "predicate": "((unit_id IS NOT NULL) AND (billing_period_start IS NOT NULL) AND (billing_period_end IS NOT NULL) AND (is_voided = false))"
+                }
+            ]
+        }
+    ],
+    "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+    "database": "f1_after_0005",
+    "migrationsApplied": "0001_prisma_baseline.sql,0002_raw_ddl_prisma_cannot_express.sql,0003_text_collation_is_code_unit.sql,0004_text_search_folded_companions.sql,0005_money_guards_partial_unique.sql"
+}

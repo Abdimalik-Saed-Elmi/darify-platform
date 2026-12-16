@@ -49,6 +49,10 @@ const DDL_FILES = [
   path.join(MIGRATIONS_DIR, "0002_raw_ddl_prisma_cannot_express.sql"),
   path.join(MIGRATIONS_DIR, "0003_text_collation_is_code_unit.sql"),
   path.join(MIGRATIONS_DIR, "0004_text_search_folded_companions.sql"),
+  // P3 F1: the six money guards MongoDB carries as raw partial unique indexes (Finding A of
+  // docs/plans/phase-3/02-remaining-money.md). After 0004 only because it was written after it;
+  // it touches no column 0003 or 0004 does.
+  path.join(MIGRATIONS_DIR, "0005_money_guards_partial_unique.sql"),
 ];
 const DDL = DDL_FILES[0]; // kept for the report field of the same name
 const EXCEPTIONS = path.join(__dirname, "raw-ddl-exceptions.json");
@@ -249,6 +253,42 @@ async function checkGeneratedCompanions(db) {
   };
 }
 
+/*
+ * P3 F1 - THE PARTIAL UNIQUE INDEXES ARE READ BACK TOO. A `CREATE UNIQUE INDEX ... WHERE` that
+ * "applied" is not the claim; the claim is a UNIQUE index of that name, on that table, WITH a
+ * predicate, in the live schema. Each one the raw DDL creates (0002's soft-delete partials and
+ * 0005's money guards) is looked up in pg_index. A missing one, one that is not unique, or one
+ * that lost its WHERE (a full unique would refuse rows the rule allows) is this step's FAILURE.
+ */
+async function checkPartialUniqueIndexes(db) {
+  const expected = [];
+  for (const file of DDL_FILES) {
+    const text = fs.readFileSync(file, "utf8");
+    for (const m of text.matchAll(/^CREATE UNIQUE INDEX "([^"]+)" ON "([^"]+)" \([^)]*\) WHERE /gm)) {
+      expected.push({ index: m[1], table: m[2], from: path.basename(file) });
+    }
+  }
+  if (expected.length === 0) return { verdict: "FAIL", reason: "no CREATE UNIQUE INDEX ... WHERE found in the raw DDL", expectedIndexes: 0, missing: [], notUniquePartial: [] };
+  const live = await db.$queryRawUnsafe(
+    `select ic.relname as index, tc.relname as table, i.indisunique as is_unique, i.indpred is not null as is_partial
+       from pg_index i
+       join pg_class ic on ic.oid = i.indexrelid
+       join pg_class tc on tc.oid = i.indrelid
+       join pg_namespace n on n.oid = ic.relnamespace
+      where n.nspname = current_schema()`,
+  );
+  const byName = new Map(live.map((r) => [r.index, r]));
+  const missing = [];
+  const wrong = [];
+  for (const e of expected) {
+    const row = byName.get(e.index);
+    if (!row) missing.push({ ...e, reason: "no such index in the live database" });
+    else if (row.table !== e.table || row.is_unique !== true || row.is_partial !== true)
+      wrong.push({ ...e, liveTable: row.table, unique: row.is_unique, partial: row.is_partial, reason: "not a unique partial index on that table" });
+  }
+  return { verdict: missing.length + wrong.length === 0 ? "PASS" : "FAIL", expectedIndexes: expected.length, uniqueAndPartial: expected.length - missing.length - wrong.length, missing, notUniquePartial: wrong };
+}
+
 async function main() {
   const { PrismaClient } = require(CLIENT_DIR);
   const db = new PrismaClient({ datasources: { db: { url } } });
@@ -306,12 +346,15 @@ async function main() {
   // Ticket 64: a dry run applied nothing, so there is nothing of its own to verify.
   const collation = dryRun ? { verdict: "SKIPPED", reason: "--dry-run applied nothing" } : await checkCollation(db);
   const companions = dryRun ? { verdict: "SKIPPED", reason: "--dry-run applied nothing" } : await checkGeneratedCompanions(db);
+  const partialUniques = dryRun ? { verdict: "SKIPPED", reason: "--dry-run applied nothing" } : await checkPartialUniqueIndexes(db);
 
-  const ok = failed.length === 0 && stale.length === 0 && collation.verdict !== "FAIL" && companions.verdict !== "FAIL";
+  const ok =
+    failed.length === 0 && stale.length === 0 && collation.verdict !== "FAIL" && companions.verdict !== "FAIL" && partialUniques.verdict !== "FAIL";
   const report = {
     verdict: ok ? "PASS" : "FAIL",
     collation,
     generatedCompanions: companions,
+    partialUniqueIndexes: partialUniques,
     ddl: DDL,
     ddlSha256: crypto.createHash("sha256").update(fs.readFileSync(DDL)).digest("hex"),
     ddlFiles: files,

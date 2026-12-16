@@ -171,6 +171,9 @@ const POSTGRES_SUITES = {
   "src/areas/core/unit/unit-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #190: the supplier-utility re-post RUNS on PostgreSQL (it was silently skipped). Same scratch database; its own schema.
   "src/services/books/repost-guard.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
+  // database; its own schema.
+  "src/lib/pg-money-guards.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
