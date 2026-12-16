@@ -42,8 +42,15 @@ import {
 import { personRecordSchema } from "@/validation/admin/person/PersonValidation";
 import { pmBuildingOwnerSchema } from "@/areas/pm/building-attachment.validation";
 import { changeCommitteeSchema, changeSharedPartsSchema, updateAssocBuildingAttachmentSchema } from "@/validation/admin/association/BuildingAttachmentValidation";
-import { buildingAttachmentEndSchema } from "@/areas/sales/sales.validation";
-import { buildingTitleChainSchema, buildingTitleEvidenceSchema } from "@/validation/admin/sales/TitleValidation";
+import { buildingAttachmentEndSchema, inventoryAttachSchema, inventoryDetachSchema } from "@/areas/sales/sales.validation";
+import {
+  buildingTitleChainSchema,
+  buildingTitleEvidenceSchema,
+  titleChainCreateSchema,
+  titleChainUpdateSchema,
+  titleEvidenceCreateSchema,
+  titleLinkCreateSchema,
+} from "@/validation/admin/sales/TitleValidation";
 import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
 import { grantOverrideSchema, revokeOverrideSchema } from "@/validation/global/subscription/OverrideValidation";
 
@@ -101,7 +108,182 @@ export const BINDINGS: Record<string, Binding> = {
   ...companyOverrideBindings(),
   ...businessDoorBindings(),
   ...maintenanceBindings(),
+  ...salesTitleBindings(),
 };
+
+/*
+ * #194 (P2-15, plan 03 slice 4): SALES' TITLE CHAIN AND INVENTORY ITEMS - six no-money writes on the admin mount, each
+ * behind the admin chain (authorize(ADMIN)) and the sales Module switch (requireModule("sales"), Sales.Routes.ts and
+ * Title.Routes.ts). As for the doors (#110), a switch's refusal and the handlers' own 4xx have no tag kind in run.ts
+ * tagMet (frozen), so each is excluded WITH THE SCENARIO THAT PINS IT.
+ *
+ * Every schema here but the link's and the evidence's is all-optional: an array body (sanitizeAll -> an object keyed by
+ * index) is read as an EMPTY body and answers its 2xx, not 400. That is Express behaviour, kept; pinned by a scenario.
+ *
+ * What no scenario can carry, src/gateway/sales-title-handover.test.ts records at the pin and replays at HEAD: a :param
+ * naming no row or another Company's (path-params.ts always names a row on both arms), a body that names a row by id
+ * (a Person, a title link, a Document, an Address), an uploaded file's 2xx (its private object key is random:
+ * generatePrivateFileKey's nanoid), a Unit with an open Listing (a money route writes it), and the five reads.
+ */
+function salesTitleBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const AUTH = { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const handover = (what: string): Exclusion => ({ reason: `${what}: unreachable from a scenario; held byte for byte by src/gateway/sales-title-handover.test.ts` });
+  const auditAfter = (row: string, pinnedBy: string): Exclusion => ({ reason: `run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write ${row}`, pinnedBy });
+  const arrayIsEmpty = (status: number): Exclusion => ({
+    reason: `the schema's fields are all optional: an array body is read as an EMPTY body and answers ${status} on both arms (Express behaviour, kept), so the 400 the tag reads never comes`,
+    pinnedBy: "an-array-body-is-read-as-an-empty-body",
+  });
+  const A = "/api/v1/admin";
+  const W = "scripts/p2/write-comparator";
+  const SA = "sales.controller.ts at the pinned ref; the NestJS sales title controller at HEAD";
+  const TI = "TitleController.ts at the pinned ref; the NestJS sales title controller at HEAD";
+  const b = (route: string, file: string, zod: z.ZodTypeAny, handlerBranches: Record<string, string>, exclusions: Record<string, Exclusion>, auxiliary: Record<string, string> = {}): [string, Binding] => [
+    route,
+    { route, scenarios: `${W}/${file}`, admits: ADMIN, zod, handlerBranches, exclusions: { ...AUTH, ...exclusions }, auxiliary: { ...LOGOUT, ...auxiliary } },
+  ];
+  const salesSwitch = { "guard:module:MODULE_DISABLED": "requireModule(\"sales\") refuses 403 MODULE_DISABLED while the Company does not hold the sales Module, before the body is read" };
+  const switchPinned = { "guard:module:MODULE_DISABLED": noTag("a Module switch's refusal", "refuse-sales-suspended-before-validation") };
+  const attachAux = { "POST /api/v1/admin/sales/units/:unitId/inventory-item": "puts the Unit into sales inventory (the route compared beside this one), so there is a period to close" };
+  const chainAux = { "POST /api/v1/admin/sales/title/units/:unitId/chain": "opens the Unit's title chain (the route compared beside this one), so there is a chain to write to" };
+  const detachAux = { "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach": "closes the Unit's inventory period (the route compared beside this one), so a later day can fall inside a closed period" };
+  const unitGone = handover("a Unit outside the Company");
+  const chainGone = handover("a chain that is not there or not the Company's (a :chainId always names a chain on both arms)");
+  return Object.fromEntries([
+    b(`POST ${A}/sales/units/:unitId/inventory-item`, "scenarios-admin-sales-inventory-item.json", inventoryAttachSchema, {
+      "handler:2xx": `a SalesInventoryItem period opened with its Unit Event in one transaction, then the audit row: 201 { success, data } (${SA})`,
+      "handler:already-attached-409": "the Unit already holds an open inventory period: 409 ALREADY_ATTACHED",
+      "handler:inside-past-period-409": "a day inside a period already closed: 409 ATTACH_INSIDE_PAST_PERIOD",
+      "handler:unit-deleted-404": "a soft-deleted Unit: 404 UNIT_NOT_FOUND",
+      "handler:unit-not-in-company-404": "a Unit of another Company: 404 UNIT_NOT_FOUND",
+      ...salesSwitch,
+      "handler:audit-write-fails-after-row": "the period commits, THEN createAuditLog, outside the transaction: a failing audit write leaves the period open and answers 500",
+    }, {
+      "validation:body:not-an-object": arrayIsEmpty(201),
+      "handler:already-attached-409": noTag("a handler 409", "refuse-already-in-inventory"),
+      "handler:inside-past-period-409": noTag("a handler 409", "refuse-a-day-inside-a-closed-period"),
+      "handler:unit-deleted-404": noTag("a handler 404", "refuse-unit-deleted"),
+      "handler:unit-not-in-company-404": unitGone,
+      ...switchPinned,
+      "handler:audit-write-fails-after-row": auditAfter("inserts a SalesInventoryItem", "partial-failure-audit-write"),
+    }, detachAux),
+    b(`POST ${A}/sales/units/:unitId/inventory-item/detach`, "scenarios-admin-sales-inventory-item-detach.json", inventoryDetachSchema, {
+      "handler:2xx": `the open period closed with its Unit Event in one transaction, then the audit row: 200 { success, data } (${SA})`,
+      "handler:not-attached-409": "the Unit holds no inventory period: 409 NOT_ATTACHED",
+      "handler:already-detached-409": "the Unit's last period is closed: 409 ALREADY_DETACHED",
+      "handler:detach-before-attach-409": "a day before the period began: 409 DETACH_BEFORE_ATTACH",
+      "handler:open-listing-409": "the open period has a DRAFT, LISTED or UNDER_OFFER Listing: 409 OPEN_LISTING",
+      "handler:unit-deleted-404": "a soft-deleted Unit: 404 UNIT_NOT_FOUND",
+      "handler:unit-not-in-company-404": "a Unit of another Company: 404 UNIT_NOT_FOUND",
+      ...salesSwitch,
+      "handler:audit-write-fails-after-row": "the close commits, THEN createAuditLog: a failing audit write leaves the period closed and answers 500",
+    }, {
+      "validation:body:not-an-object": arrayIsEmpty(200),
+      "handler:not-attached-409": noTag("a handler 409", "refuse-not-in-inventory"),
+      "handler:already-detached-409": noTag("a handler 409", "refuse-already-out-of-inventory"),
+      "handler:detach-before-attach-409": noTag("a handler 409", "refuse-a-day-before-the-period-began"),
+      "handler:open-listing-409": handover("a Unit with an open Listing (POST /sales/listings writes an asking price: a money route, and Listing is outside this lane's model set)"),
+      "handler:unit-deleted-404": noTag("a handler 404", "refuse-unit-deleted"),
+      "handler:unit-not-in-company-404": unitGone,
+      ...switchPinned,
+      "handler:audit-write-fails-after-row": auditAfter("updates a SalesInventoryItem", "partial-failure-audit-write"),
+    }, attachAux),
+    b(`POST ${A}/sales/title/units/:unitId/chain`, "scenarios-admin-sales-title-unit-chain.json", titleChainCreateSchema, {
+      "handler:2xx": `the TitleChain and its Unit Event in one transaction: 201 { success, data: the chain view with its completeness } (${TI})`,
+      "handler:already-has-a-chain-409": "the Unit already has a title chain: 409",
+      "handler:coordinates-outside-country-400": "a map pin outside the Company's country: 400",
+      "handler:coordinates-half-given-400": "a latitude without a longitude: 400",
+      "handler:decimals-from-the-reading": "coordinateDecimals omitted: read from the values as typed, at most 8",
+      "handler:address-not-in-company-404": "an addressId of no Address of the Company: 404",
+      "handler:address-written": "an address in the body writes an Address and points the chain at it",
+      "handler:unit-deleted-404": "a soft-deleted Unit: 404",
+      "handler:unit-not-in-company-404": "a Unit of another Company: 404",
+      "handler:transaction-rolls-back": "the Unit Event write fails inside the transaction: 500, and the chain is not written",
+      ...salesSwitch,
+    }, {
+      "validation:body:not-an-object": arrayIsEmpty(201),
+      "handler:already-has-a-chain-409": handover("a Unit that already has a chain: the 409 names that chain by its id (title-chain.service.ts \"This Unit already has a title chain (<id>)\"), a MongoDB ObjectId on one arm and a cuid on the other, so no two arms answer it alike (dry run 3, docs/docs/findings/P2-15-sales-title-chain)"),
+      "handler:coordinates-outside-country-400": noTag("a handler 400", "refuse-coordinates-outside-somalia"),
+      "handler:coordinates-half-given-400": noTag("a handler 400", "refuse-latitude-without-longitude"),
+      "handler:decimals-from-the-reading": noTag("a 2xx's stored value", "chain-with-eight-decimal-pin"),
+      "handler:address-not-in-company-404": noTag("a handler 404", "refuse-address-not-in-the-company"),
+      "handler:address-written": handover("an Address written from the body (Address is outside this lane's model set)"),
+      "handler:unit-deleted-404": noTag("a handler 404", "refuse-unit-deleted"),
+      "handler:unit-not-in-company-404": unitGone,
+      "handler:transaction-rolls-back": noTag("a declared fault inside a transaction", "partial-failure-unit-event-rolls-back"),
+      ...switchPinned,
+    }),
+    b(`PATCH ${A}/sales/title/chains/:chainId`, "scenarios-admin-sales-title-chain-patch.json", titleChainUpdateSchema, {
+      "handler:2xx": `the changed fields written with a Unit Event of the values before and after, in one transaction: 200 { success, data: the chain view } (${TI})`,
+      "handler:nothing-changed-200": "a body that changes nothing: 200 with the chain, nothing written",
+      "handler:coordinates-outside-country-400": "a map pin outside the Company's country: 400",
+      "handler:coordinates-half-given-400": "a latitude given on a chain with no longitude: 400",
+      "handler:address-not-in-company-404": "an addressId of no Address of the Company: 404",
+      "handler:address-written": "an address in the body writes an Address and points the chain at it",
+      "handler:chain-not-found-404": "a chain that is not the Company's: 404",
+      ...salesSwitch,
+    }, {
+      "validation:body:not-an-object": arrayIsEmpty(200),
+      "handler:nothing-changed-200": noTag("a 2xx that writes nothing", "a-body-that-changes-nothing"),
+      "handler:coordinates-outside-country-400": noTag("a handler 400", "refuse-coordinates-outside-somalia"),
+      "handler:coordinates-half-given-400": noTag("a handler 400", "refuse-latitude-without-longitude"),
+      "handler:address-not-in-company-404": noTag("a handler 404", "refuse-address-not-in-the-company"),
+      "handler:address-written": handover("an Address written from the body (Address is outside this lane's model set)"),
+      "handler:chain-not-found-404": chainGone,
+      ...switchPinned,
+    }, chainAux),
+    b(`POST ${A}/sales/title/chains/:chainId/links`, "scenarios-admin-sales-title-links.json", titleLinkCreateSchema, {
+      "handler:2xx": `the next owner (sequence = last + 1) and its Unit Event in one transaction: 201 { success, data: the link } (${TI})`,
+      "handler:new-person-recorded": "an owner given by identity records a new Person",
+      "handler:company-self-owner": "{ companySelf: true }: the Company's own Person, recorded before the transaction on first need",
+      "handler:relinquished-before-acquired-400": "an owner giving up title before acquiring it: 400",
+      "handler:owner-ambiguous-400": "the company AND a Person as one owner: 400 (the schema's union)",
+      "handler:person-not-in-company-404": "a personId of no Person of the Company: 404",
+      "handler:person-by-id": "an owner named by the id of an existing Person",
+      "handler:chain-not-found-404": "a chain that is not the Company's: 404",
+      ...salesSwitch,
+    }, {
+      "handler:new-person-recorded": noTag("a 2xx's written Person", "owner-by-identity-a-new-person"),
+      "handler:company-self-owner": noTag("a 2xx's owner", "owner-the-company-itself"),
+      "handler:relinquished-before-acquired-400": noTag("a handler 400", "refuse-relinquished-before-acquired"),
+      "handler:owner-ambiguous-400": noTag("a schema union's 400", "refuse-company-and-person-as-one-owner"),
+      "handler:person-not-in-company-404": noTag("a handler 404", "refuse-person-not-in-the-company"),
+      "handler:person-by-id": handover("a Person named by id in the BODY (a PostgreSQL id is not the MongoDB id)"),
+      "handler:chain-not-found-404": chainGone,
+      ...switchPinned,
+    }, chainAux),
+    b(`POST ${A}/sales/title/chains/:chainId/evidence`, "scenarios-admin-sales-title-unit-evidence.json", titleEvidenceCreateSchema, {
+      "handler:2xx": `the TitleEvidence and its Unit Event in one transaction: 201 { success, data: the evidence } (${TI})`,
+      "handler:multipart-text-only-2xx": "a multipart body with no file: its text fields read as JSON, nested objects as JSON strings (TitleController.ts body())",
+      "handler:multipart-file-2xx": "a multipart body with a file: stored private, a TITLE_<kind> Document recorded, then the evidence",
+      "handler:multipart-refused-before-upload": "a multipart body with a file that the schema refuses: 400 before anything is stored",
+      "handler:new-person-recorded": "evidence naming a new Person by identity records that Person",
+      "handler:issued-in-the-future-400": "an issuedOn more than a day ahead of now: 400",
+      "handler:witness-without-link-400": "a WITNESS without a title link: 400",
+      "handler:link-not-on-chain-404": "a titleLinkId of no link of this chain: 404",
+      "handler:document-not-in-company-404": "a documentId of no Document of the Company: 404",
+      "handler:document-not-private-409": "an existing Document that is not private: refused (assertCompanyDocumentPrivate)",
+      "handler:document-by-id": "an existing private Document named by id",
+      "handler:chain-not-found-404": "a chain that is not the Company's: 404",
+      ...salesSwitch,
+    }, {
+      "handler:multipart-text-only-2xx": noTag("a multipart 2xx", "multipart-text-fields-only"),
+      "handler:multipart-file-2xx": handover("an uploaded file's 2xx: its private object key is random (generatePrivateFileKey's nanoid), so Document.url differs between any two runs"),
+      "handler:multipart-refused-before-upload": noTag("a multipart 400", "refuse-multipart-file-with-no-kind"),
+      "handler:new-person-recorded": noTag("a 2xx's written Person", "identity-document-of-a-new-person"),
+      "handler:issued-in-the-future-400": noTag("a handler 400", "refuse-issued-in-the-future"),
+      "handler:witness-without-link-400": noTag("a handler 400", "refuse-witness-without-a-link"),
+      "handler:link-not-on-chain-404": noTag("a handler 404", "refuse-link-not-on-this-chain"),
+      "handler:document-not-in-company-404": noTag("a handler 404", "refuse-document-not-in-the-company"),
+      "handler:document-not-private-409": handover("a fixture Document named by id in the BODY"),
+      "handler:document-by-id": handover("a Document named by id in the BODY (a PostgreSQL id is not the MongoDB id)"),
+      "handler:chain-not-found-404": chainGone,
+      ...switchPinned,
+    }, chainAux),
+  ]);
+}
 
 /*
  * #163 (P2-13, plan 03 slice 2): PM'S MAINTENANCE REQUESTS - POST, PUT and DELETE on the five registrations of the two
@@ -1181,6 +1363,9 @@ function companyOverrideBindings(): Record<string, Binding> {
     auxiliary: READS,
   };
   return { [grant.route]: grant, [revoke.route]: revoke };
+}
+
+/*
  * #110 (P2-12): THE BUSINESS DOORS' SEVEN NO-MONEY WRITES - the pm owner change, the association period's
  * amendment, shared parts and committee, the sales period's end, and the building-level title chain and its
  * evidence. Every one sits behind the admin chain (src/routes/admin/index.ts authorize(ADMIN)) and its business's

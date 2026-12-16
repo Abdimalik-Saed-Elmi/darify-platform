@@ -322,6 +322,87 @@
         "MaintenanceRequest"
       ]
     },
+    "SI1": {
+      "what": "put one Unit into sales inventory (opens a SalesInventoryItem period)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "opens one SalesInventoryItem period (dates and who only: no MONEY-verdict field, not in MONEY_MODELS), its Unit Event and its AuditLog; a Listing, with its asking price, is a separate write (plan 03 section 2, 'Sales, outside the doors'; observed: P2_OBSERVE_SET=sales-title)",
+      "planModels": [
+        "AuditLog",
+        "SalesInventoryItem",
+        "UnitEvent"
+      ]
+    },
+    "SI2": {
+      "what": "take one Unit out of sales inventory (closes its open SalesInventoryItem period; refused while a Listing is open)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "closes one SalesInventoryItem period, writes its Unit Event and its AuditLog; it READS the open Listings to refuse and writes none (plan 03 section 2; observed: P2_OBSERVE_SET=sales-title)",
+      "planModels": [
+        "AuditLog",
+        "SalesInventoryItem",
+        "UnitEvent"
+      ]
+    },
+    "ST1": {
+      "what": "open a Unit's title chain (plot, parcel, map pin, optional address)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one TitleChain (its only Floats are the map pin, GEO) and its Unit Event; no AuditLog (as on Express: the Unit history is the record). With an address in the body it also writes an Address: that branch is not observed here (Address is outside the write comparator model set) and is held by src/gateway/sales-title-handover.test.ts (plan 03 section 2; observed: P2_OBSERVE_SET=sales-title)",
+      "planModels": [
+        "TitleChain",
+        "UnitEvent"
+      ]
+    },
+    "ST2": {
+      "what": "change how a title chain's plot is identified (plot, parcel, description, map pin, address)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "updates one TitleChain and writes its Unit Event with the values before and after (an Address when a new one is given, held by the handover test as for ST1); it never clears a double-sale hold (plan 03 section 2; observed: P2_OBSERVE_SET=sales-title)",
+      "planModels": [
+        "TitleChain",
+        "UnitEvent"
+      ]
+    },
+    "ST3": {
+      "what": "append an owner to a title chain (a Person by id, a new Person, or the Company itself)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one TitleLink, a Person when the owner is new, and its Unit Event; the link that ends an owner by SALE is written only by the deal close (recordSaleOnTitleChain, Phase 3), never by this route (plan 03 section 2; observed: P2_OBSERVE_SET=sales-title)",
+      "planModels": [
+        "Person",
+        "TitleLink",
+        "UnitEvent"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "TitleChain"
+          ],
+          "when": "the write comparator scenario first opens the chain through the auxiliary POST /sales/title/units/:unitId/chain, so there is a chain to write to"
+        }
+      ]
+    },
+    "ST4": {
+      "what": "attach a piece of title evidence to a chain (an existing private Document, or an uploaded file)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one TitleEvidence, the private Document of an uploaded file, a Person when a witness is new, and its Unit Event (plan 03 section 2; observed: P2_OBSERVE_SET=sales-title, the multipart upload)",
+      "planModels": [
+        "Document",
+        "TitleEvidence",
+        "UnitEvent"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "Person",
+            "TitleChain"
+          ],
+          "when": "the write comparator scenario first opens the chain through the auxiliary POST /sales/title/units/:unitId/chain, so there is a chain to write to; a piece of evidence naming a new Person (an IDENTITY_DOCUMENT with person.identity) records that Person"
+        }
+      ]
+    },
     "OV1": {
       "what": "grant an override to a Company (a discount in money or per cent, or extra buildings)",
       "class": "TERM",
@@ -346,6 +427,12 @@
   "routes": {
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
+    "PATCH /api/v1/admin/sales/title/chains/:chainId": "ST2",
+    "POST /api/v1/admin/sales/title/chains/:chainId/evidence": "ST4",
+    "POST /api/v1/admin/sales/title/chains/:chainId/links": "ST3",
+    "POST /api/v1/admin/sales/title/units/:unitId/chain": "ST1",
+    "POST /api/v1/admin/sales/units/:unitId/inventory-item": "SI1",
+    "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach": "SI2",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",

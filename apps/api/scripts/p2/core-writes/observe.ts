@@ -168,6 +168,8 @@ type Step = {
   url: (c: Ctx) => string;
   body?: (c: Ctx) => unknown;
   upload?: boolean;
+  /** #194: text fields sent beside the uploaded file, in this order (an upload with none sends the file alone). */
+  fields?: Record<string, string>;
   /** Ids this step's result is read back as, by a lookup in the database after it ran. */
   after?: (db: Db, c: Ctx) => Promise<void>;
   /** Why this step cannot succeed on this fixture, when it cannot. Stated before it runs, checked after. */
@@ -378,12 +380,34 @@ const MAINT_STEPS: Step[] = [
     body: () => ({ status: "CANCELLED" }) },
   { key: `DELETE ${M}/buildings/:buildingId/maintenance-requests/:maintenanceId`, as: "manager", url: (c) => `${M}/buildings/${c.hodan}/maintenance-requests/${c.mE}` },
 ];
+/*
+ * #194 (P2-15): SALES' TITLE CHAIN AND INVENTORY ITEMS, observed in a run of their own (P2_OBSERVE_SET=sales-title) and
+ * merged the way the maintenance set is. Six writes: a Unit into sales inventory and out again (Sales.Routes.ts), and on
+ * /sales/title a Unit's chain, its location, an owner and a piece of evidence (Title.Routes.ts; the evidence as the
+ * multipart upload the screen sends). The walk of this set is the two routers' writes that are not carved out: the
+ * building doors left Express in #110, and the listings and the two title holds are money (module.ts CARVED_OUT).
+ * Preparation, on the work copy only: the sales Entitlement set active (layer 1; layer 0 is ENABLED_MODULES=sales).
+ */
+const SALES_TITLE_ROUTERS = ["routes/admin/sales/Sales.Routes.ts#default", "routes/admin/sales/Title.Routes.ts#default"];
+const SALES_TITLE_STEPS: Step[] = [
+  { key: `POST ${A}/sales/units/:unitId/inventory-item`, as: "admin", url: (c) => `${A}/sales/units/${c.stInv}/inventory-item`, body: () => ({ effectiveFrom: "2026-11-01" }) },
+  { key: `POST ${A}/sales/units/:unitId/inventory-item/detach`, as: "admin", url: (c) => `${A}/sales/units/${c.stInv}/inventory-item/detach`, body: () => ({ effectiveTo: "2026-12-01" }) },
+  { key: `POST ${A}/sales/title/units/:unitId/chain`, as: "admin", url: (c) => `${A}/sales/title/units/${c.stChain}/chain`,
+    body: () => ({ plotNumber: "P2-15", parcelNumber: "MQ-15", latitude: 2.0469, longitude: 45.3182 }),
+    after: async (db, c) => { c.chain = await idOf(db, "sales_title_chains", { unitId: c.stChain }); } },
+  { key: `PATCH ${A}/sales/title/chains/:chainId`, as: "admin", url: (c) => `${A}/sales/title/chains/${c.chain}`, body: () => ({ plotDescription: "Corner plot", coordinateAccuracyM: 5 }) },
+  { key: `POST ${A}/sales/title/chains/:chainId/links`, as: "admin", url: (c) => `${A}/sales/title/chains/${c.chain}/links`,
+    body: () => ({ owner: { identity: { name: "P2-15 Observed Owner", nationalId: "SO-P2-15" } }, acquiredOn: "2019-03-01", acquiredBy: "PURCHASE" }) },
+  { key: `POST ${A}/sales/title/chains/:chainId/evidence`, as: "admin", url: (c) => `${A}/sales/title/chains/${c.chain}/evidence`, upload: true,
+    fields: { kind: "SALE_DEED", reference: "P2-15 deed", issuer: "Banadir" } },
+];
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS];
+const SALES_TITLE = SET === "sales-title";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...SALES_TITLE_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -450,6 +474,7 @@ async function main() {
     let body: FormData | string | undefined;
     if (s.upload) {
       const fd = new FormData();
+      for (const [k, v] of Object.entries(s.fields ?? {})) fd.append(k, v);
       fd.append("file", new Blob([PNG], { type: "image/png" }), "observed.png");
       body = fd;
     } else if (s.body) {
@@ -510,8 +535,16 @@ async function main() {
     c.fixAc = await idOf(db, "MaintenanceRequest", { title: "Air conditioner not cooling" });
   }
 
+  if (SALES_TITLE) {
+    c.stInv = await idOf(db, "Unit", { buildingId: c.hodan, unitNumber: "301", isDeleted: false });
+    c.stChain = await idOf(db, "Unit", { buildingId: c.hodan, unitNumber: "401", isDeleted: false });
+    const r = await db.collection("platform_entitlements").updateOne({ companyId: oid(c.company) as never, capability: "sales" }, { $set: { status: "active" } });
+    preparation.push({ step: "Entitlement sales set active on the work copy", matched: r.matchedCount, modified: r.modifiedCount });
+    if (r.matchedCount !== 1) die("the fixture Company holds no sales Entitlement to set active");
+  }
+
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : MAINT ? 2000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : SALES_TITLE ? 4000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -530,7 +563,7 @@ async function main() {
     observations[s.key] = {
       order,
       as: s.as,
-      request: s.upload ? "multipart: one 1x1 PNG in field `file`" : s.body ? s.body(Object.fromEntries(Object.keys(c).map((k) => [k, `<${k}>`]))) : null,
+      request: s.upload ? (s.fields ? { multipart: { ...s.fields, file: "one 1x1 PNG" } } : "multipart: one 1x1 PNG in field `file`") : s.body ? s.body(Object.fromEntries(Object.keys(c).map((k) => [k, `<${k}>`]))) : null,
       status,
       outcome: succeeded ? "succeeded" : "refused",
       ...(refusal ? { refusal } : {}),
@@ -562,6 +595,26 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (SALES_TITLE) {
+    // Merged under the six writes' own keys, as the maintenance set is; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { salesTitle?: unknown };
+    const ownKeys = new Set(SALES_TITLE_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      salesTitle: {
+        $comment: "#194 (P2-15): sales' title chain and inventory-item writes, observed in a run of their own (P2_OBSERVE_SET=sales-title, ENABLED_MODULES=sales) and merged here; their orders start at 4001. preparation: what was changed on the work copy before the steps.",
+        fixture: report.fixture,
+        controls: report.controls,
+        preparation,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} sales-title steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
   if (MAINT) {
     // Merged under the maintenance writes' own keys, as the doors' set is; every other key is kept as it was.
     const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { maintenance?: unknown };
