@@ -11,7 +11,6 @@ import { Router, type Express } from "express";
 import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
-import unitsOfMeasureRoutes from "@/routes/admin/inventory/UnitsOfMeasure.Routes";
 import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
 import reservationUnderUnitRoutes from "@/routes/admin/lease/ReservationUnderUnit.Routes";
 import globalBillingRoutes from "@/routes/global/billingRoutes";
@@ -26,6 +25,8 @@ import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyPro
 export const ported = [
   "GET /api/v1/admin/buildings/:buildingId/maintenance-requests",
   "GET /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+  // #189: the Units of Measure read (UnitsOfMeasure.Routes.ts is deleted).
+  "GET /api/v1/admin/units-of-measure",
 ] as const;
 
 export function mount(app: Express): void {
@@ -43,7 +44,7 @@ export function mount(app: Express): void {
   app.use("/api/v1/admin/units/:unitId/fee-settings", requirePmForWrites("/units/:unitId/fee-settings"), unitFeeSettingsRoutes);
 
   app.use("/api/v1/admin/owners", ownerRoutes);
-  app.use("/api/v1/admin/units-of-measure", unitsOfMeasureRoutes);
+  // #189: /units-of-measure is served by NestJS; see `ported`.
 
   // #163: /buildings/:buildingId/maintenance-requests is served by NestJS; see `ported`.
 

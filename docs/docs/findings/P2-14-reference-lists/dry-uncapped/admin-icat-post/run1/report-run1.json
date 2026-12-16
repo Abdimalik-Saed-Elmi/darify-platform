@@ -1,0 +1,1790 @@
+{
+  "tool": "p2-write-comparator (scripts/p2/write-comparator/run.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "lane": "p2-core-writes",
+  "trees": {
+    "mongo": {
+      "sha": "12d13cc3fdfbbb412b27cd3abd00d0af84eb47e3",
+      "dirty": true
+    },
+    "postgres": {
+      "sha": "12d13cc3fdfbbb412b27cd3abd00d0af84eb47e3",
+      "dirty": true
+    }
+  },
+  "route": "POST /api/v1/admin/inventory/categories",
+  "scenariosFile": "scripts/p2/write-comparator/scenarios-admin-inventory-categories-post.json",
+  "scenariosSha256": "c4c2c822acd90e75aafb41293429c08a9d7ecf0e1f08880ca4f11ad3d8c701f9",
+  "declaredModels": {
+    "source": "scripts/p2/core-writes/inventory.json observed.models + conditionalModels of POST /api/v1/admin/inventory/categories (bindings.ts)",
+    "models": [
+      "InventoryCategory"
+    ]
+  },
+  "rules": {
+    "R1": "a 5xx on both arms is never identical; only a declared fault proven fired on both arms is classed declared-fault-5xx",
+    "R2": "row translation: absent = null (also when deciding whether a MongoDB document changed at all)",
+    "R3": {
+      "rule": "ids by natural key, also inside Json columns, response bodies and headers; fixture rows by MongoDB _id (PostgreSQL legacy_id)",
+      "naturalKeys": {
+        "InventoryCategory": [
+          "companyId",
+          "name"
+        ]
+      }
+    },
+    "R4": {
+      "rule": "db-clock: @default(now()) and @updatedAt columns, read from both clients' DMMF, masked to a token naming every (row, column) holding the same instant; each instant must lie in the scenario's measured window plus the tolerance",
+      "toleranceMs": 2000,
+      "columns": {
+        "InventoryCategory": [
+          "createdAt",
+          "updatedAt"
+        ]
+      }
+    },
+    "R5": "scope: any change to a model outside the declared set fails by name (every table and collection is snapshotted)",
+    "R6": {
+      "rule": "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId",
+      "register": {
+        "InventoryCategory": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+          "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+        }
+      }
+    },
+    "R7": {
+      "rule": "every response header is compared except this register",
+      "notCompared": {
+        "date": "the wall clock at the moment of answering",
+        "etag": "a hash of the body BYTES, which carry raw ids; the body itself is compared after id naming",
+        "content-length": "the length of the body bytes, which carry raw ids of different lengths (ObjectId vs cuid); the body is compared",
+        "connection": "transport, set by Node's http server, not by the application",
+        "keep-alive": "transport, set by Node's http server, not by the application",
+        "ratelimit-reset": "seconds left in the limiter's 15-minute window, counted from each arm's own first request; RateLimit-Policy/-Limit/-Remaining are compared",
+        "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants"
+      }
+    },
+    "R8": {
+      "rule": "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last",
+      "finalQuietMs": 3000
+    },
+    "checksums": "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
+    "R9": {
+      "rule": "large fields (owner ruling of 6 Dec, #122): every data URL, and every other string of minBytes UTF-8 bytes or more, in a response body or a row, is compared and reported as its fingerprint - bytes and sha256 - never as its bytes",
+      "minBytes": 65536,
+      "form": "<large-field [data:<media type>] bytes=<n> sha256=<hex>>"
+    },
+    "maskedOtherwise": "nothing"
+  },
+  "startingPoint": {
+    "AuditLog": {
+      "mongo": 60,
+      "postgres": 60
+    },
+    "Building": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Company": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanyMembership": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanySettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "Document": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Entitlement": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "InventoryCategory": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "InventoryItem": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "MaintenanceRequest": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Ownership": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "Person": {
+      "mongo": 8,
+      "postgres": 8
+    },
+    "PlatformIntegrationSettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "PmBuildingAttachment": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "PmBuildingOwner": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Property": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "RentalProfile": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "RentalUnit": {
+      "mongo": 22,
+      "postgres": 22
+    },
+    "SaleProduct": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SaleProductCategory": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "StaffAssignment": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "SubscriptionFeatureDefinition": {
+      "mongo": 15,
+      "postgres": 15
+    },
+    "SubscriptionPlan": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SubscriptionPlanFeature": {
+      "mongo": 45,
+      "postgres": 45
+    },
+    "SubscriptionPlanVersion": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Supplier": {
+      "mongo": 5,
+      "postgres": 5
+    },
+    "Unit": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "UnitEvent": {
+      "mongo": 109,
+      "postgres": 109
+    },
+    "UnitOfMeasure": {
+      "mongo": 10,
+      "postgres": 10
+    },
+    "UnitType": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "User": {
+      "mongo": 14,
+      "postgres": 14
+    }
+  },
+  "coverage": {
+    "source": "bindings.ts (derived from src/middlewares/auth.ts, src/utils/company-access.ts, the UserRole enum, the route's zod schema, and the handler branches named there)",
+    "required": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:GLOBAL_ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "guard:writable-company:COMPANY_DISABLED",
+      "guard:writable-company:COMPANY_NOT_FOUND",
+      "guard:writable-company:MEMBERSHIP_EXPIRED",
+      "handler:2xx"
+    ],
+    "excluded": {
+      "guard:authenticate:CONFIG_ERROR": {
+        "reason": "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request"
+      },
+      "handler:duplicate-name-400": {
+        "reason": "no tag kind for a P2002 400 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-duplicate-name"
+      },
+      "handler:name-required-400": {
+        "reason": "no tag kind for a handler 400 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-name-missing"
+      },
+      "handler:name-too-long-400": {
+        "reason": "no tag kind for a handler 400 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-name-over-two-hundred"
+      }
+    },
+    "auxiliaryRequests": {
+      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED"
+    },
+    "metBy": {
+      "guard:authenticate:AUTH_ERROR": [
+        "refuse-authenticate-fails"
+      ],
+      "guard:authenticate:INVALID_TOKEN": [
+        "refuse-invalid-token"
+      ],
+      "guard:authenticate:NO_TOKEN": [
+        "refuse-no-token"
+      ],
+      "guard:authenticate:TOKEN_EXPIRED": [
+        "refuse-expired-token"
+      ],
+      "guard:authenticate:TOKEN_REVOKED": [
+        "refuse-revoked-token"
+      ],
+      "guard:authenticate:USER_INACTIVE": [
+        "refuse-user-inactive"
+      ],
+      "guard:authenticate:USER_NOT_FOUND": [
+        "refuse-user-deleted"
+      ],
+      "guard:role:GLOBAL_ADMIN": [
+        "refuse-role-global-admin"
+      ],
+      "guard:role:MANAGER": [
+        "refuse-role-manager"
+      ],
+      "guard:role:PROPERTY_OWNER": [
+        "refuse-role-property-owner"
+      ],
+      "guard:role:TENANT": [
+        "refuse-role-tenant"
+      ],
+      "guard:role:UTILITY_ADMIN": [
+        "refuse-role-utility-admin"
+      ],
+      "guard:writable-company:COMPANY_DISABLED": [
+        "refuse-company-disabled"
+      ],
+      "guard:writable-company:COMPANY_NOT_FOUND": [
+        "refuse-company-deleted"
+      ],
+      "guard:writable-company:MEMBERSHIP_EXPIRED": [
+        "refuse-membership-expired"
+      ],
+      "handler:2xx": [
+        "create-a-category",
+        "create-name-differs-only-by-case",
+        "create-trimmed-blank-description-null",
+        "create-two-hundred-characters",
+        "create-html-significant-characters"
+      ]
+    },
+    "missing": [],
+    "unknownTags": [],
+    "pinnedExclusionsNotHeld": [
+      "handler:name-too-long-400 (pinned by refuse-name-over-two-hundred)"
+    ]
+  },
+  "afterLastScenario": [],
+  "plant": null,
+  "failedScenarios": [
+    "refuse-name-over-two-hundred",
+    "refuse-name-longer-than-a-btree-entry"
+  ],
+  "scenarios": [
+    {
+      "name": "create-a-category",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [
+              "InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"Painting\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": []
+    },
+    {
+      "name": "create-name-differs-only-by-case",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [
+              "InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"electrical\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": []
+    },
+    {
+      "name": "create-trimmed-blank-description-null",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [
+              "InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"Tools\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": []
+    },
+    {
+      "name": "create-two-hundred-characters",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [
+              "InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": []
+    },
+    {
+      "name": "create-html-significant-characters",
+      "covers": [
+        "handler:2xx"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [
+              "InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"Pipes &amp; Fittings\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": []
+    },
+    {
+      "name": "refuse-duplicate-name",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-duplicate-after-trim",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-name-blank",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-name-over-two-hundred",
+      "covers": [],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 201
+          },
+          "response": "identical",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [
+              "InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": true,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 201,
+            "code": null,
+            "expected": {
+              "status": 400
+            }
+          },
+          "postgres": {
+            "status": 201,
+            "code": null,
+            "expected": {
+              "status": 400
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-longer-than-a-btree-entry",
+      "covers": [],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 201,
+            "postgres": 500
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [
+              "InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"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\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 201,
+            "code": null,
+            "expected": {
+              "status": 400
+            }
+          },
+          "postgres": {
+            "status": 500,
+            "code": null,
+            "expected": {
+              "status": 400
+            }
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "response",
+          "mongo": 201,
+          "postgres": 500
+        },
+        {
+          "where": "request[0].body.data",
+          "rule": "response",
+          "mongo": {
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "<db-clock InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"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\"}.createdAt = InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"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\"}.updatedAt>",
+            "description": null,
+            "id": "InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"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\"}",
+            "isActive": true,
+            "isDeleted": false,
+            "name": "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",
+            "updatedAt": "<db-clock InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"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\"}.createdAt = InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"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\"}.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": "Failed to create inventory category"
+        },
+        {
+          "where": "request[0].body.message",
+          "rule": "response",
+          "mongo": "Inventory category created successfully",
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[0].status",
+          "rule": "R1 a 5xx is never identical (only a declared fault, proven fired on both arms, is classed declared-fault-5xx)",
+          "mongo": {
+            "status": 201,
+            "hooksFired": []
+          },
+          "postgres": {
+            "status": 500,
+            "hooksFired": []
+          }
+        },
+        {
+          "where": "row InventoryCategory{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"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\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 400,
+            "postgres": 400
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 200
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "set-cookie",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        },
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 401,
+            "postgres": 401
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 500,
+            "postgres": 500
+          },
+          "response": "declared-fault-5xx",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "verdict": "PASS",
+      "requests": [
+        {
+          "status": {
+            "mongo": 403,
+            "postgres": 403
+          },
+          "response": "identical",
+          "matchesExpectation": true,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "InventoryCategory": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": []
+    }
+  ]
+}

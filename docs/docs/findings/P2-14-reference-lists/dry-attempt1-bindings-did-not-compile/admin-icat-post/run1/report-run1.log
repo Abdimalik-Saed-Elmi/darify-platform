@@ -1,0 +1,151 @@
+C:\dev\w189-pin\node_modules\.pnpm\ts-node@10.9.2_@types+node@20.19.43_typescript@5.9.3\node_modules\ts-node\src\index.ts:859
+    return new TSError(diagnosticText, diagnosticCodes, diagnostics);
+           ^
+TSError: ⨯ Unable to compile TypeScript:
+scripts/p2/write-comparator/bindings.ts(1185,2): error TS1109: Expression expected.
+scripts/p2/write-comparator/bindings.ts(1185,4): error TS1127: Invalid character.
+scripts/p2/write-comparator/bindings.ts(1185,5): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1185,16): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1185,18): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1185,22): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1185,31): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1185,106): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1186,22): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1186,28): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1186,47): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1186,53): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1186,109): error TS1002: Unterminated string literal.
+scripts/p2/write-comparator/bindings.ts(1187,20): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1187,24): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1187,29): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1187,36): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1187,40): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1187,79): error TS1005: ',' expected.
+scripts/p2/write-comparator/bindings.ts(1187,97): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1187,101): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1187,105): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1187,115): error TS1002: Unterminated string literal.
+scripts/p2/write-comparator/bindings.ts(1188,4): error TS1109: Expression expected.
+scripts/p2/write-comparator/bindings.ts(1188,10): error TS1005: '(' expected.
+scripts/p2/write-comparator/bindings.ts(1188,12): error TS1130: 'case' or 'default' expected.
+scripts/p2/write-comparator/bindings.ts(1188,12): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1188,110): error TS1002: Unterminated string literal.
+scripts/p2/write-comparator/bindings.ts(1189,4): error TS1109: Expression expected.
+scripts/p2/write-comparator/bindings.ts(1189,10): error TS1005: '(' expected.
+scripts/p2/write-comparator/bindings.ts(1189,115): error TS1002: Unterminated string literal.
+scripts/p2/write-comparator/bindings.ts(1190,7): error TS1005: ')' expected.
+scripts/p2/write-comparator/bindings.ts(1190,11): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1190,15): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1190,46): error TS1002: Unterminated string literal.
+scripts/p2/write-comparator/bindings.ts(1192,2): error TS1109: Expression expected.
+scripts/p2/write-comparator/bindings.ts(1192,8): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1192,20): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1192,31): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1192,39): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1192,41): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1192,79): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1193,2): error TS1109: Expression expected.
+scripts/p2/write-comparator/bindings.ts(1193,7): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1193,7): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1193,112): error TS1002: Unterminated string literal.
+scripts/p2/write-comparator/bindings.ts(1194,13): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1194,18): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1194,24): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1194,29): error TS1435: Unknown keyword or identifier. Did you mean 'yield'?
+scripts/p2/write-comparator/bindings.ts(1194,35): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1194,57): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1194,67): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1194,70): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1194,75): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1194,85): error TS1005: '(' expected.
+scripts/p2/write-comparator/bindings.ts(1194,89): error TS1005: ')' expected.
+scripts/p2/write-comparator/bindings.ts(1196,2): error TS1109: Expression expected.
+scripts/p2/write-comparator/bindings.ts(1196,8): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1196,17): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1196,23): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1196,29): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1196,35): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1196,51): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1196,57): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1196,60): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1196,85): error TS1109: Expression expected.
+scripts/p2/write-comparator/bindings.ts(1196,90): error TS1005: ',' expected.
+scripts/p2/write-comparator/bindings.ts(1196,97): error TS1005: ',' expected.
+scripts/p2/write-comparator/bindings.ts(1196,103): error TS1005: ',' expected.
+scripts/p2/write-comparator/bindings.ts(1196,106): error TS1005: ',' expected.
+scripts/p2/write-comparator/bindings.ts(1197,7): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1197,10): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,16): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,22): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,26): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,43): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1197,48): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1197,53): error TS1228: A type predicate is only allowed in return type position for functions and methods.
+scripts/p2/write-comparator/bindings.ts(1197,56): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,81): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,85): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,89): error TS1228: A type predicate is only allowed in return type position for functions and methods.
+scripts/p2/write-comparator/bindings.ts(1197,92): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,99): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1197,102): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1198,2): error TS1003: Identifier expected.
+scripts/p2/write-comparator/bindings.ts(1199,2): error TS1109: Expression expected.
+scripts/p2/write-comparator/bindings.ts(1199,6): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1199,7): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,18): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,25): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,31): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,33): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,37): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,40): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,71): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1199,73): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,82): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,87): error TS1228: A type predicate is only allowed in return type position for functions and methods.
+scripts/p2/write-comparator/bindings.ts(1199,90): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1199,104): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1200,11): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1200,113): error TS1002: Unterminated string literal.
+scripts/p2/write-comparator/bindings.ts(1201,8): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1201,12): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,20): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,25): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,28): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,33): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,42): error TS1005: '(' expected.
+scripts/p2/write-comparator/bindings.ts(1201,51): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1201,54): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1201,59): error TS1005: ')' expected.
+scripts/p2/write-comparator/bindings.ts(1201,63): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,72): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,80): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,85): error TS1434: Unexpected keyword or identifier.
+scripts/p2/write-comparator/bindings.ts(1201,104): error TS1005: ';' expected.
+scripts/p2/write-comparator/bindings.ts(1202,2): error TS1003: Identifier expected.
+scripts/p2/write-comparator/bindings.ts(1202,3): error TS1161: Unterminated regular expression literal.
+scripts/p2/write-comparator/bindings.ts(1542,1): error TS1005: '}' expected.
+
+    at createTSError (C:\dev\w189-pin\node_modules\.pnpm\ts-node@10.9.2_@types+node@20.19.43_typescript@5.9.3\node_modules\ts-node\src\index.ts:859:12)
+    at reportTSError (C:\dev\w189-pin\node_modules\.pnpm\ts-node@10.9.2_@types+node@20.19.43_typescript@5.9.3\node_modules\ts-node\src\index.ts:863:19)
+    at C:\dev\w189-pin\node_modules\.pnpm\ts-node@10.9.2_@types+node@20.19.43_typescript@5.9.3\node_modules\ts-node\src\index.ts:1379:34
+    at Object.compile (C:\dev\w189-pin\node_modules\.pnpm\ts-node@10.9.2_@types+node@20.19.43_typescript@5.9.3\node_modules\ts-node\src\index.ts:1458:13)
+    at Module.m._compile (C:\dev\w189-pin\node_modules\.pnpm\ts-node@10.9.2_@types+node@20.19.43_typescript@5.9.3\node_modules\ts-node\src\index.ts:1617:30)
+    at node:internal/modules/cjs/loader:1699:10
+    at Object.require.extensions.<computed> [as .ts] (C:\dev\w189-pin\node_modules\.pnpm\ts-node@10.9.2_@types+node@20.19.43_typescript@5.9.3\node_modules\ts-node\src\index.ts:1621:12)
+    at Module.load (node:internal/modules/cjs/loader:1313:32)
+    at Function._load (node:internal/modules/cjs/loader:1123:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14) {
+  diagnosticCodes: [
+    1109, 1127, 1005, 1005, 1434, 1434, 1434, 1005, 1005, 1434,
+    1005, 1434, 1002, 1005, 1434, 1434, 1434, 1434, 1005, 1005,
+    1434, 1434, 1002, 1109, 1005, 1130, 1434, 1002, 1109, 1005,
+    1002, 1005, 1434, 1434, 1002, 1109, 1005, 1434, 1434, 1434,
+    1434, 1005, 1109, 1005, 1434, 1002, 1005, 1434, 1434, 1435,
+    1434, 1005, 1434, 1434, 1434, 1005, 1005, 1109, 1005, 1434,
+    1434, 1434, 1434, 1005, 1434, 1434, 1109, 1005, 1005, 1005,
+    1005, 1005, 1434, 1434, 1434, 1434, 1005, 1005, 1228, 1434,
+    1434, 1434, 1228, 1434, 1434, 1434, 1003, 1109, 1005, 1434,
+    1434, 1434, 1434, 1434, 1434, 1434, 1005, 1434, 1434, 1228,
+    ... 22 more items
+  ]
+}

@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 12d13cc3fdfbbb412b27cd3abd00d0af84eb47e3 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4995
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 201 249.030ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 201 146.117ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 201 67.601ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 201 25.375ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 400 16.449ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 201 264.102ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 400 12.588ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 400 11.917ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 400 12.320ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 400 12.035ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 400 12.107ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 401 0.613ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 401 1.434ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 401 1.470ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.700ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 401 1.135ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 401 4.717ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 4.965ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 500 1.895ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 6.156ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 9.343ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 13.759ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 5.467ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 12.251ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 11.417ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 12.011ms
+[12:00:00 PM] POST /api/v1/admin/units-of-measure 403 13.481ms

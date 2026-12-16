@@ -1,0 +1,23 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w189 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 224f84200971bd853f8849c473c80be6c25eeaf0 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4996
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 91.047ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 401 1.270ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 401 3.925ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 401 2.019ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.029ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 401 0.867ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 401 10.870ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 8.526ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 500 3.258ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 15.210ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 18.539ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 15.304ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 11.831ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 7.848ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 19.724ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 16.117ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 14.625ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 403 17.637ms
+[12:00:00 PM] POST /api/v1/manager/units-of-measure 404 38.384ms

@@ -37,6 +37,8 @@ import globalRoutes from "@/routes/global";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
+import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
+import productRoutes from "@/routes/admin/pos/Product.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
@@ -69,13 +71,44 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #163 (P2-13, plan 03 slice 2): pm's maintenance-request routers (MaintenanceCompany.Routes.ts, BuildingMaintenance.Routes.ts)
   // are deleted - every maintenance-request route is served by NestJS (src/areas/pm/maintenance). Their fifteen writes
   // were walked here at the pin, and observations.json keeps what each was observed to change (MR1-MR3).
+  // #189 (P2-14, plan 03 slice 3): the reference lists. UnitsOfMeasure.Routes.ts and Supplier.Routes.ts are deleted -
+  // every route of them is served by NestJS (src/areas/stock/reference-lists) - and so are the category routes of
+  // Inventory.Routes.ts and Product.Routes.ts (src/areas/shop/product-category for the shop's). Their twenty writes were
+  // walked here at the pin, and observations.json keeps what each was observed to change (RL1-RL10). The two routers
+  // that remain are walked for their supplies' and shop products' writes, which are money and carved out below.
+  ["routes/admin/inventory/Inventory.Routes.ts#default", inventoryRoutes],
+  ["routes/admin/pos/Product.Routes.ts#default", productRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
 const NOT_A_DOOR = "on a door's router but not a building door: the business's own write, outside plan slice 12's glob";
 
 /** Registrations ON a module router that the plan (section 1.1) assigns to another area. */
+const STOCK_MONEY = "money, stays on Express until Phase 3 (#189: on a reference list's router but not a reference list";
+/** #189: the supplies' and shop products' writes on the two routers that also carry the category writes. */
+const REF_CARVED: Record<string, string> = Object.fromEntries(
+  (["admin", "manager"] as const).flatMap((m) => {
+    const X = MOUNTS[m];
+    return [
+      [`POST ${X}/inventory/items`, `${STOCK_MONEY}; Inventory.Routes.ts: a supply, with its opening stock Batch and unit cost)`],
+      [`POST ${X}/inventory/items/:itemId/usages/preview`, `${STOCK_MONEY}; Inventory.Routes.ts: the FIFO draw cost of a usage)`],
+      [`POST ${X}/inventory/items/:itemId/usages`, `${STOCK_MONEY}; Inventory.Routes.ts: a usage drawn from Stock Batches at their cost)`],
+      [`POST ${X}/inventory/items/:itemId/adjustments`, `${STOCK_MONEY}; Inventory.Routes.ts: a Stock Adjustment, valued)`],
+      [`POST ${X}/inventory/items/:itemId/stock-in`, `${STOCK_MONEY}; Inventory.Routes.ts: a Stock Batch with its unit cost)`],
+      [`PATCH ${X}/inventory/items/:itemId/batches/:batchId/cost`, `${STOCK_MONEY}; Inventory.Routes.ts: a Stock Batch's unit cost)`],
+      [`PUT ${X}/inventory/items/:itemId`, `${STOCK_MONEY}; Inventory.Routes.ts: amend a supply, its cost included)`],
+      [`DELETE ${X}/inventory/items/:itemId`, `${STOCK_MONEY}; Inventory.Routes.ts: retire a supply and its stock)`],
+      [`POST ${X}/pos/products`, `${STOCK_MONEY}; Product.Routes.ts: a Shop Product, with its selling price and unit cost)`],
+      [`POST ${X}/pos/products/:productId/stock-in`, `${STOCK_MONEY}; Product.Routes.ts: a Stock Batch with its unit cost)`],
+      [`PATCH ${X}/pos/products/:productId/batches/:batchId/cost`, `${STOCK_MONEY}; Product.Routes.ts: a Stock Batch's unit cost)`],
+      [`POST ${X}/pos/products/:productId/adjustments`, `${STOCK_MONEY}; Product.Routes.ts: a Stock Adjustment, valued)`],
+      [`PUT ${X}/pos/products/:productId`, `${STOCK_MONEY}; Product.Routes.ts: amend a Shop Product, its selling price included)`],
+      [`DELETE ${X}/pos/products/:productId`, `${STOCK_MONEY}; Product.Routes.ts: retire a Shop Product and its stock)`],
+    ];
+  }),
+);
 export const CARVED_OUT: Record<string, string> = {
+  ...REF_CARVED,
   "POST /api/v1/admin/persons/:personId/owner-login":
     "platform's: Person.Routes.ts:16 -> areas/platform/owner-login/owner-login.controller.ts (plan 1.1)",
   // #110: the doors' seven money writes (classification.md rows 2-5, 8, 12, 14-15).
@@ -100,7 +133,7 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos"];
 
 /** #153: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling"];

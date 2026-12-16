@@ -1,0 +1,28 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git bb7a8ac6fecb41fa5834dd02329d808a1474a297 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4995
+[12:00:00 PM] POST /api/v1/admin/pos/products/categories 201 344.647ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6b22c682b13a56a477329408 200 87.485ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f45 200 40.200ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 400 17.249ms
+[12:00:00 PM] POST /api/v1/admin/pos/products/categories 201 76.474ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6b22c68cb13a56a477329409 200 117.853ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6b22c68cb13a56a477329409 404 13.126ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd5939cb73743928a01f33 404 17.316ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 401 0.842ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 401 1.613ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 401 1.363ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.349ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 401 0.475ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 401 4.321ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 4.025ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 500 3.065ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 8.001ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 17.438ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 13.411ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 8.329ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 11.268ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 11.280ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 15.790ms
+[12:00:00 PM] DELETE /api/v1/admin/pos/products/categories/6afd593acb73743928a01f46 403 10.844ms

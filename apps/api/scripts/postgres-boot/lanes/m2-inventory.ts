@@ -13,6 +13,19 @@ import { requireManagerScope } from "@/utils/manager-scope";
 import { authorize } from "@/middlewares/auth";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 
+/*
+ * #189: the inventory (supply) category reads of this lane's router (Inventory.Routes.ts) are served by NestJS (src/areas/stock/reference-lists, src/areas/shop/product-category, through
+ * src/routes/nest/ported-routes.ts); serve-aggregate.ts serves them behind this harness's header authentication and the
+ * mounts' own guards, and adds these claims to the route table (ported-claims.ts). So the lane's table, and its
+ * comparator's request plan, are what they were.
+ */
+export const ported = [
+  "GET /api/v1/admin/inventory/categories",
+  "GET /api/v1/admin/inventory/categories/:categoryId",
+  "GET /api/v1/manager/inventory/categories",
+  "GET /api/v1/manager/inventory/categories/:categoryId",
+] as const;
+
 export function mount(app: Express): void {
   // admin/index.ts:98-104 then :218 - authenticate (harness), requireWritableCompany, authorize(ADMIN).
   const admin = Router();
