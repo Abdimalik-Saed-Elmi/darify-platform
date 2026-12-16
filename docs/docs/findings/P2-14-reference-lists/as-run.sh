@@ -86,7 +86,9 @@ one_route() { # slug route lane-tree arm-a-tree
   lane() { bash "$LANE" "$@"; rc=$?; [ "$rc" -eq 0 ] || { say "run-lane.sh $2 ($route) exit $rc"; arms_down; bash "$LANE" "$1" "$2" stop dropdbs; exit "$rc"; }; }
   lane "$R1" "$D" mongod replset source pgdb ddl load
   arms_up "$R1" "$arm_a"
-  lane "$R1" "$D" compare
+  # A FAIL (exit 1) is a verdict: record it and go on to the next route. Anything else (2 = cannot answer) stops.
+  bash "$LANE" "$R1" "$D" compare; rc=$?
+  case "$rc" in 0|1) ;; *) say "run-lane.sh compare ($route) exit $rc"; arms_down; bash "$LANE" "$R1" "$D" stop dropdbs; exit "$rc" ;; esac
   say "$route run 1: $(verdict "$R1/report-run1.json")"
   arms_down
   if [ "${RUNS:-2}" = 1 ]; then
