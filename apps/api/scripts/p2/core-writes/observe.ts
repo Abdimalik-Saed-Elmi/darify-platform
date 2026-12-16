@@ -164,7 +164,7 @@ const PNG = Buffer.from(
 type Ctx = Record<string, string>;
 type Step = {
   key: string;
-  as: "admin" | "manager";
+  as: "admin" | "manager" | "global";
   url: (c: Ctx) => string;
   body?: (c: Ctx) => unknown;
   upload?: boolean;
@@ -446,14 +446,47 @@ const REF_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] =
     ...cat("shop"),
   ];
 });
+/**
+ * #204 (P3 M25): PLATFORM BILLING A, THE CATALOGUE - the fourteen writes of /global/plans and /global/promo-codes,
+ * observed in a run of their own (P2_OBSERVE_SET=global-catalogue) as the fixture's GLOBAL_ADMIN and merged the way the
+ * other sets are. One plan is made and walked through every plan write; one feature definition is added, relabelled and
+ * removed; the fixture's one CompanyMembership (Enterprise, version 1) is moved onto version 1 again (the only version
+ * Enterprise has: the write happens, nothing it decides changes); the fixture holds no promo code, so one is made,
+ * amended, previewed (POST /:id/apply, which must write nothing) and deleted. No preparation.
+ */
+const G = "/api/v1/global";
+const CATALOGUE_ROUTERS = ["routes/global/plansRoutes.ts#default", "routes/global/promoCodesRoutes.ts#default"];
+const CATALOGUE_STEPS: Step[] = [
+  { key: `POST ${G}/plans`, as: "global", url: () => `${G}/plans`,
+    body: () => ({ name: "M25 Observed", monthlyPrice: 50, setupPrice: 100, pricePerExtraBuilding: 10, maxBuildings: 2, maxStaffUsers: 5 }),
+    after: async (db, c) => { c.plan = await idOf(db, "SubscriptionPlan", { name: "M25 Observed" }); } },
+  { key: `PUT ${G}/plans/:id`, as: "global", url: (c) => `${G}/plans/${c.plan}`, body: () => ({ sortOrder: 9 }) },
+  { key: `PUT ${G}/plans/:id/pricing`, as: "global", url: (c) => `${G}/plans/${c.plan}/pricing`,
+    body: () => ({ monthlyPrice: 60, setupPrice: 100, pricePerExtraBuilding: 10, maxBuildings: 2, maxStaffUsers: 5, reason: "M25 observed price change" }) },
+  { key: `PUT ${G}/plans/:id/features`, as: "global", url: (c) => `${G}/plans/${c.plan}/features`,
+    body: () => ({ features: [{ featureKey: "support", valueType: "TEXT", value: "Email" }] }) },
+  { key: `POST ${G}/plans/:id/retire`, as: "global", url: (c) => `${G}/plans/${c.plan}/retire` },
+  { key: `POST ${G}/plans/:id/unretire`, as: "global", url: (c) => `${G}/plans/${c.plan}/unretire` },
+  { key: `POST ${G}/plans/features`, as: "global", url: () => `${G}/plans/features`, body: () => ({ featureKey: "m25_observed", label: "M25 observed" }) },
+  { key: `PUT ${G}/plans/features/:key`, as: "global", url: () => `${G}/plans/features/m25_observed`, body: () => ({ label: "M25 observed, relabelled" }) },
+  { key: `DELETE ${G}/plans/features/:key`, as: "global", url: () => `${G}/plans/features/m25_observed` },
+  { key: `PUT ${G}/plans/memberships/:membershipId/version`, as: "global", url: (c) => `${G}/plans/memberships/${c.membership}/version`,
+    body: (c) => ({ planVersionId: c.enterpriseV1, reason: "M25 observed move" }) },
+  { key: `POST ${G}/promo-codes`, as: "global", url: () => `${G}/promo-codes`, body: () => ({ code: "m25obs", discountType: "FIXED", discountValue: 20 }),
+    after: async (db, c) => { c.promo = await idOf(db, "PromoCode", { code: "M25OBS" }); } },
+  { key: `PUT ${G}/promo-codes/:id`, as: "global", url: (c) => `${G}/promo-codes/${c.promo}`, body: () => ({ discountValue: 25 }) },
+  { key: `POST ${G}/promo-codes/:id/apply`, as: "global", url: (c) => `${G}/promo-codes/${c.promo}/apply`, body: (c) => ({ companyId: c.company, amount: 100 }) },
+  { key: `DELETE ${G}/promo-codes/:id`, as: "global", url: (c) => `${G}/promo-codes/${c.promo}` },
+];
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
 const REF = SET === "reference-lists";
 const SALES_TITLE = SET === "sales-title";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS];
+const CATALOGUE = SET === "global-catalogue";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : CATALOGUE ? CATALOGUE_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...CATALOGUE_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -497,7 +530,8 @@ async function main() {
     if (!u) die(`no user ${id}`);
     return jwt.sign({ id, email: u.email, role: u.role, companyId: u.companyId ? String(u.companyId) : undefined }, secret, { expiresIn: "1h" });
   };
-  const tokens = { admin: await token(c.admin), manager: await token(c.manager) };
+  c.global = await idOf(db, "User", { role: "GLOBAL_ADMIN", isDeleted: false });
+  const tokens = { admin: await token(c.admin), manager: await token(c.manager), global: await token(c.global) };
 
   const walk = walkModule(buildApp());
   const walked = new Set(
@@ -589,6 +623,12 @@ async function main() {
     if (r.matchedCount !== 1) die("the fixture Company holds no sales Entitlement to set active");
   }
 
+  if (CATALOGUE) {
+    c.membership = await idOf(db, "CompanyMembership", { companyId: c.company });
+    c.enterprise = await idOf(db, "SubscriptionPlan", { name: "Enterprise" });
+    c.enterpriseV1 = await idOf(db, "SubscriptionPlanVersion", { planId: c.enterprise, version: 1 });
+  }
+
   const refControls: Record<string, unknown> = {};
   if (REF) {
     for (const u of ["bag", "roll"]) c[`uom_${u}`] = await idOf(db, "UnitOfMeasure", { companyId: c.company, name: u });
@@ -603,7 +643,7 @@ async function main() {
   }
 
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : CATALOGUE ? 5000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -654,6 +694,25 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (CATALOGUE) {
+    // Merged under the fourteen writes' own keys, as the other sets are; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { globalCatalogue?: unknown };
+    const ownKeys = new Set(CATALOGUE_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      globalCatalogue: {
+        $comment: "#204 (P3 M25): the plans' and promo codes' fourteen writes, observed in a run of their own (P2_OBSERVE_SET=global-catalogue) as the fixture's GLOBAL_ADMIN and merged here; their orders start at 5001.",
+        fixture: report.fixture,
+        controls: report.controls,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} global-catalogue steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
   if (SALES_TITLE) {
     // Merged under the six writes' own keys, as the maintenance set is; every other key is kept as it was.
     const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { salesTitle?: unknown };

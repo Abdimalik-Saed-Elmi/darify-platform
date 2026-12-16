@@ -40,6 +40,8 @@ import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
+import plansRoutes from "@/routes/global/plansRoutes";
+import promoCodesRoutes from "@/routes/global/promoCodesRoutes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
@@ -85,6 +87,12 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // served by NestJS now (src/areas/sales/title-chain). The router stays walked: the two holds that decide whether a sale
   // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
   ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
+  // #204 (P3 M25, platform billing A - the catalogue): the plans and promo-codes routers on the GLOBAL mount
+  // (src/routes/global/index.ts `/plans`, `/promo-codes`). Billing's, not core's - walked here at the pin because the
+  // write comparator takes every route's declared model set from this inventory (run.ts INVENTORY), as #153 walked
+  // `/selling`.
+  ["routes/global/plansRoutes.ts#default", plansRoutes],
+  ["routes/global/promoCodesRoutes.ts#default", promoCodesRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -146,8 +154,8 @@ export const CARVED_OUT: Record<string, string> = {
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
 export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos"];
 
-/** #153: the module's prefixes on the global mount, for the same neighbour net. */
-export const GLOBAL_MOUNT_SEGMENTS = ["selling"];
+/** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
+export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];
 
 /** A path under one of the module's mount prefixes, on any mount. */
 export const MODULE_PREFIX_RE = new RegExp(

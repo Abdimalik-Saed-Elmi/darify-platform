@@ -6031,6 +6031,484 @@
         }
       ],
       "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/plans": {
+      "order": 5001,
+      "as": "global",
+      "request": {
+        "name": "M25 Observed",
+        "monthlyPrice": 50,
+        "setupPrice": 100,
+        "pricePerExtraBuilding": 10,
+        "maxBuildings": 2,
+        "maxStaffUsers": 5
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "currentVersion",
+            "isActive",
+            "isDeleted",
+            "maxBuildings",
+            "maxStaffUsers",
+            "maxUnits",
+            "monthlyPrice",
+            "name",
+            "pricePerExtraBuilding",
+            "setupPrice",
+            "sortOrder",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "SubscriptionPlanVersion",
+          "collection": "SubscriptionPlanVersion",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "createdById",
+            "effectiveFrom",
+            "maxBuildings",
+            "maxStaffUsers",
+            "monthlyPrice",
+            "planId",
+            "pricePerExtraBuilding",
+            "reason",
+            "setupPrice",
+            "version"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/:id": {
+      "order": 5002,
+      "as": "global",
+      "request": {
+        "sortOrder": 9
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "sortOrder",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/:id/pricing": {
+      "order": 5003,
+      "as": "global",
+      "request": {
+        "monthlyPrice": 60,
+        "setupPrice": 100,
+        "pricePerExtraBuilding": 10,
+        "maxBuildings": 2,
+        "maxStaffUsers": 5,
+        "reason": "M25 observed price change"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "currentVersion",
+            "monthlyPrice",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "SubscriptionPlanVersion",
+          "collection": "SubscriptionPlanVersion",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "createdById",
+            "effectiveFrom",
+            "maxBuildings",
+            "maxStaffUsers",
+            "monthlyPrice",
+            "planId",
+            "pricePerExtraBuilding",
+            "reason",
+            "setupPrice",
+            "version"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/:id/features": {
+      "order": 5004,
+      "as": "global",
+      "request": {
+        "features": [
+          {
+            "featureKey": "support",
+            "valueType": "TEXT",
+            "value": "Email"
+          }
+        ]
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionPlanFeature",
+          "collection": "SubscriptionPlanFeature",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "featureKey",
+            "planId",
+            "updatedAt",
+            "value",
+            "valueType"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/plans/:id/retire": {
+      "order": 5005,
+      "as": "global",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "retiredAt",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/plans/:id/unretire": {
+      "order": 5006,
+      "as": "global",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "retiredAt",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/plans/features": {
+      "order": 5007,
+      "as": "global",
+      "request": {
+        "featureKey": "m25_observed",
+        "label": "M25 observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionFeatureDefinition",
+          "collection": "SubscriptionFeatureDefinition",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "featureKey",
+            "isDeleted",
+            "label",
+            "sortOrder",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/features/:key": {
+      "order": 5008,
+      "as": "global",
+      "request": {
+        "label": "M25 observed, relabelled"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionFeatureDefinition",
+          "collection": "SubscriptionFeatureDefinition",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "label",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/global/plans/features/:key": {
+      "order": 5009,
+      "as": "global",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionFeatureDefinition",
+          "collection": "SubscriptionFeatureDefinition",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/memberships/:membershipId/version": {
+      "order": 5010,
+      "as": "global",
+      "request": {
+        "planVersionId": "<enterpriseV1>",
+        "reason": "M25 observed move"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "CompanyMembership",
+          "collection": "CompanyMembership",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/promo-codes": {
+      "order": 5011,
+      "as": "global",
+      "request": {
+        "code": "m25obs",
+        "discountType": "FIXED",
+        "discountValue": 20
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PromoCode",
+          "collection": "PromoCode",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "code",
+            "companyIds",
+            "createdAt",
+            "discountType",
+            "discountValue",
+            "expiresAt",
+            "isActive",
+            "isDeleted",
+            "maxRedemptions",
+            "scope",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/promo-codes/:id": {
+      "order": 5012,
+      "as": "global",
+      "request": {
+        "discountValue": 25
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PromoCode",
+          "collection": "PromoCode",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "discountValue",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/promo-codes/:id/apply": {
+      "order": 5013,
+      "as": "global",
+      "request": {
+        "companyId": "<company>",
+        "amount": 100
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/global/promo-codes/:id": {
+      "order": 5014,
+      "as": "global",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PromoCode",
+          "collection": "PromoCode",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
     }
   },
   "businessDoors": {
@@ -6199,5 +6677,20 @@
         "modified": 1
       }
     ]
+  },
+  "globalCatalogue": {
+    "$comment": "#204 (P3 M25): the plans' and promo codes' fourteen writes, observed in a run of their own (P2_OBSERVE_SET=global-catalogue) as the fixture's GLOBAL_ADMIN and merged here; their orders start at 5001.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    }
   }
 }
