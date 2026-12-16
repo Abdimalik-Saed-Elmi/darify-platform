@@ -1,0 +1,11 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27827 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 1c726c97dacbd4e13ab5a488e42e88fb4061b254 DIRTY (19 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4997
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5936cb73743928a01e31/inventory-item 201 276.865ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5936cb73743928a01e38/inventory-item 201 50.056ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5936cb73743928a01e3e/inventory-item 201 117.347ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5936cb73743928a01e31/inventory-item 409 36.286ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e44/inventory-item 201 53.281ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e44/inventory-item/detach 200 61.745ms
+[12:00:00 PM] POST /api/v1/admin/sales/units/6afd5937cb73743928a01e44/inventory-item 409 31.037ms

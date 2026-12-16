@@ -1,0 +1,45 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w194 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1c726c97dacbd4e13ab5a488e42e88fb4061b254 DIRTY (19 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4998
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/csufeiihx3t74r88mfkntqx6s/chain 201 188.064ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 200 56.663ms
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/cu6islcam22mpo9u11iquv4gv/chain 201 69.633ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaarfu0003upf0rei0xodc 200 61.871ms
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/cy6gwziqd4evhbo1qht0wzin6/chain 201 59.972ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaavg90006upf047gmc9rs 200 56.978ms
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/cmbvrx78lu93zdm7gpwa7fmzs/chain 201 52.553ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaaz3w0009upf0wzpyd74n 200 32.449ms
+[12:00:00 PM] POST /api/v1/admin/sales/title/units/cmg49oj79k0wa15zu1x7ngkgu/chain 201 47.238ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqab2qd000bupf0rs3eyc7n 200 33.913ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 29.400ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 25.726ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 404 29.164ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 21.135ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 14.131ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 11.512ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 19.984ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 19.734ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 18.316ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 19.099ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 19.460ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 22.514ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 18.567ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 29.781ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 400 29.086ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 401 0.566ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 401 2.193ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 401 1.602ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.170ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 401 1.278ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 401 6.771ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 7.466ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 500 1.599ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 5.951ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 9.906ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 20.712ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 7.459ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 14.444ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 14.474ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 14.870ms
+[12:00:00 PM] PATCH /api/v1/admin/sales/title/chains/cmxqaans90000upf0q0tdo98v 403 11.704ms

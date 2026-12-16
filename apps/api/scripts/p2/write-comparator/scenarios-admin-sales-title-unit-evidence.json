@@ -1,0 +1,1920 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/sales/title/chains/:chainId/evidence",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "TitleChain": [
+      "unitId"
+    ],
+    "TitleEvidence": [
+      "titleChainId",
+      "kind"
+    ],
+    "Person": [
+      "companyId",
+      "name"
+    ],
+    "Document": [
+      "companyId",
+      "fileName",
+      "type"
+    ],
+    "UnitEvent": [
+      "unitId",
+      "type",
+      "sourceKind",
+      "sourceRef"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "a-tax-receipt",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/units/:unitId/chain",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "plotNumber": "HT-101"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "TAX_RECEIPT",
+            "reference": "BRA-2026-15",
+            "issuer": "Banadir Regional Administration",
+            "issuedOn": "2026-01-05",
+            "note": "Paid in full"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "identity-document-of-a-new-person",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "evidence naming a new Person by identity records that Person (pins handler:new-person-recorded)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/units/:unitId/chain",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "102"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "102"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "IDENTITY_DOCUMENT",
+            "person": {
+              "identity": {
+                "name": "P2-15 Hodan Yusuf",
+                "nationalId": "SO-P2-15-2"
+              }
+            },
+            "reference": "ID-15"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "multipart-text-fields-only",
+      "covers": [],
+      "why": "the screen's multipart form with no file: the text fields read as the JSON body would be, the person given as a JSON string and parsed (TitleController.ts body()) (pins handler:multipart-text-only-2xx)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/units/:unitId/chain",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "103"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "103"
+                  }
+                }
+              }
+            }
+          },
+          "multipart": [
+            {
+              "name": "kind",
+              "value": "ELDERS_APPROVAL"
+            },
+            {
+              "name": "reference",
+              "value": "ELD-15"
+            },
+            {
+              "name": "person",
+              "value": "{\"identity\":{\"name\":\"P2-15 Elder Ali\"}}"
+            }
+          ],
+          "expect": {
+            "status": 201
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-multipart-file-with-no-kind",
+      "covers": [],
+      "why": "a file with no kind: the schema refuses it before anything is stored (pins handler:multipart-refused-before-upload)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "multipart": [
+            {
+              "name": "reference",
+              "value": "no kind"
+            },
+            {
+              "name": "file",
+              "file": "building-cover.png",
+              "filename": "deed.png",
+              "contentType": "image/png"
+            }
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-issued-in-the-future",
+      "covers": [],
+      "why": "the frozen clock is 2026-12-01: a receipt dated 2027 is refused (pins handler:issued-in-the-future-400)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "TAX_RECEIPT",
+            "issuedOn": "2027-06-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-witness-without-a-link",
+      "covers": [],
+      "why": "pins handler:witness-without-link-400",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "WITNESS",
+            "person": {
+              "identity": {
+                "name": "P2-15 Witness"
+              }
+            }
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-link-not-on-this-chain",
+      "covers": [],
+      "why": "an id no link has on either arm (pins handler:link-not-on-chain-404)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "SALE_DEED",
+            "titleLinkId": "000000000000000000000000"
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-document-not-in-the-company",
+      "covers": [],
+      "why": "an id no Document has on either arm (pins handler:document-not-in-company-404)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "SALE_DEED",
+            "documentId": "000000000000000000000000"
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-kind-missing",
+      "covers": [
+        "validation:kind:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "reference": "no kind"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "why": "an array body is read as an object keyed by index: no kind, 400",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-titleLinkId-blank",
+      "covers": [
+        "validation:titleLinkId:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "SALE_DEED",
+            "titleLinkId": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-documentId-blank",
+      "covers": [
+        "validation:documentId:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "SALE_DEED",
+            "documentId": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-sales-suspended-before-validation",
+      "covers": [],
+      "why": "the fixture's sales Entitlement is suspended: the sales Module switch refuses before the body is read",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "MODULE_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-before-validation",
+      "covers": [],
+      "why": "the role 403 comes before the invalid body's 400 (owner ruling 6 Dec)",
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-kind-wrong-type",
+      "covers": [
+        "validation:kind:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-titleLinkId-wrong-type",
+      "covers": [
+        "validation:titleLinkId:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "titleLinkId": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-person-wrong-type",
+      "covers": [
+        "validation:person:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "person": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-documentId-wrong-type",
+      "covers": [
+        "validation:documentId:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "documentId": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-issuedOn-wrong-type",
+      "covers": [
+        "validation:issuedOn:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "issuedOn": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-reference-wrong-type",
+      "covers": [
+        "validation:reference:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "reference": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-issuer-wrong-type",
+      "covers": [
+        "validation:issuer:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "issuer": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-note-wrong-type",
+      "covers": [
+        "validation:note:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ],
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "sales"
+          },
+          "set": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory on both arms); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+          "params": {
+            "chainId": {
+              "model": "TitleChain",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "101"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "kind": "OTHER",
+            "note": "guarded"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

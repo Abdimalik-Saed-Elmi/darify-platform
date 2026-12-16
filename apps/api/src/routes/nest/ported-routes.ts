@@ -63,6 +63,19 @@ import {
   SALES_BUILDING_TITLE_CHAIN_ROUTE,
   SALES_BUILDING_TITLE_EVIDENCE_ROUTE,
 } from "@/areas/sales/building-door/presentation/sales-building-door.routes";
+import { singleFileUpload } from "@/middlewares/uploadMiddleware";
+import { SalesTitleModule } from "@/areas/sales/title-chain/sales-title.module";
+import {
+  SALES_INVENTORY_ATTACH_ROUTE,
+  SALES_INVENTORY_DETACH_ROUTE,
+  SALES_INVENTORY_ITEMS_ROUTE,
+  SALES_TITLE_CHAIN_ROUTE,
+  SALES_TITLE_COMPLETENESS_ROUTE,
+  SALES_TITLE_EVIDENCE_ROUTE,
+  SALES_TITLE_LINKS_ROUTE,
+  SALES_TITLE_RULES_ROUTE,
+  SALES_TITLE_UNIT_CHAIN_ROUTE,
+} from "@/areas/sales/title-chain/presentation/sales-title.routes";
 
 import { MaintenanceModule } from "@/areas/pm/maintenance/maintenance.module";
 import {
@@ -285,6 +298,29 @@ const SALES_DOOR_ROUTES = [
 ];
 
 /**
+ * #194 (P2-15): sales' title chain and inventory items - the six no-money writes and the five reads of Sales.Routes.ts
+ * (a Unit's inventory periods, its attach and detach) and Title.Routes.ts (the rules, a Unit's chain, a chain, its
+ * completeness, and the chain's create, edit, owner and evidence). Each pair bound EXACTLY ONCE, HEAD not of its own.
+ * The listings and the title holds (the double-sale check, its resolution and the holds' reads) decide money and stay
+ * on Express.
+ */
+const SALES_INVENTORY_ROUTES = [
+  { path: SALES_INVENTORY_ITEMS_ROUTE, method: RequestMethod.GET },
+  { path: SALES_INVENTORY_ATTACH_ROUTE, method: RequestMethod.POST },
+  { path: SALES_INVENTORY_DETACH_ROUTE, method: RequestMethod.POST },
+];
+const SALES_TITLE_ROUTES = [
+  { path: SALES_TITLE_RULES_ROUTE, method: RequestMethod.GET },
+  { path: SALES_TITLE_UNIT_CHAIN_ROUTE, method: RequestMethod.GET },
+  { path: SALES_TITLE_UNIT_CHAIN_ROUTE, method: RequestMethod.POST },
+  { path: SALES_TITLE_CHAIN_ROUTE, method: RequestMethod.GET },
+  { path: SALES_TITLE_CHAIN_ROUTE, method: RequestMethod.PATCH },
+  { path: SALES_TITLE_LINKS_ROUTE, method: RequestMethod.POST },
+  { path: SALES_TITLE_COMPLETENESS_ROUTE, method: RequestMethod.GET },
+];
+const SALES_TITLE_EVIDENCE = { path: SALES_TITLE_EVIDENCE_ROUTE, method: RequestMethod.POST };
+
+/**
  * #163: Property Management's maintenance requests. The company router (MaintenanceCompany.Routes.ts) served
  * /maintenance-requests on both mounts; the building router (BuildingMaintenance.Routes.ts) served a Building's
  * requests on /admin/buildings/:buildingId, its /admin/branches/:branchId alias and /manager/buildings/:buildingId.
@@ -381,6 +417,7 @@ export class PortedRoutesModule implements NestModule {
         PmBuildingDoorModule.register(),
         AssocBuildingDoorModule.register(),
         SalesBuildingDoorModule.register(),
+        SalesTitleModule.register(),
         MaintenanceModule.register(),
         StockReferenceListsModule.register(),
         ProductCategoryModule.register(),
@@ -422,6 +459,17 @@ export class PortedRoutesModule implements NestModule {
     const pmDoor = legacyChain(input.front, [...adminChain, requirePmForWrites("/pm/buildings/:buildingId") as express.RequestHandler]);
     const assocDoor = legacyChain(input.front, [...adminChain, requireModule("assoc") as express.RequestHandler, requireModule("assoc") as express.RequestHandler]);
     const salesDoor = legacyChain(input.front, [...adminChain, requireModule("sales") as express.RequestHandler]);
+    // #194: a /sales/title request passed adminRoutes.use("/sales", salesRoutes) first - its router.use(requireModule("sales"))
+    // ran, no route of it matched - and then adminRoutes.use("/sales/title", salesTitleRoutes), which opens with its own
+    // router.use(requireModule("sales")). So the switch is asked twice, as on Express; the evidence route then ran
+    // singleFileUpload (multer, field "file") before its handler, and a multer error went on to the legacy global handler.
+    const salesTitle = legacyChain(input.front, [...adminChain, requireModule("sales") as express.RequestHandler, requireModule("sales") as express.RequestHandler]);
+    const salesTitleEvidence = legacyChain(input.front, [
+      ...adminChain,
+      requireModule("sales") as express.RequestHandler,
+      requireModule("sales") as express.RequestHandler,
+      singleFileUpload as express.RequestHandler,
+    ]);
     // #104, #107: a :param that does not decode is refused AFTER the mount's chain, as Express 4 refused it
     // (src/gateway/undecodable-param.ts, the one implementation for every ported route). Path-less, on the
     // gateway's own Express instance, ahead of every layer the consumer binds below: Nest binds a plain path
@@ -460,6 +508,11 @@ export class PortedRoutesModule implements NestModule {
     gateway.use(undecodableParamOf(admin, PM_DOOR_ROUTES.map((r) => r.path)));
     gateway.use(undecodableParamOf(assocDoor, ASSOC_DOOR_ROUTES.map((r) => r.path)));
     gateway.use(undecodableParamOf(salesDoor, SALES_DOOR_ROUTES.map((r) => r.path)));
+    // #194: a raw :unitId failed Sales.Routes.ts's route layer after its switch; a raw :unitId or :chainId on /sales/title
+    // failed Title.Routes.ts's route layer after both switches and before the evidence's multer (Express 4 decodes a
+    // layer's params when it matches the path, before its handlers run).
+    gateway.use(undecodableParamOf(salesDoor, [SALES_INVENTORY_ITEMS_ROUTE, SALES_INVENTORY_ATTACH_ROUTE, SALES_INVENTORY_DETACH_ROUTE]));
+    gateway.use(undecodableParamOf(salesTitle, [SALES_TITLE_UNIT_CHAIN_ROUTE, SALES_TITLE_CHAIN_ROUTE, SALES_TITLE_LINKS_ROUTE, SALES_TITLE_EVIDENCE_ROUTE, SALES_TITLE_COMPLETENESS_ROUTE]));
     // #163: the maintenance requests. The company router's "/:maintenanceId" layers decoded after the mount's pm gate
     // (admin) or the manager guards; a Building's requests as byUndecodableSegment says (segment 5 is :buildingId /
     // :branchId in /api/v1/admin/<buildings|branches>/<id>/maintenance-requests/...).
@@ -544,6 +597,9 @@ export class PortedRoutesModule implements NestModule {
     consumer.apply(pmDoor).forRoutes(...PM_DOOR_ROUTES);
     consumer.apply(assocDoor).forRoutes(...ASSOC_DOOR_ROUTES);
     consumer.apply(salesDoor).forRoutes(...SALES_DOOR_ROUTES);
+    consumer.apply(salesDoor).forRoutes(...SALES_INVENTORY_ROUTES);
+    consumer.apply(salesTitle).forRoutes(...SALES_TITLE_ROUTES);
+    consumer.apply(salesTitleEvidence).forRoutes(SALES_TITLE_EVIDENCE);
     // #163: the maintenance requests - each admin registration behind its own pm write gate, the manager's behind none.
     consumer.apply(maintenanceAdmin).forRoutes(...maintenanceCompanyRoutesOf("admin"));
     consumer.apply(maintenanceBuildings).forRoutes(...maintenanceBuildingRoutesOf("admin"));

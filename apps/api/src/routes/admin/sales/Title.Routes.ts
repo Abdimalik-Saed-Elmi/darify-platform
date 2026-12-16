@@ -1,36 +1,19 @@
 import { Router } from "express";
-import { singleFileUpload } from "@/middlewares/uploadMiddleware";
 import { requireModule } from "@/middlewares/module-switch";
-import {
-  addEvidence,
-  addLink,
-  checkDoubleSale,
-  createChainForUnit,
-  getChain,
-  getChainForUnit,
-  getCompleteness,
-  getHold,
-  getRules,
-  listHolds,
-  previewDoubleSale,
-  printHold,
-  resolveHold,
-  updateChain,
-} from "@/controller/admin/sales/TitleController";
+import { checkDoubleSale, getHold, listHolds, previewDoubleSale, printHold, resolveHold } from "@/controller/admin/sales/TitleController";
 
-/** Title evidence and double-sale holds (Brief 8 H), behind the sales module switch. */
+/**
+ * Double-sale holds (Brief 8 H), behind the sales module switch.
+ *
+ * #194 (P2-15): the title chain itself - the rules, a Unit's chain, a chain, its completeness, and the chain's create,
+ * edit, owner and evidence - is served by NestJS (src/areas/sales/title-chain, wired in src/routes/nest/ported-routes.ts
+ * behind this same switch, asked twice as Express asked it). What stays here decides money: the double-sale check and
+ * the holds it raises, until Phase 3.
+ */
 const router = Router();
 
 router.use(requireModule("sales"));
 
-router.get("/rules", getRules);
-router.get("/units/:unitId/chain", getChainForUnit);
-router.post("/units/:unitId/chain", createChainForUnit);
-router.get("/chains/:chainId", getChain);
-router.patch("/chains/:chainId", updateChain);
-router.post("/chains/:chainId/links", addLink);
-router.post("/chains/:chainId/evidence", singleFileUpload, addEvidence);
-router.get("/chains/:chainId/completeness", getCompleteness);
 router.get("/deals/:dealId/double-sale", previewDoubleSale);
 router.post("/deals/:dealId/double-sale", checkDoubleSale);
 router.get("/holds", listHolds);

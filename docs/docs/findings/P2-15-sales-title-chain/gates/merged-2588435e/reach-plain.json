@@ -1,0 +1,30 @@
+{
+  "gate": "p2-04-mongo-bound-suites",
+  "verdict": "PASS",
+  "totals": {
+    "entries": 95,
+    "vitest": 42,
+    "harness": 49,
+    "outsideApi": 4,
+    "direct": 15,
+    "mount": 61,
+    "http": 18,
+    "path": 1,
+    "mountNamingModuleRoutes": 49,
+    "mountNamingNoModuleRoute": 12,
+    "walksRoutes": 38,
+    "mountNamingNoneAndWalkingNone": 4,
+    "namingOnlySegments": 8,
+    "ownModuleLane": 22,
+    "mixedModuleLanes": 0
+  },
+  "stale": false,
+  "addedSincePinned": [],
+  "removedSincePinned": [],
+  "problems": [],
+  "undecided": [],
+  "staleDecisions": [],
+  "vanished": [],
+  "dropped": [],
+  "badDecisions": []
+}

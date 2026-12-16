@@ -9,7 +9,25 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 const h = vi.hoisted(() => ({ db: null as unknown as FakePrisma }));
 vi.mock("@/lib/prisma", () => ({ default: new Proxy({}, { get: (_t, p) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[p] }) }));
 
-import * as C from "./TitleController";
+// #194 (P2-15): the title chain itself is NestJS's; the controller is built here as its module builds it, under the
+// names the Express handlers had (the double-sale check and the holds are still Express's).
+import * as ExpressTitle from "./TitleController";
+import { SalesTitle } from "@/areas/sales/title-chain/application/sales-title";
+import { PrismaSalesTitle } from "@/areas/sales/title-chain/infrastructure/prisma-sales-title";
+import { SalesTitleController } from "@/areas/sales/title-chain/presentation/sales-title.controller";
+const salesTitle = new SalesTitleController(new SalesTitle(new PrismaSalesTitle()));
+type H = (req: never, res: never) => Promise<void> | void;
+const nestTitle = {
+  getRules: ((req, res) => salesTitle.rules(req, res)) as H,
+  getChainForUnit: ((req, res) => salesTitle.unitChain(req, res)) as H,
+  createChainForUnit: ((req, res) => salesTitle.createChain(req, res)) as H,
+  getChain: ((req, res) => salesTitle.chain(req, res)) as H,
+  updateChain: ((req, res) => salesTitle.updateChain(req, res)) as H,
+  addLink: ((req, res) => salesTitle.addLink(req, res)) as H,
+  addEvidence: ((req, res) => salesTitle.addEvidence(req, res)) as H,
+  getCompleteness: ((req, res) => salesTitle.completeness(req, res)) as H,
+};
+const C = { ...ExpressTitle, ...nestTitle };
 
 const COMPANY = "0000000000000000000000c0";
 const USER = "000000000000000000000a5e";

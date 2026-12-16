@@ -39,6 +39,7 @@ import associationRoutes from "@/routes/admin/association/Association.Routes";
 import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
+import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
@@ -78,6 +79,12 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // that remain are walked for their supplies' and shop products' writes, which are money and carved out below.
   ["routes/admin/inventory/Inventory.Routes.ts#default", inventoryRoutes],
   ["routes/admin/pos/Product.Routes.ts#default", productRoutes],
+  // #194 (P2-15, plan 03 slice 4): sales' title chain router (/sales/title). Its four no-money writes (a Unit's chain,
+  // its location, an owner, a piece of evidence) and the inventory-item attach and detach on Sales.Routes.ts were walked
+  // here at the pin, and observations.json keeps what each was observed to change (SI1, SI2, ST1-ST4); all six are
+  // served by NestJS now (src/areas/sales/title-chain). The router stays walked: the two holds that decide whether a sale
+  // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
+  ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -125,11 +132,15 @@ export const CARVED_OUT: Record<string, string> = {
   "POST /api/v1/admin/associations/quota-preview": `${NOT_A_DOOR} (Association.Routes.ts: the quota tool's preview)`,
   "PATCH /api/v1/admin/associations/:associationId": `${NOT_A_DOOR} (Association.Routes.ts: amend an Association)`,
   "POST /api/v1/admin/associations/:associationId/membership": `${NOT_A_DOOR} (Association.Routes.ts: the membership and quota schedule, money)`,
-  "POST /api/v1/admin/sales/units/:unitId/inventory-item": `${NOT_A_DOOR} (Sales.Routes.ts: one Unit into sales inventory)`,
-  "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach": `${NOT_A_DOOR} (Sales.Routes.ts: one Unit out of sales inventory)`,
   "POST /api/v1/admin/sales/listings": `${NOT_A_DOOR} (Sales.Routes.ts: a Listing, with its price)`,
   "PATCH /api/v1/admin/sales/listings/:listingId": `${NOT_A_DOOR} (Sales.Routes.ts: amend a Listing)`,
   "POST /api/v1/admin/sales/listings/:listingId/state": `${NOT_A_DOOR} (Sales.Routes.ts: a Listing's state)`,
+  // #194 (P2-15): the two title holds decide whether a sale may close: doubtful, so money (plan 03 section 2, "Sales,
+  // outside the doors"). Phase 3.
+  "POST /api/v1/admin/sales/title/deals/:dealId/double-sale":
+    "money, Phase 3 (plan 03 section 2): a Deal's closing check, which raises the hold that decides whether the sale may close (Title.Routes.ts)",
+  "POST /api/v1/admin/sales/title/holds/:holdId/resolve":
+    "money, Phase 3 (plan 03 section 2): clears or upholds the hold that decides whether a sale may close (Title.Routes.ts)",
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */

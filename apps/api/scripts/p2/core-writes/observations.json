@@ -5620,6 +5620,417 @@
         }
       ],
       "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/sales/units/:unitId/inventory-item": {
+      "order": 4001,
+      "as": "admin",
+      "request": {
+        "effectiveFrom": "2026-11-01"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "SalesInventoryItem",
+          "collection": "sales_inventory_items",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "attachedByUserId",
+            "companyId",
+            "createdAt",
+            "detachedByUserId",
+            "effectiveFrom",
+            "effectiveTo",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach": {
+      "order": 4002,
+      "as": "admin",
+      "request": {
+        "effectiveTo": "2026-12-01"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "SalesInventoryItem",
+          "collection": "sales_inventory_items",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "detachedByUserId",
+            "effectiveTo",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/sales/title/units/:unitId/chain": {
+      "order": 4003,
+      "as": "admin",
+      "request": {
+        "plotNumber": "P2-15",
+        "parcelNumber": "MQ-15",
+        "latitude": 2.0469,
+        "longitude": 45.3182
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "TitleChain",
+          "collection": "sales_title_chains",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "addressId",
+            "companyId",
+            "coordinateAccuracyM",
+            "coordinateDecimals",
+            "createdAt",
+            "createdByUserId",
+            "latitude",
+            "longitude",
+            "parcelNumber",
+            "plotDescription",
+            "plotNumber",
+            "propertyId",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PATCH /api/v1/admin/sales/title/chains/:chainId": {
+      "order": 4004,
+      "as": "admin",
+      "request": {
+        "plotDescription": "Corner plot",
+        "coordinateAccuracyM": 5
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "TitleChain",
+          "collection": "sales_title_chains",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "coordinateAccuracyM",
+            "plotDescription",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/sales/title/chains/:chainId/links": {
+      "order": 4005,
+      "as": "admin",
+      "request": {
+        "owner": {
+          "identity": {
+            "name": "P2-15 Observed Owner",
+            "nationalId": "SO-P2-15"
+          }
+        },
+        "acquiredOn": "2019-03-01",
+        "acquiredBy": "PURCHASE"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "emailNeedsReview",
+            "isCompanySelf",
+            "isDeleted",
+            "kind",
+            "name",
+            "nationalId",
+            "origin",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "TitleLink",
+          "collection": "sales_title_links",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "acquiredBy",
+            "acquiredOn",
+            "acquiredOnPrecision",
+            "companyId",
+            "createdAt",
+            "note",
+            "ownerPersonId",
+            "recordedByUserId",
+            "relinquishedOn",
+            "relinquishedOnPrecision",
+            "sequence",
+            "titleChainId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/sales/title/chains/:chainId/evidence": {
+      "order": 4006,
+      "as": "admin",
+      "request": {
+        "multipart": {
+          "kind": "SALE_DEED",
+          "reference": "P2-15 deed",
+          "issuer": "Banadir",
+          "file": "one 1x1 PNG"
+        }
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "unitId",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url",
+            "visibility"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "TitleEvidence",
+          "collection": "sales_title_evidence",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "documentId",
+            "issuedOn",
+            "issuer",
+            "kind",
+            "note",
+            "personId",
+            "recordedByUserId",
+            "reference",
+            "titleChainId",
+            "titleLinkId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
     }
   },
   "businessDoors": {
@@ -5766,5 +6177,27 @@
         "changed": []
       }
     }
+  },
+  "salesTitle": {
+    "$comment": "#194 (P2-15): sales' title chain and inventory-item writes, observed in a run of their own (P2_OBSERVE_SET=sales-title, ENABLED_MODULES=sales) and merged here; their orders start at 4001. preparation: what was changed on the work copy before the steps.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    },
+    "preparation": [
+      {
+        "step": "Entitlement sales set active on the work copy",
+        "matched": 1,
+        "modified": 1
+      }
+    ]
   }
 }
