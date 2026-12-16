@@ -1,0 +1,1 @@
+JSON report written to C:/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/f2-work/runs/dbg1/vitest.json

@@ -1,0 +1,72 @@
+{
+  "a": {
+    "ok": true,
+    "value": [
+      {
+        "accountId": "000000000000000000acc004",
+        "type": "CREDIT",
+        "amount": 100,
+        "transactionId": "cmxqgjajt0001up8khpb3ntva",
+        "balanceAfter": 100
+      }
+    ]
+  },
+  "b": {
+    "ok": true,
+    "value": [
+      {
+        "accountId": "000000000000000000acc004",
+        "type": "CREDIT",
+        "amount": 50,
+        "transactionId": "cmxqgjamh0003up8kydaky8op",
+        "balanceAfter": 150
+      }
+    ]
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "Account"
+        },
+        "message": "→ 106 const updated = await tx.account.update( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "balance": 150,
+  "rows": [
+    {
+      "amount": 100,
+      "type": "CREDIT",
+      "balance_after": 100
+    },
+    {
+      "amount": 50,
+      "type": "CREDIT",
+      "balance_after": 150
+    }
+  ]
+}

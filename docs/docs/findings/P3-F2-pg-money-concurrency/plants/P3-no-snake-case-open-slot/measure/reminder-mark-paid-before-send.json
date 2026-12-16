@@ -1,0 +1,10 @@
+{
+  "results": [
+    {
+      "channel": "email",
+      "success": false,
+      "error": "This bill was recorded as paid while it was being sent. Nothing more was sent."
+    }
+  ],
+  "statusWritten": false
+}

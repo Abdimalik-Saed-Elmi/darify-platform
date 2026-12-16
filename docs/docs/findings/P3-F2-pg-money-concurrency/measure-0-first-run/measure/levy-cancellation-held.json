@@ -1,0 +1,53 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "cancellation": {
+        "id": "cmxqfwl500002up6g9xjg40mq",
+        "companyId": "0000000000000000000000c2",
+        "associationId": "0000000000000000000000a2",
+        "budgetId": "cmxqfwl3j0000up6ggh653vmb",
+        "periodStart": "2026-03-01T00:00:00.000Z",
+        "periodEnd": "2026-03-31T00:00:00.000Z",
+        "totalMinor": 100000,
+        "reason": "Keyed to March; the committee approved this budget for April",
+        "cancelledById": "00000000000000000000005a",
+        "cancelledAt": "2026-12-16T18:04:22.405Z"
+      },
+      "releasedMonths": 1
+    }
+  },
+  "b": {
+    "ok": false,
+    "error": {
+      "name": "PrismaClientValidationError",
+      "message": "      }) | Unknown argument `isSet`. Available options are marked with ?."
+    },
+    "thrown": {
+      "name": "PrismaClientValidationError",
+      "message": "      }) | Unknown argument `isSet`. Available options are marked with ?."
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 0
+  },
+  "options": {
+    "A": [
+      null
+    ],
+    "B": []
+  },
+  "errors": {
+    "A": [],
+    "B": []
+  },
+  "releasedBecause": "B finished",
+  "after": {
+    "cancellations": 1,
+    "runs": 0,
+    "levies": 0,
+    "journal": 0,
+    "months": []
+  }
+}

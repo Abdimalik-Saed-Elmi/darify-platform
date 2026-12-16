@@ -1,0 +1,4 @@
+mongo arm rc=0
+postgres arm rc=0
+judged compare rc=0
+harness mongod (started by this run) down rc=0

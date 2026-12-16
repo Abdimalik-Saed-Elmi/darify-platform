@@ -1,0 +1,223 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/wf2/apps/api[39m
+
+ [32m✓[39m src/architecture/composition-root.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 17048[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 9 GU: the composition root wires, and is never a hop (F-2, A8)[2m > [22mpasses on today's repository [33m 16968[2mms[22m[39m
+ [32m✓[39m src/architecture/user-email-write-sites.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 19921[2mms[22m[39m
+   [33m[2m✓[22m[39m and the count itself[2m > [22mevery site that can write a login address is on the list, with a reason [33m 8922[2mms[22m[39m
+   [33m[2m✓[22m[39m and the count itself[2m > [22mthe list may only shrink: nothing on it is already gone [33m 5451[2mms[22m[39m
+   [33m[2m✓[22m[39m and the count itself[2m > [22mNEITHER ROUTE THE OWNER'S ITEM WAS ABOUT CAN WRITE ONE ANY MORE [33m 5467[2mms[22m[39m
+ [32m✓[39m src/architecture/layer-rule.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 13339[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22mholds on the real files [33m 1953[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: domain imports NestJS [33m 1284[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: domain imports Express [33m 1496[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: domain imports http [33m 1309[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: application imports Prisma [33m 1882[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: application imports infrastructure [33m 1597[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: presentation imports infrastructure [33m 1500[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: presentation imports @prisma/client [33m 1252[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: presentation reaches the Prisma client through a util [33m 1043[2mms[22m[39m
+ [32m✓[39m src/services/financial/deposit-refund-reaches-books.b23.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 3268[2mms[22m[39m
+   [33m[2m✓[22m[39m the action each refusal names, proved by importing the thing that does it[2m > [22m"move the System Start Date on Accounting -> System Start" is the change route, and it moves EARLIER [33m 2511[2mms[22m[39m
+   [33m[2m✓[22m[39m the action each refusal names, proved by importing the thing that does it[2m > [22m"change the refund date" is a field both Lease routes accept and write [33m 488[2mms[22m[39m
+ [32m✓[39m src/architecture/entitlement-change-append-only.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 4814[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 9 SW: EntitlementChange is append-only (ADR-043)[2m > [22mno file in src or scripts, tests included, updates, upserts or deletes it, or touches its collection raw [33m 2934[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 9 SW: EntitlementChange is append-only (ADR-043)[2m > [22mthe one writer only creates it (the rule is not vacuous) [33m 1871[2mms[22m[39m
+ [32m✓[39m src/architecture/unit-building-assertion.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3368[2mms[22m[39m
+   [33m[2m✓[22m[39m R10-R13: a Unit's Building is never asserted present outside unit-place.ts (ADR-028)[2m > [22mno file in src, tests included, uses building!, buildingId! or a NonNullable Building cast [33m 2762[2mms[22m[39m
+   [33m[2m✓[22m[39m R10-R13: a Unit's Building is never asserted present outside unit-place.ts (ADR-028)[2m > [22mthe helper the rule points at exists (the rule is not vacuous) [33m 594[2mms[22m[39m
+ [32m✓[39m src/architecture/occupancy-boundary.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 2988[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-005: no Module other than pm reads occupancy through core (brief 8 F)[2m > [22mpasses on today's repository [33m 2935[2mms[22m[39m
+[90mstdout[2m | src/areas/assoc/reconciliation.b9.test.ts[2m > [22m[2mA2 E-2: cash in the association's Account that the journal never saw[2m > [22m[2m750.00 of rent in the association's Account with no journal: MISMATCH on CASH and FOREIGN_CASH
+[22m[39m[90m[20:16:51][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=ASSOC_RECONCILIATION_MISMATCH source=ASSOC_RECONCILIATION:id0084 error=AssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: CASH: books bank, every date, now 200.00 != Cash & Bank record of the association's Accounts, now 950.00; difference -750.00 | FOREIGN_CASH: 1 Cash & Bank movement(s) on the association's Accounts were not written by a levy payment or its cancellation[0m
+[31mAssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: CASH: books bank, every date, now 200.00 != Cash & Bank record of the association's Accounts, now 950.00; difference -750.00 | FOREIGN_CASH: 1 Cash & Bank movement(s) on the association's Accounts were not written by a levy payment or its cancellation
+    at Module.runAssocReconciliation (C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.service.ts:230:14)
+    at C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.b9.test.ts:122:17
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+[90mstdout[2m | src/areas/assoc/reconciliation.b9.test.ts[2m > [22m[2mA2 E-3: each term tied to a record the journal did not write[2m > [22m[2ma journal Dr bank 500.00 / Cr fund 500.00 in the association's Book: MISMATCH on FUND_LEVIED and BANK_RECEIVED
+[22m[39m[90m[20:16:51][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=ASSOC_RECONCILIATION_MISMATCH source=ASSOC_RECONCILIATION:id0086 error=AssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: FUND_LEVIED: books fund 900.00 != levies issued (documents) 400.00; difference 500.00 | BANK_RECEIVED: books bank 700.00 != payments received less cancelled (documents) 200.00; difference 500.00 | CASH: books bank, every date, now 700.00 != Cash & Bank record of the association's Accounts, now 200.00; difference 500.00[0m
+[31mAssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: FUND_LEVIED: books fund 900.00 != levies issued (documents) 400.00; difference 500.00 | BANK_RECEIVED: books bank 700.00 != payments received less cancelled (documents) 200.00; difference 500.00 | CASH: books bank, every date, now 700.00 != Cash & Bank record of the association's Accounts, now 200.00; difference 500.00
+    at Module.runAssocReconciliation (C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.service.ts:230:14)
+    at C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.b9.test.ts:144:17
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+[90mstdout[2m | src/areas/assoc/reconciliation.b9.test.ts[2m > [22m[2mA2 E-3: each term tied to a record the journal did not write[2m > [22m[2ma Levy deleted together with its Journal Entry and lines: MISMATCH on RUN_TOTAL
+[22m[39m[90m[20:16:51][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=ASSOC_RECONCILIATION_MISMATCH source=ASSOC_RECONCILIATION:id0075 error=AssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: RUN_TOTAL: run 2026-01-01: 1 of 2 Levies, 10000 + excluded 0 != budget 20000 (minor units) | LEVY_NUMBERS: 2026: counter at 4, 3 Levies; missing 1 (LVY-2026-00001)[0m
+[31mAssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: RUN_TOTAL: run 2026-01-01: 1 of 2 Levies, 10000 + excluded 0 != budget 20000 (minor units) | LEVY_NUMBERS: 2026: counter at 4, 3 Levies; missing 1 (LVY-2026-00001)
+    at Module.runAssocReconciliation (C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.service.ts:230:14)
+    at C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.b9.test.ts:154:17
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+[90mstdout[2m | src/areas/assoc/reconciliation.b9.test.ts[2m > [22m[2mNEW-1 and NEW-2: a levy no run issued, and a whole run deleted (the reviewer's probes P5c and P5b)[2m > [22m[2mP5c: a levy with its journal that no run issued is a MISMATCH on RUN_TOTAL, named (fund = levied, so FUND_LEVIED alone agrees)
+[22m[39m[90m[20:16:51][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=ASSOC_RECONCILIATION_MISMATCH source=ASSOC_RECONCILIATION:id0079 error=AssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: RUN_TOTAL: levy ADJ-2026-1 (2026-02-01, 7700 minor units) stands on no issued levy run[0m
+[31mAssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: RUN_TOTAL: levy ADJ-2026-1 (2026-02-01, 7700 minor units) stands on no issued levy run
+    at Module.runAssocReconciliation (C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.service.ts:230:14)
+    at C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.b9.test.ts:185:17
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+[90mstdout[2m | src/areas/assoc/reconciliation.b9.test.ts[2m > [22m[2mNEW-1 and NEW-2: a levy no run issued, and a whole run deleted (the reviewer's probes P5c and P5b)[2m > [22m[2mP5c with a counter-format number: RUN_TOTAL names it, and LEVY_NUMBERS sees it beyond the counter
+[22m[39m[90m[20:16:51][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=ASSOC_RECONCILIATION_MISMATCH source=ASSOC_RECONCILIATION:id0079 error=AssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: RUN_TOTAL: levy LVY-2026-00005 (2026-02-01, 7700 minor units) stands on no issued levy run | LEVY_NUMBERS: 2026: counter at 4, 5 Levies; 1 beyond the counter (LVY-2026-00005)[0m
+[31mAssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: RUN_TOTAL: levy LVY-2026-00005 (2026-02-01, 7700 minor units) stands on no issued levy run | LEVY_NUMBERS: 2026: counter at 4, 5 Levies; 1 beyond the counter (LVY-2026-00005)
+    at Module.runAssocReconciliation (C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.service.ts:230:14)
+    at C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.b9.test.ts:194:17
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+ [32m✓[39m src/architecture/architecture-negative.test.ts [2m([22m[2m71 tests[22m[2m)[22m[33m 2311[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 8 F: sales cannot read pm, and pm cannot read sales (ADR-041(c)), on the real models and files[2m > [22mcode: the real listing service importing pm's tenancy reader fails, sales -> pm [33m 400[2mms[22m[39m
+[90mstdout[2m | src/areas/assoc/reconciliation.b9.test.ts[2m > [22m[2mNEW-1 and NEW-2: a levy no run issued, and a whole run deleted (the reviewer's probes P5c and P5b)[2m > [22m[2mP5b: February's run deleted with its Levies, Journal Entries and lines is a MISMATCH on LEVY_NUMBERS (the counter stays at 4)
+[22m[39m[90m[20:16:51][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=ASSOC_RECONCILIATION_MISMATCH source=ASSOC_RECONCILIATION:id0075 error=AssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: LEVY_NUMBERS: 2026: counter at 4, 2 Levies; missing 2 (LVY-2026-00003, LVY-2026-00004)[0m
+[31mAssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: LEVY_NUMBERS: 2026: counter at 4, 2 Levies; missing 2 (LVY-2026-00003, LVY-2026-00004)
+    at Module.runAssocReconciliation (C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.service.ts:230:14)
+    at C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.b9.test.ts:210:17
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+[90mstdout[2m | src/areas/assoc/reconciliation.b9.test.ts[2m > [22m[2mbrief 16 P3-B: an association banks into an account made on the Cash & Bank screen[2m > [22m[2mthe Opening Balance line of 0 is not foreign cash; nothing else is excused by it
+[22m[39m[90m[20:16:52][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=ASSOC_RECONCILIATION_MISMATCH source=ASSOC_RECONCILIATION:id0086 error=AssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: CASH: books bank, every date, now 200.00 != Cash & Bank record of the association's Accounts, now 200.01; difference -0.01 | FOREIGN_CASH: 1 Cash & Bank movement(s) on the association's Accounts were not written by a levy payment or its cancellation[0m
+[31mAssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: CASH: books bank, every date, now 200.00 != Cash & Bank record of the association's Accounts, now 200.01; difference -0.01 | FOREIGN_CASH: 1 Cash & Bank movement(s) on the association's Accounts were not written by a levy payment or its cancellation
+    at Module.runAssocReconciliation (C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.service.ts:230:14)
+    at C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.b9.test.ts:279:18
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+[90mstdout[2m | src/areas/assoc/reconciliation.b9.test.ts[2m > [22m[2mA2 E-10: a mismatch is listed until it is resolved, by an attributed record pointing at a later MATCHED run[2m > [22m[2mlists the unresolved MISMATCH, refuses a resolution without a later MATCHED run, and records one with it
+[22m[39m[90m[20:16:52][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=ASSOC_RECONCILIATION_MISMATCH source=ASSOC_RECONCILIATION:id0084 error=AssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: CASH: books bank, every date, now 200.00 != Cash & Bank record of the association's Accounts, now 201.00; difference -1.00 | FOREIGN_CASH: 1 Cash & Bank movement(s) on the association's Accounts were not written by a levy payment or its cancellation[0m
+[31mAssocReconciliationMismatch: association as1 period 2026-01-01..2026-03-31: CASH: books bank, every date, now 200.00 != Cash & Bank record of the association's Accounts, now 201.00; difference -1.00 | FOREIGN_CASH: 1 Cash & Bank movement(s) on the association's Accounts were not written by a levy payment or its cancellation
+    at Module.runAssocReconciliation (C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.service.ts:230:14)
+    at C:\dev\wf2\apps\api\src\areas\assoc\reconciliation.b9.test.ts:333:17
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+ [32m✓[39m src/areas/assoc/reconciliation.b9.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 2354[2mms[22m[39m
+ [32m✓[39m src/architecture/money-writers.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 2078[2mms[22m[39m
+   [33m[2m✓[22m[39m control 1: the association's money has one writer, and now it is enforced[2m > [22mFAILS the same way for every one of the association's money models, not just the levy [33m 343[2mms[22m[39m
+[90mstdout[2m | src/areas/assoc/levy-payments.service.test.ts[2m > [22m[2mlevy payments: applied oldest due first, posted like a rent payment[2m > [22m[2ma gateway overpayment is recorded (the money is taken): the excess is Owner Credit, a liability, with the WAAFI_OVERPAYMENT row
+[22m[39m[90m[20:16:56][0m [41m[37m[1m ERROR [0m ❌ [31m[WAAFI_OVERPAYMENT] WP-REF-1: 350.00 taken for levy payment LRC-2026-00001, whose levies owed 300.00[0m
+[90m[20:16:56][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=WAAFI_OVERPAYMENT source=LEVY_GATEWAY_PAYMENT:WP-REF-1 error=OVERPAYMENT: WaafiPay took 350.00 for levy payment LRC-2026-00001, whose levies owed 300.00. The payment was recorded with the excess 50.00 held as Owner Credit (a liability). Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1.[0m
+[31mOVERPAYMENT: WaafiPay took 350.00 for levy payment LRC-2026-00001, whose levies owed 300.00. The payment was recorded with the excess 50.00 held as Owner Credit (a liability). Settle the excess outside the system or hold it as credit; do not use the in-system WaafiPay refund until Phase 1.
+    at Module.recordGatewayLevyPayment (C:\dev\wf2\apps\api\src\areas\assoc\levy-payments.service.ts:466:9)
+    at C:\dev\wf2\apps\api\src\areas\assoc\levy-payments.service.test.ts:205:17
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+[90mstdout[2m | src/areas/assoc/levy-payments.service.test.ts[2m > [22m[2mlevy payments: applied oldest due first, posted like a rent payment[2m > [22m[2ma gateway payment that cannot be posted writes the WAAFI_APPROVED_NOT_RECORDED row; a manual one is refused whole, with no row
+[22m[39m[90m[20:16:56][0m [41m[37m[1m ERROR [0m ❌ [31m[BOOKS_POSTING_FAILED] company=c1 operation=WAAFI_APPROVED_NOT_RECORDED source=LEVY_GATEWAY_PAYMENT:WP-REF-2 error=FINALIZE_FAILED: WaafiPay took 100.00 for a levy payment that could not be recorded: Cash & Bank Account not found or inactive. Nothing retries a levy payment: reconcile it with the provider by this gateway reference and, once the cause is fixed, record it by hand.[0m
+[31mFINALIZE_FAILED: WaafiPay took 100.00 for a levy payment that could not be recorded: Cash & Bank Account not found or inactive. Nothing retries a levy payment: reconcile it with the provider by this gateway reference and, once the cause is fixed, record it by hand.
+    at Module.recordGatewayLevyPayment (C:\dev\wf2\apps\api\src\areas\assoc\levy-payments.service.ts:447:9)
+    at C:\dev\wf2\apps\api\src\areas\assoc\levy-payments.service.test.ts:238:5
+    at file:///C:/dev/wf2/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20[0m
+
+ [32m✓[39m src/areas/assoc/levy-payments.service.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 1662[2mms[22m[39m
+ [32m✓[39m src/areas/sales/building-attachment-single-writer.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1270[2mms[22m[39m
+   [33m[2m✓[22m[39m SalesBuildingAttachment has one writer (Brief 16 item 4)[2m > [22mno other file writes it [33m 1262[2mms[22m[39m
+ [32m✓[39m src/architecture/brief11-s5-kernel.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1320[2mms[22m[39m
+   [33m[2m✓[22m[39m D2 (ARCH-REVIEW-S5): J-3 widened to the reviewer's rewrites of d3b[2m > [22mstill passes: a record read by key, a bound record, Reflect.get on a non-Prisma use, and the same code in a pm file [33m 822[2mms[22m[39m
+ [32m✓[39m src/areas/assoc/building-attachment-single-writer.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 2084[2mms[22m[39m
+   [33m[2m✓[22m[39m AssocBuildingAttachment, AssocSharedPart and AssocCommitteeMember have one writer (Brief 16 item 4)[2m > [22mno other file writes them [33m 2055[2mms[22m[39m
+ [32m✓[39m src/architecture/brief9-gu-kernel.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1427[2mms[22m[39m
+   [33m[2m✓[22m[39m J-3: no dynamic Prisma delegate in a kernel file[2m > [22mpasses on today's repository [33m 1206[2mms[22m[39m
+ [32m✓[39m src/services/financial/rent-postings.service.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 1064[2mms[22m[39m
+ [32m✓[39m src/areas/assoc/b11-r7.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 612[2mms[22m[39m
+ [32m✓[39m src/services/books/books-catch-up.service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 630[2mms[22m[39m
+ [32m✓[39m src/areas/pm/building-attachment-single-writer.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 2250[2mms[22m[39m
+   [33m[2m✓[22m[39m PmBuildingAttachment has one writer (Brief 16 item 4)[2m > [22mno other file writes it [33m 2240[2mms[22m[39m
+ [32m✓[39m src/architecture/detached-promises.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 80674[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mpasses on today's repository [33m 17391[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on `void f()` in a money service [33m 5135[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on a bare call of an async function that is not awaited: declared in the file, or imported by name [33m 18721[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on a promise left with only a `.catch`, on an unawaited Prisma write, and on an async listener [33m 14382[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on one more of a kind that is already listed (the count is the limit) [33m 5158[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mpasses what is awaited, returned, or collected [33m 5071[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on a stale entry: the listed site is gone [33m 5691[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on an entry with no basis, and on an entry listed twice [33m 4288[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mlists exactly the 40 sites in 30 entries; two write money: the books catch-up, and the cron tick that is not running [33m 4830[2mms[22m[39m
+ [32m✓[39m src/services/financial/payment-split.c5.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 640[2mms[22m[39m
+ [32m✓[39m src/architecture/unmapped-files.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 654[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 9 GU: every checked file maps to an area, is a composition root, or is on the shrink-only list[2m > [22mfails on a new unmapped file: the J-2 hop in src/types, a new util, a new report [33m 336[2mms[22m[39m
+ [32m✓[39m src/services/stock/stock-postings.service.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 421[2mms[22m[39m
+[90mstdout[2m | src/architecture/architecture.test.ts[2m > [22m[2mcode dependencies between areas[2m > [22m[2mchecks most production files; the rest are composition roots or not yet mapped
+[22m[39m[architecture] files: 786, mapped: 633 {"assoc":32,"billing":28,"core":111,"platform":122,"pm":135,"sales":26,"shop":15,"stock":25,"utility":32,"books":54,"hr":11,"kernel":42}, unmapped: 153 (composition roots: 101, not yet mapped: 52)
+
+ [32m✓[39m src/architecture/architecture.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 545[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 8 B: assoc code on disk reads only core and platform[2m > [22mevery model they touch and every file they import is assoc, core, platform, books or kernel (integration: ADR-041(c), ADR-009 levies post through books; the kernel split: every area reads the kernel) [33m 506[2mms[22m[39m
+ [32m✓[39m src/services/utility/bulk-utility-bill.service.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 301[2mms[22m[39m
+[90mstdout[2m | src/services/financial/supplier-utility.test.ts[2m > [22m[2ma Supplier's utility, like an Owner's rent[2m > [22m[2mS6-F1: the books' background catch-up runs the re-post through the catch-up port's beforeCatchUp, stamps the version and re-posts the Invoice
+[22m[39m[90m[20:17:29][0m [44m[37m[1m INFO [0m 📘 [34mSupplier utility re-post for c1: 1 Invoice(s), 0 Payment(s), 0 failed[0m
+
+[90mstdout[2m | src/services/financial/supplier-utility.test.ts[2m > [22m[2mBrief 18 (P21S7-F3): a Supplier or buying rate changed while the re-post runs is not lost[2m > [22m[2mthe change lands after the Invoice was re-posted and before the stamp: the stamp is refused, the next run re-posts with the new rate, and the Supplier's balance is right
+[22m[39m[90m[20:17:29][0m [44m[37m[1m INFO [0m 📘 [34mSupplier utility re-post for c1: a Utility Provider's Supplier or buying rate changed while it ran, or another run stamped first; not marked done by this run, it runs again on the next sync if still due[0m
+
+[90mstdout[2m | src/services/financial/supplier-utility.test.ts[2m > [22m[2mBrief 18 (P21S7-F3): a Supplier or buying rate changed while the re-post runs is not lost[2m > [22m[2mthe change lands after the re-post read the settings and before it re-posts the Invoice: the Invoice takes the new rate, the stamp is still refused, and the extra run changes nothing
+[22m[39m[90m[20:17:29][0m [44m[37m[1m INFO [0m 📘 [34mSupplier utility re-post for c1: a Utility Provider's Supplier or buying rate changed while it ran, or another run stamped first; not marked done by this run, it runs again on the next sync if still due[0m
+
+[90mstdout[2m | src/services/financial/supplier-utility.test.ts[2m > [22m[2mBrief 18 (P21S7-F3): a Supplier or buying rate changed while the re-post runs is not lost[2m > [22m[2mR4: the change lands while the stamp itself is being written: a write conflict, the stamp is run again and refused
+[22m[39m[90m[20:17:29][0m [44m[37m[1m INFO [0m 📘 [34mSupplier utility re-post for c1: a Utility Provider's Supplier or buying rate changed while it ran, or another run stamped first; not marked done by this run, it runs again on the next sync if still due[0m
+
+ [32m✓[39m src/services/financial/supplier-utility.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 643[2mms[22m[39m
+ [32m✓[39m src/services/hrm/advance-recovery-reaches-books.b23.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 241[2mms[22m[39m
+ [32m✓[39m src/services/hrm/advance-cancel-reaches-books.b23.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 189[2mms[22m[39m
+ [32m✓[39m src/services/books/association-book-guards.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 357[2mms[22m[39m
+ [32m✓[39m src/areas/pm/owner-charge-guard.b19.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 256[2mms[22m[39m
+ [32m✓[39m src/services/financial/deposit-settlement-reaches-books.b23.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 306[2mms[22m[39m
+ [32m✓[39m src/services/financial/refund-kept-reaches-books.b23.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 307[2mms[22m[39m
+ [32m✓[39m src/services/books/event-postings.service.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 328[2mms[22m[39m
+ [32m✓[39m src/services/books/opening-balances.service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 333[2mms[22m[39m
+ [32m✓[39m src/services/books/ports/ports.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 317[2mms[22m[39m
+[90mstdout[2m | src/services/financial/supplier-utility-repost-guard.b21.test.ts[2m > [22m[2mruling D: two processes may not re-post one Company's supplier bills at once[2m > [22m[2mtwo re-posts running at the same time leave the books exactly as one does
+[22m[39m[90m[20:17:44][0m [44m[37m[1m INFO [0m 📘 [34mSupplier utility re-post for c1: a Utility Provider's Supplier or buying rate changed while it ran, or another run stamped first; not marked done by this run, it runs again on the next sync if still due[0m
+
+ [32m✓[39m src/services/financial/supplier-utility-repost-guard.b21.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 381[2mms[22m[39m
+ [32m✓[39m src/services/owner-charge.b17.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 298[2mms[22m[39m
+ [32m✓[39m src/services/books/books.service.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 277[2mms[22m[39m
+ [32m✓[39m src/services/financial/cash-and-bank-rules.f2.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 212[2mms[22m[39m
+ [32m✓[39m src/services/shop/shop-sale.service.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 320[2mms[22m[39m
+ [32m✓[39m src/services/hrm/payroll-money.service.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m src/services/financial/payment-split.service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 275[2mms[22m[39m
+ [32m✓[39m src/services/financial/expense-money.service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 194[2mms[22m[39m
+ [32m✓[39m src/services/shop/shop-account.service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 269[2mms[22m[39m
+ [32m✓[39m src/services/books/account-opening.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 185[2mms[22m[39m
+ [32m✓[39m src/services/supplier/supplier-bill.service.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 195[2mms[22m[39m
+[90mstdout[2m | src/services/ruling-k.b21.test.ts[2m > [22m[2mruling K: the fee follows the role, the rent follows the lease[2m > [22m[2ma period wholly BEFORE the role: the owner is credited the rent in full and NO fee is taken
+[22m[39m[90m[20:17:55][0m [44m[37m[1m INFO [0m 📘 [34m[PM_ROLE] management fee on unit flat7 for PAYMENT pay1: taken on $0.00 of the rent, not all of it — the rest is for periods beginning before the unit's Property Management role began (ruling K). The owner is credited the rent in full.[0m
+
+[90mstdout[2m | src/services/ruling-k.b21.test.ts[2m > [22m[2mruling K: the fee follows the role, the rent follows the lease[2m > [22m[2ma period that STRADDLES the role's first day takes no fee — named, because it is the one real question
+[22m[39m[90m[20:17:55][0m [44m[37m[1m INFO [0m 📘 [34m[PM_ROLE] management fee on unit flat7 for PAYMENT pay1: taken on $0.00 of the rent, not all of it — the rest is for periods beginning before the unit's Property Management role began (ruling K). The owner is credited the rent in full.[0m
+
+[90mstdout[2m | src/services/ruling-k.b21.test.ts[2m > [22m[2mruling K: the fee follows the role, the rent follows the lease[2m > [22m[2mback rent and the current month on ONE invoice: the fee is taken on the managed months only
+[22m[39m[90m[20:17:55][0m [44m[37m[1m INFO [0m 📘 [34m[PM_ROLE] management fee on unit flat7 for PAYMENT payBack: taken on $400.00 of the rent, not all of it — the rest is for periods beginning before the unit's Property Management role began (ruling K). The owner is credited the rent in full.[0m
+
+[90mstdout[2m | src/services/ruling-k.b21.test.ts[2m > [22m[2mruling K: the fee follows the role, the rent follows the lease[2m > [22m[2mthe additional fees of the mandate follow the same rule as the service fee
+[22m[39m[90m[20:17:55][0m [44m[37m[1m INFO [0m 📘 [34m[PM_ROLE] management fee on unit flat7 for PAYMENT payB: taken on $0.00 of the rent, not all of it — the rest is for periods beginning before the unit's Property Management role began (ruling K). The owner is credited the rent in full.[0m
+
+[90mstdout[2m | src/services/ruling-k.b21.test.ts[2m > [22m[2mruling K: the fee follows the role, the rent follows the lease[2m > [22m[2mwhat it returns is what it wrote: the figure the books are given is the fee actually taken
+[22m[39m[90m[20:17:55][0m [44m[37m[1m INFO [0m 📘 [34m[PM_ROLE] management fee on unit flat7 for PAYMENT pay1: taken on $0.00 of the rent, not all of it — the rest is for periods beginning before the unit's Property Management role began (ruling K). The owner is credited the rent in full.[0m
+
+[90mstdout[2m | src/services/ruling-k.b21.test.ts[2m > [22m[2mruling K: the fee follows the role, the rent follows the lease[2m > [22m[2mthe reason is written on the row a statement shows, not only in a log
+[22m[39m[90m[20:17:55][0m [44m[37m[1m INFO [0m 📘 [34m[PM_ROLE] management fee on unit flat7 for PAYMENT payNote: taken on $0.00 of the rent, not all of it — the rest is for periods beginning before the unit's Property Management role began (ruling K). The owner is credited the rent in full.[0m
+
+[90mstdout[2m | src/services/ruling-k.b21.test.ts[2m > [22m[2mruling K, end to end: an invoice for days before the role, paid[2m > [22m[2ma period before the role: the payment writes the rent and NO fee row
+[22m[39m[90m[20:17:55][0m [44m[37m[1m INFO [0m 📘 [34m[PM_ROLE] management fee on unit flat7 for FINANCIAL_PAYMENT pk1: taken on $0.00 of the rent, not all of it — the rest is for periods beginning before the unit's Property Management role began (ruling K). The owner is credited the rent in full.[0m
+
+ [32m✓[39m src/services/ruling-k.b21.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 159[2mms[22m[39m
+ [32m✓[39m src/services/stock/stock.service.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 194[2mms[22m[39m
+ [32m✓[39m src/services/financial/owner-money.service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 180[2mms[22m[39m
+ [32m✓[39m src/services/books/manual-journal.service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m src/services/financial/expense-delete.service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 148[2mms[22m[39m
+ [32m✓[39m src/services/stock/supply-usage.b17.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 165[2mms[22m[39m
+ [32m✓[39m src/services/financial/deposit-settlement.service.known-bugs.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 108[2mms[22m[39m
+ [32m✓[39m src/services/financial/cash-and-bank-posting.service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 98[2mms[22m[39m
+ [32m✓[39m src/services/stock/supply-usage.service.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m src/services/books/books.service.known-bugs.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 102[2mms[22m[39m
+ [32m✓[39m src/services/financial/association-account-pickers.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/architecture/brief17-p21-slice7.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 288[2mms[22m[39m
+ [32m✓[39m src/areas/core/building-role.service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/services/stock/legacy-stock-opening.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m src/areas/core/building-role-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/services/financial/cash-and-bank-rules.test.ts [2m([22m[2m39 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/areas/core/building-roles.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/areas/core/building-roles.f2.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m64 passed[39m[22m[90m (64)[39m
+[2m      Tests [22m [1m[32m694 passed[39m[22m[90m (694)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 23:15:53
+[2m   Duration [22m 137.78s[2m (transform 21.18s, setup 2.73s, collect 154.55s, tests 175.05s, environment 54ms, prepare 31.05s)[22m
+
+JSON report written to C:/dev/wf2/docs/docs/findings/P3-F2-pg-money-concurrency/review-1/targeted-rerun/vitest.json

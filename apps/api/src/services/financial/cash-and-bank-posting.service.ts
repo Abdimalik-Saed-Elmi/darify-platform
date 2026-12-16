@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { usePostgres } from "@/lib/db-provider";
 import {
   balanceDelta,
   CASH_AND_BANK_REFERENCE,
@@ -218,16 +219,43 @@ export async function postOpeningBalance(
   return { transactionId: row.id, balance: updated.balance };
 }
 
-export type TransactionRunner = {
-  $transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T>;
+/** Prisma's interactive-transaction options, as far as a runner is given them. */
+export type TransactionOptions = {
+  isolationLevel?: "ReadUncommitted" | "ReadCommitted" | "RepeatableRead" | "Serializable";
+  maxWait?: number;
+  timeout?: number;
 };
+
+export type TransactionRunner = {
+  $transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>, options?: TransactionOptions): Promise<T>;
+};
+
+/**
+ * F2 (owner ruling 2, 16 Dec 2026: "two money transactions colliding on PostgreSQL are resolved as on MongoDB:
+ * one is retried, never last-writer-wins"). ON POSTGRESQL ONLY, and only in this runner (and
+ * withStockTransaction, which is this runner), a transaction runs at REPEATABLE READ.
+ *
+ * MongoDB runs a transaction on a snapshot and aborts the second of two transactions that write one document
+ * (a write conflict, P2034); this runner re-runs it, and the re-run reads what the first committed. PostgreSQL's
+ * default, READ COMMITTED, does neither: the second transaction waits for the first's row lock and then carries
+ * on with what it had read before. Measured (docs/docs/findings/P3-F2-pg-money-concurrency): two payments on one
+ * Invoice both passed `assertNotOverpaid` and both committed (200 paid on a 100 Invoice, the Invoice's paidAmount
+ * left at 100). At REPEATABLE READ PostgreSQL also reads on a snapshot and refuses the second writer of a row
+ * changed since it (SQLSTATE 40001, which Prisma 6.12 reports as P2034, measured): MongoDB's write conflict, so the
+ * loop below does on PostgreSQL what it does on MongoDB. Never set globally: every other transaction and every
+ * read outside one keeps READ COMMITTED. Only the isolation level is passed: Prisma's maxWait and timeout stay its
+ * defaults, as they are today. On MongoDB the call is exactly what it was, with no options.
+ */
+const POSTGRES_MONEY_TRANSACTION: TransactionOptions = { isolationLevel: "RepeatableRead" };
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * Run `work` (business record + postCashAndBank) in one database transaction,
- * re-running it when MongoDB aborts it for a write conflict with a concurrent
- * posting. `work` must do nothing outside `tx` that cannot be repeated.
+ * re-running it when the database aborts it for a write conflict with a concurrent
+ * posting (MongoDB's write conflict; on PostgreSQL a serialization failure or a
+ * deadlock), at most `maxAttempts` times in all. `work` must do nothing outside `tx`
+ * that cannot be repeated.
  */
 export async function withCashAndBankTransaction<T>(
   work: (tx: Prisma.TransactionClient) => Promise<T>,
@@ -237,7 +265,7 @@ export async function withCashAndBankTransaction<T>(
   const maxAttempts = options.maxAttempts ?? 5;
   for (let attempt = 1; ; attempt++) {
     try {
-      return await client.$transaction(work);
+      return await (usePostgres ? client.$transaction(work, POSTGRES_MONEY_TRANSACTION) : client.$transaction(work));
     } catch (err) {
       if (attempt >= maxAttempts || !isRetryableWriteConflict(err)) throw err;
       await sleep(Math.random() * 20 * attempt);

@@ -1,0 +1,12 @@
+{
+  "releasedBecause": "B waits on a lock",
+  "a": true,
+  "b": {
+    "name": "PrismaClientKnownRequestError",
+    "code": "P2034",
+    "meta": {
+      "modelName": "Account"
+    },
+    "message": "→ 108   const bump = (tx: import(\"@prisma/client\").Prisma.TransactionClient) => tx.account.update( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+  }
+}

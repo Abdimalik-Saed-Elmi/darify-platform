@@ -1,0 +1,94 @@
+{
+  "slice": "P3 F2 - PostgreSQL money concurrency",
+  "ruling": "Owner ruling 2, approved 16 Dec 2026 (RUN.md): two money transactions colliding on PostgreSQL are resolved as on MongoDB - one is retried, never last-writer-wins. Measured first.",
+  "verdict": "PASS for what is listed under proven; see notProven",
+  "branch": "p3/f2-pg-money-concurrency",
+  "base": "origin/main 0481599b (F1 #196 merged in: migration 0005 is in every schema these tests build)",
+  "commits": {
+    "8e94ae9a": "the race tests and harness, no fix (measure-0-first-run is their run here)",
+    "b0b53772": "the fix",
+    "9298c2d5": "isOpenSlotConflict spelled in core (architecture.test.ts refused core importing lib/unique-violation.ts)",
+    "8142a1c2": "unit tests + evidence; the golden master ran here"
+  },
+  "harness": "apps/api/src/test-support/pg-race.ts: each suite builds its own schema from migrations-postgres 0001-0005 (no foreign keys) in the scratch database LEDGER_TOTALS_PG_URL names; side A is held after its transaction's work, uncommitted, until side B is seen in pg_stat_activity waiting on a lock in that schema (every forced race recorded releasedBecause = 'B waits on a lock'); every transaction attempt per side is counted and each error kept. Verdicts are vitest JSON reporter results; measure/*.json is the evidence of what happened.",
+  "measuredBeforeFix": {
+    "run": "measure-0-first-run (vitest.json: 12 passed, 15 failed of 27; exit 1)",
+    "prismaReporting": {
+      "serializationFailure40001": "PrismaClientKnownRequestError code P2034, meta {modelName}, 'Transaction failed due to a write conflict or a deadlock' (measure/probe-serialization-failure.json) - already recognised by isRetryableWriteConflict",
+      "deadlock40P01": "PrismaClientUnknownRequestError with NO code; the message carries PostgresError { code: \"40P01\", message: \"deadlock detected\" } (measure/probe-deadlock.json) - NOT recognised, so never retried"
+    },
+    "races": {
+      "twoPaymentsOneInvoice_twoAccounts_typedReceipts": "DOUBLE-SPEND: both 201; 2 Payments summing 200 on a 100 Invoice; 200 in the Accounts; the Invoice says paid_amount 100 / PAID (lost update)",
+      "twoPaymentsOneInvoice_oneAccount_counterReceipts": "correct (201 + 400 overpaid), 1 attempt each: the receipt counter's row lock serialised them under READ COMMITTED",
+      "twoCreditsOneAccount": "correct (balance 150; balanceAfter 100 then 150), B not re-run",
+      "twoDebitsRequireFunds": "correct (one refused 'Insufficient balance', balance 20), B not re-run",
+      "nextDocumentNumber": "correct (2 and 3, counter 3; the counter was pre-created at 1), B not re-run",
+      "allocateSaleNumber": "correct (POS-00001, POS-00002), B not re-run",
+      "unitLettingGuard": "correct (one marker row) by the guard's lock, B not re-run",
+      "booksRepostGuard": "correct (one marker row) by the guard's lock, B not re-run",
+      "pmBuildingAttachment": "WRONG ANSWER: the loser threw a raw P2002 (target [company_id, building_id, open_slot]) - a 500, not ALREADY_ATTACHED; the rows were right (1 period, 1 set of per-unit rows)",
+      "salesBuildingAttachment": "same as pm",
+      "cancelBillTwin": "correct (conditional write): 4/4",
+      "utilityBillReminderTwin": "correct (conditional write): 7/7",
+      "levyRunVsCancellationTwin": "NOT MEASURABLE: runLevyRun fails on PostgreSQL before any race with PrismaClientValidationError 'Unknown argument isSet' (levy-run.service.ts:264, the inline isSet owned by M21). The twin is kept as levy-run-cancel-race.postgres.test.ts.txt for M21; it is not in the suite."
+    }
+  },
+  "fix": {
+    "isolation": "withCashAndBankTransaction (and withStockTransaction, which is it) passes { isolationLevel: 'RepeatableRead' } to $transaction on PostgreSQL only (usePostgres). On MongoDB the call is client.$transaction(work), one argument, as before. Nothing global; maxWait/timeout stay Prisma's defaults as today.",
+    "retryRule": "isRetryableWriteConflict: on PostgreSQL only, also a message naming 40P01/'deadlock detected' or 40001/'could not serialize access'. MongoDB branch unchanged. Retries stay bounded by maxAttempts (default 5).",
+    "openSlot": "isOpenSlotConflict also accepts a P2002 whose target array holds 'open_slot' (PostgreSQL). MongoDB's target is the index name (a string), matched by the unchanged test above it."
+  },
+  "afterFix": {
+    "races": "after-fix/run-1..5 at b0b53772: 25/25 each, exit 0 (5 runs); after-fix-9298c2d5-attachments/run-1..5: the two attachment suites 4/4 each after the core respelling",
+    "shape": "every forced race now ends as on MongoDB: B's first attempt fails P2034 and the runner re-runs it (attempts A 1, B 2); the typed-receipt payment race is 201 + 400 'This would pay 200.00 of water ...', 1 Payment, Invoice 100/0/PAID, 100 in the Accounts; attachment losers are ALREADY_ATTACHED"
+  },
+  "plants": {
+    "how": "applied by anchor, run all six suites, reverted with git checkout; plants/<id>/revert.json records planted, reverted and HEAD blob hashes (revertedByHash true for all)",
+    "P1-no-isolation-level": "8 red: both payment races, two account races, both numbering races, both guard races (P3-F2 headline: the typed-receipt payment double-spend returns)",
+    "P2-no-deadlock-recognition": "1 red: the deadlock probe",
+    "P3-no-snake-case-open-slot": "4 red: both attachment suites, both cases (re-run at 9298c2d5; the b0b53772 run is kept as .superseded)",
+    "P4-cancel-route-unconditional": "1 red: cancel-bill twin, mark-paid between check and write",
+    "P5-mark-sent-unconditional": "2 red: reminder twin, cancel and mark-paid landing while the message is out",
+    "neverRed": "controls and sequential cases (cancel-bill control/already-paid/404; reminder control and the three 'after the check, before the first message' cases, guarded by the re-read, not by a plant here) and the serialization-failure probe (a measurement of Prisma)"
+  },
+  "unitAndStatic": {
+    "tsc": "apps/api tsc --noEmit exit 0 at 9298c2d5 (targeted/tsc-exit.txt)",
+    "targeted": "66 files (every unit test importing cash-and-bank-rules, cash-and-bank-posting.service, building-roles or stock.service, all src/architecture tests, and the two new *.f2.test.ts): 693/693, exit 0 (targeted/vitest.json). targeted-first-b0b53772 is the run that found the core->platform import (692/693).",
+    "newUnitTests": "cash-and-bank-rules.f2.test.ts (rule per engine; runner passes RepeatableRead on PostgreSQL and no options on MongoDB; retries bounded), building-roles.f2.test.ts"
+  },
+  "goldenMaster": {
+    "head": "8142a1c2",
+    "mongoArm": "exit 0 (golden-master/mongo-arm.log); harness mongod on 127.0.0.1:27117 started by this run (nothing listened before) and stopped (mongo-down.log)",
+    "postgresArm": "exit 0 (golden-master/postgres-arm.log); its 'raw DDL 0002-0004' line is run.ts's fixed log string - apply-raw-ddl.js lists 0005 since #196",
+    "judgedCompare": "exit 0, 31/31 files identical, golden master verdict PASS, 0 differ, against expected-differences-postgres.json (0 entries) (golden-master/compare.log)"
+  },
+  "notProven": [
+    "The levy-run vs budget-cancellation race on PostgreSQL: not run at all (runLevyRun fails earlier on PostgreSQL, M21). By reading the code, under READ COMMITTED the run-held interleaving would let both commit (the cancellation's deleteMany re-evaluates on the run's committed rows); REPEATABLE READ should refuse it as MongoDB does. Neither is measured.",
+    "MongoDB itself was not re-run for any race: no *.mongo.test.ts was run (no replica-set test mongod). MongoDB is argued unchanged by the code (every change branches on usePostgres or only adds a PostgreSQL-only shape), by the unit tests of the call and the rule on MongoDB, and by the golden master's MongoDB arm. The new races' MongoDB answers asserted here are the ones the code documents, not re-measured on MongoDB.",
+    "The unit-letting and re-post guards are proven at the guard (claim + an in-transaction check-then-write behind it, through the real runner), not end to end through createReservation, the Lease writers or repostSupplierUtilities.",
+    "Numbering is proven at nextDocumentNumber and allocateSaleNumber in the real runners, not through a full sale or receipt route; the payment race goes through the real POST handler, without the books (no Books Start Date, no onCashAndBankPosted hooks registered, water-only Invoice so no owner credit).",
+    "Only withCashAndBankTransaction/withStockTransaction changed isolation. Every other prisma.$transaction (Lease writers, owner-invoice, building-door, sales, etc.) stays READ COMMITTED; their races were not measured, except the building attachments (unique index).",
+    "UNPROTECTED AND UNMEASURED ON EITHER ENGINE - the Owner Ledger chain (follow-up for the owner-money slice, M06/M07). REPEATABLE READ, like MongoDB's snapshot isolation, refuses only a second writer of a COMMON row, and these write none: (1) postOwnerLedgerEntry (owner-ledger.service.ts:88-104) reads the Owner's last runningBalance and inserts a new row, so two concurrent entries for one Owner on different Accounts can both commit with a stale runningBalance; (2) the payout sufficiency check runs outside the transaction (OwnerFinanceController.ts:410, getOwnerBalance then the refusal), so two concurrent payouts can overdraw an Owner; (3) the same class at owner-invoice.service.ts:972 (an owner invoice paid from OWNER_BALANCE checks getOwnerBalance and writes no common row). Serializable was not evaluated.",
+    "UNMEASURED HYPOTHESIS for the owner-charges slice: ensureUnitLettingGuard called with a transaction (find, create, catch the duplicate) under REPEATABLE READ could turn a first-use collision into an aborted transaction - after a failed statement PostgreSQL answers 25P02 (current transaction is aborted) to the next one, a 500 rather than a retry. Not run.",
+    "A real deadlock inside the money runner was not produced; the deadlock shape is measured on two raw writers, and the runner's retry of it is proven only by the unit test with that shape.",
+    "Abort rate and latency under real load were not measured.",
+    "Two concurrent typed receipt numbers that are EQUAL are F1's 0005 unique index, not this slice."
+  ],
+  "housekeeping": {
+    "scratchDatabase": "f2_races: the coordinator dropped it after sukaan-pg exited (137) following the first golden master. Review round 1 re-created it for its run and dropped it again at the end (review-1/).",
+    "scratchFiles": "C:/Users/hp/AppData/Local/Temp/claude/s/599182558125/scratchpad/f2-work (f2- prefixed scripts)"
+  },
+  "reviewRound1": {
+    "review": "Fable on #199 at d7845ca7: MERGE-WITH-FIXES",
+    "fix": "isRetryableWriteConflict on PostgreSQL matches only /PostgresError \\{ code: \"(40P01|40001)\"/ - the measured shape (after-fix/run-1/measure/probe-deadlock.json carries PostgresError { code: \"40P01\" ...). The looser /\\b40001\\b|deadlock detected|.../ would have retried business refusals such as 'This would pay 40001.00 of water' or 'Insufficient balance in Bank 40001' five times before their 400.",
+    "tests": "cash-and-bank-rules.f2.test.ts: those messages (and INV-40001, amount: 40001 / 40P01) are not retryable on PostgreSQL",
+    "evidence": "review-1/: targeted unit tests, the six PostgreSQL suites once, plant P2 red and reverted by hash",
+    "results": {
+      "head": "6079f453d12361c5971d973c88a37dd7744c20a3",
+      "sixPostgresSuitesOnce": "25/25 passed, success true (review-1/suites/vitest.json)",
+      "plantP2": "isRetryableWriteConflict's PostgreSQL line removed: 1 test red (the deadlock probe: 'the loser's error is recognised as a retryable write conflict'), 24 passed; reverted by hash (review-1/plants/P2-no-deadlock-recognition/revert.json)",
+      "targetedUnitTests": "64 files, 694/694 passed, success true in the JSON, in two runs (review-1/targeted, review-1/targeted-rerun). Both runs exited 1, and that exit is NOT a test verdict: the default reporter (targeted-rerun/vitest.stderr.txt) names it as one unhandled harness error, '[vitest-worker]: Timeout calling \"onTaskUpdate\"', on a machine with free RAM near the 3500 MB floor. The run before the review (targeted/) exited 0 on the same file list. The PR's CI run is the suite proof.",
+      "scratchDb": "f2_races created for this run and dropped after it (log: create ok, drop ok)"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "a": {
+    "ok": true,
+    "value": "2"
+  },
+  "b": {
+    "ok": true,
+    "value": "3"
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "DocumentNumberCounter"
+        },
+        "message": "→ 73   const { lastNumber } = await db.documentNumberCounter.update( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "counter": [
+    {
+      "last_number": 3
+    }
+  ]
+}
