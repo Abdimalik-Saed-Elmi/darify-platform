@@ -20,3 +20,10 @@ manager-bulk
 manager-delete
 manager-post
 manager-put
+plans-features-put
+plans-post
+plans-put
+pm-post-admin
+pm-put-admin
+promo-post
+promo-put

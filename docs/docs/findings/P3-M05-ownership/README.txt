@@ -64,8 +64,12 @@ HEAD: branch p3/207-ownership. origin/main 70f88b6e (#206 tenants) merged before
   (MODULE_MOUNT_SEGMENTS owners + tenants), gateway fall-through and pm-characterisation lists - main's entries first;
   observations.json three-way merged by key (130 keys, no clash). Pin merge: translation-added.json (main's
   nameFolded wording plus UnitLettingGuard), inventory.json regenerated.
-  M01 (#209) and M25 touch STEP_REGISTRY, bindings.ts, APPENDED_BINDERS, translation-added.json and writesRunOfRecord
-  too: whichever merges second rebases those lists.
+  MERGE OF MAIN AFTER #209 (M01) AND #213 (M25), 7ed66f6c - this slice merged second, so it rebased the lists, main's
+  entries first: STEP_REGISTRY/STEP_LOADERS (06-c1 then 07-o1-h1), APPENDED_BINDERS, suite-shards.js, translation-added,
+  opaque-ids (both notes), module.ts carve-outs and mount segments, observe.ts (OWNERSHIP at order 8000), observations.json
+  three-way by key (162 keys, no clash), owner-ruled-differences.json; route-inventory, inventory and reach regenerated.
+  (Was: M01 (#209) and M25 touch STEP_REGISTRY, bindings.ts, APPENDED_BINDERS, translation-added.json and writesRunOfRecord
+  too: whichever merges second rebases those lists.)
 
 HEAD RUNS STOPPED BEFORE THE RUN OF RECORD (both stopped by their recorded PIDs, p202_m05 dropped):
   371e15a2  fee-put-admin run 1 PASS, run 2 FAIL: pm_unit_letting_guards is not in model-set.txt, so the lane's re-load
@@ -101,8 +105,10 @@ RESULTS AT HEAD (pin 6bb5e48d, tag p3-pin/ownership/2026-12-17; head of the comp
   (c) ruling 6's two entries (percentage-above-100, percentage-just-above-100) measured by ruled-writes.ts --write from
       run 1 (d4d09fec), their ruling text put in the judge's format (433cd6c5); JUDGE_ONLY=1 at 433cd6c5: run 1 and
       run 2 PASS - identical 737, owner-ruled 92, unexplained 0; judge plants unexplained, stale, changed and no-ruling
-      each exit 1 and named in both runs (judge-plants.json). writesRunOfRecord points here; judge-runs/ carries
-      P3-06's committed runs and this slice's fee-put-admin.
+      each exit 1 and named in both runs (judge-plants.json). After merging main (#209, #213) the judge was re-run at
+      the merge 7ed66f6c over M01's final-r11 runs (which hold M25's and P3-06..P3-02's) plus this slice's: run 1 and run 2
+      PASS - identical 943, owner-ruled 101, unexplained 0; the four judge plants red again. judge-runs/ carries
+      those committed runs and this slice's fee-put-admin. writesRunOfRecord points here.
   (d) golden-master-pin/ 35/35 identical; at head: the PR's CI golden-master job.
   (e) real-PostgreSQL tests 10/10 at head; targeted vitest 313 passed, 0 failed.
   (f) plants at 0dc3e859 (plants/plants.jsonl), each landed, red and reverted to the committed blob:
