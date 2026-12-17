@@ -228,7 +228,8 @@ jobs:
       - name: Run the lane (the verdict is as-run.sh's exit code, recorded in lane.json)
         id: run
         run: |
-          set -uo pipefail
+          # GitHub runs this as `bash -e`: +e, so a FAIL from as-run.sh is recorded in lane.json, not a step abort.
+          set +e -uo pipefail
           OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
           started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; t0="$(date +%s)"
           ONLY="$LANE" RUNS="$RUNS" PIN_SHA="$PIN_SHA" SKIP_JUDGE=1 \
