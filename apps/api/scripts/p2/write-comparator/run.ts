@@ -670,7 +670,7 @@ async function main() {
     for (const arm of ARMS) {
       const delta = deltaOf(before[arm], after[arm]);
       const inserted = Object.fromEntries(Object.entries(delta.declared).map(([m, d]) => [m, d.inserted]));
-      nameNewRows(inserted, file.naturalKeys, ids[arm]);
+      nameNewRows(inserted, file.naturalKeys, ids[arm], Object.fromEntries(DECLARED.map((m) => [m, SHAPES[m]?.clockFields ?? []])));
       obs[arm] = { responses: responses[arm], delta, window: { from, to } };
     }
     for (const u of undo.reverse()) await u();
