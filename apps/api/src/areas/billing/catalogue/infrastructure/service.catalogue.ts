@@ -14,6 +14,7 @@ import {
   unretirePlan,
   updatePlanIdentity,
   upsertFeatureDefinition,
+  PlanRuleError,
 } from "@/services/subscription-plan.service";
 import {
   applyPromoDiscount,
@@ -22,24 +23,41 @@ import {
   getPromoCodeUsages,
   listPromoCodes,
   updatePromoCode,
+  PromoCodeError,
 } from "@/services/promo-code.service";
-import type { CatalogueAuditTrail, PlanCatalogue, PromoCodeCatalogue } from "../application/catalogue";
+import { CatalogueRuleError, type CatalogueAuditTrail, type PlanCatalogue, type PromoCodeCatalogue } from "../application/catalogue";
+
+/**
+ * The service function as it is, its rule error translated: a PlanRuleError keeps its status and code, a PromoCodeError
+ * is the 400 with its code that PromoCodesController answered (ADR-057: presentation never reaches the services).
+ */
+const translated =
+  <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+  async (...args: A): Promise<R> => {
+    try {
+      return await fn(...args);
+    } catch (error) {
+      if (error instanceof PlanRuleError) throw new CatalogueRuleError(error.message, error.statusCode, error.code);
+      if (error instanceof PromoCodeError) throw new CatalogueRuleError(error.message, 400, error.code);
+      throw error;
+    }
+  };
 
 /** #204: the plan ports ARE the service functions PlansController called; one read is new (the FK ruling). */
 @Injectable()
 export class ServicePlanCatalogue implements PlanCatalogue {
-  listWithMatrix = listPlansWithMatrix;
-  listForSale = listSellablePlans;
-  get = getPlan;
-  create = createPlan;
-  updateIdentity = updatePlanIdentity;
-  changePricing = changePlanPricing;
-  moveVersion = movePlanVersion;
-  retire = retirePlan;
-  unretire = unretirePlan;
-  upsertFeatureDefinition = upsertFeatureDefinition;
-  removeFeatureDefinition = removeFeatureDefinition;
-  replaceFeatures = bulkUpdatePlanFeatures;
+  listWithMatrix = translated(listPlansWithMatrix);
+  listForSale = translated(listSellablePlans);
+  get = translated(getPlan);
+  create = translated(createPlan);
+  updateIdentity = translated(updatePlanIdentity);
+  changePricing = translated(changePlanPricing);
+  moveVersion = translated(movePlanVersion);
+  retire = translated(retirePlan);
+  unretire = translated(unretirePlan);
+  upsertFeatureDefinition = translated(upsertFeatureDefinition);
+  removeFeatureDefinition = translated(removeFeatureDefinition);
+  replaceFeatures = translated(bulkUpdatePlanFeatures);
 
   async definedFeatureKeys(keys: string[]): Promise<Set<string>> {
     if (!keys.length) return new Set();
@@ -51,12 +69,12 @@ export class ServicePlanCatalogue implements PlanCatalogue {
 /** #204: the promo-code ports ARE the service functions PromoCodesController called; `find` is new (ruling 6). */
 @Injectable()
 export class ServicePromoCodeCatalogue implements PromoCodeCatalogue {
-  list = listPromoCodes;
-  create = createPromoCode;
-  update = updatePromoCode;
-  deactivate = deactivatePromoCode;
-  preview = applyPromoDiscount;
-  usages = getPromoCodeUsages;
+  list = translated(listPromoCodes);
+  create = translated(createPromoCode);
+  update = translated(updatePromoCode);
+  deactivate = translated(deactivatePromoCode);
+  preview = translated(applyPromoDiscount);
+  usages = translated(getPromoCodeUsages);
 
   async find(id: string): Promise<{ discountType: string; discountValue: number } | null> {
     try {

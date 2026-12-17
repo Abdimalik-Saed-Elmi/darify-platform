@@ -1,6 +1,5 @@
 import { Controller, Delete, Get, Inject, Post, Put, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { PlanRuleError } from "@/services/subscription-plan.service";
 import {
   bulkPlanFeaturesSchema,
   changePricingSchema,
@@ -10,7 +9,7 @@ import {
   updateFeatureDefSchema,
   updatePlanSchema,
 } from "@/validation/global/subscription/SubscriptionValidation";
-import { CATALOGUE_AUDIT_TRAIL, PLAN_CATALOGUE, type CatalogueAuditTrail, type PlanCatalogue } from "../application/catalogue";
+import { CATALOGUE_AUDIT_TRAIL, CatalogueRuleError, PLAN_CATALOGUE, type CatalogueAuditTrail, type PlanCatalogue } from "../application/catalogue";
 import {
   FEATURE_BY_KEY_ROUTE,
   FEATURES_ROUTE,
@@ -31,7 +30,7 @@ type GuardedRequest = Request & { user?: { id?: string } };
  * handler started (PlansController.ts at the pinned ref) and answers what it answered:
  *
  *   the request schema refuses   -> 400 { success:false, error: <zod fieldErrors> }
- *   a plan rule refuses          -> its status { success:false, error, code }   (PlanRuleError)
+ *   a plan rule refuses          -> its status { success:false, error, code }   (PlanRuleError, as CatalogueRuleError)
  *   written / read               -> 201 / 200 { success:true, data }
  *   anything else - a failing audit write after the row included -> 500 { success:false, error: <the handler's words> }
  *
@@ -273,7 +272,7 @@ const actor = (req: GuardedRequest) => req.user?.id ?? null;
 const auditContext = (req: GuardedRequest) => ({ userId: actor(req) ?? undefined, ipAddress: req.socket?.remoteAddress, userAgent: req.get?.("user-agent") });
 
 function fail(res: Response, error: unknown, fallback: string): void {
-  if (error instanceof PlanRuleError) {
+  if (error instanceof CatalogueRuleError) {
     res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
     return;
   }

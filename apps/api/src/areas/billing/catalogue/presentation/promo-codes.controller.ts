@@ -1,8 +1,7 @@
 import { Controller, Delete, Get, Inject, Post, Put, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { PromoCodeError } from "@/services/promo-code.service";
 import { applyPromoSchema, createPromoCodeSchema, updatePromoCodeSchema } from "@/validation/global/subscription/SubscriptionValidation";
-import { PERCENTAGE_TOO_LARGE, PROMO_CODE_CATALOGUE, percentageTooLarge, type PromoCodeCatalogue } from "../application/catalogue";
+import { CatalogueRuleError, PERCENTAGE_TOO_LARGE, PROMO_CODE_CATALOGUE, percentageTooLarge, type PromoCodeCatalogue } from "../application/catalogue";
 import { PROMO_CODE_APPLY_ROUTE, PROMO_CODE_BY_ID_ROUTE, PROMO_CODE_USAGES_ROUTE, PROMO_CODES_ROUTE } from "./catalogue.routes";
 
 /**
@@ -11,7 +10,7 @@ import { PROMO_CODE_APPLY_ROUTE, PROMO_CODE_BY_ID_ROUTE, PROMO_CODE_USAGES_ROUTE
  *
  *   the request schema refuses          -> 400 { success:false, error: <zod fieldErrors> }
  *   a write throws, whatever it is      -> 400 { success:false, error: <its message> }
- *   the preview refuses                 -> 400 { success:false, error, code }   (PromoCodeError)
+ *   the preview refuses                 -> 400 { success:false, error, code }   (PromoCodeError, as CatalogueRuleError)
  *   a read throws                       -> 500 { success:false, error: <the handler's words> }
  *
  * and ONE answer the owner ruled differently (ruling 6, batch 2, 17 Dec): a code that would be a percentage over 100 -
@@ -95,7 +94,7 @@ export class PromoCodesController {
       const data = await this.promos.preview({ promoCodeId: req.params.id, companyId: parsed.data.companyId, amount: parsed.data.amount });
       res.status(200).json({ success: true, data });
     } catch (error) {
-      if (error instanceof PromoCodeError) {
+      if (error instanceof CatalogueRuleError) {
         res.status(400).json({ success: false, error: error.message, code: error.code });
         return;
       }
