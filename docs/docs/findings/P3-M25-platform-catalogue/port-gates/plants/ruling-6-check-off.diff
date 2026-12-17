@@ -1,0 +1,11 @@
+diff --git a/apps/api/src/areas/billing/catalogue/application/catalogue.ts b/apps/api/src/areas/billing/catalogue/application/catalogue.ts
+index 868d6e5e..b759ba46 100644
+--- a/apps/api/src/areas/billing/catalogue/application/catalogue.ts
++++ b/apps/api/src/areas/billing/catalogue/application/catalogue.ts
+@@ -63,5 +63,5 @@ export type CatalogueAuditTrail = (entry: {
+ 
+ /** Ruling 6: the CHECK promo_code_discount_value_agrees_with_discount_type (0002): a percentage is 0..100. */
+ export const percentageTooLarge = (discountType: string | undefined, discountValue: number | undefined) =>
+-  discountType === "PERCENTAGE" && typeof discountValue === "number" && discountValue > 100;
++  discountType === "PERCENTAGE" && typeof discountValue === "number" && discountValue > 1000;
+ export const PERCENTAGE_TOO_LARGE = "A percentage discount cannot be more than 100";

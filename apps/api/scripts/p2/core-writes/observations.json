@@ -6032,6 +6032,484 @@
       ],
       "outboundCallsRefused": []
     },
+    "POST /api/v1/global/plans": {
+      "order": 6001,
+      "as": "global",
+      "request": {
+        "name": "M25 Observed",
+        "monthlyPrice": 50,
+        "setupPrice": 100,
+        "pricePerExtraBuilding": 10,
+        "maxBuildings": 2,
+        "maxStaffUsers": 5
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "currentVersion",
+            "isActive",
+            "isDeleted",
+            "maxBuildings",
+            "maxStaffUsers",
+            "maxUnits",
+            "monthlyPrice",
+            "name",
+            "pricePerExtraBuilding",
+            "setupPrice",
+            "sortOrder",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "SubscriptionPlanVersion",
+          "collection": "SubscriptionPlanVersion",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "createdById",
+            "effectiveFrom",
+            "maxBuildings",
+            "maxStaffUsers",
+            "monthlyPrice",
+            "planId",
+            "pricePerExtraBuilding",
+            "reason",
+            "setupPrice",
+            "version"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/:id": {
+      "order": 6002,
+      "as": "global",
+      "request": {
+        "sortOrder": 9
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "sortOrder",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/:id/pricing": {
+      "order": 6003,
+      "as": "global",
+      "request": {
+        "monthlyPrice": 60,
+        "setupPrice": 100,
+        "pricePerExtraBuilding": 10,
+        "maxBuildings": 2,
+        "maxStaffUsers": 5,
+        "reason": "M25 observed price change"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "currentVersion",
+            "monthlyPrice",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "SubscriptionPlanVersion",
+          "collection": "SubscriptionPlanVersion",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "createdById",
+            "effectiveFrom",
+            "maxBuildings",
+            "maxStaffUsers",
+            "monthlyPrice",
+            "planId",
+            "pricePerExtraBuilding",
+            "reason",
+            "setupPrice",
+            "version"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/:id/features": {
+      "order": 6004,
+      "as": "global",
+      "request": {
+        "features": [
+          {
+            "featureKey": "support",
+            "valueType": "TEXT",
+            "value": "Email"
+          }
+        ]
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionPlanFeature",
+          "collection": "SubscriptionPlanFeature",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "featureKey",
+            "planId",
+            "updatedAt",
+            "value",
+            "valueType"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/plans/:id/retire": {
+      "order": 6005,
+      "as": "global",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "retiredAt",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/plans/:id/unretire": {
+      "order": 6006,
+      "as": "global",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionPlan",
+          "collection": "SubscriptionPlan",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "retiredAt",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/plans/features": {
+      "order": 6007,
+      "as": "global",
+      "request": {
+        "featureKey": "m25_observed",
+        "label": "M25 observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionFeatureDefinition",
+          "collection": "SubscriptionFeatureDefinition",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "featureKey",
+            "isDeleted",
+            "label",
+            "sortOrder",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/features/:key": {
+      "order": 6008,
+      "as": "global",
+      "request": {
+        "label": "M25 observed, relabelled"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionFeatureDefinition",
+          "collection": "SubscriptionFeatureDefinition",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "label",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/global/plans/features/:key": {
+      "order": 6009,
+      "as": "global",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "SubscriptionFeatureDefinition",
+          "collection": "SubscriptionFeatureDefinition",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/plans/memberships/:membershipId/version": {
+      "order": 6010,
+      "as": "global",
+      "request": {
+        "planVersionId": "<enterpriseV1>",
+        "reason": "M25 observed move"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userId"
+          ]
+        },
+        {
+          "model": "CompanyMembership",
+          "collection": "CompanyMembership",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/promo-codes": {
+      "order": 6011,
+      "as": "global",
+      "request": {
+        "code": "m25obs",
+        "discountType": "FIXED",
+        "discountValue": 20
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PromoCode",
+          "collection": "PromoCode",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "code",
+            "companyIds",
+            "createdAt",
+            "discountType",
+            "discountValue",
+            "expiresAt",
+            "isActive",
+            "isDeleted",
+            "maxRedemptions",
+            "scope",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/global/promo-codes/:id": {
+      "order": 6012,
+      "as": "global",
+      "request": {
+        "discountValue": 25
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PromoCode",
+          "collection": "PromoCode",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "discountValue",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/global/promo-codes/:id/apply": {
+      "order": 6013,
+      "as": "global",
+      "request": {
+        "companyId": "<company>",
+        "amount": 100
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/global/promo-codes/:id": {
+      "order": 6014,
+      "as": "global",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PromoCode",
+          "collection": "PromoCode",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
     "POST /api/v1/admin/tenants": {
       "order": 5001,
       "as": "admin",
@@ -6903,6 +7381,1120 @@
           "modified": 1,
           "fieldsWritten": [
             "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/financial/accounts": {
+      "order": 7001,
+      "as": "admin",
+      "request": {
+        "name": "M01 Observed A",
+        "code": "M01-A",
+        "type": "BANK",
+        "bankName": "Observed Bank",
+        "openingBalance": 120.5,
+        "openingDate": "2026-09-01"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "balance",
+            "bankName",
+            "code",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isDeleted",
+            "name",
+            "openingBalance",
+            "openingDate",
+            "type",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "AccountTransaction",
+          "collection": "AccountTransaction",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "accountId",
+            "amount",
+            "balanceAfter",
+            "companyId",
+            "createdAt",
+            "description",
+            "referenceId",
+            "referenceType",
+            "type"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        },
+        {
+          "model": "LedgerAccount",
+          "collection": "LedgerAccount",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "cashAndBankAccountId",
+            "code",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isBuiltIn",
+            "kind",
+            "name",
+            "systemKey",
+            "uniqueKey",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/financial/accounts/:accountId": {
+      "order": 7002,
+      "as": "admin",
+      "request": {
+        "description": "observed",
+        "accountNumber": "0000-M01"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "accountNumber",
+            "description",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/financial/accounts/:accountId/opening-balance": {
+      "order": 7003,
+      "as": "admin",
+      "request": {
+        "openingBalance": 40,
+        "openingDate": "2026-09-02"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "balance",
+            "openingBalance",
+            "openingDate",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "AccountTransaction",
+          "collection": "AccountTransaction",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "accountId",
+            "amount",
+            "balanceAfter",
+            "companyId",
+            "createdAt",
+            "description",
+            "referenceId",
+            "referenceType",
+            "type"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        },
+        {
+          "model": "LedgerAccount",
+          "collection": "LedgerAccount",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "cashAndBankAccountId",
+            "code",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isBuiltIn",
+            "kind",
+            "name",
+            "systemKey",
+            "uniqueKey",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/financial/bank-deposits": {
+      "order": 7004,
+      "as": "admin",
+      "request": {
+        "amount": 25.25,
+        "depositedAt": "2026-11-15",
+        "fromAccountId": "<cbCash>",
+        "toAccountId": "<cbAcctA>",
+        "referenceNumber": "M01-OBS-A"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 2,
+          "fieldsWritten": [
+            "balance",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "AccountTransaction",
+          "collection": "AccountTransaction",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "accountId",
+            "amount",
+            "balanceAfter",
+            "companyId",
+            "createdAt",
+            "description",
+            "referenceId",
+            "referenceType",
+            "type"
+          ]
+        },
+        {
+          "model": "BankDeposit",
+          "collection": "BankDeposit",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "amount",
+            "companyId",
+            "createdAt",
+            "depositedAt",
+            "fromAccountId",
+            "isDeleted",
+            "referenceNumber",
+            "toAccountId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/financial/bank-deposits/:depositId": {
+      "order": 7005,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 2,
+          "fieldsWritten": [
+            "balance",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "AccountTransaction",
+          "collection": "AccountTransaction",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "accountId",
+            "amount",
+            "balanceAfter",
+            "companyId",
+            "createdAt",
+            "description",
+            "referenceId",
+            "referenceType",
+            "type"
+          ]
+        },
+        {
+          "model": "BankDeposit",
+          "collection": "BankDeposit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "reversedAt",
+            "reversedById",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/financial/accounts/:accountId": {
+      "order": 7006,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/financial/payment-methods": {
+      "order": 7007,
+      "as": "admin",
+      "request": {
+        "name": "M01 Observed A",
+        "description": "observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PaymentMethod",
+          "collection": "PaymentMethod",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/financial/payment-methods/:methodId": {
+      "order": 7008,
+      "as": "admin",
+      "request": {
+        "description": "observed, edited",
+        "isActive": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PaymentMethod",
+          "collection": "PaymentMethod",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "description",
+            "isActive",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/financial/payment-methods/:methodId": {
+      "order": 7009,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PaymentMethod",
+          "collection": "PaymentMethod",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/financial/accounts": {
+      "order": 7010,
+      "as": "manager",
+      "request": {
+        "name": "M01 Observed M",
+        "code": "M01-M",
+        "type": "BANK",
+        "bankName": "Observed Bank",
+        "openingBalance": 120.5,
+        "openingDate": "2026-09-01"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "balance",
+            "bankName",
+            "code",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isDeleted",
+            "name",
+            "openingBalance",
+            "openingDate",
+            "type",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "AccountTransaction",
+          "collection": "AccountTransaction",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "accountId",
+            "amount",
+            "balanceAfter",
+            "companyId",
+            "createdAt",
+            "description",
+            "referenceId",
+            "referenceType",
+            "type"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        },
+        {
+          "model": "LedgerAccount",
+          "collection": "LedgerAccount",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "cashAndBankAccountId",
+            "code",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isBuiltIn",
+            "kind",
+            "name",
+            "systemKey",
+            "uniqueKey",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/financial/accounts/:accountId": {
+      "order": 7011,
+      "as": "manager",
+      "request": {
+        "description": "observed",
+        "accountNumber": "0000-M01"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "accountNumber",
+            "description",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/financial/accounts/:accountId/opening-balance": {
+      "order": 7012,
+      "as": "manager",
+      "request": {
+        "openingBalance": 40,
+        "openingDate": "2026-09-02"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "balance",
+            "openingBalance",
+            "openingDate",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "AccountTransaction",
+          "collection": "AccountTransaction",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "accountId",
+            "amount",
+            "balanceAfter",
+            "companyId",
+            "createdAt",
+            "description",
+            "referenceId",
+            "referenceType",
+            "type"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        },
+        {
+          "model": "LedgerAccount",
+          "collection": "LedgerAccount",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "cashAndBankAccountId",
+            "code",
+            "companyId",
+            "createdAt",
+            "isActive",
+            "isBuiltIn",
+            "kind",
+            "name",
+            "systemKey",
+            "uniqueKey",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/financial/bank-deposits": {
+      "order": 7013,
+      "as": "manager",
+      "request": {
+        "amount": 25.25,
+        "depositedAt": "2026-11-15",
+        "fromAccountId": "<cbCash>",
+        "toAccountId": "<cbAcctM>",
+        "referenceNumber": "M01-OBS-M"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 2,
+          "fieldsWritten": [
+            "balance",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "AccountTransaction",
+          "collection": "AccountTransaction",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "accountId",
+            "amount",
+            "balanceAfter",
+            "companyId",
+            "createdAt",
+            "description",
+            "referenceId",
+            "referenceType",
+            "type"
+          ]
+        },
+        {
+          "model": "BankDeposit",
+          "collection": "BankDeposit",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "amount",
+            "companyId",
+            "createdAt",
+            "depositedAt",
+            "fromAccountId",
+            "isDeleted",
+            "referenceNumber",
+            "toAccountId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/financial/bank-deposits/:depositId": {
+      "order": 7014,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 2,
+          "fieldsWritten": [
+            "balance",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "AccountTransaction",
+          "collection": "AccountTransaction",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "accountId",
+            "amount",
+            "balanceAfter",
+            "companyId",
+            "createdAt",
+            "description",
+            "referenceId",
+            "referenceType",
+            "type"
+          ]
+        },
+        {
+          "model": "BankDeposit",
+          "collection": "BankDeposit",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isDeleted",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "reversedAt",
+            "reversedById",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/financial/accounts/:accountId": {
+      "order": 7015,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Account",
+          "collection": "Account",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/financial/payment-methods": {
+      "order": 7016,
+      "as": "manager",
+      "request": {
+        "name": "M01 Observed M",
+        "description": "observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PaymentMethod",
+          "collection": "PaymentMethod",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/financial/payment-methods/:methodId": {
+      "order": 7017,
+      "as": "manager",
+      "request": {
+        "description": "observed, edited",
+        "isActive": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PaymentMethod",
+          "collection": "PaymentMethod",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "description",
+            "isActive",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/financial/payment-methods/:methodId": {
+      "order": 7018,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "PaymentMethod",
+          "collection": "PaymentMethod",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
             "isDeleted",
             "updatedAt"
           ]
@@ -7990,6 +9582,21 @@
       }
     ]
   },
+  "globalCatalogue": {
+    "$comment": "#204 (P3 M25): the plans' and promo codes' fourteen writes, observed in a run of their own (P2_OBSERVE_SET=global-catalogue) as the fixture's GLOBAL_ADMIN and merged here; their orders start at 6001.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    }
+  },
   "tenants": {
     "$comment": "#203 (P2-16): pm's tenant writes on both mounts, observed in a run of their own (P2_OBSERVE_SET=tenants) and merged here; their orders start at 5001. Each mount's six steps act on a Tenant its own first step created.",
     "fixture": {
@@ -8004,6 +9611,39 @@
         "changed": []
       }
     }
+  },
+  "cashAndBank": {
+    "$comment": "#205 (P3 M01): the eighteen Cash & Bank writes of the /financial router (accounts, payment methods, bank deposits, on both mounts), observed in a run of their own (P2_OBSERVE_SET=cash-bank) and merged here; their orders start at 7001. preparation: what was changed on the work copy before the steps. controls.getAdminAccounts and getAdminBankDeposits: what two of the router's reads changed (nothing may change).",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      },
+      "getAdminAccounts": {
+        "status": 200,
+        "changed": []
+      },
+      "getAdminBankDeposits": {
+        "status": 200,
+        "changed": []
+      }
+    },
+    "preparation": [
+      {
+        "step": "Account \"M01 Legacy A\" (no Opening Balance) inserted on the work copy",
+        "inserted": 1
+      },
+      {
+        "step": "Account \"M01 Legacy M\" (no Opening Balance) inserted on the work copy",
+        "inserted": 1
+      }
+    ]
   },
   "ownership": {
     "$comment": "#207 (P3 M05): the assignment, fee-settings, bootstrap and bulk-assignment writes, on both mounts, observed in a run of their own (P2_OBSERVE_SET=ownership) and merged here; their orders start at 8001. The ownership writes and the handover were observed at P2-01.",

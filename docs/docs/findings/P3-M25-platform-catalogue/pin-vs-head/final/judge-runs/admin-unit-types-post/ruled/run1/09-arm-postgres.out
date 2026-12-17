@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_w168 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git b7bfc49d8a0ce25aaa6f4144af8cc2078e06660d clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4958
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 78.881ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 17.638ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 13.959ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 12.508ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating unit type:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w168\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at Proxy._request (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w168\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/unit-types 500 126.667ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 13.364ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 12.663ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 12.433ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 13.745ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 12.494ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 400 11.971ms

@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1c7808601f529615a0c4a3bf42d441253036badf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/cwwvc971fuphiawgbyy5zgh3l 200 616.719ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts/cwwvc971fuphiawgbyy5zgh3l 200 44.197ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/cwwvc971fuphiawgbyy5zgh3l 400 22.873ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 1.933ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 3.643ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 1.936ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.127ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 1.668ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 6.141ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 6.931ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 500 2.639ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 13.262ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 11.620ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 21.322ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 13.050ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 5.556ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 13.011ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 11.877ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 11.528ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 14.211ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 404 16.857ms

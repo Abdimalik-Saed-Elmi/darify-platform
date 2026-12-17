@@ -1,0 +1,22 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 71117f5f1c08f53175f00edcce2446ce3ddcb095 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae35/unretire 200 311.260ms
+[12:00:00 PM] GET /api/v1/global/plans/6afd58da6fda605c2360ae35 200 105.558ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae35/unretire 409 8.505ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58db6fda605c2360ae57/unretire 409 7.338ms
+[12:00:00 PM] POST /api/v1/global/plans/6b03299f616ad62493fb78e2/unretire 404 12.442ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 401 0.597ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 401 3.023ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 401 3.552ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.347ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 401 1.566ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 401 5.093ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 403 10.059ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 500 7.653ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 403 25.526ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 403 13.743ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 403 38.525ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 403 22.765ms
+[12:00:00 PM] POST /api/v1/global/plans/6afd58da6fda605c2360ae46/unretire 403 12.093ms

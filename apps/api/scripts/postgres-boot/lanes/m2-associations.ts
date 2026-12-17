@@ -14,7 +14,12 @@ import associationRoutes from "@/routes/admin/association/Association.Routes";
 import assocLevyRoutes from "@/routes/admin/assoc/Levy.Routes";
 import levyPaymentRoutes from "@/routes/admin/assoc/LevyPayment.Routes";
 import globalEntitlementRoutes from "@/routes/global/entitlementRoutes";
-import { createAccount as createCashAndBankAccount } from "@/controller/admin/financial/AccountController";
+import { CashAndBankController } from "@/areas/books/cash-and-bank/presentation/cash-and-bank.controller";
+import { ServiceCashAndBankBooks } from "@/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books";
+
+// #205: the Cash & Bank Account create is NestJS's; the lane calls it as its module composes it.
+const cashAndBank = new CashAndBankController(new ServiceCashAndBankBooks());
+const createCashAndBankAccount = (req: import("express").Request, res: import("express").Response) => cashAndBank.createAccount(req, res);
 
 export function mount(app: Express, lane: string): void {
   /*

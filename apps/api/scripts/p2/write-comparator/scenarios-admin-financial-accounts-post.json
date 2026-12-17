@@ -1,0 +1,1073 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/financial/accounts",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Account": [
+      "name"
+    ],
+    "AccountTransaction": [
+      "accountId",
+      "referenceType",
+      "referenceId",
+      "type"
+    ],
+    "PaymentMethod": [
+      "name"
+    ],
+    "BankDeposit": [
+      "referenceNumber"
+    ],
+    "LedgerAccount": [
+      "uniqueKey"
+    ],
+    "JournalEntry": [
+      "sourceType",
+      "sourceId",
+      "reversalOfId"
+    ],
+    "JournalLine": [
+      "journalEntryId",
+      "position"
+    ],
+    "BooksSettings": [
+      "companyId"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "open-an-account",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a bank account with an Opening Balance after the Books Start Date: the Account, its first movement, its Ledger Account and the Opening Balance journal entry, read back; then its code again is refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Savings A",
+            "code": "M01-SAV-A",
+            "type": "BANK",
+            "bankName": "Salaam Bank",
+            "accountNumber": "0011-77",
+            "description": "savings",
+            "openingBalance": 5000.25,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "GET",
+          "path": "/api/v1/admin/financial/accounts/:accountId",
+          "params": {
+            "accountId": {
+              "model": "Account",
+              "where": {
+                "name": "M01 Savings A"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "GET",
+          "path": "/api/v1/admin/financial/accounts",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Twin A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "code": "M01-SAV-A"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "open-before-the-books-start",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "an opening date before the Books Start Date (2026-08-01): the Opening Balance is part of the books' Opening Balances",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Early",
+            "type": "CASH",
+            "openingBalance": 700,
+            "openingDate": "2026-07-15"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "open-with-nothing",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "an Opening Balance of 0, no code",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Petty",
+            "type": "CASH",
+            "openingBalance": 0,
+            "openingDate": "2026-11-30"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "open-numbers-as-strings",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "z.coerce: a string amount and an ISO instant are stored as a number and a date on both arms",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Wallet",
+            "type": "MOBILE_MONEY",
+            "openingBalance": "12.5",
+            "openingDate": "2026-10-01T00:00:00.000Z"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "open-sub-cent",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "loose money input stays as it is in Phase 3 (batch 1 ruling 4); no type: BANK by default",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Subcent",
+            "openingBalance": 0.015,
+            "openingDate": "2026-10-02"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "open-inactive",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Dormant",
+            "type": "BANK",
+            "isActive": false,
+            "openingBalance": 1,
+            "openingDate": "2026-10-03"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "open-on-the-day-after-today",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a day of slack for a date picked in the Company's timezone: 2026-12-02 against the frozen 2026-12-01T12:00Z",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Tomorrow",
+            "type": "CASH",
+            "openingBalance": 3,
+            "openingDate": "2026-12-02"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-code-of-a-live-account",
+      "covers": [],
+      "why": "pins handler:duplicate-code-409 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "code": "SALAAM"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-code-of-a-live-account-padded",
+      "covers": [],
+      "why": "the code is trimmed before the check",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "code": "  SALAAM "
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-opening-date-in-the-future",
+      "covers": [],
+      "why": "pins handler:rule-400 (bindings.ts): the rule refuses inside the transaction, which rolls back - no Account is left",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-12-05"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-negative-opening-balance",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": -1,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-type-unknown",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "type": "SAVINGS"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-wrong-type",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": 5,
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [
+        "validation:name:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-too-short",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-code-wrong-type",
+      "covers": [
+        "validation:code:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "code": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-type-wrong-type",
+      "covers": [
+        "validation:type:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "type": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-bankName-wrong-type",
+      "covers": [
+        "validation:bankName:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "bankName": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-accountNumber-wrong-type",
+      "covers": [
+        "validation:accountNumber:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "accountNumber": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-description-wrong-type",
+      "covers": [
+        "validation:description:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "description": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-isActive-wrong-type",
+      "covers": [
+        "validation:isActive:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01",
+            "isActive": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-openingBalance-wrong-type",
+      "covers": [
+        "validation:openingBalance:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": {},
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-openingBalance-missing",
+      "covers": [
+        "validation:openingBalance:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-openingDate-wrong-type",
+      "covers": [
+        "validation:openingDate:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-openingDate-missing",
+      "covers": [
+        "validation:openingDate:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/accounts",
+          "body": {
+            "name": "M01 Refused A",
+            "openingBalance": 10,
+            "openingDate": "2026-09-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

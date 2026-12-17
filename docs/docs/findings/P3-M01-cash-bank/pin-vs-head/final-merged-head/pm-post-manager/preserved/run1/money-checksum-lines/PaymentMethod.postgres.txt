@@ -1,0 +1,4 @@
+Bank transfer|null|true|false
+Cash|null|true|false
+EVC Plus|Hormuud mobile money|true|false
+M01 Zaad M|Telesom Zaad|true|false

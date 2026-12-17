@@ -1,0 +1,36 @@
+{
+  "gate": "p2-04-mongo-bound-suites",
+  "verdict": "FAIL",
+  "totals": {
+    "entries": 97,
+    "vitest": 44,
+    "harness": 49,
+    "outsideApi": 4,
+    "direct": 15,
+    "mount": 62,
+    "http": 19,
+    "path": 1,
+    "mountNamingModuleRoutes": 49,
+    "mountNamingNoModuleRoute": 13,
+    "walksRoutes": 38,
+    "mountNamingNoneAndWalkingNone": 4,
+    "namingOnlySegments": 10,
+    "ownModuleLane": 22,
+    "mixedModuleLanes": 0
+  },
+  "stale": true,
+  "addedSincePinned": [
+    "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts",
+    "src/gateway/platform-catalogue-handover.test.ts"
+  ],
+  "removedSincePinned": [],
+  "problems": [],
+  "undecided": [
+    "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts",
+    "src/gateway/platform-catalogue-handover.test.ts"
+  ],
+  "staleDecisions": [],
+  "vanished": [],
+  "dropped": [],
+  "badDecisions": []
+}

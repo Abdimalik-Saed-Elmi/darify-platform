@@ -1,0 +1,62 @@
+{
+  "a": {
+    "ok": true
+  },
+  "b": {
+    "ok": true
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "Account"
+        },
+        "message": "→ 106 const updated = await tx.account.update( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "balances": [
+    1750,
+    1250
+  ],
+  "reversals": [
+    {
+      "n": 4
+    }
+  ],
+  "journal": [
+    [
+      "TRANSFER",
+      750,
+      false
+    ],
+    [
+      "TRANSFER",
+      750,
+      true
+    ]
+  ]
+}

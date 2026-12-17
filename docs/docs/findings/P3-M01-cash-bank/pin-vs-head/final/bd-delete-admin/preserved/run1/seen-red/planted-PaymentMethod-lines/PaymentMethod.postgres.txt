@@ -1,0 +1,3 @@
+Bank transfer|null|true|false
+Cash|null|false|false
+EVC Plus|Hormuud mobile money|true|false

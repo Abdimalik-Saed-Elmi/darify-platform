@@ -1,0 +1,32 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m25 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c1b2714395f88554380795413fd7f79cc7a78231 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] PUT /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr 200 110.085ms
+[12:00:00 PM] GET /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr 200 28.907ms
+[12:00:00 PM] PUT /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr 400 16.148ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 200 35.423ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8 200 22.161ms
+[12:00:00 PM] PUT /api/v1/global/plans/c1wkj3a9qlyysnxf9ci2bmy8o 200 24.226ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 200 11.683ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 400 11.688ms
+[12:00:00 PM] PUT /api/v1/global/plans/c1wkj3a9qlyysnxf9ci2bmy8o 404 12.422ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 400 11.423ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 200 12.483ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 400 7.114ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 400 9.734ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 400 7.627ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 400 11.064ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 401 0.832ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 401 1.511ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 401 2.546ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.662ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 401 0.514ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 401 4.946ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 403 4.048ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 500 2.282ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 403 16.661ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 403 13.920ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 403 18.967ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 403 21.319ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde 403 12.779ms

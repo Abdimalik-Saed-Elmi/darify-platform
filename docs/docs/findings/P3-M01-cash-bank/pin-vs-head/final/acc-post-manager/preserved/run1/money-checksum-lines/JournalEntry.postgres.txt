@@ -1,0 +1,312 @@
+ADVANCE_RECOVERY|1790499600000|Salary advance recovered in payroll: Ali Farah Jama|null|false|null|null|null|null|100
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Electricity, Bakara Plaza (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|666
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Electricity, Hodan Towers (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|882.6
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Electricity, Waberi Heights (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|504.6
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Waste Collection, Bakara Plaza (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Waste Collection, Hodan Towers (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Waste Collection, Waberi Heights (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Water, Bakara Plaza (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|39
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Water, Hodan Towers (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|127
+BULK_UTILITY_BILL_PAYMENT|1789030800000|Bulk Utility Bill payment: Hamar Homes Water, Waberi Heights (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|67
+BULK_UTILITY_BILL_PAYMENT|1791622800000|Bulk Utility Bill payment: Hamar Homes Electricity, Bakara Plaza (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|200
+BULK_UTILITY_BILL_PAYMENT|1791622800000|Bulk Utility Bill payment: Hamar Homes Electricity, Hodan Towers (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|1017.6
+BULK_UTILITY_BILL_PAYMENT|1791622800000|Bulk Utility Bill payment: Hamar Homes Water, Hodan Towers (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|153
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Electricity, Bakara Plaza (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|666
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Electricity, Hodan Towers (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|882.6
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Electricity, Waberi Heights (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|504.6
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Waste Collection, Bakara Plaza (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Waste Collection, Hodan Towers (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Waste Collection, Waberi Heights (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Water, Bakara Plaza (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|39
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Water, Hodan Towers (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|127
+BULK_UTILITY_BILL|1788436800000|Bulk Utility Bill: Hamar Homes Water, Waberi Heights (2026-08-01 to 2026-08-31)|null|false|null|null|null|null|67
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Electricity, Bakara Plaza (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|787.5
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Electricity, Hodan Towers (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|1017.6
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Electricity, Waberi Heights (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|620.7
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Waste Collection, Bakara Plaza (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Waste Collection, Hodan Towers (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Waste Collection, Waberi Heights (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|40
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Water, Bakara Plaza (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|64
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Water, Hodan Towers (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|153
+BULK_UTILITY_BILL|1791028800000|Bulk Utility Bill: Hamar Homes Water, Waberi Heights (2026-09-01 to 2026-09-30)|null|false|null|null|null|null|85
+CASH_AND_BANK_OPENING|1788220800000|Opening Balance: M01 Savings M|null|false|null|null|null|null|5000.25
+EXPENSE|1786179600000|Expense: Office stationery and printer paper|null|false|null|null|null|null|45
+EXPENSE|1787043600000|Expense: Generator fuel|null|false|null|null|null|null|100
+EXPENSE|1787216400000|Expense: Stairwell cleaning|null|false|null|null|null|null|60
+EXPENSE|1787302800000|Expense: Compound cleaning — Waberi Heights|null|false|null|null|null|null|50
+EXPENSE|1787648400000|Expense: Security guards — Bakara Plaza|null|false|null|null|null|null|150
+EXPENSE|1787648400000|Expense: Security guards — Hodan Towers|null|false|null|null|null|null|150
+EXPENSE|1787648400000|Expense: Security guards — Waberi Heights|null|false|null|null|null|null|150
+EXPENSE|1789203600000|Expense: Plumber — bathroom pipe repair, Unit 201|null|false|null|null|null|null|120
+EXPENSE|1789722000000|Expense: Generator fuel|null|false|null|null|null|null|100
+EXPENSE|1789894800000|Expense: Stairwell cleaning|null|false|null|null|null|null|60
+EXPENSE|1789981200000|Expense: Compound cleaning — Waberi Heights|null|false|null|null|null|null|50
+EXPENSE|1790326800000|Expense: Security guards — Bakara Plaza|null|false|null|null|null|null|150
+EXPENSE|1790326800000|Expense: Security guards — Hodan Towers|null|false|null|null|null|null|150
+EXPENSE|1790326800000|Expense: Security guards — Waberi Heights|null|false|null|null|null|null|150
+EXPENSE|1792314000000|Expense: Generator fuel|null|false|null|null|null|null|120
+EXPENSE|1792486800000|Expense: Stairwell cleaning|null|false|null|null|null|null|60
+EXPENSE|1792573200000|Expense: Compound cleaning — Waberi Heights|null|false|null|null|null|null|50
+EXPENSE|1792918800000|Expense: Security guards — Bakara Plaza|null|false|null|null|null|null|150
+EXPENSE|1792918800000|Expense: Security guards — Hodan Towers|null|false|null|null|null|null|150
+EXPENSE|1792918800000|Expense: Security guards — Waberi Heights|null|false|null|null|null|null|150
+INVOICE|1785574800000|Invoice INV-26-000001|null|false|null|null|null|null|700
+INVOICE|1785574800000|Invoice INV-26-000002|null|false|null|null|null|null|700
+INVOICE|1785574800000|Invoice INV-26-000003|null|false|null|null|null|null|900
+INVOICE|1785574800000|Invoice INV-26-000004|null|false|null|null|null|null|900
+INVOICE|1785574800000|Invoice INV-26-000005|null|false|null|null|null|null|960
+INVOICE|1785574800000|Invoice INV-26-000006|null|false|null|null|null|null|1000
+INVOICE|1785574800000|Invoice INV-26-000007|null|false|null|null|null|null|1000
+INVOICE|1785574800000|Invoice INV-26-000008|null|false|null|null|null|null|840
+INVOICE|1785574800000|Invoice INV-26-000009|null|false|null|null|null|null|720
+INVOICE|1785574800000|Invoice INV-26-000010|null|false|null|null|null|null|720
+INVOICE|1785574800000|Invoice INV-26-000011|null|false|null|null|null|null|920
+INVOICE|1785574800000|Invoice INV-26-000012|null|false|null|null|null|null|920
+INVOICE|1785574800000|Invoice INV-26-000013|null|false|null|null|null|null|960
+INVOICE|1785574800000|Invoice INV-26-000014|null|false|null|null|null|null|1300
+INVOICE|1785574800000|Invoice INV-26-000015|null|false|null|null|null|null|1300
+INVOICE|1785574800000|Invoice INV-26-000016|null|false|null|null|null|null|1300
+INVOICE|1785574800000|Invoice INV-26-000017|null|false|null|null|null|null|1100
+INVOICE|1785574800000|Invoice INV-26-000018|null|false|null|null|null|null|1100
+INVOICE|1785574800000|Invoice INV-26-000019|null|false|null|null|null|null|840
+INVOICE|1785574800000|Invoice INV-26-000020|null|false|null|null|null|null|840
+INVOICE|1785574800000|Invoice INV-26-000021|null|false|null|null|null|null|920
+INVOICE|1785574800000|Invoice INV-26-000022|null|false|null|null|null|null|640
+INVOICE|1785574800000|Invoice INV-26-000023|null|false|null|null|null|null|640
+INVOICE|1785574800000|Invoice INV-26-000024|null|false|null|null|null|null|640
+INVOICE|1785574800000|Invoice INV-26-000025|null|false|null|null|null|null|640
+INVOICE|1785574800000|Invoice INV-26-000026|null|false|null|null|null|null|800
+INVOICE|1785574800000|Invoice INV-26-000027|null|false|null|null|null|null|1100
+INVOICE|1785574800000|Invoice INV-26-000028|null|false|null|null|null|null|1100
+INVOICE|1788253200000|Invoice INV-26-000029|null|false|null|null|null|null|425.8
+INVOICE|1788253200000|Invoice INV-26-000030|null|false|null|null|null|null|434.5
+INVOICE|1788253200000|Invoice INV-26-000031|null|false|null|null|null|null|554.6
+INVOICE|1788253200000|Invoice INV-26-000032|null|false|null|null|null|null|563.3
+INVOICE|1788253200000|Invoice INV-26-000033|null|false|null|null|null|null|613.4
+INVOICE|1788253200000|Invoice INV-26-000034|null|false|null|null|null|null|592.6
+INVOICE|1788253200000|Invoice INV-26-000035|null|false|null|null|null|null|599.8
+INVOICE|1788253200000|Invoice INV-26-000036|null|false|null|null|null|null|553.4
+INVOICE|1788253200000|Invoice INV-26-000037|null|false|null|null|null|null|453.2
+INVOICE|1788253200000|Invoice INV-26-000038|null|false|null|null|null|null|461.9
+INVOICE|1788253200000|Invoice INV-26-000039|null|false|null|null|null|null|582
+INVOICE|1788253200000|Invoice INV-26-000040|null|false|null|null|null|null|590.7
+INVOICE|1788253200000|Invoice INV-26-000041|null|false|null|null|null|null|622.1
+INVOICE|1788253200000|Invoice INV-26-000042|null|false|null|null|null|null|725.8
+INVOICE|1788253200000|Invoice INV-26-000043|null|false|null|null|null|null|734.5
+INVOICE|1788253200000|Invoice INV-26-000044|null|false|null|null|null|null|743.2
+INVOICE|1788253200000|Invoice INV-26-000045|null|false|null|null|null|null|657
+INVOICE|1788253200000|Invoice INV-26-000046|null|false|null|null|null|null|664.2
+INVOICE|1788253200000|Invoice INV-26-000047|null|false|null|null|null|null|562.1
+INVOICE|1788253200000|Invoice INV-26-000048|null|false|null|null|null|null|570.8
+INVOICE|1788253200000|Invoice INV-26-000049|null|false|null|null|null|null|553.2
+INVOICE|1788253200000|Invoice INV-26-000050|null|false|null|null|null|null|424.6
+INVOICE|1788253200000|Invoice INV-26-000051|null|false|null|null|null|null|433.3
+INVOICE|1788253200000|Invoice INV-26-000052|null|false|null|null|null|null|442
+INVOICE|1788253200000|Invoice INV-26-000053|null|false|null|null|null|null|450.7
+INVOICE|1788253200000|Invoice INV-26-000054|null|false|null|null|null|null|533.4
+INVOICE|1788253200000|Invoice INV-26-000055|null|false|null|null|null|null|625.8
+INVOICE|1788253200000|Invoice INV-26-000056|null|false|null|null|null|null|634.5
+INVOICE|1788253200000|Invoice INV-26-000057|null|false|null|null|null|null|920
+INVOICE|1788253200000|Invoice INV-26-000058|null|false|null|null|null|null|960
+INVOICE|1788253200000|Invoice INV-26-000059|null|false|null|null|null|null|920
+INVOICE|1788253200000|Invoice INV-26-000060|null|false|null|null|null|null|800
+INVOICE|1790845200000|Invoice INV-26-000061|null|false|null|null|null|null|430.1
+INVOICE|1790845200000|Invoice INV-26-000062|null|false|null|null|null|null|438.8
+INVOICE|1790845200000|Invoice INV-26-000063|null|false|null|null|null|null|558.9
+INVOICE|1790845200000|Invoice INV-26-000064|null|false|null|null|null|null|567.6
+INVOICE|1790845200000|Invoice INV-26-000065|null|false|null|null|null|null|617.7
+INVOICE|1790845200000|Invoice INV-26-000066|null|false|null|null|null|null|595.4
+INVOICE|1790845200000|Invoice INV-26-000067|null|false|null|null|null|null|602.6
+INVOICE|1790845200000|Invoice INV-26-000068|null|false|null|null|null|null|557.7
+INVOICE|1790845200000|Invoice INV-26-000069|null|false|null|null|null|null|457.5
+INVOICE|1790845200000|Invoice INV-26-000070|null|false|null|null|null|null|466.2
+INVOICE|1790845200000|Invoice INV-26-000071|null|false|null|null|null|null|586.3
+INVOICE|1790845200000|Invoice INV-26-000072|null|false|null|null|null|null|595
+INVOICE|1790845200000|Invoice INV-26-000073|null|false|null|null|null|null|626.4
+INVOICE|1790845200000|Invoice INV-26-000074|null|false|null|null|null|null|730.1
+INVOICE|1790845200000|Invoice INV-26-000075|null|false|null|null|null|null|738.8
+INVOICE|1790845200000|Invoice INV-26-000076|null|false|null|null|null|null|747.5
+INVOICE|1790845200000|Invoice INV-26-000077|null|false|null|null|null|null|659.8
+INVOICE|1790845200000|Invoice INV-26-000078|null|false|null|null|null|null|667
+INVOICE|1790845200000|Invoice INV-26-000079|null|false|null|null|null|null|566.4
+INVOICE|1790845200000|Invoice INV-26-000080|null|false|null|null|null|null|575.1
+INVOICE|1790845200000|Invoice INV-26-000081|null|false|null|null|null|null|557.5
+INVOICE|1790845200000|Invoice INV-26-000082|null|false|null|null|null|null|428.9
+INVOICE|1790845200000|Invoice INV-26-000083|null|false|null|null|null|null|437.6
+INVOICE|1790845200000|Invoice INV-26-000084|null|false|null|null|null|null|446.3
+INVOICE|1790845200000|Invoice INV-26-000085|null|false|null|null|null|null|455
+INVOICE|1790845200000|Invoice INV-26-000086|null|false|null|null|null|null|537.7
+INVOICE|1790845200000|Invoice INV-26-000087|null|false|null|null|null|null|630.1
+INVOICE|1790845200000|Invoice INV-26-000088|null|false|null|null|null|null|638.8
+INVOICE|1790845200000|Invoice INV-26-000089|null|false|null|null|null|null|540.1
+INVOICE|1790845200000|Invoice INV-26-000090|null|false|null|null|null|null|635.1
+INVOICE|1790845200000|Invoice INV-26-000091|null|false|null|null|null|null|548.8
+INVOICE|1790845200000|Invoice INV-26-000092|null|false|null|null|null|null|546.4
+INVOICE|1795368414501|Invoice INV-26-000093|null|false|null|null|null|null|2605
+OPENING_BALANCES|1785531600000|Opening Balances at 2026-08-01: Balances carried over from the old books|null|false|null|null|null|null|26993
+OWNER_INVOICE_PAYMENT|1789203600000|Owner Invoice Payment OSR-2026-0003 (OSC-2026-0003)|null|false|null|null|null|null|80
+OWNER_INVOICE_PAYMENT|1789376400000|Owner Invoice Payment OSR-2026-0001 (OSC-2026-0001) from Owner balance|null|false|null|null|null|null|400
+OWNER_INVOICE_PAYMENT|1789549200000|Owner Invoice Payment OSR-2026-0002 (OSC-2026-0002)|null|false|null|null|null|null|220
+OWNER_INVOICE_PAYMENT|1789635600000|Owner Invoice Payment OSR-2026-0004 (OSC-2026-0004)|null|false|null|null|null|null|220
+OWNER_INVOICE_PAYMENT|1789808400000|Owner Invoice Payment OSR-2026-0005 (OSC-2026-0005)|null|false|null|null|null|null|120
+OWNER_INVOICE_PAYMENT|1791795600000|Owner Invoice Payment OSR-2026-0006 (OSC-2026-0007) from Owner balance|null|false|null|null|null|null|400
+OWNER_INVOICE_PAYMENT|1791968400000|Owner Invoice Payment OSR-2026-0007 (OSC-2026-0008)|null|false|null|null|null|null|220
+OWNER_INVOICE_PAYMENT|1792141200000|Owner Invoice Payment OSR-2026-0008 (OSC-2026-0010)|null|false|null|null|null|null|110
+OWNER_INVOICE|1785661200000|Owner Invoice OSC-2026-0001|null|false|null|null|null|null|400
+OWNER_INVOICE|1785661200000|Owner Invoice OSC-2026-0002|null|false|null|null|null|null|220
+OWNER_INVOICE|1785661200000|Owner Invoice OSC-2026-0003|null|false|null|null|null|null|80
+OWNER_INVOICE|1785661200000|Owner Invoice OSC-2026-0004|null|false|null|null|null|null|220
+OWNER_INVOICE|1785661200000|Owner Invoice OSC-2026-0005|null|false|null|null|null|null|120
+OWNER_INVOICE|1785661200000|Owner Invoice OSC-2026-0006|null|false|null|null|null|null|30
+OWNER_INVOICE|1788339600000|Owner Invoice OSC-2026-0007|null|false|null|null|null|null|400
+OWNER_INVOICE|1788339600000|Owner Invoice OSC-2026-0008|null|false|null|null|null|null|220
+OWNER_INVOICE|1788339600000|Owner Invoice OSC-2026-0009|null|false|null|null|null|null|80
+OWNER_INVOICE|1788339600000|Owner Invoice OSC-2026-0010|null|false|null|null|null|null|220
+OWNER_INVOICE|1788339600000|Owner Invoice OSC-2026-0011|null|false|null|null|null|null|120
+OWNER_INVOICE|1788339600000|Owner Invoice OSC-2026-0012|null|false|null|null|null|null|30
+OWNER_INVOICE|1790931600000|Owner Invoice OSC-2026-0013|null|false|null|null|null|null|400
+OWNER_INVOICE|1790931600000|Owner Invoice OSC-2026-0014|null|false|null|null|null|null|220
+OWNER_INVOICE|1790931600000|Owner Invoice OSC-2026-0015|null|false|null|null|null|null|80
+OWNER_INVOICE|1790931600000|Owner Invoice OSC-2026-0016|null|false|null|null|null|null|220
+OWNER_INVOICE|1790931600000|Owner Invoice OSC-2026-0017|null|false|null|null|null|null|120
+OWNER_INVOICE|1790931600000|Owner Invoice OSC-2026-0018|null|false|null|null|null|null|30
+OWNER_INVOICE|1795305600000|Owner Invoice OSC-2026-0019|null|false|null|null|null|null|120
+OWNER_PAYOUT|1789462800000|Owner Payout: Abdirahman Warsame Ali|null|false|null|null|null|null|1000
+OWNER_PAYOUT|1792054800000|Owner Payout: Abdirahman Warsame Ali|null|false|null|null|null|null|1200
+OWNER_PAYOUT|1792054800000|Owner Payout: Fadumo Ali Nur|null|false|null|null|null|null|300
+OWNER_PAYOUT|1792141200000|Owner Payout: Abdikarim Yusuf Hersi|null|false|null|null|null|null|400
+OWNER_PAYOUT|1792141200000|Owner Payout: Khadija Abdullahi Farah|null|false|null|null|null|null|600
+OWNER_TOP_UP|1788944400000|Owner Top-up: Mohamed Hassan Abdi|null|false|null|null|null|null|200
+PAYMENT|1785747600000|Payment RCP-2026-00001|null|false|null|null|null|null|1050
+PAYMENT|1785747600000|Payment RCP-2026-00007|null|false|null|null|null|null|1500
+PAYMENT|1785747600000|Payment RCP-2026-00013|null|false|null|null|null|null|1440
+PAYMENT|1785747600000|Payment RCP-2026-00019|null|false|null|null|null|null|1260
+PAYMENT|1785747600000|Payment RCP-2026-00025|null|false|null|null|null|null|960
+PAYMENT|1785834000000|Payment RCP-2026-00002|null|false|null|null|null|null|1050
+PAYMENT|1785834000000|Payment RCP-2026-00008|null|false|null|null|null|null|1260
+PAYMENT|1785834000000|Payment RCP-2026-00014|null|false|null|null|null|null|1950
+PAYMENT|1785834000000|Payment RCP-2026-00020|null|false|null|null|null|null|1260
+PAYMENT|1785834000000|Payment RCP-2026-00026|null|false|null|null|null|null|1200
+PAYMENT|1785920400000|Payment RCP-2026-00003|null|false|null|null|null|null|1350
+PAYMENT|1785920400000|Payment RCP-2026-00009|null|false|null|null|null|null|1080
+PAYMENT|1785920400000|Payment RCP-2026-00015|null|false|null|null|null|null|1950
+PAYMENT|1785920400000|Payment RCP-2026-00021|null|false|null|null|null|null|1380
+PAYMENT|1785920400000|Payment RCP-2026-00027|null|false|null|null|null|null|1650
+PAYMENT|1786006800000|Payment RCP-2026-00004|null|false|null|null|null|null|1350
+PAYMENT|1786006800000|Payment RCP-2026-00010|null|false|null|null|null|null|1080
+PAYMENT|1786006800000|Payment RCP-2026-00016|null|false|null|null|null|null|1950
+PAYMENT|1786006800000|Payment RCP-2026-00022|null|false|null|null|null|null|960
+PAYMENT|1786006800000|Payment RCP-2026-00028|null|false|null|null|null|null|1650
+PAYMENT|1786093200000|Payment RCP-2026-00005|null|false|null|null|null|null|1440
+PAYMENT|1786093200000|Payment RCP-2026-00011|null|false|null|null|null|null|1380
+PAYMENT|1786093200000|Payment RCP-2026-00017|null|false|null|null|null|null|1100
+PAYMENT|1786093200000|Payment RCP-2026-00023|null|false|null|null|null|null|960
+PAYMENT|1786179600000|Payment RCP-2026-00006|null|false|null|null|null|null|1500
+PAYMENT|1786179600000|Payment RCP-2026-00012|null|false|null|null|null|null|1380
+PAYMENT|1786179600000|Payment RCP-2026-00018|null|false|null|null|null|null|1100
+PAYMENT|1786179600000|Payment RCP-2026-00024|null|false|null|null|null|null|960
+PAYMENT|1788426000000|Payment RCP-2026-00029|null|false|null|null|null|null|827.9
+PAYMENT|1788426000000|Payment RCP-2026-00035|null|false|null|null|null|null|1170.9
+PAYMENT|1788426000000|Payment RCP-2026-00046|null|false|null|null|null|null|1083.8
+PAYMENT|1788426000000|Payment RCP-2026-00052|null|false|null|null|null|null|863.6
+PAYMENT|1788426000000|Payment RCP-2026-00058|null|false|null|null|null|null|1380
+PAYMENT|1788512400000|Payment RCP-2026-00030|null|false|null|null|null|null|843
+PAYMENT|1788512400000|Payment RCP-2026-00036|null|false|null|null|null|null|1068.7
+PAYMENT|1788512400000|Payment RCP-2026-00041|null|false|null|null|null|null|1427.9
+PAYMENT|1788512400000|Payment RCP-2026-00047|null|false|null|null|null|null|1098.9
+PAYMENT|1788512400000|Payment RCP-2026-00053|null|false|null|null|null|null|532
+PAYMENT|1788512400000|Payment RCP-2026-00059|null|false|null|null|null|null|1200
+PAYMENT|1788598800000|Payment RCP-2026-00031|null|false|null|null|null|null|1078.3
+PAYMENT|1788598800000|Payment RCP-2026-00037|null|false|null|null|null|null|878.1
+PAYMENT|1788598800000|Payment RCP-2026-00042|null|false|null|null|null|null|1443
+PAYMENT|1788598800000|Payment RCP-2026-00048|null|false|null|null|null|null|1078.1
+PAYMENT|1788598800000|Payment RCP-2026-00054|null|false|null|null|null|null|1227.9
+PAYMENT|1788685200000|Payment RCP-2026-00032|null|false|null|null|null|null|1093.4
+PAYMENT|1788685200000|Payment RCP-2026-00038|null|false|null|null|null|null|893.2
+PAYMENT|1788685200000|Payment RCP-2026-00043|null|false|null|null|null|null|1458.1
+PAYMENT|1788685200000|Payment RCP-2026-00049|null|false|null|null|null|null|818.3
+PAYMENT|1788685200000|Payment RCP-2026-00055|null|false|null|null|null|null|1243
+PAYMENT|1788771600000|Payment RCP-2026-00033|null|false|null|null|null|null|612
+PAYMENT|1788771600000|Payment RCP-2026-00039|null|false|null|null|null|null|1128.5
+PAYMENT|1788771600000|Payment RCP-2026-00044|null|false|null|null|null|null|733.5
+PAYMENT|1788771600000|Payment RCP-2026-00050|null|false|null|null|null|null|833.4
+PAYMENT|1788771600000|Payment RCP-2026-00056|null|false|null|null|null|null|1380
+PAYMENT|1788858000000|Payment RCP-2026-00034|null|false|null|null|null|null|1158.3
+PAYMENT|1788858000000|Payment RCP-2026-00040|null|false|null|null|null|null|1143.6
+PAYMENT|1788858000000|Payment RCP-2026-00045|null|false|null|null|null|null|332
+PAYMENT|1788858000000|Payment RCP-2026-00051|null|false|null|null|null|null|848.5
+PAYMENT|1788858000000|Payment RCP-2026-00057|null|false|null|null|null|null|1440
+PAYMENT|1791018000000|Payment RCP-2026-00060|null|false|null|null|null|null|835.3
+PAYMENT|1791018000000|Payment RCP-2026-00072|null|false|null|null|null|null|1211.2
+PAYMENT|1791018000000|Payment RCP-2026-00076|null|false|null|null|null|null|1091.2
+PAYMENT|1791018000000|Payment RCP-2026-00082|null|false|null|null|null|null|871
+PAYMENT|1791018000000|Payment RCP-2026-00088|null|false|null|null|null|null|1070.4
+PAYMENT|1791104400000|Payment RCP-2026-00061|null|false|null|null|null|null|526
+PAYMENT|1791104400000|Payment RCP-2026-00063|null|false|null|null|null|null|576.7
+PAYMENT|1791104400000|Payment RCP-2026-00066|null|false|null|null|null|null|1076.1
+PAYMENT|1791104400000|Payment RCP-2026-00071|null|false|null|null|null|null|1203.8
+PAYMENT|1791104400000|Payment RCP-2026-00073|null|false|null|null|null|null|1435.3
+PAYMENT|1791104400000|Payment RCP-2026-00077|null|false|null|null|null|null|574
+PAYMENT|1791104400000|Payment RCP-2026-00083|null|false|null|null|null|null|496.7
+PAYMENT|1791104400000|Payment RCP-2026-00084|null|false|null|null|null|null|1036.1
+PAYMENT|1791104400000|Payment RCP-2026-00089|null|false|null|null|null|null|1051.2
+PAYMENT|1791190800000|Payment RCP-2026-00067|null|false|null|null|null|null|885.5
+PAYMENT|1791190800000|Payment RCP-2026-00074|null|false|null|null|null|null|1450.4
+PAYMENT|1791190800000|Payment RCP-2026-00078|null|false|null|null|null|null|1085.5
+PAYMENT|1791190800000|Payment RCP-2026-00085|null|false|null|null|null|null|1235.3
+PAYMENT|1791277200000|Payment RCP-2026-00062|null|false|null|null|null|null|1100.8
+PAYMENT|1791277200000|Payment RCP-2026-00068|null|false|null|null|null|null|900.6
+PAYMENT|1791277200000|Payment RCP-2026-00079|null|false|null|null|null|null|825.7
+PAYMENT|1791363600000|Payment RCP-2026-00064|null|false|null|null|null|null|1196.1
+PAYMENT|1791363600000|Payment RCP-2026-00069|null|false|null|null|null|null|1135.9
+PAYMENT|1791363600000|Payment RCP-2026-00075|null|false|null|null|null|null|738.4
+PAYMENT|1791363600000|Payment RCP-2026-00080|null|false|null|null|null|null|840.8
+PAYMENT|1791363600000|Payment RCP-2026-00086|null|false|null|null|null|null|432
+PAYMENT|1791450000000|Payment RCP-2026-00065|null|false|null|null|null|null|1163.2
+PAYMENT|1791450000000|Payment RCP-2026-00070|null|false|null|null|null|null|594
+PAYMENT|1791450000000|Payment RCP-2026-00081|null|false|null|null|null|null|534
+PAYMENT|1791450000000|Payment RCP-2026-00087|null|false|null|null|null|null|1226.3
+PAYMENT|1795305600000|Payment RCP-2026-00090|null|false|null|null|null|null|3905
+PAYROLL_LINE|1787907600000|Salary: Abdiqani Nur Mohamed|null|false|null|null|null|null|180
+PAYROLL_LINE|1787907600000|Salary: Ali Farah Jama|null|false|null|null|null|null|200
+PAYROLL_LINE|1787907600000|Salary: Hassan Abdi Warsame|null|false|null|null|null|null|500
+PAYROLL_LINE|1787907600000|Salary: Maryan Abdi Yusuf|null|false|null|null|null|null|350
+PAYROLL_LINE|1787907600000|Salary: Sahra Mohamed Ali|null|false|null|null|null|null|400
+PAYROLL_LINE|1790586000000|Salary: Abdiqani Nur Mohamed|null|false|null|null|null|null|180
+PAYROLL_LINE|1790586000000|Salary: Ali Farah Jama|null|false|null|null|null|null|100
+PAYROLL_LINE|1790586000000|Salary: Hassan Abdi Warsame|null|false|null|null|null|null|500
+PAYROLL_LINE|1790586000000|Salary: Maryan Abdi Yusuf|null|false|null|null|null|null|350
+PAYROLL_LINE|1790586000000|Salary: Sahra Mohamed Ali|null|false|null|null|null|null|400
+PAYROLL_LINE|1793178000000|Salary: Abdiqani Nur Mohamed|null|false|null|null|null|null|180
+PAYROLL_LINE|1793178000000|Salary: Ali Farah Jama|null|false|null|null|null|null|200
+PAYROLL_LINE|1793178000000|Salary: Hassan Abdi Warsame|null|false|null|null|null|null|500
+PAYROLL_LINE|1793178000000|Salary: Maryan Abdi Yusuf|null|false|null|null|null|null|350
+PAYROLL_LINE|1793178000000|Salary: Sahra Mohamed Ali|null|false|null|null|null|null|400
+SALARY_ADVANCE|1789030800000|Salary advance: Ali Farah Jama|null|false|null|null|null|null|100
+SHOP_ACCOUNT_PAYMENT|1790586000000|Shop Account payment|null|false|null|null|null|null|16.5
+SHOP_ACCOUNT_PAYMENT|1792486800000|Shop Account payment|null|false|null|null|null|null|5
+SHOP_SALE|1786525200000|Shop sale POS-00001|null|false|null|null|null|null|22.4
+SHOP_SALE|1787043600000|Shop sale POS-00002|null|false|null|null|null|null|28
+SHOP_SALE|1788685200000|Shop sale POS-00003|null|false|null|null|null|null|35
+SHOP_SALE|1789376400000|Shop sale POS-00004|null|false|null|null|null|null|25.6
+SHOP_SALE|1790067600000|Shop sale POS-00005|null|false|1794988393875|Rung up on the wrong Tenant|null|null|31
+SHOP_SALE|1790154000000|Reversal: Shop sale POS-00005|null|false|null|Rung up on the wrong Tenant|null|Shop sale POS-00005|31
+SHOP_SALE|1791450000000|Shop sale POS-00006|null|false|null|null|null|null|21.9
+SHOP_SALE|1792054800000|Shop sale POS-00007|null|false|null|null|null|null|28
+SHOP_SALE|1792141200000|Shop sale POS-00008|null|false|null|null|null|null|18.8
+SHOP_SALE|1792314000000|Shop sale POS-00009|null|false|null|null|null|null|50.4
+SHOP_SALE|1792573200000|Shop sale POS-00010|null|false|null|null|null|null|22.5
+STOCK_ADJUSTMENT|1790326800000|Stock lost (damaged)|null|false|null|null|null|null|3
+STOCK_ADJUSTMENT|1792918800000|Stock cost written down|null|false|null|null|null|null|7
+STOCK_IN|1786352400000|Stock In (Supply)|null|false|null|null|null|null|45
+STOCK_IN|1788598800000|Stock In (Shop Product)|null|false|null|null|null|null|76
+STOCK_IN|1788858000000|Stock In (Supply)|null|false|null|null|null|null|96
+STOCK_IN|1791104400000|Stock In (Shop Product)|null|false|null|null|null|null|136
+STOCK_IN|1791190800000|Stock In (Supply)|null|false|null|null|null|null|78
+SUPPLY_USAGE|1786784400000|Supply usage|null|false|null|null|null|null|9
+SUPPLY_USAGE|1789203600000|Supply usage|null|false|null|null|null|null|6
+SUPPLY_USAGE|1789894800000|Supply usage (charged to Owner)|null|false|null|null|null|null|7.5
+SUPPLY_USAGE|1791622800000|Supply usage|null|false|null|null|null|null|18
+TRANSFER|1787216400000|Transfer DEP-0001|null|false|null|null|null|null|1000
+TRANSFER|1789894800000|Transfer DEP-0002|null|false|null|null|null|null|1500
+TRANSFER|1792486800000|Transfer DEP-0003|null|false|null|null|null|null|800

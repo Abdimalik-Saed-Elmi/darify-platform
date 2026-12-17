@@ -15,19 +15,24 @@
  *   R3 IDS-BY-NATURAL-KEY       A fixture row is named by its MongoDB _id on both arms (PostgreSQL
  *      carries it in legacy_id). A row the run created is named by its model's declared NATURAL KEY,
  *      never by creation order, and that name replaces the raw id everywhere it appears: in columns,
- *      in response bodies, and inside Json columns (the AuditLog's newData / oldData images).
+ *      in response bodies, and inside Json columns (the AuditLog's newData / oldData images) - and, #205, as a
+ *      colon-separated SEGMENT of a string (the books' postingKey and uniqueKey embed the ids they key on).
  *   R4 DB-CLOCK                 A column whose value the database side produces (@default(now()) or
  *      @updatedAt, read from BOTH generated clients' DMMF) is masked BY THIS NAMED RULE and no other:
  *      the instant is replaced by a token naming every (row, column) that holds that same instant, so
  *      "createdAt equals updatedAt" and "the audit image carries the row's own createdAt" are still
  *      compared; and every masked instant must lie inside the scenario's measured wall-clock window plus
- *      DB_CLOCK_TOLERANCE_MS, so a value a frozen Node clock (or anything else) produced is caught.
+ *      DB_CLOCK_TOLERANCE_MS, so a value a frozen Node clock (or anything else) produced is caught - bar (#205) an
+ *      instant a request of the scenario SENT, held identically by both arms on the same row (sentInstants).
  *   R5 SCOPE                    A change to any model outside the write's declared set is a failure by
  *      model name, on either arm.
  *   R6 TRANSLATION-ADDED        Columns PostgreSQL has and MongoDB never had are not compared ONLY when
  *      a committed register names them (translation-added.json, checked by run.ts against both DMMFs);
  *      a row the run CREATED must carry legacyId = NULL and a MODIFIED row must keep its legacyId.
  *   R7 RESPONSE HEADERS         compared, except the register HEADERS_NOT_COMPARED below.
+ *   R10 LINK LISTS (#204)       A MongoDB scalar list that PostgreSQL keeps as a join table (the seam's
+ *      LINK_LISTS) is compared as a SET of id names: run.ts folds the join rows into their owner row on
+ *      PostgreSQL (and into its hash), and the two lists are compared in canonical order, length included.
  *   Nothing else is masked. Every other field of every inserted, modified or deleted row of the declared
  *   set is compared, whether or not any response returns it.
  */
@@ -47,6 +52,8 @@ export type ModelShape = {
   clockFields: string[];
   /** R6: fields only the PostgreSQL client has. */
   translationAdded: string[];
+  /** R10 (#204): MongoDB scalar lists PostgreSQL keeps as a join table (LINK_LISTS), compared as sets. */
+  linkLists?: string[];
 };
 
 export type ArmDelta = {
@@ -73,7 +80,7 @@ export const HEADERS_NOT_COMPARED: Record<string, string> = {
   "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants",
 };
 
-export type ScenarioRequestSpec = { expect: { status: number; code?: string; reason?: string } };
+export type ScenarioRequestSpec = { expect: { status: number; code?: string; reason?: string }; body?: unknown };
 export type ScenarioSpec = {
   name: string;
   covers: string[];
@@ -117,9 +124,23 @@ function sortDeep(v: unknown): unknown {
 }
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
-/** Replace every string that is a known id (or a masked instant) with its name, deeply. */
+/**
+ * Replace every string that is a known id (or a masked instant) with its name, deeply. #205 (R3, embedded ids): a
+ * string that is not itself an id but is made of colon-separated segments, one or more of which IS a known id, has
+ * each such segment replaced by its name - the books' keys are built that way (JournalEntry.postingKey
+ * `<companyId>:TRANSFER:<depositId>`, `...:reversal:<entryId>`; LedgerAccount.uniqueKey `<companyId>:cash:<accountId>`).
+ * Naming, not masking: a segment naming the wrong row still names a different row, and an unknown segment is kept raw.
+ */
 export function canon(v: unknown, ids: IdNames, clocks: Map<string, string> = new Map()): unknown {
-  if (typeof v === "string") return ids.get(v) ?? clocks.get(v) ?? v;
+  if (typeof v === "string") {
+    const whole = ids.get(v) ?? clocks.get(v);
+    if (whole !== undefined) return whole;
+    if (v.includes(":")) {
+      const parts = v.split(":");
+      if (parts.some((p) => ids.has(p))) return parts.map((p) => ids.get(p) ?? p).join(":");
+    }
+    return v;
+  }
   if (Array.isArray(v)) return v.map((x) => canon(x, ids, clocks));
   if (v && typeof v === "object") {
     return Object.fromEntries(
@@ -135,12 +156,15 @@ export function canon(v: unknown, ids: IdNames, clocks: Map<string, string> = ne
  * Name every row the run created by its model's natural key. A key column that holds the raw id of
  * another new row waits until that row is named (an AuditLog's entityId names the Facility it audits),
  * so the names are resolved to a fixpoint. Two new rows of one model with one key are told apart by
- * the sha of their canonical content, never by creation order, and the collision is returned.
+ * the sha of their canonical content, never by creation order, and the collision is returned. R11 (#204):
+ * that sha leaves out the model's clock columns (clockFields) - a database clock differs run to run, so
+ * hashing it ordered two rows sharing a key (a deleted code and its live reuse) at random between runs.
  */
 export function nameNewRows(
   inserted: Record<string, Row[]>,
   naturalKeys: Record<string, string[]>,
   ids: IdNames,
+  clockFields: Record<string, string[]> = {},
 ): { unnamed: string[]; collisions: string[] } {
   const pending: Array<{ model: string; row: Row }> = [];
   for (const [model, rows] of Object.entries(inserted)) for (const row of rows) pending.push({ model, row });
@@ -155,20 +179,22 @@ export function nameNewRows(
       const keys = naturalKeys[model];
       if (!keys || !keys.length) continue;
       const values = keys.map((k) => (row[k] === undefined ? null : row[k]));
-      if (values.some((v) => typeof v === "string" && rawNewIds.has(v) && !ids.has(v))) continue;
+      const unnamedNew = (x: string) => rawNewIds.has(x) && !ids.has(x);
+      if (values.some((v) => typeof v === "string" && (unnamedNew(v) || (v.includes(":") && v.split(":").some(unnamedNew))))) continue;
       const key = `${model}{${keys.map((k, j) => `${k}=${stableJson(canon(values[j], ids))}`).join(",")}}`;
       ready.push({ model, row, key });
       pending.splice(i, 1);
     }
-    const byKey = new Map<string, Array<{ row: Row }>>();
-    for (const r of ready) byKey.set(r.key, [...(byKey.get(r.key) ?? []), { row: r.row }]);
+    const byKey = new Map<string, Array<{ model: string; row: Row }>>();
+    for (const r of ready) byKey.set(r.key, [...(byKey.get(r.key) ?? []), { model: r.model, row: r.row }]);
     for (const [key, rows] of byKey) {
       if (rows.length === 1) {
         ids.set(String(rows[0].row.id), key);
       } else {
         collisions.push(key);
         const withSha = rows.map((r) => {
-          const { id: _id, ...rest } = r.row;
+          const clock = new Set(clockFields[r.model] ?? []);
+          const rest = Object.fromEntries(Object.entries(r.row).filter(([k]) => k !== "id" && !clock.has(k)));
           return { r, sha: sha256(stableJson(canon(rest, ids))) };
         });
         withSha.sort((a, b) => (a.sha < b.sha ? -1 : a.sha > b.sha ? 1 : 0));
@@ -215,6 +241,28 @@ export function clockTokens(delta: ArmDelta, shapes: Record<string, ModelShape>,
  */
 export const DB_CLOCK_TOLERANCE_MS = 2_000;
 
+/**
+ * #205: the instants the scenario's own requests SENT - every string leaf of every request body that is an ISO day
+ * (`2026-09-01`) or an ISO instant, as ms since epoch. A clock column the app writes FROM the client's value (the
+ * books' Opening Balance movement: `createdAt: openingDate`, cash-and-bank-posting.service.ts) holds one of these,
+ * not a clock reading. R4 lets such an instant stand outside the window ONLY when both arms hold that same instant on
+ * the same named row and column; a Node clock (frozen or not) is never a value a request sent, so it is still caught.
+ */
+export function sentInstants(spec: ScenarioSpec): Set<number> {
+  const out = new Set<number>();
+  const walk = (v: unknown) => {
+    if (typeof v === "string") {
+      if (/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/.test(v)) {
+        const t = Date.parse(v);
+        if (!Number.isNaN(t)) out.add(t);
+      }
+    } else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  for (const r of spec.requests) walk(r.body);
+  return out;
+}
+
 // ---- the comparison ---------------------------------------------------------------------------------
 
 const is5xx = (s: number) => s >= 500;
@@ -232,6 +280,18 @@ function diffDeep(a: unknown, b: unknown, path: string, out: Array<{ path: strin
     return;
   }
   out.push({ path, a, b });
+}
+
+/**
+ * R10 (#204): a link list (a MongoDB scalar list PostgreSQL keeps as a join table) is a set: compared in the order of
+ * its canonical values (id names), since neither arm's raw id order means anything. Its length still counts.
+ */
+function linkOrder(row: Record<string, unknown>, shape: ModelShape): Record<string, unknown> {
+  for (const f of shape.linkLists ?? []) {
+    const v = row[f];
+    if (Array.isArray(v)) row[f] = [...v].sort((x, y) => (JSON.stringify(x) < JSON.stringify(y) ? -1 : JSON.stringify(x) > JSON.stringify(y) ? 1 : 0));
+  }
+  return row;
 }
 
 /** R2: a row as compared - every compared field present, absent read as null. */
@@ -252,11 +312,14 @@ export function judgeScenario(
     postgres: clockTokens(obs.postgres.delta, shapes, ids.postgres),
   };
 
-  // R4: every instant the write produced lies inside the scenario's window.
+  // R4: every instant the write produced lies inside the scenario's window - bar one the request itself sent (#205).
+  const sent = sentInstants(spec);
   for (const arm of ARMS) {
     const { from, to } = obs[arm].window;
+    const other = arm === "mongo" ? clocks.postgres.instants : clocks.mongo.instants;
     for (const { where, iso } of clocks[arm].instants) {
       const t = Date.parse(iso);
+      if (!Number.isNaN(t) && sent.has(t) && other.some((o) => o.where === where && o.iso === iso)) continue;
       if (Number.isNaN(t) || t < from - DB_CLOCK_TOLERANCE_MS || t > to + DB_CLOCK_TOLERANCE_MS) {
         differences.push({
           where: `row ${where}`,
@@ -378,8 +441,8 @@ export function judgeScenario(
         }
         // The shape's fields AND any key either row carries that the shape does not name: nothing is dropped silently.
         const rowFields = [...new Set([...fields, ...Object.keys(ra.row), ...Object.keys(rb.row)])].filter((f) => !shape.translationAdded.includes(f)).sort();
-        const ca = comparedRow(ra.row, rowFields, ids.mongo, clocks.mongo.tokens);
-        const cb = comparedRow(rb.row, rowFields, ids.postgres, clocks.postgres.tokens);
+        const ca = linkOrder(comparedRow(ra.row, rowFields, ids.mongo, clocks.mongo.tokens), shape);
+        const cb = linkOrder(comparedRow(rb.row, rowFields, ids.postgres, clocks.postgres.tokens), shape);
         const rowDiffs: Array<{ path: string; a: unknown; b: unknown }> = [];
         for (const f of rowFields) diffDeep(ca[f], cb[f], f, rowDiffs);
         for (const d of rowDiffs) differences.push({ where: `row ${k}.${d.path}`, rule: `${kind} row content (R2 absent = null)`, mongo: d.a ?? null, postgres: d.b ?? null });
@@ -390,8 +453,8 @@ export function judgeScenario(
           differences.push({ where: `row ${k}.legacyId`, rule: "R6 a row the run created must carry legacyId = NULL", mongo: "(no such column)", postgres: rb.row.legacyId });
         }
         if (kind === "modified" && ra.before && rb.before) {
-          const pa = comparedRow(ra.before, rowFields, ids.mongo, new Map());
-          const pb = comparedRow(rb.before, rowFields, ids.postgres, new Map());
+          const pa = linkOrder(comparedRow(ra.before, rowFields, ids.mongo, new Map()), shape);
+          const pb = linkOrder(comparedRow(rb.before, rowFields, ids.postgres, new Map()), shape);
           const beforeDiffs: Array<{ path: string; a: unknown; b: unknown }> = [];
           for (const f of rowFields) diffDeep(pa[f], pb[f], f, beforeDiffs);
           for (const d of beforeDiffs) differences.push({ where: `row ${k} (before).${d.path}`, rule: "the starting state of a modified row", mongo: d.a ?? null, postgres: d.b ?? null });

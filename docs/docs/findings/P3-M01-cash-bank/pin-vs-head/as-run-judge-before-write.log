@@ -1,0 +1,6 @@
+ruled-writes judge: FAIL exit=1 (exit 1)
+judge plant unexplained: exit 1, named true
+judge plant stale: exit 1, named true
+judge plant changed: exit 1, named true
+judge plant no-ruling: exit 1, named true
+[{"plant":"unexplained","exit":1,"namedInBothRuns":true,"red":true},{"plant":"stale","exit":1,"namedInBothRuns":true,"red":true},{"plant":"changed","exit":1,"namedInBothRuns":true,"red":true},{"plant":"no-ruling","exit":1,"namedInBothRuns":true,"red":true}]

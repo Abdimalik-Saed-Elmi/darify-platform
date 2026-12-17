@@ -1,0 +1,8 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m25 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git dd3eb1821f613943937197f166be8d67da2bd876 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] POST /api/v1/global/promo-codes 400 250.248ms
+[12:00:00 PM] POST /api/v1/global/promo-codes 201 243.681ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxqxkq0m0001upicpj8y44g3 200 28.774ms
+[12:00:00 PM] POST /api/v1/global/promo-codes 201 82.437ms

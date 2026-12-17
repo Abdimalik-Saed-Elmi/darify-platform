@@ -69,6 +69,7 @@ export type ExtensionStep = StepRegistration & {
  * the P2-04 reach gate) sees what the scenario now loads.
  */
 export const STEP_LOADERS: Readonly<Record<string, ExtensionStep["load"]>> = {
+  "06-c1-bank-deposit": () => import("./06-c1-bank-deposit"),
   "07-o1-h1-ownership-handover": () => import("./07-o1-h1-ownership-handover"),
 };
 

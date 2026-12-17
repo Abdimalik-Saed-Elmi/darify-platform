@@ -1,0 +1,3 @@
+p3-ruled-writes: --write filled 92 entr(y/ies) from run 1 into C:\dev\w-m01\scripts\owner-ruled-differences.json
+p3-ruled-writes run 1: FAIL - identical 751, owner-ruled 92, unexplained 0 (stale 0, changed 0, no ruling 2, identical in a ruled file 0, duplicate 0)
+p3-ruled-writes run 2: FAIL - identical 751, owner-ruled 92, unexplained 0 (stale 0, changed 0, no ruling 2, identical in a ruled file 0, duplicate 0)

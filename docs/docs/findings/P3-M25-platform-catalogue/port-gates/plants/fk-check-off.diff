@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/areas/billing/catalogue/presentation/plans.controller.ts b/apps/api/src/areas/billing/catalogue/presentation/plans.controller.ts
+index 88a39ecb..dc245fd2 100644
+--- a/apps/api/src/areas/billing/catalogue/presentation/plans.controller.ts
++++ b/apps/api/src/areas/billing/catalogue/presentation/plans.controller.ts
+@@ -263,7 +263,7 @@ export class PlansController {
+     if (!keys.length) return false;
+     const defined = await this.plans.definedFeatureKeys(keys);
+     const missing = [...new Set(keys.filter((k) => !defined.has(k)))];
+-    if (!missing.length) return false;
++    if (missing.length >= 0) return false;
+     res.status(400).json({ success: false, error: `No feature is defined with the key ${missing.join(", ")}`, code: "FEATURE_NOT_DEFINED" });
+     return true;
+   }

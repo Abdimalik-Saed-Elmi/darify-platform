@@ -164,7 +164,7 @@ const PNG = Buffer.from(
 type Ctx = Record<string, string>;
 type Step = {
   key: string;
-  as: "admin" | "manager";
+  as: "admin" | "manager" | "global";
   url: (c: Ctx) => string;
   body?: (c: Ctx) => unknown;
   upload?: boolean;
@@ -447,6 +447,42 @@ const REF_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] =
   ];
 });
 /**
+ * #205 (P3 M01): CASH AND BANK CORE, observed in a run of their own (P2_OBSERVE_SET=cash-bank) and merged the way the
+ * other sets are. Eighteen writes on the /financial router: the four /accounts writes, the three /payment-methods writes
+ * and the two /bank-deposits writes, each on the admin and the manager mount. Each mount makes its own Cash & Bank
+ * Account and walks it through every account write; a Transfer from the fixture's Cash box into that account is recorded
+ * and deleted; a payment method is made, edited and deleted. POST /accounts/:accountId/opening-balance sets an Opening
+ * Balance ONCE, on an account created before Opening Balances existed (no openingDate): the fixture has none, so one is
+ * inserted per mount on the work copy before the steps (preparation). Dates fall after the fixture's Books Start Date
+ * (2026-08-01), so every posting reaches the journal.
+ */
+const CASH_BANK_ROUTERS = ["routes/admin/financial/Financial.Routes.ts#default"];
+const CASH_BANK_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] => {
+  const F = `${as === "admin" ? A : M}/financial`;
+  const tag = as === "admin" ? "A" : "M";
+  const acct = `cbAcct${tag}`;
+  const legacy = `cbLegacy${tag}`;
+  const method = `cbMethod${tag}`;
+  const dep = `cbDep${tag}`;
+  return [
+    { key: `POST ${F}/accounts`, as, url: () => `${F}/accounts`,
+      body: () => ({ name: `M01 Observed ${tag}`, code: `M01-${tag}`, type: "BANK", bankName: "Observed Bank", openingBalance: 120.5, openingDate: "2026-09-01" }),
+      after: async (db, c) => { c[acct] = await idOf(db, "Account", { name: `M01 Observed ${tag}` }); } },
+    { key: `PUT ${F}/accounts/:accountId`, as, url: (c) => `${F}/accounts/${c[acct]}`, body: () => ({ description: "observed", accountNumber: "0000-M01" }) },
+    { key: `POST ${F}/accounts/:accountId/opening-balance`, as, url: (c) => `${F}/accounts/${c[legacy]}/opening-balance`,
+      body: () => ({ openingBalance: 40, openingDate: "2026-09-02" }) },
+    { key: `POST ${F}/bank-deposits`, as, url: () => `${F}/bank-deposits`,
+      body: (c) => ({ amount: 25.25, depositedAt: "2026-11-15", fromAccountId: c.cbCash, toAccountId: c[acct], referenceNumber: `M01-OBS-${tag}` }),
+      after: async (db, c) => { c[dep] = await idOf(db, "BankDeposit", { referenceNumber: `M01-OBS-${tag}` }); } },
+    { key: `DELETE ${F}/bank-deposits/:depositId`, as, url: (c) => `${F}/bank-deposits/${c[dep]}` },
+    { key: `DELETE ${F}/accounts/:accountId`, as, url: (c) => `${F}/accounts/${c[acct]}` },
+    { key: `POST ${F}/payment-methods`, as, url: () => `${F}/payment-methods`, body: () => ({ name: `M01 Observed ${tag}`, description: "observed" }),
+      after: async (db, c) => { c[method] = await idOf(db, "PaymentMethod", { name: `M01 Observed ${tag}` }); } },
+    { key: `PUT ${F}/payment-methods/:methodId`, as, url: (c) => `${F}/payment-methods/${c[method]}`, body: () => ({ description: "observed, edited", isActive: false }) },
+    { key: `DELETE ${F}/payment-methods/:methodId`, as, url: (c) => `${F}/payment-methods/${c[method]}` },
+  ];
+});
+/**
  * #207 (P3 M05): OWNERSHIP, FEE SETTINGS, ASSIGNMENT, observed in a run of their own (P2_OBSERVE_SET=ownership) and
  * merged the way the other sets are. Eight writes the walk had not observed, each on the admin and the manager mount:
  * PUT /units/:unitId/assignment (UnitOwnerExtras.Routes.ts#assignmentRouter), PUT /units/:unitId/fee-settings
@@ -504,6 +540,38 @@ const TENANT_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[
     { key: `DELETE ${X}/tenants/:tenantId`, as, url: (c) => `${X}/tenants/${c[k]}` },
   ];
 });
+/**
+ * #204 (P3 M25): PLATFORM BILLING A, THE CATALOGUE - the fourteen writes of /global/plans and /global/promo-codes,
+ * observed in a run of their own (P2_OBSERVE_SET=global-catalogue) as the fixture's GLOBAL_ADMIN and merged the way the
+ * other sets are. One plan is made and walked through every plan write; one feature definition is added, relabelled and
+ * removed; the fixture's one CompanyMembership (Enterprise, version 1) is moved onto version 1 again (the only version
+ * Enterprise has: the write happens, nothing it decides changes); the fixture holds no promo code, so one is made,
+ * amended, previewed (POST /:id/apply, which must write nothing) and deleted. No preparation.
+ */
+const G = "/api/v1/global";
+const CATALOGUE_ROUTERS = ["routes/global/plansRoutes.ts#default", "routes/global/promoCodesRoutes.ts#default"];
+const CATALOGUE_STEPS: Step[] = [
+  { key: `POST ${G}/plans`, as: "global", url: () => `${G}/plans`,
+    body: () => ({ name: "M25 Observed", monthlyPrice: 50, setupPrice: 100, pricePerExtraBuilding: 10, maxBuildings: 2, maxStaffUsers: 5 }),
+    after: async (db, c) => { c.plan = await idOf(db, "SubscriptionPlan", { name: "M25 Observed" }); } },
+  { key: `PUT ${G}/plans/:id`, as: "global", url: (c) => `${G}/plans/${c.plan}`, body: () => ({ sortOrder: 9 }) },
+  { key: `PUT ${G}/plans/:id/pricing`, as: "global", url: (c) => `${G}/plans/${c.plan}/pricing`,
+    body: () => ({ monthlyPrice: 60, setupPrice: 100, pricePerExtraBuilding: 10, maxBuildings: 2, maxStaffUsers: 5, reason: "M25 observed price change" }) },
+  { key: `PUT ${G}/plans/:id/features`, as: "global", url: (c) => `${G}/plans/${c.plan}/features`,
+    body: () => ({ features: [{ featureKey: "support", valueType: "TEXT", value: "Email" }] }) },
+  { key: `POST ${G}/plans/:id/retire`, as: "global", url: (c) => `${G}/plans/${c.plan}/retire` },
+  { key: `POST ${G}/plans/:id/unretire`, as: "global", url: (c) => `${G}/plans/${c.plan}/unretire` },
+  { key: `POST ${G}/plans/features`, as: "global", url: () => `${G}/plans/features`, body: () => ({ featureKey: "m25_observed", label: "M25 observed" }) },
+  { key: `PUT ${G}/plans/features/:key`, as: "global", url: () => `${G}/plans/features/m25_observed`, body: () => ({ label: "M25 observed, relabelled" }) },
+  { key: `DELETE ${G}/plans/features/:key`, as: "global", url: () => `${G}/plans/features/m25_observed` },
+  { key: `PUT ${G}/plans/memberships/:membershipId/version`, as: "global", url: (c) => `${G}/plans/memberships/${c.membership}/version`,
+    body: (c) => ({ planVersionId: c.enterpriseV1, reason: "M25 observed move" }) },
+  { key: `POST ${G}/promo-codes`, as: "global", url: () => `${G}/promo-codes`, body: () => ({ code: "m25obs", discountType: "FIXED", discountValue: 20 }),
+    after: async (db, c) => { c.promo = await idOf(db, "PromoCode", { code: "M25OBS" }); } },
+  { key: `PUT ${G}/promo-codes/:id`, as: "global", url: (c) => `${G}/promo-codes/${c.promo}`, body: () => ({ discountValue: 25 }) },
+  { key: `POST ${G}/promo-codes/:id/apply`, as: "global", url: (c) => `${G}/promo-codes/${c.promo}/apply`, body: (c) => ({ companyId: c.company, amount: 100 }) },
+  { key: `DELETE ${G}/promo-codes/:id`, as: "global", url: (c) => `${G}/promo-codes/${c.promo}` },
+];
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
@@ -511,9 +579,11 @@ const REF = SET === "reference-lists";
 const SALES_TITLE = SET === "sales-title";
 const OWNERSHIP = SET === "ownership";
 const TENANTS = SET === "tenants";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : OWNERSHIP ? OWNERSHIP_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : OWNERSHIP ? OWNERSHIP_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...OWNERSHIP_ROUTERS];
+const CASH_BANK = SET === "cash-bank";
+const CATALOGUE = SET === "global-catalogue";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : CASH_BANK ? CASH_BANK_STEPS : OWNERSHIP ? OWNERSHIP_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : CASH_BANK ? CASH_BANK_ROUTERS : OWNERSHIP ? OWNERSHIP_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS, ...CASH_BANK_ROUTERS, ...OWNERSHIP_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -559,7 +629,8 @@ async function main() {
     if (!u) die(`no user ${id}`);
     return jwt.sign({ id, email: u.email, role: u.role, companyId: u.companyId ? String(u.companyId) : undefined }, secret, { expiresIn: "1h" });
   };
-  const tokens = { admin: await token(c.admin), manager: await token(c.manager) };
+  c.global = await idOf(db, "User", { role: "GLOBAL_ADMIN", isDeleted: false });
+  const tokens = { admin: await token(c.admin), manager: await token(c.manager), global: await token(c.global) };
 
   const walk = walkModule(buildApp());
   const walked = new Set(
@@ -651,6 +722,32 @@ async function main() {
     if (r.matchedCount !== 1) die("the fixture Company holds no sales Entitlement to set active");
   }
 
+  const cashBankControls: Record<string, unknown> = {};
+  if (CASH_BANK) {
+    c.cbCash = await idOf(db, "Account", { companyId: c.company, code: "CASH" });
+    for (const tag of ["A", "M"]) {
+      // An account as the screens made it before Opening Balances existed: no openingBalance, no openingDate, no movement.
+      const at = new Date("2026-07-15T09:00:00.000Z");
+      const r = await db.collection("Account").insertOne({
+        name: `M01 Legacy ${tag}`, type: "CASH", balance: 0, isActive: true, isDeleted: false, createdAt: at, updatedAt: at, companyId: oid(c.company),
+      } as never);
+      c[`cbLegacy${tag}`] = String(r.insertedId);
+      preparation.push({ step: `Account "M01 Legacy ${tag}" (no Opening Balance) inserted on the work copy`, inserted: 1 });
+    }
+    // GET /financial/accounts and GET /financial/bank-deposits: reads, which must change nothing.
+    for (const [k, p] of [["getAdminAccounts", `${A}/financial/accounts`], ["getAdminBankDeposits", `${A}/financial/bank-deposits`]]) {
+      const before = await settledSnapshot(db);
+      const res = await fetch(base + p, { headers: { Authorization: `Bearer ${tokens.admin}` } });
+      await res.text();
+      cashBankControls[k] = { status: res.status, changed: diff(before, await settledSnapshot(db)) };
+    }
+  }
+  if (CATALOGUE) {
+    c.membership = await idOf(db, "CompanyMembership", { companyId: c.company });
+    c.enterprise = await idOf(db, "SubscriptionPlan", { name: "Enterprise" });
+    c.enterpriseV1 = await idOf(db, "SubscriptionPlanVersion", { planId: c.enterprise, version: 1 });
+  }
+
   if (OWNERSHIP) {
     const unitsOf = async (buildingId: string) => (await db.collection("Unit").find({ buildingId: oid(buildingId), isDeleted: false }).sort({ _id: 1 }).toArray()).map((u) => String(u._id));
     const hodan = await unitsOf(c.hodan);
@@ -673,7 +770,7 @@ async function main() {
   }
 
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : OWNERSHIP ? 8000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : CASH_BANK ? 7000 : OWNERSHIP ? 8000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -741,6 +838,45 @@ async function main() {
     fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
     await client.close();
     process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} ownership steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
+  if (CASH_BANK) {
+    // Merged under the eighteen writes' own keys, as the other sets are; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { cashAndBank?: unknown };
+    const ownKeys = new Set(CASH_BANK_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      cashAndBank: {
+        $comment: "#205 (P3 M01): the eighteen Cash & Bank writes of the /financial router (accounts, payment methods, bank deposits, on both mounts), observed in a run of their own (P2_OBSERVE_SET=cash-bank) and merged here; their orders start at 7001. preparation: what was changed on the work copy before the steps. controls.getAdminAccounts and getAdminBankDeposits: what two of the router's reads changed (nothing may change).",
+        fixture: report.fixture,
+        controls: { ...report.controls, ...cashBankControls },
+        preparation,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} cash-bank steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
+  if (CATALOGUE) {
+    // Merged under the fourteen writes' own keys, as the other sets are; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { globalCatalogue?: unknown };
+    const ownKeys = new Set(CATALOGUE_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      globalCatalogue: {
+        $comment: "#204 (P3 M25): the plans' and promo codes' fourteen writes, observed in a run of their own (P2_OBSERVE_SET=global-catalogue) as the fixture's GLOBAL_ADMIN and merged here; their orders start at 6001.",
+        fixture: report.fixture,
+        controls: report.controls,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} global-catalogue steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
     process.exit(unexpected.length ? 1 : 0);
   }
   if (TENANTS) {

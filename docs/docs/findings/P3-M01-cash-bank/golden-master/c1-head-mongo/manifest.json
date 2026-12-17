@@ -1,0 +1,44 @@
+{
+  "register": {},
+  "files": [
+    {
+      "file": "06-c1-bank-deposit/transcript.json",
+      "endpoint": "POST /financial/accounts; POST /financial/accounts/:accountId/opening-balance; POST /financial/bank-deposits; DELETE /financial/bank-deposits/:depositId",
+      "screen": "Cash & Bank: new account, Opening Balance, Transfer, delete Transfer",
+      "register": {
+        "idLabels": 8,
+        "unknownIds": [],
+        "auditStamps": 6,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "06-c1-bank-deposit/bank-deposits.json",
+      "endpoint": "GET /financial/bank-deposits",
+      "screen": "Cash & Bank: Transfers",
+      "register": {
+        "idLabels": 9,
+        "unknownIds": [],
+        "auditStamps": 4,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "06-c1-bank-deposit/books-after.json",
+      "endpoint": "GET /accounting/trial-balance?asOf=2025-03-31; journal lines; GET /financial/accounts(/:accountId)",
+      "screen": "Accounting: trial balance; Cash & Bank",
+      "register": {
+        "idLabels": 598,
+        "unknownIds": [],
+        "auditStamps": 192,
+        "rawStamps": 3,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    }
+  ]
+}

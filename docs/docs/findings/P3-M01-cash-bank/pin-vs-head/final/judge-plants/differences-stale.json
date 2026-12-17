@@ -1,0 +1,1834 @@
+{
+  "comment": "Routes whose status difference is excused by an owner ruling. A route here counts toward coverage ONLY when it also appears in a committed PASS report (compared and declared, reviewer-signed) - a ruling without a committed report is not coverage. Each entry names its ruling.",
+  "rulings": [
+    {
+      "route": "/api/v1/manager/users",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 (Prisma OR some+none); owner ruled 1 Dec 2026 (a): PostgreSQL keeps working."
+    },
+    {
+      "route": "/api/v1/manager/users/:userId",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 for 10 of 14 users; owner ruled (a)."
+    },
+    {
+      "route": "/api/v1/global/company/analytics",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/33",
+      "note": "501 on both providers - an unbuilt feature (backlog item 4); ruled covered-as-preserved 2 Dec."
+    },
+    {
+      "route": "/api/v1/global/company/analytics/:id",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/33",
+      "note": "Same 501; ruled covered-as-preserved 2 Dec."
+    }
+  ],
+  "writesComment": "Phase 3 (plans/phase-3/01-first-money-write.md section 3): write scenarios that answer differently on PostgreSQL ON PURPOSE, by owner ruling. One entry per scenario of a route's -ruled.json at the pin (docs/findings/P3-02-unit-type-rulings/pin.txt). ruling, route and scenario are written by hand; pin/head statuses, headSha (scenarioContentSha of the scenario's judgement) and each arm's UnitType checksum after the route's ruled file are measured by apps/api/scripts/p2/write-comparator/ruled-writes.ts --write from run 1 of docs/findings/P3-02-unit-type-rulings/as-run.sh, and judged against run 1 and run 2 by the same runner (ruled-writes-judge.ts: unexplained, stale, changed, no ruling). After the migration this list is the complete list of what behaves differently for users on cutover day. #155 (P3-3, the same rulings extended to the Unit): entries for the unit routes on their three registrations and POST /admin/buildings, from docs/findings/P3-03-unit-rulings (pin.txt and pin-buildings.txt), measured the same way with each arm's Unit and RentalProfile checksums. #171 (P3-4, the owner's ruling of 13 Dec extending #155 item 2 to every unit write): the failing-audit scenario of POST .../units, POST .../units/bulk and DELETE .../units/:unitId on the three registrations, from docs/findings/P3-04-unit-audit-tx (pin.txt), measured the same way. #170 (P3-5, the owner's ruling of 13 Dec: a cleared Rent is stored as null - the period is not offered - and only an explicit 0 is free): the cleared-Rent scenario of POST .../units, POST .../units/bulk and PUT .../units/:unitId on the three registrations, and the cleared (\"\") and null default rent of POST /admin/buildings, from docs/findings/P3-05-cleared-rent (pin.txt and pin-buildings.txt), measured the same way. ONE EXCEPTION, NOT IN `writes` because the judge cannot accept it: a `writes` entry no ruled run reports is refused as stale, and no comparator scenario can reach it. POST /units/bulk-assign-type (both mounts) with a failing audit write: Express left the Units re-typed and answered 500; on PostgreSQL the reassignment and its audit row are one transaction (#155 item 2, backlog 16), so no Unit is re-typed. The comparator's bulk-assign scenarios hold only refusals (its 2xx names Units and a type by id in the body). It is listed, unmeasured, in `writesUnmeasured` and proven by apps/api/src/areas/core/unit/unit-rulings.postgres.test.ts ('row 16, bulk reassignment') and src/gateway/units-handover.test.ts (RULED 'admin bulk-assign 500 the audit write fails after the reassignment'). #168 item 2 (P3-6, taken on the recommendation of the #167 review, 15 Dec: every amount the strict money rule guards is refused above 999,999,999.99, and a JSON -0 is written as 0): the above-the-bound scenario of POST, POST bulk and PUT /admin/unit-types, from docs/findings/P3-06-168-followups (pin-unit-types.txt), measured with each arm's UnitType checksum; of POST .../units, POST .../units/bulk and PUT .../units/:unitId on /admin/buildings (pin-units.txt) and of POST /admin/buildings (pin-buildings.txt), measured with each arm's Unit and RentalProfile checksums. The /manager and /admin/branches mounts share the same request schemas and were not re-run. -0 is not in `writes`: a JSON body re-serialised by the comparator sends -0 as 0, so no scenario can carry it; it is proven by src/validation/admin/unit-type/strict-money-bound.test.ts and unit-type-rulings.postgres.test.ts.",
+  "writes": [
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" is finer than a cent - refused 400, never rounded",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-numbers-as-strings",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "54e86f2b3994762ea209b5e33b3edbb19026c23c90d470e2808ae0fbb00cacc5",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true is not a rate (Express stored it as 1) - refused 400",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "2ea8ceea47d31ff6b062a8f6672cff208b2251ea0352ebd2b1e1c458d69a1deb",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [7] is not a rate (Express stored it as 7) - refused 400",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-one-element-array",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "d20c68d6f90ef9f68952912cb0439b364659893798ced4f0458691dbe33e9f36",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: 123456789.125 has three decimals - refused 400, never rounded",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-large",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7c450ce7dcd6129c38b2edfbb0180882a20dd4615ce3afd0c5e83047b9307b31",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: the row and its audit row are one transaction - a failed audit write leaves no row",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "488a1e12dd34d822b4520d1ee64337070736d7200c5fe516a252d126dc6a9ee1",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [], \"0x10\" and [5] are not rates - each refused 400",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-refused-forms",
+      "pin": {
+        "statuses": [
+          201,
+          201,
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          400,
+          400
+        ]
+      },
+      "headSha": "9fa2f0aec8d4f725e5af29f439cbefd2a872245c11a6d9f0ef453a53579d93cb",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" in an item is finer than a cent - the batch is refused whole (400), as for any invalid item",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "bulk-create-two",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7b5a705875c8aa84670337b7707a2bf80143c64092e4957fe56fee89a5b8fd84",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true, [] and [5] in items are not rates - the batch is refused whole (400); \"\" alone still means no rate",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "bulk-rate-coercions",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "8472c3ef279bc1f25f8cc8689eeeb06735e25235f495cd03fcd85b50b2666eee",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 5, backlog 16: one transaction per item - the item whose audit write fails leaves no row and is listed once, as failed",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          207
+        ]
+      },
+      "head": {
+        "statuses": [
+          409
+        ]
+      },
+      "headSha": "b585b818ac914baef91e5d56384d85e32e5f1aeb8a3dec0ee7f4e346cbce9b5b",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"0x10\" in an item is not a rate - the batch is refused whole (400)",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "bulk-rate-hex-string",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "c12f9113992b247c0e98248dd3c1f9b9648c0b82538fc288ef5fdfab2affa5a7",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 3, backlog 15: a deleted type's name is reusable, and the batch follows single create",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "reuse-the-name-of-a-deleted-type",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          409
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          200,
+          201
+        ]
+      },
+      "headSha": "73314a8b82546c923b10b0c2f1815d0e6616ca2fdbfa7a7c24e6eddf0a99bb98",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true is not a rate - refused 400, and Shop keeps 15 in the Owner's Units tab",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "update-rate-boolean-reads-back-one",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          200,
+          400
+        ]
+      },
+      "headSha": "2056c4c2e2681e1467c6d56b5947828256fc6531d91f5fd152afb221e67b9b9d",
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"19.995\" is finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "update-every-field-of-a-new-type",
+      "pin": {
+        "statuses": [
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400
+        ]
+      },
+      "headSha": "1d1f17bb868dab2c8383b32b874b825455f5ad98cf0aa9f882827768e8a6296c",
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [5], [], \"0x10\", \"12.345\" and true are not rates - each refused 400",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "update-rate-refused-forms",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          201,
+          200,
+          201,
+          200,
+          201,
+          200,
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400,
+          201,
+          400,
+          201,
+          400,
+          201,
+          400,
+          201,
+          400
+        ]
+      },
+      "headSha": "9e8123d830c219cf05d48ede6a5a9ba026f1fa5b01151f3a23d6e60675686a60",
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: no rate changes without its audit row - 2+1 keeps 20, read back in the Owner's Units tab",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "partial-failure-audit-write-on-a-fixture-type",
+      "pin": {
+        "statuses": [
+          500,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          500,
+          200,
+          400
+        ]
+      },
+      "headSha": "3b7191a3906c56fcb3378ebce353ddf9cd533ac74405fe27983ff487c5dab807",
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+    },
+    {
+      "ruling": "7 Dec, #146 item 1, backlog 14: a type live Units use is refused 409 with their number, and stays live",
+      "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "delete-a-type-still-charges",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          404
+        ]
+      },
+      "head": {
+        "statuses": [
+          409,
+          200,
+          409
+        ]
+      },
+      "headSha": "3c1b16932d53f76857df006177c4cccb87b155cb9e98a34743af48bbedef681e",
+      "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: the delete and its audit row are one transaction - the type stays live",
+      "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "partial-failure-audit-write-on-an-unused-fixture-type",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "a8c2d633a84e54a2e69af5e1140646861c1989be2425e2ad6610069ce2f69790",
+      "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" is finer than a cent - refused 400, never rounded",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-numbers-as-strings",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "54e86f2b3994762ea209b5e33b3edbb19026c23c90d470e2808ae0fbb00cacc5",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true is not a rate (Express stored it as 1) - refused 400",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-rate-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "2ea8ceea47d31ff6b062a8f6672cff208b2251ea0352ebd2b1e1c458d69a1deb",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [7] is not a rate (Express stored it as 7) - refused 400",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-rate-one-element-array",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "d20c68d6f90ef9f68952912cb0439b364659893798ced4f0458691dbe33e9f36",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: 123456789.125 has three decimals - refused 400, never rounded",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-rate-large",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7c450ce7dcd6129c38b2edfbb0180882a20dd4615ce3afd0c5e83047b9307b31",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: the row and its audit row are one transaction - a failed audit write leaves no row",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "488a1e12dd34d822b4520d1ee64337070736d7200c5fe516a252d126dc6a9ee1",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [], \"0x10\" and [5] are not rates - each refused 400",
+      "route": "POST /api/v1/manager/unit-types",
+      "scenario": "create-rate-refused-forms",
+      "pin": {
+        "statuses": [
+          201,
+          201,
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          400,
+          400
+        ]
+      },
+      "headSha": "9fa2f0aec8d4f725e5af29f439cbefd2a872245c11a6d9f0ef453a53579d93cb",
+      "pinChecksum": "9eb12f5cf5ada422eccb5a90142873db36b5ea41dc85e0b89af49263f8e11bb9 12",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"12.345\" in an item is finer than a cent - the batch is refused whole (400), as for any invalid item",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "bulk-create-two",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7b5a705875c8aa84670337b7707a2bf80143c64092e4957fe56fee89a5b8fd84",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: true, [] and [5] in items are not rates - the batch is refused whole (400); \"\" alone still means no rate",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "bulk-rate-coercions",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "8472c3ef279bc1f25f8cc8689eeeb06735e25235f495cd03fcd85b50b2666eee",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 5, backlog 16: one transaction per item - the item whose audit write fails leaves no row and is listed once, as failed",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          207
+        ]
+      },
+      "head": {
+        "statuses": [
+          409
+        ]
+      },
+      "headSha": "b585b818ac914baef91e5d56384d85e32e5f1aeb8a3dec0ee7f4e346cbce9b5b",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"0x10\" in an item is not a rate - the batch is refused whole (400)",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "bulk-rate-hex-string",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "c12f9113992b247c0e98248dd3c1f9b9648c0b82538fc288ef5fdfab2affa5a7",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 3, backlog 15: a deleted type's name is reusable, and the batch follows single create",
+      "route": "POST /api/v1/manager/unit-types/bulk",
+      "scenario": "reuse-the-name-of-a-deleted-type",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          409
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          200,
+          201
+        ]
+      },
+      "headSha": "73314a8b82546c923b10b0c2f1815d0e6616ca2fdbfa7a7c24e6eddf0a99bb98",
+      "pinChecksum": "031e7c8a9483d3aa7d4135ee6024ef6cbd27553db073f445ae45f12df1404648 13",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: \"19.995\" is finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "update-every-field-of-a-new-type",
+      "pin": {
+        "statuses": [
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400
+        ]
+      },
+      "headSha": "1d1f17bb868dab2c8383b32b874b825455f5ad98cf0aa9f882827768e8a6296c",
+      "pinChecksum": "643701f8756e3d85d58c8e5ca7259f2e4ad55f2cf25922c6788ca06ce209f559 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 2, backlog 15: [5], [], \"0x10\", \"12.345\" and true are not rates - each refused 400",
+      "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "update-rate-refused-forms",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          201,
+          200,
+          201,
+          200,
+          201,
+          200,
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400,
+          201,
+          400,
+          201,
+          400,
+          201,
+          400,
+          201,
+          400
+        ]
+      },
+      "headSha": "9e8123d830c219cf05d48ede6a5a9ba026f1fa5b01151f3a23d6e60675686a60",
+      "pinChecksum": "643701f8756e3d85d58c8e5ca7259f2e4ad55f2cf25922c6788ca06ce209f559 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: no rate changes without its audit row - 2+1 keeps 20, read back in the Owner's Units tab",
+      "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "partial-failure-audit-write-on-a-fixture-type",
+      "pin": {
+        "statuses": [
+          500,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          500,
+          200,
+          400
+        ]
+      },
+      "headSha": "3b7191a3906c56fcb3378ebce353ddf9cd533ac74405fe27983ff487c5dab807",
+      "pinChecksum": "643701f8756e3d85d58c8e5ca7259f2e4ad55f2cf25922c6788ca06ce209f559 10",
+      "headChecksum": "fc53350c29b3b1cc0d746e5b54be2a8451fe29e8584a62a91c27f45ae25f99ba 10"
+    },
+    {
+      "ruling": "7 Dec, #146 item 1, backlog 14: a type live Units use is refused 409 with their number, and stays live",
+      "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "delete-a-type-still-charges",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          404
+        ]
+      },
+      "head": {
+        "statuses": [
+          409,
+          200,
+          409
+        ]
+      },
+      "headSha": "461e3a9e441dbded68934befbde464bb7087219616263b59815fba38df4368d6",
+      "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #146 item 4, backlog 16: the delete and its audit row are one transaction - the type stays live",
+      "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+      "scenario": "partial-failure-audit-write-on-an-unused-fixture-type",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "bc91f23e79240ee4119cd59db6d76f2fec582e1ef2fb35a5e0a99c92830f4399",
+      "pinChecksum": "043e8ca916b336589987efc973f711bab5c494e87562c2c00f093c7408264c43 4",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"450.555\" and \"7.125\" are finer than a cent - refused 400, never rounded, nothing written",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-numbers-as-strings-unrounded",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "c50217a5a138a51fff96bd701c38b0514d301c3b82b5112b6f221af54ea38ff5",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-override-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7450664e3f5a8719455404aec38a885278eeca93f0b7be17aae5007ba3e744e7",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "4d1f00506e5071ae10021337a97022713adc1e2b2bc3db217f735b68a7963a72",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-explicit-rows",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "92cf97e63ba2ca243b34f4d19c73d7b9c858cba73f1de73c47c2d3fce3621615",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-defaults-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "7ff84f2ede1710b271cf6ba56e44fa1482b34bf683493db5b35f816d9ea37406",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-override-set-reads-back",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          200,
+          400
+        ]
+      },
+      "headSha": "6cb0c567fc3a07750c3b6480a869279a9ea6f372b9b8f60bf5e6d6fe6dcc63a0",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-rents-to-the-rental-profile",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "b88e9f38390c9bd7386936beab39e78c7793ec70b7d5a96cbe33d63bc8948929",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "d796ad418c333b0decb491d4ee4b464e3586b00d580072224c29bd56a9433011",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "eaffce7b371155971e971c92bec83346b197ab320b30cbc1657fe5f492fc224f",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"450.555\" and \"7.125\" are finer than a cent - refused 400, never rounded, nothing written",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "create-numbers-as-strings-unrounded",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "455dca2f9509a51ebb3852928b2735b94511a7a62c31f22dcdfe2cadd8a3d8ff",
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "create-override-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "d1c8782e857abbfe6b475e18cbd2ddf8732d743d1ca03224f75afe8388a2333a",
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "create-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "d8dc6b9e8d15afe15c2a28d52c8895bfae5da22d3ea2778d8be4aa6f7efa5f57",
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
+      "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+      "scenario": "bulk-explicit-rows",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "9fe6890c904a15c46f4d184f4a11f47f7f6b906336e5265f230666e329c1acbe",
+      "pinChecksum": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56",
+      "headChecksum": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
+      "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+      "scenario": "bulk-defaults-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "aec7c215d92aeee4c0397cd10effdc7d020dad90b8b3aad80104e44324d911f7",
+      "pinChecksum": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56",
+      "headChecksum": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "update-override-set-reads-back",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          200,
+          400
+        ]
+      },
+      "headSha": "239a743368ba4478b1d6488b19af282cf8eccfc551a0bdf4eda7b1c69b3cddea",
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "update-rents-to-the-rental-profile",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "4e48ac2677090c4636249d7343bad15d3e17567c0eac0e9618863f617bf75b60",
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "update-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "ce7f6c1bcde7109785c5a48e189f216f8ca2fdb9a5da6d9e435b355c7c0c5349",
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "f0627b47f56a2b0ffa75e412aa50ed257a3836d4f62dc5cb64f48a9909d44c3f",
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"450.555\" and \"7.125\" are finer than a cent - refused 400, never rounded, nothing written",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "create-numbers-as-strings-unrounded",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "c473482ebb4a30fbccc204cf643a5362428d96ca7d42ce57dc49e050428f990f",
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: true is not an amount (Express stored the override as 1) - refused 400",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "create-override-boolean-true-stored-as-one",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "68da802c4b1aee635d3cb6b1329ee117542d70350a49712d61bc57f79e254f2c",
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - each refused 400, nothing written",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "create-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "0458a910298461dad0eba314d5341a5ca5d73a4b22443f0fb9425d71f50343bd",
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a row's \"512.345\" and \"9.995\" are finer than a cent - the batch is refused whole (400), as for any invalid row",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-explicit-rows",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "4224468294a1990027616e28a23cf8e918190ae8dc9babfb64015d96f76ae7d1",
+      "pinChecksum": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56",
+      "headChecksum": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: defaults and a row's rent finer than a cent - the batch is refused whole (400), nothing written",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-defaults-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "812d03bc6e5b44666c2bdf8a13948f253e6908e8755b050c137e6c2ea271f7d9",
+      "pinChecksum": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56",
+      "headChecksum": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: an override of \"12.125\" is finer than a cent - refused 400; the Unit keeps its charge in the Owner's Units tab",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "update-override-set-reads-back",
+      "pin": {
+        "statuses": [
+          200,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          200,
+          400
+        ]
+      },
+      "headSha": "b0119425c92fb4fe1beeccee350227ab4c2a3b9dfacb51df052ff6343326441d",
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: \"512.345\" is finer than a cent - the whole update is refused 400; the Unit and its RentalProfile keep their rents",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "update-rents-to-the-rental-profile",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "e4ae7ed1375c37316303f56c5a80a73bd5727aaab349e8a777c8ae42dc2c6e66",
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: the daily, weekly, bi-annual and annual rents finer than a cent - the whole update is refused 400",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "update-other-rents-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "4ebd36d9eb26fb199cb475d52472cc9735978732c9bf290c08a9cad3a87b4684",
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 2, backlog 16: the edit, pm's rental values and the audit row are one transaction - a failed audit write leaves the Unit and its RentalProfile as they were",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "4450b9d5b130079e1a3ab0cd90c60e67cbdfd4b2e21c5ac0ab9241d5e01234a8",
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of \"412.125\" is finer than a cent - the registration is refused 400 before anything is written",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-with-pin-and-units",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "c9261060503cfeaba93e6bb1a87ec6e30dacc0ab5c73f75bcccc5265bff2f46e",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of \"99.995\" is finer than a cent - refused 400 before anything is written, so no Building is left by the audit failure",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "4f0284349f41e5971f36c617255959652ce3268dc3fe122bd876ba4cdbaf4d32",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "7 Dec, #155 item 1, backlog 15: a default rent of 250.555 is finer than a cent - the registration is refused 400 before anything is written",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-units-numeric-default-rent-finer-than-a-cent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "d8bca4d6265ec354c511dce923ba64e4d5db0d9e2a8aa9eea87eeb174aa3fdeb",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the create and its audit row are one transaction - a failed audit write answers 500 and leaves no Unit and no RentalProfile (Express left them)",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "abd627278570fa384cb5923b69c325028639c945e869ac6c1c86d4637cdfbc1a",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the bulk create and its one audit row are one transaction - a failed audit write answers 500 and leaves none of the batch's Units or RentalProfiles (Express left them all)",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "012a6f47376ce13b55ae31e9b19f00046fa9969bc28e0bdfff4eab80c1f5b872",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the delete and its audit row are one transaction - a failed audit write answers 500 and leaves the Unit live (Express left it deleted)",
+      "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "f27d4d0486e60de6655de42beac9ef9bd1e283cd10e13e0117563c0324227d5f",
+      "pinChecksum": "Unit 2b499490981a0413b2ad3da88883118107a29617283731a4f871de9222787ddf 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the create and its audit row are one transaction - a failed audit write answers 500 and leaves no Unit and no RentalProfile (Express left them)",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "e521a3b390eeacbb3cb850c5218c44298a3f9f9623df1c31a1c6d4302245ef76",
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the bulk create and its one audit row are one transaction - a failed audit write answers 500 and leaves none of the batch's Units or RentalProfiles (Express left them all)",
+      "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "134f6e7656e59f83c92f393bf8564cd37f1447dc1877c9bf0b84020c53259b0b",
+      "pinChecksum": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56",
+      "headChecksum": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the delete and its audit row are one transaction - a failed audit write answers 500 and leaves the Unit live (Express left it deleted)",
+      "route": "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "4ad93604826a3dd2f4aa5c10ebaa3a4ffefc463f132ea44e5169187cf53c557e",
+      "pinChecksum": "Unit 833d6ee52084af7ce063c10a43dce504f835960098e48cd70084e6255adb3fb6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the create and its audit row are one transaction - a failed audit write answers 500 and leaves no Unit and no RentalProfile (Express left them)",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "a7cc083674f0a8dacf1b3687d425c1e0cc710bbac6e8fb5be750851a471afe50",
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the bulk create and its one audit row are one transaction - a failed audit write answers 500 and leaves none of the batch's Units or RentalProfiles (Express left them all)",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "043b3a5391004ccdd8e989f007d35b301270dc9ba48761a9a43b9f55c3d24df5",
+      "pinChecksum": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56",
+      "headChecksum": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+    },
+    {
+      "ruling": "13 Dec, #171 item 1: #155 item 2 extended to every unit write - the delete and its audit row are one transaction - a failed audit write answers 500 and leaves the Unit live (Express left it deleted)",
+      "route": "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "partial-failure-audit-write",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          500
+        ]
+      },
+      "headSha": "a7e42fad4552a5b091f39ceef4af271498b64c73c92a714808236891c10e0a4f",
+      "pinChecksum": "Unit 4637ecd7767c3078a23dae6e488420cb27919cf4b4a3541a7f954826926f9d54 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48",
+      "headChecksum": "Unit f2d5801be876a899c6121aba06176b6b16a3a329f5b4893f035f4243b71fe6a6 48 / RentalProfile e35a6e0d67223823500a925741d9888d60cdcee8b65dd3cb7784f4681f0b99e2 48"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a cleared Rent (\"\") is stored as null - the period is not offered - on the Unit and its RentalProfile (Express stored 0, a free Rent)",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "8d8ce0ef4f13f107661db9de1af2c9c946f379d0be6f17c85f13ac40c0f8b89b",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a Rent cleared (\"\") in the defaults or in a row is stored as null on each Unit and its RentalProfile (Express stored 0); the explicit \"0\" stays 0",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "c84f75b45c24c3034084fadfbd990a113f791dafaa6fbbcdf5caf084146e6806",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: clearing a Rent with \"\" sets it to null - not offered - on the Unit and its RentalProfile (Express set 0, a free Rent)",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          200
+        ]
+      },
+      "headSha": "b40faed0eaede36bdc4a040977a3fb96509d36f1aab715d4fb31127a6b7a8231",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a cleared Rent (\"\") is stored as null - the period is not offered - on the Unit and its RentalProfile (Express stored 0, a free Rent)",
+      "route": "POST /api/v1/admin/branches/:branchId/units",
+      "scenario": "create-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "519f5388ce720d242675a411db4ba2bf62601631346ba9bd9ca6b1d3d880ca2e",
+      "pinChecksum": "Unit f8233f611f2d408a617e4f280539a704c66b2ead40b2ff814d84f7100368b116 53 / RentalProfile a25d5f1a3e29b0393eca603a73922cc567bcd8cbb9d6b601925fe49f8436fe3c 53",
+      "headChecksum": "Unit 20c115bad6a2b973c1da4b014576b0680d9724f3606b668523395af391265c6e 49 / RentalProfile d492fce54d1ee844686ceb8d59a8d20ad5de094f3758c01327d12edbad0afe03 49"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a Rent cleared (\"\") in the defaults or in a row is stored as null on each Unit and its RentalProfile (Express stored 0); the explicit \"0\" stays 0",
+      "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+      "scenario": "bulk-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "210bf234e54fc5e1792df4c3b152dbc7f14f800c6c0adba8b3de01d30504d49e",
+      "pinChecksum": "Unit fc6ade112efcd6c58a61987be1b50503cad1b6590f0027ccdea8bb818583b022 56 / RentalProfile 1d16a30be5cae5a917ec541269d8ef4321425b8b3dc5fd22e67021af217f63c5 56",
+      "headChecksum": "Unit 0da9341dc2dbfceb72c145c46b2548c9e0e2dd457d094b5e8c9be9c75be74c45 50 / RentalProfile 8c678817c6368b97456520d356b3895e10adcbb89b8221324419049e951e450b 50"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: clearing a Rent with \"\" sets it to null - not offered - on the Unit and its RentalProfile (Express set 0, a free Rent)",
+      "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+      "scenario": "update-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          200
+        ]
+      },
+      "headSha": "65b1797d57bda5394532a805a0a721f7dedfc18ae20b3ca4092996136a44ddb1",
+      "pinChecksum": "Unit 1420a590642dd3eb4bc09d9f6eb8d7716fd23999620d5f4336a9f6086cb89390 48 / RentalProfile 5b06f957dec962cf066ea7a3750ed716400851505d1ce8305ee201418755070a 48",
+      "headChecksum": "Unit d753f2e077875397091ec46e6a9a0843e7f340fc139daf9373d8ae79b8c42d01 48 / RentalProfile 833a3f4d6dbabec9d677fa1ac404042aac4eafa33c4d8f90b5f91048178c88d1 48"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a cleared Rent (\"\") is stored as null - the period is not offered - on the Unit and its RentalProfile (Express stored 0, a free Rent)",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units",
+      "scenario": "create-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "fc03ab6b8b764f24a07b28e4dd9788d606268fc382385cf2d303e4c75e3ddd62",
+      "pinChecksum": "Unit e9e6c1f3db95fe9b5d0475480df74704a014ed59a240ee949b9592d24185e41e 53 / RentalProfile 9e016f8490bfd794667b0efab7dd09b4d8e8fc38fe722f65f3292e43b16516e8 53",
+      "headChecksum": "Unit ccbde79d32f4029d52c28da1a528d2bdaeba8014801931c2e782113020e4e297 49 / RentalProfile d2028d76a0b87549ec44bf4ac73d47b368cbafa3e7ec9299cd7da090f96aba7d 49"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a Rent cleared (\"\") in the defaults or in a row is stored as null on each Unit and its RentalProfile (Express stored 0); the explicit \"0\" stays 0",
+      "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "4d09d914adb0068074392bfeeded9f9f55b6d9e3c9fac25abcc82be35b524dc2",
+      "pinChecksum": "Unit f3fb005dfbe8b66f00c410a631fcdaa9d6b4abd34ec341d1fe0aeadc5d996c3a 56 / RentalProfile fcd8446afac4ac88e74380ac4bf6bb440ddae7029fabeae0e5fddee4d6796b6e 56",
+      "headChecksum": "Unit ddbedf78455b61ba2f1fea26141a9d8d408a36e812bcd7706562b2750198f5b2 50 / RentalProfile 601dadf98991e4eac2fea1feb8c239fffece6b81e1611dd7c5e006ca9d680b25 50"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: clearing a Rent with \"\" sets it to null - not offered - on the Unit and its RentalProfile (Express set 0, a free Rent)",
+      "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+      "scenario": "update-cleared-rents-are-not-offered",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          200
+        ]
+      },
+      "headSha": "3a321e66d420cf85db4cf3e11c83a3089eab5edd4099bae573f018cc3fc3b5b7",
+      "pinChecksum": "Unit 992d18eed62b7c6afa0babd2494b9f5e5829550b230f25a79fa4376dcd957ecd 48 / RentalProfile 3ce17b67a5bc3e20d34663090e72008bef8b4260a4041046a059526885a062c6 48",
+      "headChecksum": "Unit 2d20b97b5172d32c0aa8daa3fe7e77ecf3f5010d925ea953488672185b931c99 48 / RentalProfile e24bd4b25c97fdb25ac8881d49506d23061756b59174603ebfa3dcb21481853f 48"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a default rent sent \"\" is no rent - each generated Unit and its RentalProfile get a null Rent, not offered (Express stored 0)",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-units-cleared-default-rent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "69726e1d8c49a1245fc4602e314102a653dd6e7ce457a05ee8cd4e66b3efcb1f",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "13 Dec, #170 item 1: a default rent sent null is no rent - each generated Unit and its RentalProfile get a null Rent, not offered (Express stored 0)",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-units-null-default-rent",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "07d961646bd818cdfb7d195b222a86607dd3d7544ae23b7527b2fdd672d1bebc",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a unit type's rate above 999,999,999.99 (1e306, \"12345678901234567.89\", 1000000000) is refused 400 (Express stored it, the long numeral rounded)",
+      "route": "POST /api/v1/admin/unit-types",
+      "scenario": "create-rate-above-the-bound",
+      "pin": {
+        "statuses": [
+          201,
+          201,
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400,
+          400,
+          400
+        ]
+      },
+      "headSha": "8952b2f7fdfb997d81c0fb9f138f7d7878e138bf8f9a3695cd96a823997befc0",
+      "pinChecksum": "99132414b432e80eea9dcbeee97ff94ad8088797a68d04e8dc69f4fd6caf64be 15",
+      "headChecksum": "aba21eeb5f195e692aac0a9152780174a8c071b7303d6d1e0430b5b6fca80d7d 4"
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a batch item's rate above 999,999,999.99 is refused 400, the batch with it, as for any schema refusal (Express stored each)",
+      "route": "POST /api/v1/admin/unit-types/bulk",
+      "scenario": "bulk-rate-above-the-bound",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "bbdcb0c964d05527ea3f9f7fa3ef03a4a673835f1f45fa4d298f4a61256f7930",
+      "pinChecksum": "e07a213d63ce00000c5dd6bad9f5b4f16e7d51f37cdcb9249aa8ce3248c5652b 16",
+      "headChecksum": "93f61449a66eefbd6c9182b7ca08c47bfda4534e7a7da98a20221e51ef66c2c4 6"
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a rate edited to above 999,999,999.99 is refused 400 and the rate is unchanged (Express stored it, the long numeral rounded)",
+      "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+      "scenario": "update-rate-above-the-bound",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400,
+          201,
+          400
+        ]
+      },
+      "headSha": "b8cd56816437f30ce740f928bdd5aefe1c4a581930c32fe21a8ba6705d2cdbe4",
+      "pinChecksum": "d53c6ed7b25d96b67ee05bc568c985d16480a7afcc17010bd626676a8743b438 12",
+      "headChecksum": "bb8546a0ee79b2500de98a5828786d0738caa775691f78e309acf451b25e6a57 12"
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a Unit's Rent or override above 999,999,999.99 is refused 400 (Express stored it, the long numeral rounded)",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units",
+      "scenario": "create-money-above-the-bound",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "790f60034efe689cd12204798267f80cba1f064dad148fd3106b4dc6c2c68bd0",
+      "pinChecksum": "Unit 71b7bdb512f15ab3a4a29af2dd6957f680437de8c41a9b710ba27d22bac310c1 54 / RentalProfile 618ecb5ef5ae9e5883d6edf4349398ef3b0a0db70da7c1bd0f280b989b27642f 54",
+      "headChecksum": "Unit d107b2e8c748f21a358ec271b307a686a1c3e2846506c6337080859e3e4b61a8 49 / RentalProfile f385a48d309d4aff97349198bfbb214ac70194c1cfe9ace72461040b53d438ac 49"
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a batch's default or row Rent above 999,999,999.99 is refused 400 (Express stored it, the long numeral rounded)",
+      "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+      "scenario": "bulk-money-above-the-bound",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "080632c7a32858d9bf378a55abd1c294d1e1002addc019829bdc537e54aecec7",
+      "pinChecksum": "Unit 4006a19c9f394d2c80eb8c0416dd6472ec1860b779635d7bff5166d48bdcd561 58 / RentalProfile bab762a96ffe3f8df9d5fac4b1d9d6973e983847f02d9e81e5baa98b3e297c15 58",
+      "headChecksum": "Unit 7b3146ff896e1c3d7c3c6ad1a88e294653a43140d4c5fdc2264281d43b903913 50 / RentalProfile 0f38352cb333afb54183a816ccd36f69f7928ecfadd2d2e4f0dd240c18311b99 50"
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a Unit's Rent or override edited to above 999,999,999.99 is refused 400 and the Unit is unchanged (Express stored it)",
+      "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+      "scenario": "update-money-above-the-bound",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "20d1acd6d6d5fcfe005a6b6d5ccbf0ec0abb40bde2d1f4048be4f95056148889",
+      "pinChecksum": "Unit dc092992c8f86a8cfcd6612b80599fe42e8551bdaeefaa91b90669f2b2741da2 48 / RentalProfile 263ff527c1c24879fc52ae8200c6cc51dda7bd020892205b063152466a9a981b 48",
+      "headChecksum": "Unit e7571e570d2db6c1aef3c7ea9ac12e667db9f86cd61a2a3f2334fa3621bad759 48 / RentalProfile a6081010a2ebdbe75b6d03c18e6c5b06d814b98fe0a7c8502606c50488f34d69 48"
+    },
+    {
+      "ruling": "15 Dec, #168 item 2: a default rent above 999,999,999.99 for generated Units is refused 400 and nothing is registered (Express stored it on every generated Unit)",
+      "route": "POST /api/v1/admin/buildings",
+      "scenario": "register-units-default-rent-above-the-bound",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "6ecac87cc2666fca340220e539762cb09e0456eee07e8e4de8a33dfeaa6d2caf",
+      "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
+      "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "17 Dec, #205 item 8: owner ruling 8 of batch 2 (plan phase-3/02-remaining-money.md section 7, RUN.md) - a payment method's name is reusable once deleted - MongoDB's full unique index made the create a 500, PostgreSQL's live-rows index creates it, 201",
+      "route": "POST /api/v1/admin/financial/payment-methods",
+      "scenario": "ruling-8-reuse-a-deleted-methods-name",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          200,
+          201
+        ]
+      },
+      "headSha": "6888601bb28d6f7cc6ac34057f97562cc4691c8623157568c45ba0a95a76f462",
+      "pinChecksum": "57eb230ade28fb8fcb1442e77a543e0e5656e874dc45d4eadea69a15e11bce60",
+      "headChecksum": "4f40f7dafe88d35c3e5f28a6ea6753bee75a77b345e4867f1fe1259c074a8500"
+    },
+    {
+      "ruling": "17 Dec, #205 item 8: owner ruling 8 of batch 2 (plan phase-3/02-remaining-money.md section 7, RUN.md) - a payment method's name is reusable once deleted - MongoDB's full unique index made the rename a 500, PostgreSQL's live-rows index renames it, 200",
+      "route": "PUT /api/v1/admin/financial/payment-methods/:methodId",
+      "scenario": "ruling-8-rename-to-a-deleted-methods-name",
+      "pin": {
+        "statuses": [
+          201,
+          201,
+          200,
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          201,
+          200,
+          200
+        ]
+      },
+      "headSha": "4c26c92fcc4c4da315196a610041d38e039e4be68e1a2dd7a7851834c708ea4c",
+      "pinChecksum": "707db522867e603680488f034ec4f9b3a1c9eeff7e1cd5b7bee86778a5d48c49",
+      "headChecksum": "4f40f7dafe88d35c3e5f28a6ea6753bee75a77b345e4867f1fe1259c074a8500"
+    },
+    {
+      "ruling": "17 Dec, #205 item 8: owner ruling 8 of batch 2 (plan phase-3/02-remaining-money.md section 7, RUN.md) - a payment method's name is reusable once deleted - MongoDB's full unique index made the create a 500, PostgreSQL's live-rows index creates it, 201",
+      "route": "POST /api/v1/admin/financial/payment-methods",
+      "scenario": "add-a-method",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          200,
+          201
+        ]
+      },
+      "headSha": "6888601bb28d6f7cc6ac34057f97562cc4691c8623157568c45ba0a95a76f462",
+      "pinChecksum": "57eb230ade28fb8fcb1442e77a543e0e5656e874dc45d4eadea69a15e11bce60",
+      "headChecksum": "4f40f7dafe88d35c3e5f28a6ea6753bee75a77b345e4867f1fe1259c074a8500"
+    }
+  ],
+  "writesUnmeasured": [
+    {
+      "ruling": "7 Dec, #155 item 2, backlog 16: the reassignment and its audit row are one transaction - a failed audit write re-types no Unit (Express left them re-typed)",
+      "routes": [
+        "POST /api/v1/admin/units/bulk-assign-type",
+        "POST /api/v1/manager/units/bulk-assign-type"
+      ],
+      "scenario": "a reassignment whose audit write fails",
+      "pin": "500, the Units re-typed",
+      "head": "500, no Unit re-typed",
+      "measured": false,
+      "why": "no comparator scenario reaches it: a bulk-assign 2xx names Units and a type by id in the body, and the ids differ by design across the arms (ADR-055)",
+      "provenBy": [
+        "apps/api/src/areas/core/unit/unit-rulings.postgres.test.ts: row 16, bulk reassignment",
+        "apps/api/src/gateway/units-handover.test.ts: RULED admin bulk-assign 500 the audit write fails after the reassignment"
+      ]
+    }
+  ],
+  "writesRunOfRecordComment": "#168 item 1. The one committed comparator run that every `writes` entry is judged against, in CI, by scripts/check-ruled-writes-of-record.mjs (step 'Gate - the owner-ruled write differences match their committed run of record'). It is a directory holding judge-runs/ (every route that has a ruled file, run 1 and run 2), judge-runs.txt, judge-trees.txt (head = the commit whose copy of this file was judged) and ruled-writes.json (that judge's PASS). A slice that adds or re-measures an entry re-runs its as-run.sh (ruled-writes.ts --write, then JUDGE_ONLY=1) and points this at its own run of record in the same commit; as-run.sh's list of earlier runs of record copied into judge-runs/ is hard-coded, so the next slice adds the current one to it. CI re-runs the judge over the committed reports and checks their trees; it cannot re-run the comparator, so it proves the entries match the run, not that today's code still behaves that way. The trees checks test only that the committed files agree with each other and with git: judge-trees.txt's head is self-declared, and no check ties a pin's tag to the route it served. The gate needs MERGE commits: a squash or rebase merge of a slice leaves its heads off main's history and turns main red.",
+  "writesRunOfRecord": "docs/docs/findings/P3-06-168-followups/pin-vs-head/final"
+}

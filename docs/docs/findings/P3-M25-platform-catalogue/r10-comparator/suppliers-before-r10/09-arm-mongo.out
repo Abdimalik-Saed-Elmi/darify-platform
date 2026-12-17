@@ -1,0 +1,32 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git bb7a8ac6fecb41fa5834dd02329d808a1474a297 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 872.985ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 171.677ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 140.860ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 45.999ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 65.047ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 60.860ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 14.621ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 29.736ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 13.800ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 16.593ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 44.378ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 117.489ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 0.760ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 1.799ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 1.652ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.212ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 0.757ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 4.327ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 6.268ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 500 1.757ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 6.093ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 10.345ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 10.943ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 5.319ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 11.529ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 11.247ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 11.608ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 10.892ms

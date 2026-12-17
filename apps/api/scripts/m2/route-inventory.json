@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-17T14:44:40.878Z",
+  "takenAt": "2026-12-17T21:13:56.882Z",
   "totals": {
-    "registrations": 850,
+    "registrations": 818,
     "byMethod": {
       "GET": 452,
-      "POST": 252,
-      "PUT": 75,
-      "DELETE": 53,
+      "POST": 238,
+      "PUT": 65,
+      "DELETE": 45,
       "PATCH": 18
     },
     "reads": 452,
-    "writes": 398,
+    "writes": 366,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1075,10 +1075,7 @@
     "DELETE /api/v1/admin/expenses/:expenseId",
     "DELETE /api/v1/admin/expenses/:expenseId/permanent",
     "DELETE /api/v1/admin/expenses/categories/:categoryId",
-    "DELETE /api/v1/admin/financial/accounts/:accountId",
-    "DELETE /api/v1/admin/financial/bank-deposits/:depositId",
     "DELETE /api/v1/admin/financial/invoices/:invoiceId",
-    "DELETE /api/v1/admin/financial/payment-methods/:methodId",
     "DELETE /api/v1/admin/financial/payments/:paymentId",
     "DELETE /api/v1/admin/financial/utility-charges/:chargeId",
     "DELETE /api/v1/admin/hrm/advances/:advanceId",
@@ -1102,17 +1099,12 @@
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
     "DELETE /api/v1/global/audit-logs/:id",
     "DELETE /api/v1/global/company/delete/:id",
-    "DELETE /api/v1/global/plans/features/:key",
-    "DELETE /api/v1/global/promo-codes/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
     "DELETE /api/v1/manager/expenses/:expenseId",
     "DELETE /api/v1/manager/expenses/:expenseId/permanent",
     "DELETE /api/v1/manager/expenses/categories/:categoryId",
-    "DELETE /api/v1/manager/financial/accounts/:accountId",
-    "DELETE /api/v1/manager/financial/bank-deposits/:depositId",
     "DELETE /api/v1/manager/financial/invoices/:invoiceId",
-    "DELETE /api/v1/manager/financial/payment-methods/:methodId",
     "DELETE /api/v1/manager/financial/payments/:paymentId",
     "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
     "DELETE /api/v1/manager/inventory/items/:itemId",
@@ -1175,9 +1167,6 @@
     "POST /api/v1/admin/expenses",
     "POST /api/v1/admin/expenses/:expenseId/cancel",
     "POST /api/v1/admin/expenses/categories",
-    "POST /api/v1/admin/financial/accounts",
-    "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
-    "POST /api/v1/admin/financial/bank-deposits",
     "POST /api/v1/admin/financial/invoices",
     "POST /api/v1/admin/financial/invoices/:invoiceId/cancel",
     "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
@@ -1192,7 +1181,6 @@
     "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/payments",
     "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/send",
     "POST /api/v1/admin/financial/owner-invoices/generate",
-    "POST /api/v1/admin/financial/payment-methods",
     "POST /api/v1/admin/financial/payments",
     "POST /api/v1/admin/financial/payments/:paymentId/cancel",
     "POST /api/v1/admin/financial/payments/:paymentId/refund-waafi",
@@ -1301,12 +1289,6 @@
     "POST /api/v1/global/company/upload/:id/logo",
     "POST /api/v1/global/notifications/messages",
     "POST /api/v1/global/notifications/messages/:threadId/reply",
-    "POST /api/v1/global/plans",
-    "POST /api/v1/global/plans/:id/retire",
-    "POST /api/v1/global/plans/:id/unretire",
-    "POST /api/v1/global/plans/features",
-    "POST /api/v1/global/promo-codes",
-    "POST /api/v1/global/promo-codes/:id/apply",
     "POST /api/v1/global/settings/email-templates",
     "POST /api/v1/global/settings/email-templates/:id/activate",
     "POST /api/v1/global/settings/email-templates/:id/restore-default",
@@ -1324,9 +1306,6 @@
     "POST /api/v1/manager/expenses",
     "POST /api/v1/manager/expenses/:expenseId/cancel",
     "POST /api/v1/manager/expenses/categories",
-    "POST /api/v1/manager/financial/accounts",
-    "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
-    "POST /api/v1/manager/financial/bank-deposits",
     "POST /api/v1/manager/financial/invoices",
     "POST /api/v1/manager/financial/invoices/:invoiceId/cancel",
     "POST /api/v1/manager/financial/invoices/:invoiceId/pay-waafi",
@@ -1341,7 +1320,6 @@
     "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/payments",
     "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/send",
     "POST /api/v1/manager/financial/owner-invoices/generate",
-    "POST /api/v1/manager/financial/payment-methods",
     "POST /api/v1/manager/financial/payments",
     "POST /api/v1/manager/financial/payments/:paymentId/cancel",
     "POST /api/v1/manager/financial/payments/:paymentId/refund-waafi",
@@ -1399,9 +1377,7 @@
     "PUT /api/v1/admin/branches/:branchId/users/:userId",
     "PUT /api/v1/admin/expenses/:expenseId",
     "PUT /api/v1/admin/expenses/categories/:categoryId",
-    "PUT /api/v1/admin/financial/accounts/:accountId",
     "PUT /api/v1/admin/financial/invoices/:invoiceId",
-    "PUT /api/v1/admin/financial/payment-methods/:methodId",
     "PUT /api/v1/admin/hrm/allowances/:allowanceId",
     "PUT /api/v1/admin/hrm/deductions/:deductionId",
     "PUT /api/v1/admin/hrm/designations/:designationId",
@@ -1435,12 +1411,6 @@
     "PUT /api/v1/global/company/branches/:id",
     "PUT /api/v1/global/company/update/:id",
     "PUT /api/v1/global/entitlements/companies/:companyId/:capability",
-    "PUT /api/v1/global/plans/:id",
-    "PUT /api/v1/global/plans/:id/features",
-    "PUT /api/v1/global/plans/:id/pricing",
-    "PUT /api/v1/global/plans/features/:key",
-    "PUT /api/v1/global/plans/memberships/:membershipId/version",
-    "PUT /api/v1/global/promo-codes/:id",
     "PUT /api/v1/global/settings/email-templates/:id",
     "PUT /api/v1/global/settings/integrations/email",
     "PUT /api/v1/global/settings/integrations/sms",
@@ -1450,9 +1420,7 @@
     "PUT /api/v1/global/user/update/:id",
     "PUT /api/v1/manager/expenses/:expenseId",
     "PUT /api/v1/manager/expenses/categories/:categoryId",
-    "PUT /api/v1/manager/financial/accounts/:accountId",
     "PUT /api/v1/manager/financial/invoices/:invoiceId",
-    "PUT /api/v1/manager/financial/payment-methods/:methodId",
     "PUT /api/v1/manager/inventory/items/:itemId",
     "PUT /api/v1/manager/lease-tenants/:leaseTenantId",
     "PUT /api/v1/manager/leases/:leaseId",
@@ -1683,6 +1651,71 @@
     },
     {
       "route": "POST /api/v1/admin/facilities/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/accounts",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/accounts",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/bank-deposits",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/bank-deposits",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/financial/bank-deposits/:depositId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/payment-methods",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/payment-methods",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/financial/payment-methods/:methodId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/admin/financial/payment-methods/:methodId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -2032,6 +2065,106 @@
       "counted": "not in writesExcluded (Express walk only)"
     },
     {
+      "route": "GET /api/v1/global/plans",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/plans",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/plans/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/:id/features",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/:id/pricing",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/plans/:id/retire",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/plans/:id/unretire",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/plans/features",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/plans/features",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/global/plans/features/:key",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/features/:key",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/plans/for-sale",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/memberships/:membershipId/version",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/promo-codes",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/promo-codes",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/global/promo-codes/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/promo-codes/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/promo-codes/:id/apply",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/promo-codes/:id/usages",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
       "route": "GET /api/v1/global/selling/:companyId/billing",
       "servedBy": "nest",
       "counted": "reads"
@@ -2163,6 +2296,71 @@
     },
     {
       "route": "POST /api/v1/manager/facilities/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/accounts",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/accounts",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/bank-deposits",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/bank-deposits",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/financial/bank-deposits/:depositId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/payment-methods",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/payment-methods",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/financial/payment-methods/:methodId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/manager/financial/payment-methods/:methodId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },

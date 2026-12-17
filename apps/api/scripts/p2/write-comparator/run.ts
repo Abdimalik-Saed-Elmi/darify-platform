@@ -74,6 +74,7 @@ import { BINDINGS, INVENTORY, requiredCovers } from "./bindings";
 import { fillPath, isRowRef, paramProblems, rowCountRefusal, type PathParams, type RowRef } from "./path-params";
 import { FIXTURES_DIR, boundaryFor, encodeMultipart, flipLastByteOfFirstFile, multipartContentType, multipartProblems, type MultipartPart, type ResolvedPart } from "./multipart";
 import { LARGE_FIELD_RULE, fingerprintLarge } from "./large-fields";
+import { LINK_LISTS } from "../../../src/lib/postgres-translated-fields";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -86,7 +87,7 @@ type PgClient = {
   $executeRawUnsafe: (sql: string, ...v: unknown[]) => Promise<number>;
   $disconnect: () => Promise<void>;
 };
-type DmmfField = { name: string; dbName?: string | null; kind: string; type: string; isList: boolean; isUpdatedAt?: boolean; default?: unknown };
+type DmmfField = { name: string; dbName?: string | null; kind: string; type: string; isList: boolean; isUpdatedAt?: boolean; default?: unknown; relationFromFields?: string[] };
 type DmmfModel = { name: string; dbName?: string | null; fields: DmmfField[]; uniqueIndexes?: Array<{ fields: string[] }>; uniqueFields?: string[][] };
 
 // ---- arguments and refusal ---------------------------------------------------------------------------
@@ -105,7 +106,17 @@ const PLANT = arg("plant") ?? null;
  * file part changed (multipart.ts flipLastByteOfFirstFile), same boundary, same length; the MongoDB arm gets
  * the scenario's own bytes. It lands only on a request with a file part.
  */
-const RUNNER_PLANTS = ["param-mongo-id-on-both", "upload-byte-flipped"];
+/*
+ * #204 (R10): two plants on a link list, each ONE join row written straight into the PostgreSQL arm's join table
+ * after a scenario's requests and before its snapshot, MongoDB untouched:
+ *   link-extra-on-postgres   one more far row linked to a row of the owner model the scenario INSERTED - the
+ *                            list differs by one id, so the row must differ (a planted extra company on one arm).
+ *   link-only-on-postgres    one far row linked to an owner row the scenario did NOT write - nothing in the owner
+ *                            table moves, only the join table, so the fold must surface it as the owner modified on
+ *                            one arm only.
+ * Each lands once, on the first scenario that offers such an owner row (of a declared model with a link list).
+ */
+const RUNNER_PLANTS = ["param-mongo-id-on-both", "upload-byte-flipped", "link-extra-on-postgres", "link-only-on-postgres"];
 const ALL_PLANTS = [...PLANTS, "5xx-both", ...RUNNER_PLANTS];
 
 function cannot(why: string): never {
@@ -257,6 +268,33 @@ for (const m of DECLARED) {
   SHAPES[m].translationAdded = registered;
 }
 for (const m of DECLARED) if (!SHAPES[m]) cannot(`declared model ${m} is not a model of both clients`);
+/*
+ * R10 LINK LISTS (#204): a MongoDB scalar list that PostgreSQL keeps as a join table (ADR-055 ticket 18) - the
+ * translation seam's own map, LINK_LISTS in src/lib/postgres-translated-fields.ts - is compared AS THE LIST. On
+ * PostgreSQL each owner row carries its join rows' far keys under the MongoDB field's name, and they are part of the
+ * row's hash, so a write to the join table alone is the owner row modified (and R5 catches it when the owner is not
+ * declared); the join table is not a model of its own. On MongoDB the array is de-duplicated (the seam reads a set).
+ * The judge compares the two lists in id-name order, so neither arm's raw id order counts.
+ */
+type LinkTable = { table: string; owner: string; field: string; ownerCol: string; keyCol: string; farTable: string };
+const LINK_TABLES: LinkTable[] = Object.entries(LINK_LISTS).flatMap(([owner, lists]) =>
+  Object.entries(lists).flatMap(([field, l]) => {
+    const om = pgModels.find((x) => x.name === owner);
+    if (!om) return [];
+    const rel = om.fields.find((f) => f.name === l.relation) ?? cannot(`LINK_LISTS ${owner}.${field}: the PostgreSQL client has no relation ${l.relation}`);
+    const jm = pgModels.find((x) => x.name === rel.type) ?? cannot(`LINK_LISTS ${owner}.${field}: no join model ${rel.type}`);
+    const back = jm.fields.find((f) => f.kind === "object" && f.type === owner && (f.relationFromFields?.length ?? 0) === 1) ?? cannot(`LINK_LISTS ${owner}.${field}: ${jm.name} has no single-column relation back to ${owner}`);
+    const col = (n: string) => {
+      const f = jm.fields.find((x) => x.name === n) ?? cannot(`LINK_LISTS ${owner}.${field}: ${jm.name} has no field ${n}`);
+      return f.dbName || f.name;
+    };
+    const far = jm.fields.find((f) => f.kind === "object" && f.relationFromFields?.[0] === l.key) ?? cannot(`LINK_LISTS ${owner}.${field}: ${jm.name} has no relation through ${l.key}`);
+    const fm = pgModels.find((x) => x.name === far.type) ?? cannot(`LINK_LISTS ${owner}.${field}: no model ${far.type}`);
+    return [{ table: jm.dbName || jm.name, owner, field, ownerCol: col(back.relationFromFields![0]), keyCol: col(l.key), farTable: fm.dbName || fm.name }];
+  }),
+);
+const LINK_TABLE_NAMES = new Set(LINK_TABLES.map((l) => l.table));
+for (const l of LINK_TABLES) if (SHAPES[l.owner]) SHAPES[l.owner].linkLists = [...(SHAPES[l.owner].linkLists ?? []), l.field].sort();
 const collectionModel = new Map(mongoModels.map((m) => [m.dbName || m.name, m]));
 const tableModel = new Map(pgModels.map((m) => [m.dbName || m.name, m]));
 const declaredCollections = new Map(DECLARED.map((m) => [mongoModels.find((x) => x.name === m)!.dbName || m, m]));
@@ -284,6 +322,8 @@ function mongoRow(model: DmmfModel, doc: Record<string, unknown>): Row {
   }
   // A key the client does not name is kept under its own name, so it is compared and never dropped.
   for (const k of Object.keys(doc)) if (!seen.has(k)) row[k] = plain(doc[k]);
+  // R10: a link list is a set (the seam reads distinct join rows); its order is the judge's (id-name order).
+  for (const field of Object.keys(LINK_LISTS[model.name] ?? {})) if (Array.isArray(row[field])) row[field] = [...new Set(row[field] as unknown[])];
   return fingerprintLarge(row) as Row;
 }
 const pgInstant = (v: unknown) => (typeof v === "string" ? new Date(/(Z|[+-]\d\d:?\d\d)$/.test(v) ? v : `${v}Z`).toISOString() : v);
@@ -326,13 +366,15 @@ async function mongoSnapshot(db: Db): Promise<Snap> {
 let pgTables: Array<{ table: string; hasId: boolean; hasLegacy: boolean }> = [];
 async function pgSnapshot(pg: PgClient): Promise<Snap> {
   const snap: Snap = new Map();
-  const parts = pgTables.map(
+  // R10: a join table of LINK_LISTS is not a model of its own; its rows are folded into their owners below.
+  const parts = pgTables.filter((t) => !LINK_TABLE_NAMES.has(t.table)).map(
     (t) =>
       `SELECT ${sqlLit(t.table)} AS t, ${t.hasId ? `x."id"::text` : `NULL::text`} AS k, ` +
       `encode(sha256(convert_to(to_jsonb(x)::text, 'UTF8')), 'hex') AS h FROM "${t.table}" x`,
   );
   const rows = parts.length ? await pg.$queryRawUnsafe<Array<{ t: string; k: string | null; h: string }>>(parts.join(" UNION ALL ")) : [];
   for (const t of pgTables) {
+    if (LINK_TABLE_NAMES.has(t.table)) continue;
     const model = tableModel.get(t.table);
     snap.set(model ? model.name : `?${t.table}`, new Map());
   }
@@ -348,6 +390,24 @@ async function pgSnapshot(pg: PgClient): Promise<Snap> {
       const e = m.get(String(j.id));
       if (e) e.row = pgRow(model, j);
     }
+  }
+  // R10: each owner row carries its join rows' far keys under the MongoDB field's name, inside its hash - so a write to
+  // the join table alone is its owner modified. A join row whose owner is not in the snapshot cannot be judged.
+  for (const l of LINK_TABLES) {
+    if (!pgTables.some((t) => t.table === l.table)) continue;
+    const links = await pg.$queryRawUnsafe<Array<{ o: string; k: string[] }>>(
+      `SELECT "${l.ownerCol}"::text AS o, array_agg(DISTINCT "${l.keyCol}"::text ORDER BY "${l.keyCol}"::text) AS k FROM "${l.table}" GROUP BY 1`,
+    );
+    const byOwner = new Map(links.map((x) => [x.o, x.k]));
+    const m = snap.get(l.owner);
+    if (!m) cannot(`R10: ${l.table} links ${l.owner}, which the PostgreSQL snapshot does not hold`);
+    for (const [id, e] of m) {
+      const list = byOwner.get(id) ?? [];
+      byOwner.delete(id);
+      e.sha = crypto.createHash("sha256").update(`${e.sha}|${l.field}=${JSON.stringify(list)}`).digest("hex");
+      if (e.row) e.row[l.field] = list;
+    }
+    if (byOwner.size) cannot(`R10: ${l.table} holds rows for ${byOwner.size} ${l.owner} id(s) no ${l.owner} row has`);
   }
   return snap;
 }
@@ -666,11 +726,24 @@ async function main() {
       }
     }
     const to = Date.now();
+    if ((PLANT === "link-extra-on-postgres" || PLANT === "link-only-on-postgres") && !plantFired.postgres.length) {
+      const l = LINK_TABLES.find((x) => DECLARED.includes(x.owner)) ?? cannot(`${PLANT}: no declared model has a link list`);
+      const had = new Set(before.postgres.get(l.owner)?.keys() ?? []);
+      const now = await arms.pg.$queryRawUnsafe<Array<{ id: string }>>(`SELECT "id"::text AS id FROM "${pgModels.find((x) => x.name === l.owner)!.dbName || l.owner}" ORDER BY 1`);
+      const target = PLANT === "link-extra-on-postgres" ? now.find((x) => !had.has(x.id)) : now.find((x) => had.has(x.id));
+      if (target) {
+        const n = await arms.pg.$executeRawUnsafe(
+          `INSERT INTO "${l.table}" ("${l.ownerCol}", "${l.keyCol}") SELECT $1, f."id" FROM "${l.farTable}" f WHERE NOT EXISTS (SELECT 1 FROM "${l.table}" j WHERE j."${l.ownerCol}" = $1 AND j."${l.keyCol}" = f."id") ORDER BY f."id" LIMIT 1`,
+          target.id,
+        );
+        if (n === 1) plantFired.postgres.push(`plant:${PLANT}`);
+      }
+    }
     const after = { mongo: await settled("mongo", arms), postgres: await settled("postgres", arms) };
     for (const arm of ARMS) {
       const delta = deltaOf(before[arm], after[arm]);
       const inserted = Object.fromEntries(Object.entries(delta.declared).map(([m, d]) => [m, d.inserted]));
-      nameNewRows(inserted, file.naturalKeys, ids[arm]);
+      nameNewRows(inserted, file.naturalKeys, ids[arm], Object.fromEntries(DECLARED.map((m) => [m, SHAPES[m]?.clockFields ?? []])));
       obs[arm] = { responses: responses[arm], delta, window: { from, to } };
     }
     for (const u of undo.reverse()) await u();
@@ -752,6 +825,12 @@ async function main() {
       R6: { rule: "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId", register: Object.fromEntries(DECLARED.map((m) => [m, REGISTER[m] ?? {}])) },
       R7: { rule: "every response header is compared except this register", notCompared: HEADERS_NOT_COMPARED },
       R8: { rule: "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last", finalQuietMs: FINAL_QUIET_MS },
+      // R10 (#204): named only when a declared model has a link list (LINK_LISTS: User, UtilityCompany, PromoCode). That
+      // is not "no earlier report changes": every route declaring User - the eight tenant writes (#203) among them - now
+      // carries rules.R10 in its report header, and its User rows compare utilityCompanyIds as a set. Latent risk: a
+      // MongoDB User with no utilityCompanyIds field against PostgreSQL's folded [] - R2 (absent = null) does not make
+      // absent equal [], so such a row would differ; no committed fixture User has been seen to lack it.
+      ...(DECLARED.some((m) => SHAPES[m]?.linkLists?.length) ? { R10: { rule: "a MongoDB scalar list PostgreSQL keeps as a join table (LINK_LISTS, src/lib/postgres-translated-fields.ts) is compared as a set of id names: on PostgreSQL the join rows are folded into their owner row and its hash (a join-table write is its owner modified), and the join table is not a model of its own", lists: Object.fromEntries(DECLARED.filter((m) => SHAPES[m]?.linkLists?.length).map((m) => [m, SHAPES[m].linkLists])) } } : {}),
       checksums: "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
       R9: LARGE_FIELD_RULE,
       maskedOtherwise: "nothing",

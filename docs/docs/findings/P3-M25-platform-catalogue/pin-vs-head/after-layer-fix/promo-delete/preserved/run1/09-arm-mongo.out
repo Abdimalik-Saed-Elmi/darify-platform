@@ -1,0 +1,19 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 71117f5f1c08f53175f00edcce2446ce3ddcb095 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] POST /api/v1/global/promo-codes 201 52.366ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 200 16.637ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 401 0.501ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 401 1.236ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 401 2.114ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.462ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 401 0.580ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 401 5.343ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 403 3.863ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 500 4.825ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 403 13.339ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 403 12.676ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 403 11.965ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 403 12.207ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/6b23fc217b8480720ff39d16 403 11.636ms

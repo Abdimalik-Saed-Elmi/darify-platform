@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 652502d22010bb251f3ee591f2a6e01025c2ab32 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 200 186.958ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo 200 23.618ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 400 32.066ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 401 0.767ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 401 1.741ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 401 2.709ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.071ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 401 0.892ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 401 6.842ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 4.809ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 500 5.177ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 11.494ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 11.629ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 13.643ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 13.563ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 6.353ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 16.071ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 15.473ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 13.910ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 403 11.796ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts/ck5wh4ibeyh750ymxvslnvbjo/opening-balance 404 18.035ms

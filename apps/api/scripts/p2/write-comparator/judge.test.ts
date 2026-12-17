@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  canon,
   fixtureName,
   judgeScenario,
   nameNewRows,
@@ -114,6 +115,20 @@ describe("the write comparator's judge", () => {
     expect(judge({ mongo: arm("mongo"), postgres: imageNamesAnotherRow }).verdict).toBe("FAIL");
   });
 
+  it("R3 (#205): an id embedded as a colon-separated segment is named, both ways - a wrong embedded id still differs", () => {
+    const mongo: IdNames = new Map([[CO.mongo, "Company:6afd5935cb73743928a01de2"], ["6b00000000000000000000d1", "BankDeposit{referenceNumber=\"R1\"}"]]);
+    const pg: IdNames = new Map([[CO.postgres, "Company:6afd5935cb73743928a01de2"], ["cdep1", "BankDeposit{referenceNumber=\"R1\"}"], ["cdep2", "BankDeposit{referenceNumber=\"R2\"}"]]);
+    expect(canon(`${CO.mongo}:TRANSFER:6b00000000000000000000d1`, mongo)).toBe(canon(`${CO.postgres}:TRANSFER:cdep1`, pg));
+    expect(canon(`${CO.mongo}:TRANSFER:6b00000000000000000000d1`, mongo)).not.toBe(canon(`${CO.postgres}:TRANSFER:cdep2`, pg));
+    expect(canon(`${CO.postgres}:TRANSFER:cunknown`, pg)).toBe("Company:6afd5935cb73743928a01de2:TRANSFER:cunknown");
+    expect(canon("2026-12-01T12:00:00.000Z", pg)).toBe("2026-12-01T12:00:00.000Z");
+    // A natural key holding an embedded NEW id waits until that row is named.
+    const ids: IdNames = new Map();
+    const out = nameNewRows({ JournalEntry: [{ id: "je1", postingKey: "c:TRANSFER:d1" }], BankDeposit: [{ id: "d1", referenceNumber: "R1" }] }, { JournalEntry: ["postingKey"], BankDeposit: ["referenceNumber"] }, ids);
+    expect(out.unnamed).toEqual([]);
+    expect(ids.get("je1")).toBe('JournalEntry{postingKey="c:TRANSFER:BankDeposit{referenceNumber=\\"R1\\"}"}');
+  });
+
   it("R4: database-side instants are masked by the named rule, keep their equalities, and must lie in the window", () => {
     expect(judge({ mongo: arm("mongo"), postgres: arm("postgres", { facility: { createdAt: "2026-12-06T10:00:00.200Z", updatedAt: "2026-12-06T10:00:00.200Z" }, audit: {} }) }).verdict).toBe("FAIL");
     const shifted = (side: "mongo" | "postgres", iso: string) => {
@@ -130,6 +145,21 @@ describe("the write comparator's judge", () => {
     expect(frozen.differences.every((d) => d.rule.startsWith("R4"))).toBe(true);
     const split = arm("postgres", { facility: { updatedAt: "2026-12-06T10:00:00.101Z" } });
     expect(judge({ mongo: arm("mongo"), postgres: split }).verdict).toBe("FAIL");
+  });
+
+  it("R4 (#205): an instant the request SENT, held identically by both arms, stands outside the window; a frozen clock or one arm alone still fails", () => {
+    const at = (side: "mongo" | "postgres", iso: string) => {
+      const o = arm(side, { facility: { createdAt: iso }, audit: {} });
+      (o.delta.declared.AuditLog.inserted[0].newData as Row).createdAt = iso;
+      return o;
+    };
+    const sent = (day: string) => spec({ requests: [{ expect: { status: 201 }, body: { name: "P2 Pool", openingDate: day } }] });
+    const r4 = (j: { differences: Array<{ rule: string }> }) => j.differences.filter((d) => d.rule.startsWith("R4"));
+    const day = "2026-09-01T00:00:00.000Z";
+    expect(r4(judge({ mongo: at("mongo", day), postgres: at("postgres", day) }, sent("2026-09-01")))).toEqual([]);
+    expect(r4(judge({ mongo: at("mongo", day), postgres: at("postgres", day) }, sent("2026-09-02")))).toHaveLength(2);
+    expect(r4(judge({ mongo: at("mongo", day), postgres: at("postgres", day) }))).toHaveLength(2);
+    expect(r4(judge({ mongo: arm("mongo"), postgres: at("postgres", day) }, sent("2026-09-01")))).toHaveLength(1);
   });
 
   it("R7: a response header on one arm only, or with a different value, fails; a registered one (etag) is not compared", () => {
@@ -190,5 +220,57 @@ describe("the write comparator's judge", () => {
     expect(judge({ mongo: arm("mongo"), postgres: arm("postgres", { audit: null }) }).verdict).toBe("FAIL");
     const refused = judge({ mongo: arm("mongo", { status: 400, facility: null, audit: null, body: { success: false, error: { name: ["Required"] } } }), postgres: arm("postgres", { status: 400, facility: null, audit: null, body: { success: false, error: { name: ["Required"] } } }) }, spec({ covers: ["validation:name-missing"], requests: [{ expect: { status: 403 } }] }));
     expect(refused.verdict).toBe("FAIL");
+  });
+});
+
+describe("#204 R10: a link list (a MongoDB scalar list PostgreSQL keeps as a join table) is compared as a set", () => {
+  const CO2 = { mongo: "6afd5935cb73743928a01de3", postgres: "aaaacompanyderived0000002" };
+  const LINKED: Record<string, ModelShape> = { ...SHAPES, Facility: { ...SHAPES.Facility, fields: { ...SHAPES.Facility.fields, mongo: [...SHAPES.Facility.fields.mongo, "companyIds"] }, linkLists: ["companyIds"] } };
+  const run = (mongoList: string[], pgList: string[], shapes = LINKED) => {
+    const o = { mongo: arm("mongo", { facility: { companyIds: mongoList } }), postgres: arm("postgres", { facility: { companyIds: pgList } }) };
+    // the responses carry no list: only the row is under test
+    for (const side of ["mongo", "postgres"] as const) (o[side].responses[0].body as { data: Row }).data.companyIds = undefined;
+    const ids = idsFor(o);
+    ids.mongo.set(CO2.mongo, fixtureName("Company", CO2.mongo));
+    ids.postgres.set(CO2.postgres, fixtureName("Company", CO2.mongo));
+    return judgeScenario(spec(), o, ids, shapes, DECLARED);
+  };
+  it("the same set in each arm's own id order passes; without R10 the order alone would fail", () => {
+    // MongoDB holds them as written; PostgreSQL reads them in its own id order - the two orders differ.
+    expect(run([CO.mongo, CO2.mongo], [CO2.postgres, CO.postgres]).verdict).toBe("PASS");
+    expect(run([CO.mongo, CO2.mongo], [CO2.postgres, CO.postgres], SHAPES).verdict).toBe("FAIL");
+    expect(run([], []).verdict).toBe("PASS");
+  });
+  it("one extra company on one arm fails, named on the list", () => {
+    const j = run([CO.mongo], [CO2.postgres, CO.postgres]);
+    expect(j.verdict).toBe("FAIL");
+    expect(j.differences.some((d) => d.where.endsWith(".companyIds"))).toBe(true);
+    expect(run([CO.mongo, CO2.mongo], [CO.postgres]).verdict).toBe("FAIL");
+    expect(run([], [CO.postgres]).verdict).toBe("FAIL");
+  });
+});
+
+describe("#204 R11: two new rows sharing a natural key are ordered without the database clock", () => {
+  // A deleted code and its live reuse (owner ruling 8) are two new rows with one key; the database stamps createdAt.
+  const rows = (deletedAt: string, liveAt: string): Row[] => [
+    { id: "row-deleted", name: "P2 Pool", companyId: "c", isDeleted: true, createdAt: deletedAt, updatedAt: deletedAt },
+    { id: "row-live", name: "P2 Pool", companyId: "c", isDeleted: false, createdAt: liveAt, updatedAt: liveAt },
+  ];
+  const names = (r: Row[], clocks?: Record<string, string[]>) => {
+    const ids: IdNames = new Map();
+    nameNewRows({ Facility: r }, KEYS, ids, clocks);
+    return [ids.get("row-deleted"), ids.get("row-live")];
+  };
+  const instants = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 17, 9, 0, i)).toISOString());
+
+  it("with the clock columns left out, every pair of instants names the two rows the same way", () => {
+    const seen = new Set(instants.map((a, i) => JSON.stringify(names(rows(a, instants[(i + 7) % instants.length]), { Facility: ["createdAt", "updatedAt"] }))));
+    expect(seen.size).toBe(1);
+    expect([...seen][0]).toMatch(/#1.*#2|#2.*#1/);
+  });
+
+  it("without R11 (the clock hashed) the same two rows swap ordinals as the instants move - the run-to-run flip it removes", () => {
+    const seen = new Set(instants.map((a, i) => JSON.stringify(names(rows(a, instants[(i + 7) % instants.length])))));
+    expect(seen.size).toBe(2);
   });
 });

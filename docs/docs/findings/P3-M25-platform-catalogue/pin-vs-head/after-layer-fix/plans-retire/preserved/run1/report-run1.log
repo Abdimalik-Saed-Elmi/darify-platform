@@ -1,0 +1,17 @@
+PASS retire-the-companys-plan  200/200 identical; 200/200 identical; 409/409 identical  delta {"AuditLog":{"inserted":["AuditLog{entityType=\"SUBSCRIPTION_PLAN\",entityId=\"SubscriptionPlan:6afd58db6fda605c2360ae57\",action=\"UPDATE\",description=\"Retired the plan Enterprise\"}"],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":["SubscriptionPlan:6afd58db6fda605c2360ae57"]}}
+PASS refuse-already-retired  409/409 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-deleted-plan  404/404 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-admin  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS partial-failure-audit-write  500/500 declared-fault-5xx  delta {"AuditLog":{"inserted":[],"deleted":[],"modified":[]},"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":["SubscriptionPlan:6afd58da6fda605c2360ae46"]}}
+p2-write-comparator: PASS (16 scenario(s), 0 failed, coverage missing: none) -> exit 0

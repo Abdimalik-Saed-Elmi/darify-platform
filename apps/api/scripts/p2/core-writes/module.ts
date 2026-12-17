@@ -39,6 +39,7 @@ import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
+import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
@@ -87,6 +88,18 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // served by NestJS now (src/areas/sales/title-chain). The router stays walked: the two holds that decide whether a sale
   // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
   ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
+  // #205 (P3 M01, cash and bank core): the /financial router, on both mounts (src/routes/admin/index.ts `/financial`,
+  // Manager.Routes.ts `/financial`). Books', not core's - walked here at the pin because the write comparator takes every
+  // route's declared model set from this inventory (run.ts INVENTORY), as #153 walked `/selling`. Its nine Cash & Bank
+  // writes (/accounts 4, /payment-methods 3, /bank-deposits 2) were walked here at the pin, and observations.json keeps
+  // what each was observed to change (CB1-CB9); all eighteen registrations are served by NestJS now
+  // (src/areas/books/cash-and-bank). The router stays walked: its 26 Property Management writes are carved out below
+  // (FINANCIAL_PM_CARVED), each a later money slice, and a Cash & Bank write that comes back on Express reddens the gate.
+  ["routes/admin/financial/Financial.Routes.ts#default", financialRoutes],
+  // #204 (P3 M25, platform billing A - the catalogue): the plans and promo-codes routers of the GLOBAL mount
+  // (src/routes/global/plansRoutes.ts, promoCodesRoutes.ts) were walked here at the pin, and observations.json keeps
+  // what each of their fourteen writes was observed to change (PL1-PL10, PC1-PC4); both routers are deleted - every
+  // route of both is served by NestJS now (src/areas/billing/catalogue), as #153's `/selling`.
   // #207 (P3 M05, ownership, fee settings, assignment, handover): the routers that carry the slice's other eight writes,
   // walked here at the pin because the write comparator takes every route's declared model set from this inventory
   // (run.ts INVENTORY), as #205 walked /financial. Pm's, not core's: PUT /units/:unitId/assignment and /fee-settings
@@ -132,6 +145,49 @@ const REF_CARVED: Record<string, string> = Object.fromEntries(
   }),
 );
 /**
+ * #205 (P3 M01): the /financial router's 26 Property Management writes, per mount - every one bills somebody (the
+ * owner's cut of 16 November 2026, Financial.Routes.ts) and each is a later money slice of plan phase-3/02 section 3.
+ */
+const FIN_PM = "money, a later Phase 3 slice (#205: on the /financial router but not Cash & Bank";
+const FINANCIAL_PM_CARVED: Record<string, string> = Object.fromEntries(
+  (["admin", "manager"] as const).flatMap((m) => {
+    const F = `${MOUNTS[m]}/financial`;
+    const inv = `${FIN_PM}; M02 invoices)`;
+    const pay = `${FIN_PM}; M03 payments)`;
+    const waafi = `${FIN_PM}; M04 WaafiPay)`;
+    const util = `${FIN_PM}; M12 utility charges)`;
+    const oinv = `${FIN_PM}; M07 owner invoices)`;
+    return [
+      [`POST ${F}/invoices/bulk-generate`, inv],
+      [`POST ${F}/invoices/auto-generate`, inv],
+      [`POST ${F}/invoices`, inv],
+      [`PUT ${F}/invoices/:invoiceId`, inv],
+      [`POST ${F}/invoices/:invoiceId/send-reminder`, inv],
+      [`POST ${F}/invoices/:invoiceId/cancel`, inv],
+      [`DELETE ${F}/invoices/:invoiceId`, inv],
+      [`POST ${F}/invoices/:invoiceId/pay-waafi`, waafi],
+      [`POST ${F}/invoices/:invoiceId/waafi-cancel/:referenceId`, waafi],
+      [`POST ${F}/payments/bulk`, pay],
+      [`POST ${F}/payments`, pay],
+      [`POST ${F}/payments/:paymentId/cancel`, pay],
+      [`DELETE ${F}/payments/:paymentId`, pay],
+      [`POST ${F}/payments/:paymentId/send-receipt`, pay],
+      [`POST ${F}/payments/:paymentId/refund-waafi`, waafi],
+      [`POST ${F}/utility-charges/bulk`, util],
+      [`POST ${F}/utility-charges/invoice-pending`, util],
+      [`POST ${F}/utility-charges`, util],
+      [`DELETE ${F}/utility-charges/:chargeId`, util],
+      [`POST ${F}/owner-invoices/generate`, oinv],
+      [`POST ${F}/owner-invoices`, oinv],
+      [`POST ${F}/owner-invoices/:ownerInvoiceId/cancel`, oinv],
+      [`POST ${F}/owner-invoices/:ownerInvoiceId/payments`, oinv],
+      [`POST ${F}/owner-invoices/:ownerInvoiceId/send`, oinv],
+      [`POST ${F}/owner-invoice-payments/:paymentId/cancel`, oinv],
+      [`POST ${F}/owner-invoice-payments/:paymentId/send`, oinv],
+    ];
+  }),
+);
+/**
  * #207 (P3 M05): the /owners router's writes other than POST /:ownerId/ownerships/bulk, per mount - the Owner's own
  * record and money (M06, "Owner record, payouts, top-ups"; plan phase-3/02 section 3).
  */
@@ -153,6 +209,7 @@ const OWNER_M06_CARVED: Record<string, string> = Object.fromEntries(
 );
 export const CARVED_OUT: Record<string, string> = {
   ...REF_CARVED,
+  ...FINANCIAL_PM_CARVED,
   ...OWNER_M06_CARVED,
   "POST /api/v1/admin/persons/:personId/owner-login":
     "platform's: Person.Routes.ts:16 -> areas/platform/owner-login/owner-login.controller.ts (plan 1.1)",
@@ -182,10 +239,10 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "owners", "tenants"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "financial", "owners", "tenants"];
 
-/** #153: the module's prefixes on the global mount, for the same neighbour net. */
-export const GLOBAL_MOUNT_SEGMENTS = ["selling"];
+/** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
+export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];
 
 /** A path under one of the module's mount prefixes, on any mount. */
 export const MODULE_PREFIX_RE = new RegExp(

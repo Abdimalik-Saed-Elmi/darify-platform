@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1c7808601f529615a0c4a3bf42d441253036badf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/ckmd5p6jtfnuhuhynmujjuqbx 200 99.934ms
+[12:00:00 PM] GET /api/v1/manager/financial/payment-methods 200 29.453ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/ckmd5p6jtfnuhuhynmujjuqbx 404 25.147ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 0.988ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 2.978ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 2.823ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.956ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 1.055ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 10.303ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 6.231ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 500 2.921ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 12.416ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 12.448ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 26.915ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 16.167ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 7.386ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 14.324ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 20.697ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 15.842ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 17.885ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 404 20.025ms

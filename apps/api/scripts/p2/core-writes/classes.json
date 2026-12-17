@@ -599,6 +599,153 @@
         "SaleProductCategory"
       ]
     },
+    "PL1": {
+      "what": "create a subscription plan, with its version 1 (and, when the body carries them, its feature values)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes SubscriptionPlan.monthlyPrice, setupPrice, pricePerExtraBuilding and SubscriptionPlanVersion's same three (MONEY): what a Company put on the plan is charged (computeBilling reads the version). Platform billing: posts nothing to any book. #204 (M25)",
+      "planModels": [
+        "AuditLog",
+        "SubscriptionPlan",
+        "SubscriptionPlanVersion"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "SubscriptionPlanFeature"
+          ],
+          "when": "the body carries a non-empty `features` list (createPlan's createMany); the observed request sends none"
+        }
+      ]
+    },
+    "PL2": {
+      "what": "rename, re-order or switch a plan on or off for sale (no price: PUT /:id)",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes SubscriptionPlan.name, sortOrder and isActive only, no money column; isActive decides whether a new Company may be put on the plan (listSellablePlans). #204 (M25)",
+      "planModels": [
+        "SubscriptionPlan"
+      ]
+    },
+    "PL3": {
+      "what": "change a plan's price: append a version and move the plan's mirror (no Company's membership is touched)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes SubscriptionPlanVersion.monthlyPrice, setupPrice, pricePerExtraBuilding (a new row) and the same three on SubscriptionPlan (MONEY). #204 (M25)",
+      "planModels": [
+        "AuditLog",
+        "SubscriptionPlan",
+        "SubscriptionPlanVersion"
+      ]
+    },
+    "PL4": {
+      "what": "retire a plan (no new Company may pick it; every Company on it keeps it)",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes SubscriptionPlan.retiredAt and isActive, no money column; a retired plan cannot be sold or re-priced (changePlanPricing PLAN_RETIRED). #204 (M25)",
+      "planModels": [
+        "AuditLog",
+        "SubscriptionPlan"
+      ]
+    },
+    "PL5": {
+      "what": "put a retired plan back on sale",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes SubscriptionPlan.retiredAt (null) and isActive, no money column and no audit row (as on Express). #204 (M25)",
+      "planModels": [
+        "SubscriptionPlan"
+      ]
+    },
+    "PL6": {
+      "what": "replace a plan's feature matrix (the comparison table's values)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "deletes and re-creates SubscriptionPlanFeature rows (text shown on the plans screen; nothing charges or limits from them: plan-limits reads the plan's maxBuildings and maxStaffUsers). #204 (M25)",
+      "planModels": [
+        "SubscriptionPlanFeature"
+      ]
+    },
+    "PL7": {
+      "what": "add (or revive) a feature definition",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one SubscriptionFeatureDefinition (a key, a label, an order). #204 (M25)",
+      "planModels": [
+        "SubscriptionFeatureDefinition"
+      ]
+    },
+    "PL8": {
+      "what": "relabel or re-order a feature definition (creates it when the key is new)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one SubscriptionFeatureDefinition. #204 (M25)",
+      "planModels": [
+        "SubscriptionFeatureDefinition"
+      ]
+    },
+    "PL9": {
+      "what": "remove a feature definition (soft) and every plan's value for it (hard)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "deletes the key's SubscriptionPlanFeature rows, then sets SubscriptionFeatureDefinition.isDeleted (two writes, no transaction, as on Express). #204 (M25)",
+      "planModels": [
+        "SubscriptionFeatureDefinition",
+        "SubscriptionPlanFeature"
+      ]
+    },
+    "PL10": {
+      "what": "move one Company's membership onto another version of its own plan",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes CompanyMembership.planVersionId, no money column; the version decides what the Company is charged (computeBilling) - the only write that changes a Company's price. #204 (M25)",
+      "planModels": [
+        "AuditLog",
+        "CompanyMembership"
+      ]
+    },
+    "PC1": {
+      "what": "create a promo code (a per cent or a fixed discount, for every Company or a list)",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes PromoCode.discountValue (SPLIT: a per cent or money, by discountType) and its scope; what a charge takes off when the code is applied (platform-payment.service). No audit row (as on Express). #204 (M25)",
+      "planModels": [
+        "PromoCode"
+      ]
+    },
+    "PC2": {
+      "what": "amend a promo code",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes any of PromoCode's fields, discountValue (SPLIT) included. #204 (M25)",
+      "planModels": [
+        "PromoCode"
+      ]
+    },
+    "PC3": {
+      "what": "delete a promo code (soft: isDeleted, isActive false)",
+      "class": "TERM",
+      "evidenceRule": "consequence",
+      "reason": "writes PromoCode.isDeleted and isActive; a deleted code is refused at the charge (validatePromoForCompany). #204 (M25)",
+      "planModels": [
+        "PromoCode"
+      ]
+    },
+    "PC4": {
+      "what": "preview a promo code against an amount for one Company (POST, writes nothing)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "reads PromoCode and PromoCodeUsage and answers the discount and the final amount; writes nothing (observed). #204 (M25)",
+      "planModels": [],
+      "conditionalModels": [
+        {
+          "models": [
+            "PromoCode"
+          ],
+          "when": "never: the preview writes nothing. Declared so the write comparator has a model set to compare (run.ts refuses an empty one): the PromoCode delta must be empty on both arms, and R5 refuses a change to any other model"
+        }
+      ]
+    },
     "TN1": {
       "what": "create a Tenant (both mounts)",
       "class": "NO",
@@ -703,6 +850,103 @@
           ],
           "when": "a Tenant with no Person yet (every fixture Tenant): syncTenantPerson creates its Person born deleted (ADR-030). A Tenant that already has one writes nothing to it (brief 16 F3)."
         }
+      ]
+    },
+    "CB1": {
+      "what": "open a Cash & Bank Account with its Opening Balance",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes the Account (balance, openingBalance: MONEY), its first AccountTransaction (amount, balanceAfter: MONEY), its own LedgerAccount and, on or after the Books Start Date, the Opening Balance journal entry, in one transaction; Account and AccountTransaction are cash and bank, not in MONEY_MODELS (money-writers.ts) (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account",
+        "AccountTransaction",
+        "LedgerAccount",
+        "JournalEntry",
+        "JournalLine"
+      ]
+    },
+    "CB2": {
+      "what": "edit a Cash & Bank Account (name, code, type, bank details, active flag; never its balance)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "accountUpdateSchema has no money field: the Account row only, a direct write outside any transaction (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account"
+      ]
+    },
+    "CB3": {
+      "what": "set the Opening Balance of an account created before Opening Balances existed (once)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "moves Account.balance and writes openingBalance, re-bases every existing AccountTransaction.balanceAfter, writes the Opening Balance AccountTransaction and its journal entry (as CB1) (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account",
+        "AccountTransaction",
+        "LedgerAccount",
+        "JournalEntry",
+        "JournalLine"
+      ]
+    },
+    "CB4": {
+      "what": "delete a Cash & Bank Account (soft: isDeleted, isActive false; an association's account is refused)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes Account.isDeleted and isActive only, a direct write outside any transaction; no movement and no journal (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account"
+      ]
+    },
+    "CB5": {
+      "what": "add a payment method",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one PaymentMethod (a name, a description, two flags); no audit row (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "PaymentMethod"
+      ]
+    },
+    "CB6": {
+      "what": "edit a payment method",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the PaymentMethod row; no audit row (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "PaymentMethod"
+      ]
+    },
+    "CB7": {
+      "what": "delete a payment method (soft: isDeleted, isActive false)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes PaymentMethod.isDeleted and isActive only; no audit row (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "PaymentMethod"
+      ]
+    },
+    "CB8": {
+      "what": "record a Transfer between two Cash & Bank Accounts (a bank deposit)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes the BankDeposit (amount: MONEY), moves both Accounts' balance by increment and writes their AccountTransactions, and posts the Transfer journal entry, in one transaction (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account",
+        "AccountTransaction",
+        "BankDeposit",
+        "JournalEntry",
+        "JournalLine"
+      ]
+    },
+    "CB9": {
+      "what": "delete a Transfer (reverse both accounts and the journal entry, then retire it)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes the reversing AccountTransactions and moves both balances back, reverses the journal entry, and marks the BankDeposit deleted, in one transaction (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account",
+        "AccountTransaction",
+        "BankDeposit",
+        "JournalEntry",
+        "JournalLine"
       ]
     }
   },

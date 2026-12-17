@@ -1,0 +1,32 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m25sup2 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git bb7a8ac6fecb41fa5834dd02329d808a1474a297 DIRTY (2 path(s):  M apps/api/scripts/p2/write-comparator/judge.ts;  M apps/api/scripts/p2/write-comparator/run.ts)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 387.140ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 106.759ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 37.854ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 33.597ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 149.043ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 14.940ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 16.151ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 13.225ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 13.348ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 14.811ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 15.615ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 11.865ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 0.575ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 3.576ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 1.367ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.371ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 0.564ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 5.270ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 4.562ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 500 1.578ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 9.337ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 13.757ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 13.826ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 5.456ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 12.330ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 11.237ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 11.401ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 17.434ms
