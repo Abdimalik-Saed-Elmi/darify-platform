@@ -1741,6 +1741,76 @@
       "headSha": "6ecac87cc2666fca340220e539762cb09e0456eee07e8e4de8a33dfeaa6d2caf",
       "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "17 Dec, batch 2 ruling 6 (RUN.md, #204): a promo value the PostgreSQL CHECK refuses - a percentage over 100 - answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "route": "POST /api/v1/global/promo-codes",
+      "scenario": "ruling-6-percentage-above-a-hundred",
+      "pin": { "statuses": [] },
+      "head": { "statuses": [] },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "17 Dec, batch 2 ruling 6 (RUN.md, #204): a promo value the PostgreSQL CHECK refuses - a percentage over 100 - answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "route": "PUT /api/v1/global/promo-codes/:id",
+      "scenario": "ruling-6-fixed-150-becomes-a-percentage",
+      "pin": { "statuses": [] },
+      "head": { "statuses": [] },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "17 Dec, batch 2 ruling 8 (RUN.md, #204): a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "route": "POST /api/v1/global/promo-codes",
+      "scenario": "ruling-8-reuse-a-deleted-code",
+      "pin": { "statuses": [] },
+      "head": { "statuses": [] },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "17 Dec, batch 2 ruling 8 (RUN.md, #204): a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "route": "POST /api/v1/global/plans",
+      "scenario": "ruling-8-reuse-a-deleted-plans-name",
+      "pin": { "statuses": [] },
+      "head": { "statuses": [] },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "17 Dec, batch 2 ruling 8 (RUN.md, #204): a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "route": "PUT /api/v1/global/plans/:id",
+      "scenario": "ruling-8-rename-to-a-deleted-plans-name",
+      "pin": { "statuses": [] },
+      "head": { "statuses": [] },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "17 Dec, owner ruling 6 by analogy (FK), taken on the recommendation (RUN.md, #204): a feature value naming no feature definition answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "route": "POST /api/v1/global/plans",
+      "scenario": "ruling-6-fk-feature-value-names-no-definition",
+      "pin": { "statuses": [] },
+      "head": { "statuses": [] },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "17 Dec, owner ruling 6 by analogy (FK), taken on the recommendation (RUN.md, #204): a feature value naming no feature definition answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "route": "PUT /api/v1/global/plans/:id/features",
+      "scenario": "ruling-6-fk-feature-value-names-no-definition",
+      "pin": { "statuses": [] },
+      "head": { "statuses": [] },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
     }
   ],
   "writesUnmeasured": [

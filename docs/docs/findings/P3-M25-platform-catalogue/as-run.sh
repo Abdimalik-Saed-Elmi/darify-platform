@@ -226,9 +226,30 @@ if [ "${JUDGE_ONLY:-0}" != 1 ]; then
   cat "$VERDICTS"
 fi
 
-# ---- the judge, then its four refusals planted through the same runner (as ../P3-02-unit-type-rulings/as-run.sh) ----
+# ---- the judge, then its four refusals planted through the same runner (as ../P3-06-168-followups/as-run.sh) ----
+# judge-runs/ holds this run's route directories, then each route directory of the committed run of record this slice
+# succeeds - ../P3-06-168-followups/pin-vs-head/final/judge-runs (itself #168's run with #170, #171, #155 and #146's) -
+# that this run does not repeat, attributed by the reports' own route field.
 if [ "${SKIP_JUDGE:-0}" != 1 ]; then
-  JUDGE() { (cd "$HEAD/apps/api" && npx ts-node --transpile-only scripts/p2/write-comparator/ruled-writes.ts "--runs=$(winpath "$OUT")" "--report=$(winpath "$1")" "${@:2}") 2> "${1%.json}.log"; }
+  HERE="$HEAD/docs/docs/findings/P3-M25-platform-catalogue"
+  JR="$OUT/judge-runs"; rm -rf "$JR"; mkdir -p "$JR"
+  for d in "$OUT"/*/; do
+    [ -d "$d/preserved" ] && [ -d "$d/ruled" ] || continue
+    slug="$(basename "$d")"; [ "$slug" = judge-runs ] && continue
+    mkdir -p "$JR/$slug"; cp -r "$d/preserved" "$d/ruled" "$JR/$slug/"
+  done
+  for d in "$HERE"/../P3-06-168-followups/pin-vs-head/final/judge-runs/*/; do
+    [ -d "$d/preserved" ] && [ -d "$d/ruled" ] || continue
+    slug="$(basename "$d")"
+    ROUTES_HERE="$(node -e "const fs=require('fs'),p=require('path');const d=process.argv[1];const out=[];for(const s of fs.readdirSync(d)){const f=p.join(d,s,'preserved','run1','report-run1.json');if(fs.existsSync(f))out.push(JSON.parse(fs.readFileSync(f,'utf8')).route)}process.stdout.write(out.join('\\n'))" "$(winpath "$JR")")"
+    route="$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).route)" "$(winpath "$d/preserved/run1/report-run1.json")")"
+    if printf '%s\n' "$ROUTES_HERE" | grep -qxF "$route"; then say "judge-runs: $d ($route) is already there, not copied"; continue; fi
+    [ -e "$JR/$slug" ] && { say "two route directories named $slug"; exit 2; }
+    mkdir -p "$JR/$slug"; cp -r "$d/preserved" "$d/ruled" "$JR/$slug/"
+  done
+  ls "$JR" > "$OUT/judge-runs.txt"
+  JUDGE() { (cd "$HEAD/apps/api" && npx ts-node --transpile-only scripts/p2/write-comparator/ruled-writes.ts "--runs=$(winpath "$JR")" "--report=$(winpath "$1")" "${@:2}") 2> "${1%.json}.log"; }
+  if [ "${JUDGE_WRITE:-0}" = 1 ]; then JUDGE "$OUT/ruled-writes-measured.json" --write; say "ruled-writes --write: exit $? (3 = MEASURED)"; exit 0; fi
   JUDGE "$OUT/ruled-writes.json"; J=$?
   say "ruled-writes judge: $(verdict "$OUT/ruled-writes.json") (exit $J)"
   [ "$J" -eq 0 ] || ALL=1
