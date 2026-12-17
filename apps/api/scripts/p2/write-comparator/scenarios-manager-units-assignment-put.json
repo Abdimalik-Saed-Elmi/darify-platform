@@ -63,6 +63,9 @@
       "entityType",
       "entityId",
       "action"
+    ],
+    "UnitLettingGuard": [
+      "id"
     ]
   },
   "scenarios": [

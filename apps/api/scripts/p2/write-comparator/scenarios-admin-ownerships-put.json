@@ -63,6 +63,9 @@
       "entityType",
       "entityId",
       "action"
+    ],
+    "UnitLettingGuard": [
+      "id"
     ]
   },
   "scenarios": [
@@ -451,24 +454,7 @@
         {
           "model": "Ownership",
           "where": {
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "name": "Hodan Towers"
-                  }
-                },
-                "unitNumber": "204"
-              }
-            },
-            "ownerId": {
-              "model": "User",
-              "where": {
-                "email": "abdirahman.owner@hamarhomes.test"
-              }
-            }
+            "createdAt": "2026-11-18T07:52:23.404Z"
           },
           "set": {
             "isDeleted": true

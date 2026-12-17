@@ -31,6 +31,14 @@ const BUILDING = (name) => ({ model: "Building", where: { name } });
 const UNIT = (building, unitNumber) => ({ model: "Unit", where: { buildingId: BUILDING(building), unitNumber } });
 const USER = (email) => ({ model: "User", where: { email } });
 const OWNERSHIP = (building, unitNumber, email) => ({ model: "Ownership", where: { unitId: UNIT(building, unitNumber), ownerId: USER(email) } });
+// A setup edit's where maps plain values only (run.ts applyEdit; #194 met the same): a Unit or an Ownership the setup
+// edits is named by its createdAt, which is unique in the fixture (each count read from sukaan_b23_test: 1).
+const CREATED = {
+  unit: { "101": "2026-11-18T07:52:22.746Z", "304": "2026-11-18T07:52:23.672Z", "402": "2026-11-18T07:52:23.819Z" }, // Hodan Towers
+  ownership: { "204": "2026-11-18T07:52:23.404Z", "302": "2026-11-18T07:52:23.548Z" }, // Abdirahman's, of Hodan Towers
+};
+const DELETE_UNIT = (n) => ({ model: "Unit", where: { createdAt: CREATED.unit[n] }, set: { isDeleted: true } });
+const OWNERSHIP_EDIT = (n, set) => ({ model: "Ownership", where: { createdAt: CREATED.ownership[n] }, set });
 const O = (first) => `${first}.owner@hamarhomes.test`;
 const KEYS = {
   Ownership: ["unitId", "ownerId", "startDate"],
@@ -42,6 +50,8 @@ const KEYS = {
   Unit: ["buildingId", "unitNumber"],
   RentalProfile: ["unitId"],
   AuditLog: ["entityType", "entityId", "action"],
+  // The fee-settings upsert takes the Unit's letting guard (pm): its id IS the Unit's id, so the Unit names it.
+  UnitLettingGuard: ["id"],
 };
 
 const one = (name, covers, request, more = {}) => ({ name, covers, ...more, requests: [request] });
@@ -149,7 +159,7 @@ for (const mount of ["admin", "manager"]) {
     ];
     if (A) {
       sc.push(
-        one("refuse-a-deleted-unit", [], r(mine, valid, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [{ model: "Unit", where: { buildingId: BUILDING("Hodan Towers"), unitNumber: "101" }, set: { isDeleted: true } }] }),
+        one("refuse-a-deleted-unit", [], r(mine, valid, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [DELETE_UNIT("101")] }),
         one("refuse-occupancy-unknown", [], r(mine, { ...valid, occupancyType: "LEASED" }, { status: 400 })),
         ...validation((body, expect) => r(mine, body, expect), valid, [["ownerId", true, "str"], ["startDate", true, "date"], ["endDate", false, "date"], ["isActive", false, "bool"], ["occupancyType", false, "enum"]]),
       );
@@ -176,7 +186,7 @@ for (const mount of ["admin", "manager"]) {
           one("occupancy-is-ignored", ["handler:2xx"], p(h("202"), { occupancyType: "RENTAL" }, { status: 200 }), { why: "occupancyType is accepted and ignored (derived from the Lease): the change is empty, the Ownership is written with nothing new" }),
           one("reactivate-a-closed-ownership", ["handler:2xx"], p(h("103"), { isActive: true }, { status: 200 }), { why: "the Ownership deactivated above, made active again: a Mandate opens" }),
           one("refuse-an-empty-edit", [], p(h("203"), {}, { status: 400 }), { why: "ownershipUpdateSchema refines 'At least one field is required'" }),
-          one("refuse-a-deleted-ownership", [], p(h("204"), { endDate: "2026-12-31" }, { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts)", setup: [{ model: "Ownership", where: { unitId: UNIT("Hodan Towers", "204"), ownerId: USER(O("abdirahman")) }, set: { isDeleted: true } }] }),
+          one("refuse-a-deleted-ownership", [], p(h("204"), { endDate: "2026-12-31" }, { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts)", setup: [OWNERSHIP_EDIT("204", { isDeleted: true })] }),
           one("refuse-occupancy-unknown", [], p(h("203"), { occupancyType: "LEASED" }, { status: 400 })),
           ...validation((body, expect) => p(h("203"), body, expect), { endDate: "2026-12-31" }, [["startDate", false, "date"], ["endDate", false, "date"], ["isActive", false, "bool"], ["occupancyType", false, "enum"]]),
         ]
@@ -197,7 +207,7 @@ for (const mount of ["admin", "manager"]) {
           { name: "delete-an-ownership", covers: ["handler:2xx"], why: "the active Ownership soft-deleted: its Mandate closes and freezes the fee terms, the Unit Event is marked; read back; deleting it again answers 404",
             requests: [d(["Hodan Towers", "301", O("abdirahman")], { status: 200 }), listOwnerships("Hodan Towers", "301"), d(["Hodan Towers", "301", O("abdirahman")], { status: 404 })] },
           one("delete-a-closed-ownership", ["handler:2xx"], d(["Hodan Towers", "302", O("abdirahman")], { status: 200 }), {
-            why: "an Ownership made inactive by a setup edit, then deleted", setup: [{ model: "Ownership", where: { unitId: UNIT("Hodan Towers", "302"), ownerId: USER(O("abdirahman")) }, set: { isActive: false } }] }),
+            why: "an Ownership made inactive by a setup edit, then deleted", setup: [OWNERSHIP_EDIT("302", { isActive: false })] }),
           one("delete-on-a-let-unit", ["handler:2xx"], d(["Hodan Towers", "401", O("fadumo")], { status: 200 }), { why: "Fadumo's Ownership of Hodan Towers 401: the Mandate closes with her 8% frozen" }),
           one("refuse-a-deleted-ownership", [], d(["Hodan Towers", "301", O("abdirahman")], { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts): deleted by the scenario before" }),
         ]
@@ -221,7 +231,7 @@ for (const mount of ["admin", "manager"]) {
           one("clear-a-unit-with-no-owner", ["handler:2xx"], a(["Bakara Plaza", "G03"], { clear: true }, { status: 200 }), { why: "the Company's own Unit: nothing to end" }),
           one("clear-wins-over-the-rest", ["handler:2xx"], a(["Hodan Towers", "303"], { clear: true, ownerId: NOT_A_ROW, startDate: {} }, { status: 200 }), { why: "clear: true is read before the schema: the other fields are never looked at" }),
           one("refuse-an-owner-of-no-row", [], a(["Hodan Towers", "304"], valid, { status: 400 }), { why: "pins handler:owner-not-found-400 (bindings.ts)" }),
-          one("refuse-a-deleted-unit", [], a(["Hodan Towers", "304"], { clear: true }, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [{ model: "Unit", where: { buildingId: BUILDING("Hodan Towers"), unitNumber: "304" }, set: { isDeleted: true } }] }),
+          one("refuse-a-deleted-unit", [], a(["Hodan Towers", "304"], { clear: true }, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [DELETE_UNIT("304")] }),
           one("refuse-occupancy-unknown", [], a(["Hodan Towers", "304"], { ...valid, occupancyType: "LEASED" }, { status: 400 })),
           ...validation((body, expect) => a(["Hodan Towers", "304"], body, expect), valid, [["ownerId", true, "str"], ["occupancyType", false, "enum"], ["startDate", false, "date"], ["endDate", false, "date"], ["clear", false, "bool"]]),
         ]
@@ -256,7 +266,7 @@ for (const mount of ["admin", "manager"]) {
           one("refuse-a-fee-name-blank", [], f(["Hodan Towers", "402"], { additionalFees: [{ ...fees[0], name: "  " }] }, { status: 400 })),
           one("refuse-a-fee-name-too-long", [], f(["Hodan Towers", "402"], { additionalFees: [{ ...fees[0], name: "x".repeat(121) }] }, { status: 400 })),
           one("refuse-fifty-one-fees", [], f(["Hodan Towers", "402"], { additionalFees: Array.from({ length: 51 }, (_, i) => ({ name: `Fee ${i}`, type: "FIXED", value: 1 })) }, { status: 400 })),
-          one("refuse-a-deleted-unit", [], f(["Hodan Towers", "402"], { serviceFeeValue: 5 }, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [{ model: "Unit", where: { buildingId: BUILDING("Hodan Towers"), unitNumber: "402" }, set: { isDeleted: true } }] }),
+          one("refuse-a-deleted-unit", [], f(["Hodan Towers", "402"], { serviceFeeValue: 5 }, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [DELETE_UNIT("402")] }),
           ...validation((body, expect) => f(["Hodan Towers", "402"], body, expect), {}, [["serviceFeeType", false, "enum"], ["serviceFeeValue", false, "num"], ["additionalFees", false, "arro"]], 200),
         ]
       : [
@@ -291,7 +301,7 @@ for (const mount of ["admin", "manager"]) {
     }
     if (A) {
       sc.push(
-        one("refuse-a-deleted-unit", [], b(mine, valid, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [{ model: "Unit", where: { buildingId: BUILDING("Hodan Towers"), unitNumber: "101" }, set: { isDeleted: true } }] }),
+        one("refuse-a-deleted-unit", [], b(mine, valid, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [DELETE_UNIT("101")] }),
         one("refuse-an-email-not-an-email", [], b(mine, { ...valid, email: "not-an-email" }, { status: 400 })),
         ...validation((body, expect) => b(mine, body, expect), valid, [["name", true, "str"], ["email", true, "stro"], ["password", true, "str", "short-7"], ["phone", false, "stro"], ["startDate", true, "date"], ["endDate", false, "date"], ["isActive", false, "bool"]]),
       );
@@ -330,7 +340,7 @@ for (const mount of ["admin", "manager"]) {
       one("refuse-sales-module-not-held", [], hv(mine, valid, { status: 403 }), { why: "pins handler:module-disabled-403 (bindings.ts): the route's Module switch (requireModulesFrom(handoverModules)) refuses a Company without the Real Estate (sales) Module before the handler" }),
       withSales(one("refuse-a-sale-of-no-row", [], hv(mine, valid, { status: 409 }), { why: "pins handler:sale-not-found (bindings.ts): SALE_NOT_FOUND - the fixture holds no Deal" })),
       withSales(one("refuse-assoc-without-its-module", [], hv(mine, { ...valid, to: "assoc" }, { status: 403 }), { why: "to: assoc needs the assoc Module too, which the fixture does not hold" })),
-      withSales(one("refuse-a-deleted-unit", [], hv(mine, valid, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [{ model: "Unit", where: { buildingId: BUILDING("Hodan Towers"), unitNumber: "101" }, set: { isDeleted: true } }] })),
+      withSales(one("refuse-a-deleted-unit", [], hv(mine, valid, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [DELETE_UNIT("101")] })),
       withSales(one("refuse-to-unknown", [], hv(mine, { ...valid, to: "sales" }, { status: 400 }))),
       withSales(one("refuse-a-buyer-share-above-whole", [], hv(mine, { ...valid, buyers: [{ personId: NOT_A_ROW, ownerShare: 10001 }] }, { status: 400 }))),
       ...validation((body, expect) => hv(mine, body, expect), valid, [["saleRef", true, "str"], ["to", true, "enum"], ["associationId", false, "str"], ["quotas", false, "arro"], ["transferDate", true, "date"], ["buyers", false, "arr"], ["residualShareHolder", false, "str"]]).map(withSales),

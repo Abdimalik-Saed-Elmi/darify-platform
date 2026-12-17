@@ -63,6 +63,9 @@
       "entityType",
       "entityId",
       "action"
+    ],
+    "UnitLettingGuard": [
+      "id"
     ]
   },
   "scenarios": [
@@ -233,13 +236,7 @@
         {
           "model": "Unit",
           "where": {
-            "buildingId": {
-              "model": "Building",
-              "where": {
-                "name": "Hodan Towers"
-              }
-            },
-            "unitNumber": "304"
+            "createdAt": "2026-11-18T07:52:23.672Z"
           },
           "set": {
             "isDeleted": true
