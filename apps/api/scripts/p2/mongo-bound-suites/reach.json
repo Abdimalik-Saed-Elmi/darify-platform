@@ -712,6 +712,7 @@
       "reach": "direct",
       "chain": [
         "-import-> scripts/golden-master/scenario.ts",
+        "-import-> scripts/golden-master/handlers/ownership.ts",
         "-import-> src/controller/admin/unit/OwnershipController.ts"
       ],
       "hitPaths": [

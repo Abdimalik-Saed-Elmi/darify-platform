@@ -1,0 +1,6007 @@
+{
+  "imports": [
+    "FacilityModule",
+    "BuildingModule",
+    "PersonModule",
+    "UnitTypeModule",
+    "UnitModule",
+    "CompanyOverrideModule",
+    "PmBuildingDoorModule",
+    "AssocBuildingDoorModule",
+    "SalesBuildingDoorModule",
+    "SalesTitleModule",
+    "MaintenanceModule",
+    "StockReferenceListsModule",
+    "ProductCategoryModule"
+  ],
+  "gateway": [
+    {
+      "index": 0,
+      "chain": 1,
+      "templates": [
+        {
+          "template": "api/v1/admin/facilities/:facilityId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/buildings/:buildingId/toggle-status",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/branches/:branchId/toggle-status",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/buildings/:buildingId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/branches/:branchId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/persons/:personId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/unit-types/:unitTypeId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/buildings/:buildingId/units",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/buildings/:buildingId/units/bulk",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/buildings/:buildingId/units/:unitId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/branches/:branchId/units",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/branches/:branchId/units/bulk",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/branches/:branchId/units/:unitId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/units/:unitId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/units/upload/:unitId/image",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/units/upload/:unitId/gallery",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/buildings/upload/:buildingId/image",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/branches/upload/:buildingId/image",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/buildings/upload/:buildingId/gallery",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/branches/upload/:buildingId/gallery",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "chain": 1,
+      "templates": [
+        {
+          "template": "api/v1/admin/pm/buildings/:buildingId/attachments",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/pm/buildings/:buildingId/attachment/owner",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "chain": 2,
+      "templates": [
+        {
+          "template": "api/v1/admin/associations/buildings/:buildingId/attachments",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/associations/buildings/:buildingId/attachment",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "chain": 3,
+      "templates": [
+        {
+          "template": "api/v1/admin/sales/buildings/:buildingId/attachments",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "chain": 3,
+      "templates": [
+        {
+          "template": "api/v1/admin/sales/units/:unitId/inventory-items",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/units/:unitId/inventory-item",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "chain": 4,
+      "templates": [
+        {
+          "template": "api/v1/admin/sales/title/units/:unitId/chain",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/title/chains/:chainId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/title/chains/:chainId/links",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/title/chains/:chainId/evidence",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/sales/title/chains/:chainId/completeness",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "chain": 5,
+      "templates": [
+        {
+          "template": "api/v1/admin/maintenance-requests/:maintenanceId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/maintenance-requests]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/maintenance-requests]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/maintenance-requests/:maintenanceId/costs",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/maintenance-requests]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/maintenance-requests]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "chain": 1,
+      "templates": [
+        {
+          "template": "api/v1/admin/buildings/:buildingId/maintenance-requests",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/branches/:branchId/maintenance-requests",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "chain": 6,
+      "templates": [
+        {
+          "template": "api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/buildings/:buildingId/maintenance-requests]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "chain": 7,
+      "templates": [
+        {
+          "template": "api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/branches/:branchId/maintenance-requests]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "chain": 8,
+      "templates": [
+        {
+          "template": "api/v1/manager/maintenance-requests/:maintenanceId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/maintenance-requests/:maintenanceId/costs",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/:buildingId/maintenance-requests",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/facilities/:facilityId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/:buildingId/toggle-status",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/:buildingId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/unit-types/:unitTypeId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/:buildingId/units",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/:buildingId/units/bulk",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/:buildingId/units/:unitId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/units/:unitId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/units/upload/:unitId/image",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/units/upload/:unitId/gallery",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/upload/:buildingId/image",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/buildings/upload/:buildingId/gallery",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "chain": 9,
+      "templates": [
+        {
+          "template": "api/v1/global/selling/:companyId/overrides",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "<anonymous> [authorize(GLOBAL_ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "<anonymous> [authorize(GLOBAL_ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/global/selling/:companyId/billing",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "<anonymous> [authorize(GLOBAL_ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "<anonymous> [authorize(GLOBAL_ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/global/selling/overrides/:overrideId/revoke",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "<anonymous> [authorize(GLOBAL_ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "<anonymous> [authorize(GLOBAL_ADMIN)]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "chain": 1,
+      "templates": [
+        {
+          "template": "api/v1/admin/units-of-measure/:unitId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/suppliers/:supplierId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/inventory/categories/:categoryId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        },
+        {
+          "template": "api/v1/admin/pos/products/categories/:categoryId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "chain": 8,
+      "templates": [
+        {
+          "template": "api/v1/manager/units-of-measure/:unitId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/suppliers/:supplierId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/inventory/categories/:categoryId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        },
+        {
+          "template": "api/v1/manager/pos/products/categories/:categoryId",
+          "raw": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ],
+          "decodable": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        }
+      ]
+    }
+  ],
+  "consumer": [
+    {
+      "index": 12,
+      "chains": [
+        {
+          "id": 9,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "<anonymous> [authorize(GLOBAL_ADMIN)]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/global/selling/:companyId/overrides",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/global/selling/:companyId/overrides",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/global/selling/:companyId/billing",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/global/selling/overrides/:overrideId/revoke",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "chains": [
+        {
+          "id": 1,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/facilities",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/facilities/bulk",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/facilities",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/facilities/:facilityId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/facilities/:facilityId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/facilities/:facilityId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/admin/persons",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/persons",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/persons/:personId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/toggle-status",
+          "method": "PATCH"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/toggle-status",
+          "method": "PATCH"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/buildings",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/unit-types",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/unit-types/bulk",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/unit-types",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/unit-types/:unitTypeId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/unit-types/:unitTypeId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/unit-types/:unitTypeId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/units",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/units/bulk",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/units",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/units/:unitId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/units/:unitId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/units/:unitId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/units",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/units/bulk",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/units",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/units/:unitId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/units/:unitId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/units/:unitId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/admin/units",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/units/bulk-assign-type",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/units/:unitId",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "chains": [
+        {
+          "id": 10,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "multerMiddleware",
+            "validateUploadedFileContent"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/units/upload/:unitId/image",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/units/upload/:unitId/gallery",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "chains": [
+        {
+          "id": 8,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/manager/facilities",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/facilities/bulk",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/facilities",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/facilities/:facilityId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/facilities/:facilityId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/manager/facilities/:facilityId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/toggle-status",
+          "method": "PATCH"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/manager/buildings",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/unit-types",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/unit-types/bulk",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/unit-types",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/unit-types/:unitTypeId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/unit-types/:unitTypeId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/manager/unit-types/:unitTypeId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/units",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/units/bulk",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/units",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/units/:unitId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/units/:unitId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/units/:unitId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/manager/units",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/units/bulk-assign-type",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/units/:unitId",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "chains": [
+        {
+          "id": 11,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope",
+            "multerMiddleware",
+            "validateUploadedFileContent"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/manager/units/upload/:unitId/image",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/units/upload/:unitId/gallery",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "chains": [
+        {
+          "id": 10,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "multerMiddleware",
+            "validateUploadedFileContent"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/buildings/upload/:buildingId/image",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/branches/upload/:buildingId/image",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/buildings/upload/:buildingId/gallery",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/branches/upload/:buildingId/gallery",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "chains": [
+        {
+          "id": 11,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope",
+            "multerMiddleware",
+            "validateUploadedFileContent"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/manager/buildings/upload/:buildingId/image",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/buildings/upload/:buildingId/gallery",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "chains": [
+        {
+          "id": 12,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/pm/buildings/:buildingId]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/pm/buildings/:buildingId/attachments",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/pm/buildings/:buildingId/attachment/owner",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "chains": [
+        {
+          "id": 2,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"assoc\"]]",
+            "<anonymous> [moduleGate=[\"assoc\"]]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/associations/buildings/:buildingId/attachments",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/associations/buildings/:buildingId/attachment",
+          "method": "PATCH"
+        },
+        {
+          "path": "api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "chains": [
+        {
+          "id": 3,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/sales/buildings/:buildingId/attachments",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "chains": [
+        {
+          "id": 3,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/sales/units/:unitId/inventory-items",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/sales/units/:unitId/inventory-item",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/sales/units/:unitId/inventory-item/detach",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "chains": [
+        {
+          "id": 4,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/sales/title/rules",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/sales/title/units/:unitId/chain",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/sales/title/units/:unitId/chain",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/sales/title/chains/:chainId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/sales/title/chains/:chainId",
+          "method": "PATCH"
+        },
+        {
+          "path": "api/v1/admin/sales/title/chains/:chainId/links",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/sales/title/chains/:chainId/completeness",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "chains": [
+        {
+          "id": 13,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "<anonymous> [moduleGate=[\"sales\"]]",
+            "multerMiddleware"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/sales/title/chains/:chainId/evidence",
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "chains": [
+        {
+          "id": 5,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/maintenance-requests]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/maintenance-requests",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/maintenance-requests",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/maintenance-requests/:maintenanceId/costs",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/maintenance-requests/:maintenanceId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/maintenance-requests/:maintenanceId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/maintenance-requests/:maintenanceId",
+          "method": "DELETE"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "chains": [
+        {
+          "id": 14,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/buildings/:buildingId/maintenance-requests]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/buildings/:buildingId/maintenance-requests",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/maintenance-requests",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "method": "DELETE"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "chains": [
+        {
+          "id": 15,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "pmWriteGate [moduleGate=[\"pm\"] pmWriteGate=/branches/:branchId/maintenance-requests]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/branches/:branchId/maintenance-requests",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/maintenance-requests",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+          "method": "DELETE"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "chains": [
+        {
+          "id": 8,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/manager/maintenance-requests",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/maintenance-requests",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/maintenance-requests/:maintenanceId/costs",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/maintenance-requests/:maintenanceId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/maintenance-requests/:maintenanceId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/manager/maintenance-requests/:maintenanceId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/maintenance-requests",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/maintenance-requests",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "method": "DELETE"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "chains": [
+        {
+          "id": 1,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/units-of-measure",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/suppliers",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/suppliers",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/suppliers/:supplierId",
+          "method": "PATCH"
+        },
+        {
+          "path": "api/v1/admin/inventory/categories",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/inventory/categories",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/inventory/categories/:categoryId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/inventory/categories/:categoryId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/inventory/categories/:categoryId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/admin/pos/products/categories",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/admin/pos/products/categories",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/pos/products/categories/:categoryId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/admin/pos/products/categories/:categoryId",
+          "method": "DELETE"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "chains": [
+        {
+          "id": 8,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/manager/units-of-measure",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/suppliers",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/suppliers",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/suppliers/:supplierId",
+          "method": "PATCH"
+        },
+        {
+          "path": "api/v1/manager/inventory/categories",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/inventory/categories",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/inventory/categories/:categoryId",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/inventory/categories/:categoryId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/manager/inventory/categories/:categoryId",
+          "method": "DELETE"
+        },
+        {
+          "path": "api/v1/manager/pos/products/categories",
+          "method": "GET"
+        },
+        {
+          "path": "api/v1/manager/pos/products/categories",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/pos/products/categories/:categoryId",
+          "method": "PUT"
+        },
+        {
+          "path": "api/v1/manager/pos/products/categories/:categoryId",
+          "method": "DELETE"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "chains": [
+        {
+          "id": 16,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [authorize(ADMIN)]",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/admin/units-of-measure",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/admin/units-of-measure/:unitId",
+          "method": "PATCH"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "chains": [
+        {
+          "id": 17,
+          "stack": [
+            "query",
+            "expressInit",
+            "f3FrontProbe",
+            "fileUploadErrorHandler",
+            "f3Authenticate",
+            "requireWritableCompany",
+            "<anonymous> [checkRole(MANAGER)]",
+            "requireManagerScope",
+            "<anonymous> [authorize(ADMIN)]"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "path": "api/v1/manager/units-of-measure",
+          "method": "POST"
+        },
+        {
+          "path": "api/v1/manager/units-of-measure/:unitId",
+          "method": "PATCH"
+        }
+      ]
+    }
+  ],
+  "chainInstances": 26,
+  "stack": [
+    {
+      "name": "<anonymous>"
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 18,
+        "templates": [
+          "api/v1/admin/facilities/:facilityId",
+          "api/v1/admin/buildings/:buildingId/toggle-status",
+          "api/v1/admin/branches/:branchId/toggle-status",
+          "api/v1/admin/buildings/:buildingId",
+          "api/v1/admin/branches/:branchId",
+          "api/v1/admin/persons/:personId",
+          "api/v1/admin/unit-types/:unitTypeId",
+          "api/v1/admin/buildings/:buildingId/units",
+          "api/v1/admin/buildings/:buildingId/units/bulk",
+          "api/v1/admin/buildings/:buildingId/units/:unitId",
+          "api/v1/admin/branches/:branchId/units",
+          "api/v1/admin/branches/:branchId/units/bulk",
+          "api/v1/admin/branches/:branchId/units/:unitId",
+          "api/v1/admin/units/:unitId",
+          "api/v1/admin/units/upload/:unitId/image",
+          "api/v1/admin/units/upload/:unitId/gallery",
+          "api/v1/admin/buildings/upload/:buildingId/image",
+          "api/v1/admin/branches/upload/:buildingId/image",
+          "api/v1/admin/buildings/upload/:buildingId/gallery",
+          "api/v1/admin/branches/upload/:buildingId/gallery"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 18,
+        "templates": [
+          "api/v1/admin/pm/buildings/:buildingId/attachments",
+          "api/v1/admin/pm/buildings/:buildingId/attachment/owner"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 19,
+        "templates": [
+          "api/v1/admin/associations/buildings/:buildingId/attachments",
+          "api/v1/admin/associations/buildings/:buildingId/attachment",
+          "api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+          "api/v1/admin/associations/buildings/:buildingId/attachment/committee"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 20,
+        "templates": [
+          "api/v1/admin/sales/buildings/:buildingId/attachments",
+          "api/v1/admin/sales/buildings/:buildingId/attachment/end",
+          "api/v1/admin/sales/buildings/:buildingId/title-chain",
+          "api/v1/admin/sales/buildings/:buildingId/title-chain/evidence"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 20,
+        "templates": [
+          "api/v1/admin/sales/units/:unitId/inventory-items",
+          "api/v1/admin/sales/units/:unitId/inventory-item",
+          "api/v1/admin/sales/units/:unitId/inventory-item/detach"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 21,
+        "templates": [
+          "api/v1/admin/sales/title/units/:unitId/chain",
+          "api/v1/admin/sales/title/chains/:chainId",
+          "api/v1/admin/sales/title/chains/:chainId/links",
+          "api/v1/admin/sales/title/chains/:chainId/evidence",
+          "api/v1/admin/sales/title/chains/:chainId/completeness"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 22,
+        "templates": [
+          "api/v1/admin/maintenance-requests/:maintenanceId",
+          "api/v1/admin/maintenance-requests/:maintenanceId/costs"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 18,
+        "templates": [
+          "api/v1/admin/buildings/:buildingId/maintenance-requests",
+          "api/v1/admin/branches/:branchId/maintenance-requests"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 23,
+        "templates": [
+          "api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 24,
+        "templates": [
+          "api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 25,
+        "templates": [
+          "api/v1/manager/maintenance-requests/:maintenanceId",
+          "api/v1/manager/maintenance-requests/:maintenanceId/costs",
+          "api/v1/manager/buildings/:buildingId/maintenance-requests",
+          "api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+          "api/v1/manager/facilities/:facilityId",
+          "api/v1/manager/buildings/:buildingId/toggle-status",
+          "api/v1/manager/buildings/:buildingId",
+          "api/v1/manager/unit-types/:unitTypeId",
+          "api/v1/manager/buildings/:buildingId/units",
+          "api/v1/manager/buildings/:buildingId/units/bulk",
+          "api/v1/manager/buildings/:buildingId/units/:unitId",
+          "api/v1/manager/units/:unitId",
+          "api/v1/manager/units/upload/:unitId/image",
+          "api/v1/manager/units/upload/:unitId/gallery",
+          "api/v1/manager/buildings/upload/:buildingId/image",
+          "api/v1/manager/buildings/upload/:buildingId/gallery"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 26,
+        "templates": [
+          "api/v1/global/selling/:companyId/overrides",
+          "api/v1/global/selling/:companyId/billing",
+          "api/v1/global/selling/overrides/:overrideId/revoke"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 18,
+        "templates": [
+          "api/v1/admin/units-of-measure/:unitId",
+          "api/v1/admin/suppliers/:supplierId",
+          "api/v1/admin/inventory/categories/:categoryId",
+          "api/v1/admin/pos/products/categories/:categoryId"
+        ]
+      }
+    },
+    {
+      "name": "<anonymous>",
+      "undecodableParamOf": {
+        "chain": 25,
+        "templates": [
+          "api/v1/manager/units-of-measure/:unitId",
+          "api/v1/manager/suppliers/:supplierId",
+          "api/v1/manager/inventory/categories/:categoryId",
+          "api/v1/manager/pos/products/categories/:categoryId"
+        ]
+      }
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/global/selling/:companyId/overrides",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/global/selling/:companyId/overrides",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/global/selling/:companyId/billing",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/global/selling/overrides/:overrideId/revoke",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities/:facilityId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities/:facilityId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities/:facilityId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/persons",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/persons",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/persons/:personId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/toggle-status",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/toggle-status",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types/:unitTypeId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types/:unitTypeId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types/:unitTypeId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units/bulk-assign-type",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units/upload/:unitId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units/upload/:unitId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities/:facilityId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities/:facilityId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities/:facilityId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/toggle-status",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types/:unitTypeId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types/:unitTypeId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types/:unitTypeId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units/bulk-assign-type",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units/upload/:unitId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units/upload/:unitId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/upload/:buildingId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/upload/:buildingId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/upload/:buildingId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/upload/:buildingId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/upload/:buildingId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/upload/:buildingId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pm/buildings/:buildingId/attachment/owner",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/associations/buildings/:buildingId/attachments",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/units/:unitId/inventory-item",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/rules",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId/links",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units-of-measure",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/suppliers",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/suppliers",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/suppliers/:supplierId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories/:categoryId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories/:categoryId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories/:categoryId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pos/products/categories",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pos/products/categories",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pos/products/categories/:categoryId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pos/products/categories/:categoryId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units-of-measure",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/suppliers",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/suppliers",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/suppliers/:supplierId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories/:categoryId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories/:categoryId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories/:categoryId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/pos/products/categories",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/pos/products/categories",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/pos/products/categories/:categoryId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/pos/products/categories/:categoryId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units-of-measure",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units-of-measure/:unitId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units-of-measure",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units-of-measure/:unitId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "handler"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities/:facilityId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities/:facilityId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities/:facilityId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities/:facilityId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/facilities/:facilityId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/facilities/:facilityId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/toggle-status",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/toggle-status",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/toggle-status",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/upload/:buildingId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/upload/:buildingId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/upload/:buildingId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/upload/:buildingId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/upload/:buildingId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/upload/:buildingId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/persons",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/persons/:personId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/persons",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types/:unitTypeId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types/:unitTypeId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types/:unitTypeId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types/:unitTypeId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/unit-types/:unitTypeId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/unit-types/:unitTypeId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units/bulk",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/units/:unitId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units/bulk-assign-type",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units/bulk-assign-type",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units/:unitId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units/upload/:unitId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units/upload/:unitId/image",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units/upload/:unitId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units/upload/:unitId/gallery",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/global/selling/:companyId/overrides",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/global/selling/:companyId/billing",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/global/selling/:companyId/overrides",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/global/selling/overrides/:overrideId/revoke",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pm/buildings/:buildingId/attachment/owner",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/associations/buildings/:buildingId/attachments",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/associations/buildings/:buildingId/attachment",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/buildings/:buildingId/attachment/end",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/rules",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId/links",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId/evidence",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/units/:unitId/inventory-item",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/sales/units/:unitId/inventory-item/detach",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units-of-measure",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units-of-measure",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units-of-measure",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units-of-measure",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/units-of-measure/:unitId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/units-of-measure/:unitId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/suppliers",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/suppliers",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/suppliers",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/suppliers",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/suppliers/:supplierId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/suppliers/:supplierId",
+      "methods": [
+        "patch"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories/:categoryId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories/:categoryId",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories/:categoryId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories/:categoryId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/inventory/categories/:categoryId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/inventory/categories/:categoryId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pos/products/categories",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/pos/products/categories",
+      "methods": [
+        "get"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pos/products/categories",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/pos/products/categories",
+      "methods": [
+        "post"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pos/products/categories/:categoryId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/pos/products/categories/:categoryId",
+      "methods": [
+        "put"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/admin/pos/products/categories/:categoryId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "handle",
+      "path": "/api/v1/manager/pos/products/categories/:categoryId",
+      "methods": [
+        "delete"
+      ],
+      "handlers": [
+        "<anonymous>"
+      ]
+    },
+    {
+      "name": "<anonymous>"
+    },
+    {
+      "name": "<anonymous>"
+    },
+    {
+      "name": "<anonymous>"
+    }
+  ]
+}
