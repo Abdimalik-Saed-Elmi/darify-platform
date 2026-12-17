@@ -100,3 +100,9 @@ WRITE COMPARATOR, THE ONE RUN OF RECORD (reports/, RUNS=1, PIN_SHA=d8c69efc): pi
   (A first invocation without PIN_SHA was refused by as-run.sh before any lane ran - "pin is not the stated pin" -
   and left nothing but its exit file, which was removed.)
   Scratch database: p202_p216_w203 (run-lane.sh's frozen prefix rule), dropped by each lane.
+
+CI ON THE PORT HEAD c28b7d62 (run 49941396311): failed at Test, two files - gateway-read-sweep.test.ts (its list of
+  the reads NestJS serves, and the legacy GET count floor, did not yet name the six tenant reads) and
+  pm-routes-characterisation.test.ts (its HANDED_OVER_TO_NEST list did not yet name the nine admin tenant routes).
+  Both lists updated, as each earlier slice updated them; the two files locally: gates/port/ci-fix1.vitest.json
+  (success true, 4 passed, 0 failed). Every other job, the golden master on both engines included, passed.
