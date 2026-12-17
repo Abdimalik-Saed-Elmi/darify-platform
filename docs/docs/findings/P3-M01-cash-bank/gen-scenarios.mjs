@@ -90,13 +90,16 @@ function guards(mount, req) {
 /**
  * The derived validation tags, one scenario each: `fields` is [field, required, kind], kind "str" (min length 1:
  * too-short is ""), "stro" (a string with no minimum), "num" (z.coerce.number: wrong-type is an object, NaN), "date"
- * (z.coerce.date: an object is an Invalid Date), "enum", "bool". `emptyStatus`: a schema whose fields are all optional
- * reads an array body as an EMPTY body (sanitizeAll spreads it into an object of its indexes) and answers its 2xx.
+ * (z.coerce.date: an object is an Invalid Date), "enum", "bool". `emptyDeleted`: a schema whose fields are all optional
+ * reads an array body as an EMPTY body (sanitizeAll spreads it into an object of its indexes), so validation passes and
+ * the handler goes on. Sent to a row the setup marks deleted, it answers the handler's 404 - not the 400 the tag reads -
+ * and writes nothing. (On a live row it answers 200 with a fresh updatedAt that no row delta holds: a clock R4 cannot
+ * mask, measured in the shakeout.)
  */
-function validation(make, valid, fields, emptyStatus) {
+function validation(make, valid, fields, emptyDeleted) {
   const out = [
-    emptyStatus
-      ? one("an-array-body-is-read-as-an-empty-body", [], make(["x"], { status: emptyStatus }), { why: "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the write answers its 2xx with nothing to change" })
+    emptyDeleted
+      ? one("an-array-body-is-read-as-an-empty-body", [], make(["x"], { status: 404 }), { why: "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the handler goes on to its not-found 404, never the 400", setup: [emptyDeleted] })
       : one("refuse-body-not-an-object", ["validation:body:not-an-object"], make(["x"], { status: 400 })),
   ];
   for (const [f, required, kind] of fields) {
@@ -166,7 +169,7 @@ for (const mount of ["admin", "manager"]) {
   {
     const p = (name, body, expect) => ({ actor: me, method: "PUT", path: `${F}/accounts/:accountId`, params: { accountId: ACCOUNT(name) }, body, expect });
     const sc = [
-      { name: "edit-an-account", covers: ["handler:2xx"], why: "bank details edited, read back; the balance is untouched", requests: [p(A ? "Cash box" : "EVC Plus", { description: `till ${tag}`, accountNumber: `T-${tag}` }, { status: 200 }), getAccount(A ? "Cash box" : "EVC Plus")] },
+      { name: "edit-an-account", covers: ["handler:2xx"], why: "bank details edited, read back; the balance is untouched", requests: [p(A ? "Cash box" : "EVC Plus", { description: `till ${tag}`, accountNumber: `T-${tag}` }, { status: 200 }), getAccount(A ? "Cash box" : "EVC Plus"), p(A ? "Cash box" : "EVC Plus", { isActive: "no" }, { status: 400 })] },
     ];
     if (A) {
       sc.push(
@@ -177,7 +180,7 @@ for (const mount of ["admin", "manager"]) {
         one("refuse-code-of-another-account", [], p("Cash box", { code: "SALAAM" }, { status: 409 }), { why: "pins handler:duplicate-code-409 (bindings.ts)" }),
         one("refuse-a-deleted-account", [], p("Premier Bank", { description: "x" }, { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts)", setup: [{ model: "Account", where: { name: "Premier Bank" }, set: { isDeleted: true } }] }),
         one("refuse-type-unknown", [], p("Cash box", { type: "SAVINGS" }, { status: 400 })),
-        ...validation((body, expect) => p("Cash box", body, expect), {}, [["name", false, "str"], ["code", false, "stro"], ["type", false, "enum"], ["bankName", false, "stro"], ["accountNumber", false, "stro"], ["description", false, "stro"], ["isActive", false, "bool"]], 200),
+        ...validation((body, expect) => p("Cash box", body, expect), {}, [["name", false, "str"], ["code", false, "stro"], ["type", false, "enum"], ["bankName", false, "stro"], ["accountNumber", false, "stro"], ["description", false, "stro"], ["isActive", false, "bool"]], { model: "Account", where: { name: "Cash box" }, set: { isDeleted: true } }),
       );
     }
     sc.push(...guards(mount, () => p("Cash box", { description: "refused" }, undefined)));
@@ -262,7 +265,7 @@ for (const mount of ["admin", "manager"]) {
         one("rename-a-method", ["handler:2xx"], p("Bank transfer", { name: "Bank Transfer (Salaam)" }, { status: 200 })),
         one("keep-its-own-name", ["handler:2xx"], p("Cash", { name: "Cash" }, { status: 200 })),
         { name: "refuse-a-deleted-method", covers: [], why: "pins handler:not-found-404 (bindings.ts)", requests: [makeMethod("M01 Gone"), dropMethod("M01 Gone"), p("M01 Gone", { description: "x" }, { status: 404 })] },
-        ...validation((body, expect) => p("Cash", body, expect), {}, [["name", false, "str"], ["description", false, "stro"], ["isActive", false, "bool"]], 200),
+        ...validation((body, expect) => p("Cash", body, expect), {}, [["name", false, "str"], ["description", false, "stro"], ["isActive", false, "bool"]], { model: "PaymentMethod", where: { name: "Cash" }, set: { isDeleted: true } }),
       );
     }
     sc.push(...guards(mount, () => p("Cash", { description: "refused" }, undefined)));

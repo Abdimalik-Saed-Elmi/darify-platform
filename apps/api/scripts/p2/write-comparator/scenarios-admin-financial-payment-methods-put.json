@@ -222,7 +222,18 @@
     {
       "name": "an-array-body-is-read-as-an-empty-body",
       "covers": [],
-      "why": "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the write answers its 2xx with nothing to change",
+      "why": "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the handler goes on to its not-found 404, never the 400",
+      "setup": [
+        {
+          "model": "PaymentMethod",
+          "where": {
+            "name": "Cash"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
       "requests": [
         {
           "actor": "admin",
@@ -240,7 +251,7 @@
             "x"
           ],
           "expect": {
-            "status": 200
+            "status": 404
           }
         }
       ]

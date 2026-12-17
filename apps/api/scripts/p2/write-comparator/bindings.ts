@@ -1773,7 +1773,7 @@ function cashAndBankBindings(): Record<string, Binding> {
       "handler:not-found-404": "no live account of the Company has the id, or the account's Book is one the Company may not write: 404",
       "handler:duplicate-code-409": "a code another live account of the Company has: 409, nothing written",
     }, {
-      ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and answers its 2xx with nothing to change - on both arms", pinnedBy: "an-array-body-is-read-as-an-empty-body" }, }),
+      ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and goes on, never answering the 400 the tag reads: the pinning scenario sends it to a row marked deleted and both arms answer the handler's 404", pinnedBy: "an-array-body-is-read-as-an-empty-body" }, }),
       ...adminOnly({
         "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-account"),
         "handler:duplicate-code-409": noTag("a handler 409", "refuse-code-of-another-account"),
@@ -1810,7 +1810,7 @@ function cashAndBankBindings(): Record<string, Binding> {
       "handler:not-found-404": "no live payment method of the Company has the id: 404",
       "handler:duplicate-name-500": "a name another live payment method has: P2002, 500",
     }, {
-      ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and answers its 2xx with nothing to change - on both arms", pinnedBy: "an-array-body-is-read-as-an-empty-body" }, }),
+      ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and goes on, never answering the 400 the tag reads: the pinning scenario sends it to a row marked deleted and both arms answer the handler's 404", pinnedBy: "an-array-body-is-read-as-an-empty-body" }, }),
       ...adminOnly({ "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-method") }, "the same handler's refusals are compared on the admin registration"),
       "handler:duplicate-name-500": { reason: "500 on BOTH arms, which run.ts R1 never calls identical; held by the real-PostgreSQL test at head" },
     });

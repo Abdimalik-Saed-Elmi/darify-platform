@@ -10,7 +10,7 @@
 // moves its balance, re-bases that movement's balanceAfter and posts to the books - the whole of CB3.
 // Fixed ObjectIds and instants, so every run loads the same rows. A setup edit cannot do this: the comparator reverts a
 // setup row whole on MongoDB and column by column on PostgreSQL, so a row the request also writes cannot be a setup row.
-// Exit 0 when both accounts and both movements are in place, 2 otherwise.
+// Then the float noise of the money columns is written as its cent (below). Exit 0 when both accounts and both movements are in place, 2 otherwise.
 const path = require("path");
 const { createRequire } = require("module");
 const { MongoClient, ObjectId } = createRequire(path.resolve(__dirname, "../../../../apps/api/package.json"))("mongodb");
@@ -41,10 +41,31 @@ const ROWS = [
       { upsert: true },
     );
   }
+  // SECOND, FLOAT NOISE IN THE MONEY COLUMNS OF THE CHECKSUM TABLES. The fixture holds sums MongoDB accumulated by
+  // `increment` (Premier Bank's balance is 20757.399999999998). fixture-lane.ts loads the PostgreSQL arm through the
+  // Prisma engine, which writes such a double one ulp away (20757.4) - measured in the shakeout: the "(before)" state
+  // of the row already differs, before any request. That is the loader's, not M01's, and it would turn the Account
+  // checksum red on every route. So each such value is written, in this lane's source copy only, as the cent it
+  // means (Math.round(v * 100) / 100), and every one is reported by collection, _id and field.
+  const MONEY = { Account: ["balance", "openingBalance"], AccountTransaction: ["amount", "balanceAfter"], BankDeposit: ["amount"], JournalEntry: ["totalAmount"], JournalLine: ["debit", "credit"] };
+  const normalised = [];
+  for (const [coll, fields] of Object.entries(MONEY)) {
+    for (const doc of await db.collection(coll).find({ companyId: COMPANY }, { projection: Object.fromEntries(fields.map((f) => [f, 1])) }).toArray()) {
+      const set = {};
+      for (const f of fields) {
+        const v = doc[f];
+        if (typeof v === "number" && Number.isFinite(v) && Math.round(v * 100) / 100 !== v) set[f] = Math.round(v * 100) / 100;
+      }
+      if (Object.keys(set).length) {
+        await db.collection(coll).updateOne({ _id: doc._id }, { $set: set });
+        for (const [f, to] of Object.entries(set)) normalised.push({ collection: coll, _id: String(doc._id), field: f, from: doc[f], to });
+      }
+    }
+  }
   const n = await db.collection("Account").countDocuments({ _id: { $in: ROWS.map((r) => new ObjectId(r.account)) }, openingDate: { $exists: false } });
   const m = await db.collection("AccountTransaction").countDocuments({ _id: { $in: ROWS.map((r) => new ObjectId(r.movement)) } });
   await client.close();
-  process.stdout.write(JSON.stringify({ db: dbName, legacyAccounts: n, movements: m }) + "\n");
+  process.stdout.write(JSON.stringify({ db: dbName, legacyAccounts: n, movements: m, normalised }) + "\n");
   process.exit(n === 2 && m === 2 ? 0 : 2);
 })().catch((e) => {
   process.stderr.write(String(e && e.stack ? e.stack : e) + "\n");
