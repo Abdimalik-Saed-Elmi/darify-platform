@@ -78,3 +78,15 @@ InventoryCategory
 SaleProductCategory
 InventoryItem
 SaleProduct
+# #205 (P3 M01): cash and bank core - the /financial accounts, payment-methods and bank-deposits writes write Account,
+# AccountTransaction, PaymentMethod and BankDeposit, and post to the books (LedgerAccount, JournalEntry, JournalLine), reading
+# BooksSettings (the Books Start Date). Loaded in this order (an Account before what points at it) so every load resets them
+# on BOTH arms; their unbacked id columns are declared in opaque-ids.json.
+Account
+AccountTransaction
+PaymentMethod
+BankDeposit
+LedgerAccount
+JournalEntry
+JournalLine
+BooksSettings

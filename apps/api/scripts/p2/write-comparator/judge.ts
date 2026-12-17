@@ -15,7 +15,8 @@
  *   R3 IDS-BY-NATURAL-KEY       A fixture row is named by its MongoDB _id on both arms (PostgreSQL
  *      carries it in legacy_id). A row the run created is named by its model's declared NATURAL KEY,
  *      never by creation order, and that name replaces the raw id everywhere it appears: in columns,
- *      in response bodies, and inside Json columns (the AuditLog's newData / oldData images).
+ *      in response bodies, and inside Json columns (the AuditLog's newData / oldData images) - and, #205, as a
+ *      colon-separated SEGMENT of a string (the books' postingKey and uniqueKey embed the ids they key on).
  *   R4 DB-CLOCK                 A column whose value the database side produces (@default(now()) or
  *      @updatedAt, read from BOTH generated clients' DMMF) is masked BY THIS NAMED RULE and no other:
  *      the instant is replaced by a token naming every (row, column) that holds that same instant, so
@@ -117,9 +118,23 @@ function sortDeep(v: unknown): unknown {
 }
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
-/** Replace every string that is a known id (or a masked instant) with its name, deeply. */
+/**
+ * Replace every string that is a known id (or a masked instant) with its name, deeply. #205 (R3, embedded ids): a
+ * string that is not itself an id but is made of colon-separated segments, one or more of which IS a known id, has
+ * each such segment replaced by its name - the books' keys are built that way (JournalEntry.postingKey
+ * `<companyId>:TRANSFER:<depositId>`, `...:reversal:<entryId>`; LedgerAccount.uniqueKey `<companyId>:cash:<accountId>`).
+ * Naming, not masking: a segment naming the wrong row still names a different row, and an unknown segment is kept raw.
+ */
 export function canon(v: unknown, ids: IdNames, clocks: Map<string, string> = new Map()): unknown {
-  if (typeof v === "string") return ids.get(v) ?? clocks.get(v) ?? v;
+  if (typeof v === "string") {
+    const whole = ids.get(v) ?? clocks.get(v);
+    if (whole !== undefined) return whole;
+    if (v.includes(":")) {
+      const parts = v.split(":");
+      if (parts.some((p) => ids.has(p))) return parts.map((p) => ids.get(p) ?? p).join(":");
+    }
+    return v;
+  }
   if (Array.isArray(v)) return v.map((x) => canon(x, ids, clocks));
   if (v && typeof v === "object") {
     return Object.fromEntries(
@@ -155,7 +170,8 @@ export function nameNewRows(
       const keys = naturalKeys[model];
       if (!keys || !keys.length) continue;
       const values = keys.map((k) => (row[k] === undefined ? null : row[k]));
-      if (values.some((v) => typeof v === "string" && rawNewIds.has(v) && !ids.has(v))) continue;
+      const unnamedNew = (x: string) => rawNewIds.has(x) && !ids.has(x);
+      if (values.some((v) => typeof v === "string" && (unnamedNew(v) || (v.includes(":") && v.split(":").some(unnamedNew))))) continue;
       const key = `${model}{${keys.map((k, j) => `${k}=${stableJson(canon(values[j], ids))}`).join(",")}}`;
       ready.push({ model, row, key });
       pending.splice(i, 1);
