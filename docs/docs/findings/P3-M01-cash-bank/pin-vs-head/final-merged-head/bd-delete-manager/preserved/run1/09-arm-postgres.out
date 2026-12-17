@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 652502d22010bb251f3ee591f2a6e01025c2ab32 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/ctm2f9nl2rs8c48bnb0e8xj2j 200 400.279ms
+[12:00:00 PM] GET /api/v1/manager/financial/bank-deposits 200 91.738ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts 200 27.566ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/ctm2f9nl2rs8c48bnb0e8xj2j 404 32.051ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 1.031ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 3.895ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 1.712ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 4.388ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 1.083ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 6.876ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 8.597ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 500 2.131ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 10.650ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 9.729ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 18.627ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 13.860ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 4.812ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 12.894ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 14.084ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 12.962ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 12.971ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 404 14.049ms

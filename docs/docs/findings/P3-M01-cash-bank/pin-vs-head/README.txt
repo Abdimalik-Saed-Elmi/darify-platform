@@ -20,3 +20,5 @@ final/  THE RUN OF RECORD: eighteen routes, pin ac54b6bf (p3/205-cash-bank-pin, 
         each route once, attributed by its reports' own route field (judge-runs.txt, 23 directories).
         scripts/owner-ruled-differences.json writesRunOfRecord points here. The next slice's as-run.sh copies this
         final/judge-runs/ in, as this one copied P3-06's.
+
+final-merged-head/ (added after merging main 70f88b6e): the same sequence, pin ac54b6bf against head 652502d2, as-run-final-merged-head.log and as-run-judge-merged-head.log. 18/18 preserved PASS in both runs, cmp 0; the ruled PUT reports cmp 1 and the judge run 2 FAIL (changed 1) from the comparator numbering two same-named rows by a sha over their timestamps - ../README.txt FINDINGS 7. writesRunOfRecord stays on final/.

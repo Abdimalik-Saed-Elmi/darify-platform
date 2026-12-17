@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e1a 200 70.204ms
+[12:00:00 PM] GET /api/v1/manager/financial/payment-methods 200 41.202ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e1a 400 14.687ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 0.794ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 3.538ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 1.669ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.418ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 0.798ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 7.459ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 5.197ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 500 4.267ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 7.268ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 18.803ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 28.535ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 20.195ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 7.615ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 11.611ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 18.698ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 11.592ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 13.235ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 404 13.309ms
