@@ -1,0 +1,151 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p216_w203 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c28b7d6202a9204bf2b9759827c10e1bd268d479 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/tenants 500 174.045ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/tenants 500 42.786ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/tenants 500 41.271ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/tenants 500 153.091ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/tenants 500 39.436ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 15.285ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mError: User not found
+    at validateUserForTenantProfile (C:\dev\w-ten\apps\api\src\services\lease.service.ts:752:11)
+    at async Object.createTenant (C:\dev\w-ten\apps\api\src\areas\pm\tenants\infrastructure\tenant-handlers.ts:506:7)
+    at async C:\dev\w-ten\node_modules\.pnpm\@nestjs+core@11.2.12_@nestjs+common@11.2.12_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+platfo_mfhra7xoxfzeu3gkfx3tgsx3a4\node_modules\@nestjs\core\router\router-execution-context.js:92:62
+    at async C:\dev\w-ten\node_modules\.pnpm\@nestjs+core@11.2.12_@nestjs+common@11.2.12_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+platfo_mfhra7xoxfzeu3gkfx3tgsx3a4\node_modules\@nestjs\core\router\router-proxy.js:9:17[0m
+[12:00:00 PM] POST /api/v1/admin/tenants 400 81.888ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/tenants 500 40.545ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 16.226ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 16.375ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 14.184ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 13.994ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 19.055ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 19.925ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 13.320ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 14.405ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 14.582ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 14.448ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 12.056ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 13.682ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 23.241ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 13.978ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 15.381ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 13.655ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 17.711ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 18.652ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 19.098ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 16.603ms
+[12:00:00 PM] POST /api/v1/admin/tenants 400 16.791ms
+[12:00:00 PM] POST /api/v1/admin/tenants 401 0.553ms
+[12:00:00 PM] POST /api/v1/admin/tenants 401 1.355ms
+[12:00:00 PM] POST /api/v1/admin/tenants 401 1.370ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.647ms
+[12:00:00 PM] POST /api/v1/admin/tenants 401 0.703ms
+[12:00:00 PM] POST /api/v1/admin/tenants 401 5.088ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 4.740ms
+[12:00:00 PM] POST /api/v1/admin/tenants 500 2.325ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 5.968ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 16.984ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 11.419ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 5.994ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 11.900ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 12.584ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 12.528ms
+[12:00:00 PM] POST /api/v1/admin/tenants 403 12.643ms

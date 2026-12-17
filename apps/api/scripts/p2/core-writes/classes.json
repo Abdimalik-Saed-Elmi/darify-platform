@@ -530,6 +530,112 @@
       "planModels": [
         "SaleProductCategory"
       ]
+    },
+    "TN1": {
+      "what": "create a Tenant (both mounts)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one Tenant (identity and contact fields, no MONEY-verdict field, not in MONEY_MODELS), the Person it belongs to (syncTenantPerson, ADR-026) and its AuditLog (plan 03 section 2, 'Tenants (both mounts)': Tenant has no money column; observed: P2_OBSERVE_SET=tenants)",
+      "planModels": [
+        "AuditLog",
+        "Person",
+        "Tenant"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "the body links an existing login by userId: promoteUserToTenantIfNeeded may set its role to TENANT, and the login's companyId is set (TenantController.ts). Data-dependent: a body with no userId writes no User; that branch is held by src/gateway/tenants-handover.test.ts (a body naming a row by id)."
+        }
+      ]
+    },
+    "TN2": {
+      "what": "import Tenants in bulk (both mounts)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one Tenant and its Person per row that passes, inside one transaction, then one BULK_IMPORT AuditLog after it (plan 03 section 2, 'Tenants (both mounts)': Tenant has no money column; observed: P2_OBSERVE_SET=tenants)",
+      "planModels": [
+        "AuditLog",
+        "Person",
+        "Tenant"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "the body links an existing login by userId: promoteUserToTenantIfNeeded may set its role to TENANT, and the login's companyId is set (TenantController.ts). Data-dependent: a body with no userId writes no User; that branch is held by src/gateway/tenants-handover.test.ts (a body naming a row by id)."
+        }
+      ]
+    },
+    "TN3": {
+      "what": "create a Tenant's portal login (both mounts)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one User (role TENANT, a bcrypt password hash), links it to the Tenant and its Person (relinkTenantLogin, ADR-024) in one transaction, then two AuditLogs; a login is security, not money (plan 03 section 2, 'Tenants (both mounts)': Tenant has no money column; observed: P2_OBSERVE_SET=tenants)",
+      "planModels": [
+        "AuditLog",
+        "Person",
+        "Tenant",
+        "User"
+      ]
+    },
+    "TN4": {
+      "what": "edit a Tenant (both mounts)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the Tenant's defined fields, its Person's identity (syncTenantPerson; a Tenant with no Person yet gets one) and its AuditLog (plan 03 section 2, 'Tenants (both mounts)': Tenant has no money column; observed: P2_OBSERVE_SET=tenants)",
+      "planModels": [
+        "AuditLog",
+        "Person",
+        "Tenant"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "the body links an existing login by userId: promoteUserToTenantIfNeeded may set its role to TENANT, and the login's companyId is set (TenantController.ts). Data-dependent: a body with no userId writes no User; that branch is held by src/gateway/tenants-handover.test.ts (a body naming a row by id)."
+        }
+      ]
+    },
+    "TN5": {
+      "what": "upload a Tenant's document (both mounts, multipart)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "stores the file (DO Spaces, or the code's fallback when unconfigured) and writes one Document and its AuditLog; a PASSPORT_PHOTO also writes the Tenant's photoUrl and its Person (plan 03 section 2, 'Tenants (both mounts)': Tenant has no money column; observed: P2_OBSERVE_SET=tenants)",
+      "planModels": [
+        "AuditLog",
+        "Document"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "Person",
+            "Tenant"
+          ],
+          "when": "documentType PASSPORT_PHOTO: the upload's url becomes Tenant.photoUrl and syncTenantPerson carries it to the Person (TenantDocumentController.ts). The observed request sent PASSPORT_PHOTO."
+        }
+      ]
+    },
+    "TN6": {
+      "what": "delete a Tenant (both mounts; soft: isDeleted, isActive false)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "marks the Tenant deleted and writes its AuditLog; refused while the Tenant holds an active Lease, which it reads and never writes (plan 03 section 2, 'Tenants (both mounts)': Tenant has no money column; observed: P2_OBSERVE_SET=tenants)",
+      "planModels": [
+        "AuditLog",
+        "Tenant"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "Person"
+          ],
+          "when": "a Tenant with no Person yet (every fixture Tenant): syncTenantPerson creates its Person born deleted (ADR-030). A Tenant that already has one writes nothing to it (brief 16 F3)."
+        }
+      ]
     }
   },
   "routes": {

@@ -1,0 +1,37 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27828 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git c266a474d36c19f5cdb2693a8cb96e1cc6018980 DIRTY (22 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f59/create-user 400 185.656ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 41.557ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593bcb73743928a01fdb/create-user 404 23.362ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01fab/create-user 403 23.149ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 19.980ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 15.465ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 18.024ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 19.323ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 17.329ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 15.597ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 16.338ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 24.419ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 19.246ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 19.265ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 400 16.109ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 401 0.655ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 401 1.573ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 401 2.763ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.050ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 401 1.180ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 401 27.800ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 6.502ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 500 3.599ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 18.986ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 16.902ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 10.942ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 40.090ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 10.246ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 19.904ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 30.869ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 16.962ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 403 10.887ms
+[12:00:00 PM] POST /api/v1/manager/tenants/6afd593acb73743928a01f8b/create-user 404 17.785ms

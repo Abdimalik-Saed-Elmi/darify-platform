@@ -1,0 +1,1 @@
+[{"route":"POST /api/v1/admin/tenants","run1":"FAIL exit=1"},{"route":"POST /api/v1/admin/tenants/:tenantId/documents","run1":"PASS exit=0"}]

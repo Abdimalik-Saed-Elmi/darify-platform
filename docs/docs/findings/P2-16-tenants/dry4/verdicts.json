@@ -1,0 +1,1 @@
+[{"route":"POST /api/v1/admin/tenants/import","run1":"PASS exit=0"},{"route":"PUT /api/v1/admin/tenants/:tenantId","run1":"PASS exit=0"},{"route":"POST /api/v1/manager/tenants/import","run1":"PASS exit=0"},{"route":"PUT /api/v1/manager/tenants/:tenantId","run1":"PASS exit=0"}]
