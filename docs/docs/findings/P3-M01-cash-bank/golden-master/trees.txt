@@ -6,3 +6,9 @@ compare-main-vs-head-mongo.log       main MongoDB against head MongoDB: 31/31 id
 compare-head-mongo-vs-head-pg.log    head MongoDB against head PostgreSQL, --expected=expected-differences-postgres.json:
                                      35/35 identical, verdict PASS (exit 0); CI's golden-master job said the same in run 50014700722
 c1-head-mongo/                       the step's four files as head's MongoDB arm wrote them
+pin   p3/205-cash-bank-pin ac54b6bf (tag p3-pin/cash-bank/2026-12-17; Express), run LOCALLY (run-pin-mongo.log): its own
+      mongod on 127.0.0.1:27825, dbpath C:/dev/w-m01-pin/apps/.mongo-harness-gm, stopped by PID after (mongod-pids.txt)
+compare-pin-vs-head-mongo.log        pin MongoDB (Express) against head MongoDB (NestJS, CI run 50014700722): 35/35 identical,
+                                     the four C1 files included - a Transfer's 2xx, its delete and its second delete (404),
+                                     a self-Transfer refused, the Opening Balance set and refused again, compared Express
+                                     against NestJS (review S3) (exit 0)

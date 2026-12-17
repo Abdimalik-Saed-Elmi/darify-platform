@@ -5,8 +5,8 @@
     "exit": 0,
     "report": {
       "numFailedTests": 0,
-      "numPassedTests": 6,
-      "numTotalTests": 6,
+      "numPassedTests": 8,
+      "numTotalTests": 8,
       "tests": [
         {
           "title": "1. POST /accounts: the Account, its Opening Balance movement, its Ledger Account and a balanced journal entry",
@@ -31,6 +31,14 @@
         {
           "title": "6b. an association's account is refused by name once its Book is visible, and nothing is deleted",
           "status": "passed"
+        },
+        {
+          "title": "7. #211 PINNED: two DELETEs of one Transfer at once - both pass the live read, both reverse the accounts, the entry is reversed once",
+          "status": "passed"
+        },
+        {
+          "title": "8. a running balance from a noisy sum: MEASURED - PostgreSQL keeps the Account's exact sum, balanceAfter arrives rounded",
+          "status": "passed"
         }
       ]
     },
@@ -38,8 +46,26 @@
   },
   "plants": [
     {
-      "plant": "balance-overwritten-not-incremented",
-      "rule": "an Account's balance moves by increment, never read-then-overwrite (balanceAfter is the running balance)",
+      "plant": "balance-set-not-incremented",
+      "rule": "an Account's balance moves by the movement's amount, an increment in the database (planted: the balance SET to the amount)",
+      "file": "src/services/financial/cash-and-bank-posting.service.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "3-4.",
+      "namedTests": [
+        {
+          "title": "3-4. POST /bank-deposits moves both accounts and posts; DELETE reverses both and the entry, and retires the Transfer",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "money-transaction-isolation-lowered",
+      "rule": "a money transaction runs REPEATABLE READ, so a concurrent writer of the same Account conflicts and is re-run (the race's B, attempts 2)",
       "file": "src/services/financial/cash-and-bank-posting.service.ts",
       "anchorCount": 1,
       "landed": true,
@@ -146,8 +172,8 @@
       "ok": true
     },
     {
-      "plant": "source-account-not-checked",
-      "rule": "a Transfer's source must be a live account of the Company's own Book",
+      "plant": "source-account-refusal-skipped",
+      "rule": "a Transfer whose source is no live account of the Company's own Book answers its own 400 (\"Source Cash & Bank Account not found\") before any write - planted: the controller's check skipped; postCashAndBank is a second guard and still refuses, so the money rule itself is NOT broken by this plant, only the answer",
       "file": "src/areas/books/cash-and-bank/presentation/cash-and-bank.controller.ts",
       "anchorCount": 1,
       "landed": true,
@@ -182,8 +208,8 @@
       "ok": true
     },
     {
-      "plant": "payment-method-name-live-index-full",
-      "rule": "owner ruling 8: a deleted payment method's name is reusable (the live-name index is partial)",
+      "plant": "test-schema-keeps-full-name-index",
+      "rule": "TEST SETUP, not product code: the scratch schema mirrors migrations-postgres/0002 (the payment-method name index is the partial live one); ruling 8 itself is proven against Express by the two ruled comparator scenarios",
       "file": "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts",
       "anchorCount": 1,
       "landed": true,

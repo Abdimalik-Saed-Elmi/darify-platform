@@ -130,7 +130,7 @@ describe.skipIf(!PG_URL)("#205 the Cash & Bank core on a real PostgreSQL", { tim
     expect(twin.status).toBe(409);
     expect(await accountRow("M01 Twin")).toBeUndefined();
     // A rule broken inside the transaction rolls the Account back.
-    const future = await call(ctl.createAccount, { body: { name: "M01 Future", openingBalance: 1, openingDate: "2027-01-01" } });
+    const future = await call(ctl.createAccount, { body: { name: "M01 Future", openingBalance: 1, openingDate: "2099-01-01" } });
     expect(future.status).toBe(400);
     expect(await accountRow("M01 Future")).toBeUndefined();
   });
@@ -233,5 +233,57 @@ describe.skipIf(!PG_URL)("#205 the Cash & Bank core on a real PostgreSQL", { tim
     }
     // Without the Module, the account is not visible: 404.
     expect((await call(ctl.deleteAccount, { params: { accountId: id } })).status).toBe(404);
+  });
+
+  it("7. #211 PINNED: two DELETEs of one Transfer at once - both pass the live read, both reverse the accounts, the entry is reversed once", async () => {
+    // pins #211; the fix PR flips it. Today undoTransfer never re-reads isDeleted inside its transaction: B waits on A's
+    // account row, A commits, B's REPEATABLE READ transaction conflicts and is re-run with the Transfer row both read
+    // before (the controller's live read, outside the transaction), and posts a second reversal of both accounts. The
+    // journal entry has nothing left to reverse the second time, and reverseJournalEntry says nothing.
+    const from = await fixtureAccount("M01 Undo From", 1000);
+    const to = await fixtureAccount("M01 Undo To", 2000);
+    const t = await books.recordTransfer(C, { amount: 750, depositedAt: new Date("2026-11-21T00:00:00.000Z"), fromAccountId: from, toAccountId: to, referenceNumber: "M01-UNDO-RACE" }, ADMIN);
+    const live = await books.liveTransfer(C, (t as { id: string }).id);
+    expect(live).not.toBeNull();
+    const out = await race(raw, SCHEMA, () => books.undoTransfer(C, live!, ADMIN), () => books.undoTransfer(C, live!, ADMIN));
+    const balances = [(await accountRow("M01 Undo From")).balance, (await accountRow("M01 Undo To")).balance];
+    const reversals = await q<{ n: number }>(`SELECT count(*)::int AS n FROM account_transaction WHERE reference_id = $1 AND reference_type = 'BANK_DEPOSIT_REVERSAL'`, live!.id);
+    const journal = await entries(live!.id);
+    record("m01-two-transfer-deletes-one-transfer", { ...out, balances, reversals, journal: journal.map((e) => [e.source_type, e.total_amount, e.reversal_of_id !== null]) });
+    expect([out.a.ok, out.b.ok]).toEqual([true, true]);
+    expect(out.attempts).toEqual({ A: 1, B: 2 });
+    // Today: each account reversed twice (1000 - 750 + 750 + 750; 2000 + 750 - 750 - 750) - off by the 750 against the ledger.
+    expect(balances).toEqual([1750, 1250]);
+    expect(reversals).toEqual([{ n: 4 }]);
+    // ... while the journal entry is reversed once: the original and one reversal.
+    expect(journal.map((e) => e.reversal_of_id !== null)).toEqual([false, true]);
+  });
+
+  it("8. a running balance from a noisy sum: MEASURED - PostgreSQL keeps the Account's exact sum, balanceAfter arrives rounded", async () => {
+    // Review S5 (README finding 1). The balance is written as a SQL literal (no client parameter), a Transfer adds 0.1
+    // through the app, and both columns are read as text - PostgreSQL prints a float8 shortest-exact. Measured on
+    // 17 Dec: Account.balance (an increment computed in the database) is the exact double sum 20757.499999999996, but
+    // balanceAfter (the app writes the balance it read back, as a client parameter) is stored 20757.5. And a client
+    // parameter alone, 20757.399999999998, is stored 20757.4: the Prisma PostgreSQL client sends a float with fewer
+    // digits than a double holds - the same shift the fixture loader showed. On MongoDB both are the exact double.
+    // A one-ulp difference, far below a cent; recorded here so a later money slice comparing floats byte for byte knows.
+    const from = await fixtureAccount("M01 Noisy From", 100);
+    const to = await fixtureAccount("M01 Noisy To", 0);
+    await raw.$executeRawUnsafe(`UPDATE account SET balance = 20757.399999999998::float8 WHERE id = $1`, to);
+    const [seeded] = await q<{ b: string }>(`SELECT balance::text AS b FROM account WHERE id = $1`, to);
+    expect(seeded.b).toBe("20757.399999999998");
+    await books.recordTransfer(C, { amount: 0.1, depositedAt: new Date("2026-11-22T00:00:00.000Z"), fromAccountId: from, toAccountId: to, referenceNumber: "M01-NOISY" }, ADMIN);
+    const [row] = await q<{ b: string; after: string }>(
+      `SELECT a.balance::text AS b, t.balance_after::text AS after FROM account a JOIN account_transaction t ON t.account_id = a.id WHERE a.id = $1 AND t.reference_type = 'BANK_DEPOSIT'`,
+      to,
+    );
+    await raw.$executeRawUnsafe(`UPDATE account SET description = $1::float8::text WHERE id = $2`, 20757.399999999998, from);
+    const [param] = await q<{ d: string }>(`SELECT description AS d FROM account WHERE id = $1`, from);
+    record("m01-noisy-running-balance", { seeded: seeded.b, balance: row.b, balanceAfter: row.after, jsSum: String(20757.399999999998 + 0.1), parameterStoredAs: param.d });
+    expect(row.b).toBe(String(20757.399999999998 + 0.1));
+    expect(row.after).toBe("20757.5");
+    expect(param.d).toBe("20757.4");
+    // At cents the two agree.
+    expect(Math.round(Number(row.after) * 100)).toBe(Math.round(Number(row.b) * 100));
   });
 });

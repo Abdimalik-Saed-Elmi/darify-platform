@@ -8,8 +8,11 @@ const API = path.join(W, "apps/api");
 const TEST = "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts";
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const PLANTS = [
-  { name: "balance-overwritten-not-incremented", rule: "an Account's balance moves by increment, never read-then-overwrite (balanceAfter is the running balance)",
+  { name: "balance-set-not-incremented", rule: "an Account's balance moves by the movement's amount, an increment in the database (planted: the balance SET to the amount)",
     file: "src/services/financial/cash-and-bank-posting.service.ts", from: "data: { balance: { increment: balanceDelta(entry) } },", to: "data: { balance: balanceDelta(entry) },",
+    reddens: "3-4." },
+  { name: "money-transaction-isolation-lowered", rule: "a money transaction runs REPEATABLE READ, so a concurrent writer of the same Account conflicts and is re-run (the race's B, attempts 2)",
+    file: "src/services/financial/cash-and-bank-posting.service.ts", from: "const POSTGRES_MONEY_TRANSACTION: TransactionOptions = { isolationLevel: \"RepeatableRead\" };", to: "const POSTGRES_MONEY_TRANSACTION: TransactionOptions = { isolationLevel: \"ReadCommitted\" };",
     reddens: "5. THE RACE" },
   { name: "opening-account-outside-the-transaction", rule: "an Account and its Opening Balance are one transaction (a refused opening leaves no Account)",
     file: "src/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books.ts", from: "const account = await tx.account.create({", to: "const account = await prisma.account.create({",
@@ -26,13 +29,13 @@ const PLANTS = [
   { name: "transfer-delete-not-reversed", rule: "deleting a Transfer reverses both accounts and its journal entry",
     file: "src/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books.ts", from: "undoTransfer(tx, {", to: "(async (_t: unknown, _i: unknown) => undefined)(tx, {",
     reddens: "3-4." },
-  { name: "source-account-not-checked", rule: "a Transfer's source must be a live account of the Company's own Book",
+  { name: "source-account-refusal-skipped", rule: "a Transfer whose source is no live account of the Company's own Book answers its own 400 (\"Source Cash & Bank Account not found\") before any write - planted: the controller's check skipped; postCashAndBank is a second guard and still refuses, so the money rule itself is NOT broken by this plant, only the answer",
     file: "src/areas/books/cash-and-bank/presentation/cash-and-bank.controller.ts", from: "        if (!fromAccount) {", to: "        if (!fromAccount && false) {",
     reddens: "3-4." },
   { name: "association-account-deletable", rule: "an association's account is never deleted",
     file: "src/areas/books/cash-and-bank/presentation/cash-and-bank.controller.ts", from: "if (await this.books.accountBookRef(companyId, existing.id)) {", to: "if (false && (await this.books.accountBookRef(companyId, existing.id))) {",
     reddens: "6b." },
-  { name: "payment-method-name-live-index-full", rule: "owner ruling 8: a deleted payment method's name is reusable (the live-name index is partial)",
+  { name: "test-schema-keeps-full-name-index", rule: "TEST SETUP, not product code: the scratch schema mirrors migrations-postgres/0002 (the payment-method name index is the partial live one); ruling 8 itself is proven against Express by the two ruled comparator scenarios",
     file: TEST, from: 'await raw.$executeRawUnsafe(`DROP INDEX IF EXISTS "payment_method_company_id_name_key"`);', to: "/* planted: the full unique index of 0001 kept */",
     reddens: "6a." },
 ];
