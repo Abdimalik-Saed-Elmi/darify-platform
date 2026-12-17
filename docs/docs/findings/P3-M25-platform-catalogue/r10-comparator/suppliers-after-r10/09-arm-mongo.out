@@ -1,0 +1,32 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git bb7a8ac6fecb41fa5834dd02329d808a1474a297 DIRTY (2 path(s):  M apps/api/scripts/p2/write-comparator/judge.ts;  M apps/api/scripts/p2/write-comparator/run.ts)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 74.885ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 304.116ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 50.070ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 32.441ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 201 197.487ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 14.196ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 14.921ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 11.918ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 13.335ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 11.785ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 13.288ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 400 11.148ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 0.638ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 3.409ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 1.605ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.214ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 0.892ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 401 4.203ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 5.418ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 500 1.588ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 10.237ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 16.667ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 10.951ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 5.571ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 11.150ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 11.252ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 12.409ms
+[12:00:00 PM] POST /api/v1/admin/suppliers 403 16.660ms
