@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 60.790ms
+[12:00:00 PM] GET /api/v1/admin/financial/payment-methods 200 15.173ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 28.626ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 43.218ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 33.984ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 11.832ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 113.813ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 15.223ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 12.812ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 12.817ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 18.054ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 0.697ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 2.399ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 1.694ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.963ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 0.995ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 5.330ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 4.133ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 500 1.979ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 8.734ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 12.026ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 12.271ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 5.471ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 19.787ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 12.466ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 20.648ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 12.241ms

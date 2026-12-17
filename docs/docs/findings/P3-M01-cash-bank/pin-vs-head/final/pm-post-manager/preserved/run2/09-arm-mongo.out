@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 201 139.389ms
+[12:00:00 PM] GET /api/v1/manager/financial/payment-methods 200 35.536ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 400 23.856ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 401 1.092ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 401 2.164ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 401 2.021ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.599ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 401 0.806ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 401 8.656ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 4.469ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 500 2.741ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 6.969ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 11.617ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 13.065ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 18.926ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 6.335ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 12.798ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 11.402ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 12.767ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 403 11.950ms
+[12:00:00 PM] POST /api/v1/manager/financial/payment-methods 404 14.632ms

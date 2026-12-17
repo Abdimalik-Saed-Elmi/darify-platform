@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e16 200 53.952ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts 200 20.362ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e16 404 17.378ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 404 15.746ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 0.506ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 1.832ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 1.434ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.611ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 2.415ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 6.529ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 5.467ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 500 3.831ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 7.075ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 23.314ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 16.408ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 12.290ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 6.370ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 12.880ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 12.698ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 12.299ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 11.756ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 404 14.376ms

@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1c7808601f529615a0c4a3bf42d441253036badf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 101.763ms
+[12:00:00 PM] GET /api/v1/admin/financial/payment-methods 200 17.077ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 16.984ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 81.519ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 121.762ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 14.641ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 16.529ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 16.666ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 18.937ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 13.195ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 400 20.565ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 0.950ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 2.801ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 1.576ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.070ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 1.057ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 401 6.234ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 4.232ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 500 1.991ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 6.809ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 13.026ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 12.098ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 4.986ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 19.610ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 12.518ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 20.598ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 403 12.754ms

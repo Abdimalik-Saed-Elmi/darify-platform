@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd596bcb73743928a02791 200 397.328ms
+[12:00:00 PM] GET /api/v1/manager/financial/bank-deposits 200 19.468ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts 200 20.113ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd596bcb73743928a02791 404 16.812ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 401 0.874ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 401 1.975ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 401 3.286ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.786ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 401 0.986ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 401 6.913ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 6.112ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 500 3.691ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 11.104ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 9.459ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 13.405ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 11.306ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 9.232ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 14.879ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 11.192ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 14.374ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 403 16.793ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/bank-deposits/6afd5949cb73743928a02350 404 18.864ms
