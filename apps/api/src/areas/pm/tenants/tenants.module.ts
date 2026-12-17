@@ -4,7 +4,7 @@ import { createTenant, createTenantUser, deleteTenant, getTenant, importTenantsB
 import { listTenantDocuments, uploadTenantDocument } from "./infrastructure/tenant-document-handlers";
 import { TenantsController } from "./presentation/tenants.controller";
 
-/** The handlers, bound to the port by token (the golden master composes the controller from the same object). */
+/** The handlers, bound to the port by token. (The golden master builds its own controller: scripts/golden-master/tenant-screens.ts.) */
 export const tenantHandlers: TenantHandlers = {
   listTenants,
   getTenant,

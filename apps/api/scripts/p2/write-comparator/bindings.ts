@@ -1684,7 +1684,10 @@ function referenceListBindings(): Record<string, Binding> {
  *
  * WHAT NO SCENARIO CAN CARRY, recorded at the pin and replayed at HEAD by src/gateway/tenants-handover.test.ts:
  *   - the portal login's 2xx: the User row holds a bcrypt hash whose salt is random, so the two arms never write the same
- *     bytes; the handover test masks that one column BY NAME (after proving the hash is the password's);
+ *     bytes; the handover test runs bcrypt with one fixed salt (in the test only), so its hash is the same bytes each
+ *     run, and bcrypt.compareSync proves it is the password's - nothing is masked. Its fake client returns whole rows,
+ *     so the real omission of the hash from the answer is proven on PostgreSQL by
+ *     src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts;
  *   - a document upload's 2xx: the stored file's url is random (the code's fallback names it with a nanoid); the
  *     handover test's object store is a fake keyed by the bytes;
  *   - a body that names a login by id (userId): the ids differ by design across the arms (ADR-055);
@@ -1779,7 +1782,7 @@ function tenantBindings(): Record<string, Binding> {
       "handler:audit-write-fails-after-commit": "the login commits, THEN createAuditLog: a failing audit write leaves it and answers 500",
       ...scope,
     }, {
-      "handler:2xx": handover("the 2xx: the User row's password is a bcrypt hash with a random salt, never the same bytes on two arms; the handover test masks that column by name after proving it is the password's hash"),
+      "handler:2xx": handover("the 2xx: the User row's password is a bcrypt hash with a random salt, never the same bytes on two arms; the handover test runs bcrypt with one fixed salt (in the test only) and proves the hash is the password's; the real answer's omission of the hash is proven on PostgreSQL by tenant-login-and-upload.postgres.test.ts"),
       "handler:not-found-404": noTag("a handler 404", "refuse-tenant-not-found"),
       "handler:already-has-a-login-400": noTag("a handler 400", "refuse-tenant-already-has-a-login"),
       "handler:email-registered-400": noTag("a handler 400", "refuse-email-already-registered"),

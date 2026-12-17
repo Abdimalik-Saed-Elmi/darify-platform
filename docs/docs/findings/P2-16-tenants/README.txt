@@ -56,6 +56,11 @@ HANDOVER TEST: apps/api/src/gateway/tenants-handover.test.ts, recording src/gate
   re-proven on every manager route naming a Tenant (read, documents list and upload, login, edit, delete), the six
   reads, the leases neighbour that stays on Express, the preflight, and the rate limiter's window.
 
+  WHAT THE RECORDING IS (Fable on #206): it runs on the in-memory fake client (src/test-support/fake-prisma.ts), which
+  returns WHOLE rows for a `select`. A `password` key in a recorded body - the login's 201 carries one - is that fake,
+  not the app's answer. The real omission is proven on PostgreSQL by
+  src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts (REAL POSTGRESQL below).
+
   What the first recording attempt taught (it failed, so it was not kept): the fake client returns whole rows for a
   `select` (src/test-support/fake-prisma.ts), so the login's 201 carried the User's password hash, and with bcrypt's
   random salt the gateway's pass and the legacy pass differed. Real Prisma selects it out (TenantController.ts
@@ -106,3 +111,24 @@ CI ON THE PORT HEAD c28b7d62 (run 49941396311): failed at Test, two files - gate
   pm-routes-characterisation.test.ts (its HANDED_OVER_TO_NEST list did not yet name the nine admin tenant routes).
   Both lists updated, as each earlier slice updated them; the two files locally: gates/port/ci-fix1.vitest.json
   (success true, 4 passed, 0 failed). Every other job, the golden master on both engines included, passed.
+
+REAL POSTGRESQL (Fable on #206, blocking: the login's 201 and the upload's 200 had never run on PostgreSQL):
+  src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts, registered in POSTGRES_SUITES
+  (scripts/suite-shards.js), its own schema in LEDGER_TOTALS_PG_URL's database, the real client with
+  SUKAAN_DB=postgres, uploadFile faked as in the handover test. createTenantUser: 201; data.user and data.tenant.user
+  name exactly email, id, isActive, name, phone, role; the body carries neither `password` nor `$2`; the stored hash
+  passes bcrypt.compareSync with getRounds 10; role TENANT; email lower-cased; Tenant.userId and the Person's userId
+  set; the two AuditLog rows carry no `$2`. uploadTenantDocument: 200, a PENDING Document of the Tenant by its
+  uploader; PASSPORT_PHOTO sets Tenant.photoUrl and the Person's photoUrl.
+  Local run: gates/fix/pg-login-upload.vitest.json. Plant (plants/select-removed/): createTenantUser's user.create
+  `select` removed -> the first `it` red; reverted, the file's git hash-object equal to HEAD's blob before and after.
+
+NOT PINNED (named here so nobody reads the evidence as covering them):
+  - an undecodable :tenantId with pm SUSPENDED: the handover sends one only on the admin mount's GET and PUT with pm
+    active; the manager mount's and /documents' undecodable chains are bound (binders/tenants.ts) but never sent.
+  - the documents multer's fileFilter rejection (a type companyDocumentsUpload refuses): the comparator sends only a
+    content mismatch (validateUploadedFileContent); the multer's own refusal is not sent on either side.
+  - requests under /admin/tenants/... that match NO tenant route (an unknown sub-path, or a method the routers never
+    had): on Express they met the mount's requirePmForWrites (403 MODULE_DISABLED with pm suspended) or the mount
+    layer's :tenantId decode (500 for an undecodable segment) before falling through; with the mounts gone they fall
+    through to the legacy 404. A non-route change, the same as #163's maintenance mounts.

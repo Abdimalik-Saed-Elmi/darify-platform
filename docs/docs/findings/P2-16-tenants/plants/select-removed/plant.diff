@@ -1,0 +1,19 @@
+diff --git a/apps/api/src/areas/pm/tenants/infrastructure/tenant-handlers.ts b/apps/api/src/areas/pm/tenants/infrastructure/tenant-handlers.ts
+index 86a0e3d0..0a480370 100644
+--- a/apps/api/src/areas/pm/tenants/infrastructure/tenant-handlers.ts
++++ b/apps/api/src/areas/pm/tenants/infrastructure/tenant-handlers.ts
+@@ -932,14 +932,6 @@ export const createTenantUser = async (req: Request, res: Response) => {
+           companyId,
+           utilityCompanyId: null,
+         },
+-        select: {
+-          id: true,
+-          name: true,
+-          email: true,
+-          phone: true,
+-          role: true,
+-          isActive: true,
+-        },
+       });
+ 
+       await tx.tenant.update({
