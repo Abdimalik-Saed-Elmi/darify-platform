@@ -95,6 +95,22 @@
           "expect": {
             "status": 200
           }
+        },
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/financial/bank-deposits/:depositId",
+          "params": {
+            "depositId": {
+              "model": "BankDeposit",
+              "where": {
+                "referenceNumber": "DEP-0002"
+              }
+            }
+          },
+          "expect": {
+            "status": 404
+          }
         }
       ]
     },

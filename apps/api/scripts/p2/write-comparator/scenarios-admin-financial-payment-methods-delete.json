@@ -86,6 +86,22 @@
           "expect": {
             "status": 200
           }
+        },
+        {
+          "actor": "admin",
+          "method": "DELETE",
+          "path": "/api/v1/admin/financial/payment-methods/:methodId",
+          "params": {
+            "methodId": {
+              "model": "PaymentMethod",
+              "where": {
+                "name": "EVC Plus"
+              }
+            }
+          },
+          "expect": {
+            "status": 404
+          }
         }
       ]
     },

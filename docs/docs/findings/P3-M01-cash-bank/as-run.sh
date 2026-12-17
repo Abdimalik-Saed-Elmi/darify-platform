@@ -98,7 +98,7 @@ TABLES="Account AccountTransaction PaymentMethod BankDeposit LedgerAccount Journ
 money_checksum() { # run-dir file ; writes <file>; 0 when every table agrees
   local dir="$1" file="$2" rc
   (cd "$PIN/apps/api" && npx ts-node --transpile-only "$(winpath "$PIN/docs/docs/findings/P3-M01-cash-bank/cash-bank-checksum.ts")" \
-    "--mongo=$P2_MONGO_URL" --db=p202_mongo "--pg-db=$P2_PG_DB" "--out=$(winpath "$dir/$file")") > /dev/null 2> "$dir/${file%.json}.err"
+    "--mongo=$P2_MONGO_URL" --db=p202_mongo "--pg-db=$P2_PG_DB" "--out=$(winpath "$dir/$file")" "--lines=$(winpath "$dir/${file%.json}-lines")") > /dev/null 2> "$dir/${file%.json}.err"
   rc=$?
   [ -f "$dir/$file" ] || { say "the checksum wrote nothing ($dir/$file, exit $rc)"; return 2; }
   say "money checksum $dir/$file: exit $rc"
@@ -222,7 +222,27 @@ fi
 
 # ---- the judge, then its four refusals planted through the same runner (as ../P3-M25-platform-catalogue/as-run.sh) ---
 if [ "${SKIP_JUDGE:-0}" != 1 ]; then
-  JUDGE() { (cd "$HEAD/apps/api" && npx ts-node --transpile-only scripts/p2/write-comparator/ruled-writes.ts "--runs=$(winpath "$OUT")" "--report=$(winpath "$1")" "${@:2}") 2> "${1%.json}.log"; }
+  # judge-runs/: this run's ruled route directories, then the committed run of record the differences file names at
+  # the pin's merge base (P3-06's, which already holds P3-05..P3-02's), each route only once - attributed by the
+  # reports' own route field (check-ruled-writes-of-record.mjs reads this directory; writesRunOfRecord is repointed
+  # here in the same commit, as its header says the next slice must).
+  JR="$OUT/judge-runs"; rm -rf "$JR"; mkdir -p "$JR"
+  for d in "$OUT"/*/; do
+    [ -d "$d/preserved" ] && [ -d "$d/ruled" ] || continue
+    slug="$(basename "$d")"; [ "$slug" = judge-runs ] && continue
+    mkdir -p "$JR/$slug"; cp -r "$d/preserved" "$d/ruled" "$JR/$slug/"
+  done
+  for d in "$HERE"/../P3-06-168-followups/pin-vs-head/final/judge-runs/*/; do
+    [ -d "$d/preserved" ] && [ -d "$d/ruled" ] || continue
+    slug="$(basename "$d")"
+    ROUTES_HERE="$(node -e "const fs=require('fs'),p=require('path');const d=process.argv[1];const out=[];for(const s of fs.readdirSync(d)){const f=p.join(d,s,'preserved','run1','report-run1.json');if(fs.existsSync(f))out.push(JSON.parse(fs.readFileSync(f,'utf8')).route)}process.stdout.write(out.join('\\n'))" "$(winpath "$JR")")"
+    route="$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).route)" "$(winpath "$d/preserved/run1/report-run1.json")")"
+    if printf '%s\n' "$ROUTES_HERE" | grep -qxF "$route"; then say "judge-runs: $d ($route) is already there, not copied"; continue; fi
+    [ -e "$JR/$slug" ] && { say "two route directories named $slug"; exit 2; }
+    mkdir -p "$JR/$slug"; cp -r "$d/preserved" "$d/ruled" "$JR/$slug/"
+  done
+  ls "$JR" > "$OUT/judge-runs.txt"
+  JUDGE() { (cd "$HEAD/apps/api" && npx ts-node --transpile-only scripts/p2/write-comparator/ruled-writes.ts "--runs=$(winpath "$JR")" "--report=$(winpath "$1")" "${@:2}") 2> "${1%.json}.log"; }
   JUDGE "$OUT/ruled-writes.json"; J=$?
   say "ruled-writes judge: $(verdict "$OUT/ruled-writes.json") (exit $J)"
   [ "$J" -eq 0 ] || ALL=1

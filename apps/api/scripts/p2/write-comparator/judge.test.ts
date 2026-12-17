@@ -147,6 +147,21 @@ describe("the write comparator's judge", () => {
     expect(judge({ mongo: arm("mongo"), postgres: split }).verdict).toBe("FAIL");
   });
 
+  it("R4 (#205): an instant the request SENT, held identically by both arms, stands outside the window; a frozen clock or one arm alone still fails", () => {
+    const at = (side: "mongo" | "postgres", iso: string) => {
+      const o = arm(side, { facility: { createdAt: iso }, audit: {} });
+      (o.delta.declared.AuditLog.inserted[0].newData as Row).createdAt = iso;
+      return o;
+    };
+    const sent = (day: string) => spec({ requests: [{ expect: { status: 201 }, body: { name: "P2 Pool", openingDate: day } }] });
+    const r4 = (j: { differences: Array<{ rule: string }> }) => j.differences.filter((d) => d.rule.startsWith("R4"));
+    const day = "2026-09-01T00:00:00.000Z";
+    expect(r4(judge({ mongo: at("mongo", day), postgres: at("postgres", day) }, sent("2026-09-01")))).toEqual([]);
+    expect(r4(judge({ mongo: at("mongo", day), postgres: at("postgres", day) }, sent("2026-09-02")))).toHaveLength(2);
+    expect(r4(judge({ mongo: at("mongo", day), postgres: at("postgres", day) }))).toHaveLength(2);
+    expect(r4(judge({ mongo: arm("mongo"), postgres: at("postgres", day) }, sent("2026-09-01")))).toHaveLength(1);
+  });
+
   it("R7: a response header on one arm only, or with a different value, fails; a registered one (etag) is not compared", () => {
     expect(judge({ mongo: arm("mongo"), postgres: arm("postgres") }).verdict).toBe("PASS");
     const cookie = judge({ mongo: arm("mongo"), postgres: arm("postgres", { headers: { "set-cookie": "p2_planted=1; Path=/" } }) });

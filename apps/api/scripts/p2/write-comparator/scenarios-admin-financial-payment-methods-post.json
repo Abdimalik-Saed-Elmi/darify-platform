@@ -82,6 +82,17 @@
           "expect": {
             "status": 200
           }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payment-methods",
+          "body": {
+            "name": 7
+          },
+          "expect": {
+            "status": 400
+          }
         }
       ]
     },

@@ -86,6 +86,22 @@
           "expect": {
             "status": 200
           }
+        },
+        {
+          "actor": "manager",
+          "method": "DELETE",
+          "path": "/api/v1/manager/financial/payment-methods/:methodId",
+          "params": {
+            "methodId": {
+              "model": "PaymentMethod",
+              "where": {
+                "name": "Bank transfer"
+              }
+            }
+          },
+          "expect": {
+            "status": 404
+          }
         }
       ]
     },

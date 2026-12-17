@@ -231,7 +231,7 @@ for (const mount of ["admin", "manager"]) {
     const r = (body, expect) => ({ actor: me, method: "POST", path: `${F}/payment-methods`, body, expect });
     const valid = { name: `M01 Refused ${tag}` };
     const sc = [
-      { name: "add-a-method", covers: ["handler:2xx"], requests: [r({ name: `M01 Zaad ${tag}`, description: "Telesom Zaad" }, { status: 201 }), listMethods()] },
+      { name: "add-a-method", covers: ["handler:2xx"], requests: [r({ name: `M01 Zaad ${tag}`, description: "Telesom Zaad" }, { status: 201 }), listMethods(), r({ name: 7 }, { status: 400 })] },
     ];
     if (A) {
       sc.push(
@@ -255,7 +255,7 @@ for (const mount of ["admin", "manager"]) {
   {
     const p = (name, body, expect) => ({ actor: me, method: "PUT", path: `${F}/payment-methods/:methodId`, params: { methodId: METHOD(name) }, body, expect });
     const sc = [
-      { name: "edit-a-method", covers: ["handler:2xx"], requests: [p("EVC Plus", { description: `Hormuud EVC ${tag}`, isActive: false }, { status: 200 }), listMethods()] },
+      { name: "edit-a-method", covers: ["handler:2xx"], requests: [p("EVC Plus", { description: `Hormuud EVC ${tag}`, isActive: false }, { status: 200 }), listMethods(), p("EVC Plus", { isActive: "no" }, { status: 400 })] },
     ];
     if (A) {
       sc.push(
@@ -280,7 +280,7 @@ for (const mount of ["admin", "manager"]) {
   {
     const d = (name, expect) => ({ actor: me, method: "DELETE", path: `${F}/payment-methods/:methodId`, params: { methodId: METHOD(name) }, expect });
     const sc = [
-      { name: "delete-a-method", covers: ["handler:2xx"], requests: [d(A ? "EVC Plus" : "Bank transfer", { status: 200 }), listMethods()] },
+      { name: "delete-a-method", covers: ["handler:2xx"], requests: [d(A ? "EVC Plus" : "Bank transfer", { status: 200 }), listMethods(), d(A ? "EVC Plus" : "Bank transfer", { status: 404 })] },
     ];
     if (A) sc.push(one("refuse-a-deleted-method", [], d("EVC Plus", { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts): deleted by the scenario before" }));
     sc.push(...guards(mount, () => d("Cash", undefined)));
@@ -310,7 +310,7 @@ for (const mount of ["admin", "manager"]) {
     const d = (ref, expect) => ({ actor: me, method: "DELETE", path: `${F}/bank-deposits/:depositId`, params: { depositId: DEPOSIT(ref) }, expect });
     const sc = [
       { name: "delete-a-transfer", covers: ["handler:2xx"], why: "both accounts reversed, the journal entry reversed (dated the frozen today), the Transfer retired; gone from the list",
-        requests: [d(A ? "DEP-0003" : "DEP-0002", { status: 200 }), listDeposits(), listAccounts()] },
+        requests: [d(A ? "DEP-0003" : "DEP-0002", { status: 200 }), listDeposits(), listAccounts(), d(A ? "DEP-0003" : "DEP-0002", { status: 404 })] },
     ];
     if (A) {
       sc.push(

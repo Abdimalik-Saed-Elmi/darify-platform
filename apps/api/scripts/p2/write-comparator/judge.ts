@@ -22,7 +22,8 @@
  *      the instant is replaced by a token naming every (row, column) that holds that same instant, so
  *      "createdAt equals updatedAt" and "the audit image carries the row's own createdAt" are still
  *      compared; and every masked instant must lie inside the scenario's measured wall-clock window plus
- *      DB_CLOCK_TOLERANCE_MS, so a value a frozen Node clock (or anything else) produced is caught.
+ *      DB_CLOCK_TOLERANCE_MS, so a value a frozen Node clock (or anything else) produced is caught - bar (#205) an
+ *      instant a request of the scenario SENT, held identically by both arms on the same row (sentInstants).
  *   R5 SCOPE                    A change to any model outside the write's declared set is a failure by
  *      model name, on either arm.
  *   R6 TRANSLATION-ADDED        Columns PostgreSQL has and MongoDB never had are not compared ONLY when
@@ -74,7 +75,7 @@ export const HEADERS_NOT_COMPARED: Record<string, string> = {
   "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants",
 };
 
-export type ScenarioRequestSpec = { expect: { status: number; code?: string; reason?: string } };
+export type ScenarioRequestSpec = { expect: { status: number; code?: string; reason?: string }; body?: unknown };
 export type ScenarioSpec = {
   name: string;
   covers: string[];
@@ -231,6 +232,28 @@ export function clockTokens(delta: ArmDelta, shapes: Record<string, ModelShape>,
  */
 export const DB_CLOCK_TOLERANCE_MS = 2_000;
 
+/**
+ * #205: the instants the scenario's own requests SENT - every string leaf of every request body that is an ISO day
+ * (`2026-09-01`) or an ISO instant, as ms since epoch. A clock column the app writes FROM the client's value (the
+ * books' Opening Balance movement: `createdAt: openingDate`, cash-and-bank-posting.service.ts) holds one of these,
+ * not a clock reading. R4 lets such an instant stand outside the window ONLY when both arms hold that same instant on
+ * the same named row and column; a Node clock (frozen or not) is never a value a request sent, so it is still caught.
+ */
+export function sentInstants(spec: ScenarioSpec): Set<number> {
+  const out = new Set<number>();
+  const walk = (v: unknown) => {
+    if (typeof v === "string") {
+      if (/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/.test(v)) {
+        const t = Date.parse(v);
+        if (!Number.isNaN(t)) out.add(t);
+      }
+    } else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  for (const r of spec.requests) walk(r.body);
+  return out;
+}
+
 // ---- the comparison ---------------------------------------------------------------------------------
 
 const is5xx = (s: number) => s >= 500;
@@ -268,11 +291,14 @@ export function judgeScenario(
     postgres: clockTokens(obs.postgres.delta, shapes, ids.postgres),
   };
 
-  // R4: every instant the write produced lies inside the scenario's window.
+  // R4: every instant the write produced lies inside the scenario's window - bar one the request itself sent (#205).
+  const sent = sentInstants(spec);
   for (const arm of ARMS) {
     const { from, to } = obs[arm].window;
+    const other = arm === "mongo" ? clocks.postgres.instants : clocks.mongo.instants;
     for (const { where, iso } of clocks[arm].instants) {
       const t = Date.parse(iso);
+      if (!Number.isNaN(t) && sent.has(t) && other.some((o) => o.where === where && o.iso === iso)) continue;
       if (Number.isNaN(t) || t < from - DB_CLOCK_TOLERANCE_MS || t > to + DB_CLOCK_TOLERANCE_MS) {
         differences.push({
           where: `row ${where}`,

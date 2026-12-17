@@ -32,6 +32,8 @@ const MONGO = arg("mongo") ?? "";
 const DB = arg("db") ?? "p202_mongo";
 const PG_DB = arg("pg-db") ?? "";
 const OUT = arg("out");
+/** With --lines=<dir>, each table's lines on each side are written there (<T>.postgres.txt, <T>.mongo.txt), sorted, to say WHICH row differs. */
+const LINES = arg("lines");
 const API = path.resolve(__dirname, "../../../../apps/api");
 const cannot = (m: string): never => {
   process.stderr.write(`cash-bank-checksum: CANNOT ANSWER: ${m}\n`);
@@ -113,6 +115,14 @@ async function main() {
     const postgres = pg(moneyChecksumSql(T, { key: k.sql, from: k.from }, MAP));
     const mongo = checksumOfLines(docs[T].map((d) => moneyChecksumLine(T, d, k.mongo(d, l).map((v) => (v === undefined ? null : v)), MAP)));
     tables[T] = { postgres, mongo, equal: Boolean(postgres) && postgres === mongo };
+    if (LINES) {
+      const fs = require("fs") as typeof import("fs");
+      fs.mkdirSync(LINES, { recursive: true });
+      const linesSql = moneyChecksumSql(T, { key: k.sql, from: k.from }, MAP).replace(/^SELECT .*? FROM \(/, "SELECT l FROM (") + " ORDER BY convert_to(l,'UTF8')";
+      fs.writeFileSync(path.join(LINES, `${T}.postgres.txt`), pg(linesSql) + "\n");
+      const ml = docs[T].map((d) => moneyChecksumLine(T, d, k.mongo(d, l).map((v) => (v === undefined ? null : v)), MAP));
+      fs.writeFileSync(path.join(LINES, `${T}.mongo.txt`), [...ml].sort((a, b) => Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"))).join("\n") + "\n");
+    }
   }
   const over = (side: "postgres" | "mongo") => crypto.createHash("sha256").update(TABLES.map((T) => `${T} ${tables[T][side]}\n`).join(""), "utf8").digest("hex");
   const equal = TABLES.every((T) => tables[T].equal);
