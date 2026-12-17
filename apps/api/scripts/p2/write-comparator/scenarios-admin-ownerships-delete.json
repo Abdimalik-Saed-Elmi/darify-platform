@@ -74,7 +74,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "the active Ownership soft-deleted: its Mandate closes and freezes the fee terms, the Unit Event is marked; read back; deleting it again answers 404",
+      "why": "the active Ownership soft-deleted: its Mandate closes and freezes the fee terms, the Unit Event is marked; read back; deleting it again answers 404 - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -164,14 +164,15 @@
             "status": 404
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "delete-a-closed-ownership",
       "covers": [
         "handler:2xx"
       ],
-      "why": "an Ownership made inactive by a setup edit, then deleted",
+      "why": "an Ownership made inactive by a setup edit, then deleted - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "setup": [
         {
           "model": "Ownership",
@@ -217,14 +218,15 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "delete-on-a-let-unit",
       "covers": [
         "handler:2xx"
       ],
-      "why": "Fadumo's Ownership of Hodan Towers 401: the Mandate closes with her 8% frozen",
+      "why": "Fadumo's Ownership of Hodan Towers 401: the Mandate closes with her 8% frozen - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -259,7 +261,8 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-a-deleted-ownership",

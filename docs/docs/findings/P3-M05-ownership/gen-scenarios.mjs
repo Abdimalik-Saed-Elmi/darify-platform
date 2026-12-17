@@ -54,6 +54,9 @@ const KEYS = {
   UnitLettingGuard: ["id"],
 };
 
+// run.ts: a scenario ends with a request to its own route, so a READ-BACK request cannot close it; the full table delta
+// after the write (every declared model, row by row, and the money checksum) is what the read-back would have shown.
+const READ_BACK_NOTE = " (no read-back: a scenario ends with its own route's request; the table delta is compared row by row)";
 const one = (name, covers, request, more = {}) => ({ name, covers, ...more, requests: [request] });
 
 /** Each mount's chain: authenticate, requireWritableCompany, the role check; the manager's adds requireManagerScope. */
@@ -117,7 +120,8 @@ function validation(make, valid, fields, emptyStatus) {
       : one("refuse-body-not-an-object", ["validation:body:not-an-object"], make(["x"], { status: 400 })),
   ];
   for (const [f, required, kind, tooShort] of fields) {
-    const wrong = kind === "num" || kind === "date" ? {} : kind === "arr" || kind === "arro" ? "x" : 5;
+    // run.ts reads wrong-type as "sent, not null, not a string": an array field gets a number, which zod refuses as it would "x".
+    const wrong = kind === "num" || kind === "date" ? {} : 5;
     out.push(one(`refuse-${f}-wrong-type`, [`validation:${f}:wrong-type`], make({ ...valid, [f]: wrong }, { status: 400 })));
     if (required) {
       const body = { ...valid };
@@ -125,13 +129,29 @@ function validation(make, valid, fields, emptyStatus) {
       out.push(one(`refuse-${f}-missing`, [`validation:${f}:missing`], make(body, { status: 400 })));
     }
     if (kind === "str") out.push(one(`refuse-${f}-too-short`, [`validation:${f}:too-short`], make({ ...valid, [f]: tooShort ?? "" }, { status: 400 })));
-    if (kind === "arr") out.push(one(`refuse-${f}-too-short`, [`validation:${f}:too-short`], make({ ...valid, [f]: [] }, { status: 400 })));
+    // run.ts reads too-short as a STRING sent: an empty array is still sent and refused, but carries no tag (bindings.ts excludes
+    // validation:<field>:too-short for an array, naming this scenario).
+    if (kind === "arr") out.push(one(`refuse-${f}-empty`, [], make({ ...valid, [f]: [] }, { status: 400 }), { why: "an empty array: zod min(1) answers 400 (the too-short tag is a string shape in run.ts; bindings.ts excludes it, naming this scenario)" }));
   }
   return out;
 }
 
 const files = [];
+// THE 2xx AUDIT ROW NAMES AN ID INSIDE ITS TEXT. Each of these four writes ends with createAuditLog, whose description
+// embeds the Ownership's or the Unit's id ("Deleted ownership <id>", "Updated fee settings for unit <id>",
+// OwnershipController.ts / UnitAssignmentController.ts / UnitFeeSettingsController.ts), an ObjectId on one arm and a
+// cuid on the other; R3 (judge.ts, frozen) names an id only as a whole value, so the two descriptions differ by design
+// (dry run at e1eee04d, own-delete-admin). So, as P2-16's creates (#203), each 2xx is sent with a declared fault at
+// AuditLog.create on both arms: createAuditLog (src/lib/audit-log-writer.ts) catches and logs a failing write, so the
+// write still answers its 2xx and every row it writes BEFORE the audit - Ownership, Mandate, fee row, Unit Events - is
+// compared; the audit row itself is the golden master's (31 files identical) and the real-PostgreSQL test's.
+const AUDIT_ID_IN_TEXT = /-(ownerships-put|ownerships-delete|units-assignment-put|units-fee-settings-put)\.json$/;
+const AUDIT_NOTE = " - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)";
 const write = (name, route, scenarios) => {
+  if (AUDIT_ID_IN_TEXT.test(name))
+    for (const s of scenarios)
+      if (s.requests.some((r) => `${r.method} ${r.path}` === route && r.expect && r.expect.status >= 200 && r.expect.status < 300))
+        Object.assign(s, { fault: "AuditLog.create", why: `${s.why ?? s.name}${AUDIT_NOTE}` });
   const n = scenarios.reduce((k, s) => k + s.requests.length, 0);
   if (n > 90) throw new Error(`${name}: ${n} requests per arm`);
   const seen = new Set();
@@ -177,8 +197,8 @@ for (const mount of ["admin", "manager"]) {
     const w = (u, first = "abdirahman") => ["Waberi Heights", u, O(first)];
     const sc = A
       ? [
-          { name: "end-an-ownership", covers: ["handler:2xx"], why: "an end date on the active Ownership: the Management Mandate ends with it in the same transaction, the Unit Event is written, then the occupancy cache; read back",
-            requests: [p(h("101"), { endDate: "2026-12-31" }, { status: 200 }), listOwnerships("Hodan Towers", "101")] },
+          { name: "end-an-ownership", covers: ["handler:2xx"], why: "an end date on the active Ownership: the Management Mandate ends with it in the same transaction, the Unit Event is written, then the occupancy cache" + READ_BACK_NOTE,
+            requests: [p(h("101"), { endDate: "2026-12-31" }, { status: 200 })] },
           one("end-it-in-the-past", ["handler:2xx"], p(h("102"), { endDate: "2026-11-30T00:00:00.000Z" }, { status: 200 }), { why: "an end date before today: the Mandate closes now and freezes the fee terms it held" }),
           one("deactivate-an-ownership", ["handler:2xx"], p(h("103"), { isActive: false }, { status: 200 }), { why: "the Ownership made inactive: its Mandate closes" }),
           one("move-its-start", ["handler:2xx"], p(h("104"), { startDate: "2025-06-01" }, { status: 200 }), { why: "a CORRECTION Unit Event, and the Mandate's start follows" }),
@@ -191,8 +211,8 @@ for (const mount of ["admin", "manager"]) {
           ...validation((body, expect) => p(h("203"), body, expect), { endDate: "2026-12-31" }, [["startDate", false, "date"], ["endDate", false, "date"], ["isActive", false, "bool"], ["occupancyType", false, "enum"]]),
         ]
       : [
-          { name: "end-an-ownership", covers: ["handler:2xx"], why: "as the admin's: the manager ends an Ownership in his own building; read back",
-            requests: [p(w("101"), { endDate: "2026-12-31" }, { status: 200 }), listOwnerships("Waberi Heights", "101")] },
+          { name: "end-an-ownership", covers: ["handler:2xx"], why: "as the admin's: the manager ends an Ownership in his own building" + READ_BACK_NOTE,
+            requests: [p(w("101"), { endDate: "2026-12-31" }, { status: 200 })] },
           one("refuse-outside-his-buildings", [], p(outside, { endDate: "2026-12-31" }, { status: 403 }), { why: "pins handler:manager-building-403 (bindings.ts)" }),
         ];
     sc.push(...guards(mount, () => p(A ? h("301") : w("102"), { endDate: "2026-12-31" }, undefined)));
@@ -212,8 +232,8 @@ for (const mount of ["admin", "manager"]) {
           one("refuse-a-deleted-ownership", [], d(["Hodan Towers", "301", O("abdirahman")], { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts): deleted by the scenario before" }),
         ]
       : [
-          { name: "delete-an-ownership", covers: ["handler:2xx"], why: "as the admin's, in the manager's own building; read back",
-            requests: [d(["Waberi Heights", "102", O("abdirahman")], { status: 200 }), listOwnerships("Waberi Heights", "102")] },
+          { name: "delete-an-ownership", covers: ["handler:2xx"], why: "as the admin's, in the manager's own building" + READ_BACK_NOTE,
+            requests: [d(["Waberi Heights", "102", O("abdirahman")], { status: 200 })] },
           one("refuse-outside-his-buildings", [], d(outside, { status: 403 }), { why: "pins handler:manager-building-403 (bindings.ts)" }),
         ];
     sc.push(...guards(mount, () => d(A ? ["Hodan Towers", "303", O("abdirahman")] : ["Waberi Heights", "103", O("abdirahman")], undefined)));
@@ -226,8 +246,8 @@ for (const mount of ["admin", "manager"]) {
     const valid = { ownerId: NOT_A_ROW, startDate: "2026-12-01" };
     const sc = A
       ? [
-          { name: "clear-an-assignment", covers: ["handler:2xx"], why: "{ clear: true }: the Unit's active Ownership ends today and its Mandate closes, the fee terms frozen; read back",
-            requests: [a(["Hodan Towers", "302"], { clear: true }, { status: 200 }), getAssignment("Hodan Towers", "302")] },
+          { name: "clear-an-assignment", covers: ["handler:2xx"], why: "{ clear: true }: the Unit's active Ownership ends today and its Mandate closes, the fee terms frozen" + READ_BACK_NOTE,
+            requests: [a(["Hodan Towers", "302"], { clear: true }, { status: 200 })] },
           one("clear-a-unit-with-no-owner", ["handler:2xx"], a(["Bakara Plaza", "G03"], { clear: true }, { status: 200 }), { why: "the Company's own Unit: nothing to end" }),
           one("clear-wins-over-the-rest", ["handler:2xx"], a(["Hodan Towers", "303"], { clear: true, ownerId: NOT_A_ROW, startDate: {} }, { status: 200 }), { why: "clear: true is read before the schema: the other fields are never looked at" }),
           one("refuse-an-owner-of-no-row", [], a(["Hodan Towers", "304"], valid, { status: 400 }), { why: "pins handler:owner-not-found-400 (bindings.ts)" }),
@@ -236,8 +256,8 @@ for (const mount of ["admin", "manager"]) {
           ...validation((body, expect) => a(["Hodan Towers", "304"], body, expect), valid, [["ownerId", true, "str"], ["occupancyType", false, "enum"], ["startDate", false, "date"], ["endDate", false, "date"], ["clear", false, "bool"]]),
         ]
       : [
-          { name: "clear-an-assignment", covers: ["handler:2xx"], why: "as the admin's, in the manager's own building; read back",
-            requests: [a(["Waberi Heights", "103"], { clear: true }, { status: 200 }), getAssignment("Waberi Heights", "103")] },
+          { name: "clear-an-assignment", covers: ["handler:2xx"], why: "as the admin's, in the manager's own building" + READ_BACK_NOTE,
+            requests: [a(["Waberi Heights", "103"], { clear: true }, { status: 200 })] },
           one("refuse-outside-his-buildings", [], a(outside.slice(0, 2), { clear: true }, { status: 403 }), { why: "pins handler:manager-building-403 (bindings.ts)" }),
         ];
     sc.push(...guards(mount, () => a(A ? ["Hodan Towers", "304"] : ["Waberi Heights", "104"], { clear: true }, undefined)));
@@ -250,8 +270,8 @@ for (const mount of ["admin", "manager"]) {
     const fees = [{ name: "Cleaning", type: "FIXED", value: 12.25 }, { name: "Security", type: "PERCENTAGE", value: 2.5 }];
     const sc = A
       ? [
-          { name: "set-fee-terms", covers: ["handler:2xx"], why: "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner; read back",
-            requests: [f(["Hodan Towers", "401"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 7.5, additionalFees: fees }, { status: 200 }), getFees("Hodan Towers", "401")] },
+          { name: "set-fee-terms", covers: ["handler:2xx"], why: "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner" + READ_BACK_NOTE,
+            requests: [f(["Hodan Towers", "401"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 7.5, additionalFees: fees }, { status: 200 })] },
           one("set-a-fixed-fee", ["handler:2xx"], f(["Hodan Towers", "402"], { serviceFeeType: "FIXED", serviceFeeValue: 25 }, { status: 200 })),
           one("set-the-defaults", ["handler:2xx"], f(["Hodan Towers", "403"], {}, { status: 200 }), { why: "every field defaults: PERCENTAGE 0, no named fees" }),
           one("numbers-as-strings", ["handler:2xx"], f(["Hodan Towers", "404"], { serviceFeeValue: "12.5", additionalFees: [{ name: "Water", type: "FIXED", value: "3.75" }] }, { status: 200 }), { why: "z.coerce: stored as numbers on both arms" }),
@@ -270,8 +290,8 @@ for (const mount of ["admin", "manager"]) {
           ...validation((body, expect) => f(["Hodan Towers", "402"], body, expect), {}, [["serviceFeeType", false, "enum"], ["serviceFeeValue", false, "num"], ["additionalFees", false, "arro"]], 200),
         ]
       : [
-          { name: "set-fee-terms", covers: ["handler:2xx"], why: "as the admin's, in the manager's own building; read back",
-            requests: [f(["Waberi Heights", "301"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 9, additionalFees: [fees[0]] }, { status: 200 }), getFees("Waberi Heights", "301")] },
+          { name: "set-fee-terms", covers: ["handler:2xx"], why: "as the admin's, in the manager's own building" + READ_BACK_NOTE,
+            requests: [f(["Waberi Heights", "301"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 9, additionalFees: [fees[0]] }, { status: 200 })] },
           one("refuse-outside-his-buildings", [], f(outside.slice(0, 2), { serviceFeeValue: 5 }, { status: 403 }), { why: "pins handler:manager-building-403 (bindings.ts)" }),
         ];
     sc.push(...guards(mount, () => f(A ? ["Hodan Towers", "402"] : ["Waberi Heights", "302"], { serviceFeeValue: 5 }, undefined)));

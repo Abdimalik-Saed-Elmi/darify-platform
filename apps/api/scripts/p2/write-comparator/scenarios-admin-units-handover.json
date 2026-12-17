@@ -735,7 +735,7 @@
             "saleRef": "665f0000000000000000c0de",
             "to": "pm",
             "transferDate": "2026-11-30",
-            "quotas": "x"
+            "quotas": 5
           },
           "expect": {
             "status": 400
@@ -873,7 +873,7 @@
             "saleRef": "665f0000000000000000c0de",
             "to": "pm",
             "transferDate": "2026-11-30",
-            "buyers": "x"
+            "buyers": 5
           },
           "expect": {
             "status": 400
@@ -893,10 +893,9 @@
       ]
     },
     {
-      "name": "refuse-buyers-too-short",
-      "covers": [
-        "validation:buyers:too-short"
-      ],
+      "name": "refuse-buyers-empty",
+      "covers": [],
+      "why": "an empty array: zod min(1) answers 400 (the too-short tag is a string shape in run.ts; bindings.ts excludes it, naming this scenario)",
       "requests": [
         {
           "actor": "admin",

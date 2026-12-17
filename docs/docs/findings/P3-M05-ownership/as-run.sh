@@ -6,6 +6,8 @@
 # /units/:unitId/handover on the admin mount). Not a tool: the exact sequence, kept so the committed reports beside it
 # can be recomputed. The shape of ../P3-M01-cash-bank/as-run.sh, with two changes:
 #   1. NO FIXTURE ADDITION: every row the scenarios name is in sukaan_b23_test as the lane copies it.
+#   1b. ENABLED_MODULES=sales on both arms: layer 0 of the handover's Module switch (sales released on this deployment),
+#      as P2-15's as-run; the scenarios that need the Company's sales Entitlement set it by a setup edit.
 #   2. THE MONEY CHECKSUM is ownership-checksum.ts, built on the F3 helper (scripts/p2/write-comparator/money-checksum.ts)
 #      over six tables: Ownership, UnitFeeSettings, ManagementMandate, UnitEvent, Unit, RentalProfile - keyed by names
 #      (a Unit by its Building's name and number, an Owner by e-mail, a Person by name), Ownership, ManagementMandate
@@ -54,12 +56,25 @@ export JWT_SECRET_KEY="p2-02-write-comparator-harness-secret-not-a-real-one"
 export DATABASE_URL_POSTGRES="postgresql://sukaan:sukaan@localhost:5432/$P2_PG_DB"
 P2_MONGO_URL="$LANE_MONGO/p202_mongo?replicaSet=p202"
 pg() { docker exec sukaan-pg psql -U sukaan -d "$P2_PG_DB" -v ON_ERROR_STOP=1 -tAc "$1" | tr -d '\r'; }
+# THE IMPORT'S STRING REFERENCES, TRANSLATED ON THE POSTGRESQL ARM AFTER EVERY LOAD. The lane's load translates every id
+# COLUMN (legacy_id kept), but not an id held as plain text: core_unit_events.source_ref and person_ids keep their MongoDB
+# ObjectIds (measured before at M2: scripts/ab-comparator/lane-m2-core-admin.ts, "every migrated source_ref still holds
+# its MongoDB ObjectId"). syncOwnershipHistory matches an Ownership's events by source_ref = the Ownership's id, so on
+# the untranslated load every ownership write on PostgreSQL ALSO appends a CORRECTION and a fresh OWNERSHIP_BEGAN that
+# MongoDB never writes (dry run at e1eee04d, own-delete-admin). That is the load's gap, not the route's: the OWNERSHIP
+# events' source_ref and every event's person_ids are re-pointed here to the rows' PostgreSQL ids, as the import must
+# (#207 reports it). Counts per load in <run>/pg-refs-translated.txt.
+translate_refs() { # dir
+  { pg "UPDATE core_unit_events e SET source_ref = o.id FROM ownership o WHERE e.source_kind = 'OWNERSHIP' AND e.source_ref = o.legacy_id RETURNING e.id" | wc -l | sed 's/^/ownership source_ref: /'
+    pg "UPDATE core_unit_events e SET person_ids = (SELECT array_agg(coalesce(p.id, x) ORDER BY i) FROM unnest(e.person_ids) WITH ORDINALITY AS u(x, i) LEFT JOIN core_persons p ON p.legacy_id = u.x) WHERE EXISTS (SELECT 1 FROM unnest(e.person_ids) x JOIN core_persons p ON p.legacy_id = x) RETURNING e.id" | wc -l | sed 's/^/person_ids: /'
+  } > "$1/pg-refs-translated.txt" 2>&1
+}
 
 start_arm() { # label port api-dir
   local label="$1" port="$2" api="$3" pid
   if (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null; then say "port $port is already held"; exit 2; fi
   if [ "$label" = mongo ]; then export SUKAAN_DB=mongo DATABASE_URL="$P2_MONGO_URL"; else export SUKAAN_DB=postgres; unset DATABASE_URL; fi
-  P2_ARM_PORT="$port" HARNESS_FROZEN_NOW="$FROZEN_NOW" NODE_ENV=test \
+  ENABLED_MODULES=sales P2_ARM_PORT="$port" HARNESS_FROZEN_NOW="$FROZEN_NOW" NODE_ENV=test \
   DO_SPACES_ACCESS_KEY_ID= DO_SPACES_SECRET_ACCESS_KEY= DO_SPACES_BUCKET= DO_SPACES_ENDPOINT= \
     powershell.exe -NoProfile -Command "\$p = Start-Process -FilePath '$(winpath "$(command -v node)")' -ArgumentList '--require','$(winpath "$api/scripts/m2/freeze-clock.cjs")','-r','ts-node/register/transpile-only','-r','tsconfig-paths/register','scripts/p2/write-comparator/serve-arm.ts' -WorkingDirectory '$(winpath "$api")' -RedirectStandardOutput '$(winpath "$CUR/09-arm-$label.out")' -RedirectStandardError '$(winpath "$CUR/09-arm-$label.err")' -PassThru; \$p.Id" > "$OUT/.pid" 2>&1 < /dev/null
   pid="$(tr -d '\r' < "$OUT/.pid" | grep -E '^[0-9]+$' | head -1)"; rm -f "$OUT/.pid"
@@ -144,7 +159,7 @@ RED_SLUG="fee-put-admin"
 one_run() { # dir lane-dir kind(preserved|ruled) n ; sets RUN_RC, CK_RC
   local dir="$1" lanedir="$2" kind="$3" n="$4" report
   mkdir -p "$dir"
-  [ "$dir" = "$lanedir" ] || { cp "$lanedir/03-collections.txt" "$dir/03-collections.txt"; lane "$dir" "$D" load; }
+  [ "$dir" = "$lanedir" ] || { cp "$lanedir/03-collections.txt" "$dir/03-collections.txt"; lane "$dir" "$D" load; translate_refs "$dir"; }
   arms_up "$dir"
   report="$dir/report-run$n.json"
   if [ "$kind" = preserved ]; then run_ts "$report"; else run_ts "$report" "--scenarios=scripts/p2/write-comparator/$RULED_FILE"; fi
@@ -167,6 +182,7 @@ one_route() { # slug route [ruled-file]
   lane() { bash "$LANE" "$@"; local rc=$?; [ "$rc" -eq 0 ] || { say "run-lane.sh $2 ($route) exit $rc"; arms_down; bash "$LANE" "$R0" "$D" stop dropdbs; exit "$rc"; }; }
   lane "$R0" "$D" mongod replset source
   lane "$R0" "$D" pgdb ddl load
+  translate_refs "$R0"
   local P1 P2 Q1=1 Q2=1 C1 C2 PC RCC=0 RC1=true
   one_run "$R0" "$R0" preserved 1; P1=$RUN_RC; C1=$CK_RC
   if [ "${RUNS:-2}" = 1 ]; then

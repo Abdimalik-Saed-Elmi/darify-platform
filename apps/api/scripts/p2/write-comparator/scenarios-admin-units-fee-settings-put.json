@@ -74,7 +74,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner; read back",
+      "why": "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -113,30 +113,9 @@
           "expect": {
             "status": 200
           }
-        },
-        {
-          "actor": "admin",
-          "method": "GET",
-          "path": "/api/v1/admin/units/:unitId/fee-settings",
-          "params": {
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "name": "Hodan Towers"
-                  }
-                },
-                "unitNumber": "401"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "set-a-fixed-fee",
@@ -170,14 +149,16 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create",
+      "why": "set-a-fixed-fee - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)"
     },
     {
       "name": "set-the-defaults",
       "covers": [
         "handler:2xx"
       ],
-      "why": "every field defaults: PERCENTAGE 0, no named fees",
+      "why": "every field defaults: PERCENTAGE 0, no named fees - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -202,14 +183,15 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "numbers-as-strings",
       "covers": [
         "handler:2xx"
       ],
-      "why": "z.coerce: stored as numbers on both arms",
+      "why": "z.coerce: stored as numbers on both arms - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -243,14 +225,15 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "sub-cent-values",
       "covers": [
         "handler:2xx"
       ],
-      "why": "loose money input stays as it is in Phase 3 (batch 1 ruling 4)",
+      "why": "loose money input stays as it is in Phase 3 (batch 1 ruling 4) - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -285,14 +268,15 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "percentage-of-exactly-100",
       "covers": [
         "handler:2xx"
       ],
-      "why": "the boundary PostgreSQL's CHECK allows (0..100)",
+      "why": "the boundary PostgreSQL's CHECK allows (0..100) - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -320,14 +304,15 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "replace-and-clear-the-named-fees",
       "covers": [
         "handler:2xx"
       ],
-      "why": "the terms set by the first scenario, lowered and the named fees cleared (a write that lowers a charge is never refused)",
+      "why": "the terms set by the first scenario, lowered and the named fees cleared (a write that lowers a charge is never refused) - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -356,14 +341,15 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "fees-on-a-unit-with-no-owner",
       "covers": [
         "handler:2xx"
       ],
-      "why": "the Company's own Unit (no Ownership; its open Mandate is the backfill's, BACKFILL_ASSUMED): the terms are written on it",
+      "why": "the Company's own Unit (no Ownership; its open Mandate is the backfill's, BACKFILL_ASSUMED): the terms are written on it - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -391,7 +377,8 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-a-fee-named-twice",
@@ -943,7 +930,7 @@
     {
       "name": "an-array-body-is-read-as-an-empty-body",
       "covers": [],
-      "why": "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the write answers its 2xx with the defaults",
+      "why": "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the write answers its 2xx with the defaults - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "admin",
@@ -970,7 +957,8 @@
             "status": 200
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-serviceFeeType-wrong-type",
@@ -1063,7 +1051,7 @@
             }
           },
           "body": {
-            "additionalFees": "x"
+            "additionalFees": 5
           },
           "expect": {
             "status": 400

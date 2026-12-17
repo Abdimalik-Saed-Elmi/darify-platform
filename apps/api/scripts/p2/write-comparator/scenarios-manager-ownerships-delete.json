@@ -74,7 +74,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "as the admin's, in the manager's own building; read back",
+      "why": "as the admin's, in the manager's own building (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
       "requests": [
         {
           "actor": "manager",
@@ -108,30 +108,9 @@
           "expect": {
             "status": 200
           }
-        },
-        {
-          "actor": "manager",
-          "method": "GET",
-          "path": "/api/v1/manager/units/:unitId/ownerships",
-          "params": {
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "name": "Waberi Heights"
-                  }
-                },
-                "unitNumber": "102"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
-          }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-outside-his-buildings",

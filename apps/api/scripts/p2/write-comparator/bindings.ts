@@ -1758,8 +1758,10 @@ function ownershipBindings(): Record<string, Binding> {
         handlerBranches: { ...branches, ...(manager ? { ...managerScope, ...(withBuilding ? managerBuilding : {}) } : {}) },
         exclusions: {
           "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
-          ...exclusions,
           ...(manager ? { ...managerScopePinned, ...(withBuilding ? managerBuildingPinned : {}), ...ruling10(zod) } : {}),
+          // The route's own exclusions last: a reason written for one route (the bulk's manager-building check, which needs
+          // Unit ids in the body) overrides the mount's generic one.
+          ...exclusions,
         },
         auxiliary: AUX,
       };
@@ -1856,6 +1858,7 @@ function ownershipBindings(): Record<string, Binding> {
       "handler:units-already-owned-409": { reason: "needs the ids of real Units in the body (as handler:2xx): held by the golden master's step O1 and the real-PostgreSQL test at head" },
       "handler:one-active-mandate-409": MANDATE_RACE,
       "handler:units-not-found-404": noTag("a handler 404", "refuse-units-of-no-row"),
+      ...adminOnly({ "validation:unitIds:too-short": { reason: "run.ts tagMet reads too-short as a STRING sent, and unitIds is an array (zod min(1)): the empty array is sent and refused 400 but can carry no tag", pinnedBy: "refuse-unitIds-empty" } }),
       ...adminOnly({ "handler:owner-not-found-404": noTag("a handler 404", "refuse-an-owner-who-is-a-tenant") }),
       ...(manager ? { "handler:manager-building-403": { reason: "the manager-building check runs per Unit after the Units are read, so it needs the ids of real Units in the body (as handler:2xx): held by the real-PostgreSQL test at head" } } : {}),
     });
@@ -1863,7 +1866,7 @@ function ownershipBindings(): Record<string, Binding> {
     // ---- H1 the handover (admin only)
     if (!manager) {
       bind(`POST ${P}/units/:unitId/handover`, `scenarios-${mount}-units-handover.json`, unitHandoverSchema, {
-        "handler:2xx": `the handover answers 200 after ONE transaction (handOverUnit over the composition root's ports: the closed sale read, pm's blockers checked, the seller's Ownership ended and the buyers' begun, the Mandate following, the target attached, sales detached), then the audit row (${HO})`,
+        "handler:2xx": `the handover answers 200 after ONE transaction (handOverUnit over the composition root's ports: the closed sale read, pm's blockers checked, the seller's Ownership ended and the buyers' begun, the target attached, sales detached - the Mandate does NOT follow: #210, ported as-is by owner ruling 17 Dec), then the audit row (${HO})`,
         "handler:module-disabled-403": "the route's Module switch, requireModulesFrom(handoverModules): a Company that does not hold the source Module (sales) or the target's (assoc) is refused before the handler",
         "handler:unit-not-found-404": "no live Unit of the Company has the id: 404",
         "handler:sale-not-found": "no Deal of the Company has the saleRef: HandoverRefused SALE_NOT_FOUND",
@@ -1873,6 +1876,7 @@ function ownershipBindings(): Record<string, Binding> {
         "handler:2xx": { reason: "needs a CLOSED Deal on the Unit, and the fixture holds no sales_deals (0 documents) - nor can a scenario name one in the body (run.ts resolves ids only in a path): held by the golden master's appended step H1 (a let Unit handed over; MongoDB main against head, MongoDB against PostgreSQL at head) and the real-PostgreSQL test at head" },
         "handler:handover-refused": { reason: "every refusal past SALE_NOT_FOUND needs a Deal (as handler:2xx): held by the golden master's step H1 (a second handover of the same sale: NOT_IN_SALES) and the real-PostgreSQL test at head" },
         "handler:unit-role-409": { reason: "needs a Deal (as handler:2xx); held by src/areas/core/unit-handover tests at head" },
+        "validation:buyers:too-short": { reason: "run.ts tagMet reads too-short as a STRING sent, and buyers is an array (zod min(1)): the empty array is sent and refused 400 but can carry no tag", pinnedBy: "refuse-buyers-empty" },
         "handler:module-disabled-403": noTag("the Module switch's 403", "refuse-sales-module-not-held"),
         "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit"),
         "handler:sale-not-found": noTag("a HandoverRefused", "refuse-a-sale-of-no-row"),
