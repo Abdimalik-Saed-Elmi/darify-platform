@@ -21,23 +21,19 @@
 #                                    compares each with its pinned value, never with the other arm's.
 #
 # THE MONEY CHECKSUM (plan 01 section 2 items 2-3; plan 02 section 2 proof b): after each run, per arm, ONE sha256 PER
-# TABLE over EVERY row, computed INSIDE each database, each line in names (never ids), ordered bytewise:
-#   SubscriptionPlan         name|cents(monthlyPrice)|text|cents(setupPrice)|text|cents(pricePerExtraBuilding)|text|
-#                            maxBuildings|maxStaffUsers|currentVersion|retiredAt ms|isActive|isDeleted|sortOrder
-#   SubscriptionPlanVersion  plan name|version|the three prices (cents|text)|maxBuildings|maxStaffUsers|
-#                            effectiveFrom ms|reason|creator's e-mail
-#   SubscriptionPlanFeature  plan name|featureKey|valueType|value
-#   PromoCode                code|discountType|cents(discountValue)|text|scope|the list's Company names, sorted|
-#                            maxRedemptions|expiresAt ms|isActive|isDeleted
-#   CompanyMembership        Company name|plan name|its version's number|status|startDate ms|endDate ms
-# cents(x) = round(x * 100) taken from the DOUBLE product on both sides (PostgreSQL: round((x*100)::numeric); JS:
-# Math.round(x*100)), so 33.335 is 3333 on both; the text is each database's own shortest round-trip print, so a
-# change finer than a cent cannot hide in the rounding. money-checksum.json holds the five and, as `postgres` and
-# `mongo`, one sha256 over the five lines "<table> <sha> <rows>" (what ruled-writes.ts reads).
+# TABLE over EVERY row - money-checksum-m25.ts beside this file, over #202's one map
+# (apps/api/scripts/p2/write-comparator/money-checksum.ts: MONEY_CHECKSUM_TABLES, moneyChecksumSql computed INSIDE
+# PostgreSQL, moneyChecksumLine over the MongoDB documents). Lines keyed by names, never ids:
+#   SubscriptionPlan, SubscriptionPlanVersion, PromoCode, PromoCodeUsage   the map's money columns
+#   SubscriptionPlanFeature, CompanyMembership, PromoCodeCompanies          the state that decides money, the same way
+# money-checksum.json holds each table's "<sha> <rows>" per arm and, as `postgres` and `mongo`, one sha256 over the
+# lines "<table> <checksum>" (what ruled-writes.ts reads).
 # SEEN RED, ONCE PER TABLE, in the promo-codes POST route's preserved run 1 (its promo rows exist by then): a plant on
 # the PostgreSQL arm in a column no response of that route returns - a cent on a plan's price, a cent on a version's
-# price, a feature value's text, a cent on a promo code's discount, a day on the membership's end - read back to have
-# landed, the checksum red for THAT table, then reverted and equal again. checksum-seen-red.json.
+# price, a feature value's text, a cent on a promo code's discount, a day on the membership's end, a Company added to a
+# code's list - read back to have landed, the checksum red for THAT table, then reverted and equal again.
+# checksum-seen-red.json. PromoCodeUsage is not planted: it has no row on either arm and no route of this slice writes
+# one (the payment path, M26, does); its checksum is held equal at "<empty sha> 0".
 #
 # THE JUDGE: <head>'s ruled-writes.ts over all the reports and <head>'s scripts/owner-ruled-differences.json, then its
 # four refusals planted (judge-plants.json), as P3-02. SKIP_JUDGE=1 skips it (the dry run at the pin).
@@ -106,54 +102,16 @@ run_ts() {
       "--route=$P2_ROUTE" "--report=$(winpath "$report")" "$@") > "${report%.json}.log" 2>&1
 }
 
-# ---- the money checksum: one sha256 per table per arm ----------------------------------------------------------------
-TABLES="SubscriptionPlan SubscriptionPlanVersion SubscriptionPlanFeature PromoCode CompanyMembership"
-C='coalesce(round(($1*100)::numeric)::text,'"'"'null'"'"')||'"'"'|'"'"'||coalesce($1::text,'"'"'null'"'"')'
-cents() { printf '%s' "${C//\$1/$1}"; }
-MS() { printf "coalesce(round(extract(epoch from %s)*1000)::bigint::text,'null')" "$1"; }
-pg_lines() { # table -> the SELECT of its lines
-  case "$1" in
-    SubscriptionPlan) echo "SELECT p.name||'|'||$(cents p.monthly_price)||'|'||$(cents p.setup_price)||'|'||$(cents p.price_per_extra_building)||'|'||p.max_buildings||'|'||p.max_staff_users||'|'||p.current_version||'|'||$(MS p.retired_at)||'|'||p.is_active::text||'|'||p.is_deleted::text||'|'||p.sort_order AS l FROM subscription_plan p" ;;
-    SubscriptionPlanVersion) echo "SELECT p.name||'|'||v.version||'|'||$(cents v.monthly_price)||'|'||$(cents v.setup_price)||'|'||$(cents v.price_per_extra_building)||'|'||v.max_buildings||'|'||v.max_staff_users||'|'||$(MS v.effective_from)||'|'||v.reason||'|'||coalesce(u.email,'null') AS l FROM subscription_plan_version v JOIN subscription_plan p ON p.id = v.plan_id LEFT JOIN \"user\" u ON u.id = v.created_by_id" ;;
-    SubscriptionPlanFeature) echo "SELECT p.name||'|'||f.feature_key||'|'||f.value_type::text||'|'||f.value AS l FROM subscription_plan_feature f JOIN subscription_plan p ON p.id = f.plan_id" ;;
-    PromoCode) echo "SELECT c.code||'|'||c.discount_type::text||'|'||$(cents c.discount_value)||'|'||c.scope::text||'|'||coalesce((SELECT string_agg(co.name, ',' ORDER BY convert_to(co.name,'UTF8')) FROM promo_code_company pc JOIN company co ON co.id = pc.company_id WHERE pc.promo_code_id = c.id),'')||'|'||coalesce(c.max_redemptions::text,'null')||'|'||$(MS c.expires_at)||'|'||c.is_active::text||'|'||c.is_deleted::text AS l FROM promo_code c" ;;
-    CompanyMembership) echo "SELECT co.name||'|'||p.name||'|'||coalesce(v.version::text,'null')||'|'||m.status::text||'|'||$(MS m.start_date)||'|'||$(MS m.end_date) AS l FROM company_membership m JOIN company co ON co.id = m.company_id JOIN subscription_plan p ON p.id = m.plan_id LEFT JOIN subscription_plan_version v ON v.id = m.plan_version_id" ;;
-  esac
-}
-pg_sum() { pg "SELECT encode(sha256(convert_to(coalesce(string_agg(l, E'\\n' ORDER BY convert_to(l,'UTF8')),''),'UTF8')),'hex')||' '||count(*) FROM ($(pg_lines "$1")) x"; }
-mongo_sums() { # prints "<table> <sha> <rows>" per table
-  mongosh --quiet "$P2_MONGO_URL" --eval '
-    const cmp = (a, b) => Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
-    const sha = (rows) => { rows.sort(cmp); return require("crypto").createHash("sha256").update(rows.join("\n"), "utf8").digest("hex") + " " + rows.length; };
-    const id = (x) => (x == null ? null : x.toHexString());
-    const cents = (v) => (v == null ? "null|null" : String(Math.round(v * 100)) + "|" + String(v));
-    const ms = (d) => (d == null ? "null" : String(d.getTime()));
-    const n = (v) => (v == null ? "null" : String(Number(v)));
-    const P = {}; db.SubscriptionPlan.find().forEach((p) => { P[id(p._id)] = p.name; });
-    const C = {}; db.Company.find({}, { name: 1 }).forEach((c) => { C[id(c._id)] = c.name; });
-    const U = {}; db.User.find({}, { email: 1 }).forEach((u) => { U[id(u._id)] = u.email; });
-    const V = {}; db.SubscriptionPlanVersion.find().forEach((v) => { V[id(v._id)] = v.version; });
-    print("SubscriptionPlan " + sha(db.SubscriptionPlan.find().toArray().map((p) => [p.name, cents(p.monthlyPrice), cents(p.setupPrice), cents(p.pricePerExtraBuilding), n(p.maxBuildings), n(p.maxStaffUsers), n(p.currentVersion), ms(p.retiredAt), String(p.isActive), String(p.isDeleted), n(p.sortOrder)].join("|"))));
-    print("SubscriptionPlanVersion " + sha(db.SubscriptionPlanVersion.find().toArray().map((v) => [P[id(v.planId)], n(v.version), cents(v.monthlyPrice), cents(v.setupPrice), cents(v.pricePerExtraBuilding), n(v.maxBuildings), n(v.maxStaffUsers), ms(v.effectiveFrom), v.reason, v.createdById ? (U[id(v.createdById)] ?? "null") : "null"].join("|"))));
-    print("SubscriptionPlanFeature " + sha(db.SubscriptionPlanFeature.find().toArray().map((f) => [P[id(f.planId)], f.featureKey, f.valueType, f.value].join("|"))));
-    print("PromoCode " + sha(db.PromoCode.find().toArray().map((c) => [c.code, c.discountType, cents(c.discountValue), c.scope, [...new Set((c.companyIds ?? []).map((x) => C[id(x)] ?? id(x)))].sort(cmp).join(","), n(c.maxRedemptions), ms(c.expiresAt), String(c.isActive), String(c.isDeleted)].join("|"))));
-    print("CompanyMembership " + sha(db.CompanyMembership.find().toArray().map((m) => [C[id(m.companyId)], P[id(m.planId)], m.planVersionId ? n(V[id(m.planVersionId)]) : "null", m.status, ms(m.startDate), ms(m.endDate)].join("|"))));' | tr -d '\r'
-}
+# ---- the money checksum: one sha256 per table per arm, from #202's map (money-checksum-m25.ts beside this file) -------
+TABLES="CompanyMembership PromoCode PromoCodeCompanies PromoCodeUsage SubscriptionPlan SubscriptionPlanFeature SubscriptionPlanVersion"
 money_checksum() { # run-dir file ; writes <file>; 0 when every table agrees
-  local dir="$1" file="$2" t pgs mg all_pg="" all_mg="" same_all=true body=""
-  local msums; msums="$(mongo_sums)"
-  for t in $TABLES; do
-    pgs="$(pg_sum "$t")"; mg="$(printf '%s\n' "$msums" | grep "^$t " | head -1 | cut -d' ' -f2-)"
-    local same=false; [ -n "$pgs" ] && [ "$pgs" = "$mg" ] && same=true
-    [ "$same" = true ] || same_all=false
-    all_pg="$all_pg$t $pgs"$'\n'; all_mg="$all_mg$t $mg"$'\n'
-    body="$body\"$t\":{\"postgres\":\"$pgs\",\"mongo\":\"$mg\",\"equal\":$same},"
-  done
-  local cpg cmg
-  cpg="$(printf '%s' "$all_pg" | sha256sum | cut -d' ' -f1)"; cmg="$(printf '%s' "$all_mg" | sha256sum | cut -d' ' -f1)"
-  printf '{"tables":{%s},"postgres":"%s","mongo":"%s","equal":%s}\n' "${body%,}" "$cpg" "$cmg" "$same_all" > "$dir/$file"
-  say "money checksum $dir/$file: equal $same_all"
-  [ "$same_all" = true ]
+  local dir="$1" file="$2" rc
+  (cd "$PIN/apps/api" && npx ts-node --transpile-only -P tsconfig.json "$(winpath "$PIN/docs/docs/findings/P3-M25-platform-catalogue/money-checksum-m25.ts")" \
+    "--pg=$DATABASE_URL_POSTGRES" "--mongo=$P2_MONGO_URL" "--out=$(winpath "$dir/$file")") > "$dir/${file%.json}.log" 2>&1
+  rc=$?
+  [ -f "$dir/$file" ] || { say "money checksum wrote no file ($dir/$file, exit $rc)"; return 2; }
+  say "money checksum $dir/$file: exit $rc"
+  return "$rc"
 }
 table_equal() { node -e "const r=require(process.argv[1]);process.stdout.write(String(r.tables[process.argv[2]].equal))" "$(winpath "$1")" "$2"; }
 checksum_seen_red() { # run-dir ; 0 when, for every table, the plant landed, that table went red, and came back equal
@@ -177,6 +135,7 @@ SubscriptionPlanVersion~SELECT v.monthly_price::text FROM subscription_plan_vers
 SubscriptionPlanFeature~SELECT f.value FROM subscription_plan_feature f JOIN subscription_plan p ON p.id = f.plan_id WHERE p.name = 'Starter' AND f.feature_key = 'support'~UPDATE subscription_plan_feature f SET value = f.value || ' (planted)' FROM subscription_plan p WHERE p.id = f.plan_id AND p.name = 'Starter' AND f.feature_key = 'support'~UPDATE subscription_plan_feature f SET value = 'Business hours' FROM subscription_plan p WHERE p.id = f.plan_id AND p.name = 'Starter' AND f.feature_key = 'support'
 PromoCode~SELECT discount_value::text FROM promo_code WHERE code = 'M25-FIXED'~UPDATE promo_code SET discount_value = discount_value + 0.01 WHERE code = 'M25-FIXED'~UPDATE promo_code SET discount_value = 25 WHERE code = 'M25-FIXED'
 CompanyMembership~SELECT end_date::text FROM company_membership~UPDATE company_membership SET end_date = end_date + interval '1 day'~UPDATE company_membership SET end_date = end_date - interval '1 day'
+PromoCodeCompanies~SELECT count(*)::text FROM promo_code_company pc JOIN promo_code c ON c.id = pc.promo_code_id WHERE c.code = 'M25-FIXED'~INSERT INTO promo_code_company (promo_code_id, company_id) SELECT c.id, (SELECT id FROM company ORDER BY name LIMIT 1) FROM promo_code c WHERE c.code = 'M25-FIXED'~DELETE FROM promo_code_company pc USING promo_code c WHERE c.id = pc.promo_code_id AND c.code = 'M25-FIXED'
 EOF
   printf '{"plantedOn":"postgres","route":"%s","tables":[%s],"exit":%s}\n' "$P2_ROUTE" "${out%,}" "$rc" > "$dir/checksum-seen-red.json"
   say "checksum seen red ($dir): exit $rc"
