@@ -1,0 +1,98 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "id": "cmxs1ivj0001pup88ax9pmhv6",
+      "amount": 100,
+      "depositedAt": "2026-11-20T00:00:00.000Z",
+      "referenceNumber": "M01-RACE-A",
+      "notes": null,
+      "isDeleted": false,
+      "createdAt": "2026-12-17T20:57:20.412Z",
+      "updatedAt": "2026-12-17T20:57:20.412Z",
+      "companyId": "00000000000000000000c205",
+      "fromAccountId": "cmxs1iv5u001aup886znlg851",
+      "toAccountId": "cmxs1ivgj001kup887ad8oasb",
+      "fromAccount": {
+        "id": "cmxs1iv5u001aup886znlg851",
+        "name": "M01 Race A"
+      },
+      "toAccount": {
+        "id": "cmxs1ivgj001kup887ad8oasb",
+        "name": "M01 Race Into"
+      }
+    }
+  },
+  "b": {
+    "ok": true,
+    "value": {
+      "id": "cmxs1iw310020up88tb2fz505",
+      "amount": 40,
+      "depositedAt": "2026-11-20T00:00:00.000Z",
+      "referenceNumber": "M01-RACE-B",
+      "notes": null,
+      "isDeleted": false,
+      "createdAt": "2026-12-17T20:57:21.133Z",
+      "updatedAt": "2026-12-17T20:57:21.133Z",
+      "companyId": "00000000000000000000c205",
+      "fromAccountId": "cmxs1ival001fup88eqs9dv60",
+      "toAccountId": "cmxs1ivgj001kup887ad8oasb",
+      "fromAccount": {
+        "id": "cmxs1ival001fup88eqs9dv60",
+        "name": "M01 Race B"
+      },
+      "toAccount": {
+        "id": "cmxs1ivgj001kup887ad8oasb",
+        "name": "M01 Race Into"
+      }
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "Account"
+        },
+        "message": "→ 106 const updated = await tx.account.update( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "balance": 140,
+  "rows": [
+    {
+      "amount": 100,
+      "type": "CREDIT",
+      "balance_after": 100,
+      "reference_type": "BANK_DEPOSIT"
+    },
+    {
+      "amount": 40,
+      "type": "CREDIT",
+      "balance_after": 140,
+      "reference_type": "BANK_DEPOSIT"
+    }
+  ]
+}

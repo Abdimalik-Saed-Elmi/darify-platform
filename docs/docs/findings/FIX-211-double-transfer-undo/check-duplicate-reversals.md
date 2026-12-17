@@ -102,5 +102,9 @@ check changes nothing.
 
 The block above, copied byte for byte out of this file (between the two marker lines), was run with `mongosh --file`
 against the local read-only test copy `sukaan_b23_test` (localhost:27017) on 17 Dec 2026. It parsed, ran, and
-printed `Transfers reversed more than once: 0` (`check-run.txt` in this folder). It was not run against any
+printed `Transfers reversed more than once: 0` (`check-run.txt` in this folder; the verdict is mongosh's exit code,
+from an appended `if (rows.length !== 0) quit(1)`). The other way round, on a scratch database (`p202_f211_check`,
+seeded by `f211-check-control-seed.js` with one Transfer of 750 reversed twice and one healthy deleted Transfer), it
+listed exactly the damaged one - reversals 4, journalReversals 1, netLeftOnBalance +750 / -750 - and not the healthy
+one (`check-control-run.txt`). The extracted block's sha256 is in `check-block.sha256`. It was not run against any
 production database.

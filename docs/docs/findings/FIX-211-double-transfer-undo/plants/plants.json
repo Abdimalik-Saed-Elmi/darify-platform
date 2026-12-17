@@ -1,0 +1,162 @@
+{
+  "tool": "f211-plants",
+  "base": "b3b11f903814ccbde2659fe81dd068bcd7b53449",
+  "suite": "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts",
+  "control": {
+    "exit": 0,
+    "report": {
+      "numFailedTests": 0,
+      "numPassedTests": 9,
+      "numTotalTests": 9,
+      "tests": [
+        {
+          "title": "1. POST /accounts: the Account, its Opening Balance movement, its Ledger Account and a balanced journal entry",
+          "status": "passed"
+        },
+        {
+          "title": "2. POST /:accountId/opening-balance: the balance moves, the earlier movement is re-based, the entry posts; a second is refused",
+          "status": "passed"
+        },
+        {
+          "title": "3-4. POST /bank-deposits moves both accounts and posts; DELETE reverses both and the entry, and retires the Transfer",
+          "status": "passed"
+        },
+        {
+          "title": "5. THE RACE: two Transfers into one Account at once - both land, balanceAfter runs in commit order, B is re-run",
+          "status": "passed"
+        },
+        {
+          "title": "6a. payment methods: a live name again is P2002 and 500; a deleted one's name is reusable (owner ruling 8)",
+          "status": "passed"
+        },
+        {
+          "title": "6b. an association's account is refused by name once its Book is visible, and nothing is deleted",
+          "status": "passed"
+        },
+        {
+          "title": "7. #211 FIXED: two DELETEs of one Transfer at once - both pass the live read, ONE reverses the accounts and the entry, the other changes nothing",
+          "status": "passed"
+        },
+        {
+          "title": "7b. #211: the race's loser answers through the controller exactly as a sequential second DELETE - 404, nothing written",
+          "status": "passed"
+        },
+        {
+          "title": "8. a running balance from a noisy sum: MEASURED - PostgreSQL keeps the Account's exact sum, balanceAfter arrives rounded",
+          "status": "passed"
+        }
+      ]
+    },
+    "ok": true
+  },
+  "plants": [
+    {
+      "plant": "fix-reverted",
+      "rule": "the whole #211 fix reverted: the four product files back to their bytes at the base commit (origin/main before the fix)",
+      "anchorCounts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "landed": true,
+      "restored": [
+        {
+          "file": "src/services/books/event-postings.service.ts",
+          "sha256": "8b0062c10ed5d890e02b7135aee47a413c0c66d2db2b899829f658067473c141",
+          "restored": true
+        },
+        {
+          "file": "src/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books.ts",
+          "sha256": "02fe1011ff2a7a9316cbb023b0edeb6b1a49b4885a4773662a4a7b741cf4c49b",
+          "restored": true
+        },
+        {
+          "file": "src/areas/books/cash-and-bank/application/cash-and-bank-books.ts",
+          "sha256": "0bde65a87b88ded9706d1640991a15a2ba9fce744a348d8ca121c59496834652",
+          "restored": true
+        },
+        {
+          "file": "src/areas/books/cash-and-bank/presentation/cash-and-bank.controller.ts",
+          "sha256": "a317b5c661660d930c80605129a34188ba51e0be127c85236675031762993c4e",
+          "restored": true
+        }
+      ],
+      "exit": 1,
+      "failed": 2,
+      "reddens": [
+        "7. #211",
+        "7b. #211"
+      ],
+      "namedTests": [
+        {
+          "title": "7. #211 FIXED: two DELETEs of one Transfer at once - both pass the live read, ONE reverses the accounts and the entry, the other changes nothing",
+          "status": "failed"
+        },
+        {
+          "title": "7b. #211: the race's loser answers through the controller exactly as a sequential second DELETE - 404, nothing written",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "claim-not-conditional",
+      "rule": "the claim matches a retired Transfer too (isDeleted: false dropped from its where): the re-run loser claims it again and reverses both accounts a second time",
+      "anchorCounts": [
+        1
+      ],
+      "landed": true,
+      "restored": [
+        {
+          "file": "src/services/books/event-postings.service.ts",
+          "sha256": "8b0062c10ed5d890e02b7135aee47a413c0c66d2db2b899829f658067473c141",
+          "restored": true
+        }
+      ],
+      "exit": 1,
+      "failed": 2,
+      "reddens": [
+        "7. #211"
+      ],
+      "namedTests": [
+        {
+          "title": "7. #211 FIXED: two DELETEs of one Transfer at once - both pass the live read, ONE reverses the accounts and the entry, the other changes nothing",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "loser-answered-200",
+      "rule": "the controller ignores undoTransfer's false: the losing DELETE answers 200 instead of the sequential 404",
+      "anchorCounts": [
+        1
+      ],
+      "landed": true,
+      "restored": [
+        {
+          "file": "src/areas/books/cash-and-bank/presentation/cash-and-bank.controller.ts",
+          "sha256": "a317b5c661660d930c80605129a34188ba51e0be127c85236675031762993c4e",
+          "restored": true
+        }
+      ],
+      "exit": 1,
+      "failed": 1,
+      "reddens": [
+        "7b. #211"
+      ],
+      "namedTests": [
+        {
+          "title": "7b. #211: the race's loser answers through the controller exactly as a sequential second DELETE - 404, nothing written",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    }
+  ],
+  "allRedAndLanded": true
+}
