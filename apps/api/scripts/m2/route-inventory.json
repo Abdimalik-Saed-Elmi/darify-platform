@@ -1,7 +1,7 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-17T09:22:25.402Z",
+  "takenAt": "2026-12-17T14:44:40.878Z",
   "totals": {
     "registrations": 850,
     "byMethod": {

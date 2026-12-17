@@ -1,44 +1,29 @@
 {
   "gate": "p2-04-mongo-bound-suites",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "totals": {
-    "entries": 97,
-    "vitest": 43,
+    "entries": 98,
+    "vitest": 44,
     "harness": 50,
     "outsideApi": 4,
     "direct": 14,
-    "mount": 65,
+    "mount": 66,
     "http": 17,
     "path": 1,
     "mountNamingModuleRoutes": 51,
-    "mountNamingNoModuleRoute": 14,
+    "mountNamingNoModuleRoute": 15,
     "walksRoutes": 38,
-    "mountNamingNoneAndWalkingNone": 6,
+    "mountNamingNoneAndWalkingNone": 7,
     "namingOnlySegments": 8,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
-  "stale": true,
-  "addedSincePinned": [
-    "scripts/m2/plant-null-ordering.sh",
-    "src/architecture/architecture.test.ts",
-    "src/architecture/brief11-s5-kernel.test.ts",
-    "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts"
-  ],
-  "removedSincePinned": [
-    "src/routes/admin/unit/unit-handover-company-seller.test.ts",
-    "src/validation/admin/association/quota-lower-bound.test.ts"
-  ],
+  "stale": false,
+  "addedSincePinned": [],
+  "removedSincePinned": [],
   "problems": [],
-  "undecided": [
-    "scripts/m2/plant-null-ordering.sh",
-    "src/architecture/architecture.test.ts",
-    "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts"
-  ],
-  "staleDecisions": [
-    "src/routes/admin/unit/unit-handover-company-seller.test.ts",
-    "src/validation/admin/association/quota-lower-bound.test.ts"
-  ],
+  "undecided": [],
+  "staleDecisions": [],
   "vanished": [],
   "dropped": [],
   "badDecisions": []

@@ -63,6 +63,9 @@
       "entityType",
       "entityId",
       "action"
+    ],
+    "UnitLettingGuard": [
+      "id"
     ]
   },
   "scenarios": [
@@ -727,7 +730,7 @@
             }
           },
           "body": {
-            "unitIds": "x",
+            "unitIds": 5,
             "startDate": "2026-12-01"
           },
           "expect": {
@@ -764,10 +767,9 @@
       ]
     },
     {
-      "name": "refuse-unitIds-too-short",
-      "covers": [
-        "validation:unitIds:too-short"
-      ],
+      "name": "refuse-unitIds-empty",
+      "covers": [],
+      "why": "an empty array: zod min(1) answers 400 (the too-short tag is a string shape in run.ts; bindings.ts excludes it, naming this scenario)",
       "requests": [
         {
           "actor": "admin",

@@ -63,15 +63,16 @@
       "entityType",
       "entityId",
       "action"
+    ],
+    "UnitLettingGuard": [
+      "id"
     ]
   },
   "scenarios": [
     {
-      "name": "end-an-ownership",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "as the admin's: the manager ends an Ownership in his own building; read back",
+      "name": "end-an-ownership-then-the-audit-write-fails",
+      "covers": [],
+      "why": "as the admin's: the manager ends an Ownership in his own building (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "manager",
@@ -106,32 +107,11 @@
             "endDate": "2026-12-31"
           },
           "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "manager",
-          "method": "GET",
-          "path": "/api/v1/manager/units/:unitId/ownerships",
-          "params": {
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "name": "Waberi Heights"
-                  }
-                },
-                "unitNumber": "101"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-outside-his-buildings",

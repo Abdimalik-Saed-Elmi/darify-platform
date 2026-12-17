@@ -63,15 +63,16 @@
       "entityType",
       "entityId",
       "action"
+    ],
+    "UnitLettingGuard": [
+      "id"
     ]
   },
   "scenarios": [
     {
-      "name": "end-an-ownership",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "an end date on the active Ownership: the Management Mandate ends with it in the same transaction, the Unit Event is written, then the occupancy cache; read back",
+      "name": "end-an-ownership-then-the-audit-write-fails",
+      "covers": [],
+      "why": "an end date on the active Ownership: the Management Mandate ends with it in the same transaction, the Unit Event is written, then the occupancy cache (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -106,39 +107,16 @@
             "endDate": "2026-12-31"
           },
           "expect": {
-            "status": 200
-          }
-        },
-        {
-          "actor": "admin",
-          "method": "GET",
-          "path": "/api/v1/admin/units/:unitId/ownerships",
-          "params": {
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "name": "Hodan Towers"
-                  }
-                },
-                "unitNumber": "101"
-              }
-            }
-          },
-          "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "end-it-in-the-past",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "an end date before today: the Mandate closes now and freezes the fee terms it held",
+      "name": "end-it-in-the-past-then-the-audit-write-fails",
+      "covers": [],
+      "why": "an end date before today: the Mandate closes now and freezes the fee terms it held - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -173,17 +151,16 @@
             "endDate": "2026-11-30T00:00:00.000Z"
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "deactivate-an-ownership",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "the Ownership made inactive: its Mandate closes",
+      "name": "deactivate-an-ownership-then-the-audit-write-fails",
+      "covers": [],
+      "why": "the Ownership made inactive: its Mandate closes - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -218,17 +195,16 @@
             "isActive": false
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "move-its-start",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "a CORRECTION Unit Event, and the Mandate's start follows",
+      "name": "move-its-start-then-the-audit-write-fails",
+      "covers": [],
+      "why": "a CORRECTION Unit Event, and the Mandate's start follows - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -263,16 +239,15 @@
             "startDate": "2025-06-01"
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "clear-its-end",
-      "covers": [
-        "handler:2xx"
-      ],
+      "name": "clear-its-end-then-the-audit-write-fails",
+      "covers": [],
       "requests": [
         {
           "actor": "admin",
@@ -307,17 +282,17 @@
             "endDate": null
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create",
+      "why": "clear-its-end - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared"
     },
     {
-      "name": "occupancy-is-ignored",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "occupancyType is accepted and ignored (derived from the Lease): the change is empty, the Ownership is written with nothing new",
+      "name": "occupancy-is-ignored-then-the-audit-write-fails",
+      "covers": [],
+      "why": "occupancyType is accepted and ignored (derived from the Lease): the change is empty, the Ownership is written with nothing new - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -352,17 +327,16 @@
             "occupancyType": "RENTAL"
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "reactivate-a-closed-ownership",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "the Ownership deactivated above, made active again: a Mandate opens",
+      "name": "reactivate-a-closed-ownership-then-the-audit-write-fails",
+      "covers": [],
+      "why": "an Ownership made inactive, then active again in the same scenario: its Mandate closes, then one opens - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -381,7 +355,43 @@
                         "name": "Hodan Towers"
                       }
                     },
-                    "unitNumber": "103"
+                    "unitNumber": "302"
+                  }
+                },
+                "ownerId": {
+                  "model": "User",
+                  "where": {
+                    "email": "abdirahman.owner@hamarhomes.test"
+                  }
+                }
+              }
+            }
+          },
+          "body": {
+            "isActive": false
+          },
+          "expect": {
+            "status": 500
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/ownerships/:ownershipId",
+          "params": {
+            "ownershipId": {
+              "model": "Ownership",
+              "where": {
+                "unitId": {
+                  "model": "Unit",
+                  "where": {
+                    "buildingId": {
+                      "model": "Building",
+                      "where": {
+                        "name": "Hodan Towers"
+                      }
+                    },
+                    "unitNumber": "302"
                   }
                 },
                 "ownerId": {
@@ -397,10 +407,11 @@
             "isActive": true
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-an-empty-edit",
@@ -451,24 +462,7 @@
         {
           "model": "Ownership",
           "where": {
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "name": "Hodan Towers"
-                  }
-                },
-                "unitNumber": "204"
-              }
-            },
-            "ownerId": {
-              "model": "User",
-              "where": {
-                "email": "abdirahman.owner@hamarhomes.test"
-              }
-            }
+            "createdAt": "2026-11-18T07:52:23.404Z"
           },
           "set": {
             "isDeleted": true
