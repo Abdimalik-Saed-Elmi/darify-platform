@@ -18,7 +18,13 @@
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database the test may write a schema into (CI's gate job sets
  * it; scripts/suite-shards.js registers this file in POSTGRES_SUITES, so a skip fails the gate unless the run declares
  * --no-postgres with the URL unset). It makes and drops its OWN schema (`p217_staff_<pid>`), with every table of
- * migrations-postgres and no foreign keys (src/test-support/pg-race.ts).
+ * migrations-postgres and no foreign keys (src/test-support/pg-race.ts) - plus the two foreign keys these writes cross,
+ * added back from 0001 verbatim: employee.user_id -> user and employee.designation_id -> designation.
+ *
+ * Fable's review of #217 added four more `it`s, after the reads (a staff member without a login would fail the reads'
+ * every-row-has-a-login assertion): the login taken away on an edit (retireLogin, then unlinkLogin's disconnect); the
+ * delete of a staff member with a login; a login email another User already holds (the duplicate-key `.join` path);
+ * and a designationId that names no row, with a login (the orphaned login the README records).
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import bcrypt from "bcryptjs";
@@ -43,6 +49,18 @@ const SELECTED = [
   "loginEnabled", "phone", "twoFactorEnabled", "updatedAt", "user", "userId", "username",
 ];
 const USER_KEYS = ["email", "id", "isActive", "lastLogin"];
+/** migrations-postgres/0001_prisma_baseline.sql, the two statements, verbatim. */
+const FOREIGN_KEYS = [
+  `ALTER TABLE "employee" ADD CONSTRAINT "employee_designation_id_fkey" FOREIGN KEY ("designation_id") REFERENCES "designation"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
+  `ALTER TABLE "employee" ADD CONSTRAINT "employee_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
+];
+/**
+ * What a login email another live User holds answers on PostgreSQL, MEASURED (not chosen): the User write meets
+ * user_email_live_key, Prisma's P2002 names its target as a LIST here (["email"]), so validators.ts's
+ * employeeUniqueViolationMessage `.join`s it and answers the staff-email 409 - for a holder who is not a staff member.
+ * (On MongoDB the target is the index NAME, a string, and `.join` is not a function: README, engine differences.)
+ */
+const TAKEN_ANSWER = { status: 409, body: { success: false, error: "A staff member with this email already exists" } };
 
 let raw: Raw;
 let controller: import("../presentation/people.controller").HrPeopleController;
@@ -72,6 +90,7 @@ describe.skipIf(!PG_URL)("#214: a staff member's login, on a real PostgreSQL", {
   beforeAll(async () => {
     const made = await makeScratchSchema(SCHEMA);
     raw = made.raw;
+    for (const fk of FOREIGN_KEYS) await raw.$executeRawUnsafe(fk);
     await insertRow(raw, SCHEMA, "subscription_plan", { id: PLAN, name: "Growth", max_staff_users: -1, updated_at: NOW });
     await insertRow(raw, SCHEMA, "company", { id: C, name: "Hamar Homes", current_plan_id: PLAN, updated_at: NOW });
     await insertRow(raw, SCHEMA, "user", { id: ADMIN.id, email: ADMIN.email, name: ADMIN.name, role: "ADMIN", password: "x", company_id: C, updated_at: NOW });
@@ -146,5 +165,81 @@ describe.skipIf(!PG_URL)("#214: a staff member's login, on a real PostgreSQL", {
     }
     expect(list.text).not.toContain("password");
     expect(list.text).not.toContain("$2");
+  });
+  it("an edit that takes the login away retires the User and unlinks it; the 200 names the safe fields with no login", async () => {
+    const created = await call(controller.createStaffMember.bind(controller) as never, {
+      body: { fullName: "Hodan Unlinked", email: "hodan@x.test", loginEnabled: true, password: PASSWORD },
+    });
+    expect(created.status, created.text).toBe(201);
+    const { id, userId } = created.body.data as { id: string; userId: string };
+    expect(userId).toBeTruthy();
+
+    const out = await call(controller.updateStaffMember.bind(controller) as never, { params: { employeeId: id }, body: { loginEnabled: false } });
+    expect(out.status, out.text).toBe(200);
+    const data = out.body.data as Record<string, unknown>;
+    expect(Object.keys(data).sort()).toEqual(SELECTED);
+    expect(data).toMatchObject({ id, loginEnabled: false, userId: null, user: null });
+    expect(out.text).not.toContain("password");
+    expect(out.text).not.toContain("$2");
+
+    expect(await one(`SELECT user_id, login_enabled, is_deleted FROM employee WHERE id = $1`, id)).toEqual({ user_id: null, login_enabled: false, is_deleted: false });
+    // retireLogin: the User stays, inactive and deleted (its address freed by user_email_live_key's WHERE is_deleted = false).
+    expect(await one(`SELECT is_active, is_deleted FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: false, is_deleted: true });
+    expect(await auditRowsNaming(userId, id)).toEqual([]);
+  });
+
+  it("the delete of a staff member with a login retires the login and soft-deletes the Employee, which keeps its user_id", async () => {
+    const created = await call(controller.createStaffMember.bind(controller) as never, {
+      body: { fullName: "Warsame Deleted", email: "warsame@x.test", loginEnabled: true, password: PASSWORD },
+    });
+    expect(created.status, created.text).toBe(201);
+    const { id, userId } = created.body.data as { id: string; userId: string };
+
+    const out = await call(controller.deleteStaffMember.bind(controller) as never, { params: { employeeId: id } });
+    expect(out.status, out.text).toBe(200);
+    expect(out.body).toEqual({ success: true, message: "Staff member deleted" });
+
+    expect(await one(`SELECT user_id, login_enabled, is_active, is_deleted FROM employee WHERE id = $1`, id)).toEqual({
+      user_id: userId,
+      login_enabled: false,
+      is_active: false,
+      is_deleted: true,
+    });
+    expect(await one(`SELECT is_active, is_deleted FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: false, is_deleted: true });
+    const again = await call(controller.deleteStaffMember.bind(controller) as never, { params: { employeeId: id } });
+    expect(again.status, again.text).toBe(404);
+    expect(await auditRowsNaming(userId, id)).toEqual([]);
+  });
+
+  it("a login email another User already holds: the staff-email 409 (P2002, target a list), and nothing is written", async () => {
+    // A live User of the Company who is not a staff member, so emailTaken (which reads Employee.email) lets it through
+    // and the write meets user_email_live_key.
+    const holder = hexId(0xa0e1);
+    await insertRow(raw, SCHEMA, "user", { id: holder, email: "taken@x.test", name: "Not staff", role: "TENANT", password: "x", company_id: C, updated_at: NOW });
+    const usersBefore = await one<{ n: number }>(`SELECT count(*)::int AS n FROM "user"`);
+
+    const out = await call(controller.createStaffMember.bind(controller) as never, {
+      body: { fullName: "Asha Taken", email: "taken@x.test", loginEnabled: true, password: PASSWORD },
+    });
+    expect({ status: out.status, body: out.body }, out.text).toEqual(TAKEN_ANSWER);
+    expect(out.text).not.toContain("$2");
+
+    expect(await one(`SELECT count(*)::int AS n FROM "user"`)).toEqual(usersBefore);
+    expect(await one(`SELECT count(*)::int AS n FROM employee WHERE email = 'taken@x.test'`)).toEqual({ n: 0 });
+  });
+
+  it("a designationId that names no row, with a login: the User is written, the Employee's foreign key refuses (500), a retry answers 409", async () => {
+    const dangling = hexId(0x6999);
+    const body = { fullName: "Omar Orphan", email: "orphan@x.test", designationId: dangling, loginEnabled: true, password: PASSWORD };
+    const out = await call(controller.createStaffMember.bind(controller) as never, { body });
+    expect(out.status, out.text).toBe(500);
+    expect(out.text).not.toContain("$2");
+    // No transaction (Express had none): the login is left behind, ACTIVE, with no staff member.
+    const orphan = await one<{ is_active: boolean; is_deleted: boolean; company_id: string }>(`SELECT is_active, is_deleted, company_id FROM "user" WHERE email = 'orphan@x.test'`);
+    expect(orphan).toEqual({ is_active: true, is_deleted: false, company_id: C });
+    expect(await one(`SELECT count(*)::int AS n FROM employee WHERE email = 'orphan@x.test'`)).toEqual({ n: 0 });
+
+    const retry = await call(controller.createStaffMember.bind(controller) as never, { body: { ...body, designationId: D_GUARD } });
+    expect({ status: retry.status, body: retry.body }, retry.text).toEqual(TAKEN_ANSWER);
   });
 });

@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/areas/hr/people/infrastructure/prisma-people.ts b/apps/api/src/areas/hr/people/infrastructure/prisma-people.ts
+index d4d15044..152a5342 100644
+--- a/apps/api/src/areas/hr/people/infrastructure/prisma-people.ts
++++ b/apps/api/src/areas/hr/people/infrastructure/prisma-people.ts
+@@ -148,7 +148,7 @@ export class PrismaStaff implements StaffPort {
+     return prisma.employee.update({ where: { id: employeeId }, data, select: EMPLOYEE_SELECT });
+   }
+   async unlinkLogin(employeeId: string): Promise<StaffView> {
+-    return prisma.employee.update({ where: { id: employeeId }, data: { user: { disconnect: true } }, select: EMPLOYEE_SELECT });
++    return prisma.employee.update({ where: { id: employeeId }, data: {}, select: EMPLOYEE_SELECT });
+   }
+   async markDeleted(employeeId: string): Promise<void> {
+     await prisma.employee.update({ where: { id: employeeId }, data: { isDeleted: true, isActive: false, loginEnabled: false } });

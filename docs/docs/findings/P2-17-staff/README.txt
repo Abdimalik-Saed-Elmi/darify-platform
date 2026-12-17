@@ -140,7 +140,8 @@ PORT (branch p2/214-staff, from origin/main 70f88b6e, then origin/main 66b90bcb 
     never saw the Express site - it reads only `key: value` properties of the call's argument and that call passed
     `data` as a SHORTHAND property - so the register never named it. The port spells `data: update` and the sweep
     finds it. Registered with that history; preserved as Express did it. Whether a staff edit may move a login address
-    is the owner's call (raised in the PR).
+    is the owner's call (raised in the PR). After Fable's review it is on its own list, OPEN_WITH_THE_OWNER, not on
+    ALLOWED, and the sweep itself now reads shorthand (see FABLE REVIEW FIXES).
 
 GATES AT THE PORT HEAD (gates/port/, each verdict from its exit file or JSON):
   tsc --noEmit 0 (tsc-noemit.exit; again after the fix: tsc-noemit-fix1.exit 0); tsc -p
@@ -185,11 +186,23 @@ ENGINE FINDINGS NOT SENT (both arms would answer differently on Express itself; 
   covering them; preserved, not fixed):
   - a body naming a designationId that no Designation has: MongoDB stores it, PostgreSQL's foreign key refuses it
     (the catch answers 500 with Prisma's message). The handover test sends only real designation ids.
+    WITH loginEnabled IT LEAVES AN ORPHANED, ACTIVE LOGIN ON POSTGRESQL: the User is written first (no transaction, as
+    Express), then the Employee's foreign key fails and the request answers 500 - so a User with that address,
+    is_active true, belongs to no staff member. A retry with a real designation answers 409 "A staff member with this
+    email already exists" (the address is now held by the orphan). Pinned on a real PostgreSQL with the foreign key
+    (prisma-people.postgres.test.ts, the last `it`). Preserved, not fixed.
+  - PRE-EXISTING ON BOTH ENGINES, NOT FIXED HERE: neither checks that a body's designationId belongs to the caller's
+    Company. A staff member can be given another Company's designation (on PostgreSQL the foreign key is satisfied by
+    any Company's row). Neither handler looks the designation up at all; only the designation routes scope by Company.
+    Not measured further here (what the staff reads then show of it).
   - a staff member created with NO employee code while another of the Company has none: MongoDB's unique
     (companyId, employeeCode) index counts a missing code as null and refuses the second, PostgreSQL's does not. Every
     comparator create sends a code.
   - a login email another (non-staff) User already has: Prisma's unique-violation meta.target is a string on MongoDB
-    and a field list on PostgreSQL; employeeUniqueViolationMessage calls .join on it. Not sent.
+    and a field list on PostgreSQL; employeeUniqueViolationMessage calls .join on it. Not sent to the comparator. On
+    PostgreSQL it is now pinned (prisma-people.postgres.test.ts): 409 {"success":false,"error":"A staff member with
+    this email already exists"} - the staff-email message, for a holder who is not a staff member - and no User or
+    Employee row is written.
 
 COMPARATOR FINDING (for the comparator's owner, not this slice): the frozen judge cannot PASS an identical write to an
   existing User row - User.utilityCompanyIds is a MongoDB-only array that PostgreSQL holds as a join table (ADR-055,
@@ -215,3 +228,33 @@ AFTER THE RUN OF RECORD, MAIN MOVED (#209, P3 M01 Cash & Bank, merged as b3b11f9
   (7 registrations, byteIdentical, problems []); reach PASS; targeted vitest (targeted.vitest.json) success true,
   276 passed, 0 failed, 1 skipped - the handover replay, fall-through, read sweep, pm characterisation,
   src/architecture, ported-claims, the pm write gate and the HRM suites.
+
+FABLE REVIEW FIXES (review of #217: MERGE-WITH-FIXES; the comparator was not re-run, as asked - no handler changed):
+  1. LOGIN-EMAIL REGISTER (src/architecture/user-email-write-sites.test.ts): UserController's update is no longer
+     called "the only remaining update". The HRM people update moved off ALLOWED to a new OPEN_WITH_THE_OWNER list -
+     preserved for parity, pending his decision - and a test keeps the two lists apart and the open list exact.
+     THE SWEEP (user-email-write-sites.ts dataOf): a shorthand `data`/`create`/`update`, a spread of the argument, and a
+     method, accessor or computed key are now read as "cannot read" (a SITE) instead of being skipped. The real corpus
+     has no new site under the stricter reading (the count test passes with the same lists). PLANT 6 in the test
+     plants `{ where, data }`, `{ create, update, where }`, `upsert({ where, update, create })` and `{ ...args }`, with a
+     control (shorthand `where` beside a readable `data`). PLANT (plants/review-sweep-shorthand/): dataOf put back to
+     the pre-#214 skip -> PLANT 6 red (planted.vitest.json: 10 passed, 1 failed - PLANT 6 only); restored, hash-object
+     477cd885 before = 477cd885 restored, planted 867fa595 (hashes.txt; plant.diff is against the fixed file).
+  2. REAL POSTGRESQL (prisma-people.postgres.test.ts), now with the two foreign keys these writes cross added back
+     from 0001 verbatim (employee.user_id -> user, employee.designation_id -> designation), and four more `it`s after
+     the reads:
+     - an edit with loginEnabled false: 200, safe keys, user null, userId null; Employee user_id null (unlinkLogin's
+       disconnect); the User is_active false, is_deleted true (retireLogin);
+     - the delete of a staff member with a login: 200; the Employee is_deleted, inactive, loginEnabled false and KEEPS
+       its user_id; the User retired; a second delete 404;
+     - a login email a non-staff User already holds: 409 "A staff member with this email already exists" (MEASURED -
+       P2002's target is a list on PostgreSQL, so the .join works); the User and Employee counts unchanged;
+     - a designationId that names no row, with a login: 500, the orphaned active User left behind, no Employee; the
+       retry with a real designation 409 (the orphan holds the address).
+     gates/review-fixes/pg-and-sweep.vitest.json: success true, 18 passed, 0 failed (7 PostgreSQL, 11 sweep).
+     PLANT (plants/review-unlink-removed/): unlinkLogin's `data: { user: { disconnect: true } }` made `data: {}` ->
+     the login-taken-away `it` red (planted.vitest.json: 6 passed, 1 failed); restored, hash-object d4d15044 before =
+     d4d15044 restored, planted 152a5342. Scratch database p202_stf_pgtest, dropped after.
+  GATES FOR THESE FIXES: tsc --noEmit (apps/api) 0; src/architecture (gates/review-fixes/architecture.vitest.json)
+     success true, 206 passed, 0 failed - the layer rule and the email sweep included. CI on the PR runs the rest.
+  3. DOCS: the orphaned login and the designation-belongs-to-Company gap are under ENGINE FINDINGS above and in the PR.
