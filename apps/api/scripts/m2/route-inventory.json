@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-16T18:57:30.998Z",
+  "takenAt": "2026-12-17T03:39:06.928Z",
   "totals": {
-    "registrations": 877,
+    "registrations": 863,
     "byMethod": {
       "GET": 452,
-      "POST": 267,
-      "PUT": 83,
-      "DELETE": 57,
+      "POST": 261,
+      "PUT": 77,
+      "DELETE": 55,
       "PATCH": 18
     },
     "reads": 452,
-    "writes": 425,
+    "writes": 411,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1104,8 +1104,6 @@
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
     "DELETE /api/v1/global/audit-logs/:id",
     "DELETE /api/v1/global/company/delete/:id",
-    "DELETE /api/v1/global/plans/features/:key",
-    "DELETE /api/v1/global/promo-codes/:id",
     "DELETE /api/v1/global/settings/email-templates/:id",
     "DELETE /api/v1/global/user/delete/:id",
     "DELETE /api/v1/manager/expenses/:expenseId",
@@ -1313,12 +1311,6 @@
     "POST /api/v1/global/company/upload/:id/logo",
     "POST /api/v1/global/notifications/messages",
     "POST /api/v1/global/notifications/messages/:threadId/reply",
-    "POST /api/v1/global/plans",
-    "POST /api/v1/global/plans/:id/retire",
-    "POST /api/v1/global/plans/:id/unretire",
-    "POST /api/v1/global/plans/features",
-    "POST /api/v1/global/promo-codes",
-    "POST /api/v1/global/promo-codes/:id/apply",
     "POST /api/v1/global/settings/email-templates",
     "POST /api/v1/global/settings/email-templates/:id/activate",
     "POST /api/v1/global/settings/email-templates/:id/restore-default",
@@ -1458,12 +1450,6 @@
     "PUT /api/v1/global/company/branches/:id",
     "PUT /api/v1/global/company/update/:id",
     "PUT /api/v1/global/entitlements/companies/:companyId/:capability",
-    "PUT /api/v1/global/plans/:id",
-    "PUT /api/v1/global/plans/:id/features",
-    "PUT /api/v1/global/plans/:id/pricing",
-    "PUT /api/v1/global/plans/features/:key",
-    "PUT /api/v1/global/plans/memberships/:membershipId/version",
-    "PUT /api/v1/global/promo-codes/:id",
     "PUT /api/v1/global/settings/email-templates/:id",
     "PUT /api/v1/global/settings/integrations/email",
     "PUT /api/v1/global/settings/integrations/sms",
@@ -1972,6 +1958,106 @@
       "route": "POST /api/v1/admin/units/upload/:unitId/image",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/plans",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/plans",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/plans/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/:id/features",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/:id/pricing",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/plans/:id/retire",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/plans/:id/unretire",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/plans/features",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/plans/features",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/global/plans/features/:key",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/features/:key",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/plans/for-sale",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/global/plans/memberships/:membershipId/version",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/promo-codes",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/global/promo-codes",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/global/promo-codes/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/global/promo-codes/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/global/promo-codes/:id/apply",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/global/promo-codes/:id/usages",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/global/selling/:companyId/billing",

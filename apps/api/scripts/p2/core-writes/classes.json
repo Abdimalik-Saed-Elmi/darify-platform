@@ -686,20 +686,6 @@
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/manager/ownerships/:ownershipId": "O2",
-    "POST /api/v1/global/plans": "PL1",
-    "PUT /api/v1/global/plans/:id": "PL2",
-    "PUT /api/v1/global/plans/:id/pricing": "PL3",
-    "POST /api/v1/global/plans/:id/retire": "PL4",
-    "POST /api/v1/global/plans/:id/unretire": "PL5",
-    "PUT /api/v1/global/plans/:id/features": "PL6",
-    "POST /api/v1/global/plans/features": "PL7",
-    "PUT /api/v1/global/plans/features/:key": "PL8",
-    "DELETE /api/v1/global/plans/features/:key": "PL9",
-    "PUT /api/v1/global/plans/memberships/:membershipId/version": "PL10",
-    "POST /api/v1/global/promo-codes": "PC1",
-    "PUT /api/v1/global/promo-codes/:id": "PC2",
-    "DELETE /api/v1/global/promo-codes/:id": "PC3",
-    "POST /api/v1/global/promo-codes/:id/apply": "PC4"
+    "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
   }
 }
