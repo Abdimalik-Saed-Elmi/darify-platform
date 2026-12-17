@@ -1,19 +1,22 @@
 import type { Handler } from "./handler";
 
-/** Plan 02 M05: a Unit's change of Owner (set-up S01-S03). */
+/**
+ * Plan 02 M05: a Unit's change of Owner (set-up S01-S03). #207: POST /units/:unitId/ownerships is NestJS's; the set-up
+ * opens its Ownerships through the NestJS OwnershipWritesController - see ../ownership-writes.ts.
+ */
 export async function ownershipHandlers() {
-  const ctl = await import("../../../src/controller/admin/unit/OwnershipController");
+  const m = await import("../ownership-writes");
   return {
-    createOwnershipForUnit: ctl.createOwnershipForUnit as Handler,
+    createOwnershipForUnit: m.createOwnership as Handler,
   };
 }
 
-/** Plan 02 M05: a Unit's fee settings (set-up S04, the unit screens). */
+/** Plan 02 M05: a Unit's fee settings (set-up S04, the unit screens). #207: the write is NestJS's, the read Express's. */
 export async function unitFeeSettingsHandlers() {
-  const ctl = await import("../../../src/controller/admin/owner/UnitFeeSettingsController");
+  const m = await import("../ownership-writes");
   return {
-    upsertUnitFeeSettings: ctl.upsertUnitFeeSettings as Handler,
-    getUnitFeeSettings: ctl.getUnitFeeSettings as Handler,
+    upsertUnitFeeSettings: m.upsertUnitFeeSettings as Handler,
+    getUnitFeeSettings: m.getUnitFeeSettings as Handler,
   };
 }
 
@@ -26,10 +29,7 @@ export async function unitAssignmentHandlers() {
   };
 }
 
-/**
- * #207 (P3 M05): appended step O1/H1 - an Ownership changed and deleted, a Unit assigned, Units bulk-assigned, an owner
- * login bootstrapped onto a Unit, and the handover of a let Unit. Composed in ../ownership-writes.ts.
- */
+/** #207 (P3 M05): the appended step O1/H1's writes, through the NestJS controllers (../ownership-writes.ts). */
 export async function ownershipWriteHandlers() {
   const m = await import("../ownership-writes");
   return {

@@ -100,6 +100,13 @@ import {
   UNIT_IMAGE_UPLOAD_ROUTES,
   UNITS_BULK_ASSIGN_TYPE_ROUTES,
 } from "@/areas/core/unit/presentation/unit.routes";
+import { OWNERSHIP_BY_ID_ROUTES, UNIT_OWNERSHIPS_ROUTES } from "@/areas/core/ownership-writes/presentation/ownership-writes.routes";
+import {
+  OWNER_BULK_OWNERSHIPS_ROUTES,
+  UNIT_ASSIGNMENT_ROUTES,
+  UNIT_FEE_SETTINGS_ROUTES,
+  UNIT_OWNER_BOOTSTRAP_ROUTES,
+} from "@/areas/pm/unit-owner-writes/presentation/unit-owner-writes.routes";
 
 /**
  * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
@@ -224,6 +231,16 @@ const HANDED_OVER_TO_NEST = [
   ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(INVENTORY_CATEGORY_BY_ID_ROUTES.admin)}`),
   ...(["GET", "POST"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORIES_ROUTES.admin)}`),
   ...(["PUT", "DELETE"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORY_BY_ID_ROUTES.admin)}`),
+  /* #207 (P3 M05): the seven ownership writes of the admin mount left too - POST /units/:unitId/ownerships, PUT and DELETE
+     /ownerships/:ownershipId, PUT /units/:unitId/assignment and /fee-settings, the owner bootstrap and the bulk assignment
+     (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts; the write comparator). The handover is not pm's (NOT_PM). */
+  `POST ${relative(UNIT_OWNERSHIPS_ROUTES.admin)}`,
+  `PUT ${relative(OWNERSHIP_BY_ID_ROUTES.admin)}`,
+  `DELETE ${relative(OWNERSHIP_BY_ID_ROUTES.admin)}`,
+  `PUT ${relative(UNIT_ASSIGNMENT_ROUTES.admin)}`,
+  `PUT ${relative(UNIT_FEE_SETTINGS_ROUTES.admin)}`,
+  `POST ${relative(UNIT_OWNER_BOOTSTRAP_ROUTES.admin)}`,
+  `POST ${relative(OWNER_BULK_OWNERSHIPS_ROUTES.admin)}`,
 ];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };

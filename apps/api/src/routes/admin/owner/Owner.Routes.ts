@@ -16,7 +16,6 @@ import {
   listOwnerUnits,
   setOwnerUnitServiceCharge,
 } from "@/controller/admin/owner/OwnerProfileController";
-import { bulkAssignUnitsToOwner } from "@/controller/admin/owner/UnitAssignmentController";
 
 const router = Router();
 
@@ -28,7 +27,7 @@ router.get("/:ownerId/units", listOwnerUnits);
 router.put("/:ownerId/units/:unitId/service-charge", setOwnerUnitServiceCharge);
 router.post("/:ownerId/top-up", recordOwnerTopUp);
 router.post("/:ownerId/payout", recordOwnerPayout);
-router.post("/:ownerId/ownerships/bulk", bulkAssignUnitsToOwner);
+// #207 (P3 M05): POST /:ownerId/ownerships/bulk is served by NestJS (src/areas/pm/unit-owner-writes).
 // Legacy paths kept for older clients.
 router.post("/:ownerId/deposit", recordOwnerTopUp);
 router.post("/:ownerId/withdraw", recordOwnerPayout);

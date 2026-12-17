@@ -30,8 +30,7 @@ import {
 } from "@/routes/admin/building/Building.Routes";
 import buildingBusinessesRoutes from "@/routes/admin/building/BuildingBusinesses.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
-import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
-import { unitHandoverRoutes, unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
+import { unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
 import personRoutes from "@/routes/admin/person/Person.Routes";
 import globalRoutes from "@/routes/global";
 import pmBuildingAttachmentRoutes from "@/routes/admin/building/PmBuildingAttachment.Routes";
@@ -41,7 +40,6 @@ import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
-import ownerBootstrapRoutes from "@/routes/admin/owner/OwnerBootstrap.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
@@ -54,8 +52,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   ["routes/admin/building/Building.Routes.ts#branchCoreRoutes", branchCoreRoutes],
   ["routes/admin/building/BuildingBusinesses.Routes.ts#default", buildingBusinessesRoutes],
   ["routes/admin/unit/OwnershipUnderUnit.Routes.ts#default", ownershipUnderUnitRoutes],
-  ["routes/admin/unit/OwnershipById.Routes.ts#default", ownershipByIdRoutes],
-  ["routes/admin/unit/UnitHandover.Routes.ts#unitHandoverRoutes", unitHandoverRoutes],
+  // #207 (P3 M05): OwnershipById.Routes.ts and UnitHandover.Routes.ts#unitHandoverRoutes are deleted - PUT and DELETE
+  // /ownerships/:ownershipId and POST /units/:unitId/handover are served by NestJS (src/areas/core/ownership-writes); so
+  // is POST /units/:unitId/ownerships (the GET stays on OwnershipUnderUnit.Routes.ts). Observed at the pin (O1-O3, H1).
   ["routes/admin/unit/UnitHandover.Routes.ts#unitHistoryRoutes", unitHistoryRoutes],
   // #108: the units router (Building.Routes.ts#buildingUnitsRoutes) and UnitCompany.Routes.ts are deleted - every
   // unit route is served by NestJS (src/areas/core/unit).
@@ -95,7 +94,9 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // POST /owners/:ownerId/ownerships/bulk (Owner.Routes.ts, which M06 shares: its other writes are carved out below).
   ["routes/admin/owner/UnitOwnerExtras.Routes.ts#assignmentRouter", unitAssignmentRoutes],
   ["routes/admin/owner/UnitOwnerExtras.Routes.ts#feeSettingsRouter", unitFeeSettingsRoutes],
-  ["routes/admin/owner/OwnerBootstrap.Routes.ts#default", ownerBootstrapRoutes],
+  // #207 (P3 M05): OwnerBootstrap.Routes.ts is deleted, and the three other writes moved off their routers - every one of
+  // the eight is served by NestJS (src/areas/pm/unit-owner-writes); observations.json keeps what each was observed to
+  // change (O4-O7). UnitOwnerExtras.Routes.ts keeps its two reads; Owner.Routes.ts keeps M06's writes, carved out below.
   ["routes/admin/owner/Owner.Routes.ts#default", ownerRoutes],
 ];
 

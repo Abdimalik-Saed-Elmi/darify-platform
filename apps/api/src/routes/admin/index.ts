@@ -13,10 +13,8 @@ import branchUserRoutes from "./branch/BranchUsers.Routes";
 import branchReportRoutes from "./branch/BranchReport.Routes";
 import { buildingCoreRoutes } from "./building/Building.Routes";
 import ownershipUnderUnitRoutes from "./unit/OwnershipUnderUnit.Routes";
-import ownershipByIdRoutes from "./unit/OwnershipById.Routes";
-import { unitHandoverRoutes, unitHistoryRoutes } from "./unit/UnitHandover.Routes"; // brief 8 section I
+import { unitHistoryRoutes } from "./unit/UnitHandover.Routes"; // brief 8 section I
 import ownerRoutes from "./owner/Owner.Routes";
-import ownerBootstrapRoutes from "./owner/OwnerBootstrap.Routes";
 import unitAssignmentListRoutes from "./owner/UnitAssignment.Routes";
 import {
   assignmentRouter as unitAssignmentRoutes,
@@ -140,13 +138,15 @@ adminRoutes.use("/units/:unitId/leases", requirePmForWrites("/units/:unitId/leas
 adminRoutes.use("/units/:unitId/reservations", requirePmForWrites("/units/:unitId/reservations"), reservationUnderUnitRoutes);
 adminRoutes.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
 // brief 8 section I: the sale -> pm/assoc handover, and the Unit's history across the three lines
-adminRoutes.use("/units/:unitId/handover", unitHandoverRoutes);
+// #207 (P3 M05): /units/:unitId/handover is served by NestJS (src/routes/nest/binders/ownership.ts), behind the same Module switch.
 adminRoutes.use("/units/:unitId/history", unitHistoryRoutes);
-adminRoutes.use("/units/:unitId/owners/bootstrap", ownerBootstrapRoutes);
+// #207 (P3 M05): /units/:unitId/owners/bootstrap is served by NestJS, every route of it; so are POST /units/:unitId/ownerships,
+// PUT /units/:unitId/assignment and PUT /units/:unitId/fee-settings (behind the same pm write gate) - their reads stay below.
 adminRoutes.use("/units/:unitId/assignment", requirePmForWrites("/units/:unitId/assignment"), unitAssignmentRoutes);
 adminRoutes.use("/units/:unitId/fee-settings", requirePmForWrites("/units/:unitId/fee-settings"), unitFeeSettingsRoutes);
 adminRoutes.use("/unit-assignments", requirePmForWrites("/unit-assignments"), unitAssignmentListRoutes);
-adminRoutes.use("/ownerships", ownershipByIdRoutes);
+// #207 (P3 M05): /ownerships (PUT and DELETE /:ownershipId) is served by NestJS, every route of it; so is POST
+// /owners/:ownerId/ownerships/bulk.
 adminRoutes.use("/owners", ownerRoutes);
 // ----- brief 8 section E ----- association owner statements and the three-way reconciliation
 adminRoutes.use("/associations", associationStatementRoutes);

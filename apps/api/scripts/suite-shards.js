@@ -182,6 +182,10 @@ const POSTGRES_SUITES = {
   // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
   // database; its own schema.
   "src/lib/pg-money-guards.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #207 (P3 M05): the ownership writes' money 2xx, and two changes of Owner racing on one Unit
+  // (one_active_mandate_per_unit). Same scratch database; each its own schema.
+  "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/services/ownership-creation.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

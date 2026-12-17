@@ -1,12 +1,10 @@
 import { Router } from "express";
-import {
-  createOwnershipForUnit,
-  listOwnershipsForUnit,
-} from "@/controller/admin/unit/OwnershipController";
+import { listOwnershipsForUnit } from "@/controller/admin/unit/OwnershipController";
 
 const router = Router({ mergeParams: true });
 
 router.get("/", listOwnershipsForUnit);
-router.post("/", createOwnershipForUnit);
+// #207 (P3 M05): POST / (open an Ownership) is served by NestJS (src/areas/core/ownership-writes, through
+// src/routes/nest/binders/ownership.ts).
 
 export default router;

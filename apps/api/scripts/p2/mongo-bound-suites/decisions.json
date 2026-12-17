@@ -81,6 +81,10 @@
         "how": "The plant lands on main's PostgreSQL side and must redden the comparator against the lane's recording."
       }
     },
+    "scripts/m2/plant-null-ordering.sh": {
+      "decision": "move",
+      "reason": "#207 (P3 M05): it reaches the module only by naming scripts/suite-shards.js, which now lists the ownership-writes real-PostgreSQL suite, and that suite imports UnitHandover.Routes.ts's handover ports. The plant itself edits src/lib/postgres-translated-fields.ts and runs that file's own tests; when the ports move with unitHistoryRoutes the chain ends and nothing here changes."
+    },
     "scripts/m2/plant-tenancy-people.sh": {
       "decision": "keep-pinned",
       "reason": "The m2-tenancy-people lane's plant (on unit-type routes): RETAKE_LANE defaults to m2-tenancy-people-module, the half that mounts the module's facility, unit-type and person routers (#121 split the lane).",
@@ -365,6 +369,10 @@
         "how": "The pinned worktree's copy is the GENERATOR's upstream. On main it keeps serving the non-module lanes; its top-level Building.Routes import and lane-mounts.ts's module imports must become lazy per lane first (follow-up ticket), because four of the five module lanes are MIXED."
       }
     },
+    "src/architecture/architecture.test.ts": {
+      "decision": "stays",
+      "reason": "#207 (P3 M05): it reads every file under src/routes/nest/binders/ by path (the F3 rule that only ported-routes.ts and other binders import a binder); binders/ownership.ts now imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts, so the walk reaches that router file by mount. It names no module route, loads no handler and asserts only import edges, which hold of the NestJS files whatever the Express router keeps."
+    },
     "src/architecture/brief11-s5-kernel.test.ts": {
       "decision": "move",
       "reason": "Asserts BY PATH that UnitCompany.Routes.ts is a composition root and UnitCompanyController.ts resolves to area core (K-C6). Deleting either makes real()/resolve() fail. Re-pointed at the NestJS units module files: the same two claims must hold of them.",
@@ -373,6 +381,10 @@
     "src/architecture/composition-root.test.ts": {
       "decision": "move",
       "reason": "Reads Building.Routes.ts and Branch.Routes.ts by path to prove the composition root wires and is never a hop. The NestJS buildings module that registers the company-country reader becomes the composition root; the test is re-pointed at it."
+    },
+    "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts": {
+      "decision": "move",
+      "reason": "#207 (P3 M05): the real-PostgreSQL test of the ported ownership writes. It imports UNIT_HANDOVER_PORTS (and the handover's Module rule) from UnitHandover.Routes.ts to build the NestJS controller exactly as its module builds it; the Express handover registration is already deleted. When unitHistoryRoutes, the file's last route, leaves for NestJS, the ports move with it to the units composition and this import is re-pointed there; its assertions are unchanged."
     },
     "src/areas/core/ownership-single-writer.test.ts": {
       "decision": "stays",
@@ -504,7 +516,7 @@
     },
     "src/routes/admin/module-switch-proof.test.ts": {
       "decision": "move",
-      "reason": "Imports unitHandoverRoutes/unitHistoryRoutes to prove the handover and history routes are not switched off with a module (and walks the real admin router for switched routers). Re-pointed at the NestJS units controllers' guards when the handover routes are ported."
+      "reason": "Imports unitHistoryRoutes to prove the history route is not switched off with a module (and walks the real admin router for switched routers). #207: the handover is NestJS's; the file mounts it as the binder chains it (unitHandoverSwitch, then OwnershipWritesController), so the switch is still proved of the route that serves it."
     },
     "src/routes/admin/pm-routes-characterisation.test.ts": {
       "decision": "move",
@@ -517,11 +529,13 @@
     },
     "src/routes/admin/unit/unit-handover-company-seller.test.ts": {
       "decision": "move",
-      "reason": "Uses unitHandoverSchema (the handler's zod schema) for the company-as-seller handover cases. Validation is unit-level; when the handler's validation becomes the DTO (ADR-051), these cases assert the DTO, and the zod fieldErrors body stays frozen."
+      "reason": "Uses unitHandoverSchema (the handler's zod schema) for the company-as-seller handover cases. Validation is unit-level; when the handler's validation becomes the DTO (ADR-051), these cases assert the DTO, and the zod fieldErrors body stays frozen.",
+      "noLongerReaches": "#207 (P3 M05) deleted the Express handover registration: UnitHandover.Routes.ts no longer imports the handover controller, so UnitHandoverValidation.ts is no longer private to a module router and this test reads no Express router or handler of the module. Its cases still parse unitHandoverSchema, the schema the NestJS handover runs (the handler is wrapped, not rewritten)."
     },
     "src/validation/admin/association/quota-lower-bound.test.ts": {
       "decision": "move",
-      "reason": "One of its cases parses with unitHandoverSchema; re-pointed at the DTO with the rest of UnitHandoverValidation.ts, as unit-handover-company-seller.test.ts."
+      "reason": "One of its cases parses with unitHandoverSchema; re-pointed at the DTO with the rest of UnitHandoverValidation.ts, as unit-handover-company-seller.test.ts.",
+      "noLongerReaches": "#207 (P3 M05): as unit-handover-company-seller.test.ts - the Express handover registration is deleted, so UnitHandoverValidation.ts is no longer private to a module router; the case parses the schema the NestJS handover runs."
     },
     "scripts/p2/lane-split/plant-delete-module-routers.mjs": {
       "decision": "keep-pinned",

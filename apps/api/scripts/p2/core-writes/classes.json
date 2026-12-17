@@ -569,21 +569,5 @@
       ]
     }
   },
-  "routes": {
-    "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
-    "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
-    "POST /api/v1/admin/units/:unitId/handover": "H1",
-    "POST /api/v1/admin/units/:unitId/ownerships": "O1",
-    "POST /api/v1/manager/units/:unitId/ownerships": "O1",
-    "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "POST /api/v1/admin/owners/:ownerId/ownerships/bulk": "O7",
-    "POST /api/v1/admin/units/:unitId/owners/bootstrap": "O6",
-    "POST /api/v1/manager/owners/:ownerId/ownerships/bulk": "O7",
-    "POST /api/v1/manager/units/:unitId/owners/bootstrap": "O6",
-    "PUT /api/v1/admin/units/:unitId/assignment": "O4",
-    "PUT /api/v1/admin/units/:unitId/fee-settings": "O5",
-    "PUT /api/v1/manager/units/:unitId/assignment": "O4",
-    "PUT /api/v1/manager/units/:unitId/fee-settings": "O5",
-    "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
-  }
+  "routes": {}
 }
