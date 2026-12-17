@@ -219,3 +219,28 @@ describe("#204 R10: a link list (a MongoDB scalar list PostgreSQL keeps as a joi
     expect(run([], [CO.postgres]).verdict).toBe("FAIL");
   });
 });
+
+describe("#204 R11: two new rows sharing a natural key are ordered without the database clock", () => {
+  // A deleted code and its live reuse (owner ruling 8) are two new rows with one key; the database stamps createdAt.
+  const rows = (deletedAt: string, liveAt: string): Row[] => [
+    { id: "row-deleted", name: "P2 Pool", companyId: "c", isDeleted: true, createdAt: deletedAt, updatedAt: deletedAt },
+    { id: "row-live", name: "P2 Pool", companyId: "c", isDeleted: false, createdAt: liveAt, updatedAt: liveAt },
+  ];
+  const names = (r: Row[], clocks?: Record<string, string[]>) => {
+    const ids: IdNames = new Map();
+    nameNewRows({ Facility: r }, KEYS, ids, clocks);
+    return [ids.get("row-deleted"), ids.get("row-live")];
+  };
+  const instants = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 17, 9, 0, i)).toISOString());
+
+  it("with the clock columns left out, every pair of instants names the two rows the same way", () => {
+    const seen = new Set(instants.map((a, i) => JSON.stringify(names(rows(a, instants[(i + 7) % instants.length]), { Facility: ["createdAt", "updatedAt"] }))));
+    expect(seen.size).toBe(1);
+    expect([...seen][0]).toMatch(/#1.*#2|#2.*#1/);
+  });
+
+  it("without R11 (the clock hashed) the same two rows swap ordinals as the instants move - the run-to-run flip it removes", () => {
+    const seen = new Set(instants.map((a, i) => JSON.stringify(names(rows(a, instants[(i + 7) % instants.length])))));
+    expect(seen.size).toBe(2);
+  });
+});

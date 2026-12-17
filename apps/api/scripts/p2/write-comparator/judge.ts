@@ -140,12 +140,15 @@ export function canon(v: unknown, ids: IdNames, clocks: Map<string, string> = ne
  * Name every row the run created by its model's natural key. A key column that holds the raw id of
  * another new row waits until that row is named (an AuditLog's entityId names the Facility it audits),
  * so the names are resolved to a fixpoint. Two new rows of one model with one key are told apart by
- * the sha of their canonical content, never by creation order, and the collision is returned.
+ * the sha of their canonical content, never by creation order, and the collision is returned. R11 (#204):
+ * that sha leaves out the model's clock columns (clockFields) - a database clock differs run to run, so
+ * hashing it ordered two rows sharing a key (a deleted code and its live reuse) at random between runs.
  */
 export function nameNewRows(
   inserted: Record<string, Row[]>,
   naturalKeys: Record<string, string[]>,
   ids: IdNames,
+  clockFields: Record<string, string[]> = {},
 ): { unnamed: string[]; collisions: string[] } {
   const pending: Array<{ model: string; row: Row }> = [];
   for (const [model, rows] of Object.entries(inserted)) for (const row of rows) pending.push({ model, row });
@@ -165,15 +168,16 @@ export function nameNewRows(
       ready.push({ model, row, key });
       pending.splice(i, 1);
     }
-    const byKey = new Map<string, Array<{ row: Row }>>();
-    for (const r of ready) byKey.set(r.key, [...(byKey.get(r.key) ?? []), { row: r.row }]);
+    const byKey = new Map<string, Array<{ model: string; row: Row }>>();
+    for (const r of ready) byKey.set(r.key, [...(byKey.get(r.key) ?? []), { model: r.model, row: r.row }]);
     for (const [key, rows] of byKey) {
       if (rows.length === 1) {
         ids.set(String(rows[0].row.id), key);
       } else {
         collisions.push(key);
         const withSha = rows.map((r) => {
-          const { id: _id, ...rest } = r.row;
+          const clock = new Set(clockFields[r.model] ?? []);
+          const rest = Object.fromEntries(Object.entries(r.row).filter(([k]) => k !== "id" && !clock.has(k)));
           return { r, sha: sha256(stableJson(canon(rest, ids))) };
         });
         withSha.sort((a, b) => (a.sha < b.sha ? -1 : a.sha > b.sha ? 1 : 0));
