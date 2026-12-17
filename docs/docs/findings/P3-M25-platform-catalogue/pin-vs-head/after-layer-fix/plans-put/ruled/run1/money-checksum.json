@@ -1,0 +1,49 @@
+{
+  "map": "apps/api/scripts/p2/write-comparator/money-checksum.ts (MONEY_CHECKSUM_TABLES)",
+  "moneyTables": [
+    "PromoCode",
+    "PromoCodeUsage",
+    "SubscriptionPlan",
+    "SubscriptionPlanVersion"
+  ],
+  "tables": {
+    "CompanyMembership": {
+      "postgres": "907cf1650e3ea6fee6eb6fafe815ec258b491b3effc8fb9a8edc3a2d96c08595 1",
+      "mongo": "907cf1650e3ea6fee6eb6fafe815ec258b491b3effc8fb9a8edc3a2d96c08595 1",
+      "equal": true
+    },
+    "PromoCode": {
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "equal": true
+    },
+    "PromoCodeCompanies": {
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "equal": true
+    },
+    "PromoCodeUsage": {
+      "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "mongo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0",
+      "equal": true
+    },
+    "SubscriptionPlan": {
+      "postgres": "94b33a647a9cecb9f07b03ada09b611ebb77063cca132638a746dd674cedb894 4",
+      "mongo": "e9ff22c21e3610c64a9684a0dfd63d2d927d81282df94dcad171995f9f295884 4",
+      "equal": false
+    },
+    "SubscriptionPlanFeature": {
+      "postgres": "a5c1944ded4eb6cf76f314cec86f558c052c4f06cb605eed9c4cdfbb2dddcb10 45",
+      "mongo": "a1b007b4d68180b7e8e269ab380c8b83a9780dd3a55f4a2c7d2e93c78e71b979 45",
+      "equal": false
+    },
+    "SubscriptionPlanVersion": {
+      "postgres": "e6c0e4886dc5964a1cbdcac410b74193117d468f3734598391c0b8490a1fdad5 4",
+      "mongo": "c9007621e0269a32c686eff6a72ba7282fbd1b595f0321a5ba632c247fc6f3b3 4",
+      "equal": false
+    }
+  },
+  "postgres": "4629caf6bff2a3f7bd9211fc3d909bf4d611ebe946ab4195319e4f9fa04628f4",
+  "mongo": "ed2cb11eb9c24b6b7afbc29f7e3d0d7c6b7011c9201d8bac18b9a79cb79f81ec",
+  "equal": false
+}

@@ -1,0 +1,26 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+(node:2188) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Failed to create plan PrismaClientKnownRequestError: 
+Invalid `tx.subscriptionPlan.create()` invocation in
+C:\dev\w-m25-pin\apps\api\src\services\subscription-plan.service.ts:140:44
+
+  137 const maxSort = await prisma.subscriptionPlan.aggregate({ where: { isDeleted: false }, _max: { sortOrder: true } });
+  138 
+  139 return prisma.$transaction(async (tx) => {
+→ 140   const plan = await tx.subscriptionPlan.create(
+Unique constraint failed on the constraint: `SubscriptionPlan_name_key`
+    at ri.handleRequestError (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:228:13)
+    at ri.handleAndLogRequestError (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
+    at ri.request (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
+    at async l (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:862:24)
+    at async C:\dev\w-m25-pin\apps\api\src\services\subscription-plan.service.ts:140:18
+    at async Proxy._transactionWithCallback (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:732:18)
+    at async postPlan (C:\dev\w-m25-pin\apps\api\src\controller\global\subscription\PlansController.ts:75:18) {
+  code: 'P2002',
+  meta: {
+    modelName: 'SubscriptionPlan',
+    target: 'SubscriptionPlan_name_key'
+  },
+  clientVersion: '6.12.0'
+}

@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m25 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 9044fd373fdf05df6493f5d25c4f64f18464852d clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] POST /api/v1/global/plans/features 201 162.478ms
+[12:00:00 PM] POST /api/v1/global/plans/features 201 80.351ms
+[12:00:00 PM] POST /api/v1/global/plans/features 201 74.944ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 12.949ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 11.849ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 12.291ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 9.664ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 8.632ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 7.304ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 8.313ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 10.405ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 7.102ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 7.772ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 9.007ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 0.631ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 2.371ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 1.416ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.981ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 0.697ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 6.822ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 3.750ms
+[12:00:00 PM] POST /api/v1/global/plans/features 500 2.581ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 20.905ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 12.888ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 12.163ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 15.591ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 12.007ms
