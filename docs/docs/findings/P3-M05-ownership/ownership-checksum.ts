@@ -127,9 +127,10 @@ const KEYS: Record<T, { sql: string[]; mongo: (d: Doc, l: Lookups) => unknown[] 
   },
   UnitEvent: {
     // sourceRef is the id of the row the event records (an Ownership, a Lease, a role row): it differs by design and is
-    // left out; personIds are rendered as the Persons' names, sorted.
+    // left out; personIds are rendered as the Persons' names, sorted. A fixture row's person_ids hold the MongoDB ids as the
+    // load copied them (the array is not translated), so a Person is matched by its id OR its legacy_id.
     sql: [UNIT_SQL("t.unit_id"), "t.type", "t.origin", ms("t.occurred_on"), "t.module", "t.source_kind", "t.source_deleted",
-      `(SELECT coalesce(string_agg(p.name, ',' ORDER BY convert_to(p.name,'UTF8')), '') FROM core_persons p WHERE p.id = ANY(t.person_ids))`,
+      `(SELECT coalesce(string_agg(p.name, ',' ORDER BY convert_to(p.name,'UTF8')), '') FROM core_persons p WHERE p.id = ANY(t.person_ids) OR p.legacy_id = ANY(t.person_ids))`,
       PERSON_SQL("t.authorised_by_person_id")],
     mongo: (d, l) => [unitName(l, d.unitId), d.type, d.origin, t(d.occurredOn), d.module, d.sourceKind, d.sourceDeleted,
       ((d.personIds as unknown[] | undefined) ?? []).map((p) => String(l.person.get(id(p)!)?.name ?? "")).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))).join(","),
