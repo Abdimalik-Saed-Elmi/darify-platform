@@ -1,0 +1,28 @@
+PASS create-a-designation  201/201 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Site Supervisor\"}"],"deleted":[],"modified":[]}}
+PASS create-a-blank-code-is-no-code  201/201 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Gardener\"}"],"deleted":[],"modified":[]}}
+PASS create-inactive  201/201 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Messenger\"}"],"deleted":[],"modified":[]}}
+PASS create-a-name-over-two-hundred  201/201 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 NyeG9ucrhnXj4GaApmwBGu52QMdE3WglhjlI8STF4V7NSFXnx9o6vMVhZVp93A501RjS2S67oChwBCV0UTT7G0MEu2cf5mKGtx3FFqavg367j2KxkTz86v5Y3og8tyEW0MnCffkFTnkB71mFA8j4RtCzwAoxqmODT7IUJ4E0TPEkV7DXFGx5n54vobdf4zT6cRWKPYwoj2cbQDjErlq9M1xgS9h8Plc4eNVnAUfFOHXU4AKDCfCf9mJ4ZA8gHzob2LZAsKOQwJ4Pd62FkPo2kRn8bw0Ylz9YSAPiTlaWqeEP\"}"],"deleted":[],"modified":[]}}
+PASS refuse-a-code-taken  201/201 identical; 409/409 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Holder\"}"],"deleted":[],"modified":[]}}
+PASS refuse-name-missing  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-name-too-short  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-body-not-an-object  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-name-wrong-type  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-code-wrong-type  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-description-wrong-type  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-isActive-wrong-type  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-global-admin  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (27 scenario(s), 0 failed, coverage missing: none) -> exit 0

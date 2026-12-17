@@ -1,0 +1,23 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_stf_w214 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 61aa51e0554d30eb1c11244ad0304c37601ee770 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/cghpfifo1x90n99few7zegel3 200 212.598ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/cg8d78ewuht62vmnmqeanu40t 404 24.664ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/cly3qbwqh7s4uxqlvis1gg9ah 404 24.868ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 401 0.653ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 401 3.166ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 401 2.912ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.923ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 401 1.145ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 401 7.188ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 8.163ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 500 3.619ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 8.385ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 17.650ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 15.002ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 6.746ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 12.993ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 16.884ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 13.681ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/staff/c1whqk7hmdim683g932emwe5y 403 14.441ms

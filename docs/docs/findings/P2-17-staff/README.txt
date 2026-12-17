@@ -105,3 +105,99 @@ HANDOVER TEST: apps/api/src/gateway/hr-people-handover.test.ts, recording src/ga
   WHAT THE RECORDING IS (Fable on #206, the same for this file): the fake client returns WHOLE rows for a nested
   `select`, so a `password` key inside a recorded staff member's `user` is that fake, not the app's answer. The real
   omission is proven on PostgreSQL (REAL POSTGRESQL below).
+
+READ LANES: scripts/postgres-boot/lanes/m2-hrm-branches-rest.ts mounts Hrm.Routes.ts for the M2 read comparison; the
+  port claims the four HRM people reads as `ported` there (the router stays mounted for HRM's money reads).
+
+PORT (branch p2/214-staff, from origin/main 70f88b6e, then origin/main 66b90bcb (#213, P3 M25) merged in, then the pin
+  branch merged in):
+  THE #163 MAINTENANCE SHAPE, NOT THE TENANTS ONE (the coordinator's requirement): src/areas/hr/people is
+    domain/people.ts          the messages and the default role, word for word from the two Express controllers;
+    application/people.ts     the two ports (DesignationsPort, StaffPort), their tokens, and syncStaffLogin -
+                              EmployeeController's syncEmployeeUser branch for branch, written against the port;
+    infrastructure/prisma-people.ts   the Prisma repository (PrismaDesignations, PrismaStaff): the Express Prisma calls
+                              unchanged - EMPLOYEE_SELECT is employeeSelect, bcrypt.hash(_, 10), checkPlanLimit,
+                              needsStaffSeat (billing's, behind the port: hr may not read billing - ADR-041(b), the
+                              same known violation EmployeeController.ts held, re-pointed);
+    presentation/people.controller.ts the Nest controller HrPeopleController: the ten Express handlers transcribed in
+                              the same check order, bodies and log lines, given the ports by token; it imports neither
+                              infrastructure nor @prisma/client (ADR-057 layer rule: src/architecture passes);
+    presentation/people.routes.ts     the four paths, written once;
+    people.module.ts          HrPeopleModule.register() binds the tokens to the Prisma repository.
+  src/routes/nest/binders/hr-people.ts, appended to APPENDED_BINDERS after #204's platformCatalogueBinder (merge order):
+    the admin mount's legacy guard chain in front of exactly the four paths; an undecodable :designationId or
+    :employeeId meets the guards alone (undecodableParamOf), as the Express router decoded it after them.
+  Deleted: DesignationController.ts, EmployeeController.ts, and their ten registrations in Hrm.Routes.ts (the router
+    keeps HRM's money). Re-pointed in the same change: the known code violation (hr -> billing), the user-email write
+    register, gateway-fall-through (its "still an Express write" moves to DELETE /hrm/allowances/:allowanceId; the ten
+    routes join its Nest list), gateway-read-sweep (four reads; the GET floor - 4), pm-routes-characterisation
+    (HANDED_OVER_TO_NEST + the ten), the m2-hrm-branches-rest lane (`ported`), code-area-map (a note), POSTGRES_SUITES,
+    mongo-bound-suites decisions.json (the handover test: "move") and reach.json, classes.json (the six routes leave
+    `routes`; HR1-HR6 stay), module.ts (the router stays walked, as Title.Routes.ts does), core-writes inventory.json,
+    route-inventory.json.
+  ONE NEW REGISTER ENTRY THAT IS NOT NEW BEHAVIOUR (user-email-write-sites.test.ts): a staff edit rewrites the staff
+    member's login address (EmployeeController.ts syncEmployeeUser, `prisma.user.update({ where, data })`). The sweep
+    never saw the Express site - it reads only `key: value` properties of the call's argument and that call passed
+    `data` as a SHORTHAND property - so the register never named it. The port spells `data: update` and the sweep
+    finds it. Registered with that history; preserved as Express did it. Whether a staff edit may move a login address
+    is the owner's call (raised in the PR).
+
+GATES AT THE PORT HEAD (gates/port/, each verdict from its exit file or JSON):
+  tsc --noEmit 0 (tsc-noemit.exit; again after the fix: tsc-noemit-fix1.exit 0); tsc -p
+  scripts/postgres-boot/tsconfig.lanes.json 0; tsc -p scripts/golden-master/tsconfig.json 0; tsc -p
+  scripts/p2/mongo-bound-suites/tsconfig.backfills.json 0.
+  core-writes gate: --write 0, then PASS (core-writes-gate.out: 7 registrations, byteIdentical true, problems []).
+  route-inventory: 845 registrations (851 on main less the six writes), reads 452 (unchanged: the four reads are
+  claimed `servedBy: nest`).
+  reach: FAIL before --write (reach-before.out: the handover test undecided - expected), decision added, PASS after
+  (reach.out).
+  targeted vitest (targeted.vitest.json): 274 passed, 2 failed - both src/architecture: (1) the controller imported
+  needsStaffSeat from billing's plan-limit-rules.ts (hr -> billing); moved behind StaffPort; (2) the login address
+  update above, registered. fix1.vitest.json (src/architecture + the handover replay): success true, 209 passed, 0
+  failed; its exit file says 1 because vitest reported "Timeout calling onTaskUpdate" (an RPC timeout of the worker
+  under the machine's load, not a test) - the JSON is the verdict. The handover REPLAY passed at head in both runs.
+  The full suite and the golden master (both engines) are CI's: the PR's green run is the proof (owner, 16 Dec). The
+  golden master holds no HRM people code (no Employee, Designation or /hrm in scripts/golden-master).
+
+REAL POSTGRESQL (the coordinator's requirement 1): src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts,
+  registered in POSTGRES_SUITES (scripts/suite-shards.js), its own schema in LEDGER_TOTALS_PG_URL's database (locally:
+  p202_stf_pgtest, dropped after), the real client with SUKAAN_DB=postgres, the Nest controller over the real Prisma
+  repository. createStaffMember with a login: 201; data has exactly EMPLOYEE_SELECT's keys and data.user exactly email,
+  id, isActive, lastLogin; the body carries neither `password` nor `$2`; the stored hash passes bcrypt.compareSync with
+  getRounds 10; role MANAGER; Employee.user_id is the login. An edit with a new password: the same safe keys, the stored
+  hash is the new password's. The list: every row the same safe keys. No audit_log row anywhere carries `$2` (neither
+  controller writes one). gates/port/pg-staff-login.vitest.json: success true, 3 passed.
+  PLANT (plants/select-removed/): EMPLOYEE_SELECT's nested login select replaced by `user: true` -> all three `it` red
+  (planted.vitest.json: 0 passed, 3 failed, each on the login's keys); restored, the file's git hash-object equal to
+  the pre-plant hash (hashes.txt, with how the restore was made).
+
+WRITE COMPARATOR, THE ONE RUN OF RECORD (reports/, RUNS=1 - the owner's emergency rule for a non-money slice,
+  PIN_SHA=114b3730): pin 114b3730 (Express on MongoDB, tag p2-pin/staff/2026-12-17) vs head 61aa51e0 (NestJS on
+  PostgreSQL), both trees clean (each report's `trees`, each run's identity.txt). 6 of 6 lanes PASS, exit 0 each,
+  coverage missing [] on every lane (reports/verdicts.json; reports/<lane>/run1/report-run1.json). 188 scenarios:
+  designations post 27, put 27, delete 18; staff post 51, put 47, delete 18. The partial failure
+  (partial-failure-the-login-write-fails: a declared fault at User.create, 500, no row on either arm) and the delete of
+  a staff member with three payroll lines (delete-a-staff-member-with-payroll) PASS on NestJS/PostgreSQL.
+  Scratch database: p202_stf_w214 (run-lane.sh's frozen prefix rule), dropped by each lane. (#212's GitHub comparator
+  job was not merged when this ran; the run is local, as #206's was.)
+
+ENGINE FINDINGS NOT SENT (both arms would answer differently on Express itself; named so nobody reads the evidence as
+  covering them; preserved, not fixed):
+  - a body naming a designationId that no Designation has: MongoDB stores it, PostgreSQL's foreign key refuses it
+    (the catch answers 500 with Prisma's message). The handover test sends only real designation ids.
+  - a staff member created with NO employee code while another of the Company has none: MongoDB's unique
+    (companyId, employeeCode) index counts a missing code as null and refuses the second, PostgreSQL's does not. Every
+    comparator create sends a code.
+  - a login email another (non-staff) User already has: Prisma's unique-violation meta.target is a string on MongoDB
+    and a field list on PostgreSQL; employeeUniqueViolationMessage calls .join on it. Not sent.
+
+COMPARATOR FINDING (for the comparator's owner, not this slice): the frozen judge cannot PASS an identical write to an
+  existing User row - User.utilityCompanyIds is a MongoDB-only array that PostgreSQL holds as a join table (ADR-055,
+  ticket 18), read as [] against null, and no register names a MongoDB-only column (dry3/). Every such write here is
+  the handover test's.
+
+NOT PINNED (named so nobody reads the evidence as covering them):
+  - an undecodable :param on a DELETE or on GET /designations/:designationId (the handover sends one on the PUT of
+    each id route and on GET /staff/:employeeId).
+  - requests under /admin/hrm/designations/... or /admin/hrm/staff/... that match no route: they fall through to the
+    legacy app (Hrm.Routes.ts is still mounted for the money), as before.
