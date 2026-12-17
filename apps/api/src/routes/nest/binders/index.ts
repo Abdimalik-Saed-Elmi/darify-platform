@@ -1,6 +1,7 @@
 import type express from "express";
 import type { DynamicModule, MiddlewareConsumer } from "@nestjs/common";
 import type { NodeMiddleware } from "./chain";
+import { cashAndBankBinder } from "./cash-and-bank";
 
 /**
  * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
@@ -51,4 +52,7 @@ export type AreaBinder = {
 };
 
 /** Appended in merge order. Never insert, never reorder. */
-export const APPENDED_BINDERS: readonly AreaBinder[] = [];
+export const APPENDED_BINDERS: readonly AreaBinder[] = [
+  // #205 (P3 M01): the Cash & Bank core.
+  cashAndBankBinder,
+];

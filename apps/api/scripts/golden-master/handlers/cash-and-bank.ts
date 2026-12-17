@@ -1,11 +1,15 @@
 import type { Handler } from "./handler";
 
-/** Plan 02 M01: Cash & Bank, its accounts and each account's movements (stage 04). */
+/**
+ * Plan 02 M01: Cash & Bank, its accounts and each account's movements (stage 04). #205: NestJS's
+ * (src/areas/books/cash-and-bank); the Express handlers are deleted. Answered by the NestJS CashAndBankController,
+ * composed as its module composes it - see ../cash-and-bank-screens.ts.
+ */
 export async function cashAndBankHandlers() {
-  const ctl = await import("../../../src/controller/admin/financial/AccountController");
+  const m = await import("../cash-and-bank-screens");
   return {
-    listAccounts: ctl.listAccounts as Handler,
-    getAccountById: ctl.getAccountById as Handler,
+    listAccounts: m.listAccounts as Handler,
+    getAccountById: m.getAccountById as Handler,
   };
 }
 
@@ -14,19 +18,19 @@ export async function cashAndBankHandlers() {
  * step, after stage 05, so the core scenario's load order is untouched.
  */
 export async function cashAndBankAccountWriteHandlers() {
-  const ctl = await import("../../../src/controller/admin/financial/AccountController");
+  const m = await import("../cash-and-bank-screens");
   return {
-    createAccount: ctl.createAccount as Handler,
-    setAccountOpeningBalance: ctl.setAccountOpeningBalance as Handler,
+    createAccount: m.createAccount as Handler,
+    setAccountOpeningBalance: m.setAccountOpeningBalance as Handler,
   };
 }
 
 /** #205 (P3 M01): the Transfers (bank deposits) the appended step C1 records, lists and deletes. */
 export async function transferHandlers() {
-  const ctl = await import("../../../src/controller/admin/financial/BankDepositController");
+  const m = await import("../cash-and-bank-screens");
   return {
-    listBankDeposits: ctl.listBankDeposits as Handler,
-    createBankDeposit: ctl.createBankDeposit as Handler,
-    deleteBankDeposit: ctl.deleteBankDeposit as Handler,
+    listBankDeposits: m.listBankDeposits as Handler,
+    createBankDeposit: m.createBankDeposit as Handler,
+    deleteBankDeposit: m.deleteBankDeposit as Handler,
   };
 }

@@ -1,20 +1,6 @@
 import { Router } from "express";
 import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
 import {
-  listAccounts,
-  getAccountById,
-  createAccount,
-  updateAccount,
-  deleteAccount,
-  setAccountOpeningBalance,
-} from "@/controller/admin/financial/AccountController";
-import {
-  listPaymentMethods,
-  createPaymentMethod,
-  updatePaymentMethod,
-  deletePaymentMethod,
-} from "@/controller/admin/financial/PaymentMethodController";
-import {
   getInvoiceKpis,
   listInvoices,
   getInvoiceById,
@@ -45,11 +31,6 @@ import {
   getPaymentReceiptContextHandler,
   sendPaymentReceiptHandler,
 } from "@/controller/admin/financial/PaymentController";
-import {
-  listBankDeposits,
-  createBankDeposit,
-  deleteBankDeposit,
-} from "@/controller/admin/financial/BankDepositController";
 
 import {
   createUtilityCharge,
@@ -98,6 +79,8 @@ const financialRoutes = Router();
  *     /accounts            4 writes   a Cash & Bank Account
  *     /payment-methods     3 writes   how money is taken
  *     /bank-deposits       2 writes   cash banked
+ *   (#205, P3 M01: these nine are NestJS's now - src/areas/books/cash-and-bank - bound by
+ *   src/routes/nest/binders/cash-and-bank.ts behind the mount's guards alone, still ungated.)
  *
  *   PROPERTY MANAGEMENT, gated below - every one bills somebody
  *     /invoices                9 writes
@@ -132,19 +115,8 @@ financialRoutes.use("/utility-charges", requirePmForWrites("/financial/utility-c
 financialRoutes.use("/owner-invoices", requirePmForWrites("/financial/owner-invoices"));
 financialRoutes.use("/owner-invoice-payments", requirePmForWrites("/financial/owner-invoice-payments"));
 
-// Cash & Bank Accounts
-financialRoutes.get("/accounts", listAccounts);
-financialRoutes.post("/accounts", createAccount);
-financialRoutes.get("/accounts/:accountId", getAccountById);
-financialRoutes.put("/accounts/:accountId", updateAccount);
-financialRoutes.post("/accounts/:accountId/opening-balance", setAccountOpeningBalance);
-financialRoutes.delete("/accounts/:accountId", deleteAccount);
-
-// Payment methods
-financialRoutes.get("/payment-methods", listPaymentMethods);
-financialRoutes.post("/payment-methods", createPaymentMethod);
-financialRoutes.put("/payment-methods/:methodId", updatePaymentMethod);
-financialRoutes.delete("/payment-methods/:methodId", deletePaymentMethod);
+// #205 (P3 M01): /accounts, /payment-methods and /bank-deposits are NestJS's (src/areas/books/cash-and-bank),
+// served by the gateway ahead of this router on both mounts; their Express registrations are deleted.
 
 // Invoices
 financialRoutes.get("/invoices/kpis", getInvoiceKpis);
@@ -232,10 +204,5 @@ financialRoutes.get(
   getOwnerReceiptMessageContextHandler,
 );
 financialRoutes.post("/owner-invoice-payments/:paymentId/send", sendOwnerReceiptHandler);
-
-// Bank deposits
-financialRoutes.get("/bank-deposits", listBankDeposits);
-financialRoutes.post("/bank-deposits", createBankDeposit);
-financialRoutes.delete("/bank-deposits/:depositId", deleteBankDeposit);
 
 export default financialRoutes;

@@ -238,7 +238,7 @@ describe("A2 E-5: a change of the association's bank Account", () => {
 
 // ----- brief 16 P3-B -----
 describe("brief 16 P3-B: an association banks into an account made on the Cash & Bank screen", () => {
-  /** As AccountController.createAccount opens an account: the row, postOpeningBalance, postCashAndBankOpening, in one transaction. */
+  /** As the Cash & Bank create (ServiceCashAndBankBooks.openAccount, #205) opens an account: the row, postOpeningBalance, postCashAndBankOpening, in one transaction. */
   async function openOnTheScreen(id: string, openingBalance: number) {
     db.seed("account", { id, companyId: C, name: `Account ${id}`, balance: 0, isDeleted: false, isActive: true });
     await run(async (tx) => {

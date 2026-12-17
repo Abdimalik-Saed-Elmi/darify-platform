@@ -16,7 +16,7 @@ import type { Request, Response } from "express";
  *   owner-invoices.ts  M07  OwnerInvoiceController
  *   leases.ts          M08  LeaseController
  *   accounting.ts      M10  AccountingController
- *   cash-and-bank.ts   M01  AccountController
+ *   cash-and-bank.ts   M01  #205 (done): the NestJS CashAndBankController, ../cash-and-bank-screens.ts
  *   tenants.ts         Phase 2 slice 5: TenantController
  *   units.ts           #108 (done): the NestJS unit screens, ../unit-screens.ts
  *

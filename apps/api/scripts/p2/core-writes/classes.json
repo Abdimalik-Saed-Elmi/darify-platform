@@ -630,30 +630,12 @@
     }
   },
   "routes": {
-    "DELETE /api/v1/admin/financial/accounts/:accountId": "CB4",
-    "DELETE /api/v1/admin/financial/bank-deposits/:depositId": "CB9",
-    "DELETE /api/v1/admin/financial/payment-methods/:methodId": "CB7",
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
-    "DELETE /api/v1/manager/financial/accounts/:accountId": "CB4",
-    "DELETE /api/v1/manager/financial/bank-deposits/:depositId": "CB9",
-    "DELETE /api/v1/manager/financial/payment-methods/:methodId": "CB7",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
-    "POST /api/v1/admin/financial/accounts": "CB1",
-    "POST /api/v1/admin/financial/accounts/:accountId/opening-balance": "CB3",
-    "POST /api/v1/admin/financial/bank-deposits": "CB8",
-    "POST /api/v1/admin/financial/payment-methods": "CB5",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
-    "POST /api/v1/manager/financial/accounts": "CB1",
-    "POST /api/v1/manager/financial/accounts/:accountId/opening-balance": "CB3",
-    "POST /api/v1/manager/financial/bank-deposits": "CB8",
-    "POST /api/v1/manager/financial/payment-methods": "CB5",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
-    "PUT /api/v1/admin/financial/accounts/:accountId": "CB2",
-    "PUT /api/v1/admin/financial/payment-methods/:methodId": "CB6",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/manager/financial/accounts/:accountId": "CB2",
-    "PUT /api/v1/manager/financial/payment-methods/:methodId": "CB6",
     "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
   }
 }

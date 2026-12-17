@@ -83,7 +83,7 @@ export type CashAndBankReference =
 // ----- brief 16 P3-B -----
 /**
  * The first statement line of an account opened at nothing: the Opening Balance row of amount 0 that
- * creating a Cash & Bank Account always writes (AccountController.createAccount). It records that the
+ * creating a Cash & Bank Account always writes (the Cash & Bank create (ServiceCashAndBankBooks.openAccount, #205)). It records that the
  * account began empty; it moves no money. Exactly that and nothing else: any other reference, or an
  * Opening Balance of any amount at all (0.004 is not 0: ledger review F6), is money. One definition, used by the rule that lets an association
  * take an account as its own (books: association-accounts.ts) and by the control that checks the

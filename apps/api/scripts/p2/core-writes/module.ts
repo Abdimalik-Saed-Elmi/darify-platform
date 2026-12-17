@@ -89,8 +89,10 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // #205 (P3 M01, cash and bank core): the /financial router, on both mounts (src/routes/admin/index.ts `/financial`,
   // Manager.Routes.ts `/financial`). Books', not core's - walked here at the pin because the write comparator takes every
   // route's declared model set from this inventory (run.ts INVENTORY), as #153 walked `/selling`. Its nine Cash & Bank
-  // writes (/accounts 4, /payment-methods 3, /bank-deposits 2) are module writes; its 26 Property Management writes are
-  // carved out below (FINANCIAL_PM_CARVED), each a later money slice.
+  // writes (/accounts 4, /payment-methods 3, /bank-deposits 2) were walked here at the pin, and observations.json keeps
+  // what each was observed to change (CB1-CB9); all eighteen registrations are served by NestJS now
+  // (src/areas/books/cash-and-bank). The router stays walked: its 26 Property Management writes are carved out below
+  // (FINANCIAL_PM_CARVED), each a later money slice, and a Cash & Bank write that comes back on Express reddens the gate.
   ["routes/admin/financial/Financial.Routes.ts#default", financialRoutes],
 ];
 
