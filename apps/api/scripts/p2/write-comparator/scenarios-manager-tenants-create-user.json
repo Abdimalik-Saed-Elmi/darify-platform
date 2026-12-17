@@ -1,0 +1,1105 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/manager/tenants/:tenantId/create-user",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Tenant": [
+      "companyId",
+      "displayName"
+    ],
+    "Person": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "User": [
+      "email"
+    ],
+    "Document": [
+      "companyId",
+      "fileName",
+      "type"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "refuse-tenant-already-has-a-login",
+      "covers": [],
+      "why": "pins handler:already-has-a-login-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Hodan Abdi Farah"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.m.taken@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-already-registered",
+      "covers": [],
+      "why": "the email is lower-cased, then found on the administrator's login (pins handler:email-registered-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "AHMED@gmail.com",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-tenant-not-found",
+      "covers": [],
+      "why": "the Tenant is soft-deleted by a setup edit on both arms (pins handler:not-found-404, bindings.ts)",
+      "setup": [
+        {
+          "model": "Tenant",
+          "where": {
+            "displayName": "Mustafe Abdi Nur"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Mustafe Abdi Nur"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.m.gone@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-tenant-outside-scope",
+      "covers": [],
+      "why": "a Tenant leased only in Bakara Plaza, outside hassan's assignments: found, then refused 403 (SECURITY #26; pins handler:tenant-outside-scope-403, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Bashir Mohamed Yusuf"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.m.outside@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "BUILDING_ACCESS_DENIED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-not-an-email",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "not-an-email",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [
+        "validation:name:missing"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "email": "p2-16.x@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-too-short",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "why": "trimmed, then shorter than 1",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "   ",
+            "email": "p2-16.x@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-missing",
+      "covers": [
+        "validation:email:missing"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-password-missing",
+      "covers": [
+        "validation:password:missing"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16",
+            "email": "p2-16.x@hamarhomes.test"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-password-too-short",
+      "covers": [
+        "validation:password:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.x@hamarhomes.test",
+            "password": "seven77"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-wrong-type",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": 5,
+            "email": "p2-16.x@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-wrong-type",
+      "covers": [
+        "validation:email:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": 5,
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-password-wrong-type",
+      "covers": [
+        "validation:password:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.x@hamarhomes.test",
+            "password": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-phone-wrong-type",
+      "covers": [
+        "validation:phone:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.x@hamarhomes.test",
+            "password": "p2-16-password",
+            "phone": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-no-building",
+      "covers": [],
+      "why": "requireManagerScope: sahra's one StaffAssignment (Bakara Plaza) is made inactive on both arms, so the guard answers 403 MANAGER_NO_BUILDING (pins guard:manager-scope:MANAGER_NO_BUILDING, bindings.ts)",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-building-not-found",
+      "covers": [],
+      "why": "requireManagerScope: sahra's one assigned Building is soft-deleted on both arms, so the guard finds none and answers 404 BUILDING_NOT_FOUND (pins guard:manager-scope:BUILDING_NOT_FOUND, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Bakara Plaza"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants/:tenantId/create-user",
+          "params": {
+            "tenantId": {
+              "model": "Tenant",
+              "where": {
+                "displayName": "Abdullahi Ismail Aden"
+              }
+            }
+          },
+          "body": {
+            "name": "P2-16 Portal",
+            "email": "p2-16.guarded@hamarhomes.test",
+            "password": "p2-16-password"
+          },
+          "expect": {
+            "status": 404,
+            "code": "BUILDING_NOT_FOUND"
+          }
+        }
+      ]
+    }
+  ]
+}
