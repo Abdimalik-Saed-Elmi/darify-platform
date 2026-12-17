@@ -192,3 +192,30 @@ describe("the write comparator's judge", () => {
     expect(refused.verdict).toBe("FAIL");
   });
 });
+
+describe("#204 R10: a link list (a MongoDB scalar list PostgreSQL keeps as a join table) is compared as a set", () => {
+  const CO2 = { mongo: "6afd5935cb73743928a01de3", postgres: "aaaacompanyderived0000002" };
+  const LINKED: Record<string, ModelShape> = { ...SHAPES, Facility: { ...SHAPES.Facility, fields: { ...SHAPES.Facility.fields, mongo: [...SHAPES.Facility.fields.mongo, "companyIds"] }, linkLists: ["companyIds"] } };
+  const run = (mongoList: string[], pgList: string[], shapes = LINKED) => {
+    const o = { mongo: arm("mongo", { facility: { companyIds: mongoList } }), postgres: arm("postgres", { facility: { companyIds: pgList } }) };
+    // the responses carry no list: only the row is under test
+    for (const side of ["mongo", "postgres"] as const) (o[side].responses[0].body as { data: Row }).data.companyIds = undefined;
+    const ids = idsFor(o);
+    ids.mongo.set(CO2.mongo, fixtureName("Company", CO2.mongo));
+    ids.postgres.set(CO2.postgres, fixtureName("Company", CO2.mongo));
+    return judgeScenario(spec(), o, ids, shapes, DECLARED);
+  };
+  it("the same set in each arm's own id order passes; without R10 the order alone would fail", () => {
+    // MongoDB holds them as written; PostgreSQL reads them in its own id order - the two orders differ.
+    expect(run([CO.mongo, CO2.mongo], [CO2.postgres, CO.postgres]).verdict).toBe("PASS");
+    expect(run([CO.mongo, CO2.mongo], [CO2.postgres, CO.postgres], SHAPES).verdict).toBe("FAIL");
+    expect(run([], []).verdict).toBe("PASS");
+  });
+  it("one extra company on one arm fails, named on the list", () => {
+    const j = run([CO.mongo], [CO2.postgres, CO.postgres]);
+    expect(j.verdict).toBe("FAIL");
+    expect(j.differences.some((d) => d.where.endsWith(".companyIds"))).toBe(true);
+    expect(run([CO.mongo, CO2.mongo], [CO.postgres]).verdict).toBe("FAIL");
+    expect(run([], [CO.postgres]).verdict).toBe("FAIL");
+  });
+});
