@@ -66,3 +66,37 @@ HANDOVER TEST: apps/api/src/gateway/tenants-handover.test.ts, recording src/gate
 READ LANES: scripts/postgres-boot/lanes/m2-tenancy-people-rest.ts mounts Tenant.Routes.ts and TenantDocuments.Routes.ts
   for the M2 read comparison (admin GET /tenants, /tenants/:tenantId; manager the same under ruling #25(a)). The port
   claims those reads as `ported` there, as #106 / #108 did for theirs.
+
+PORT (branch p2/203-tenants, from origin/main 11d58418 after #202 (F3) merged, with the pin branch merged in):
+  src/areas/pm/tenants: TenantController.ts and TenantDocumentController.ts MOVED UNCHANGED (git mv) to the area's
+  infrastructure (tenant-handlers.ts, tenant-document-handlers.ts). The Nest controller is given the nine handlers by
+  token (application/tenants.ts) and never imports infrastructure (ADR-057 layer rule). Why moved and not re-split
+  into ports: Phase 2 preserves behaviour byte for byte, and these handlers write the response themselves in check
+  orders the handover recording pins (and getTenant reads money aggregates that Phase 3 owns); moving them unchanged
+  makes the port a relocation, with nothing re-typed to drift. Splitting them is Phase 3's, with the money.
+  src/routes/nest/binders/tenants.ts is the first APPENDED_BINDERS entry (F3's split): admin guards + the pm gate of
+  the mount each route came through; manager guards alone; the documents POST + companyDocumentsUpload +
+  validateUploadedFileContent; an undecodable :tenantId meets the guards alone on /documents (the mount decoded it)
+  and the guards + the /tenants pm gate elsewhere (the router decoded it).
+  Re-pointed in the same change: the golden master's createTenant (scripts/golden-master/handlers/tenants.ts ->
+  tenant-screens.ts, the Nest controller, as #108's unit-screens.ts), the tests and probe that imported the handlers,
+  the user-email write-site register, the lane m2-tenancy-people-rest (the six reads claimed as `ported`),
+  gateway-fall-through (18 routes).
+
+GATES AT THE PORT HEAD c28b7d62 (gates/port/, each verdict from its exit file or JSON):
+  tsc --noEmit 0; tsc -p scripts/postgres-boot/tsconfig.lanes.json 0; tsc -p scripts/golden-master/tsconfig.json 0.
+  tsc -p scripts/tsconfig.scripts.json 2 - not a CI gate; its errors are the existing kind across scripts/m2,
+  objectid-sweep and every slice's bindings (an optional-spread union passed as Record<string, string>); the four in
+  tenantBindings are that same kind.
+  targeted vitest (targeted.vitest.json): success true, 279 passed, 0 failed - the handover REPLAY at head, gateway
+  fall-through, src/architecture, the moved handler test, the three manager-scope suites, ported-claims.
+  core-writes gate: PASS, 7 registrations, byteIdentical true, problems []. route-inventory: 865 registrations, reads
+  452 (unchanged). reach: FAIL stale before --write (expected), PASS after.
+  The full suite and the golden master (both engines) are CI's: the PR's green run is the proof (owner, 16 Dec).
+
+WRITE COMPARATOR, THE ONE RUN OF RECORD (reports/, RUNS=1, PIN_SHA=d8c69efc): pin d8c69efc (Express on MongoDB) vs
+  head c28b7d62 (NestJS on PostgreSQL), both trees clean (each report's `trees`). 12 of 12 lanes PASS, exit 0 each,
+  coverage missing [] on every lane (reports/verdicts.json; reports/<lane>/run1/report-run1.json). 398 scenarios.
+  (A first invocation without PIN_SHA was refused by as-run.sh before any lane ran - "pin is not the stated pin" -
+  and left nothing but its exit file, which was removed.)
+  Scratch database: p202_p216_w203 (run-lane.sh's frozen prefix rule), dropped by each lane.
