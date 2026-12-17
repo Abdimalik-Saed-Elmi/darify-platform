@@ -36,7 +36,7 @@ vi.mock("@/lib/audit-log-writer", () => ({ createAuditLog: async () => undefined
 
 import type { Request, Response } from "express";
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { createTenant } from "@/controller/admin/tenant/TenantController";
+import { createTenant } from "@/areas/pm/tenants/infrastructure/tenant-handlers";
 
 const C = "665f0000000000000000c001";
 const STAFF = { id: "665f0000000000000000a001", role: "ADMIN", companyId: C, name: "Ayan", email: "a@x.test" };

@@ -10,7 +10,7 @@ import { UNIT_HANDOVER_PORTS } from "@/routes/admin/unit/UnitHandover.Routes";
 import { PersonDirectoryRuleError, recordPerson, searchPersons, readPerson } from "@/areas/core/person-directory.service";
 import type { Request, Response } from "express";
 import { deleteOwner } from "@/controller/admin/owner/OwnerController";
-import { deleteTenant } from "@/controller/admin/tenant/TenantController";
+import { deleteTenant } from "@/areas/pm/tenants/infrastructure/tenant-handlers";
 import { giveOwnerLogin, OwnerLoginRuleError } from "./owner-login.service";
 
 // The handover's pm listener and the books ports read the app client; here it is this file's own.

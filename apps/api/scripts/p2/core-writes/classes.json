@@ -640,23 +640,11 @@
   },
   "routes": {
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
-    "DELETE /api/v1/admin/tenants/:tenantId": "TN6",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
-    "DELETE /api/v1/manager/tenants/:tenantId": "TN6",
-    "POST /api/v1/admin/tenants": "TN1",
-    "POST /api/v1/admin/tenants/:tenantId/create-user": "TN3",
-    "POST /api/v1/admin/tenants/:tenantId/documents": "TN5",
-    "POST /api/v1/admin/tenants/import": "TN2",
     "POST /api/v1/admin/units/:unitId/handover": "H1",
     "POST /api/v1/admin/units/:unitId/ownerships": "O1",
-    "POST /api/v1/manager/tenants": "TN1",
-    "POST /api/v1/manager/tenants/:tenantId/create-user": "TN3",
-    "POST /api/v1/manager/tenants/:tenantId/documents": "TN5",
-    "POST /api/v1/manager/tenants/import": "TN2",
     "POST /api/v1/manager/units/:unitId/ownerships": "O1",
     "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/admin/tenants/:tenantId": "TN4",
-    "PUT /api/v1/manager/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/manager/tenants/:tenantId": "TN4"
+    "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
   }
 }

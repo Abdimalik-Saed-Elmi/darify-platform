@@ -40,8 +40,6 @@ import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
-import tenantRoutes from "@/routes/admin/tenant/Tenant.Routes";
-import tenantDocumentsRoutes from "@/routes/admin/tenant/TenantDocuments.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
@@ -87,12 +85,10 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // served by NestJS now (src/areas/sales/title-chain). The router stays walked: the two holds that decide whether a sale
   // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
   ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
-  // #203 (P2-16, plan 03 slice 5): pm's tenants, on both mounts - the tenant router (create, import, a portal login,
-  // edit, delete) and the documents router (an upload, multipart). Their twelve writes are module writes, so their
-  // observed model sets are pinned here before they leave Express (TN1-TN6, observe.ts set "tenants"). The leases under
-  // a Tenant (/tenants/:tenantId/leases) are money and are not on these routers: the neighbour net lists them.
-  ["routes/admin/tenant/Tenant.Routes.ts#default", tenantRoutes],
-  ["routes/admin/tenant/TenantDocuments.Routes.ts#default", tenantDocumentsRoutes],
+  // #203 (P2-16, plan 03 slice 5): pm's tenant routers (Tenant.Routes.ts, TenantDocuments.Routes.ts) are deleted - every
+  // /tenants and /tenants/:tenantId/documents route, on both mounts, is served by NestJS (src/areas/pm/tenants). Their
+  // twelve writes were walked here at the pin, and observations.json keeps what each was observed to change (TN1-TN6).
+  // The leases under a Tenant (/tenants/:tenantId/leases) are money and stay on Express: the neighbour net lists them.
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
