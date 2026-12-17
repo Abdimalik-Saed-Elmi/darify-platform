@@ -1,0 +1,317 @@
+name: Write comparator (manual)
+
+# The P2/P3 write comparator's run of record on GitHub's hosted runners, one runner per lane, instead of on the
+# one 16 GB PC (owner approval, 17 Dec 2026: "yes add the comparator job to CI"). Manual only: workflow_dispatch.
+#
+# Each lane job checks out the PIN and the HEAD as two worktrees, installs both, generates both Prisma clients, and
+# runs the slice's OWN as-run.sh (docs/docs/findings/<slice>/as-run.sh in the HEAD tree) with ONLY=<lane> and
+# RUNS=<runs>, exactly as a worker runs it on the PC. The frozen comparator (run-lane.sh, run.ts, judge.ts,
+# serve-arm.ts) is not changed: two shims stand in for the Windows tools it calls (powershell.exe -> pwsh,
+# cygpath -> the path unchanged), mongod is MongoDB's own 8.2 build (the PC's version), PostgreSQL 16 is a container
+# named sukaan-pg (the name the scripts `docker exec` into), and the shared fixture sukaan_b23_test is restored onto
+# a mongod on 127.0.0.1:27017 from its EJSON dump and checked against its committed sha256 per collection.
+#
+# The aggregate job writes summary.json from the comparator's own JSON reports, the lanes' as-run.sh exit codes and
+# a byte compare of run 1 and run 2; it never reads human output. It exits non-zero if any lane fails.
+#
+# How to start it, fetch the artifacts and commit them as a slice's evidence: docs/docs/plans/phase-3/ci-comparator.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pin:
+        description: "PIN: a commit or tag (Express on MongoDB, arm A, and the comparator's own scripts)"
+        required: true
+        type: string
+      head:
+        description: "HEAD: a commit (NestJS on PostgreSQL, arm B, and the slice's as-run.sh)"
+        required: true
+        type: string
+      slice:
+        description: "The findings directory name, e.g. P2-16-tenants (docs/docs/findings/<slice>/as-run.sh)"
+        required: true
+        type: string
+      lanes:
+        description: 'A JSON list of the as-run.sh slugs, e.g. ["admin-post","manager-put"], or all'
+        required: true
+        default: all
+        type: string
+      runs:
+        description: "Runs per lane (RUNS for as-run.sh; 2 = run 1, run 2 from nothing, and cmp)"
+        required: true
+        default: "2"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  PNPM_VERSION: "9.15.4"
+  # The PC's mongod is 8.2.5 (mongod.exe --version). MongoDB's own build, from MongoDB's CDN, checked against
+  # MongoDB's published sha256: no Docker Hub pull on the lane's critical path.
+  MONGOD_VERSION: "8.2.5"
+
+jobs:
+  plan:
+    name: Plan - resolve the pin and head, list the lanes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      pin: ${{ steps.resolve.outputs.pin }}
+      head: ${{ steps.resolve.outputs.head }}
+      lanes: ${{ steps.lanes.outputs.lanes }}
+    steps:
+      - name: Check out the whole history (every branch and tag)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve the pin and the head to commits, and check the slice
+        id: resolve
+        env:
+          PIN: ${{ inputs.pin }}
+          HEAD: ${{ inputs.head }}
+          SLICE: ${{ inputs.slice }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          set -euo pipefail
+          case "$SLICE" in *[!A-Za-z0-9._-]*|"") echo "::error::slice '$SLICE' is not a findings directory name"; exit 2 ;; esac
+          case "$RUNS" in 1|2) ;; *) echo "::error::runs must be 1 or 2 (as-run.sh knows no other), not '$RUNS'"; exit 2 ;; esac
+          pin="$(git rev-parse --verify --quiet "${PIN}^{commit}")" || { echo "::error::pin '$PIN' is not a commit here"; exit 2; }
+          head="$(git rev-parse --verify --quiet "${HEAD}^{commit}")" || { echo "::error::head '$HEAD' is not a commit here"; exit 2; }
+          git cat-file -e "$head:docs/docs/findings/$SLICE/as-run.sh" || { echo "::error::the head has no docs/docs/findings/$SLICE/as-run.sh"; exit 2; }
+          echo "pin=$pin" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "pin $PIN = $pin; head $HEAD = $head; slice $SLICE; runs $RUNS"
+
+      - name: List the lanes
+        id: lanes
+        env:
+          LANES_IN: ${{ inputs.lanes }}
+          SLICE: ${{ inputs.slice }}
+          PIN_SHA: ${{ steps.resolve.outputs.pin }}
+          HEAD_SHA: ${{ steps.resolve.outputs.head }}
+        run: |
+          set -euo pipefail
+          if [ "$LANES_IN" = all ]; then
+            # "all" = every slug the slice's as-run.sh passes to one_route. as-run.sh is run with ONLY naming no lane,
+            # so every one_route returns before it starts anything, under `bash -x`; the slugs are the first argument
+            # of each traced one_route call. DRY=1 skips the pin check, SKIP_JUDGE=1 the judge (nothing to judge).
+            git worktree add --detach "$RUNNER_TEMP/pin" "$PIN_SHA" > /dev/null
+            git worktree add --detach "$RUNNER_TEMP/head" "$HEAD_SHA" > /dev/null
+            mkdir -p "$RUNNER_TEMP/list-out"
+            chmod +x .github/write-comparator/shims/*
+            PATH="$PWD/.github/write-comparator/shims:$PATH" ONLY=__cicmp_no_lane__ DRY=1 SKIP_JUDGE=1 \
+              bash -x "$RUNNER_TEMP/head/docs/docs/findings/$SLICE/as-run.sh" "$RUNNER_TEMP/pin" "$RUNNER_TEMP/head" \
+              "$RUNNER_TEMP/list-out" "$RUNNER_TEMP/list-db" > /dev/null 2> "$RUNNER_TEMP/trace.txt" \
+              || { tail -20 "$RUNNER_TEMP/trace.txt"; echo "::error::as-run.sh did not list its lanes; pass lanes as a JSON list"; exit 2; }
+            grep -E '^\+ one_route ' "$RUNNER_TEMP/trace.txt" | awk '{print $3}' > "$RUNNER_TEMP/lanes.txt" || true
+            lanes="$(jq -R . < "$RUNNER_TEMP/lanes.txt" | jq -cs 'unique')"
+          else
+            lanes="$(printf '%s' "$LANES_IN" | jq -c 'if type == "array" and length > 0 and all(type == "string") then unique else error("not a JSON list of strings") end')" \
+              || { echo "::error::lanes must be all or a non-empty JSON list of strings"; exit 2; }
+          fi
+          printf '%s' "$lanes" | jq -e 'length > 0 and all(test("^[A-Za-z0-9._-]+$"))' > /dev/null \
+            || { echo "::error::no lane, or a lane name that is not a slug: $lanes"; exit 2; }
+          echo "lanes=$lanes" >> "$GITHUB_OUTPUT"
+          echo "lanes: $lanes"
+
+  lane:
+    name: Lane ${{ matrix.lane }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    # A money lane on the PC took up to 5 hours for its two runs; a hosted job may run 6.
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
+    env:
+      PIN_SHA: ${{ needs.plan.outputs.pin }}
+      HEAD_SHA: ${{ needs.plan.outputs.head }}
+      SLICE: ${{ inputs.slice }}
+      RUNS: ${{ inputs.runs }}
+      LANE: ${{ matrix.lane }}
+    steps:
+      - name: Check out the whole history (every branch and tag)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The pin and the head as two worktrees
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cmp"
+          git worktree add --detach "$RUNNER_TEMP/cmp/pin" "$PIN_SHA"
+          git worktree add --detach "$RUNNER_TEMP/cmp/head" "$HEAD_SHA"
+          echo "pin $(git -C "$RUNNER_TEMP/cmp/pin" rev-parse HEAD)"
+          echo "head $(git -C "$RUNNER_TEMP/cmp/head" rev-parse HEAD)"
+
+      - name: Install pnpm ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Install Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install both trees and generate both Prisma clients in each
+        run: |
+          set -euo pipefail
+          for t in pin head; do
+            echo "::group::$t"
+            ( cd "$RUNNER_TEMP/cmp/$t"
+              pnpm install --frozen-lockfile
+              pnpm --filter ./apps/api exec prisma generate
+              pnpm --filter ./apps/api exec prisma generate --schema prisma/schema.postgres.prisma )
+            echo "::endgroup::"
+          done
+
+      - name: The Windows tools' stand-ins, and MongoDB ${{ env.MONGOD_VERSION }}
+        run: |
+          set -euo pipefail
+          chmod +x .github/write-comparator/shims/*
+          echo "$GITHUB_WORKSPACE/.github/write-comparator/shims" >> "$GITHUB_PATH"
+          pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+          tgz="mongodb-linux-x86_64-ubuntu2404-$MONGOD_VERSION.tgz"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "$tgz" "https://fastdl.mongodb.org/linux/$tgz"
+          curl -fsSL --retry 3 -o "$tgz.sha256" "https://fastdl.mongodb.org/linux/$tgz.sha256"
+          sha256sum -c "$tgz.sha256"
+          tar -xzf "$tgz"
+          echo "P2_MONGOD=$RUNNER_TEMP/${tgz%.tgz}/bin/mongod" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/${tgz%.tgz}/bin/mongod" --version | head -1
+
+      - name: PostgreSQL 16 as the container sukaan-pg on 127.0.0.1:5432
+        run: |
+          set -euo pipefail
+          # Not a `services:` container: the slices' scripts `docker exec sukaan-pg`, and a service container's name
+          # cannot be chosen. The same image ci.yml uses, the same user and password the scripts use.
+          docker run -d --name sukaan-pg -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_USER=sukaan -e POSTGRES_PASSWORD=sukaan -e POSTGRES_DB=postgres postgres:16
+          for i in $(seq 1 60); do
+            if docker exec sukaan-pg pg_isready -U sukaan -d postgres > /dev/null 2>&1; then echo "postgres ready"; exit 0; fi
+            sleep 2
+          done
+          echo "::error::postgres never became ready"; exit 1
+
+      - name: The shared fixture sukaan_b23_test on 127.0.0.1:27017, checked by sha256
+        env:
+          FIXTURE_KEY: ${{ secrets.WRITE_CMP_FIXTURE_KEY }}
+        run: |
+          set -euo pipefail
+          F="$GITHUB_WORKSPACE/.github/write-comparator/fixture"
+          [ -f "$F/sukaan_b23_test.tar.gz.enc" ] || { echo "::error::no fixture: $F/sukaan_b23_test.tar.gz.enc is not committed (see ci-comparator.md)"; exit 2; }
+          [ -n "${FIXTURE_KEY:-}" ] || { echo "::error::no fixture key: the repository secret WRITE_CMP_FIXTURE_KEY is not set"; exit 2; }
+          mkdir -p "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/src-db"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:FIXTURE_KEY -in "$F/sukaan_b23_test.tar.gz.enc" \
+            | tar -xz -C "$RUNNER_TEMP/fixture"
+          # The source mongod: standalone, as the PC's 27017 is, on its own dbpath; started in the background for the
+          # whole job (the runner stops it when the job ends).
+          "$P2_MONGOD" --port 27017 --dbpath "$RUNNER_TEMP/src-db" --bind_ip 127.0.0.1 \
+            --logpath "$RUNNER_TEMP/src-mongod.log" --fork
+          cd "$RUNNER_TEMP/cmp/head/apps/api"
+          SUKAAN_BACKFILL_ALLOW_SHARED=yes node scripts/m2/ejson-backup-database.mjs --restore \
+            mongodb://127.0.0.1:27017 sukaan_b23_test "$RUNNER_TEMP/fixture/sukaan_b23_test"
+          node scripts/m2/sha256-collections.mjs mongodb://127.0.0.1:27017 sukaan_b23_test "$RUNNER_TEMP/fixture-sha256.json"
+          # The restored fixture must be the PC's, collection for collection (sha256-collections.mjs on the PC).
+          jq -S .collection "$RUNNER_TEMP/fixture-sha256.json" > "$RUNNER_TEMP/got.json"
+          jq -S .collection "$F/sha256.json" > "$RUNNER_TEMP/want.json"
+          cmp "$RUNNER_TEMP/got.json" "$RUNNER_TEMP/want.json" || { diff "$RUNNER_TEMP/want.json" "$RUNNER_TEMP/got.json" | head -40; echo "::error::the restored fixture is not the PC's"; exit 1; }
+          echo "fixture restored: $(jq -r '.collections' "$RUNNER_TEMP/fixture-sha256.json") collections, every sha256 equal to the PC's"
+
+      - name: Run the lane (the verdict is as-run.sh's exit code, recorded in lane.json)
+        id: run
+        run: |
+          set -uo pipefail
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; t0="$(date +%s)"
+          ONLY="$LANE" RUNS="$RUNS" PIN_SHA="$PIN_SHA" SKIP_JUDGE=1 \
+            bash "$RUNNER_TEMP/cmp/head/docs/docs/findings/$SLICE/as-run.sh" \
+              "$RUNNER_TEMP/cmp/pin" "$RUNNER_TEMP/cmp/head" "$OUT" "$RUNNER_TEMP/cmp/db/$LANE" 2>&1 | tee "$OUT/as-run.log"
+          rc="${PIPESTATUS[0]}"
+          t1="$(date +%s)"
+          node -e '
+            const [out, lane, slice, pin, head, runs, rc, started, secs, run] = process.argv.slice(1);
+            require("fs").writeFileSync(out + "/lane.json", JSON.stringify({ lane, slice, pin, head, runs: Number(runs),
+              asRunExit: Number(rc), startedAt: started, seconds: Number(secs), run }, null, 2) + "\n");' \
+            "$OUT" "$LANE" "$SLICE" "$PIN_SHA" "$HEAD_SHA" "$RUNS" "$rc" "$started" "$((t1 - t0))" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          cp "$RUNNER_TEMP/fixture-sha256.json" "$OUT/fixture-sha256.json" 2> /dev/null || true
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "as-run.sh ONLY=$LANE RUNS=$RUNS: exit $rc in $((t1 - t0)) s"
+
+      - name: Upload the lane's reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lane-${{ matrix.lane }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: The lane's verdict
+        if: always()
+        env:
+          RC: ${{ steps.run.outputs.rc }}
+        run: |
+          [ "${RC:-}" = 0 ] || { echo "::error::lane $LANE: as-run.sh exit ${RC:-none}"; exit 1; }
+
+      - name: Stop mongod and postgres
+        if: always()
+        run: |
+          docker logs --tail 40 sukaan-pg 2>&1 || true
+          docker rm -f sukaan-pg || true
+          pkill -f "$RUNNER_TEMP/mongodb-linux" || true
+
+  summary:
+    name: Summary - one summary.json, non-zero if any lane failed
+    needs: [plan, lane]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the summary script
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/write-comparator
+
+      - name: Install Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download every lane's artifact
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lane-*
+          path: ${{ runner.temp }}/lanes
+
+      - name: Write summary.json (the verdict is its exit code)
+        env:
+          LANES: ${{ needs.plan.outputs.lanes }}
+          RUNS: ${{ inputs.runs }}
+          SLICE: ${{ inputs.slice }}
+          PIN_SHA: ${{ needs.plan.outputs.pin }}
+          HEAD_SHA: ${{ needs.plan.outputs.head }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/summary"
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            node .github/write-comparator/summary.mjs "$RUNNER_TEMP/lanes" "$RUNNER_TEMP/summary/summary.json"
+          rc=$?
+          jq '{verdict, slice, pin, head, runs, lanesPassed, lanesTotal, failedLanes}' "$RUNNER_TEMP/summary/summary.json" || true
+          exit "$rc"
+
+      - name: Upload summary.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: write-comparator-summary
+          path: ${{ runner.temp }}/summary/summary.json
+          if-no-files-found: error
+          retention-days: 30

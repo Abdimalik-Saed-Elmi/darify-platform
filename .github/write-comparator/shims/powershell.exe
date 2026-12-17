@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Linux stand-in for powershell.exe, for the write-comparator workflow only. run-lane.sh and the slices' as-run.sh
+# start every long-lived process (mongod, the two arms) with `Start-Process ... -PassThru; $p.Id` and stop it with
+# `Stop-Process -Id <pid>`, so each PID is recorded and stopped BY PID. PowerShell 7 (pwsh, preinstalled on the
+# hosted Ubuntu image) runs both commands as written; the frozen scripts stay unchanged.
+exec pwsh "$@"
