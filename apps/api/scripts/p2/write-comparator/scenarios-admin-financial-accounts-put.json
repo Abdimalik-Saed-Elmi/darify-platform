@@ -210,7 +210,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "accountUpdateSchema has no money field: the three are stripped, and only updatedAt moves",
+      "why": "accountUpdateSchema has no money field: the three are stripped, and only updatedAt moves - even on an account with no Opening Balance. A row no earlier 2xx scenario of this file wrote: a modified row's starting state is compared, and an earlier write leaves each arm its own updatedAt",
       "requests": [
         {
           "actor": "admin",
@@ -220,7 +220,7 @@
             "accountId": {
               "model": "Account",
               "where": {
-                "name": "Salaam Bank"
+                "name": "M01 Legacy M"
               }
             }
           },
