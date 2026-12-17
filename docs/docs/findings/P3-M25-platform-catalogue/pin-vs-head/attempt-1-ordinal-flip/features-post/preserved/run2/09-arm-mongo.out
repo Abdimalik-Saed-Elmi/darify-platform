@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ed667241012f8ee30c24e6e7732a1d69f65cff48 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] POST /api/v1/global/plans/features 201 106.512ms
+[12:00:00 PM] POST /api/v1/global/plans/features 201 19.715ms
+[12:00:00 PM] POST /api/v1/global/plans/features 201 51.252ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 9.038ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 9.738ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 11.298ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 19.846ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 14.229ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 12.115ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 8.572ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 9.262ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 9.860ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 12.951ms
+[12:00:00 PM] POST /api/v1/global/plans/features 400 11.936ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 0.872ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 1.452ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 2.567ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.773ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 0.705ms
+[12:00:00 PM] POST /api/v1/global/plans/features 401 3.615ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 5.614ms
+[12:00:00 PM] POST /api/v1/global/plans/features 500 2.091ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 19.173ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 15.454ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 14.598ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 14.236ms
+[12:00:00 PM] POST /api/v1/global/plans/features 403 22.716ms

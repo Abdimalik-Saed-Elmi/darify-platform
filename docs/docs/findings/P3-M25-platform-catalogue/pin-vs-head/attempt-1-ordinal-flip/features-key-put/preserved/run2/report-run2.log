@@ -1,0 +1,17 @@
+PASS an-array-body-is-read-as-an-empty-body  200/200 identical  delta {"SubscriptionFeatureDefinition":{"inserted":["SubscriptionFeatureDefinition{featureKey=\"SubscriptionFeatureDefinition:6afd58da6fda605c2360ae31\"}"],"deleted":[],"modified":[]}}
+PASS refuse-label-wrong-type  400/400 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-label-too-short  400/400 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-sortOrder-wrong-type  400/400 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-admin  403/403 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"SubscriptionFeatureDefinition":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (16 scenario(s), 0 failed, coverage missing: none) -> exit 0

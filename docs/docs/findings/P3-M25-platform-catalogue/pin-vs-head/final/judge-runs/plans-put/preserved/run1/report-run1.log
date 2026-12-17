@@ -1,0 +1,26 @@
+PASS rename-a-plan  200/200 identical; 200/200 identical; 400/400 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":["SubscriptionPlan:6afd58da6fda605c2360ae46"]}}
+PASS reorder-with-a-string-keeping-its-own-name  200/200 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":["SubscriptionPlan:6afd58da6fda605c2360ae35"]}}
+PASS take-off-sale  200/200 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":["SubscriptionPlan:6afd58db6fda605c2360ae57"]}}
+PASS put-back-on-sale  200/200 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":["SubscriptionPlan:6b03299f616ad62493fb78e2"]}}
+PASS an-empty-body-writes-nothing  200/200 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-rename-to-a-taken-name  400/400 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-deleted-plan  404/404 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-name-over-a-hundred  400/400 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS an-array-body-is-read-as-an-empty-body  200/200 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-name-wrong-type  400/400 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-name-too-short  400/400 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-sortOrder-wrong-type  400/400 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-isActive-wrong-type  400/400 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-admin  403/403 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"SubscriptionPlan":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (25 scenario(s), 0 failed, coverage missing: none) -> exit 0

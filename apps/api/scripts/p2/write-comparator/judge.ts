@@ -28,6 +28,9 @@
  *      a committed register names them (translation-added.json, checked by run.ts against both DMMFs);
  *      a row the run CREATED must carry legacyId = NULL and a MODIFIED row must keep its legacyId.
  *   R7 RESPONSE HEADERS         compared, except the register HEADERS_NOT_COMPARED below.
+ *   R10 LINK LISTS (#204)       A MongoDB scalar list that PostgreSQL keeps as a join table (the seam's
+ *      LINK_LISTS) is compared as a SET of id names: run.ts folds the join rows into their owner row on
+ *      PostgreSQL (and into its hash), and the two lists are compared in canonical order, length included.
  *   Nothing else is masked. Every other field of every inserted, modified or deleted row of the declared
  *   set is compared, whether or not any response returns it.
  */
@@ -47,6 +50,8 @@ export type ModelShape = {
   clockFields: string[];
   /** R6: fields only the PostgreSQL client has. */
   translationAdded: string[];
+  /** R10 (#204): MongoDB scalar lists PostgreSQL keeps as a join table (LINK_LISTS), compared as sets. */
+  linkLists?: string[];
 };
 
 export type ArmDelta = {
@@ -135,12 +140,15 @@ export function canon(v: unknown, ids: IdNames, clocks: Map<string, string> = ne
  * Name every row the run created by its model's natural key. A key column that holds the raw id of
  * another new row waits until that row is named (an AuditLog's entityId names the Facility it audits),
  * so the names are resolved to a fixpoint. Two new rows of one model with one key are told apart by
- * the sha of their canonical content, never by creation order, and the collision is returned.
+ * the sha of their canonical content, never by creation order, and the collision is returned. R11 (#204):
+ * that sha leaves out the model's clock columns (clockFields) - a database clock differs run to run, so
+ * hashing it ordered two rows sharing a key (a deleted code and its live reuse) at random between runs.
  */
 export function nameNewRows(
   inserted: Record<string, Row[]>,
   naturalKeys: Record<string, string[]>,
   ids: IdNames,
+  clockFields: Record<string, string[]> = {},
 ): { unnamed: string[]; collisions: string[] } {
   const pending: Array<{ model: string; row: Row }> = [];
   for (const [model, rows] of Object.entries(inserted)) for (const row of rows) pending.push({ model, row });
@@ -160,15 +168,16 @@ export function nameNewRows(
       ready.push({ model, row, key });
       pending.splice(i, 1);
     }
-    const byKey = new Map<string, Array<{ row: Row }>>();
-    for (const r of ready) byKey.set(r.key, [...(byKey.get(r.key) ?? []), { row: r.row }]);
+    const byKey = new Map<string, Array<{ model: string; row: Row }>>();
+    for (const r of ready) byKey.set(r.key, [...(byKey.get(r.key) ?? []), { model: r.model, row: r.row }]);
     for (const [key, rows] of byKey) {
       if (rows.length === 1) {
         ids.set(String(rows[0].row.id), key);
       } else {
         collisions.push(key);
         const withSha = rows.map((r) => {
-          const { id: _id, ...rest } = r.row;
+          const clock = new Set(clockFields[r.model] ?? []);
+          const rest = Object.fromEntries(Object.entries(r.row).filter(([k]) => k !== "id" && !clock.has(k)));
           return { r, sha: sha256(stableJson(canon(rest, ids))) };
         });
         withSha.sort((a, b) => (a.sha < b.sha ? -1 : a.sha > b.sha ? 1 : 0));
@@ -232,6 +241,18 @@ function diffDeep(a: unknown, b: unknown, path: string, out: Array<{ path: strin
     return;
   }
   out.push({ path, a, b });
+}
+
+/**
+ * R10 (#204): a link list (a MongoDB scalar list PostgreSQL keeps as a join table) is a set: compared in the order of
+ * its canonical values (id names), since neither arm's raw id order means anything. Its length still counts.
+ */
+function linkOrder(row: Record<string, unknown>, shape: ModelShape): Record<string, unknown> {
+  for (const f of shape.linkLists ?? []) {
+    const v = row[f];
+    if (Array.isArray(v)) row[f] = [...v].sort((x, y) => (JSON.stringify(x) < JSON.stringify(y) ? -1 : JSON.stringify(x) > JSON.stringify(y) ? 1 : 0));
+  }
+  return row;
 }
 
 /** R2: a row as compared - every compared field present, absent read as null. */
@@ -378,8 +399,8 @@ export function judgeScenario(
         }
         // The shape's fields AND any key either row carries that the shape does not name: nothing is dropped silently.
         const rowFields = [...new Set([...fields, ...Object.keys(ra.row), ...Object.keys(rb.row)])].filter((f) => !shape.translationAdded.includes(f)).sort();
-        const ca = comparedRow(ra.row, rowFields, ids.mongo, clocks.mongo.tokens);
-        const cb = comparedRow(rb.row, rowFields, ids.postgres, clocks.postgres.tokens);
+        const ca = linkOrder(comparedRow(ra.row, rowFields, ids.mongo, clocks.mongo.tokens), shape);
+        const cb = linkOrder(comparedRow(rb.row, rowFields, ids.postgres, clocks.postgres.tokens), shape);
         const rowDiffs: Array<{ path: string; a: unknown; b: unknown }> = [];
         for (const f of rowFields) diffDeep(ca[f], cb[f], f, rowDiffs);
         for (const d of rowDiffs) differences.push({ where: `row ${k}.${d.path}`, rule: `${kind} row content (R2 absent = null)`, mongo: d.a ?? null, postgres: d.b ?? null });
@@ -390,8 +411,8 @@ export function judgeScenario(
           differences.push({ where: `row ${k}.legacyId`, rule: "R6 a row the run created must carry legacyId = NULL", mongo: "(no such column)", postgres: rb.row.legacyId });
         }
         if (kind === "modified" && ra.before && rb.before) {
-          const pa = comparedRow(ra.before, rowFields, ids.mongo, new Map());
-          const pb = comparedRow(rb.before, rowFields, ids.postgres, new Map());
+          const pa = linkOrder(comparedRow(ra.before, rowFields, ids.mongo, new Map()), shape);
+          const pb = linkOrder(comparedRow(rb.before, rowFields, ids.postgres, new Map()), shape);
           const beforeDiffs: Array<{ path: string; a: unknown; b: unknown }> = [];
           for (const f of rowFields) diffDeep(pa[f], pb[f], f, beforeDiffs);
           for (const d of beforeDiffs) differences.push({ where: `row ${k} (before).${d.path}`, rule: "the starting state of a modified row", mongo: d.a ?? null, postgres: d.b ?? null });

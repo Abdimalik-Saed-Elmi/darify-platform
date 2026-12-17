@@ -1,0 +1,4 @@
+NOTICE:  database "p202_m25pg" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+DROP DATABASE

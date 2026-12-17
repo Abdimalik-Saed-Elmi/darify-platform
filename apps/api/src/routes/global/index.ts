@@ -34,10 +34,8 @@ import auditRoutes from "./auditRoutes";
 import platformAlarmRoutes from "./alarmRoutes";
 import notificationRoutes from "./notificationRoutes";
 import globalReportRoutes from "./report/Report.Routes";
-import plansRoutes from "./plansRoutes";
 import billingRoutes from "./billingRoutes";
 import paymentsRoutes from "./paymentsRoutes";
-import promoCodesRoutes from "./promoCodesRoutes";
 // ----- brief 9 SW -----
 import entitlementRoutes from "./entitlementRoutes";
 // ----- end brief 9 SW -----
@@ -85,12 +83,12 @@ globalRoutes.use("/audit-logs", auditRoutes);
 globalRoutes.use("/alarms", platformAlarmRoutes);
 globalRoutes.use("/notifications", notificationRoutes);
 globalRoutes.use("/reports", globalReportRoutes);
-globalRoutes.use("/plans", plansRoutes);
+// #204: /plans and /promo-codes - the plan catalogue and the promo codes - are served by NestJS
+// (src/areas/billing/catalogue), behind this same chain.
 // Item 3 (the owner, PLATFORM.md section 2): what we gave one company on top of its plan. #153: /selling - the
 // company overrides and the bill - is served by NestJS (src/areas/billing/overrides), behind this same chain.
 globalRoutes.use("/companies", billingRoutes);
 globalRoutes.use("/payments", paymentsRoutes);
-globalRoutes.use("/promo-codes", promoCodesRoutes);
 // ----- brief 9 SW ----- platform staff hold the Module switches (ADR-027, ADR-043)
 globalRoutes.use("/entitlements", entitlementRoutes);
 // ----- end brief 9 SW -----

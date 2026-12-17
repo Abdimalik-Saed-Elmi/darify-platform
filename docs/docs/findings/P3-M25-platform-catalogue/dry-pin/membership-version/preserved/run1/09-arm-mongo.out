@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 868be4081c6d38838f02bb62403a6b4afdf6f506 DIRTY (1 path(s):  M apps/api/scripts/p2/write-comparator/bindings.ts)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 404 74.075ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 400 15.161ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 400 9.873ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 400 7.815ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 400 7.813ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 400 16.621ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 400 10.609ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 400 15.264ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 400 12.466ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 401 1.188ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 401 3.075ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 401 3.228ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.906ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 401 1.581ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 401 11.350ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 403 7.884ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 500 3.509ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 403 25.293ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 403 344.099ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 403 30.661ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 403 23.903ms
+[12:00:00 PM] PUT /api/v1/global/plans/memberships/6afd5935cb73743928a01de3/version 403 47.581ms

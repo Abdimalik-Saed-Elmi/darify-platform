@@ -1,0 +1,21 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 843212bab25b7714cabc36d76d785c2534697430 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 200 182.302ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 400 12.174ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 400 14.450ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 400 23.198ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 401 1.716ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 401 3.532ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 401 3.709ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.809ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 401 2.168ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 401 6.186ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 403 7.119ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 500 5.123ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 403 23.433ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 403 15.273ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 403 16.050ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 403 16.776ms
+[12:00:00 PM] PUT /api/v1/global/plans/features/6afd58da6fda605c2360ae31 403 14.732ms

@@ -85,6 +85,10 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // served by NestJS now (src/areas/sales/title-chain). The router stays walked: the two holds that decide whether a sale
   // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
   ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
+  // #204 (P3 M25, platform billing A - the catalogue): the plans and promo-codes routers of the GLOBAL mount
+  // (src/routes/global/plansRoutes.ts, promoCodesRoutes.ts) were walked here at the pin, and observations.json keeps
+  // what each of their fourteen writes was observed to change (PL1-PL10, PC1-PC4); both routers are deleted - every
+  // route of both is served by NestJS now (src/areas/billing/catalogue), as #153's `/selling`.
   // #203 (P2-16, plan 03 slice 5): pm's tenant routers (Tenant.Routes.ts, TenantDocuments.Routes.ts) are deleted - every
   // /tenants and /tenants/:tenantId/documents route, on both mounts, is served by NestJS (src/areas/pm/tenants). Their
   // twelve writes were walked here at the pin, and observations.json keeps what each was observed to change (TN1-TN6).
@@ -150,8 +154,8 @@ export const CARVED_OUT: Record<string, string> = {
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
 export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "tenants"];
 
-/** #153: the module's prefixes on the global mount, for the same neighbour net. */
-export const GLOBAL_MOUNT_SEGMENTS = ["selling"];
+/** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
+export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];
 
 /** A path under one of the module's mount prefixes, on any mount. */
 export const MODULE_PREFIX_RE = new RegExp(

@@ -17,9 +17,7 @@ import { getGlobalDashboardOverview } from "@/controller/global/dashboard/Dashbo
 import { getPlatformDashboard } from "@/controller/global/dashboard/PlatformDashboardController";
 import platformAlarmRoutes from "@/routes/global/alarmRoutes";
 import globalReportRoutes from "@/routes/global/report/Report.Routes";
-import plansRoutes from "@/routes/global/plansRoutes";
 import paymentsRoutes from "@/routes/global/paymentsRoutes";
-import promoCodesRoutes from "@/routes/global/promoCodesRoutes";
 import { getAdminPropertyDashboard } from "@/controller/admin/dashboard/DashboardController";
 import companyAlarmRoutes from "@/routes/admin/alarm/Alarm.Routes";
 import moduleAccessRoutes from "@/routes/admin/module-access/ModuleAccess.Routes";
@@ -32,7 +30,18 @@ import { registerBooksModulePorts } from "@/routes/books-module-ports";
  * #153: the two reads of global/selling are served by NestJS (src/areas/billing/overrides, through
  * src/routes/nest/ported-routes.ts); their Express router (src/routes/global/overridesRoutes.ts) is deleted.
  */
-export const ported = ["GET /api/v1/global/selling/:companyId/overrides", "GET /api/v1/global/selling/:companyId/billing"] as const;
+export const ported = [
+  "GET /api/v1/global/selling/:companyId/overrides",
+  "GET /api/v1/global/selling/:companyId/billing",
+  // #204: the six reads of global/plans and global/promo-codes (src/areas/billing/catalogue); their Express routers
+  // (plansRoutes.ts, promoCodesRoutes.ts) are deleted.
+  "GET /api/v1/global/plans",
+  "GET /api/v1/global/plans/for-sale",
+  "GET /api/v1/global/plans/features",
+  "GET /api/v1/global/plans/:id",
+  "GET /api/v1/global/promo-codes",
+  "GET /api/v1/global/promo-codes/:id/usages",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -71,10 +80,8 @@ export function mount(app: Express): void {
   global.use("/dashboard", globalDashboard);
   global.use("/alarms", platformAlarmRoutes);
   global.use("/reports", globalReportRoutes);
-  global.use("/plans", plansRoutes);
-  // #153: /selling is NestJS's now (`ported` above).
+  // #153: /selling is NestJS's now (`ported` above); #204: and /plans and /promo-codes.
   global.use("/payments", paymentsRoutes);
-  global.use("/promo-codes", promoCodesRoutes);
   global.use("/entitlements", globalEntitlementRoutes);
   app.use("/api/v1/global", global);
 

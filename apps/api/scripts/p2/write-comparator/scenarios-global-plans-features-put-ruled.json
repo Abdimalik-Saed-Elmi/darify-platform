@@ -1,0 +1,80 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/global/plans/:id/features",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action",
+      "description"
+    ],
+    "SubscriptionPlan": [
+      "name"
+    ],
+    "SubscriptionPlanVersion": [
+      "planId",
+      "version"
+    ],
+    "SubscriptionPlanFeature": [
+      "planId",
+      "featureKey"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "ruling-6-fk-feature-value-names-no-definition",
+      "covers": [],
+      "why": "OWNER RULING 6 (by analogy: FK), taken on the recommendation 17 Dec (RUN.md): a feature value naming no definition answers 400 on the new stack, nothing written. MongoDB: the plan's values are replaced by one naming no definition, 200. PostgreSQL: the foreign key refuses it, the transaction rolls back (the old values stay) and putPlanFeatures answers 500",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/global/plans/:id/features",
+          "params": {
+            "id": {
+              "model": "SubscriptionPlan",
+              "where": {
+                "name": "Professional"
+              }
+            }
+          },
+          "body": {
+            "features": [
+              {
+                "featureKey": "m25_no_such_feature",
+                "valueType": "TEXT",
+                "value": "x"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

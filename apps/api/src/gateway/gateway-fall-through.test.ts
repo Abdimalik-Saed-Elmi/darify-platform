@@ -376,6 +376,27 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "post /api/v1/global/selling/:companyId/overrides",
       "get /api/v1/global/selling/:companyId/billing",
       "post /api/v1/global/selling/overrides/:overrideId/revoke",
+      // #204: the platform catalogue - /global/plans and /global/promo-codes, in the controllers' order
+      "get /api/v1/global/plans",
+      "get /api/v1/global/plans/for-sale",
+      "post /api/v1/global/plans",
+      "get /api/v1/global/plans/features",
+      "post /api/v1/global/plans/features",
+      "put /api/v1/global/plans/features/:key",
+      "delete /api/v1/global/plans/features/:key",
+      "get /api/v1/global/plans/:id",
+      "put /api/v1/global/plans/:id",
+      "put /api/v1/global/plans/:id/pricing",
+      "post /api/v1/global/plans/:id/retire",
+      "post /api/v1/global/plans/:id/unretire",
+      "put /api/v1/global/plans/:id/features",
+      "put /api/v1/global/plans/memberships/:membershipId/version",
+      "get /api/v1/global/promo-codes",
+      "post /api/v1/global/promo-codes",
+      "put /api/v1/global/promo-codes/:id",
+      "delete /api/v1/global/promo-codes/:id",
+      "post /api/v1/global/promo-codes/:id/apply",
+      "get /api/v1/global/promo-codes/:id/usages",
     ].sort());
   });
 

@@ -1,0 +1,2 @@
+/c/dev/w-m25/docs/docs/findings/P3-M25-platform-catalogue/pin-vs-head/final/promo-post/ruled/run1/report-run1.json /c/dev/w-m25/docs/docs/findings/P3-M25-platform-catalogue/pin-vs-head/final/promo-post/ruled/run2/report-run2.json differ: byte 17298, line 529
+cmp ruled/run1/report-run1.json ruled/run2/report-run2.json -> exit 1

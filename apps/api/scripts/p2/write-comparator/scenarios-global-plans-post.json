@@ -1,0 +1,1177 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/global/plans",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action",
+      "description"
+    ],
+    "SubscriptionPlan": [
+      "name"
+    ],
+    "SubscriptionPlanVersion": [
+      "planId",
+      "version"
+    ],
+    "SubscriptionPlanFeature": [
+      "planId",
+      "featureKey"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "create-a-plan",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a plan and its version 1 at the same prices, read back; then the same name again is refused",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Growth",
+            "monthlyPrice": 149,
+            "setupPrice": 300,
+            "pricePerExtraBuilding": 25,
+            "maxBuildings": 3,
+            "maxStaffUsers": 8,
+            "sortOrder": 5,
+            "reason": "  M25 launch  "
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/plans/:id",
+          "params": {
+            "id": {
+              "model": "SubscriptionPlan",
+              "where": {
+                "name": "M25 Growth"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Growth",
+            "monthlyPrice": 1,
+            "setupPrice": 1,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400,
+            "code": "NAME_TAKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-with-features",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "feature values that name existing definitions are written with the plan (createMany), read back",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Featured",
+            "monthlyPrice": 59,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 2,
+            "features": [
+              {
+                "featureKey": "support",
+                "valueType": "TEXT",
+                "value": "Email"
+              },
+              {
+                "featureKey": "units",
+                "valueType": "UNLIMITED",
+                "value": "Unlimited"
+              }
+            ]
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "global",
+          "method": "GET",
+          "path": "/api/v1/global/plans/:id",
+          "params": {
+            "id": {
+              "model": "SubscriptionPlan",
+              "where": {
+                "name": "M25 Featured"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Featured",
+            "monthlyPrice": 1,
+            "setupPrice": 1,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400,
+            "code": "NAME_TAKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-numbers-as-strings",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "z.coerce on every number: strings are stored as numbers on both arms",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Strings",
+            "monthlyPrice": "75.5",
+            "setupPrice": "0",
+            "pricePerExtraBuilding": "12.25",
+            "maxBuildings": "2",
+            "maxStaffUsers": "-1",
+            "sortOrder": "11"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-defaults",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "no pricePerExtraBuilding (0), no sortOrder (the highest live order plus one), no reason (version 1's reason is 'New plan'); the name is trimmed; -1 is unlimited",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "  M25 Defaults  ",
+            "monthlyPrice": 20,
+            "setupPrice": 5,
+            "maxBuildings": -1,
+            "maxStaffUsers": -1
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-sub-cent-price",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "loose money input stays as it is in Phase 3 (batch 1 ruling 4): a price finer than a cent is stored as given on both arms",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Sub-cent",
+            "monthlyPrice": 10.005,
+            "setupPrice": 0.001,
+            "pricePerExtraBuilding": 33.335,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-zero-price",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Free",
+            "monthlyPrice": 0,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-taken",
+      "covers": [],
+      "why": "pins handler:name-taken-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "Enterprise",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400,
+            "code": "NAME_TAKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-of-a-retired-plan",
+      "covers": [],
+      "why": "a retired plan is not deleted: its name is still taken",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "Starter",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400,
+            "code": "NAME_TAKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-negative-price",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": -1,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-allowance-below-minus-one",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": -2,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-fractional-allowance",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1.5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-over-a-hundred",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-feature-value-type-unknown",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Bad Feature",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1,
+            "features": [
+              {
+                "featureKey": "support",
+                "valueType": "COLOUR",
+                "value": "x"
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-wrong-type",
+      "covers": [
+        "validation:name:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": 5,
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-missing",
+      "covers": [
+        "validation:name:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-too-short",
+      "covers": [
+        "validation:name:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "   ",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-monthlyPrice-wrong-type",
+      "covers": [
+        "validation:monthlyPrice:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": {},
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-monthlyPrice-missing",
+      "covers": [
+        "validation:monthlyPrice:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-setupPrice-wrong-type",
+      "covers": [
+        "validation:setupPrice:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": {},
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-setupPrice-missing",
+      "covers": [
+        "validation:setupPrice:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-pricePerExtraBuilding-wrong-type",
+      "covers": [
+        "validation:pricePerExtraBuilding:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1,
+            "pricePerExtraBuilding": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-maxBuildings-wrong-type",
+      "covers": [
+        "validation:maxBuildings:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": {},
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-maxBuildings-missing",
+      "covers": [
+        "validation:maxBuildings:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-maxStaffUsers-wrong-type",
+      "covers": [
+        "validation:maxStaffUsers:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-maxStaffUsers-missing",
+      "covers": [
+        "validation:maxStaffUsers:missing"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-sortOrder-wrong-type",
+      "covers": [
+        "validation:sortOrder:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1,
+            "sortOrder": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-reason-wrong-type",
+      "covers": [
+        "validation:reason:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1,
+            "reason": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-reason-too-short",
+      "covers": [
+        "validation:reason:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1,
+            "reason": "   "
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-features-wrong-type",
+      "covers": [
+        "validation:features:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Valid",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1,
+            "features": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "global@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "global@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 Refused",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "the plan and its version 1 are written, then the audit write fails: both stay and the answer is 500 on both arms",
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/global/plans",
+          "body": {
+            "name": "M25 No Audit",
+            "monthlyPrice": 10,
+            "setupPrice": 0,
+            "maxBuildings": 1,
+            "maxStaffUsers": 1
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}

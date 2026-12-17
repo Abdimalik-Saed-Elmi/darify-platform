@@ -1,0 +1,1 @@
+cmp report-run1.json report-run2.json -> exit 0

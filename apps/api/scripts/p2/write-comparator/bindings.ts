@@ -53,6 +53,18 @@ import {
 } from "@/validation/admin/sales/TitleValidation";
 import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
 import { grantOverrideSchema, revokeOverrideSchema } from "@/validation/global/subscription/OverrideValidation";
+import {
+  applyPromoSchema,
+  bulkPlanFeaturesSchema,
+  changePricingSchema,
+  createFeatureDefSchema,
+  createPlanSchema,
+  createPromoCodeSchema,
+  movePlanVersionSchema,
+  updateFeatureDefSchema,
+  updatePlanSchema,
+  updatePromoCodeSchema,
+} from "@/validation/global/subscription/SubscriptionValidation";
 import { tenantBulkImportSchema, tenantCreateSchema, tenantCreateUserSchema, tenantUpdateSchema } from "@/validation/admin/tenant/TenantValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -111,8 +123,171 @@ export const BINDINGS: Record<string, Binding> = {
   ...maintenanceBindings(),
   ...salesTitleBindings(),
   ...referenceListBindings(),
+  ...platformCatalogueBindings(),
   ...tenantBindings(),
 };
+
+/*
+ * #204 (P3 M25, platform billing A - the catalogue): THE PLANS' TEN WRITES AND THE PROMO CODES' FOUR on the GLOBAL
+ * mount (src/routes/global/plansRoutes.ts and promoCodesRoutes.ts at the pin), behind the mount's chain: authenticate,
+ * then authorize(GLOBAL_ADMIN) (src/routes/global/index.ts). As for the overrides (#153) there is no
+ * requireWritableCompany, so its derived reasons are excluded by name.
+ *
+ * THREE THINGS THIS COMPARATOR CANNOT SEND, each excluded with what proves it instead:
+ *   - a :key that is a featureKey. path-params.ts resolves every :param to a ROW'S ID, so PUT and DELETE
+ *     /plans/features/:key can be sent only a key no definition has (a 404, or an upsert keyed by that id). Their
+ *     2xx is recorded in src/gateway/platform-catalogue-handover.test.ts.
+ *   - an id in a BODY. A body is sent as written, and a row has a different id on each arm, so PUT
+ *     /plans/memberships/:membershipId/version (planVersionId) and a promo code's companyIds or preview companyId can
+ *     name a real row on neither arm alike. The membership move's 2xx and a COMPANY_LIST code with a real Company are
+ *     recorded in the handover test and run on real PostgreSQL (platform-catalogue.postgres.test.ts).
+ *   - a plan with no version (RECORD_VERSION_ONE_FIRST): every fixture plan has its version 1, and no route deletes one.
+ *
+ * Every scenario that reads a plan back (GET /plans/:id) reads a plan whose rows were written in the SAME scenario or
+ * are the fixture's, so every instant in the answer is either masked by R4 or the fixture's own (#153: a read-back of
+ * an earlier scenario's row carries that row's real createdAt).
+ */
+function platformCatalogueBindings(): Record<string, Binding> {
+  const GLOBAL = { roles: ["GLOBAL_ADMIN"], file: "src/routes/global/index.ts", text: "globalRoutes.use(authorize(UserRole.GLOBAL_ADMIN));" };
+  const reasons = [...new Set([...fs.readFileSync(path.join(API_ROOT, "src/utils/company-access.ts"), "utf8").matchAll(/readOnly:\s*true,\s*reason:\s*"([A-Z_]+)"/g)].map((m) => m[1]))].sort();
+  const writable = Object.fromEntries(
+    reasons.map((r) => [`guard:writable-company:${r}`, { reason: `the global mount runs no requireWritableCompany (src/routes/global/index.ts: authenticate, authorize(GLOBAL_ADMIN)); ${r} is a reason only that guard gives, on the admin and manager mounts` }]),
+  );
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const AUDIT_FAULT = (what: string): Exclusion => ({ reason: `run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write ${what}`, pinnedBy: "partial-failure-audit-write" });
+  // sanitizeAll spreads the body ({ ...obj }), so an array arrives as an object of its indexes: an all-optional schema
+  // reads it as an EMPTY body and answers its 2xx (measured at the pin, both arms), so the 400 the tag reads never comes.
+  const EMPTY_BODY: Exclusion = {
+    reason: "the schema's fields are all optional: an array body is read as an EMPTY body (sanitizeAll spreads it) and answers 200 on both arms (Express behaviour, kept), so the 400 the tag reads never comes",
+    pinnedBy: "an-array-body-is-read-as-an-empty-body",
+  };
+  const HANDOVER = "src/gateway/platform-catalogue-handover.test.ts";
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const PLAN_READ = { "GET /api/v1/global/plans/:id": "the READ-BACK: the plan, its features and every version (getPlan), after the write" };
+  const BILL_READ = { "GET /api/v1/global/selling/:companyId/billing": "the READ-BACK: what the fixture Company is charged (companyBillingPicture) - a price change must NOT move it" };
+  const PROMO_MAKE = { "POST /api/v1/global/promo-codes": "the fixture holds no promo code: the scenario makes the one it then amends, previews or deletes" };
+  const P = "PlansController.ts / subscription-plan.service.ts at the pinned ref";
+  const Q = "PromoCodesController.ts / promo-code.service.ts at the pinned ref";
+  const out: Record<string, Binding> = {};
+  const bind = (route: string, file: string, zod: z.ZodTypeAny | null, handlerBranches: Record<string, string>, exclusions: Record<string, Exclusion>, auxiliary: Record<string, string>) => {
+    out[route] = {
+      route,
+      scenarios: `scripts/p2/write-comparator/${file}`,
+      admits: GLOBAL,
+      zod,
+      handlerBranches,
+      exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...writable, ...exclusions },
+      auxiliary: { ...LOGOUT, ...auxiliary },
+    };
+  };
+  const G = "/api/v1/global";
+  bind(`POST ${G}/plans`, "scenarios-global-plans-post.json", createPlanSchema, {
+    "handler:2xx": `postPlan answers 201 after createPlan writes the SubscriptionPlan and its version 1 in one transaction (and the feature values when given), then createAuditLog (${P})`,
+    "handler:name-taken-400": "a live plan (retired or not) already has the name: 400 NAME_TAKEN, nothing written",
+    "handler:audit-write-fails-after-row": "the plan and its version are written, THEN createAuditLog, no transaction: a failing audit write leaves them and answers 500",
+  }, {
+    "handler:name-taken-400": noTag("a handler 400 with a code", "refuse-name-taken"),
+    "handler:audit-write-fails-after-row": AUDIT_FAULT("inserts a SubscriptionPlan and its version"),
+  }, PLAN_READ);
+  bind(`PUT ${G}/plans/:id`, "scenarios-global-plans-put.json", updatePlanSchema, {
+    "handler:2xx": `putPlan answers 200 after updatePlanIdentity writes the name, order or on-sale switch - no version, no price (${P})`,
+    "handler:plan-not-found-404": "no live plan has the id (a deleted one): 404 PLAN_NOT_FOUND",
+    "handler:name-taken-400": "another live plan has the new name: 400 NAME_TAKEN",
+  }, {
+    "handler:plan-not-found-404": noTag("a handler 404", "refuse-deleted-plan"),
+    "handler:name-taken-400": noTag("a handler 400 with a code", "refuse-rename-to-a-taken-name"),
+    "validation:body:not-an-object": EMPTY_BODY,
+  }, PLAN_READ);
+  bind(`PUT ${G}/plans/:id/pricing`, "scenarios-global-plans-pricing.json", changePricingSchema, {
+    "handler:2xx": `putPlanPricing answers 200 after changePlanPricing appends a version and moves the plan's mirror in one transaction - no Company's membership is touched - then createAuditLog (${P})`,
+    "handler:plan-not-found-404": "no live plan has the id: 404 PLAN_NOT_FOUND",
+    "handler:plan-retired-400": "a retired plan that has a version: 400 PLAN_RETIRED",
+    "handler:no-change-409": "the plan already has exactly these prices and allowances: 409 NO_CHANGE",
+    "handler:record-version-one-first-409": "a plan with no version, priced at anything but its own prices: 409 RECORD_VERSION_ONE_FIRST",
+    "handler:audit-write-fails-after-row": "the version is written, THEN createAuditLog, no transaction: a failing audit write leaves it and answers 500",
+  }, {
+    "handler:plan-not-found-404": noTag("a handler 404", "refuse-deleted-plan"),
+    "handler:plan-retired-400": noTag("a handler 400 with a code", "refuse-retired-plan"),
+    "handler:no-change-409": noTag("a handler 409 with a code", "reprice-the-companys-plan"),
+    "handler:record-version-one-first-409": { reason: `NOT REACHABLE ON THIS FIXTURE: every fixture plan has its version 1, POST /plans always writes one and no route deletes one. Recorded in ${HANDOVER} and run in platform-catalogue.postgres.test.ts` },
+    "handler:audit-write-fails-after-row": {
+      reason: `NOT REACHABLE FROM A SCENARIO: a row may be written by one scenario only (R4 masks only the instants a scenario wrote), the fixture's only plan on sale with a version is the Company's (reprice-the-companys-plan writes it), and a declared fault fails every AuditLog write of its scenario, so the scenario cannot make its own plan first. Recorded in ${HANDOVER} and run in platform-catalogue.postgres.test.ts`,
+    },
+  }, { ...PLAN_READ, ...BILL_READ, [`POST ${G}/plans`]: "each later price change is made on a plan its scenario first makes (rows persist across scenarios)" });
+  bind(`POST ${G}/plans/:id/retire`, "scenarios-global-plans-retire.json", null, {
+    "handler:2xx": `postPlanRetire answers 200 after retirePlan sets retiredAt and isActive false, then createAuditLog; the Companies on it keep it (${P})`,
+    "handler:plan-not-found-404": "no live plan has the id: 404 PLAN_NOT_FOUND",
+    "handler:already-retired-409": "the plan is retired already: 409 NO_CHANGE",
+    "handler:audit-write-fails-after-row": "the plan is retired, THEN createAuditLog, no transaction: a failing audit write leaves it retired and answers 500",
+  }, {
+    "handler:plan-not-found-404": noTag("a handler 404", "refuse-deleted-plan"),
+    "handler:already-retired-409": noTag("a handler 409 with a code", "refuse-already-retired"),
+    "handler:audit-write-fails-after-row": AUDIT_FAULT("updates a SubscriptionPlan"),
+  }, BILL_READ);
+  bind(`POST ${G}/plans/:id/unretire`, "scenarios-global-plans-unretire.json", null, {
+    "handler:2xx": `postPlanUnretire answers 200 after unretirePlan clears retiredAt and sets isActive; no audit row (${P})`,
+    "handler:plan-not-found-404": "no live plan has the id: 404 PLAN_NOT_FOUND",
+    "handler:not-retired-409": "the plan is not retired: 409 NO_CHANGE",
+  }, {
+    "handler:plan-not-found-404": noTag("a handler 404", "refuse-deleted-plan"),
+    "handler:not-retired-409": noTag("a handler 409 with a code", "refuse-not-retired"),
+  }, PLAN_READ);
+  bind(`PUT ${G}/plans/:id/features`, "scenarios-global-plans-features-put.json", bulkPlanFeaturesSchema, {
+    "handler:2xx": `putPlanFeatures answers 200 after bulkUpdatePlanFeatures deletes the plan's values and writes the given ones in one transaction (${P})`,
+    "handler:plan-not-found-404": "no live plan has the id: 404 PLAN_NOT_FOUND",
+  }, {
+    "handler:plan-not-found-404": noTag("a handler 404", "refuse-deleted-plan"),
+  }, {});
+  bind(`POST ${G}/plans/features`, "scenarios-global-plans-features-post.json", createFeatureDefSchema, {
+    "handler:2xx": `postFeatureDefinition answers 201 after upsertFeatureDefinition creates the definition, or relabels and revives the one the key already names (${P})`,
+  }, {}, {});
+  bind(`PUT ${G}/plans/features/:key`, "scenarios-global-plans-features-key-put.json", updateFeatureDefSchema, {
+    "handler:2xx": `putFeatureDefinition answers 200 after upsertFeatureDefinition relabels (or creates) the definition the key names (${P})`,
+  }, {
+    "handler:2xx": { reason: `NOT SENDABLE BY THIS COMPARATOR: :key is a featureKey, and path-params.ts resolves every :param to a row's id, so no request can name a definition by its key. Recorded in ${HANDOVER} (relabel, create, revive)` },
+    "validation:body:not-an-object": EMPTY_BODY,
+  }, {});
+  bind(`DELETE ${G}/plans/features/:key`, "scenarios-global-plans-features-key-delete.json", null, {
+    "handler:2xx": `deleteFeatureDefinition answers 200 after removeFeatureDefinition deletes every plan's value for the key, then marks the definition deleted - two writes, no transaction (${P})`,
+    "handler:not-found-404": "no live definition has the key: 404",
+  }, {
+    "handler:2xx": { reason: `NOT SENDABLE BY THIS COMPARATOR: :key is a featureKey, and path-params.ts resolves every :param to a row's id. Recorded in ${HANDOVER}` },
+    "handler:not-found-404": noTag("a handler 404", "refuse-a-key-no-definition-has"),
+  }, {});
+  bind(`PUT ${G}/plans/memberships/:membershipId/version`, "scenarios-global-plans-membership-version.json", movePlanVersionSchema, {
+    "handler:2xx": `putMembershipPlanVersion answers 200 after movePlanVersion points the membership at the version, then createAuditLog (${P})`,
+    "handler:version-not-found-404": "no version has the id: 404 VERSION_NOT_FOUND",
+    "handler:not-this-plans-version-400": "the version belongs to another plan: 400 NOT_THIS_PLANS_VERSION",
+  }, {
+    "handler:2xx": { reason: `NOT SENDABLE BY THIS COMPARATOR: planVersionId is a row id in the BODY, which is sent as written, and a version has a different id on each arm. Recorded in ${HANDOVER} and run in platform-catalogue.postgres.test.ts` },
+    "handler:version-not-found-404": noTag("a handler 404", "refuse-a-version-no-row-has"),
+    "handler:not-this-plans-version-400": { reason: `NOT SENDABLE BY THIS COMPARATOR: it needs a real version id in the body. Recorded in ${HANDOVER}` },
+  }, {});
+  bind(`POST ${G}/promo-codes`, "scenarios-global-promo-codes-post.json", createPromoCodeSchema, {
+    "handler:2xx": `postPromoCode answers 201 after createPromoCode upper-cases and trims the code and writes it; no audit row (${Q})`,
+    "handler:code-taken-400": "a live promo code has the code: 400 'Promo code already exists'",
+  }, {
+    "handler:code-taken-400": noTag("a handler 400", "refuse-code-taken"),
+  }, { [`DELETE ${G}/promo-codes/:id`]: "the ruled file deletes a code before it is made again (ruling 8)" });
+  bind(`PUT ${G}/promo-codes/:id`, "scenarios-global-promo-codes-put.json", updatePromoCodeSchema, {
+    "handler:2xx": `putPromoCode answers 200 after updatePromoCode writes the fields given, as given (${Q})`,
+  }, { "validation:body:not-an-object": EMPTY_BODY }, PROMO_MAKE);
+  bind(`DELETE ${G}/promo-codes/:id`, "scenarios-global-promo-codes-delete.json", null, {
+    "handler:2xx": `deletePromoCode answers 200 after deactivatePromoCode sets isActive false and isDeleted (${Q})`,
+  }, {}, PROMO_MAKE);
+  bind(`POST ${G}/promo-codes/:id/apply`, "scenarios-global-promo-codes-apply.json", applyPromoSchema, {
+    "handler:2xx": `applyPromoCodePreview answers 200 with the discount and the final amount, and writes nothing (${Q})`,
+    "handler:promo-refused-400": "validatePromoForCompany: deleted or inactive, expired, outside its Company list: 400 with the PromoCodeError code",
+  }, {
+    "handler:2xx": { reason: "run.ts tagMet's 2xx kind needs a row delta, and the preview writes NOTHING (observed, PC4)", pinnedBy: "preview-fixed-discount" },
+    "handler:promo-refused-400": noTag("a handler 400 with a code", "refuse-a-deleted-code"),
+  }, {
+    ...PROMO_MAKE,
+    [`PUT ${G}/promo-codes/:id`]: "switches the code off before it is previewed",
+    [`DELETE ${G}/promo-codes/:id`]: "deletes the code before it is previewed",
+  });
+  return out;
+}
 
 /*
  * #194 (P2-15, plan 03 slice 4): SALES' TITLE CHAIN AND INVENTORY ITEMS - six no-money writes on the admin mount, each

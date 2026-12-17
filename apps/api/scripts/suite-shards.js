@@ -188,6 +188,9 @@ const POSTGRES_SUITES = {
   // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
   // database; its own schema.
   "src/lib/pg-money-guards.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real
+  // rows. Same scratch database; its own schema.
+  "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
