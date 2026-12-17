@@ -90,6 +90,10 @@ LedgerAccount
 JournalEntry
 JournalLine
 BooksSettings
+# #204 (P3 M25): PromoCode - the four promo-code writes write it (the fixture holds none). Loaded so every load resets it on
+# BOTH arms: a model outside this set is never cleared on MongoDB, and run 2 would meet run 1's codes. On PostgreSQL its
+# Company list is the join table promo_code_company, written through the translation seam.
+PromoCode
 # #203 (P2-16): Tenant - the twelve tenant writes write it (its 32 fixture rows are loaded, so an edit addresses a real row
 # on each arm); Lease and LeaseTenant - the manager scope of every tenant route (managerTenantVisibleWhere: a Tenant is
 # the manager's when it has no live lease or one in his Buildings) and the delete's active-lease refusal read them; nothing

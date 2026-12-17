@@ -1,0 +1,520 @@
+{
+  "tool": "p2-write-comparator (scripts/p2/write-comparator/run.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "lane": "p2-core-writes",
+  "trees": {
+    "mongo": {
+      "sha": "843212bab25b7714cabc36d76d785c2534697430",
+      "dirty": false
+    },
+    "postgres": {
+      "sha": "843212bab25b7714cabc36d76d785c2534697430",
+      "dirty": false
+    }
+  },
+  "route": "PUT /api/v1/global/plans/:id/features",
+  "scenariosFile": "scripts/p2/write-comparator/scenarios-global-plans-features-put-ruled.json",
+  "scenariosSha256": "8ae84150e22a8fb2b220e3d67da279a1f9cd676b20972e2376eee20401d08b6f",
+  "declaredModels": {
+    "source": "scripts/p2/core-writes/inventory.json observed.models + conditionalModels of PUT /api/v1/global/plans/:id/features (bindings.ts)",
+    "models": [
+      "SubscriptionPlanFeature"
+    ]
+  },
+  "rules": {
+    "R1": "a 5xx on both arms is never identical; only a declared fault proven fired on both arms is classed declared-fault-5xx",
+    "R2": "row translation: absent = null (also when deciding whether a MongoDB document changed at all)",
+    "R3": {
+      "rule": "ids by natural key, also inside Json columns, response bodies and headers; fixture rows by MongoDB _id (PostgreSQL legacy_id)",
+      "naturalKeys": {
+        "AuditLog": [
+          "entityType",
+          "entityId",
+          "action",
+          "description"
+        ],
+        "SubscriptionPlan": [
+          "name"
+        ],
+        "SubscriptionPlanVersion": [
+          "planId",
+          "version"
+        ],
+        "SubscriptionPlanFeature": [
+          "planId",
+          "featureKey"
+        ]
+      }
+    },
+    "R4": {
+      "rule": "db-clock: @default(now()) and @updatedAt columns, read from both clients' DMMF, masked to a token naming every (row, column) holding the same instant; each instant must lie in the scenario's measured window plus the tolerance",
+      "toleranceMs": 2000,
+      "columns": {
+        "SubscriptionPlanFeature": [
+          "createdAt",
+          "updatedAt"
+        ]
+      }
+    },
+    "R5": "scope: any change to a model outside the declared set fails by name (every table and collection is snapshotted)",
+    "R6": {
+      "rule": "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId",
+      "register": {
+        "SubscriptionPlanFeature": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#204)"
+        }
+      }
+    },
+    "R7": {
+      "rule": "every response header is compared except this register",
+      "notCompared": {
+        "date": "the wall clock at the moment of answering",
+        "etag": "a hash of the body BYTES, which carry raw ids; the body itself is compared after id naming",
+        "content-length": "the length of the body bytes, which carry raw ids of different lengths (ObjectId vs cuid); the body is compared",
+        "connection": "transport, set by Node's http server, not by the application",
+        "keep-alive": "transport, set by Node's http server, not by the application",
+        "ratelimit-reset": "seconds left in the limiter's 15-minute window, counted from each arm's own first request; RateLimit-Policy/-Limit/-Remaining are compared",
+        "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants"
+      }
+    },
+    "R8": {
+      "rule": "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last",
+      "finalQuietMs": 3000
+    },
+    "checksums": "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
+    "R9": {
+      "rule": "large fields (owner ruling of 6 Dec, #122): every data URL, and every other string of minBytes UTF-8 bytes or more, in a response body or a row, is compared and reported as its fingerprint - bytes and sha256 - never as its bytes",
+      "minBytes": 65536,
+      "form": "<large-field [data:<media type>] bytes=<n> sha256=<hex>>"
+    },
+    "maskedOtherwise": "nothing"
+  },
+  "startingPoint": {
+    "AuditLog": {
+      "mongo": 60,
+      "postgres": 60
+    },
+    "Building": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Company": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanyMembership": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanySettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "Document": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Entitlement": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "InventoryCategory": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "InventoryItem": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "MaintenanceRequest": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Ownership": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "Person": {
+      "mongo": 8,
+      "postgres": 8
+    },
+    "PlatformIntegrationSettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "PmBuildingAttachment": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "PmBuildingOwner": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Property": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "RentalProfile": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "RentalUnit": {
+      "mongo": 22,
+      "postgres": 22
+    },
+    "SaleProduct": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SaleProductCategory": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "StaffAssignment": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "SubscriptionFeatureDefinition": {
+      "mongo": 15,
+      "postgres": 15
+    },
+    "SubscriptionPlan": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SubscriptionPlanFeature": {
+      "mongo": 45,
+      "postgres": 45
+    },
+    "SubscriptionPlanVersion": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Supplier": {
+      "mongo": 5,
+      "postgres": 5
+    },
+    "Unit": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "UnitEvent": {
+      "mongo": 109,
+      "postgres": 109
+    },
+    "UnitOfMeasure": {
+      "mongo": 10,
+      "postgres": 10
+    },
+    "UnitType": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "User": {
+      "mongo": 14,
+      "postgres": 14
+    }
+  },
+  "coverage": {
+    "source": "bindings.ts (derived from src/middlewares/auth.ts, src/utils/company-access.ts, the UserRole enum, the route's zod schema, and the handler branches named there)",
+    "required": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "handler:2xx",
+      "validation:body:not-an-object",
+      "validation:features:missing",
+      "validation:features:too-short",
+      "validation:features:wrong-type"
+    ],
+    "excluded": {
+      "guard:authenticate:CONFIG_ERROR": {
+        "reason": "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request"
+      },
+      "guard:writable-company:COMPANY_DISABLED": {
+        "reason": "the global mount runs no requireWritableCompany (src/routes/global/index.ts: authenticate, authorize(GLOBAL_ADMIN)); COMPANY_DISABLED is a reason only that guard gives, on the admin and manager mounts"
+      },
+      "guard:writable-company:COMPANY_NOT_FOUND": {
+        "reason": "the global mount runs no requireWritableCompany (src/routes/global/index.ts: authenticate, authorize(GLOBAL_ADMIN)); COMPANY_NOT_FOUND is a reason only that guard gives, on the admin and manager mounts"
+      },
+      "guard:writable-company:MEMBERSHIP_EXPIRED": {
+        "reason": "the global mount runs no requireWritableCompany (src/routes/global/index.ts: authenticate, authorize(GLOBAL_ADMIN)); MEMBERSHIP_EXPIRED is a reason only that guard gives, on the admin and manager mounts"
+      },
+      "handler:plan-not-found-404": {
+        "reason": "no tag kind for a handler 404 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-deleted-plan"
+      }
+    },
+    "auxiliaryRequests": {
+      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED"
+    },
+    "metBy": {},
+    "missing": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "handler:2xx",
+      "validation:body:not-an-object",
+      "validation:features:missing",
+      "validation:features:too-short",
+      "validation:features:wrong-type"
+    ],
+    "unknownTags": [],
+    "pinnedExclusionsNotHeld": [
+      "handler:plan-not-found-404 (pinned by refuse-deleted-plan)"
+    ]
+  },
+  "afterLastScenario": [],
+  "plant": null,
+  "failedScenarios": [
+    "candidate-feature-value-names-no-definition"
+  ],
+  "scenarios": [
+    {
+      "name": "candidate-feature-value-names-no-definition",
+      "covers": [],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 500
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "SubscriptionPlanFeature": {
+            "inserted": [
+              "SubscriptionPlanFeature{planId=\"SubscriptionPlan:6afd58da6fda605c2360ae46\",featureKey=\"m25_no_such_feature\"}"
+            ],
+            "deleted": [
+              "SubscriptionPlanFeature:6afd58da6fda605c2360ae48",
+              "SubscriptionPlanFeature:6afd58da6fda605c2360ae49",
+              "SubscriptionPlanFeature:6afd58da6fda605c2360ae4a",
+              "SubscriptionPlanFeature:6afd58da6fda605c2360ae4b",
+              "SubscriptionPlanFeature:6afd58da6fda605c2360ae4c",
+              "SubscriptionPlanFeature:6afd58da6fda605c2360ae4d",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae4e",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae4f",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae50",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae51",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae52",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae53",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae54",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae55",
+              "SubscriptionPlanFeature:6afd58db6fda605c2360ae56"
+            ],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          },
+          "postgres": {
+            "status": 500,
+            "code": null,
+            "expected": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 500
+        },
+        {
+          "where": "request[0].body.data",
+          "rule": "response",
+          "mongo": [
+            {
+              "createdAt": "<db-clock SubscriptionPlanFeature{planId=\"SubscriptionPlan:6afd58da6fda605c2360ae46\",featureKey=\"m25_no_such_feature\"}.createdAt = SubscriptionPlanFeature{planId=\"SubscriptionPlan:6afd58da6fda605c2360ae46\",featureKey=\"m25_no_such_feature\"}.updatedAt>",
+              "featureKey": "m25_no_such_feature",
+              "id": "SubscriptionPlanFeature{planId=\"SubscriptionPlan:6afd58da6fda605c2360ae46\",featureKey=\"m25_no_such_feature\"}",
+              "planId": "SubscriptionPlan:6afd58da6fda605c2360ae46",
+              "updatedAt": "<db-clock SubscriptionPlanFeature{planId=\"SubscriptionPlan:6afd58da6fda605c2360ae46\",featureKey=\"m25_no_such_feature\"}.createdAt = SubscriptionPlanFeature{planId=\"SubscriptionPlan:6afd58da6fda605c2360ae46\",featureKey=\"m25_no_such_feature\"}.updatedAt>",
+              "value": "x",
+              "valueType": "TEXT"
+            }
+          ],
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": "Failed to set the plan's features"
+        },
+        {
+          "where": "request[0].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[0].status",
+          "rule": "R1 a 5xx is never identical (only a declared fault, proven fired on both arms, is classed declared-fault-5xx)",
+          "mongo": {
+            "status": 200,
+            "hooksFired": []
+          },
+          "postgres": {
+            "status": 500,
+            "hooksFired": []
+          }
+        },
+        {
+          "where": "row SubscriptionPlanFeature{planId=\"SubscriptionPlan:6afd58da6fda605c2360ae46\",featureKey=\"m25_no_such_feature\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58da6fda605c2360ae48",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58da6fda605c2360ae49",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58da6fda605c2360ae4a",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58da6fda605c2360ae4b",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58da6fda605c2360ae4c",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58da6fda605c2360ae4d",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae4e",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae4f",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae50",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae51",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae52",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae53",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae54",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae55",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row SubscriptionPlanFeature:6afd58db6fda605c2360ae56",
+          "rule": "deleted on one arm only",
+          "mongo": "deleted",
+          "postgres": "(absent)"
+        }
+      ]
+    }
+  ]
+}

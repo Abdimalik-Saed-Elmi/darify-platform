@@ -41,19 +41,19 @@
     }
   },
   "totals": {
-    "entries": 96,
-    "vitest": 43,
+    "entries": 98,
+    "vitest": 45,
     "harness": 49,
     "outsideApi": 4,
     "direct": 15,
-    "mount": 62,
-    "http": 18,
+    "mount": 63,
+    "http": 19,
     "path": 1,
     "mountNamingModuleRoutes": 49,
-    "mountNamingNoModuleRoute": 13,
+    "mountNamingNoModuleRoute": 14,
     "walksRoutes": 38,
     "mountNamingNoneAndWalkingNone": 5,
-    "namingOnlySegments": 8,
+    "namingOnlySegments": 10,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
@@ -256,7 +256,7 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 16,
+      "otherMounts": 14,
       "otherRouters": [
         "companyAlarmRoutes",
         "getAdminPropertyDashboard",
@@ -271,9 +271,7 @@
         "globalReportRoutes",
         "moduleAccessRoutes",
         "paymentsRoutes",
-        "plansRoutes",
-        "platformAlarmRoutes",
-        "promoCodesRoutes"
+        "platformAlarmRoutes"
       ],
       "kind": "none"
     },
@@ -2951,6 +2949,20 @@
       "ownModuleLanes": []
     },
     {
+      "file": "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
       "file": "src/areas/core/ownership-single-writer.test.ts",
       "kind": "vitest",
       "reach": "mount",
@@ -3448,6 +3460,24 @@
       ],
       "moduleSegments": [
         "persons"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/gateway/platform-catalogue-handover.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
       ],
       "walksRoutes": false,
       "ownLanes": [],

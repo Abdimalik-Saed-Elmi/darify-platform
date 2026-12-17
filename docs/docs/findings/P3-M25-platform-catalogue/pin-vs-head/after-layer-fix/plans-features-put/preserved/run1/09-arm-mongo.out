@@ -1,0 +1,28 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 71117f5f1c08f53175f00edcce2446ce3ddcb095 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4961
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae35/features 200 179.966ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58db6fda605c2360ae57/features 200 36.447ms
+[12:00:00 PM] PUT /api/v1/global/plans/6b03299f616ad62493fb78e2/features 200 89.470ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae35/features 400 7.908ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae35/features 400 9.932ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae35/features 400 7.468ms
+[12:00:00 PM] PUT /api/v1/global/plans/6b03299f616ad62493fb78e2/features 404 8.084ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 400 5.925ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 400 11.672ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 400 6.389ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 400 12.150ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 401 0.867ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 401 2.934ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 401 2.761ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.411ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 401 0.604ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 401 3.515ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 403 3.819ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 500 1.655ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 403 13.026ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 403 12.306ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 403 11.942ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 403 12.609ms
+[12:00:00 PM] PUT /api/v1/global/plans/6afd58da6fda605c2360ae46/features 403 11.349ms

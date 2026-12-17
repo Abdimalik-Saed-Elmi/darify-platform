@@ -223,7 +223,7 @@ fi
 # ---- the judge, then its four refusals planted through the same runner (as ../P3-M25-platform-catalogue/as-run.sh) ---
 if [ "${SKIP_JUDGE:-0}" != 1 ]; then
   # judge-runs/: this run's ruled route directories, then the committed run of record the differences file names at
-  # the pin's merge base (P3-06's, which already holds P3-05..P3-02's), each route only once - attributed by the
+  # main (P3-M25's since #213 merged; it holds P3-06's, which hold P3-05..P3-02's), each route once - attributed by the
   # reports' own route field (check-ruled-writes-of-record.mjs reads this directory; writesRunOfRecord is repointed
   # here in the same commit, as its header says the next slice must).
   JR="$OUT/judge-runs"; rm -rf "$JR"; mkdir -p "$JR"
@@ -232,7 +232,7 @@ if [ "${SKIP_JUDGE:-0}" != 1 ]; then
     slug="$(basename "$d")"; [ "$slug" = judge-runs ] && continue
     mkdir -p "$JR/$slug"; cp -r "$d/preserved" "$d/ruled" "$JR/$slug/"
   done
-  for d in "$HERE"/../P3-06-168-followups/pin-vs-head/final/judge-runs/*/; do
+  for d in "$HERE"/../P3-M25-platform-catalogue/pin-vs-head/final/judge-runs/*/; do
     [ -d "$d/preserved" ] && [ -d "$d/ruled" ] || continue
     slug="$(basename "$d")"
     ROUTES_HERE="$(node -e "const fs=require('fs'),p=require('path');const d=process.argv[1];const out=[];for(const s of fs.readdirSync(d)){const f=p.join(d,s,'preserved','run1','report-run1.json');if(fs.existsSync(f))out.push(JSON.parse(fs.readFileSync(f,'utf8')).route)}process.stdout.write(out.join('\\n'))" "$(winpath "$JR")")"

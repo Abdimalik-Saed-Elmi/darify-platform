@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/areas/billing/catalogue/presentation/plans.controller.ts b/apps/api/src/areas/billing/catalogue/presentation/plans.controller.ts
+index 88a39ecb..64c7f079 100644
+--- a/apps/api/src/areas/billing/catalogue/presentation/plans.controller.ts
++++ b/apps/api/src/areas/billing/catalogue/presentation/plans.controller.ts
+@@ -75,7 +75,7 @@ export class PlansController {
+         return;
+       }
+       if (await this.refuseUndefinedFeatures(res, parsed.data.features ?? [])) return;
+-      const plan = await this.plans.create({ ...parsed.data, actorUserId: actor(req) });
++      const plan = await this.plans.create({ ...parsed.data, monthlyPrice: Math.round(parsed.data.monthlyPrice * 100) / 100, actorUserId: actor(req) });
+       await this.audit({
+         action: "CREATE",
+         entityType: "SUBSCRIPTION_PLAN",
