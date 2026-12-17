@@ -1,0 +1,28 @@
+PASS edit-rename-and-deactivate  201/201 identical; 200/200 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Put Renamed\"}"],"deleted":[],"modified":[]}}
+PASS edit-its-own-code-again  201/201 identical; 200/200 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Put Own\"}"],"deleted":[],"modified":[]}}
+PASS edit-a-blank-code-keeps-the-code  201/201 identical; 200/200 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Put Blank\"}"],"deleted":[],"modified":[]}}
+PASS refuse-another-designations-code  201/201 identical; 201/201 identical; 409/409 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Put First\"}","Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Put Second\"}"],"deleted":[],"modified":[]}}
+PASS refuse-a-deleted-designation  201/201 identical; 200/200 identical; 404/404 identical  delta {"Designation":{"inserted":["Designation{companyId=\"Company:6afd5935cb73743928a01de2\",name=\"P2-17 Put Gone\"}"],"deleted":[],"modified":[]}}
+PASS refuse-not-a-designation  404/404 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-name-too-short  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS an-array-body-is-read-as-an-empty-body  404/404 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-name-wrong-type  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-code-wrong-type  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-description-wrong-type  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-isActive-wrong-type  400/400 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-global-admin  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"Designation":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (27 scenario(s), 0 failed, coverage missing: none) -> exit 0

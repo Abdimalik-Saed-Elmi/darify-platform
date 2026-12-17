@@ -7387,6 +7387,217 @@
         }
       ],
       "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/hrm/designations": {
+      "order": 6001,
+      "as": "admin",
+      "request": {
+        "name": "P2-17 Observed Designation",
+        "code": "P2-17-OBS",
+        "description": "observed"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Designation",
+          "collection": "Designation",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "code",
+            "companyId",
+            "createdAt",
+            "description",
+            "isActive",
+            "isDeleted",
+            "name",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/hrm/designations/:designationId": {
+      "order": 6002,
+      "as": "admin",
+      "request": {
+        "description": "observed, edited"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Designation",
+          "collection": "Designation",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "description",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/hrm/staff": {
+      "order": 6003,
+      "as": "admin",
+      "request": {
+        "fullName": "P2-17 Observed Staff",
+        "email": "p2-17.observed@hamarhomes.test",
+        "phone": "+252610000017",
+        "employeeCode": "P2-17-OBS",
+        "designationId": "<desig>",
+        "loginEnabled": true,
+        "password": "observed-p2-17",
+        "role": "MANAGER"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Employee",
+          "collection": "Employee",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "dateOfBirth",
+            "designationId",
+            "email",
+            "employeeCode",
+            "fullName",
+            "gender",
+            "isActive",
+            "isDeleted",
+            "joiningDate",
+            "loginEnabled",
+            "phone",
+            "role",
+            "twoFactorEnabled",
+            "updatedAt",
+            "userId"
+          ]
+        },
+        {
+          "model": "User",
+          "collection": "User",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "email",
+            "isActive",
+            "isDeleted",
+            "name",
+            "password",
+            "role",
+            "twoFactorEnabled",
+            "updatedAt",
+            "utilityCompanyIds"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/hrm/staff/:employeeId": {
+      "order": 6004,
+      "as": "admin",
+      "request": {
+        "phone": "+252610000018",
+        "password": "observed-p2-17-again"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Employee",
+          "collection": "Employee",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "phone",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "User",
+          "collection": "User",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "password",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/hrm/staff/:employeeId": {
+      "order": 6005,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Employee",
+          "collection": "Employee",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "loginEnabled",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "User",
+          "collection": "User",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/hrm/designations/:designationId": {
+      "order": 6006,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Designation",
+          "collection": "Designation",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
     }
   },
   "businessDoors": {
@@ -7573,6 +7784,21 @@
   },
   "tenants": {
     "$comment": "#203 (P2-16): pm's tenant writes on both mounts, observed in a run of their own (P2_OBSERVE_SET=tenants) and merged here; their orders start at 5001. Each mount's six steps act on a Tenant its own first step created.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    }
+  },
+  "staff": {
+    "$comment": "#214 (P2-17): HRM people's writes on the admin mount, observed in a run of their own (P2_OBSERVE_SET=staff) and merged here; their orders start at 6001. The delete takes the fixture's Sahra Mohamed Ali (a login, three payroll lines); every collection is snapshotted, payroll included.",
     "fixture": {
       "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
       "collections": 85,

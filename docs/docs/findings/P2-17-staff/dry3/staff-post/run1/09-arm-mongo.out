@@ -1,0 +1,72 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27828 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 70f88b6e34592eb4f7ce39d0ed7d90ab636fe161 DIRTY (16 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 201 98.560ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 201 244.468ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 201 106.253ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 201 60.086ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 20.301ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.104ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 409 20.493ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 409 28.352ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 60.179ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating employee:[0m
+[31mError: p2-write-comparator: injected fault at User.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w-stf-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w-stf-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 500 172.134ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 18.559ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.364ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 18.110ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.366ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.963ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 21.726ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 17.376ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 18.141ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 18.782ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.038ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.181ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.421ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 18.625ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 20.983ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 19.676ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.565ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.101ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.833ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.638ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.341ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.232ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.140ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 13.632ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.314ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.866ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.704ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 0.604ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 2.454ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 2.502ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.727ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 0.691ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 12.790ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 5.890ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 500 2.771ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 8.345ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 12.519ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 19.716ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 10.223ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 15.904ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 13.137ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 17.237ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 14.287ms

@@ -1,0 +1,72 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_stf_w214 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 70f88b6e34592eb4f7ce39d0ed7d90ab636fe161 DIRTY (16 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 201 215.145ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 201 262.529ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 201 92.663ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 201 38.076ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 19.348ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.558ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 409 20.198ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 409 30.000ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 76.180ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating employee:[0m
+[31mError: p2-write-comparator: injected fault at User.create (a harness hook, declared by the scenario)
+    at C:\dev\w-stf-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-stf-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 500 171.840ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 17.933ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.094ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.389ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.731ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.407ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.732ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.845ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.853ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 17.484ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.744ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 17.106ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.184ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 18.755ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 18.564ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 20.254ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.010ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.195ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.571ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.536ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.037ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 14.090ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.737ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.414ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 16.012ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 15.725ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 400 17.851ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 0.909ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 2.083ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 1.580ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.038ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 0.961ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 401 7.805ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 6.050ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 500 2.505ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 7.006ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 14.709ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 19.151ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 8.941ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 17.182ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 14.726ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 17.844ms
+[12:00:00 PM] POST /api/v1/admin/hrm/staff 403 14.367ms

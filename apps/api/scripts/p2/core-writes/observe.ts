@@ -503,6 +503,25 @@ const CATALOGUE_STEPS: Step[] = [
   { key: `POST ${G}/promo-codes/:id/apply`, as: "global", url: (c) => `${G}/promo-codes/${c.promo}/apply`, body: (c) => ({ companyId: c.company, amount: 100 }) },
   { key: `DELETE ${G}/promo-codes/:id`, as: "global", url: (c) => `${G}/promo-codes/${c.promo}` },
 ];
+/*
+ * #214 (P2-17): HRM PEOPLE, observed in a run of their own (P2_OBSERVE_SET=staff) and merged the way the tenants set is.
+ * Six writes on the admin mount: a Designation created and edited; a staff member created WITH a login (the User, then the
+ * Employee: two writes), then edited with a new password (the login, then the Employee); a FIXTURE staff member deleted -
+ * Sahra Mohamed Ali, who has a login and three payroll lines, so the observation shows what the delete writes and that no
+ * payroll row moves; and last the Designation deleted while the observed staff member still holds it.
+ */
+const STAFF_ROUTERS = ["routes/admin/hrm/Hrm.Routes.ts#default"];
+const STAFF_STEPS: Step[] = [
+  { key: `POST ${A}/hrm/designations`, as: "admin", url: () => `${A}/hrm/designations`, body: () => ({ name: "P2-17 Observed Designation", code: "P2-17-OBS", description: "observed" }),
+    after: async (db, c) => { c.desig = await idOf(db, "Designation", { name: "P2-17 Observed Designation" }); } },
+  { key: `PUT ${A}/hrm/designations/:designationId`, as: "admin", url: (c) => `${A}/hrm/designations/${c.desig}`, body: () => ({ description: "observed, edited" }) },
+  { key: `POST ${A}/hrm/staff`, as: "admin", url: () => `${A}/hrm/staff`,
+    body: (c) => ({ fullName: "P2-17 Observed Staff", email: "p2-17.observed@hamarhomes.test", phone: "+252610000017", employeeCode: "P2-17-OBS", designationId: c.desig, loginEnabled: true, password: "observed-p2-17", role: "MANAGER" }),
+    after: async (db, c) => { c.staff = await idOf(db, "Employee", { fullName: "P2-17 Observed Staff" }); } },
+  { key: `PUT ${A}/hrm/staff/:employeeId`, as: "admin", url: (c) => `${A}/hrm/staff/${c.staff}`, body: () => ({ phone: "+252610000018", password: "observed-p2-17-again" }) },
+  { key: `DELETE ${A}/hrm/staff/:employeeId`, as: "admin", url: (c) => `${A}/hrm/staff/${c.sahra}` },
+  { key: `DELETE ${A}/hrm/designations/:designationId`, as: "admin", url: (c) => `${A}/hrm/designations/${c.desig}` },
+];
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
@@ -510,9 +529,10 @@ const REF = SET === "reference-lists";
 const SALES_TITLE = SET === "sales-title";
 const TENANTS = SET === "tenants";
 const CATALOGUE = SET === "global-catalogue";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS];
+const STAFF = SET === "staff";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : STAFF ? STAFF_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : STAFF ? STAFF_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS, ...STAFF_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -654,6 +674,7 @@ async function main() {
     c.enterprise = await idOf(db, "SubscriptionPlan", { name: "Enterprise" });
     c.enterpriseV1 = await idOf(db, "SubscriptionPlanVersion", { planId: c.enterprise, version: 1 });
   }
+  if (STAFF) c.sahra = await idOf(db, "Employee", { fullName: "Sahra Mohamed Ali" });
 
   const refControls: Record<string, unknown> = {};
   if (REF) {
@@ -669,7 +690,9 @@ async function main() {
   }
 
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : 0;
+  // #214's staff set was observed at its pin (before #204 merged), where 6000 was free: both sets' orders start at 6001.
+  // An order is unique within a set only; observations.json keys every step by its route.
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : STAFF ? 6000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -737,6 +760,25 @@ async function main() {
     fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
     await client.close();
     process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} global-catalogue steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
+  if (STAFF) {
+    // Merged under the six writes' own keys, as the tenants set is; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { staff?: unknown };
+    const ownKeys = new Set(STAFF_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      staff: {
+        $comment: "#214 (P2-17): HRM people's writes on the admin mount, observed in a run of their own (P2_OBSERVE_SET=staff) and merged here; their orders start at 6001. The delete takes the fixture's Sahra Mohamed Ali (a login, three payroll lines); every collection is snapshotted, payroll included.",
+        fixture: report.fixture,
+        controls: report.controls,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} staff steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
     process.exit(unexpected.length ? 1 : 0);
   }
   if (TENANTS) {
