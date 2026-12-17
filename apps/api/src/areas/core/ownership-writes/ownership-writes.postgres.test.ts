@@ -12,7 +12,8 @@
  *   - an Ownership ended or deleted (PUT, DELETE, the assignment's clear): its Mandate closed, the terms frozen;
  *   - the fee terms written (PUT /fee-settings) on the open Mandate's row, and owner ruling 6: a percentage above 100
  *     answers 400 and writes nothing;
- *   - the handover of a let Unit: the seller's Ownership ended on the transfer day, the buyer's begun, the Mandate following.
+ *   - the handover of a let Unit: the seller's Ownership ended on the transfer day, the buyer's begun, and the open Mandate
+ *     STAYING on the seller's ended Ownership: today's behaviour, pinned (#210, ported as-is by owner ruling 17 Dec).
  *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (registered in scripts/suite-shards.js
  * POSTGRES_SUITES). Makes and drops its own schema, `m05_own_2xx_<pid>`.
