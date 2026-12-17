@@ -1,0 +1,2 @@
+/c/dev/m01-final3/pm-put-admin/ruled/run1/report-run1.json /c/dev/m01-final3/pm-put-admin/ruled/run2/report-run2.json differ: byte 16139, line 492
+cmp ruled/run1/report-run1.json ruled/run2/report-run2.json -> exit 1

@@ -22,3 +22,6 @@ final/  THE RUN OF RECORD: eighteen routes, pin ac54b6bf (p3/205-cash-bank-pin, 
         final/judge-runs/ in, as this one copied P3-06's.
 
 final-merged-head/ (added after merging main 70f88b6e): the same sequence, pin ac54b6bf against head 652502d2, as-run-final-merged-head.log and as-run-judge-merged-head.log. 18/18 preserved PASS in both runs, cmp 0; the ruled PUT reports cmp 1 and the judge run 2 FAIL (changed 1) from the comparator numbering two same-named rows by a sha over their timestamps - ../README.txt FINDINGS 7. writesRunOfRecord stays on final/.
+
+final-r11/ (after comparator R11, FINDINGS 7): pin 02381498 (ac54b6bf + R11, tag p3-pin/cash-bank/2026-12-17-r11) against head d8302f9e, ONLY the two ruled routes (pm-post-admin, pm-put-admin), RUNS=2, then JUDGE_ONLY: as-run-final-r11.log, as-run-judge-r11.log. Preserved PASS x2 cmp 0, ruled cmp 0 on both, judge PASS both runs. THE RUN OF RECORD (writesRunOfRecord) from here on; the 18-route evidence stays final/ and final-merged-head/.
+old-numbering-at-head/: the same two routes with the old pin run.ts - both ruled cmp 1 (the plant). rejudge/: the committed runs of record re-judged, all identical.

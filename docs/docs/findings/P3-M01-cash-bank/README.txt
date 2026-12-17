@@ -33,7 +33,7 @@ golden-master/          (d) the compares of CI's own golden-master outputs, tree
     (admin POST and PUT /payment-methods). Pin: 500 (MongoDB's PaymentMethod_companyId_name_key is a full unique index,
     the P2002 reaches each handler's catch-all). Head: 201 and 200 (PostgreSQL's payment_method_company_id_name_live_key
     is partial, is_deleted = false). Two writes entries in scripts/owner-ruled-differences.json, judged by
-    ruled-writes.ts; writesRunOfRecord names the run of record.
+    ruled-writes.ts; writesRunOfRecord names the run of record (final-r11/, after R11 - FINDINGS 7).
     Judge at 9d74bcde on final/: PASS, both runs (identical 751, owner-ruled 92, 0 unexplained); its four plants red.
     Judge at 652502d2 on final-merged-head/: run 1 PASS (identical 751, owner-ruled 92); run 2 FAIL, changed 1 - the
     ruled PUT scenario's headSha, which hashes a report holding FINDINGS 7's labels. Its four plants red.
@@ -99,4 +99,16 @@ FINDINGS
    frozen, and a change to its numbering could move other lanes' recorded headSha, so it is reported, not changed.
    Recommendation: sort colliding rows by their content with the db-clock instants left out (rows equal but for
    their times are then interchangeable, and the report the same whichever way they fall). writesRunOfRecord stays
-   on final/ (judged PASS); final-merged-head/ is evidence for the merged model set.
+   on final/ (judged PASS); final-merged-head/ is evidence for the merged model set. [Superseded by the R11 lines above.]
+   FIXED by comparator R11 (M25's 0c0da8f9, #204, cherry-picked onto the pin as 02381498 - tag
+   p3-pin/cash-bank/2026-12-17-r11 - and merged into the head): the sha leaves out the model's clockFields. Proved:
+   - pin-vs-head/final-r11/ (pin 02381498 vs head d8302f9e, the two ruled routes, two runs each): both ruled files
+     cmp 0, the judge PASS in both runs (identical 751, owner-ruled 92, nothing changed - no re-measure needed), its
+     four plants red. writesRunOfRecord points here now.
+   - the plant, live: pin-vs-head/old-numbering-at-head/ is the same two routes with the OLD pin run.ts (the lane
+     runs the pin's run.ts): both ruled files cmp 1. And R11's judge.test.ts pair (40 instants: one numbering with
+     the clock left out; both numberings with it hashed): 24/24 on the pin and on the head.
+   - pin-vs-head/rejudge/: every committed run of record with judge-runs/ (P3-03, P3-04, P3-05, P3-06, M01 final/
+     and final-merged-head/), re-judged by the head's judge against the differences file of the commit that judged
+     it: each report identical to the committed one bar the differences path. The ruled-writes judge reads the
+     committed reports and does not import judge.ts, so R11 cannot move a recorded verdict or headSha.
