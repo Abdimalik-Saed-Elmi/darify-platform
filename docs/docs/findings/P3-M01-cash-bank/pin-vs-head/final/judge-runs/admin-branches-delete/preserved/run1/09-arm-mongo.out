@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27815 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 4eb549574d6315410b4bf035e0bd047a3e9a0c1d clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4953
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea0 200 64.550ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea0 404 16.174ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eb7 200 56.351ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea4 400 24.983ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea2 404 22.880ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 0.494ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 1.494ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 1.422ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.838ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 0.510ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 401 5.233ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 4.615ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 500 1.754ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 6.473ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 9.847ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 11.397ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 4.982ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 11.550ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 13.034ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 10.659ms
+[12:00:00 PM] DELETE /api/v1/admin/branches/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd 403 10.931ms

@@ -201,3 +201,17 @@ NOT PINNED (named so nobody reads the evidence as covering them):
     each id route and on GET /staff/:employeeId).
   - requests under /admin/hrm/designations/... or /admin/hrm/staff/... that match no route: they fall through to the
     legacy app (Hrm.Routes.ts is still mounted for the money), as before.
+
+AFTER THE RUN OF RECORD, MAIN MOVED (#209, P3 M01 Cash & Bank, merged as b3b11f90) and was merged into this branch.
+  Conflicts were each slice's appends to the same lists, resolved keeping both in merge order: APPENDED_BINDERS
+  (cashAndBankBinder, then hrPeopleBinder), the read sweep (its eight reads and these four; the floor - 8 - 4),
+  core-writes module.ts (both routers walked; FINANCIAL_PM_CARVED and HRM_CARVED; both mount segments), observe.ts
+  (both sets; staff keeps the 6000 base it was observed with), classes.json and observations.json (a three-way JSON
+  union: the diff against main is additions only - HR1-HR6 and the staff observations). route-inventory.json and
+  core-writes inventory.json were regenerated, not merged. The merge brings no change to any HRM people file, so the
+  run of record (pin 114b3730 against head 61aa51e0, an ancestor of this head) still covers the code it judged.
+  GATES ON THE MERGED HEAD (gates/port-after-main/): tsc --noEmit 0, lanes 0, golden-master 0, backfills 0;
+  route-inventory 827 registrations (833 on main less the six writes), reads 452; core-writes gate --write 0 then PASS
+  (7 registrations, byteIdentical, problems []); reach PASS; targeted vitest (targeted.vitest.json) success true,
+  276 passed, 0 failed, 1 skipped - the handover replay, fall-through, read sweep, pm characterisation,
+  src/architecture, ported-claims, the pm write gate and the HRM suites.

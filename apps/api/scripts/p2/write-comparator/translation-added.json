@@ -110,6 +110,31 @@
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
       "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
     },
+    "Account": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "AccountTransaction": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "BankDeposit": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "LedgerAccount": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "JournalEntry": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "JournalLine": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "BooksSettings": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "PaymentMethod": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+      "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+    },
     "SubscriptionPlan": {
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#204)"
     },

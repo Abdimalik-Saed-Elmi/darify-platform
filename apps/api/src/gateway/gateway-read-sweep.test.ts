@@ -207,6 +207,14 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/buildings/:buildingId/units/:unitId",
       "/api/v1/admin/facilities",
       "/api/v1/admin/facilities/:facilityId",
+      // #205: the four Cash & Bank reads on both mounts - the accounts, one account with its movements, the Transfers,
+      // the payment methods. No recording: each is a read-back of the write comparator's M01 scenarios
+      // (scenarios-{admin,manager}-financial-*.json), judged pin against head on both mounts, and the admin accounts
+      // reads and the Transfers list are the golden master's (stage 04 and step C1).
+      "/api/v1/admin/financial/accounts",
+      "/api/v1/admin/financial/accounts/:accountId",
+      "/api/v1/admin/financial/bank-deposits",
+      "/api/v1/admin/financial/payment-methods",
       // #214: the four HRM people reads - the designations and staff lists and one of each (hr-people-handover.test.ts).
       "/api/v1/admin/hrm/designations",
       "/api/v1/admin/hrm/designations/:designationId",
@@ -258,6 +266,10 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/manager/buildings/:buildingId/units/:unitId",
       "/api/v1/manager/facilities",
       "/api/v1/manager/facilities/:facilityId",
+      "/api/v1/manager/financial/accounts",
+      "/api/v1/manager/financial/accounts/:accountId",
+      "/api/v1/manager/financial/bank-deposits",
+      "/api/v1/manager/financial/payment-methods",
       "/api/v1/manager/inventory/categories",
       "/api/v1/manager/inventory/categories/:categoryId",
       "/api/v1/manager/maintenance-requests",
@@ -300,8 +312,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads; #110: and the three
     // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads;
     // #189: and the ten reference-list reads; #194: and the five sales title-chain and inventory-item reads; #203: and the
-    // six tenant reads; #204: and the six platform-catalogue reads; #214: and the four HRM people reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 4);
+    // six tenant reads; #204: and the six platform-catalogue reads; #205: and the eight Cash & Bank reads; #214: and the
+    // four HRM people reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

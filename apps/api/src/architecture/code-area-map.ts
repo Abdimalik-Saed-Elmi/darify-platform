@@ -139,9 +139,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   // ----- end brief 8 section C -----
   ...r("books",
     "src/services/financial/cash-and-bank-*",
-    "src/controller/admin/financial/AccountController.ts",
-    "src/controller/admin/financial/BankDepositController.ts",
-    "src/controller/admin/financial/PaymentMethodController.ts",
+    // #205: AccountController, BankDepositController and PaymentMethodController are deleted (src/areas/books/cash-and-bank).
     "src/controller/admin/setting/WaafiIntegrarion.ts",
     "src/controller/public/WaafiPayWebhookController.ts",
     "src/services/waafipay.service.ts",

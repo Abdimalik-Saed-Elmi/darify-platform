@@ -130,12 +130,11 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 6,
+      "otherMounts": 5,
       "otherRouters": [
         "assocLevyRoutes",
         "associationRoutes",
         "associationStatementRoutes",
-        "createCashAndBankAccount",
         "globalEntitlementRoutes",
         "levyPaymentRoutes"
       ],
@@ -146,12 +145,11 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 6,
+      "otherMounts": 5,
       "otherRouters": [
         "assocLevyRoutes",
         "associationRoutes",
         "associationStatementRoutes",
-        "createCashAndBankAccount",
         "globalEntitlementRoutes",
         "levyPaymentRoutes"
       ],

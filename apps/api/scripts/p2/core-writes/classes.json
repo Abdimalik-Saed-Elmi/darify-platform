@@ -861,6 +861,103 @@
           "when": "the staff member has a login (Employee.userId): it is retired (isActive false, isDeleted true) BEFORE the Employee is marked deleted."
         }
       ]
+    },
+    "CB1": {
+      "what": "open a Cash & Bank Account with its Opening Balance",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes the Account (balance, openingBalance: MONEY), its first AccountTransaction (amount, balanceAfter: MONEY), its own LedgerAccount and, on or after the Books Start Date, the Opening Balance journal entry, in one transaction; Account and AccountTransaction are cash and bank, not in MONEY_MODELS (money-writers.ts) (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account",
+        "AccountTransaction",
+        "LedgerAccount",
+        "JournalEntry",
+        "JournalLine"
+      ]
+    },
+    "CB2": {
+      "what": "edit a Cash & Bank Account (name, code, type, bank details, active flag; never its balance)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "accountUpdateSchema has no money field: the Account row only, a direct write outside any transaction (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account"
+      ]
+    },
+    "CB3": {
+      "what": "set the Opening Balance of an account created before Opening Balances existed (once)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "moves Account.balance and writes openingBalance, re-bases every existing AccountTransaction.balanceAfter, writes the Opening Balance AccountTransaction and its journal entry (as CB1) (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account",
+        "AccountTransaction",
+        "LedgerAccount",
+        "JournalEntry",
+        "JournalLine"
+      ]
+    },
+    "CB4": {
+      "what": "delete a Cash & Bank Account (soft: isDeleted, isActive false; an association's account is refused)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes Account.isDeleted and isActive only, a direct write outside any transaction; no movement and no journal (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account"
+      ]
+    },
+    "CB5": {
+      "what": "add a payment method",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one PaymentMethod (a name, a description, two flags); no audit row (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "PaymentMethod"
+      ]
+    },
+    "CB6": {
+      "what": "edit a payment method",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the PaymentMethod row; no audit row (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "PaymentMethod"
+      ]
+    },
+    "CB7": {
+      "what": "delete a payment method (soft: isDeleted, isActive false)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes PaymentMethod.isDeleted and isActive only; no audit row (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "PaymentMethod"
+      ]
+    },
+    "CB8": {
+      "what": "record a Transfer between two Cash & Bank Accounts (a bank deposit)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes the BankDeposit (amount: MONEY), moves both Accounts' balance by increment and writes their AccountTransactions, and posts the Transfer journal entry, in one transaction (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account",
+        "AccountTransaction",
+        "BankDeposit",
+        "JournalEntry",
+        "JournalLine"
+      ]
+    },
+    "CB9": {
+      "what": "delete a Transfer (reverse both accounts and the journal entry, then retire it)",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes the reversing AccountTransactions and moves both balances back, reverses the journal entry, and marks the BankDeposit deleted, in one transaction (observed: P2_OBSERVE_SET=cash-bank)",
+      "planModels": [
+        "Account",
+        "AccountTransaction",
+        "BankDeposit",
+        "JournalEntry",
+        "JournalLine"
+      ]
     }
   },
   "routes": {

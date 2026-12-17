@@ -377,7 +377,7 @@ describe("N-1: every association line carries a Fund of its own Book (the review
  * recorded. Creating an account on the Cash & Bank screen always writes an Opening Balance line, even
  * of 0, and the rule below counted that line as Company money.
  *
- * The accounts here are opened exactly as AccountController.createAccount opens them: the row, then
+ * The accounts here are opened exactly as the Cash & Bank create (ServiceCashAndBankBooks.openAccount, #205) opens them: the row, then
  * `postOpeningBalance`, then `postCashAndBankOpening`, in one transaction.
  */
 describe("brief 16 P3-B: which Cash & Bank Account an association may take as its own", () => {

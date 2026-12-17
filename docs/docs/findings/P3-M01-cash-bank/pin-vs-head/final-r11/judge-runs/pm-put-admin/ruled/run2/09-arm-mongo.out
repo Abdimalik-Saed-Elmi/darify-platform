@@ -1,0 +1,23 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 02381498773b1113e777f2e6ce767b6719077d98 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 87.215ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 24.358ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/payment-methods/6b241e7d0abbc513a2e90d5b 200 112.295ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating payment method:[0m
+[31mPrismaClientKnownRequestError: 
+Invalid `prisma.paymentMethod.update()` invocation in
+C:\dev\w-m01-pin\apps\api\src\controller\admin\financial\PaymentMethodController.ts:86:48
+
+  83     .json({ success: false, error: "Payment method not found" });
+  84 }
+  85 
+→ 86 const updated = await prisma.paymentMethod.update(
+Unique constraint failed on the constraint: `PaymentMethod_companyId_name_key`
+    at ri.handleRequestError (C:\dev\w-m01-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:228:13)
+    at ri.handleAndLogRequestError (C:\dev\w-m01-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
+    at ri.request (C:\dev\w-m01-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
+    at async l (C:\dev\w-m01-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:862:24)
+    at async updatePaymentMethod (C:\dev\w-m01-pin\apps\api\src\controller\admin\financial\PaymentMethodController.ts:86:21)[0m
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6b241e7d0abbc513a2e90d5a 500 29.939ms

@@ -2,6 +2,7 @@ import type express from "express";
 import type { DynamicModule, MiddlewareConsumer } from "@nestjs/common";
 import type { NodeMiddleware } from "./chain";
 import { platformCatalogueBinder } from "./platform-catalogue";
+import { cashAndBankBinder } from "./cash-and-bank";
 import { tenantsBinder } from "./tenants";
 import { hrPeopleBinder } from "./hr-people";
 
@@ -59,6 +60,8 @@ export const APPENDED_BINDERS: readonly AreaBinder[] = [
   tenantsBinder,
   // #204 (P3 M25): the platform catalogue - /global/plans and /global/promo-codes.
   platformCatalogueBinder,
+  // #205 (P3 M01): the Cash & Bank core.
+  cashAndBankBinder,
   // #214 (P2-17): HRM people (designations and staff).
   hrPeopleBinder,
 ];

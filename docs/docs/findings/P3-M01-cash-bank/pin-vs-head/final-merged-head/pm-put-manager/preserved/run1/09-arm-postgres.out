@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 652502d22010bb251f3ee591f2a6e01025c2ab32 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/ci12ha5vm3rkm5im6bszp2lzr 200 209.058ms
+[12:00:00 PM] GET /api/v1/manager/financial/payment-methods 200 18.095ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/ci12ha5vm3rkm5im6bszp2lzr 400 14.798ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 0.969ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 3.588ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 2.690ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.635ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 0.785ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 401 10.267ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 5.368ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 500 5.198ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 6.801ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 13.658ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 21.362ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 19.502ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 7.508ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 13.029ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 16.397ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 13.333ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 403 12.043ms
+[12:00:00 PM] PUT /api/v1/manager/financial/payment-methods/c87wpwuz2ou0gikm52h1kigoh 404 15.453ms

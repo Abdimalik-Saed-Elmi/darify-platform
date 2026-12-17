@@ -232,6 +232,23 @@ const HANDED_OVER_TO_NEST = [
   ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(INVENTORY_CATEGORY_BY_ID_ROUTES.admin)}`),
   ...(["GET", "POST"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORIES_ROUTES.admin)}`),
   ...(["PUT", "DELETE"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORY_BY_ID_ROUTES.admin)}`),
+  /* #205: the Cash & Bank core left too - every route of /financial/accounts, /financial/payment-methods and
+     /financial/bank-deposits (src/areas/books/cash-and-bank). Judged pin against head by the write comparator's M01
+     scenarios, whose read-backs are these GETs, and by the golden master (stage 04, step C1). The rest of /financial
+     stays. */
+  "GET /financial/accounts",
+  "POST /financial/accounts",
+  "GET /financial/accounts/:accountId",
+  "PUT /financial/accounts/:accountId",
+  "DELETE /financial/accounts/:accountId",
+  "POST /financial/accounts/:accountId/opening-balance",
+  "GET /financial/payment-methods",
+  "POST /financial/payment-methods",
+  "PUT /financial/payment-methods/:methodId",
+  "DELETE /financial/payment-methods/:methodId",
+  "GET /financial/bank-deposits",
+  "POST /financial/bank-deposits",
+  "DELETE /financial/bank-deposits/:depositId",
   /* #203: pm's tenants left too - every route of /tenants and /tenants/:tenantId/documents (tenants-handover.test.ts).
      Their neighbour /tenants/:tenantId/leases stays (money). */
   ...(["GET", "POST"] as const).map((v) => `${v} ${relative(TENANTS_ROUTES.admin)}`),

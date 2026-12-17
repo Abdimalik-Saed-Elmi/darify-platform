@@ -1,0 +1,13 @@
+Cash box|CASH|CASH|1785229200000|true|false|null|null|null|null|12506.3|1500
+EVC Plus|EVC|MOBILE_MONEY|1785229200000|true|false|null|null|616666886|null|21382.9|2000
+M01 Dormant|null|BANK|1790985600000|false|false|null|null|null|null|1|1
+M01 Early|null|CASH|1784073600000|true|false|null|null|null|null|700|700
+M01 Legacy A|null|CASH|null|true|false|null|null|null|null|250|null
+M01 Legacy M|null|CASH|null|true|false|null|null|null|null|250|null
+M01 Petty|null|CASH|1795996800000|true|false|null|null|null|null|0|0
+M01 Savings A|M01-SAV-A|BANK|1788220800000|true|false|null|Salaam Bank|0011-77|savings|5000.25|5000.25
+M01 Subcent|null|BANK|1790899200000|true|false|null|null|null|null|0.02|0.02
+M01 Tomorrow|null|CASH|1796169600000|true|false|null|null|null|null|3|3
+M01 Wallet|null|MOBILE_MONEY|1790812800000|true|false|null|null|null|null|12.5|12.5
+Premier Bank|PREMIER|BANK|1785229200000|true|false|null|Premier Bank|2201-339-0045|null|20757.4|8000
+Salaam Bank|SALAAM|BANK|1785229200000|true|false|null|Salaam Somali Bank|0012-458-7731|null|19262.4|15000

@@ -1,0 +1,37 @@
+ASSET|Cash & Bank|null|null|Cash box|true|true|null
+ASSET|Cash & Bank|null|null|EVC Plus|true|true|null
+ASSET|Cash & Bank|null|null|M01 Legacy A|true|true|null
+ASSET|Cash & Bank|null|null|Premier Bank|true|true|null
+ASSET|Cash & Bank|null|null|Salaam Bank|true|true|null
+ASSET|Owner Receivable|1110|OWNER_RECEIVABLE|null|true|true|null
+ASSET|Salary Advances|1130|SALARY_ADVANCES|null|true|true|null
+ASSET|Shop Receivable|1120|SHOP_RECEIVABLE|null|true|true|null
+ASSET|Stock – Shop|1210|STOCK_SHOP|null|true|true|null
+ASSET|Stock – Supplies|1200|STOCK_SUPPLIES|null|true|true|null
+ASSET|Tenant Receivable|1100|RENT_RECEIVABLE|null|true|true|null
+EQUITY|Capital|3000|CAPITAL|null|true|true|null
+EQUITY|Opening Balances|3100|OPENING_BALANCES|null|true|true|null
+EQUITY|Retained Earnings|3200|RETAINED_EARNINGS|null|true|true|null
+EXPENSE|Cleaning|5920|null|null|false|true|null
+EXPENSE|Cost of Shop Sales|5000|COST_OF_SHOP_SALES|null|true|true|null
+EXPENSE|Generator Fuel|5930|null|null|false|true|null
+EXPENSE|Office|5500|OFFICE|null|true|true|null
+EXPENSE|Other Expenses|5900|OTHER_EXPENSES|null|true|true|null
+EXPENSE|Repairs & Maintenance|5200|REPAIRS_MAINTENANCE|null|true|true|null
+EXPENSE|Salaries|5300|SALARIES|null|true|true|null
+EXPENSE|Security|5910|null|null|false|true|null
+EXPENSE|Service Purchases|5400|UTILITY_PURCHASES|null|true|true|null
+EXPENSE|Stock Losses|5600|STOCK_LOSSES|null|true|true|null
+EXPENSE|Supplies Used|5100|SUPPLIES_USED|null|true|true|null
+LIABILITY|Loans|2300|LOANS|null|true|true|null
+LIABILITY|Owed to Suppliers|2200|OWED_TO_UTILITY_PROVIDERS|null|true|true|null
+LIABILITY|Owner Funds Payable|2100|OWNER_FUNDS_PAYABLE|null|true|true|null
+LIABILITY|Security Deposits Held|2000|SECURITY_DEPOSITS_HELD|null|true|true|null
+LIABILITY|Uncollected Owner Rent|2110|UNCOLLECTED_OWNER_RENT|null|true|true|null
+LIABILITY|Uncollected Supplier Utility|2210|UNCOLLECTED_SUPPLIER_UTILITY|null|true|true|null
+REVENUE|Other Income|4900|OTHER_INCOME|null|true|true|null
+REVENUE|Owner Service Charge Income|4200|OWNER_SERVICE_CHARGE_INCOME|null|true|true|null
+REVENUE|Rent Income|4000|RENT_INCOME|null|true|true|null
+REVENUE|Service Fee Income|4100|SERVICE_FEE_INCOME|null|true|true|null
+REVENUE|Service Income|4300|UTILITY_INCOME|null|true|true|null
+REVENUE|Shop Sales|4400|SHOP_SALES|null|true|true|null

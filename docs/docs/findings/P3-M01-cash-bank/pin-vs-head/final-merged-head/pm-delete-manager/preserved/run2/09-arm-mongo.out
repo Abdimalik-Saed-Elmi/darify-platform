@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e1b 200 492.420ms
+[12:00:00 PM] GET /api/v1/manager/financial/payment-methods 200 19.358ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e1b 404 16.257ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 0.452ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 3.636ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 1.853ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.660ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 0.554ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 401 5.751ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 5.082ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 500 1.634ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 6.854ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 10.471ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 12.030ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 11.607ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 5.197ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 11.367ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 11.018ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 22.307ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 403 100.831ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/payment-methods/6afd5936cb73743928a01e19 404 54.335ms

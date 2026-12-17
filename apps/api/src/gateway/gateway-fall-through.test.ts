@@ -397,6 +397,23 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "delete /api/v1/global/promo-codes/:id",
       "post /api/v1/global/promo-codes/:id/apply",
       "get /api/v1/global/promo-codes/:id/usages",
+      // #205: the Cash & Bank core - /financial/accounts, /financial/payment-methods and /financial/bank-deposits on
+      // both mounts, in the controller's order
+      ...(["admin", "manager"] as const).flatMap((m) => [
+        `get /api/v1/${m}/financial/accounts`,
+        `get /api/v1/${m}/financial/accounts/:accountId`,
+        `post /api/v1/${m}/financial/accounts`,
+        `put /api/v1/${m}/financial/accounts/:accountId`,
+        `post /api/v1/${m}/financial/accounts/:accountId/opening-balance`,
+        `delete /api/v1/${m}/financial/accounts/:accountId`,
+        `get /api/v1/${m}/financial/payment-methods`,
+        `post /api/v1/${m}/financial/payment-methods`,
+        `put /api/v1/${m}/financial/payment-methods/:methodId`,
+        `delete /api/v1/${m}/financial/payment-methods/:methodId`,
+        `get /api/v1/${m}/financial/bank-deposits`,
+        `post /api/v1/${m}/financial/bank-deposits`,
+        `delete /api/v1/${m}/financial/bank-deposits/:depositId`,
+      ]),
     ].sort());
   });
 

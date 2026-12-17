@@ -1,0 +1,37 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 47.691ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 22.767ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 14.857ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 10.835ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 14.528ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 36.237ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 29.408ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 18.205ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 54.834ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 20.234ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 23.846ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 11.682ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 25.495ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 17.531ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 14.575ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 68.785ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 400 12.504ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 401 1.019ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 401 1.556ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 401 1.591ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.015ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 401 1.303ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 401 13.005ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 4.467ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 500 2.110ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 9.137ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 14.212ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 16.458ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 5.446ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 14.018ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 12.015ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 27.808ms
+[12:00:00 PM] POST /api/v1/admin/financial/bank-deposits 403 14.798ms

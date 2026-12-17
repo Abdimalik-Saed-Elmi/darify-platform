@@ -7,8 +7,14 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { deleteAccount, listAccounts } from "@/controller/admin/financial/AccountController";
-import { createBankDeposit } from "@/controller/admin/financial/BankDepositController";
+import { CashAndBankController } from "@/areas/books/cash-and-bank/presentation/cash-and-bank.controller";
+import { ServiceCashAndBankBooks } from "@/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books";
+
+// #205: the handlers are NestJS's CashAndBankController, composed as CashAndBankModule composes it.
+const cashAndBank = new CashAndBankController(new ServiceCashAndBankBooks());
+const deleteAccount = (req: Request, res: Response) => cashAndBank.deleteAccount(req, res);
+const listAccounts = (req: Request, res: Response) => cashAndBank.listAccounts(req, res);
+const createBankDeposit = (req: Request, res: Response) => cashAndBank.createBankDeposit(req, res);
 import { postCashAndBank, withCashAndBankTransaction } from "./cash-and-bank-posting.service";
 import { CASH_AND_BANK_REFERENCE } from "./cash-and-bank-rules";
 

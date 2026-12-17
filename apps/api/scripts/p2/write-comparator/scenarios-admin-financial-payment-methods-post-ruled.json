@@ -1,0 +1,106 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/financial/payment-methods",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Account": [
+      "name"
+    ],
+    "AccountTransaction": [
+      "accountId",
+      "referenceType",
+      "referenceId",
+      "type"
+    ],
+    "PaymentMethod": [
+      "name"
+    ],
+    "BankDeposit": [
+      "referenceNumber"
+    ],
+    "LedgerAccount": [
+      "uniqueKey"
+    ],
+    "JournalEntry": [
+      "sourceType",
+      "sourceId",
+      "reversalOfId"
+    ],
+    "JournalLine": [
+      "journalEntryId",
+      "position"
+    ],
+    "BooksSettings": [
+      "companyId"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "ruling-8-reuse-a-deleted-methods-name",
+      "covers": [],
+      "why": "OWNER RULING 8 (batch 2, approved 17 Dec, RUN.md): a deleted payment method's name is reusable. MongoDB: PaymentMethod_companyId_name_key is a full unique index, so the insert hits P2002 and createPaymentMethod's catch-all answers 500. PostgreSQL: payment_method_company_id_name_live_key is partial (is_deleted = false), the method is created, 201",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payment-methods",
+          "body": {
+            "name": "M01 Gone"
+          },
+          "expect": {
+            "status": 201
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "DELETE",
+          "path": "/api/v1/admin/financial/payment-methods/:methodId",
+          "params": {
+            "methodId": {
+              "model": "PaymentMethod",
+              "where": {
+                "name": "M01 Gone"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/payment-methods",
+          "body": {
+            "name": "M01 Gone"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    }
+  ]
+}
