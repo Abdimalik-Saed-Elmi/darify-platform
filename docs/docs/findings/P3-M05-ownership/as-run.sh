@@ -69,9 +69,9 @@ pg() { docker exec sukaan-pg psql -U sukaan -d "$P2_PG_DB" -v ON_ERROR_STOP=1 -t
 # planner (unit-history-rules.ts planSourceEvents) compares the folded state with the row's, so on the untranslated load
 # a deactivate wrote a CORRECTION where MongoDB writes OWNERSHIP_ENDED. ownerUserId is re-pointed by the User's legacy_id.
 translate_refs() { # dir
-  { pg "UPDATE core_unit_events e SET source_ref = o.id FROM ownership o WHERE e.source_kind = 'OWNERSHIP' AND e.source_ref = o.legacy_id RETURNING e.id" | wc -l | sed 's/^/ownership source_ref: /'
-    pg "UPDATE core_unit_events e SET person_ids = (SELECT array_agg(coalesce(p.id, x) ORDER BY i) FROM unnest(e.person_ids) WITH ORDINALITY AS u(x, i) LEFT JOIN core_persons p ON p.legacy_id = u.x) WHERE EXISTS (SELECT 1 FROM unnest(e.person_ids) x JOIN core_persons p ON p.legacy_id = x) RETURNING e.id" | wc -l | sed 's/^/person_ids: /'
-    pg "UPDATE core_unit_events e SET summary = jsonb_set(e.summary, '{facts,state,ownerUserId}', to_jsonb(u.id)) FROM \"user\" u WHERE e.source_kind = 'OWNERSHIP' AND e.summary #>> '{facts,state,ownerUserId}' = u.legacy_id RETURNING e.id" | wc -l | sed 's/^/summary ownerUserId: /'
+  { pg "UPDATE core_unit_events e SET source_ref = o.id FROM ownership o WHERE e.source_kind = 'OWNERSHIP' AND e.source_ref = o.legacy_id RETURNING e.id" | grep -v '^UPDATE [0-9]*$' | grep -c . | sed 's/^/ownership source_ref: /'
+    pg "UPDATE core_unit_events e SET person_ids = (SELECT array_agg(coalesce(p.id, x) ORDER BY i) FROM unnest(e.person_ids) WITH ORDINALITY AS u(x, i) LEFT JOIN core_persons p ON p.legacy_id = u.x) WHERE EXISTS (SELECT 1 FROM unnest(e.person_ids) x JOIN core_persons p ON p.legacy_id = x) RETURNING e.id" | grep -v '^UPDATE [0-9]*$' | grep -c . | sed 's/^/person_ids: /'
+    pg "UPDATE core_unit_events e SET summary = jsonb_set(e.summary, '{facts,state,ownerUserId}', to_jsonb(u.id)) FROM \"user\" u WHERE e.source_kind = 'OWNERSHIP' AND e.summary #>> '{facts,state,ownerUserId}' = u.legacy_id RETURNING e.id" | grep -v '^UPDATE [0-9]*$' | grep -c . | sed 's/^/summary ownerUserId: /'
   } > "$1/pg-refs-translated.txt" 2>&1
 }
 # THE LETTING GUARD, CLEARED ON BOTH ARMS BEFORE EVERY RE-LOAD. pm_unit_letting_guards is not in model-set.txt, so the
@@ -82,7 +82,7 @@ translate_refs() { # dir
 # no guard, so both arms start each run with none. Counts per re-load in <run>/guards-cleared.txt.
 clear_guards() { # dir
   { (cd "$PIN/apps/api" && node -e 'const { MongoClient } = require("mongodb"); (async () => { const c = await MongoClient.connect(process.argv[1]); const r = await c.db().collection("pm_unit_letting_guards").deleteMany({}); console.log("mongodb pm_unit_letting_guards removed: " + r.deletedCount); await c.close(); })().catch((e) => { console.error(e); process.exit(2); });' "$P2_MONGO_URL") \
-      && ids="$(docker exec sukaan-pg psql -U sukaan -d "$P2_PG_DB" -v ON_ERROR_STOP=1 -tAc "DELETE FROM pm_unit_letting_guards RETURNING id")" && echo "postgresql pm_unit_letting_guards removed: $(printf '%s' "$ids" | grep -c .)"
+      && ids="$(docker exec sukaan-pg psql -U sukaan -d "$P2_PG_DB" -v ON_ERROR_STOP=1 -tAc "DELETE FROM pm_unit_letting_guards RETURNING id")" && echo "postgresql pm_unit_letting_guards removed: $(printf '%s\n' "$ids" | grep -v '^DELETE [0-9]*$' | grep -c .)"
   } > "$1/guards-cleared.txt" 2>&1 || { say "could not clear pm_unit_letting_guards (see $1/guards-cleared.txt)"; exit 2; }
 }
 
