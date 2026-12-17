@@ -71,7 +71,7 @@ and at the end of the same function (line 452):
  }
 ```
 
-### 2. `src/controller/admin/financial/BankDepositController.ts` - `deleteBankDeposit` (line 143)
+### 2. `src/controller/admin/financial/BankDepositController.ts` - `deleteBankDeposit` (line 144, the `await withCashAndBankTransaction(` line)
 
 ```diff
      // Undo the Transfer on both Cash & Bank Accounts, then retire it.
@@ -91,6 +91,10 @@ and at the end of the same function (line 452):
 
      return res.status(200).json({ success: true, message: "Transfer deleted" });
 ```
+
+**Both mounts are covered by this one patch.** The manager mount reuses the admin financial router
+(`src/routes/manager/Manager.Routes.ts:54` imports `@/routes/admin/financial/Financial.Routes`, mounted at `/financial` on
+line 115), so `DELETE /api/v1/manager/financial/bank-deposits/:depositId` runs the same `deleteBankDeposit`.
 
 `undoTransfer` has no other caller in the live app (`grep -rn undoTransfer src` finds only these two files and the
 unit test). If `src/services/books/event-postings.service.test.ts` asserts the return value is `undefined`, change it
@@ -120,8 +124,10 @@ Under heavy contention the losing request may also exhaust the five retries and 
    wait
    ```
 
-3. One answers 200, the other 404 (or, rarely, 500). Both accounts are back at the balances of step 1, and each
-   account shows exactly one `Transfer deleted ...` movement for it.
+3. One answers 200. On MongoDB the other answers either 404 or 500 (it can run out of its write-conflict retries while
+   the winner is still committing): **either is a pass**. The status codes are not the verdict; the verdict is the money:
+   both accounts are back at the balances of step 1, and each account shows exactly one `Transfer deleted ...`
+   movement for this Transfer (two in all), next to its one original movement.
 4. Run `check-duplicate-reversals.md` (this folder): it must not list the test Transfer.
 
 ## Existing data

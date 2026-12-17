@@ -269,9 +269,11 @@ describe.skipIf(!PG_URL)("#205 the Cash & Bank core on a real PostgreSQL", { tim
     expect(await q<{ n: number }>(`SELECT count(*)::int AS n FROM account_transaction WHERE reference_id = $1 AND reference_type = 'BANK_DEPOSIT_REVERSAL'`, live!.id)).toEqual([{ n: 2 }]);
   });
 
-  it("7b. #211: the race's loser answers through the controller exactly as a sequential second DELETE - 404, nothing written", async () => {
-    // The controller's live read passes (the Transfer is live when it reads), then undoTransfer finds it retired
-    // inside its transaction (another DELETE won) and returns false: the controller answers 404 "Transfer not found".
+  it("7b. #211: the controller's not-found branch - a stale live read of a Transfer an earlier undo already retired answers 404, nothing written", async () => {
+    // Not a race: an undo completes first, then the controller runs with a live read that still returns the Transfer
+    // (stubbed stale), so undoTransfer finds it retired inside its transaction and returns false. This proves the
+    // controller's answer to false - 404 "Transfer not found", the sequential second DELETE's - and that nothing is
+    // written. The race itself, and its loser returning false, is test 7.
     const from = await fixtureAccount("M01 Undo404 From", 300);
     const to = await fixtureAccount("M01 Undo404 To", 0);
     const t = await books.recordTransfer(C, { amount: 120, depositedAt: new Date("2026-11-21T00:00:00.000Z"), fromAccountId: from, toAccountId: to, referenceNumber: "M01-UNDO-404" }, ADMIN);

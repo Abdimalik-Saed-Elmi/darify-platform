@@ -38,7 +38,7 @@
           "status": "passed"
         },
         {
-          "title": "7b. #211: the race's loser answers through the controller exactly as a sequential second DELETE - 404, nothing written",
+          "title": "7b. #211: the controller's not-found branch - a stale live read of a Transfer an earlier undo already retired answers 404, nothing written",
           "status": "passed"
         },
         {
@@ -94,7 +94,7 @@
           "status": "failed"
         },
         {
-          "title": "7b. #211: the race's loser answers through the controller exactly as a sequential second DELETE - 404, nothing written",
+          "title": "7b. #211: the controller's not-found branch - a stale live read of a Transfer an earlier undo already retired answers 404, nothing written",
           "status": "failed"
         }
       ],
@@ -150,7 +150,7 @@
       ],
       "namedTests": [
         {
-          "title": "7b. #211: the race's loser answers through the controller exactly as a sequential second DELETE - 404, nothing written",
+          "title": "7b. #211: the controller's not-found branch - a stale live read of a Transfer an earlier undo already retired answers 404, nothing written",
           "status": "failed"
         }
       ],

@@ -1,4 +1,6 @@
-== p202_f211_check (scratch, seeded with one Transfer reversed twice), 2026-12-17T21:00:27Z
+== p202_f211_check (scratch, seeded with one Transfer reversed twice and one healthy one), 2026-12-17T21:46:42Z
+Database: p202_f211_check
+BANK_DEPOSIT movements scanned: 4
 Transfers reversed more than once: 1
 {
   companyId: ObjectId('0000000000000000000c0211'),
@@ -6,20 +8,20 @@ Transfers reversed more than once: 1
   reversals: 4,
   accounts: [
     {
-      accountId: ObjectId('0000000000000000000a0001'),
+      accountId: ObjectId('0000000000000000000a0002'),
       postings: 1,
       reversals: 2,
-      netLeftOnBalance: 750,
+      netLeftOnBalance: -750,
       reversedAt: [
         ISODate('2026-11-22T10:00:00.010Z'),
         ISODate('2026-11-22T10:00:00.050Z')
       ]
     },
     {
-      accountId: ObjectId('0000000000000000000a0002'),
+      accountId: ObjectId('0000000000000000000a0001'),
       postings: 1,
       reversals: 2,
-      netLeftOnBalance: -750,
+      netLeftOnBalance: 750,
       reversedAt: [
         ISODate('2026-11-22T10:00:00.010Z'),
         ISODate('2026-11-22T10:00:00.050Z')

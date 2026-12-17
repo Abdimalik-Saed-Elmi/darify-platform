@@ -8,3 +8,4 @@ check-control-seed 0
 check-control-one-row 0
 drop-check-db 0
 m01-plants 0
+plants-rerun-after-review 0 (7b renamed; check re-run: b23 scanned 6, 0 rows; control scanned 4, 1 row)
