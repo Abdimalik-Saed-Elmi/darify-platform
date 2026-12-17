@@ -57,18 +57,26 @@ Each `lane-<slug>/` holds as-run.sh's whole outdir: the reports for every run, `
 checksums, `verdicts.json` and `trees.txt`. It also holds `lane.json` (the exit code and wall-clock seconds),
 `as-run.log` and `fixture-sha256.json`. Artifacts are kept for 30 days, so commit them before then.
 
-## The fixture: needs the owner's decision before the first run
+## The fixture (encrypted; the owner holds the key)
 
 `run-lane.sh` copies its source from `sukaan_b23_test` on `127.0.0.1:27017`. That database exists only on the PC.
-It is not in the repository, and no seed script recreates it. It is a seeded test database, not production. It holds
-146 collections and 3,923 documents (5.9 MB), including User rows with emails, phone numbers and bcrypt password
-hashes.
+It is seeded test data, but the repository is public. So the owner decided on 17 Dec that it is committed
+encrypted, as `.github/write-comparator/fixture/sukaan_b23_test.tar.gz.enc`, and that the owner sets the key.
 
-The workflow restores it with `scripts/m2/ejson-backup-database.mjs --restore` from
-`.github/write-comparator/fixture/sukaan_b23_test.tar.gz.enc`, decrypted with the repository secret
-`WRITE_CMP_FIXTURE_KEY`. Then it checks every collection's sha256 against `.github/write-comparator/fixture/sha256.json`,
-taken on the PC by `scripts/m2/sha256-collections.mjs`. Until both files and the secret exist, every lane stops at
-that step ("no fixture"), and nothing is compared.
+The owner makes the file, and re-makes it whenever the fixture changes:
 
-The repository is public, so whatever is committed there is published. Encrypting the file keeps the data private,
-but the key has to be a repository secret.
+```sh
+bash .github/write-comparator/make-fixture.sh            # add --update-sha if the fixture changed on purpose
+bash .github/write-comparator/make-fixture.sh --check    # the same, with a throwaway key; writes nothing
+```
+
+The script does five things:
+
+- dumps the database read-only with `scripts/m2/ejson-backup-database.mjs`;
+- checks every collection's sha256 against `fixture/sha256.json`;
+- keeps the key in `~/.darify/write-cmp-fixture.key`, never printed;
+- encrypts with `openssl enc -aes-256-cbc -pbkdf2 -iter 200000`;
+- sets the secret `WRITE_CMP_FIXTURE_KEY` from stdin.
+
+A worker then commits the `.enc` file. The workflow decrypts it with the same parameters, restores it, and
+checks the sha256 again.
