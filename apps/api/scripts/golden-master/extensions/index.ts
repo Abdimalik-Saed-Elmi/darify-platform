@@ -68,7 +68,9 @@ export type ExtensionStep = StepRegistration & {
  * Appended in the same order as STEP_REGISTRY. The import stays a literal so every tool that follows imports (tsc,
  * the P2-04 reach gate) sees what the scenario now loads.
  */
-export const STEP_LOADERS: Readonly<Record<string, ExtensionStep["load"]>> = {};
+export const STEP_LOADERS: Readonly<Record<string, ExtensionStep["load"]>> = {
+  "07-o1-h1-ownership-handover": () => import("./07-o1-h1-ownership-handover"),
+};
 
 /** The steps in registry order, each with its loader (one missing is refused by the scenario through loaderProblems). */
 export const EXTENSION_STEPS: readonly ExtensionStep[] = STEP_REGISTRY.map((s) => ({

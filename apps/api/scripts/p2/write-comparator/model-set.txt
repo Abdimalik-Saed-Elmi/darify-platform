@@ -78,3 +78,9 @@ InventoryCategory
 SaleProductCategory
 InventoryItem
 SaleProduct
+# #207 (P3 M05): ownership, fee settings, assignment, handover - every Ownership write closes and opens the Unit's
+# Management Mandate (freezing its fee terms) and re-points the Unit's fee row; PUT /fee-settings writes that row. Loaded
+# Mandate before fee row (UnitFeeSettings points at it) so every load resets them on BOTH arms; the Mandate's unbacked id
+# columns are declared in opaque-ids.json.
+ManagementMandate
+UnitFeeSettings

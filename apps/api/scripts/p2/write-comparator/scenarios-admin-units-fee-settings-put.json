@@ -1,0 +1,1672 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/admin/units/:unitId/fee-settings",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Ownership": [
+      "unitId",
+      "ownerId",
+      "startDate"
+    ],
+    "ManagementMandate": [
+      "unitId",
+      "startDate",
+      "ownershipId"
+    ],
+    "UnitFeeSettings": [
+      "unitId",
+      "mandateId"
+    ],
+    "UnitEvent": [
+      "unitId",
+      "type",
+      "sourceKind",
+      "sourceRef"
+    ],
+    "Person": [
+      "companyId",
+      "name"
+    ],
+    "User": [
+      "email"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "set-fee-terms",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner; read back",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "401"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 7.5,
+            "additionalFees": [
+              {
+                "name": "Cleaning",
+                "type": "FIXED",
+                "value": 12.25
+              },
+              {
+                "name": "Security",
+                "type": "PERCENTAGE",
+                "value": 2.5
+              }
+            ]
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "GET",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "401"
+              }
+            }
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "set-a-fixed-fee",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "FIXED",
+            "serviceFeeValue": 25
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "set-the-defaults",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "every field defaults: PERCENTAGE 0, no named fees",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "403"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "numbers-as-strings",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "z.coerce: stored as numbers on both arms",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "404"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": "12.5",
+            "additionalFees": [
+              {
+                "name": "Water",
+                "type": "FIXED",
+                "value": "3.75"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "sub-cent-values",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "loose money input stays as it is in Phase 3 (batch 1 ruling 4)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "201"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "FIXED",
+            "serviceFeeValue": 0.015,
+            "additionalFees": [
+              {
+                "name": "Levy",
+                "type": "PERCENTAGE",
+                "value": 0.005
+              }
+            ]
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "percentage-of-exactly-100",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the boundary PostgreSQL's CHECK allows (0..100)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "202"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 100
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "replace-and-clear-the-named-fees",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the terms set by the first scenario, lowered and the named fees cleared (a write that lowers a charge is never refused)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "401"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 5,
+            "additionalFees": []
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "fees-on-a-unit-with-no-owner",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "the Company's own Unit (no Ownership; its open Mandate is the backfill's, BACKFILL_ASSUMED): the terms are written on it",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Bakara Plaza"
+                  }
+                },
+                "unitNumber": "G03"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "FIXED",
+            "serviceFeeValue": 10
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-fee-named-twice",
+      "covers": [],
+      "why": "the superRefine: each named fee once",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "additionalFees": [
+              {
+                "name": "Cleaning",
+                "type": "FIXED",
+                "value": 12.25
+              },
+              {
+                "name": "Cleaning",
+                "type": "FIXED",
+                "value": 1
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-negative-service-fee",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "FIXED",
+            "serviceFeeValue": -1
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-negative-named-fee",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "additionalFees": [
+              {
+                "name": "Cleaning",
+                "type": "FIXED",
+                "value": -0.01
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-fee-type-unknown",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "FLAT"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-fee-name-blank",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "additionalFees": [
+              {
+                "name": "  ",
+                "type": "FIXED",
+                "value": 12.25
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-fee-name-too-long",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "additionalFees": [
+              {
+                "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "type": "FIXED",
+                "value": 12.25
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-fifty-one-fees",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "additionalFees": [
+              {
+                "name": "Fee 0",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 1",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 2",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 3",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 4",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 5",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 6",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 7",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 8",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 9",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 10",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 11",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 12",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 13",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 14",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 15",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 16",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 17",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 18",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 19",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 20",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 21",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 22",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 23",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 24",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 25",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 26",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 27",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 28",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 29",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 30",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 31",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 32",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 33",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 34",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 35",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 36",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 37",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 38",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 39",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 40",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 41",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 42",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 43",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 44",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 45",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 46",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 47",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 48",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 49",
+                "type": "FIXED",
+                "value": 1
+              },
+              {
+                "name": "Fee 50",
+                "type": "FIXED",
+                "value": 1
+              }
+            ]
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-deleted-unit",
+      "covers": [],
+      "why": "pins handler:unit-not-found-404 (bindings.ts)",
+      "setup": [
+        {
+          "model": "Unit",
+          "where": {
+            "buildingId": {
+              "model": "Building",
+              "where": {
+                "name": "Hodan Towers"
+              }
+            },
+            "unitNumber": "402"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "an-array-body-is-read-as-an-empty-body",
+      "covers": [],
+      "why": "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the write answers its 2xx with the defaults",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-serviceFeeType-wrong-type",
+      "covers": [
+        "validation:serviceFeeType:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-serviceFeeValue-wrong-type",
+      "covers": [
+        "validation:serviceFeeValue:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-additionalFees-wrong-type",
+      "covers": [
+        "validation:additionalFees:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "additionalFees": "x"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "402"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeValue": 5
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

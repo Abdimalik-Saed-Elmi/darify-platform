@@ -20,7 +20,9 @@ export type StepRegistration = {
 };
 
 /** Appended in merge order. Never insert, never reorder, never edit a merged step's outputs. */
-export const STEP_REGISTRY: readonly StepRegistration[] = [];
+export const STEP_REGISTRY: readonly StepRegistration[] = [
+  { name: "O1 ownership edit and delete; H1 handover of a let unit", dir: "07-o1-h1-ownership-handover", files: ["transcript.json", "rows-after.json", "books-after.json"] },
+];
 
 /** The file run.ts writes in each step's directory, beside the step's own files. */
 export const STEP_MANIFEST = "manifest.json";

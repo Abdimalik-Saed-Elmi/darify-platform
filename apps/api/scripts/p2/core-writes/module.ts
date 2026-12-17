@@ -40,6 +40,9 @@ import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
+import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
+import ownerBootstrapRoutes from "@/routes/admin/owner/OwnerBootstrap.Routes";
+import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
@@ -85,6 +88,15 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // served by NestJS now (src/areas/sales/title-chain). The router stays walked: the two holds that decide whether a sale
   // may close are carved out below, and a write that comes back under /sales/title on Express reddens the gate.
   ["routes/admin/sales/Title.Routes.ts#default", salesTitleRoutes],
+  // #207 (P3 M05, ownership, fee settings, assignment, handover): the routers that carry the slice's other eight writes,
+  // walked here at the pin because the write comparator takes every route's declared model set from this inventory
+  // (run.ts INVENTORY), as #205 walked /financial. Pm's, not core's: PUT /units/:unitId/assignment and /fee-settings
+  // (UnitOwnerExtras.Routes.ts, its GETs are reads), POST /units/:unitId/owners/bootstrap (OwnerBootstrap.Routes.ts) and
+  // POST /owners/:ownerId/ownerships/bulk (Owner.Routes.ts, which M06 shares: its other writes are carved out below).
+  ["routes/admin/owner/UnitOwnerExtras.Routes.ts#assignmentRouter", unitAssignmentRoutes],
+  ["routes/admin/owner/UnitOwnerExtras.Routes.ts#feeSettingsRouter", unitFeeSettingsRoutes],
+  ["routes/admin/owner/OwnerBootstrap.Routes.ts#default", ownerBootstrapRoutes],
+  ["routes/admin/owner/Owner.Routes.ts#default", ownerRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -114,8 +126,29 @@ const REF_CARVED: Record<string, string> = Object.fromEntries(
     ];
   }),
 );
+/**
+ * #207 (P3 M05): the /owners router's writes other than POST /:ownerId/ownerships/bulk, per mount - the Owner's own
+ * record and money (M06, "Owner record, payouts, top-ups"; plan phase-3/02 section 3).
+ */
+const OWNER_M06 = "money, a later Phase 3 slice (#207: on the /owners router but not an ownership write; M06 owner record and money)";
+const OWNER_M06_CARVED: Record<string, string> = Object.fromEntries(
+  (["admin", "manager"] as const).flatMap((m) => {
+    const O = `${MOUNTS[m]}/owners`;
+    return [
+      [`POST ${O}`, `${OWNER_M06}: create an Owner login`],
+      [`PUT ${O}/:ownerId/units/:unitId/service-charge`, `${OWNER_M06}: a Unit's Management Charge override`],
+      [`POST ${O}/:ownerId/top-up`, `${OWNER_M06}: an Owner Top-up into a Cash & Bank Account`],
+      [`POST ${O}/:ownerId/payout`, `${OWNER_M06}: an Owner Payout from a Cash & Bank Account`],
+      [`POST ${O}/:ownerId/deposit`, `${OWNER_M06}: the Top-up's legacy alias`],
+      [`POST ${O}/:ownerId/withdraw`, `${OWNER_M06}: the Payout's legacy alias`],
+      [`PUT ${O}/:ownerId`, `${OWNER_M06}: amend an Owner`],
+      [`DELETE ${O}/:ownerId`, `${OWNER_M06}: delete an Owner`],
+    ];
+  }),
+);
 export const CARVED_OUT: Record<string, string> = {
   ...REF_CARVED,
+  ...OWNER_M06_CARVED,
   "POST /api/v1/admin/persons/:personId/owner-login":
     "platform's: Person.Routes.ts:16 -> areas/platform/owner-login/owner-login.controller.ts (plan 1.1)",
   // #110: the doors' seven money writes (classification.md rows 2-5, 8, 12, 14-15).
@@ -144,7 +177,7 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "owners"];
 
 /** #153: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling"];

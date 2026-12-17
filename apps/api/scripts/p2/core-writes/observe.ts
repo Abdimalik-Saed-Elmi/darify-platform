@@ -446,14 +446,48 @@ const REF_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] =
     ...cat("shop"),
   ];
 });
+/**
+ * #207 (P3 M05): OWNERSHIP, FEE SETTINGS, ASSIGNMENT, observed in a run of their own (P2_OBSERVE_SET=ownership) and
+ * merged the way the other sets are. Eight writes the walk had not observed, each on the admin and the manager mount:
+ * PUT /units/:unitId/assignment (UnitOwnerExtras.Routes.ts#assignmentRouter), PUT /units/:unitId/fee-settings
+ * (#feeSettingsRouter), POST /units/:unitId/owners/bootstrap (OwnerBootstrap.Routes.ts) and POST
+ * /owners/:ownerId/ownerships/bulk (Owner.Routes.ts). Each mount works on one Unit of its own (the admin Hodan Towers'
+ * last, the manager Waberi Heights' last): the Unit is assigned to the fixture's second owner, its fee terms are set,
+ * and a new owner login is bootstrapped onto it; then a second Unit (the admin Bakara Plaza's first, the manager Waberi
+ * Heights' first) is bulk-assigned to the second owner. POST /units/:unitId/ownerships, PUT and DELETE
+ * /ownerships/:ownershipId and the handover were observed at P2-01 (STEPS above) and are not run again.
+ */
+const OWNERSHIP_ROUTERS = [
+  "routes/admin/owner/UnitOwnerExtras.Routes.ts#assignmentRouter",
+  "routes/admin/owner/UnitOwnerExtras.Routes.ts#feeSettingsRouter",
+  "routes/admin/owner/OwnerBootstrap.Routes.ts#default",
+  "routes/admin/owner/Owner.Routes.ts#default",
+];
+const OWNERSHIP_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] => {
+  const P = as === "admin" ? A : M;
+  const tag = as === "admin" ? "a" : "m";
+  const unit = as === "admin" ? "unitHodanLast" : "unitWaberiLast";
+  const bulkUnit = as === "admin" ? "unitBakaraFirst" : "unitWaberiFirst";
+  return [
+    { key: `PUT ${P}/units/:unitId/assignment`, as, url: (c) => `${P}/units/${c[unit]}/assignment`,
+      body: (c) => ({ ownerId: as === "admin" ? c.owner4 : c.owner2, startDate: "2026-11-01T00:00:00.000Z" }) },
+    { key: `PUT ${P}/units/:unitId/fee-settings`, as, url: (c) => `${P}/units/${c[unit]}/fee-settings`,
+      body: () => ({ serviceFeeType: "PERCENTAGE", serviceFeeValue: 7.5, additionalFees: [{ name: "Cleaning", type: "FIXED", value: 12.25 }] }) },
+    { key: `POST ${P}/units/:unitId/owners/bootstrap`, as, url: (c) => `${P}/units/${c[unit]}/owners/bootstrap`,
+      body: () => ({ name: `M05 Observed Owner ${tag}`, email: `m05.observed.${tag}@hamarhomes.test`, password: "Observed-pass-1", startDate: "2026-11-15T00:00:00.000Z" }) },
+    { key: `POST ${P}/owners/:ownerId/ownerships/bulk`, as, url: (c) => `${P}/owners/${c.owner2}/ownerships/bulk`,
+      body: (c) => ({ unitIds: [c[bulkUnit]], startDate: "2026-11-20T00:00:00.000Z", confirmReassign: true }) },
+  ];
+});
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
 const REF = SET === "reference-lists";
 const SALES_TITLE = SET === "sales-title";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS];
+const OWNERSHIP = SET === "ownership";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : OWNERSHIP ? OWNERSHIP_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : OWNERSHIP ? OWNERSHIP_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...OWNERSHIP_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -479,6 +513,8 @@ async function main() {
   c.bakara = await idOf(db, "Building", { name: "Bakara Plaza" });
   c.type21 = await idOf(db, "UnitType", { name: "2+1" });
   c.owner2 = await idOf(db, "User", { email: "fadumo.owner@hamarhomes.test" });
+  // #207: the admin mount's assignment moves Hodan Towers' last Unit (Fadumo's) to Khadija - to Fadumo it would be a no-op.
+  c.owner4 = await idOf(db, "User", { email: "khadija.owner@hamarhomes.test" });
   const ownershipsIn = async (buildingId: string) => {
     const units = (await db.collection("Unit").find({ buildingId: oid(buildingId), isDeleted: false }).sort({ _id: 1 }).toArray()).map((u) => String(u._id));
     const owns = await db.collection("Ownership").find({ unitId: { $in: units.map(oid) }, isActive: true }).sort({ _id: 1 }).toArray();
@@ -589,6 +625,14 @@ async function main() {
     if (r.matchedCount !== 1) die("the fixture Company holds no sales Entitlement to set active");
   }
 
+  if (OWNERSHIP) {
+    const unitsOf = async (buildingId: string) => (await db.collection("Unit").find({ buildingId: oid(buildingId), isDeleted: false }).sort({ _id: 1 }).toArray()).map((u) => String(u._id));
+    const hodan = await unitsOf(c.hodan);
+    const waberi = await unitsOf(c.waberi);
+    const bakara = await unitsOf(c.bakara);
+    [c.unitHodanLast, c.unitWaberiLast, c.unitWaberiFirst, c.unitBakaraFirst] = [hodan[hodan.length - 1], waberi[waberi.length - 1], waberi[0], bakara[0]];
+  }
+
   const refControls: Record<string, unknown> = {};
   if (REF) {
     for (const u of ["bag", "roll"]) c[`uom_${u}`] = await idOf(db, "UnitOfMeasure", { companyId: c.company, name: u });
@@ -603,7 +647,7 @@ async function main() {
   }
 
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : OWNERSHIP ? 8000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -654,6 +698,25 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (OWNERSHIP) {
+    // Merged under the eight writes' own keys, as the other sets are; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { ownership?: unknown };
+    const ownKeys = new Set(OWNERSHIP_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      ownership: {
+        $comment: "#207 (P3 M05): the assignment, fee-settings, bootstrap and bulk-assignment writes, on both mounts, observed in a run of their own (P2_OBSERVE_SET=ownership) and merged here; their orders start at 8001. The ownership writes and the handover were observed at P2-01.",
+        fixture: report.fixture,
+        controls: report.controls,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} ownership steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
   if (SALES_TITLE) {
     // Merged under the six writes' own keys, as the maintenance set is; every other key is kept as it was.
     const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { salesTitle?: unknown };

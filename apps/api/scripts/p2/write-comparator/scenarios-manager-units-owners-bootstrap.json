@@ -1,0 +1,873 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/manager/units/:unitId/owners/bootstrap",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Ownership": [
+      "unitId",
+      "ownerId",
+      "startDate"
+    ],
+    "ManagementMandate": [
+      "unitId",
+      "startDate",
+      "ownershipId"
+    ],
+    "UnitFeeSettings": [
+      "unitId",
+      "mandateId"
+    ],
+    "UnitEvent": [
+      "unitId",
+      "type",
+      "sourceKind",
+      "sourceRef"
+    ],
+    "Person": [
+      "companyId",
+      "name"
+    ],
+    "User": [
+      "email"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "refuse-an-email-already-registered",
+      "covers": [],
+      "why": "pins handler:email-registered-400 (bindings.ts): 'Email already registered', before anything is written",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "fadumo.owner@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "no-building-check-issue-208",
+      "covers": [],
+      "why": "#208, preserved: the bootstrap names no manager-building check, so a Unit OUTSIDE the manager's buildings reaches the e-mail check and answers its 400 - not denyIfManagerBuildingDenied's 403",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Bakara Plaza"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "fadumo.owner@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-no-building",
+      "covers": [],
+      "why": "pins guard:manager-scope:MANAGER_NO_BUILDING (bindings.ts): managerB's one assignment is made inactive",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-building-not-found",
+      "covers": [],
+      "why": "pins guard:manager-scope:BUILDING_NOT_FOUND (bindings.ts): managerB's one building is deleted",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Bakara Plaza"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/units/:unitId/owners/bootstrap",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "101"
+              }
+            }
+          },
+          "body": {
+            "name": "M05 Refused Owner",
+            "email": "m05.refused.manager@hamarhomes.test",
+            "password": "Refused-pass-1",
+            "startDate": "2026-12-01"
+          },
+          "expect": {
+            "status": 404,
+            "code": "BUILDING_NOT_FOUND"
+          }
+        }
+      ]
+    }
+  ]
+}

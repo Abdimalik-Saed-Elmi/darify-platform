@@ -10,8 +10,9 @@ const CORE = ["00-setup/changes.json", "01-invoice-generation/invoices.json", "0
 const C1 = step("06-c1-bank-deposit", ["deposits.json", "books-after.json"], "C1 bank deposit");
 
 describe("golden-master appended steps (./extensions)", () => {
-  it("is empty until the first money slice appends a step", () => {
-    expect(STEP_REGISTRY).toEqual([]);
+  it("holds the appended steps in merge order, #207's O1/H1 among them, and the registry refuses none of them", () => {
+    expect(STEP_REGISTRY.map((s) => s.dir)).toContain("07-o1-h1-ownership-handover");
+    expect(registryProblems(STEP_REGISTRY, new Set(CORE.map((f) => f.split("/")[0])))).toEqual([]);
   });
 
   it("refuses a registered step with no loader, and a loader with no registered step", () => {

@@ -1,0 +1,137 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/admin/units/:unitId/fee-settings",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Ownership": [
+      "unitId",
+      "ownerId",
+      "startDate"
+    ],
+    "ManagementMandate": [
+      "unitId",
+      "startDate",
+      "ownershipId"
+    ],
+    "UnitFeeSettings": [
+      "unitId",
+      "mandateId"
+    ],
+    "UnitEvent": [
+      "unitId",
+      "type",
+      "sourceKind",
+      "sourceRef"
+    ],
+    "Person": [
+      "companyId",
+      "name"
+    ],
+    "User": [
+      "email"
+    ],
+    "Unit": [
+      "buildingId",
+      "unitNumber"
+    ],
+    "RentalProfile": [
+      "unitId"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "percentage-above-100",
+      "covers": [],
+      "why": "owner ruling 6: a percentage Service Fee of 150 - MongoDB stores it (200); PostgreSQL's CHECK unit_fee_settings_service_fee_value_agrees_with_service_fee_typ refuses it, and the new stack answers 400 before anything is written",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "203"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 150
+          }
+        }
+      ]
+    },
+    {
+      "name": "percentage-just-above-100",
+      "covers": [],
+      "why": "owner ruling 6: 100.01, the first value past the boundary",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Waberi Heights"
+                  }
+                },
+                "unitNumber": "204"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 100.01,
+            "additionalFees": [
+              {
+                "name": "Cleaning",
+                "type": "FIXED",
+                "value": 12.25
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

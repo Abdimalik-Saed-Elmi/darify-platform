@@ -25,3 +25,20 @@ export async function unitAssignmentHandlers() {
     listUnitAssignments: ctl.listUnitAssignments as Handler,
   };
 }
+
+/**
+ * #207 (P3 M05): appended step O1/H1 - an Ownership changed and deleted, a Unit assigned, Units bulk-assigned, an owner
+ * login bootstrapped onto a Unit, and the handover of a let Unit. Composed in ../ownership-writes.ts.
+ */
+export async function ownershipWriteHandlers() {
+  const m = await import("../ownership-writes");
+  return {
+    createOwnership: m.createOwnership as Handler,
+    updateOwnership: m.updateOwnership as Handler,
+    deleteOwnership: m.deleteOwnership as Handler,
+    upsertUnitAssignment: m.upsertUnitAssignment as Handler,
+    bulkAssignUnitsToOwner: m.bulkAssignUnitsToOwner as Handler,
+    bootstrapOwnerForUnit: m.bootstrapOwnerForUnit as Handler,
+    unitHandover: m.unitHandover as Handler,
+  };
+}
