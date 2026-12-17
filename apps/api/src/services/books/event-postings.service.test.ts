@@ -260,9 +260,15 @@ describe("Transfer", () => {
     expect(await ledgerBalance(ctx, { cashAndBankAccountId: "bank" })).toBe(300);
     expect(await ledgerBalance(ctx, { cashAndBankAccountId: "cash" })).toBe(-300);
     await expectCashMatchesLedger(ctx);
-    await ctx.run((tx) => undoTransfer(tx, { companyId: C, transfer }));
+    expect(await ctx.run((tx) => undoTransfer(tx, { companyId: C, transfer }))).toBe(true);
     expect(await ledgerBalance(ctx, { cashAndBankAccountId: "bank" })).toBe(0);
     expect(ctx.db.all("bankDeposit")[0].isDeleted).toBe(true);
+    await expectCashMatchesLedger(ctx);
+    // #211: undoing it again (a stale live read) finds it retired inside the transaction and writes nothing.
+    const movements = ctx.db.all("accountTransaction").length;
+    expect(await ctx.run((tx) => undoTransfer(tx, { companyId: C, transfer }))).toBe(false);
+    expect(ctx.db.all("accountTransaction")).toHaveLength(movements);
+    expect(await ledgerBalance(ctx, { cashAndBankAccountId: "bank" })).toBe(0);
     await expectCashMatchesLedger(ctx);
   });
 

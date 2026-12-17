@@ -107,12 +107,26 @@ export async function postTransfer(
   }
 }
 
-/** Delete (undo) a Transfer: reverse what it moved on both accounts and its Journal Entry. */
+/**
+ * Delete (undo) a Transfer: reverse what it moved on both accounts and its Journal Entry.
+ *
+ * #211: the Transfer is claimed FIRST, inside the transaction - a conditional retire (`isDeleted: false` ->
+ * `true`) whose count says whether this call is the one that undoes it. The caller's live read runs outside the
+ * transaction, and a retried transaction reuses it, so two DELETEs of one Transfer at once both passed it and both
+ * reversed the accounts. Now the second one's claim waits on the first's row (PostgreSQL) or conflicts with it
+ * (MongoDB), is re-run, finds the Transfer retired and changes nothing: `false`, which the controller answers as
+ * the sequential second DELETE is answered (404).
+ */
 export async function undoTransfer(
   tx: Db,
   input: { companyId: string; transfer: TransferBooksState; recordedById?: string | null; now?: Date },
-): Promise<void> {
+): Promise<boolean> {
   const { transfer, companyId } = input;
+  const claimed = await tx.bankDeposit.updateMany({
+    where: { id: transfer.id, companyId, isDeleted: false },
+    data: { isDeleted: true },
+  });
+  if (claimed.count === 0) return false;
   await assertBooksOpenFor(tx, companyId, transfer.depositedAt, "This Transfer");
   const posted = await tx.accountTransaction.findMany({
     where: { companyId, referenceType: CASH_AND_BANK_REFERENCE.TRANSFER, referenceId: transfer.id },
@@ -132,5 +146,5 @@ export async function undoTransfer(
     createdById: input.recordedById,
     now: input.now,
   });
-  await tx.bankDeposit.update({ where: { id: transfer.id }, data: { isDeleted: true } });
+  return true;
 }
