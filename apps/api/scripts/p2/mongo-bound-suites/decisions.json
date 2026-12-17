@@ -27,12 +27,11 @@
       "parts": [
         {
           "part": "ownership-writes",
-          "decision": "deferred",
-          "untilPhase": "Phase 3",
+          "decision": "move",
           "routes": [
             "POST /api/v1/admin/units/:unitId/ownerships"
           ],
-          "reason": "scenario.ts:164-168 calls OwnershipController.createOwnershipForUnit three times. The route is class MONEY (core-writes/inventory.json), so it is not ported in Phase 2: the golden master keeps calling the Express handler, unchanged, until the Phase 3 port decides it."
+          "reason": "#207 (P3 M05) ported the route: scenario.ts's three createOwnershipForUnit calls (the set-up's S01-S03) now reach the NestJS OwnershipWritesController through scripts/golden-master/handlers/ownership.ts -> ../ownership-writes.ts, built as its module builds it, on whichever Prisma client is active. The Express handler is no longer registered (OwnershipUnderUnit.Routes.ts keeps only its GET); the 31 core files are byte-identical before and after (golden-master run at head on both engines)."
         },
         {
           "part": "unit-reads",

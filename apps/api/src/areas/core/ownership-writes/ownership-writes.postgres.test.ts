@@ -57,9 +57,9 @@ const call = async (fn: Handler, params: Record<string, string>, body: unknown):
 };
 const q = <T>(sql: string, ...v: unknown[]) => raw.$queryRawUnsafe<T[]>(sql, ...v);
 const mandatesOf = (n: number) =>
-  q<{ id: string; ownership_id: string | null; representative_owner_user_id: string | null; is_active: boolean; end_date: Date | null; closed_fee_terms: unknown }>(
-    `SELECT id, ownership_id, representative_owner_user_id, is_active, end_date, closed_fee_terms FROM pm_management_mandates WHERE unit_id = $1 AND NOT is_deleted ORDER BY start_date, created_at`, unit(n));
-const openMandate = async (n: number) => (await mandatesOf(n)).filter((m) => m.is_active);
+  q<{ id: string; ownership_id: string | null; representative_owner_user_id: string | null; is_active: boolean; is_deleted: boolean; end_date: Date | null; closed_fee_terms: unknown }>(
+    `SELECT id, ownership_id, representative_owner_user_id, is_active, is_deleted, end_date, closed_fee_terms FROM pm_management_mandates WHERE unit_id = $1 ORDER BY start_date, created_at`, unit(n));
+const openMandate = async (n: number) => (await mandatesOf(n)).filter((m) => m.is_active && !m.is_deleted);
 const feeRowsOf = (n: number) =>
   q<{ mandate_id: string | null; service_fee_type: string; service_fee_value: number; additional_fees: unknown }>(
     `SELECT mandate_id, service_fee_type::text, service_fee_value, additional_fees FROM unit_fee_settings WHERE unit_id = $1 AND NOT is_deleted`, unit(n));
@@ -136,10 +136,14 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     await expectMandateMovedTo(1, OWNER.khadija);
   });
 
-  it("PUT /ownerships/:ownershipId: 200, an end date ends the Mandate with it", async () => {
+  it("PUT /ownerships/:ownershipId: 200, an end date is written to the Mandate, which stays open while the Ownership is active", async () => {
     const out = await call(h.updateOwnership, { ownershipId: ownership(2) }, { endDate: "2026-11-30" });
     expect(out.statusCode, JSON.stringify(out.body)).toBe(200);
-    await expectMandateClosed(2);
+    // planMandates (mandate-rules.ts): the Mandate takes the Ownership's dates and FOLLOWS ITS ACTIVE FLAG, "as rent does
+    // today" - an end date alone, the Ownership still active, closes nothing and freezes nothing.
+    const [m] = (await mandatesOf(2)).filter((x) => x.id === mandate(2));
+    expect(m).toMatchObject({ is_active: true, is_deleted: false, end_date: day("2026-11-30"), closed_fee_terms: null });
+    expect(await feeRowsOf(2)).toMatchObject([{ mandate_id: mandate(2) }]);
   });
 
   it("DELETE /ownerships/:ownershipId: 200, the Mandate closed with its terms frozen", async () => {
@@ -195,7 +199,7 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     await expectMandateMovedTo(2, OWNER.khadija);
   });
 
-  it("POST /units/:unitId/handover: a closed sale hands the Unit to its buyer on the transfer day, the Mandate following; a second is refused", async () => {
+  it("POST /units/:unitId/handover: a closed sale hands the Unit to its buyer on the transfer day, the Mandate staying on the seller (#210, ported as-is); a second is refused", async () => {
     await insertRow(raw, SCHEMA, "platform_entitlements", { id: hexId(0x5a1d), company_id: C, capability: "sales", source: "plan", status: "active", starts_on: day("2026-01-01"), updated_at: NOW });
     const item = hexId(0x5a1e);
     await insertRow(raw, SCHEMA, "sales_inventory_items", { id: item, company_id: C, unit_id: unit(4), effective_from: day("2026-11-01"), updated_at: NOW });
@@ -212,10 +216,14 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     expect(buyer).toMatchObject({ person_id: PERSON.fadumo, start_date: day("2026-11-30") });
     const [seller] = await q<{ end_date: Date | null }>(`SELECT end_date FROM ownership WHERE id = $1`, ownership(4));
     expect(seller.end_date).not.toBeNull();
+    // #210 (owner ruling 17 Dec: ported AS-IS, fixed in its own PR): today's handover leaves the open Mandate on the
+    // seller's ended Ownership - UnitHandover.Routes.ts wires makePmHandover(NO_MANDATE_YET) and transferOwnership
+    // notifies no Ownership observer. This pins that, on PostgreSQL; the fix PR flips it to the buyer's Ownership.
     const open = await openMandate(4);
     expect(open).toHaveLength(1);
-    expect(open[0].ownership_id).toBe(active[0].id);
-    await expectMandateClosed(4);
+    expect(open[0].id).toBe(mandate(4));
+    expect(open[0].ownership_id).toBe(ownership(4));
+    expect(open[0].representative_owner_user_id).toBe(OWNER.nimco);
     expect((await call(h.unitHandover, { unitId: unit(4) }, body)).statusCode).toBeGreaterThanOrEqual(400);
   });
 });
