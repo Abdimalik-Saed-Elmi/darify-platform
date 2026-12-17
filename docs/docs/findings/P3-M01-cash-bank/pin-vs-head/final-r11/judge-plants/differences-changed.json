@@ -1743,6 +1743,138 @@
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
+      "ruling": "17 Dec, #204 item 1: batch 2 ruling 6 (RUN.md) - a promo value the PostgreSQL CHECK refuses - a percentage over 100 - answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "route": "POST /api/v1/global/promo-codes",
+      "scenario": "ruling-6-percentage-above-a-hundred",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "48441acd250438f5122b76d613bce738c2c11174f1c4313399090584d2822c19",
+      "pinChecksum": "dd3c6940c3e00efed511da615fdec585f7d4cca7961ac69e02e54c1aae3d39c9",
+      "headChecksum": "9686241d4cb82a040f4e23516ce2bc609306bed0d5820fb84b5d232352c2c9c8"
+    },
+    {
+      "ruling": "17 Dec, #204 item 1: batch 2 ruling 6 (RUN.md) - a promo value the PostgreSQL CHECK refuses - a percentage over 100 - answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "route": "PUT /api/v1/global/promo-codes/:id",
+      "scenario": "ruling-6-fixed-150-becomes-a-percentage",
+      "pin": {
+        "statuses": [
+          201,
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          400
+        ]
+      },
+      "headSha": "ccf801fd3bba6181253912af7bd9da71f11d325bc53ca9b45d136c68068c96a4",
+      "pinChecksum": "ecbbaaaf6774f6b47e474baefcc7290e3221b2b29c129f2d9d2859082fa7a0eb",
+      "headChecksum": "5d01b268c5f004b5dc53fb68b93c204578d5cc7a4bdcca034a6e115e50a7dc46"
+    },
+    {
+      "ruling": "17 Dec, #204 item 2: batch 2 ruling 8 (RUN.md) - a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "route": "POST /api/v1/global/promo-codes",
+      "scenario": "ruling-8-reuse-a-deleted-code",
+      "pin": {
+        "statuses": [
+          201,
+          200,
+          400
+        ]
+      },
+      "head": {
+        "statuses": [
+          201,
+          200,
+          201
+        ]
+      },
+      "headSha": "48cac65aa29d90d20925499d090b7f4b75238ac00ff1c84d76684a6f32173ca8",
+      "pinChecksum": "dd3c6940c3e00efed511da615fdec585f7d4cca7961ac69e02e54c1aae3d39c9",
+      "headChecksum": "9686241d4cb82a040f4e23516ce2bc609306bed0d5820fb84b5d232352c2c9c8"
+    },
+    {
+      "ruling": "17 Dec, #204 item 2: batch 2 ruling 8 (RUN.md) - a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "route": "POST /api/v1/global/plans",
+      "scenario": "ruling-8-reuse-a-deleted-plans-name",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          201
+        ]
+      },
+      "headSha": "ce9e4539e9af101044b99e4229089bdc2469b47c7e45484685831d2a644cdec3",
+      "pinChecksum": "7c820393d4d9bbecf5b1f85cf7da4cf1728f662fa6d0189ec777fe63f63875d8",
+      "headChecksum": "048e33a0f68958d31a3b07437c07e12bdce08363fec18f72808c37f0710ac6dd"
+    },
+    {
+      "ruling": "17 Dec, #204 item 2: batch 2 ruling 8 (RUN.md) - a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "route": "PUT /api/v1/global/plans/:id",
+      "scenario": "ruling-8-rename-to-a-deleted-plans-name",
+      "pin": {
+        "statuses": [
+          500
+        ]
+      },
+      "head": {
+        "statuses": [
+          200
+        ]
+      },
+      "headSha": "026b3ec15e791292f4cc7082102195f781f8530245765c1c525dbcf2a8fc4d51",
+      "pinChecksum": "ed2cb11eb9c24b6b7afbc29f7e3d0d7c6b7011c9201d8bac18b9a79cb79f81ec",
+      "headChecksum": "4629caf6bff2a3f7bd9211fc3d909bf4d611ebe946ab4195319e4f9fa04628f4"
+    },
+    {
+      "ruling": "17 Dec, #204 item 3: owner ruling 6 by analogy (FK), taken on the recommendation (RUN.md) - a feature value naming no feature definition answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "route": "POST /api/v1/global/plans",
+      "scenario": "ruling-6-fk-feature-value-names-no-definition",
+      "pin": {
+        "statuses": [
+          201
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "87e8925cb21085484f6dcd4ea6002fdf9ff1734f32347ac61bbfb734254f0ca4",
+      "pinChecksum": "7c820393d4d9bbecf5b1f85cf7da4cf1728f662fa6d0189ec777fe63f63875d8",
+      "headChecksum": "048e33a0f68958d31a3b07437c07e12bdce08363fec18f72808c37f0710ac6dd"
+    },
+    {
+      "ruling": "17 Dec, #204 item 3: owner ruling 6 by analogy (FK), taken on the recommendation (RUN.md) - a feature value naming no feature definition answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "route": "PUT /api/v1/global/plans/:id/features",
+      "scenario": "ruling-6-fk-feature-value-names-no-definition",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "013819ca2133d4e4a47fcaa4802e5e01131312cae70155358e03a1a3a22f308e",
+      "pinChecksum": "be2b1f002bd08fc4ce74f558349cf7f23f9d77986a30197ebeae647f06e581fc",
+      "headChecksum": "ed2cb11eb9c24b6b7afbc29f7e3d0d7c6b7011c9201d8bac18b9a79cb79f81ec"
+    },
+    {
       "ruling": "17 Dec, #205 item 8: owner ruling 8 of batch 2 (plan phase-3/02-remaining-money.md section 7, RUN.md) - a payment method's name is reusable once deleted - MongoDB's full unique index made the create a 500, PostgreSQL's live-rows index creates it, 201",
       "route": "POST /api/v1/admin/financial/payment-methods",
       "scenario": "ruling-8-reuse-a-deleted-methods-name",
@@ -1808,5 +1940,5 @@
     }
   ],
   "writesRunOfRecordComment": "#168 item 1. The one committed comparator run that every `writes` entry is judged against, in CI, by scripts/check-ruled-writes-of-record.mjs (step 'Gate - the owner-ruled write differences match their committed run of record'). It is a directory holding judge-runs/ (every route that has a ruled file, run 1 and run 2), judge-runs.txt, judge-trees.txt (head = the commit whose copy of this file was judged) and ruled-writes.json (that judge's PASS). A slice that adds or re-measures an entry re-runs its as-run.sh (ruled-writes.ts --write, then JUDGE_ONLY=1) and points this at its own run of record in the same commit; as-run.sh's list of earlier runs of record copied into judge-runs/ is hard-coded, so the next slice adds the current one to it. CI re-runs the judge over the committed reports and checks their trees; it cannot re-run the comparator, so it proves the entries match the run, not that today's code still behaves that way. The trees checks test only that the committed files agree with each other and with git: judge-trees.txt's head is self-declared, and no check ties a pin's tag to the route it served. The gate needs MERGE commits: a squash or rebase merge of a slice leaves its heads off main's history and turns main red.",
-  "writesRunOfRecord": "docs/docs/findings/P3-M01-cash-bank/pin-vs-head/final"
+  "writesRunOfRecord": "docs/docs/findings/P3-M01-cash-bank/pin-vs-head/final-r11"
 }

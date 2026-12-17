@@ -2,7 +2,7 @@
   "tool": "p3-ruled-writes (scripts/p2/write-comparator/ruled-writes.ts over ruled-writes-judge.ts)",
   "verdict": "FAIL",
   "exitCode": 1,
-  "differences": "../m01-rejudge/P3-M01-cash-bank_pin-vs-head_final-merged-head.differences.json",
+  "differences": "../m01-rejudge2/P3-M01-cash-bank_pin-vs-head_final-merged-head.differences.json",
   "entries": 92,
   "runs": [
     {

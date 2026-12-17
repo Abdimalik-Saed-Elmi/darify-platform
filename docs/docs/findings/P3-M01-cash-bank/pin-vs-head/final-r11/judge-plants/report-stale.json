@@ -3,7 +3,7 @@
   "verdict": "FAIL",
   "exitCode": 1,
   "differences": "../m01-final4/judge-plants/differences-stale.json",
-  "entries": 93,
+  "entries": 100,
   "runs": [
     {
       "run": 1,
@@ -114,6 +114,21 @@
           "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
         },
         {
+          "route": "PUT /api/v1/global/plans/:id/features",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-plans-features-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-plans-features-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/global/plans",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-plans-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-plans-post-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/global/plans/:id",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-plans-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-plans-put-ruled.json"
+        },
+        {
           "route": "POST /api/v1/admin/financial/payment-methods",
           "preserved": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-post.json",
           "ruled": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-post-ruled.json"
@@ -122,12 +137,22 @@
           "route": "PUT /api/v1/admin/financial/payment-methods/:methodId",
           "preserved": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-put.json",
           "ruled": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/global/promo-codes",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-promo-codes-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-promo-codes-post-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/global/promo-codes/:id",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-promo-codes-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-promo-codes-put-ruled.json"
         }
       ],
       "judgement": {
         "verdict": "FAIL",
-        "identical": 751,
-        "ownerRuled": 92,
+        "identical": 909,
+        "ownerRuled": 99,
         "unexplained": [],
         "stale": [
           {
@@ -251,6 +276,21 @@
           "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
         },
         {
+          "route": "PUT /api/v1/global/plans/:id/features",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-plans-features-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-plans-features-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/global/plans",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-plans-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-plans-post-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/global/plans/:id",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-plans-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-plans-put-ruled.json"
+        },
+        {
           "route": "POST /api/v1/admin/financial/payment-methods",
           "preserved": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-post.json",
           "ruled": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-post-ruled.json"
@@ -259,12 +299,22 @@
           "route": "PUT /api/v1/admin/financial/payment-methods/:methodId",
           "preserved": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-put.json",
           "ruled": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/global/promo-codes",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-promo-codes-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-promo-codes-post-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/global/promo-codes/:id",
+          "preserved": "scripts/p2/write-comparator/scenarios-global-promo-codes-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-global-promo-codes-put-ruled.json"
         }
       ],
       "judgement": {
         "verdict": "FAIL",
-        "identical": 751,
-        "ownerRuled": 92,
+        "identical": 909,
+        "ownerRuled": 99,
         "unexplained": [],
         "stale": [
           {

@@ -2,7 +2,7 @@
   "tool": "p3-ruled-writes (scripts/p2/write-comparator/ruled-writes.ts over ruled-writes-judge.ts)",
   "verdict": "PASS",
   "exitCode": 0,
-  "differences": "../m01-rejudge/P3-06-168-followups_pin-vs-head_final.differences.json",
+  "differences": "../m01-rejudge2/P3-06-168-followups_pin-vs-head_final.differences.json",
   "entries": 90,
   "runs": [
     {

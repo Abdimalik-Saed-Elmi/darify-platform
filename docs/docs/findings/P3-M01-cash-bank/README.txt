@@ -102,13 +102,16 @@ FINDINGS
    on final/ (judged PASS); final-merged-head/ is evidence for the merged model set. [Superseded by the R11 lines above.]
    FIXED by comparator R11 (M25's 0c0da8f9, #204, cherry-picked onto the pin as 02381498 - tag
    p3-pin/cash-bank/2026-12-17-r11 - and merged into the head): the sha leaves out the model's clockFields. Proved:
-   - pin-vs-head/final-r11/ (pin 02381498 vs head d8302f9e, the two ruled routes, two runs each): both ruled files
+   - pin-vs-head/final-r11/ (pin 02381498 vs head d8302f9e, the two ruled routes, two runs each; judged again after
+     merging main 66b90bcb (#213, M25) at head ff1a445b, judge-runs now M25's run of record + these two, 28 routes:
+     PASS both runs, identical 909, owner-ruled 99, plants red; all four reports cmp 0): both ruled files
      cmp 0, the judge PASS in both runs (identical 751, owner-ruled 92, nothing changed - no re-measure needed), its
      four plants red. writesRunOfRecord points here now.
    - the plant, live: pin-vs-head/old-numbering-at-head/ is the same two routes with the OLD pin run.ts (the lane
      runs the pin's run.ts): both ruled files cmp 1. And R11's judge.test.ts pair (40 instants: one numbering with
      the clock left out; both numberings with it hashed): 24/24 on the pin and on the head.
-   - pin-vs-head/rejudge/: every committed run of record with judge-runs/ (P3-03, P3-04, P3-05, P3-06, M01 final/
+   - pin-vs-head/rejudge/ (after the main merge): every committed run of record with judge-runs/ (M25, P3-03, P3-04,
+     P3-05, P3-06, M01 final/
      and final-merged-head/), re-judged by the head's judge against the differences file of the commit that judged
      it: each report identical to the committed one bar the differences path. The ruled-writes judge reads the
      committed reports and does not import judge.ts, so R11 cannot move a recorded verdict or headSha.

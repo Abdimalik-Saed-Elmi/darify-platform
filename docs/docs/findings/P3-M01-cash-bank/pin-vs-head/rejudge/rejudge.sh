@@ -1,10 +1,10 @@
 #!/bin/bash
 # Re-judge every committed run of record that has judge-runs/, with the head's ruled-writes judge, against the
 # owner-ruled-differences.json of the commit that judged it; compare with the committed ruled-writes.json.
-W=/c/dev/w-m01; F=$W/docs/docs/findings; OUT=/c/dev/m01-rejudge; rm -rf $OUT; mkdir -p $OUT
+W=/c/dev/w-m01; F=$W/docs/docs/findings; OUT=/c/dev/m01-rejudge2; rm -rf $OUT; mkdir -p $OUT
 winpath() { cygpath -m "$1"; }
 ALL=0
-for rel in P3-03-unit-rulings/pin-vs-head/final P3-04-unit-audit-tx/pin-vs-head/final P3-05-cleared-rent/pin-vs-head/final P3-06-168-followups/pin-vs-head/final P3-M01-cash-bank/pin-vs-head/final P3-M01-cash-bank/pin-vs-head/final-merged-head; do
+for rel in P3-M25-platform-catalogue/pin-vs-head/final P3-03-unit-rulings/pin-vs-head/final P3-04-unit-audit-tx/pin-vs-head/final P3-05-cleared-rent/pin-vs-head/final P3-06-168-followups/pin-vs-head/final P3-M01-cash-bank/pin-vs-head/final P3-M01-cash-bank/pin-vs-head/final-merged-head; do
   d=$F/$rel; name=$(echo "$rel" | tr '/' '_')
   head=$(awk '$1=="head"{print $2}' $d/judge-trees.txt)
   git -C $W show "$head:scripts/owner-ruled-differences.json" > $OUT/$name.differences.json || { echo "$rel: no differences file at $head"; ALL=1; continue; }

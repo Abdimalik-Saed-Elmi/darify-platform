@@ -25,3 +25,5 @@ final-merged-head/ (added after merging main 70f88b6e): the same sequence, pin a
 
 final-r11/ (after comparator R11, FINDINGS 7): pin 02381498 (ac54b6bf + R11, tag p3-pin/cash-bank/2026-12-17-r11) against head d8302f9e, ONLY the two ruled routes (pm-post-admin, pm-put-admin), RUNS=2, then JUDGE_ONLY: as-run-final-r11.log, as-run-judge-r11.log. Preserved PASS x2 cmp 0, ruled cmp 0 on both, judge PASS both runs. THE RUN OF RECORD (writesRunOfRecord) from here on; the 18-route evidence stays final/ and final-merged-head/.
 old-numbering-at-head/: the same two routes with the old pin run.ts - both ruled cmp 1 (the plant). rejudge/: the committed runs of record re-judged, all identical.
+
+After merging main 66b90bcb (#213, M25, which carries R11 itself): final-r11/ re-judged at head ff1a445b with as-run.sh now copying M25's run of record into judge-runs (28 routes): PASS both runs, identical 909, owner-ruled 99; rejudge/ re-done over seven committed runs of record including M25's - all identical.
