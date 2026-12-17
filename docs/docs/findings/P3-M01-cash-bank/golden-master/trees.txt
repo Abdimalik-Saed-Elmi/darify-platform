@@ -1,0 +1,8 @@
+The three golden-master outputs compared here are CI's own (actions/upload-artifact "golden-master-outputs"),
+downloaded with gh run download and compared locally with apps/api/scripts/golden-master/compare.ts:
+main  run 49969738839 (ci.yml on main), head 70f88b6e34592eb4f7ce39d0ed7d90ab636fe161, gm-mongo
+head  run 50014700722 (ci.yml on PR #209), head 5005046518600ff5b595091be48190aeb611ca4d, gm-mongo and gm-pg
+compare-main-vs-head-mongo.log       main MongoDB against head MongoDB: 31/31 identical; the 4 C1 files ADDED (exit 0)
+compare-head-mongo-vs-head-pg.log    head MongoDB against head PostgreSQL, --expected=expected-differences-postgres.json:
+                                     35/35 identical, verdict PASS (exit 0); CI's golden-master job said the same in run 50014700722
+c1-head-mongo/                       the step's four files as head's MongoDB arm wrote them

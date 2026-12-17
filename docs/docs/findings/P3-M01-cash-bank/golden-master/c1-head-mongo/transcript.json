@@ -1,0 +1,202 @@
+[
+  {
+    "request": {
+      "accountNumber": "C1-0001",
+      "bankName": "Dahabshiil",
+      "code": "C1-DAH",
+      "name": "C1 Dahabshiil Bank",
+      "openingBalance": 2500.5,
+      "openingDate": "2025-03-03",
+      "type": "BANK"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "accountNumber": "C1-0001",
+          "balance": 2500.5,
+          "bankName": "Dahabshiil",
+          "code": "C1-DAH",
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#1",
+          "description": null,
+          "id": "Account#5",
+          "isActive": true,
+          "isDeleted": false,
+          "name": "C1 Dahabshiil Bank",
+          "openingBalance": 2500.5,
+          "openingDate": "2025-03-03T00:00:00.000Z",
+          "type": "BANK",
+          "updatedAt": "t#2"
+        },
+        "message": "Cash & Bank Account created",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "open an account with an Opening Balance"
+  },
+  {
+    "request": {
+      "openingBalance": 300,
+      "openingDate": "2025-03-02"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "accountNumber": null,
+          "balance": 300,
+          "bankName": null,
+          "code": "C1-PETTY",
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#3",
+          "description": null,
+          "id": "Account#6",
+          "isActive": true,
+          "isDeleted": false,
+          "name": "C1 Petty Cash",
+          "openingBalance": 300,
+          "openingDate": "2025-03-02T00:00:00.000Z",
+          "type": "CASH",
+          "updatedAt": "t#4"
+        },
+        "message": "Opening Balance set",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "set the Opening Balance of an account from before Opening Balances"
+  },
+  {
+    "request": {
+      "openingBalance": 5,
+      "openingDate": "2025-03-02"
+    },
+    "response": {
+      "body": {
+        "error": "This Cash & Bank Account's Opening Balance is already set",
+        "success": false
+      },
+      "status": 400
+    },
+    "step": "set it again: refused"
+  },
+  {
+    "request": {
+      "amount": 750,
+      "depositedAt": "2025-03-10",
+      "fromAccountId": "CASH",
+      "notes": "Cash banked",
+      "referenceNumber": "C1-DEP-0001",
+      "toAccountId": "C1-DAH"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "amount": 750,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#5",
+          "depositedAt": "2025-03-10T00:00:00.000Z",
+          "fromAccount": {
+            "id": "Account#3",
+            "name": "Cash box"
+          },
+          "fromAccountId": "Account#3",
+          "id": "BankDeposit#4",
+          "isDeleted": false,
+          "notes": "Cash banked",
+          "referenceNumber": "C1-DEP-0001",
+          "toAccount": {
+            "id": "Account#5",
+            "name": "C1 Dahabshiil Bank"
+          },
+          "toAccountId": "Account#5",
+          "updatedAt": "t#5"
+        },
+        "message": "Transfer recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "record a Transfer: Cash box into C1 Dahabshiil Bank"
+  },
+  {
+    "request": {
+      "amount": 400.25,
+      "depositedAt": "2025-03-12",
+      "fromAccountId": "EVC",
+      "referenceNumber": "C1-DEP-0002",
+      "toAccountId": "SALAAM"
+    },
+    "response": {
+      "body": {
+        "data": {
+          "amount": 400.25,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#6",
+          "depositedAt": "2025-03-12T00:00:00.000Z",
+          "fromAccount": {
+            "id": "Account#4",
+            "name": "EVC Plus"
+          },
+          "fromAccountId": "Account#4",
+          "id": "BankDeposit#5",
+          "isDeleted": false,
+          "notes": null,
+          "referenceNumber": "C1-DEP-0002",
+          "toAccount": {
+            "id": "Account#1",
+            "name": "Salaam Bank"
+          },
+          "toAccountId": "Account#1",
+          "updatedAt": "t#6"
+        },
+        "message": "Transfer recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "record a Transfer: EVC Plus into Salaam Bank"
+  },
+  {
+    "request": {
+      "amount": 10,
+      "depositedAt": "2025-03-12",
+      "fromAccountId": "CASH",
+      "toAccountId": "CASH"
+    },
+    "response": {
+      "body": {
+        "error": "A Transfer needs two different Cash & Bank Accounts",
+        "success": false
+      },
+      "status": 400
+    },
+    "step": "a Transfer from an account to itself: refused"
+  },
+  {
+    "request": {
+      "depositId": "C1-DEP-0001"
+    },
+    "response": {
+      "body": {
+        "message": "Transfer deleted",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "delete the first Transfer"
+  },
+  {
+    "request": {
+      "depositId": "C1-DEP-0001"
+    },
+    "response": {
+      "body": {
+        "error": "Transfer not found",
+        "success": false
+      },
+      "status": 404
+    },
+    "step": "delete it again: not found"
+  }
+]
