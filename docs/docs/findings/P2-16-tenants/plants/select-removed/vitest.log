@@ -1,0 +1,3 @@
+(node:15380) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+JSON report written to C:/dev/w-ten/docs/docs/findings/P2-16-tenants/plants/select-removed/vitest.json

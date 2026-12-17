@@ -2,6 +2,7 @@ import type express from "express";
 import type { DynamicModule, MiddlewareConsumer } from "@nestjs/common";
 import type { NodeMiddleware } from "./chain";
 import { platformCatalogueBinder } from "./platform-catalogue";
+import { tenantsBinder } from "./tenants";
 
 /**
  * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
@@ -55,4 +56,6 @@ export type AreaBinder = {
 export const APPENDED_BINDERS: readonly AreaBinder[] = [
   // #204 (P3 M25): the platform catalogue - /global/plans and /global/promo-codes.
   platformCatalogueBinder,
+  // #203 (P2-16): pm's tenants.
+  tenantsBinder,
 ];

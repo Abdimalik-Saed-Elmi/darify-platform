@@ -89,6 +89,10 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // (src/routes/global/plansRoutes.ts, promoCodesRoutes.ts) were walked here at the pin, and observations.json keeps
   // what each of their fourteen writes was observed to change (PL1-PL10, PC1-PC4); both routers are deleted - every
   // route of both is served by NestJS now (src/areas/billing/catalogue), as #153's `/selling`.
+  // #203 (P2-16, plan 03 slice 5): pm's tenant routers (Tenant.Routes.ts, TenantDocuments.Routes.ts) are deleted - every
+  // /tenants and /tenants/:tenantId/documents route, on both mounts, is served by NestJS (src/areas/pm/tenants). Their
+  // twelve writes were walked here at the pin, and observations.json keeps what each was observed to change (TN1-TN6).
+  // The leases under a Tenant (/tenants/:tenantId/leases) are money and stay on Express: the neighbour net lists them.
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -148,7 +152,7 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "tenants"];
 
 /** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];

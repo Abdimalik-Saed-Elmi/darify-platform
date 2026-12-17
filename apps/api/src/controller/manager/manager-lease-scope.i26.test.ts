@@ -38,7 +38,7 @@ vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog:
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { addLeaseTenant, deleteLeaseTenant, listLeaseTenantsForLease, updateLeaseTenant } from "@/controller/admin/lease/LeaseTenantController";
 import { listLeaseDocuments, uploadLeaseDocument } from "@/controller/admin/lease/LeaseDocumentController";
-import { listTenantDocuments } from "@/controller/admin/tenant/TenantDocumentController";
+import { listTenantDocuments } from "@/areas/pm/tenants/infrastructure/tenant-document-handlers";
 import { createLeaseForUnit, updateLease } from "@/controller/admin/lease/LeaseController";
 
 const hex = (n: number) => n.toString(16).padStart(24, "0");

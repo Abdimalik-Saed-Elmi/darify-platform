@@ -1,0 +1,4 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+(node:2672) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[12:00:00] ⚠ File content validation failed for id.pdf: File content type (image/png) does not match declared type (application/pdf)

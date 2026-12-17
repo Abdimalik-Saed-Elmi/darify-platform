@@ -1,0 +1,67 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p216_w203 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c266a474d36c19f5cdb2693a8cb96e1cc6018980 DIRTY (22 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] PUT /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz 200 136.014ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/ceozuji4lp87kd0gzzf26bwfi 200 60.020ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c98vmsj5sc1pz38sy0p9iqlev 200 79.362ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/ct00882jivn5zagv2j79vgmys 400 59.216ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 400 41.947ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/cfkr4lk33jeczfm6mwcml69h4 404 17.257ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/cx1vez0pett6y8tb1ky4qv2c0 403 32.160ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/manager/tenants/c5wj0l7u1vfrq3c39d0m7vtqo 500 56.533ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 19.788ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 18.000ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 15.473ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 13.464ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 15.674ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 17.732ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 21.356ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 14.923ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 16.061ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 12.476ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 16.873ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 19.234ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 14.873ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 16.188ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 13.865ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 14.970ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 13.979ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 13.399ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 23.486ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 22.108ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k 400 13.923ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 401 0.488ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 401 3.026ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 401 1.370ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.514ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 401 0.629ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 401 5.184ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 5.186ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 500 1.841ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 6.468ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 14.381ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 17.008ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 11.901ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 5.510ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 12.599ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 20.603ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 15.276ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 403 13.011ms
+[12:00:00 PM] PUT /api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n 404 18.081ms

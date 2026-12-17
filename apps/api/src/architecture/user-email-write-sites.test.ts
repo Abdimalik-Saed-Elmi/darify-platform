@@ -52,7 +52,7 @@ const ALLOWED: Record<string, string> = {
     "A branch user.",
   "src/controller/admin/hrm/EmployeeController.ts | create":
     "An employee's login, when HRM is asked to make one. (The employee's own contact `email` is a different column on a different model.)",
-  "src/controller/admin/tenant/TenantController.ts | create":
+  "src/areas/pm/tenants/infrastructure/tenant-handlers.ts | create":
     "A tenant's login, when one is asked for.",
   "src/areas/platform/owner-login/owner-login.service.ts | create":
     "An owner login issued by platform. NOTE: the write is in the SERVICE - I first listed the controller, which writes none.",

@@ -178,6 +178,9 @@ const POSTGRES_SUITES = {
   "src/areas/pm/building-attachment.concurrent.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/areas/sales/building-attachment.concurrent.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/controller/utility/cancel-bill.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #203 (Fable on #206): a tenant's portal login and a tenant document, written through the real client on PostgreSQL.
+  // Same scratch database; its own schema.
+  "src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/utility/utility-bill-reminder.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
   // database; its own schema.
