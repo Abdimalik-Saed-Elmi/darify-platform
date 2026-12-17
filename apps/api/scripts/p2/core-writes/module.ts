@@ -40,6 +40,7 @@ import salesRoutes from "@/routes/admin/sales/Sales.Routes";
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
+import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
@@ -89,6 +90,12 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // /tenants and /tenants/:tenantId/documents route, on both mounts, is served by NestJS (src/areas/pm/tenants). Their
   // twelve writes were walked here at the pin, and observations.json keeps what each was observed to change (TN1-TN6).
   // The leases under a Tenant (/tenants/:tenantId/leases) are money and stay on Express: the neighbour net lists them.
+  // #214 (P2-17, plan 03 slice 6): HRM's router, admin mount only. Its designation and staff writes (six) are module
+  // writes, so their observed model sets are pinned here before they leave Express (HR1-HR6, observe.ts set "staff");
+  // its other 21 writes - allowances, deductions, salary structures, advances, payrolls - are money and carved out below.
+  // The router stays walked after the port, as Title.Routes.ts does: a designation or staff write that comes back on
+  // Express reddens the gate.
+  ["routes/admin/hrm/Hrm.Routes.ts#default", hrmRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -118,8 +125,35 @@ const REF_CARVED: Record<string, string> = Object.fromEntries(
     ];
   }),
 );
+/** #214 (P2-17): HRM's money - the 21 writes on Hrm.Routes.ts beside designations and staff (plan 03 section 2, "HRM": mixed, 6 no-money, 21 money). */
+const HRM_MONEY = "money, stays on Express until Phase 3 (plan 03 section 2, 'HRM': 21 money registrations; #214 ports only designations and staff";
+const HRM = `${MOUNTS.admin}/hrm`;
+const HRM_CARVED: Record<string, string> = {
+  [`POST ${HRM}/allowances`]: `${HRM_MONEY}; Hrm.Routes.ts: an Allowance, an amount a payroll line adds)`,
+  [`PUT ${HRM}/allowances/:allowanceId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend an Allowance's amount)`,
+  [`DELETE ${HRM}/allowances/:allowanceId`]: `${HRM_MONEY}; Hrm.Routes.ts: retire an Allowance)`,
+  [`POST ${HRM}/deductions`]: `${HRM_MONEY}; Hrm.Routes.ts: a Deduction, an amount a payroll line subtracts)`,
+  [`PUT ${HRM}/deductions/:deductionId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a Deduction's amount)`,
+  [`DELETE ${HRM}/deductions/:deductionId`]: `${HRM_MONEY}; Hrm.Routes.ts: retire a Deduction)`,
+  [`POST ${HRM}/salary-structures`]: `${HRM_MONEY}; Hrm.Routes.ts: a Salary Structure, a staff member's basic salary)`,
+  [`PUT ${HRM}/salary-structures/:structureId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a basic salary)`,
+  [`DELETE ${HRM}/salary-structures/:structureId`]: `${HRM_MONEY}; Hrm.Routes.ts: retire a Salary Structure)`,
+  [`POST ${HRM}/advances`]: `${HRM_MONEY}; Hrm.Routes.ts: a salary advance, paid out and recovered from payroll)`,
+  [`DELETE ${HRM}/advances/:advanceId`]: `${HRM_MONEY}; Hrm.Routes.ts: cancel a salary advance, reversed in the books)`,
+  [`POST ${HRM}/payrolls`]: `${HRM_MONEY}; Hrm.Routes.ts: a Payroll and its lines)`,
+  [`PUT ${HRM}/payrolls/:payrollId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a Payroll)`,
+  [`DELETE ${HRM}/payrolls/:payrollId`]: `${HRM_MONEY}; Hrm.Routes.ts: delete a Payroll)`,
+  [`POST ${HRM}/payrolls/:payrollId/process`]: `${HRM_MONEY}; Hrm.Routes.ts: process every line - payslips and salary postings)`,
+  [`POST ${HRM}/payrolls/:payrollId/pay-salary`]: `${HRM_MONEY}; Hrm.Routes.ts: pay every line - the salary payment journal)`,
+  [`POST ${HRM}/payrolls/:payrollId/lines/:lineId/recalculate`]: `${HRM_MONEY}; Hrm.Routes.ts: recompute a line's net pay)`,
+  [`POST ${HRM}/payrolls/:payrollId/lines/:lineId/process`]: `${HRM_MONEY}; Hrm.Routes.ts: process a line - its payslip and salary posting)`,
+  [`PUT ${HRM}/payrolls/:payrollId/lines/:lineId`]: `${HRM_MONEY}; Hrm.Routes.ts: amend a line's amounts)`,
+  [`POST ${HRM}/payrolls/:payrollId/lines/:lineId/pay-salary`]: `${HRM_MONEY}; Hrm.Routes.ts: pay a line - the salary payment journal)`,
+  [`DELETE ${HRM}/payrolls/:payrollId/lines/:lineId`]: `${HRM_MONEY}; Hrm.Routes.ts: delete a payroll line)`,
+};
 export const CARVED_OUT: Record<string, string> = {
   ...REF_CARVED,
+  ...HRM_CARVED,
   "POST /api/v1/admin/persons/:personId/owner-login":
     "platform's: Person.Routes.ts:16 -> areas/platform/owner-login/owner-login.controller.ts (plan 1.1)",
   // #110: the doors' seven money writes (classification.md rows 2-5, 8, 12, 14-15).
@@ -148,7 +182,7 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "tenants"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "tenants", "hrm"];
 
 /** #153: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling"];

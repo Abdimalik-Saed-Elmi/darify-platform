@@ -54,6 +54,7 @@ import {
 import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
 import { grantOverrideSchema, revokeOverrideSchema } from "@/validation/global/subscription/OverrideValidation";
 import { tenantBulkImportSchema, tenantCreateSchema, tenantCreateUserSchema, tenantUpdateSchema } from "@/validation/admin/tenant/TenantValidation";
+import { designationCreateSchema, designationUpdateSchema, employeeCreateSchema, employeeUpdateSchema } from "@/validation/admin/hrm/HrmValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 export const INVENTORY = "scripts/p2/core-writes/inventory.json";
@@ -112,6 +113,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...salesTitleBindings(),
   ...referenceListBindings(),
   ...tenantBindings(),
+  ...staffBindings(),
 };
 
 /*
@@ -1841,6 +1843,141 @@ function tenantBindings(): Record<string, Binding> {
       ...scopeX,
     });
   }
+  return out;
+}
+
+/*
+ * #214 (P2-17, plan 03 slice 6): HRM PEOPLE - create, edit and delete a Designation, and create, edit and delete a
+ * staff member (an Employee, and the login it may carry), on the admin mount's /hrm (six registrations of Hrm.Routes.ts,
+ * mounted by src/routes/admin/index.ts as adminRoutes.use("/hrm", hrmRoutes): the admin mount's guards, no pm write gate,
+ * no manager twin). The router's other 21 writes are money and stay on Express.
+ *
+ * WHAT NO SCENARIO CAN CARRY, recorded at the pin and replayed at HEAD by src/gateway/hr-people-handover.test.ts:
+ *   - a staff login's 2xx (a create with loginEnabled, an edit that gives a login or a new password): the User row holds a
+ *     bcrypt hash whose salt is random, so the two arms never write the same bytes; the handover test runs bcrypt with
+ *     one fixed salt (in the test only) and proves with bcrypt.compareSync that the hash is the password's. Its fake
+ *     client returns whole rows for a nested select, so the real omission of the hash from the answer is proven on
+ *     PostgreSQL by src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts;
+ *   - THE TWO-ROW WRITE AFTER ITS FIRST ROW (ruling 3, "two-row writes preserved"): the login is written, THEN the
+ *     Employee, no transaction. A fault at Employee.create leaves the login - whose hash is random - so it is the
+ *     handover test's (fake-prisma failOn "employee"). The comparator pins the ORDER: a fault at User.create writes no
+ *     Employee (`partial-failure-the-login-write-fails`);
+ *   - a body that names a row by id (a designationId): the ids differ by design across the arms (ADR-055).
+ */
+function staffBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const handover = (what: string): Exclusion => ({ reason: `${what}; held byte for byte by src/gateway/hr-people-handover.test.ts` });
+  // dry3 (docs/docs/findings/P2-17-staff): the judge compares a modified User row column by column, and
+  // User.utilityCompanyIds is a MongoDB-only array that PostgreSQL holds as a join table (ADR-055, ticket 18) - [] against
+  // null on a write that is identical. No register of the frozen judge names a MongoDB-only column, so a 2xx that writes
+  // an EXISTING login is the handover test's.
+  const LOGIN_ROW = "it writes an existing login's User row, whose MongoDB-only utilityCompanyIds (a join table on PostgreSQL, ADR-055) the frozen judge reads as [] against null";
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const DC = "DesignationController.ts at the pinned ref; the NestJS HrPeopleController at HEAD";
+  const EC = "EmployeeController.ts at the pinned ref; the NestJS HrPeopleController at HEAD";
+  const W = "scripts/p2/write-comparator";
+  const H = "/api/v1/admin/hrm";
+  const out: Record<string, Binding> = {};
+  const bind = (route: string, file: string, zod: z.ZodTypeAny | null, branches: Record<string, string>, exclusions: Record<string, Exclusion>, auxiliary: Record<string, string> = LOGOUT) => {
+    out[route] = {
+      route,
+      scenarios: `${W}/${file}`,
+      admits: ADMIN,
+      zod,
+      handlerBranches: branches,
+      exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...exclusions },
+      auxiliary,
+    };
+  };
+  const arrayIsEmpty: Exclusion = {
+    reason: "the edit's schema is all optional (.partial()): an array body parses as an EMPTY edit on both arms (Express behaviour, kept), so the handler goes on and the 400 the tag reads never comes",
+    pinnedBy: "an-array-body-is-read-as-an-empty-body",
+  };
+  const designationAux = { ...LOGOUT, [`POST ${H}/designations`]: "creates the Designation the scenario then addresses (the fixture holds none)" };
+  const staffAux = { ...LOGOUT, [`POST ${H}/staff`]: "creates the staff member (no login) the scenario then addresses" };
+
+  bind(`POST ${H}/designations`, "scenarios-admin-hrm-designations-post.json", designationCreateSchema, {
+    "handler:2xx": `createDesignation answers 201 after it writes one Designation, a blank code omitted (withOptionalCode) (${DC})`,
+    "handler:code-taken-409": "a non-blank code another live Designation of the Company holds (hasDuplicateCompanyCode, in the handler): 409",
+  }, {
+    "handler:code-taken-409": noTag("a handler 409", "refuse-a-code-taken"),
+  });
+  bind(`PUT ${H}/designations/:designationId`, "scenarios-admin-hrm-designations-put.json", designationUpdateSchema, {
+    "handler:2xx": `updateDesignation answers 200 after it writes the parsed fields, a blank code omitted (${DC})`,
+    "handler:not-found-404": "no live Designation of the Company has the id: 404 'Designation not found' (read AFTER the zod parse)",
+    "handler:code-taken-409": "a non-blank code ANOTHER live Designation holds: 409",
+  }, {
+    "validation:body:not-an-object": arrayIsEmpty,
+    "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-designation"),
+    "handler:code-taken-409": noTag("a handler 409", "refuse-another-designations-code"),
+  }, { ...designationAux, [`DELETE ${H}/designations/:designationId`]: "deletes the Designation the scenario then edits: the 404 on a Designation that WAS one" });
+  bind(`DELETE ${H}/designations/:designationId`, "scenarios-admin-hrm-designations-delete.json", null, {
+    "handler:2xx": `deleteDesignation answers 200 after it marks the Designation deleted (isDeleted, isActive false) - nothing is removed and no Employee naming it is touched (${DC})`,
+    "handler:not-found-404": "no live Designation of the Company has the id: 404",
+    "handler:held-by-staff": "a Designation a staff member holds is deleted all the same; the Employee keeps its designationId",
+  }, {
+    "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-designation"),
+    "handler:held-by-staff": handover("a staff member made to hold a Designation names it by id in the body (ADR-055)"),
+  }, designationAux);
+
+  bind(`POST ${H}/staff`, "scenarios-admin-hrm-staff-post.json", employeeCreateSchema, {
+    "handler:2xx": `createEmployee answers 201 after it writes the Employee (no login: one row) (${EC})`,
+    "handler:2xx-with-login": "loginEnabled: the login (a bcrypt hash of the password, 10 rounds) is written FIRST, then the Employee naming it - two calls, no transaction",
+    "handler:password-required-400": "loginEnabled with no password: 400 'Password is required when login access is enabled'",
+    "handler:login-email-required-400": "loginEnabled with no email: 400 'Email is required when login access is enabled'",
+    "handler:email-taken-409": "a non-blank email another live staff member of the Company holds: 409",
+    "handler:code-taken-409": "a non-blank employee code another live staff member of the Company holds: 409",
+    "handler:no-staff-seat-403": "a login whose role takes a staff seat (ADMIN, MANAGER, PROPERTY_OWNER) when the Plan has none left: 403 PLAN_LIMIT_EXCEEDED, before the login is written",
+    "handler:login-write-fails-first": "the login is the FIRST of the two writes: when it fails nothing is written and the catch answers 500 with the error's message",
+    "handler:employee-write-fails-after-the-login": "the Employee is the SECOND write: when it fails the login stays (no transaction, ruling 3) and the catch answers 500",
+    "handler:designation-by-id": "a designationId in the body is stored as given",
+  }, {
+    "handler:2xx-with-login": handover("the login's User row holds a bcrypt hash with a random salt, never the same bytes on two arms"),
+    "handler:password-required-400": noTag("a handler 400", "refuse-a-login-with-no-password"),
+    "handler:login-email-required-400": noTag("a handler 400", "refuse-a-login-with-no-email"),
+    "handler:email-taken-409": noTag("a handler 409", "refuse-an-email-taken"),
+    "handler:code-taken-409": noTag("a handler 409", "refuse-an-employee-code-taken"),
+    "handler:no-staff-seat-403": noTag("a handler 403", "refuse-no-staff-seat"),
+    "handler:login-write-fails-first": noTag("a declared fault's 500 with no row written", "partial-failure-the-login-write-fails"),
+    "handler:employee-write-fails-after-the-login": handover("the login it leaves holds a bcrypt hash with a random salt"),
+    "handler:designation-by-id": handover("a body naming a row by id (ADR-055)"),
+  });
+  bind(`PUT ${H}/staff/:employeeId`, "scenarios-admin-hrm-staff-put.json", employeeUpdateSchema, {
+    "handler:2xx": `updateEmployee answers 200 after it writes the defined fields (an employeeCode sent blank is cleared) (${EC})`,
+    "handler:login-edited": "a staff member with a login, no password sent: the login's name, email, role and isActive follow, no new hash",
+    "handler:login-retired": "loginEnabled false on a staff member with a login: the login is retired (isActive false, isDeleted true) and unlinked",
+    "handler:login-given": "loginEnabled with a password on one without a login: a new login (a random hash)",
+    "handler:not-found-404": "no live staff member of the Company has the id: 404 (read AFTER the zod parse)",
+    "handler:password-required-400": "loginEnabled on one with no login and no password: 400 'Password is required when enabling login access'",
+    "handler:login-email-required-400": "loginEnabled with no email, sent or stored: 400",
+    "handler:email-taken-409": "an email ANOTHER live staff member of the Company holds: 409",
+    "handler:code-taken-409": "an employee code ANOTHER live staff member of the Company holds: 409",
+    "handler:no-staff-seat-403": "a login that newly takes a staff seat when the Plan has none left: 403 PLAN_LIMIT_EXCEEDED",
+    "handler:designation-by-id": "a designationId in the body is stored as given",
+  }, {
+    "validation:body:not-an-object": arrayIsEmpty,
+    "handler:login-edited": handover(LOGIN_ROW),
+    "handler:login-retired": handover(LOGIN_ROW),
+    "handler:login-given": handover("the new login's User row holds a bcrypt hash with a random salt"),
+    "handler:not-found-404": noTag("a handler 404", "refuse-not-a-staff-member"),
+    "handler:password-required-400": noTag("a handler 400", "refuse-a-login-with-no-password"),
+    "handler:login-email-required-400": noTag("a handler 400", "refuse-a-login-with-no-email"),
+    "handler:email-taken-409": noTag("a handler 409", "refuse-another-staff-members-email"),
+    "handler:code-taken-409": noTag("a handler 409", "refuse-another-staff-members-code"),
+    "handler:no-staff-seat-403": noTag("a handler 403", "refuse-no-staff-seat"),
+    "handler:designation-by-id": handover("a body naming a row by id (ADR-055)"),
+  }, staffAux);
+  bind(`DELETE ${H}/staff/:employeeId`, "scenarios-admin-hrm-staff-delete.json", null, {
+    "handler:2xx": `deleteEmployee answers 200 after it retires the login (if any) and THEN marks the Employee deleted (isDeleted, isActive false, loginEnabled false) - nothing is removed (${EC})`,
+    "handler:has-payroll": "a staff member with payroll lines is deleted all the same (no refusal on Express); no Payroll, PayrollLine or Payslip row is touched (core-writes observation)",
+    "handler:login-retired": "a staff member with a login: the login is retired (isActive false, isDeleted true) BEFORE the Employee is marked deleted",
+    "handler:not-found-404": "no live staff member of the Company has the id: 404",
+  }, {
+    "handler:has-payroll": noTag("a 2xx on a row other rows name", "delete-a-staff-member-with-payroll"),
+    "handler:login-retired": handover(LOGIN_ROW),
+    "handler:not-found-404": noTag("a handler 404", "refuse-not-a-staff-member"),
+  }, staffAux);
   return out;
 }
 

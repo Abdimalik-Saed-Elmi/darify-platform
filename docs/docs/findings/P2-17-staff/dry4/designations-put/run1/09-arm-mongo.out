@@ -1,0 +1,39 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27828 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 70f88b6e34592eb4f7ce39d0ed7d90ab636fe161 DIRTY (15 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 84.024ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6b2434591ffc65e721e36f54 200 34.346ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 77.317ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6b24345b1ffc65e721e36f55 200 48.581ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 75.655ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6b24345e1ffc65e721e36f56 200 31.005ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 24.975ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 60.964ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6b2434611ffc65e721e36f58 409 20.881ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 23.394ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6b2434641ffc65e721e36f59 200 28.856ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6b2434641ffc65e721e36f59 404 17.669ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 404 17.506ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 400 14.758ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 404 16.861ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 400 16.398ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 400 16.716ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 400 15.642ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 400 17.957ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 0.927ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 2.393ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 2.519ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.381ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 1.110ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 6.624ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 8.141ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 500 3.086ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 38.268ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 17.406ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 20.568ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 9.389ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 29.391ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 25.457ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 65.874ms
+[12:00:00 PM] PUT /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 20.323ms

@@ -85,3 +85,8 @@ SaleProduct
 Tenant
 Lease
 LeaseTenant
+# #214 (P2-17): Designation and Employee - the six HRM people writes write them (the five fixture Employees are loaded, so an
+# edit or a delete addresses a real row on each arm; the fixture holds no Designation). Their payroll is NOT loaded: no write
+# of this slice reads or writes it (core-writes HR6 observed the delete of a staff member with payroll lines touch none).
+Designation
+Employee

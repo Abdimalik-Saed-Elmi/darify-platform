@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_stf_w214 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 70f88b6e34592eb4f7ce39d0ed7d90ab636fe161 DIRTY (16 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 123.398ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cmxrwj5pi0001upjwh40rfn0u 200 36.814ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 35.728ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cmxrwj81a0003upjwtzr60i5n 200 29.433ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cmxrwj81a0003upjwtzr60i5n 404 21.590ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 404 25.754ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 401 0.782ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 401 3.072ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 401 4.666ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.206ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 401 0.760ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 401 9.707ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 7.596ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 500 2.971ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 7.494ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 12.384ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 18.227ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 8.684ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 14.625ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 18.245ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 17.039ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/cly3qbwqh7s4uxqlvis1gg9ah 403 14.673ms
