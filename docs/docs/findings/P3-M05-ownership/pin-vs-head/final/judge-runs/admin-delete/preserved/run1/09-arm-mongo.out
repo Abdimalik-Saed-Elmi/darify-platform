@@ -1,0 +1,27 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27814 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 1e168e697cbd08772abae33a2a45fdb8e675c919 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4951
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 68.866ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6b1eab12b4bdf4796af9ed40 200 41.872ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 28.132ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6b1eab15b4bdf4796af9ed43 200 30.888ms
+[12:00:00 PM] POST /api/v1/admin/unit-types 201 32.112ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6b1eab17b4bdf4796af9ed46 200 29.652ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 404 15.918ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 0.519ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 2.093ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 2.403ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.305ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 0.461ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 401 4.216ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 4.606ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 500 3.094ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 6.474ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 9.648ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 12.153ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 5.114ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 12.488ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 11.188ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 12.220ms
+[12:00:00 PM] DELETE /api/v1/admin/unit-types/6afd5936cb73743928a01e2b 403 11.900ms

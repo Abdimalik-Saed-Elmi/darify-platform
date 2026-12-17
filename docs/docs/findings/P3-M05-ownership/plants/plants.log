@@ -1,0 +1,6 @@
+{"plant":"mandate-follows-ownership","file":"src/areas/core/ownership.service.ts","landed":true,"vitestExit":1,"failedTests":6,"red":true,"revertedToCommitted":true}
+{"plant":"one-active-mandate-409","file":"src/areas/pm/mandate/mandate.service.ts","landed":true,"vitestExit":1,"failedTests":2,"red":true,"revertedToCommitted":true}
+{"plant":"fee-terms-frozen-on-close","file":"src/areas/pm/mandate/mandate.service.ts","landed":true,"vitestExit":1,"failedTests":5,"red":true,"revertedToCommitted":true}
+{"plant":"fee-terms-written-to-open-mandate","file":"src/areas/pm/mandate/unit-fee-settings.service.ts","landed":true,"vitestExit":1,"failedTests":1,"red":true,"revertedToCommitted":true}
+{"plant":"ruling-6-percentage-above-100","file":"src/validation/admin/owner/OwnerFinanceValidation.ts","landed":true,"vitestExit":1,"failedTests":2,"red":true,"revertedToCommitted":true}
+{"plant":"handover-on-the-transfer-day","file":"src/areas/core/unit-handover.ts","landed":true,"vitestExit":1,"failedTests":1,"red":true,"revertedToCommitted":true}

@@ -67,10 +67,20 @@ HEAD: branch p3/207-ownership. origin/main 70f88b6e (#206 tenants) merged before
   M01 (#209) and M25 touch STEP_REGISTRY, bindings.ts, APPENDED_BINDERS, translation-added.json and writesRunOfRecord
   too: whichever merges second rebases those lists.
 
+HEAD RUNS STOPPED BEFORE THE RUN OF RECORD (both stopped by their recorded PIDs, p202_m05 dropped):
+  371e15a2  fee-put-admin run 1 PASS, run 2 FAIL: pm_unit_letting_guards is not in model-set.txt, so the lane's re-load
+            never clears it; run 1's guards survived into run 2, and a MongoDB guard's _id IS its Unit's id, so run.ts
+            named that id UnitLettingGuard:<id> on MongoDB and Unit:<id> on PostgreSQL.
+  8e3807a4  (MongoDB cleared only) run 2 CANNOT ANSWER, "UnitLettingGuard has 0 documents and 4 rows": the PostgreSQL
+            load does not clear that table either. as-run.sh clear_guards() now empties it on both arms before every
+            re-load (392d9691); a fee-put-admin-only RUNS=2 check then answered PASS, PASS, cmp 0.
+  psql -tA prints its command tag ("DELETE n", "UPDATE n") after RETURNING rows (measured), so every PostgreSQL row count
+  as-run.sh wrote was one too many - the pin dry runs' pg-refs-translated.txt included; fixed at 0dc3e859.
+
 PROOF AT HEAD:
   (a) comparator pin vs head, RUNS=2: pin-vs-head/final/ (verdicts.json; cmp of the two reports per lane).
   (b) per-table money checksum, each table seen red once: pin-vs-head/final/*/preserved/run*/money-checksum.json and
-      checksum-seen-red.json.
+      <lane>/preserved/run1/checksum-seen-red.json.
   (c) ruled scenarios judged by ruled-writes.ts: pin-vs-head/final/ruled-writes.json and its planted refusals.
   (d) golden master: CI's golden-master job on the PR (both engines, judged compare; owner decision 16 Dec), plus
       golden-master-pin/ here.
@@ -82,3 +92,22 @@ PROOF AT HEAD:
 IMPORT FINDING (for the import, not this route): the lane's PostgreSQL load leaves ids held as plain text untranslated -
   core_unit_events.source_ref, person_ids, and summary.facts.state.ownerUserId keep their MongoDB ids. as-run.sh
   translates them after every load (counts in each run's pg-refs-translated.txt); the import must do the same.
+
+RESULTS AT HEAD (pin 6bb5e48d, tag p3-pin/ownership/2026-12-17; head of the comparator run 0dc3e859):
+  (a) all 15 lanes PASS in run 1 and run 2, cmp of the two reports 0 on every lane (verdicts.json). The ruled file
+      (fee-put-admin) answers FAIL in both runs by design, cmp 0, checksums the same in both runs.
+  (b) moneyChecksumEqual true in both runs on every lane; checksum seen red: Ownership, UnitFeeSettings,
+      ManagementMandate, UnitEvent, Unit and RentalProfile each red when planted, equal after the revert.
+  (c) ruling 6's two entries (percentage-above-100, percentage-just-above-100) measured by ruled-writes.ts --write from
+      run 1 (d4d09fec), their ruling text put in the judge's format (433cd6c5); JUDGE_ONLY=1 at 433cd6c5: run 1 and
+      run 2 PASS - identical 737, owner-ruled 92, unexplained 0; judge plants unexplained, stale, changed and no-ruling
+      each exit 1 and named in both runs (judge-plants.json). writesRunOfRecord points here; judge-runs/ carries
+      P3-06's committed runs and this slice's fee-put-admin.
+  (d) golden-master-pin/ 35/35 identical; at head: the PR's CI golden-master job.
+  (e) real-PostgreSQL tests 10/10 at head; targeted vitest 313 passed, 0 failed.
+  (f) plants at 0dc3e859 (plants/plants.jsonl), each landed, red and reverted to the committed blob:
+      mandate-follows-ownership (6 tests red), one-active-mandate-409 (2), fee-terms-frozen-on-close (5),
+      fee-terms-written-to-open-mandate (1), ruling-6-percentage-above-100 (2), handover-on-the-transfer-day (1).
+  OMITTED FROM THE COMMITTED RUN: the money checksum's per-table line dumps (*-lines/) and the run databases (db-*):
+  the dumps hold the fixture's personal data (a real e-mail address) and this repository is public. The checksums
+  themselves (money-checksum.json) are committed; the dumps are recomputable by re-running as-run.sh.
