@@ -1756,9 +1756,9 @@
           400
         ]
       },
-      "headSha": "",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "headSha": "3b105c1d0070a906aa1fd497d65faabae4318e017ae90688d59c6f704d168f4f",
+      "pinChecksum": "d35390ca431acbdadbf3e80a9e0f78999a8cd50f29db459937bf6c0259359249",
+      "headChecksum": "18f5d4b6273d2d45bb50ebbc44303d88eadcebfd70e0a479749ce7b91242cc67"
     },
     {
       "ruling": "owner ruling 6 (batch 2, 17 Dec; #207 M05): 100.01, the first value past the boundary, is refused 400 before anything is written - MongoDB stored it",
@@ -1774,9 +1774,9 @@
           400
         ]
       },
-      "headSha": "",
-      "pinChecksum": "",
-      "headChecksum": ""
+      "headSha": "9b3b2573d33b48cf7125af0c420e9bc0bac27e5c14f1ceac18d78d970404d75e",
+      "pinChecksum": "d35390ca431acbdadbf3e80a9e0f78999a8cd50f29db459937bf6c0259359249",
+      "headChecksum": "18f5d4b6273d2d45bb50ebbc44303d88eadcebfd70e0a479749ce7b91242cc67"
     }
   ],
   "writesUnmeasured": [
@@ -1798,5 +1798,5 @@
     }
   ],
   "writesRunOfRecordComment": "#168 item 1. The one committed comparator run that every `writes` entry is judged against, in CI, by scripts/check-ruled-writes-of-record.mjs (step 'Gate - the owner-ruled write differences match their committed run of record'). It is a directory holding judge-runs/ (every route that has a ruled file, run 1 and run 2), judge-runs.txt, judge-trees.txt (head = the commit whose copy of this file was judged) and ruled-writes.json (that judge's PASS). A slice that adds or re-measures an entry re-runs its as-run.sh (ruled-writes.ts --write, then JUDGE_ONLY=1) and points this at its own run of record in the same commit; as-run.sh's list of earlier runs of record copied into judge-runs/ is hard-coded, so the next slice adds the current one to it. CI re-runs the judge over the committed reports and checks their trees; it cannot re-run the comparator, so it proves the entries match the run, not that today's code still behaves that way. The trees checks test only that the committed files agree with each other and with git: judge-trees.txt's head is self-declared, and no check ties a pin's tag to the route it served. The gate needs MERGE commits: a squash or rebase merge of a slice leaves its heads off main's history and turns main red.",
-  "writesRunOfRecord": "docs/docs/findings/P3-06-168-followups/pin-vs-head/final"
+  "writesRunOfRecord": "docs/docs/findings/P3-M05-ownership/pin-vs-head/final"
 }
