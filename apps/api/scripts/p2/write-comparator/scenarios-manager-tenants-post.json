@@ -1,0 +1,1094 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/manager/tenants",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Tenant": [
+      "companyId",
+      "displayName"
+    ],
+    "Person": [
+      "companyId",
+      "name"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "User": [
+      "email"
+    ],
+    "Document": [
+      "companyId",
+      "fileName",
+      "type"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "create-a-tenant-then-the-audit-write-fails",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "WRITTEN AS A DECLARED FAULT (bindings.ts: the 2xx is the handover test's, its audit description carries the new id): every column the create writes before its audit is compared",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Faadumo Warsame",
+            "title": "Ms",
+            "gender": "FEMALE",
+            "contactEmail": "p2-16.m.faadumo@hamarhomes.test",
+            "contactPhone": "+252610001601",
+            "idType": "NATIONAL_ID",
+            "nationalId": "SO-P2-16-M1",
+            "nationality": "Somali",
+            "occupation": "Trader",
+            "employer": "Bakaara Market",
+            "dateOfBirth": "1990-05-01",
+            "emergencyContactName": "Cali Warsame",
+            "emergencyContactPhone": "+252610001602",
+            "reference2Name": "Hodan Nuur",
+            "reference2Phone": "+252610001603",
+            "notes": "Walk-in"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-by-phone-alone-then-the-audit-write-fails",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "WRITTEN AS A DECLARED FAULT (bindings.ts: the 2xx is the handover test's, its audit description carries the new id): the lowest bar the refine allows: one of six things; a phone alone is how a tenant is taken at a desk",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "contactPhone": "+252610001612"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-trimmed-and-blank-as-absent-then-the-audit-write-fails",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "WRITTEN AS A DECLARED FAULT (bindings.ts: the 2xx is the handover test's, its audit description carries the new id): optionalTrimmed: text is trimmed, a blank or null field is absent",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "  P2-16 M Trimmed  ",
+            "occupation": "   ",
+            "notes": null
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-html-significant-characters-then-the-audit-write-fails",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "WRITTEN AS A DECLARED FAULT (bindings.ts: the 2xx is the handover test's, its audit description carries the new id): sanitizeAll rewrites & and < before the handler stores them",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Hodan & Sons <Ltd>"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-a-name-over-two-hundred-then-the-audit-write-fails",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "WRITTEN AS A DECLARED FAULT (bindings.ts: the 2xx is the handover test's, its audit description carries the new id): #117 census: Tenant.displayName and Person.name carry no unique index on either engine, so 306 characters are stored, not refused (plan 03 section 4)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 NyeG9ucrhnXj4GaApmwBGu52QMdE3WglhjlI8STF4V7NSFXnx9o6vMVhZVp93A501RjS2S67oChwBCV0UTT7G0MEu2cf5mKGtx3FFqavg367j2KxkTz86v5Y3og8tyEW0MnCffkFTnkB71mFA8j4RtCzwAoxqmODT7IUJ4E0TPEkV7DXFGx5n54vobdf4zT6cRWKPYwoj2cbQDjErlq9M1xgS9h8Plc4eNVnAUfFOHXU4AKDCfCf9mJ4ZA8gHzob2LZAsKOQwJ4Pd62FkPo2kRn8bw0Ylz9YSAPiTlaWqeEPM"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-nothing-to-identify",
+      "covers": [],
+      "why": "the schema's refine: none of the six identifying fields (pins handler:nothing-to-identify-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "occupation": "Teacher"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-not-found",
+      "covers": [],
+      "why": "an id no User has on either arm: 'User not found', which the catch answers 400 (pins handler:user-not-found-400, bindings.ts)",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Nobody's",
+            "userId": "000000000000000000000000"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-audit-write",
+      "covers": [],
+      "why": "the Tenant and its Person are written, THEN createAuditLog fails (a declared fault at AuditLog.create, both arms): 500, both rows stay, no audit row (pins handler:audit-write-fails-after-row, bindings.ts)",
+      "fault": "AuditLog.create",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Audit Fails"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "pm-suspended-does-not-gate-the-manager-mount",
+      "covers": [],
+      "fault": "AuditLog.create",
+      "why": "WRITTEN AS A DECLARED FAULT (its 2xx audit description carries the new id): the Tenant and Person are written past the gate, so Manager.Routes.ts mounts the router with no pm write gate: with pm suspended the manager's create still writes",
+      "setup": [
+        {
+          "model": "Entitlement",
+          "where": {
+            "capability": "pm"
+          },
+          "set": {
+            "status": "suspended"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M PM Off"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "why": "an array body is read as an object keyed by index: nothing identifies a tenant, 400",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-userId-wrong-type",
+      "covers": [
+        "validation:userId:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "userId": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-displayName-wrong-type",
+      "covers": [
+        "validation:displayName:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-title-wrong-type",
+      "covers": [
+        "validation:title:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "title": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-gender-wrong-type",
+      "covers": [
+        "validation:gender:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "gender": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-contactEmail-wrong-type",
+      "covers": [
+        "validation:contactEmail:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "contactEmail": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-contactPhone-wrong-type",
+      "covers": [
+        "validation:contactPhone:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "contactPhone": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-idType-wrong-type",
+      "covers": [
+        "validation:idType:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "idType": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-photoUrl-wrong-type",
+      "covers": [
+        "validation:photoUrl:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "photoUrl": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-emergencyContactName-wrong-type",
+      "covers": [
+        "validation:emergencyContactName:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "emergencyContactName": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-emergencyContactPhone-wrong-type",
+      "covers": [
+        "validation:emergencyContactPhone:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "emergencyContactPhone": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-reference2Name-wrong-type",
+      "covers": [
+        "validation:reference2Name:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "reference2Name": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-reference2Phone-wrong-type",
+      "covers": [
+        "validation:reference2Phone:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "reference2Phone": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-occupation-wrong-type",
+      "covers": [
+        "validation:occupation:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "occupation": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-employer-wrong-type",
+      "covers": [
+        "validation:employer:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "employer": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-nationalId-wrong-type",
+      "covers": [
+        "validation:nationalId:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "nationalId": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-passportNumber-wrong-type",
+      "covers": [
+        "validation:passportNumber:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "passportNumber": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-nationality-wrong-type",
+      "covers": [
+        "validation:nationality:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "nationality": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-notes-wrong-type",
+      "covers": [
+        "validation:notes:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "notes": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-dateOfBirth-wrong-type",
+      "covers": [
+        "validation:dateOfBirth:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Typed",
+            "dateOfBirth": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "hassan.manager@hamarhomes.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-no-building",
+      "covers": [],
+      "why": "requireManagerScope: sahra's one StaffAssignment (Bakara Plaza) is made inactive on both arms, so the guard answers 403 MANAGER_NO_BUILDING (pins guard:manager-scope:MANAGER_NO_BUILDING, bindings.ts)",
+      "setup": [
+        {
+          "model": "StaffAssignment",
+          "where": {
+            "createdAt": "2026-11-18T07:52:25.837Z"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "MANAGER_NO_BUILDING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-manager-building-not-found",
+      "covers": [],
+      "why": "requireManagerScope: sahra's one assigned Building is soft-deleted on both arms, so the guard finds none and answers 404 BUILDING_NOT_FOUND (pins guard:manager-scope:BUILDING_NOT_FOUND, bindings.ts)",
+      "setup": [
+        {
+          "model": "Building",
+          "where": {
+            "name": "Bakara Plaza"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "managerB",
+          "method": "POST",
+          "path": "/api/v1/manager/tenants",
+          "body": {
+            "displayName": "P2-16 M Refused"
+          },
+          "expect": {
+            "status": 404,
+            "code": "BUILDING_NOT_FOUND"
+          }
+        }
+      ]
+    }
+  ]
+}

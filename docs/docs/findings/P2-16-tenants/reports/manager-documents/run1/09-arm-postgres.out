@@ -1,0 +1,27 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p216_w203 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c28b7d6202a9204bf2b9759827c10e1bd268d479 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 400 115.769ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 400 40.496ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 400 69.682ms
+[12:00:00 PM] POST /api/v1/manager/tenants/ceozuji4lp87kd0gzzf26bwfi/documents 404 28.352ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cx1vez0pett6y8tb1ky4qv2c0/documents 403 30.137ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 401 0.767ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 401 2.429ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 401 1.651ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.768ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 401 0.614ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 401 6.787ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 6.893ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 500 1.728ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 8.774ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 12.298ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 11.860ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 16.371ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 5.122ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 16.166ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 12.053ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 15.614ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 403 13.489ms
+[12:00:00 PM] POST /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents 404 17.606ms

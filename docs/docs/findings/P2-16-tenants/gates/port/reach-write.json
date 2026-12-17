@@ -1,0 +1,32 @@
+{
+  "gate": "p2-04-mongo-bound-suites",
+  "verdict": "PASS",
+  "totals": {
+    "entries": 96,
+    "vitest": 43,
+    "harness": 49,
+    "outsideApi": 4,
+    "direct": 15,
+    "mount": 62,
+    "http": 18,
+    "path": 1,
+    "mountNamingModuleRoutes": 49,
+    "mountNamingNoModuleRoute": 13,
+    "walksRoutes": 38,
+    "mountNamingNoneAndWalkingNone": 5,
+    "namingOnlySegments": 8,
+    "ownModuleLane": 22,
+    "mixedModuleLanes": 0
+  },
+  "stale": false,
+  "addedSincePinned": [
+    "src/gateway/tenants-handover.test.ts"
+  ],
+  "removedSincePinned": [],
+  "problems": [],
+  "undecided": [],
+  "staleDecisions": [],
+  "vanished": [],
+  "dropped": [],
+  "badDecisions": []
+}

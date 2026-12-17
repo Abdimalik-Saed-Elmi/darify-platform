@@ -1,0 +1,35 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p216_w203 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c28b7d6202a9204bf2b9759827c10e1bd268d479 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/tenants/c98vmsj5sc1pz38sy0p9iqlev/create-user 400 141.323ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 35.780ms
+[12:00:00 PM] POST /api/v1/admin/tenants/ceozuji4lp87kd0gzzf26bwfi/create-user 404 28.199ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 24.018ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 24.400ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 22.773ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 20.402ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 23.734ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 25.019ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 18.057ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 17.961ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 22.337ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 26.236ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 78.117ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 400 22.924ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 401 1.459ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 401 1.880ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 401 2.343ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.754ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 401 1.055ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 401 5.670ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 6.416ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 500 3.280ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 7.581ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 12.178ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 14.939ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 6.241ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 12.765ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 12.728ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 15.445ms
+[12:00:00 PM] POST /api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/create-user 403 14.577ms

@@ -6032,6 +6032,884 @@
       ],
       "outboundCallsRefused": []
     },
+    "POST /api/v1/admin/tenants": {
+      "order": 5001,
+      "as": "admin",
+      "request": {
+        "displayName": "P2-16 Observed A",
+        "contactPhone": "+252610000016",
+        "occupation": "Trader"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "contactPhone",
+            "createdAt",
+            "displayName",
+            "isActive",
+            "isDeleted",
+            "occupation",
+            "personId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "dateOfBirth",
+            "email",
+            "emailNeedsReview",
+            "gender",
+            "idType",
+            "isCompanySelf",
+            "isDeleted",
+            "kind",
+            "name",
+            "nationalId",
+            "nationality",
+            "origin",
+            "passportNumber",
+            "phone",
+            "photoUrl",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/tenants/import": {
+      "order": 5002,
+      "as": "admin",
+      "request": {
+        "tenants": [
+          {
+            "displayName": "P2-16 Imported A1"
+          },
+          {
+            "displayName": "P2-16 Imported A2",
+            "contactEmail": "p2-16.imported.a2@hamarhomes.test"
+          }
+        ]
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "contactEmail",
+            "createdAt",
+            "displayName",
+            "isActive",
+            "isDeleted",
+            "personId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "dateOfBirth",
+            "email",
+            "emailNeedsReview",
+            "gender",
+            "idType",
+            "isCompanySelf",
+            "isDeleted",
+            "kind",
+            "name",
+            "nationalId",
+            "nationality",
+            "origin",
+            "passportNumber",
+            "phone",
+            "photoUrl",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/tenants/:tenantId/create-user": {
+      "order": 5003,
+      "as": "admin",
+      "request": {
+        "name": "P2-16 Observed A",
+        "email": "p2-16.observed.a@hamarhomes.test",
+        "password": "observed-p2-16",
+        "phone": "+252610000017"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt",
+            "userId"
+          ]
+        },
+        {
+          "model": "User",
+          "collection": "User",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "email",
+            "isActive",
+            "isDeleted",
+            "name",
+            "password",
+            "phone",
+            "role",
+            "twoFactorEnabled",
+            "updatedAt",
+            "utilityCompanyId",
+            "utilityCompanyIds"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt",
+            "userId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/tenants/:tenantId": {
+      "order": 5004,
+      "as": "admin",
+      "request": {
+        "notes": "observed",
+        "employer": "Hamar Port"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "employer",
+            "notes",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/tenants/:tenantId/documents": {
+      "order": 5005,
+      "as": "admin",
+      "request": {
+        "multipart": {
+          "documentType": "PASSPORT_PHOTO",
+          "name": "Passport photo",
+          "file": "one 1x1 PNG"
+        }
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "tenantId",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "photoUrl",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "photoUrl",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/tenants/:tenantId": {
+      "order": 5006,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/tenants": {
+      "order": 5007,
+      "as": "manager",
+      "request": {
+        "displayName": "P2-16 Observed M",
+        "contactPhone": "+252610000016",
+        "occupation": "Trader"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "contactPhone",
+            "createdAt",
+            "displayName",
+            "isActive",
+            "isDeleted",
+            "occupation",
+            "personId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "dateOfBirth",
+            "email",
+            "emailNeedsReview",
+            "gender",
+            "idType",
+            "isCompanySelf",
+            "isDeleted",
+            "kind",
+            "name",
+            "nationalId",
+            "nationality",
+            "origin",
+            "passportNumber",
+            "phone",
+            "photoUrl",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/tenants/import": {
+      "order": 5008,
+      "as": "manager",
+      "request": {
+        "tenants": [
+          {
+            "displayName": "P2-16 Imported M1"
+          },
+          {
+            "displayName": "P2-16 Imported M2",
+            "contactEmail": "p2-16.imported.m2@hamarhomes.test"
+          }
+        ]
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "contactEmail",
+            "createdAt",
+            "displayName",
+            "isActive",
+            "isDeleted",
+            "personId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "dateOfBirth",
+            "email",
+            "emailNeedsReview",
+            "gender",
+            "idType",
+            "isCompanySelf",
+            "isDeleted",
+            "kind",
+            "name",
+            "nationalId",
+            "nationality",
+            "origin",
+            "passportNumber",
+            "phone",
+            "photoUrl",
+            "title",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/tenants/:tenantId/create-user": {
+      "order": 5009,
+      "as": "manager",
+      "request": {
+        "name": "P2-16 Observed M",
+        "email": "p2-16.observed.m@hamarhomes.test",
+        "password": "observed-p2-16",
+        "phone": "+252610000017"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt",
+            "userId"
+          ]
+        },
+        {
+          "model": "User",
+          "collection": "User",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "email",
+            "isActive",
+            "isDeleted",
+            "name",
+            "password",
+            "phone",
+            "role",
+            "twoFactorEnabled",
+            "updatedAt",
+            "utilityCompanyId",
+            "utilityCompanyIds"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt",
+            "userId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/tenants/:tenantId": {
+      "order": 5010,
+      "as": "manager",
+      "request": {
+        "notes": "observed",
+        "employer": "Hamar Port"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "employer",
+            "notes",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/tenants/:tenantId/documents": {
+      "order": 5011,
+      "as": "manager",
+      "request": {
+        "multipart": {
+          "documentType": "PASSPORT_PHOTO",
+          "name": "Passport photo",
+          "file": "one 1x1 PNG"
+        }
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "tenantId",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "photoUrl",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "photoUrl",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/tenants/:tenantId": {
+      "order": 5012,
+      "as": "manager",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "entityId",
+            "entityType",
+            "isDeleted",
+            "metadata",
+            "oldData",
+            "timestamp",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Tenant",
+          "collection": "Tenant",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "isActive",
+            "isDeleted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
     "POST /api/v1/admin/financial/accounts": {
       "order": 7001,
       "as": "admin",
@@ -7313,6 +8191,21 @@
         "modified": 1
       }
     ]
+  },
+  "tenants": {
+    "$comment": "#203 (P2-16): pm's tenant writes on both mounts, observed in a run of their own (P2_OBSERVE_SET=tenants) and merged here; their orders start at 5001. Each mount's six steps act on a Tenant its own first step created.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    }
   },
   "cashAndBank": {
     "$comment": "#205 (P3 M01): the eighteen Cash & Bank writes of the /financial router (accounts, payment methods, bank deposits, on both mounts), observed in a run of their own (P2_OBSERVE_SET=cash-bank) and merged here; their orders start at 7001. preparation: what was changed on the work copy before the steps. controls.getAdminAccounts and getAdminBankDeposits: what two of the router's reads changed (nothing may change).",

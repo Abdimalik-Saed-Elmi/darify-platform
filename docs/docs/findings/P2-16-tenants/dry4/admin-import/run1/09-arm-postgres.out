@@ -1,0 +1,46 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p216_w203 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c266a474d36c19f5cdb2693a8cb96e1cc6018980 DIRTY (22 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/tenants/import 200 243.374ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 200 105.644ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 400 21.101ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError importing tenants in bulk:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/tenants/import 500 50.031ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 16.934ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 400 26.349ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 400 17.901ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 400 32.945ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 400 15.120ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 400 15.054ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 401 0.712ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 401 1.768ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 401 1.687ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.711ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 401 1.283ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 401 9.295ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 4.502ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 500 2.412ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 6.259ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 12.765ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 12.550ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 5.552ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 13.090ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 13.413ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 12.316ms
+[12:00:00 PM] POST /api/v1/admin/tenants/import 403 12.066ms

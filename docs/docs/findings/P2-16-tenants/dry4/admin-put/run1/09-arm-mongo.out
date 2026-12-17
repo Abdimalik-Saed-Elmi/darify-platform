@@ -1,0 +1,65 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27828 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git c266a474d36c19f5cdb2693a8cb96e1cc6018980 DIRTY (22 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593acb73743928a01f8b 200 105.867ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a01fdb 200 48.712ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593acb73743928a01f59 200 136.841ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593acb73743928a01f6a 400 19.293ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a01feb 400 15.029ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a01ffb 404 25.354ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w-ten-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0200b 500 50.155ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 403 15.276ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 38.399ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 18.019ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 16.466ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 22.391ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 18.428ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 13.793ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 13.274ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 14.392ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 15.037ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 14.227ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 14.699ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 13.591ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 14.064ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 19.363ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 16.454ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 14.221ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 13.731ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 19.468ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 15.093ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 17.779ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0201b 400 14.553ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 401 0.560ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 401 1.685ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 401 1.382ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.206ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 401 0.614ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 401 5.235ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 4.958ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 500 1.488ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 6.003ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 22.607ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 53.179ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 13.188ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 18.574ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 37.393ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 17.542ms
+[12:00:00 PM] PUT /api/v1/admin/tenants/6afd593bcb73743928a0202b 403 17.618ms

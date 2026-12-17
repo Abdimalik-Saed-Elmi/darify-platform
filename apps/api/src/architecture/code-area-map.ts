@@ -253,7 +253,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/services/reminders/**",
     "src/controller/admin/financial/**",
     "src/controller/admin/lease/**",
-    "src/controller/admin/tenant/**",
+    // #203: src/controller/admin/tenant/** is gone (pm's tenants are src/areas/pm/tenants).
     "src/controller/admin/rent/**",
     "src/controller/admin/owner/**",
     "src/controller/admin/maintenance/**",
