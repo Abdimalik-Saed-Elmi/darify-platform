@@ -134,8 +134,8 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
     { name: "ruling-8-reuse-a-deleted-plans-name", covers: [], setup: [{ model: "SubscriptionPlan", where: { name: "Unlimited" }, set: { isDeleted: true, name: "M25 Gone" } }],
       why: "OWNER RULING 8 (batch 2, approved 17 Dec, RUN.md): a deleted plan or promo-code name is reusable. MongoDB: createPlan's check skips deleted plans, then the full unique index on name refuses the insert (P2002) and postPlan answers 500. PostgreSQL: subscription_plan_name_live_key is partial, the plan is created, 201",
       requests: [r({ ...valid, name: "M25 Gone" }, { status: 500 })] },
-    { name: "candidate-feature-value-names-no-definition", covers: [],
-      why: "NEW CANDIDATE (no batch-2 number). MongoDB has no foreign key: the plan is created with a value for a key no definition has, 201. PostgreSQL's subscription_plan_feature_feature_key_fkey refuses it inside the transaction, nothing is written, and postPlan answers 500",
+    { name: "ruling-6-fk-feature-value-names-no-definition", covers: [],
+      why: "OWNER RULING 6 (by analogy: FK), taken on the recommendation 17 Dec (RUN.md): a feature value naming no definition answers 400 on the new stack, nothing written. MongoDB has no foreign key: the plan is created with a value for a key no definition has, 201. PostgreSQL's subscription_plan_feature_feature_key_fkey refuses it inside the transaction, nothing is written, and postPlan answers 500",
       requests: [r({ ...valid, name: "M25 Dangling", features: [{ featureKey: "m25_no_such_feature", valueType: "TEXT", value: "x" }] }, { status: 201 })] },
   ];
   write("scenarios-global-plans-post-ruled.json", route, PLAN_KEYS, ruled);
@@ -256,8 +256,8 @@ const PLAN_KEYS = { AuditLog: AUDIT_KEY, SubscriptionPlan: ["name"], Subscriptio
     ...guards(() => p("Professional", valid, undefined)),
   ]);
   write("scenarios-global-plans-features-put-ruled.json", route, PLAN_KEYS, [
-    { name: "candidate-feature-value-names-no-definition", covers: [],
-      why: "NEW CANDIDATE (no batch-2 number). MongoDB: the plan's values are replaced by one naming no definition, 200. PostgreSQL: the foreign key refuses it, the transaction rolls back (the old values stay) and putPlanFeatures answers 500",
+    { name: "ruling-6-fk-feature-value-names-no-definition", covers: [],
+      why: "OWNER RULING 6 (by analogy: FK), taken on the recommendation 17 Dec (RUN.md): a feature value naming no definition answers 400 on the new stack, nothing written. MongoDB: the plan's values are replaced by one naming no definition, 200. PostgreSQL: the foreign key refuses it, the transaction rolls back (the old values stay) and putPlanFeatures answers 500",
       requests: [p("Professional", { features: [{ featureKey: "m25_no_such_feature", valueType: "TEXT", value: "x" }] }, { status: 200 })] },
   ]);
 }

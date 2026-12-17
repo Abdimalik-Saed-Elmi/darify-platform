@@ -45,9 +45,9 @@
   },
   "scenarios": [
     {
-      "name": "candidate-feature-value-names-no-definition",
+      "name": "ruling-6-fk-feature-value-names-no-definition",
       "covers": [],
-      "why": "NEW CANDIDATE (no batch-2 number). MongoDB: the plan's values are replaced by one naming no definition, 200. PostgreSQL: the foreign key refuses it, the transaction rolls back (the old values stay) and putPlanFeatures answers 500",
+      "why": "OWNER RULING 6 (by analogy: FK), taken on the recommendation 17 Dec (RUN.md): a feature value naming no definition answers 400 on the new stack, nothing written. MongoDB: the plan's values are replaced by one naming no definition, 200. PostgreSQL: the foreign key refuses it, the transaction rolls back (the old values stay) and putPlanFeatures answers 500",
       "requests": [
         {
           "actor": "global",

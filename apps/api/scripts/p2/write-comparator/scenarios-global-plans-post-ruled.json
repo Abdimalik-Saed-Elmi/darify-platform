@@ -79,9 +79,9 @@
       ]
     },
     {
-      "name": "candidate-feature-value-names-no-definition",
+      "name": "ruling-6-fk-feature-value-names-no-definition",
       "covers": [],
-      "why": "NEW CANDIDATE (no batch-2 number). MongoDB has no foreign key: the plan is created with a value for a key no definition has, 201. PostgreSQL's subscription_plan_feature_feature_key_fkey refuses it inside the transaction, nothing is written, and postPlan answers 500",
+      "why": "OWNER RULING 6 (by analogy: FK), taken on the recommendation 17 Dec (RUN.md): a feature value naming no definition answers 400 on the new stack, nothing written. MongoDB has no foreign key: the plan is created with a value for a key no definition has, 201. PostgreSQL's subscription_plan_feature_feature_key_fkey refuses it inside the transaction, nothing is written, and postPlan answers 500",
       "requests": [
         {
           "actor": "global",
