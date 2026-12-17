@@ -1743,7 +1743,7 @@
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
-      "ruling": "owner ruling 6 (batch 2, 17 Dec; #207 M05): a percentage Service Fee above 100 is refused 400 before anything is written - MongoDB stored 150",
+      "ruling": "17 Dec, #207 item 1: batch 2 ruling 6 (RUN.md) - a percentage Service Fee above 100, which the PostgreSQL CHECK refuses, answers 400 on the new stack, nothing written (MongoDB stored 150)",
       "route": "PUT /api/v1/admin/units/:unitId/fee-settings",
       "scenario": "percentage-above-100",
       "pin": {
@@ -1761,7 +1761,7 @@
       "headChecksum": "18f5d4b6273d2d45bb50ebbc44303d88eadcebfd70e0a479749ce7b91242cc67"
     },
     {
-      "ruling": "owner ruling 6 (batch 2, 17 Dec; #207 M05): 100.01, the first value past the boundary, is refused 400 before anything is written - MongoDB stored it",
+      "ruling": "17 Dec, #207 item 1: batch 2 ruling 6 (RUN.md) - 100.01, the first percentage past the boundary, answers 400 on the new stack, nothing written (MongoDB stored it)",
       "route": "PUT /api/v1/admin/units/:unitId/fee-settings",
       "scenario": "percentage-just-above-100",
       "pin": {
