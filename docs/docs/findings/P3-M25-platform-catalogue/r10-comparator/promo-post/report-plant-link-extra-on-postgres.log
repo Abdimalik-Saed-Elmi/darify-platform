@@ -1,0 +1,37 @@
+FAIL create-fixed  201/201 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-FIXED\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+PASS create-percentage-full  201/201 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-HALF\"}"],"deleted":[],"modified":[]}}
+PASS create-percentage-hundred  201/201 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-FREE\"}"],"deleted":[],"modified":[]}}
+PASS create-company-list-empty  201/201 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-NOBODY\"}"],"deleted":[],"modified":[]}}
+PASS create-sub-cent  201/201 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-SUBCENT\"}"],"deleted":[],"modified":[]}}
+PASS create-no-limit-no-expiry-as-null  201/201 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-NULLS\"}"],"deleted":[],"modified":[]}}
+PASS refuse-code-taken  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-discount-zero  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-discount-negative  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-type-none  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-max-redemptions-zero  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-code-over-forty  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-body-not-an-object  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-code-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-code-missing  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-code-too-short  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-discountType-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-discountType-missing  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-discountValue-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-discountValue-missing  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-scope-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-companyIds-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-maxRedemptions-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expiresAt-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-admin  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: FAIL (36 scenario(s), 1 failed, coverage missing: none) -> exit 1
