@@ -272,6 +272,16 @@
       "planModels": [
         "Ownership",
         "Unit"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "RentalProfile",
+            "Unit",
+            "UnitFeeSettings"
+          ],
+          "when": "#207 (P3 M05, dry run at 20ee38d3): when the Ownership change moves the Unit's Mandate (the fee row is re-pointed to the open Mandate) and its occupancy (reconcileOwnershipOccupancy re-derives the Unit's occupancy cache and its RentalProfile) - the representative requests observed at P2-01 met neither state"
+        }
       ]
     },
     "O3": {
@@ -290,6 +300,16 @@
       "reason": "upsertUnitAssignment opens an Ownership through createOwnershipRecord (as O1: the observers close and open the Management Mandate, closedFeeTerms, and re-point UnitFeeSettings), ends it (clear: as O2), or moves its dates (same owner: as O2) (observed: P2_OBSERVE_SET=ownership); Phase 3, #207",
       "planModels": [
         "Ownership"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "RentalProfile",
+            "Unit",
+            "UnitFeeSettings"
+          ],
+          "when": "#207 (P3 M05, dry run at 20ee38d3): when the clear or a new Owner moves the Unit's Mandate (the fee row is re-pointed to the open Mandate, seen at assign-put-manager) and its occupancy (the occupancy cache and the RentalProfile re-derived after the transaction) - the representative requests observed at P2-01 met neither state"
+        }
       ]
     },
     "O5": {

@@ -74,7 +74,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "as the admin's, in the manager's own building (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
+      "why": "as the admin's, in the manager's own building (no read-back: a scenario ends with its own route's request; the table delta is compared row by row)",
       "requests": [
         {
           "actor": "manager",
@@ -109,8 +109,7 @@
             "status": 200
           }
         }
-      ],
-      "fault": "AuditLog.create"
+      ]
     },
     {
       "name": "refuse-outside-his-buildings",

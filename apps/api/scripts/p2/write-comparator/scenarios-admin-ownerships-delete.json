@@ -70,11 +70,9 @@
   },
   "scenarios": [
     {
-      "name": "delete-an-ownership",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "the active Ownership soft-deleted: its Mandate closes and freezes the fee terms, the Unit Event is marked; read back; deleting it again answers 404 - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
+      "name": "delete-an-ownership-then-the-audit-write-fails",
+      "covers": [],
+      "why": "the active Ownership soft-deleted: its Mandate closes and freezes the fee terms, the Unit Event is marked; read back; deleting it again answers 404 - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -106,7 +104,7 @@
             }
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         },
         {
@@ -168,11 +166,9 @@
       "fault": "AuditLog.create"
     },
     {
-      "name": "delete-a-closed-ownership",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "an Ownership made inactive by a setup edit, then deleted - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
+      "name": "delete-a-closed-ownership-then-the-audit-write-fails",
+      "covers": [],
+      "why": "an Ownership made inactive by a setup edit, then deleted - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared",
       "setup": [
         {
           "model": "Ownership",
@@ -215,18 +211,16 @@
             }
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
       ],
       "fault": "AuditLog.create"
     },
     {
-      "name": "delete-on-a-let-unit",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "Fadumo's Ownership of Hodan Towers 401: the Mandate closes with her 8% frozen - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
+      "name": "delete-on-a-let-unit-then-the-audit-write-fails",
+      "covers": [],
+      "why": "Fadumo's Ownership of Hodan Towers 401: the Mandate closes with her 8% frozen - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -258,7 +252,7 @@
             }
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
       ],

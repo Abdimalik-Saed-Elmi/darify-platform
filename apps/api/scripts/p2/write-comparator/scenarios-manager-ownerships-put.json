@@ -70,11 +70,9 @@
   },
   "scenarios": [
     {
-      "name": "end-an-ownership",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "as the admin's: the manager ends an Ownership in his own building (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
+      "name": "end-an-ownership-then-the-audit-write-fails",
+      "covers": [],
+      "why": "as the admin's: the manager ends an Ownership in his own building (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "manager",
@@ -109,7 +107,7 @@
             "endDate": "2026-12-31"
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
       ],

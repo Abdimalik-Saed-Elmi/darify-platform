@@ -1785,12 +1785,16 @@ function ownershipBindings(): Record<string, Binding> {
     });
 
     // ---- O2 change an Ownership
+    const auditText = (sentence: string): Exclusion => ({
+      reason: `the 2xx: its AuditLog's description is the sentence \`${sentence} <the Ownership's id>\` (OwnershipController.ts), and R3 (judge.ts, frozen) names an id only as a whole value, never inside text, so the two arms' descriptions differ by design; every row the 2xx writes BEFORE that audit (Ownership, Mandate, fee row, Unit, RentalProfile, Unit Events) is compared here by the scenarios \`<name>-then-the-audit-write-fails\` (a declared fault at AuditLog.create; createAuditLog rethrows, so they answer 500); the 2xx itself is held by ownership-writes.postgres.test.ts and the golden master's appended step (O1)`,
+    });
     bind(`PUT ${P}/ownerships/:ownershipId`, `scenarios-${mount}-ownerships-put.json`, ownershipUpdateSchema, {
       "handler:2xx": `updateOwnership answers 200 after ONE transaction (changeOwnership: the Unit Event, and the Mandate follows the change), then syncUnitOccupancy OUTSIDE it, then the audit row (${OC})`,
       "handler:not-found-404": "no live Ownership of the Company has the id: 404",
       "handler:one-active-mandate-409": "OneActiveMandateError: 409 ONE_ACTIVE_MANDATE, the change rolled back",
     }, {
       "handler:one-active-mandate-409": MANDATE_RACE,
+      "handler:2xx": auditText("Updated ownership"),
       ...adminOnly({ "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-ownership") }),
     });
 
@@ -1801,6 +1805,7 @@ function ownershipBindings(): Record<string, Binding> {
       "handler:one-active-mandate-409": "OneActiveMandateError: 409 ONE_ACTIVE_MANDATE",
     }, {
       "handler:one-active-mandate-409": MANDATE_RACE,
+      "handler:2xx": auditText("Deleted ownership"),
       ...adminOnly({ "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-ownership") }),
     });
 

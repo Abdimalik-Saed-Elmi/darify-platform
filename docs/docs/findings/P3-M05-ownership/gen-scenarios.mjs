@@ -137,21 +137,30 @@ function validation(make, valid, fields, emptyStatus) {
 }
 
 const files = [];
-// THE 2xx AUDIT ROW NAMES AN ID INSIDE ITS TEXT. Each of these four writes ends with createAuditLog, whose description
-// embeds the Ownership's or the Unit's id ("Deleted ownership <id>", "Updated fee settings for unit <id>",
-// OwnershipController.ts / UnitAssignmentController.ts / UnitFeeSettingsController.ts), an ObjectId on one arm and a
-// cuid on the other; R3 (judge.ts, frozen) names an id only as a whole value, so the two descriptions differ by design
-// (dry run at e1eee04d, own-delete-admin). So, as P2-16's creates (#203), each 2xx is sent with a declared fault at
-// AuditLog.create on both arms: createAuditLog (src/lib/audit-log-writer.ts) catches and logs a failing write, so the
-// write still answers its 2xx and every row it writes BEFORE the audit - Ownership, Mandate, fee row, Unit Events - is
-// compared; the audit row itself is the golden master's (31 files identical) and the real-PostgreSQL test's.
-const AUDIT_ID_IN_TEXT = /-(ownerships-put|ownerships-delete|units-assignment-put|units-fee-settings-put)\.json$/;
-const AUDIT_NOTE = " - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)";
+// THE 2xx AUDIT ROW NAMES AN OWNERSHIP ID INSIDE ITS TEXT. PUT and DELETE /ownerships/:ownershipId end with createAuditLog,
+// whose description embeds the Ownership's id ("Updated ownership <id>", "Deleted ownership <id>",
+// OwnershipController.ts), an ObjectId on one arm and a cuid on the other; R3 (judge.ts, frozen) names an id only as a
+// whole value, so the two descriptions differ by design (dry run at e1eee04d, own-delete-admin). So, as P2-16's tenants
+// (#203/#206), each 2xx is sent as `<name>-then-the-audit-write-fails`: a declared fault at AuditLog.create on both arms.
+// createAuditLog (src/lib/audit-log-writer.ts) logs AND RETHROWS, and the write runs outside any transaction with the
+// audit, so the route answers 500 after every row it writes BEFORE the audit - Ownership, Mandate, fee row, Unit, its
+// RentalProfile, Unit Events - and those rows are compared; covers is empty and handler:2xx is excluded in bindings.ts
+// (the 2xx itself is held by ownership-writes.postgres.test.ts and the golden master's step 07, O1).
+// The assignment and fee-settings writes embed only the UNIT's id, which the load keeps on both arms (a fixture Unit is
+// named by its MongoDB id on PostgreSQL too; own-post's "Created ownership for unit <id>" passed at 20ee38d3), so they
+// are compared as plain 2xx (dry run at 20ee38d3: under the fault they answered 500, the audit write is not caught).
+const AUDIT_ID_IN_TEXT = /-(ownerships-put|ownerships-delete)\.json$/;
+const AUDIT_NOTE = " - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared";
 const write = (name, route, scenarios) => {
   if (AUDIT_ID_IN_TEXT.test(name))
-    for (const s of scenarios)
-      if (s.requests.some((r) => `${r.method} ${r.path}` === route && r.expect && r.expect.status >= 200 && r.expect.status < 300))
-        Object.assign(s, { fault: "AuditLog.create", why: `${s.why ?? s.name}${AUDIT_NOTE}` });
+    for (const s of scenarios) {
+      // Every request of the route that answers its 2xx (a scenario may repeat the write: delete, then delete again: 404).
+      const ok = s.requests.filter((r) => `${r.method} ${r.path}` === route && r.expect && r.expect.status >= 200 && r.expect.status < 300);
+      if (!ok.length) continue;
+      if (s.requests.some((r) => r.method !== "GET" && `${r.method} ${r.path}` !== route)) throw new Error(`${name}: ${s.name} writes through another route`);
+      Object.assign(s, { name: `${s.name}-then-the-audit-write-fails`, covers: [], fault: "AuditLog.create", why: `${s.why ?? s.name}${AUDIT_NOTE}` });
+      for (const r of ok) r.expect = { status: 500 };
+    }
   const n = scenarios.reduce((k, s) => k + s.requests.length, 0);
   if (n > 90) throw new Error(`${name}: ${n} requests per arm`);
   const seen = new Set();

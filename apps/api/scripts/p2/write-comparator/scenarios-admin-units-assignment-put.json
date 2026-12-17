@@ -74,7 +74,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "{ clear: true }: the Unit's active Ownership ends today and its Mandate closes, the fee terms frozen (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
+      "why": "{ clear: true }: the Unit's active Ownership ends today and its Mandate closes, the fee terms frozen (no read-back: a scenario ends with its own route's request; the table delta is compared row by row)",
       "requests": [
         {
           "actor": "admin",
@@ -101,15 +101,14 @@
             "status": 200
           }
         }
-      ],
-      "fault": "AuditLog.create"
+      ]
     },
     {
       "name": "clear-a-unit-with-no-owner",
       "covers": [
         "handler:2xx"
       ],
-      "why": "the Company's own Unit: nothing to end - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
+      "why": "the Company's own Unit: nothing to end",
       "requests": [
         {
           "actor": "admin",
@@ -136,15 +135,14 @@
             "status": 200
           }
         }
-      ],
-      "fault": "AuditLog.create"
+      ]
     },
     {
       "name": "clear-wins-over-the-rest",
       "covers": [
         "handler:2xx"
       ],
-      "why": "clear: true is read before the schema: the other fields are never looked at - WITH A DECLARED FAULT AT AuditLog.create (its description embeds an id; the write still answers its 2xx)",
+      "why": "clear: true is read before the schema: the other fields are never looked at",
       "requests": [
         {
           "actor": "admin",
@@ -173,8 +171,7 @@
             "status": 200
           }
         }
-      ],
-      "fault": "AuditLog.create"
+      ]
     },
     {
       "name": "refuse-an-owner-of-no-row",

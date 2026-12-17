@@ -64,9 +64,14 @@ pg() { docker exec sukaan-pg psql -U sukaan -d "$P2_PG_DB" -v ON_ERROR_STOP=1 -t
 # MongoDB never writes (dry run at e1eee04d, own-delete-admin). That is the load's gap, not the route's: the OWNERSHIP
 # events' source_ref and every event's person_ids are re-pointed here to the rows' PostgreSQL ids, as the import must
 # (#207 reports it). Counts per load in <run>/pg-refs-translated.txt.
+# One level deeper (dry run at 20ee38d3, own-put-admin deactivate-an-ownership): an OWNERSHIP event's summary.facts.state
+# carries ownerUserId, the User's MongoDB id after the load, while the live row's owner_id is the PostgreSQL id. The
+# planner (unit-history-rules.ts planSourceEvents) compares the folded state with the row's, so on the untranslated load
+# a deactivate wrote a CORRECTION where MongoDB writes OWNERSHIP_ENDED. ownerUserId is re-pointed by the User's legacy_id.
 translate_refs() { # dir
   { pg "UPDATE core_unit_events e SET source_ref = o.id FROM ownership o WHERE e.source_kind = 'OWNERSHIP' AND e.source_ref = o.legacy_id RETURNING e.id" | wc -l | sed 's/^/ownership source_ref: /'
     pg "UPDATE core_unit_events e SET person_ids = (SELECT array_agg(coalesce(p.id, x) ORDER BY i) FROM unnest(e.person_ids) WITH ORDINALITY AS u(x, i) LEFT JOIN core_persons p ON p.legacy_id = u.x) WHERE EXISTS (SELECT 1 FROM unnest(e.person_ids) x JOIN core_persons p ON p.legacy_id = x) RETURNING e.id" | wc -l | sed 's/^/person_ids: /'
+    pg "UPDATE core_unit_events e SET summary = jsonb_set(e.summary, '{facts,state,ownerUserId}', to_jsonb(u.id)) FROM \"user\" u WHERE e.source_kind = 'OWNERSHIP' AND e.summary #>> '{facts,state,ownerUserId}' = u.legacy_id RETURNING e.id" | wc -l | sed 's/^/summary ownerUserId: /'
   } > "$1/pg-refs-translated.txt" 2>&1
 }
 
