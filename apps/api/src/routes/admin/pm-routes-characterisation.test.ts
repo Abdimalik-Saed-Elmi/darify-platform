@@ -82,6 +82,13 @@ import {
   MAINTENANCE_COSTS_ROUTES,
 } from "@/areas/pm/maintenance/presentation/maintenance.routes";
 import {
+  TENANT_BY_ID_ROUTES,
+  TENANT_CREATE_USER_ROUTES,
+  TENANT_DOCUMENTS_ROUTES,
+  TENANT_IMPORT_ROUTES,
+  TENANTS_ROUTES,
+} from "@/areas/pm/tenants/presentation/tenants.routes";
+import {
   INVENTORY_CATEGORIES_ROUTES,
   INVENTORY_CATEGORY_BY_ID_ROUTES,
   SUPPLIER_BY_ID_ROUTES,
@@ -231,6 +238,13 @@ const HANDED_OVER_TO_NEST = [
   ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(INVENTORY_CATEGORY_BY_ID_ROUTES.admin)}`),
   ...(["GET", "POST"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORIES_ROUTES.admin)}`),
   ...(["PUT", "DELETE"] as const).map((v) => `${v} ${relative(PRODUCT_CATEGORY_BY_ID_ROUTES.admin)}`),
+  /* #203: pm's tenants left too - every route of /tenants and /tenants/:tenantId/documents (tenants-handover.test.ts).
+     Their neighbour /tenants/:tenantId/leases stays (money). */
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(TENANTS_ROUTES.admin)}`),
+  `POST ${relative(TENANT_IMPORT_ROUTES.admin)}`,
+  `POST ${relative(TENANT_CREATE_USER_ROUTES.admin)}`,
+  ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(TENANT_BY_ID_ROUTES.admin)}`),
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(TENANT_DOCUMENTS_ROUTES.admin)}`),
   /* #207 (P3 M05): the seven ownership writes of the admin mount left too - POST /units/:unitId/ownerships, PUT and DELETE
      /ownerships/:ownershipId, PUT /units/:unitId/assignment and /fee-settings, the owner bootstrap and the bulk assignment
      (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts; the write comparator). The handover is not pm's (NOT_PM). */

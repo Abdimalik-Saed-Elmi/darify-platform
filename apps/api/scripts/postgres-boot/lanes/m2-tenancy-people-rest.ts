@@ -16,9 +16,20 @@ import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import leaseUnderTenantRoutes from "@/routes/admin/lease/LeaseUnderTenant.Routes";
-import tenantDocumentsRoutes from "@/routes/admin/tenant/TenantDocuments.Routes";
-import tenantRoutes from "@/routes/admin/tenant/Tenant.Routes";
 import unitAssignmentListRoutes from "@/routes/admin/owner/UnitAssignment.Routes";
+
+/**
+ * #203: the tenant reads of this lane are served by NestJS (src/areas/pm/tenants, through
+ * src/routes/nest/binders/tenants.ts); their Express routers (Tenant.Routes.ts, TenantDocuments.Routes.ts) are deleted.
+ */
+export const ported = [
+  "GET /api/v1/admin/tenants",
+  "GET /api/v1/admin/tenants/:tenantId",
+  "GET /api/v1/admin/tenants/:tenantId/documents",
+  "GET /api/v1/manager/tenants",
+  "GET /api/v1/manager/tenants/:tenantId",
+  "GET /api/v1/manager/tenants/:tenantId/documents",
+] as const;
 
 export function mount(app: Express): void {
   /*
@@ -44,8 +55,7 @@ export function mount(app: Express): void {
   admin.use("/users", companyUsersRoutes);
   admin.use("/unit-assignments", requirePmForWrites("/unit-assignments"), unitAssignmentListRoutes);
   admin.use("/tenants/:tenantId/leases", requirePmForWrites("/tenants/:tenantId/leases"), leaseUnderTenantRoutes);
-  admin.use("/tenants/:tenantId/documents", requirePmForWrites("/tenants/:tenantId/documents"), tenantDocumentsRoutes);
-  admin.use("/tenants", requirePmForWrites("/tenants"), tenantRoutes);
+  // #203: /tenants/:tenantId/documents and /tenants are served by NestJS; see `ported`.
   app.use("/api/v1/admin", admin);
 
   /*
@@ -70,7 +80,6 @@ export function mount(app: Express): void {
   manager.use("/users", companyUsersRoutes);
   manager.use("/unit-assignments", unitAssignmentListRoutes);
   manager.use("/tenants/:tenantId/leases", leaseUnderTenantRoutes);
-  manager.use("/tenants/:tenantId/documents", tenantDocumentsRoutes);
-  manager.use("/tenants", tenantRoutes);
+  // #203: /tenants/:tenantId/documents and /tenants are served by NestJS; see `ported`.
   app.use("/api/v1/manager", manager);
 }

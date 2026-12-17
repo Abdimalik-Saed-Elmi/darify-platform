@@ -30,8 +30,6 @@ import auditRoutes from "./audit/Audit.Routes";
 import reportRoutes from "./report/Report.Routes";
 import automationRoutes from "./automation/Automation.Routes";
 
-import tenantRoutes from "./tenant/Tenant.Routes";
-import tenantDocumentsRoutes from "./tenant/TenantDocuments.Routes";
 import leaseUnderUnitRoutes from "./lease/LeaseUnderUnit.Routes";
 // ----- brief 14 D -----
 import reservationUnderUnitRoutes from "./lease/ReservationUnderUnit.Routes";
@@ -153,7 +151,7 @@ adminRoutes.use("/associations", associationStatementRoutes);
 
 // Tenants + leases + rent (specific paths before `/leases` and `/tenants`)
 adminRoutes.use("/tenants/:tenantId/leases", requirePmForWrites("/tenants/:tenantId/leases"), leaseUnderTenantRoutes);
-adminRoutes.use("/tenants/:tenantId/documents", requirePmForWrites("/tenants/:tenantId/documents"), tenantDocumentsRoutes);
+// #203: /tenants/:tenantId/documents is served by NestJS (src/routes/nest/binders/tenants.ts), behind this pm write gate.
 adminRoutes.use("/leases/:leaseId/lease-tenants", requirePmForWrites("/leases/:leaseId/lease-tenants"), leaseTenantsUnderLeaseRouter);
 adminRoutes.use("/leases/:leaseId/schedules", requirePmForWrites("/leases/:leaseId/schedules"), rentScheduleUnderLeaseRouter);
 adminRoutes.use("/leases/:leaseId/documents", requirePmForWrites("/leases/:leaseId/documents"), leaseDocumentsRoutes);
@@ -162,7 +160,7 @@ adminRoutes.use("/rent-schedules", requirePmForWrites("/rent-schedules"), rentSc
 adminRoutes.use("/leases", requirePmForWrites("/leases"), leaseRoutes);
 // brief 14 D
 adminRoutes.use("/reservations", requirePmForWrites("/reservations"), reservationRoutes);
-adminRoutes.use("/tenants", requirePmForWrites("/tenants"), tenantRoutes);
+// #203: /tenants is served by NestJS (src/routes/nest/binders/tenants.ts), every route of it, behind requirePmForWrites("/tenants").
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #163: /maintenance-requests is served by NestJS (src/routes/nest/ported-routes.ts), every route of it, behind

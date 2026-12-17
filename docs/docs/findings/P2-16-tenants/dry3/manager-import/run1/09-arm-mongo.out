@@ -1,0 +1,46 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27828 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git c266a474d36c19f5cdb2693a8cb96e1cc6018980 DIRTY (22 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] POST /api/v1/manager/tenants/import 200 114.751ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 200 49.846ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 400 18.639ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError importing tenants in bulk:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at nextMiddleware (C:\dev\w-ten-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13)
+    at callback (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:840:20)
+    at Object.runInChildSpan (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at consumer (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:838:38)
+    at C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:49
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at callback (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:880:27)
+    at Object.runInChildSpan (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:24:12)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\tracing\TracingHelper.ts:49:42)
+    at r._request (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:876:34)
+    at callback (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\model\applyModel.ts:103:27)
+    at _callback (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:34:46)
+    at Proxy.then (C:\dev\w-ten-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\core\request\createPrismaPromise.ts:52:16)[0m
+[12:00:00 PM] POST /api/v1/manager/tenants/import 500 36.665ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 400 15.634ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 400 16.833ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 400 14.894ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 400 15.266ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 401 1.310ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 401 1.999ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 401 1.523ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.140ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 401 1.150ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 401 6.897ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 4.788ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 500 2.264ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 6.878ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 9.786ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 12.876ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 23.916ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 7.153ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 16.862ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 12.351ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 12.473ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 403 11.607ms
+[12:00:00 PM] POST /api/v1/manager/tenants/import 404 14.649ms

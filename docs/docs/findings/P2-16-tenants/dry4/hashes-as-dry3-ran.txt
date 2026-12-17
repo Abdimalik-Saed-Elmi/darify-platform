@@ -1,0 +1,12 @@
+7afa2b7b9d38d836a2c81ef3222af07c428769cb scenarios-admin-tenants-create-user.json
+877da8d5368b330b417c349b9cee84f3551d173a scenarios-admin-tenants-delete.json
+29c1724c302c1247903fb2eb4749c939dc56aa0d scenarios-admin-tenants-documents.json
+cde07b9fa6a220f3aa8be7ad39910336f4516a00 scenarios-admin-tenants-import.json
+95097386e3acea25a88f2cb0e7f9a4670dc4b332 scenarios-admin-tenants-post.json
+9118b9e4793c00f317f368cbf487bdf129140fd1 scenarios-admin-tenants-put.json
+e1fca6cfcf23e10dd0a28004418125486f3a0eb6 scenarios-manager-tenants-create-user.json
+1ac0be7e194fcb410f3701b19681fcc82eb1ee45 scenarios-manager-tenants-delete.json
+0be72b51f511987f55139cafa84ee5b121a1aaa5 scenarios-manager-tenants-documents.json
+eca842bf6938d47d0e27211fa8745cd03085085d scenarios-manager-tenants-import.json
+cb72439df846af305f791d5a280b09463eb28830 scenarios-manager-tenants-post.json
+cee501d59035361e240a6996771be6f9743d1288 scenarios-manager-tenants-put.json

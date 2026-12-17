@@ -53,6 +53,7 @@ import {
 } from "@/validation/admin/sales/TitleValidation";
 import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
 import { grantOverrideSchema, revokeOverrideSchema } from "@/validation/global/subscription/OverrideValidation";
+import { tenantBulkImportSchema, tenantCreateSchema, tenantCreateUserSchema, tenantUpdateSchema } from "@/validation/admin/tenant/TenantValidation";
 import { ownershipCreateSchema, ownershipUpdateSchema } from "@/validation/admin/unit/OwnershipValidation";
 import { ownerBulkAssignSchema, unitAssignmentUpsertSchema, unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
 import { ownerBootstrapSchema } from "@/validation/admin/owner/OwnerValidation";
@@ -114,6 +115,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...maintenanceBindings(),
   ...salesTitleBindings(),
   ...referenceListBindings(),
+  ...tenantBindings(),
   ...ownershipBindings(),
 };
 
@@ -1673,6 +1675,176 @@ function referenceListBindings(): Record<string, Binding> {
         "handler:has-items-400": noTag("a handler 400", "refuse-a-category-with-items"),
       }, aux, manager);
     }
+  }
+  return out;
+}
+
+/*
+ * #203 (P2-16, plan 03 slice 5): PM'S TENANTS - create, bulk import, a portal login, edit, delete and a document upload,
+ * on the admin and the manager mounts (twelve registrations of two Express routers: Tenant.Routes.ts at /tenants and
+ * TenantDocuments.Routes.ts at /tenants/:tenantId/documents). The admin mount puts its pm write gate in front of each
+ * (requirePmForWrites("/tenants") and, for the documents, requirePmForWrites("/tenants/:tenantId/documents"),
+ * src/routes/admin/index.ts); the manager mount puts nothing but its own guards (Manager.Routes.ts), and the handlers
+ * refuse a Tenant outside the manager's Buildings (SECURITY #26: denyIfManagerTenantDenied).
+ *
+ * WHAT NO SCENARIO CAN CARRY, recorded at the pin and replayed at HEAD by src/gateway/tenants-handover.test.ts:
+ *   - the portal login's 2xx: the User row holds a bcrypt hash whose salt is random, so the two arms never write the same
+ *     bytes; the handover test runs bcrypt with one fixed salt (in the test only), so its hash is the same bytes each
+ *     run, and bcrypt.compareSync proves it is the password's - nothing is masked. Its fake client returns whole rows,
+ *     so the real omission of the hash from the answer is proven on PostgreSQL by
+ *     src/areas/pm/tenants/infrastructure/tenant-login-and-upload.postgres.test.ts;
+ *   - a document upload's 2xx: the stored file's url is random (the code's fallback names it with a nanoid); the
+ *     handover test's object store is a fake keyed by the bytes;
+ *   - a body that names a login by id (userId): the ids differ by design across the arms (ADR-055);
+ *   - an edit naming a userId that is no User: the handler's catch answers 500 on both arms, which the comparator fails
+ *     whatever the other arm says (R1), so it is recorded instead.
+ */
+function tenantBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const handover = (what: string): Exclusion => ({ reason: `${what}; held byte for byte by src/gateway/tenants-handover.test.ts` });
+  const auditAfter = (row: string, pinnedBy: string): Exclusion => ({ reason: `run.ts tagMet's audit-write-fails-after-row kind reads an INSERTED Facility; this write ${row}`, pinnedBy });
+  // run.ts tagMet (frozen) reads a validation tag's field with /^validation:([A-Za-z]+):.../: a field name with a digit
+  // (reference2Name, reference2Phone) never matches, so its wrong-type tag is held by its scenario's PASS instead.
+  const digitField = (field: string): Record<string, Exclusion> => ({
+    [`validation:${field}:wrong-type`]: { reason: `run.ts tagMet (frozen) matches a validation tag's field with [A-Za-z]+, and ${field} carries a digit`, pinnedBy: `refuse-${field}-wrong-type` },
+  });
+  const digitFields = { ...digitField("reference2Name"), ...digitField("reference2Phone") };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const managerScopePinned: Record<string, Exclusion> = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
+    "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
+  };
+  const pmGate = { "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/areas/platform/access/pm-write-gate.ts, the admin mount's): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the body is read" };
+  const pmGatePinned: Record<string, Exclusion> = { "guard:pm-write-gate:MODULE_DISABLED": noTag("the pm write gate", "refuse-pm-suspended-before-validation") };
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const TC = "TenantController.ts at the pinned ref; the NestJS tenants controller at HEAD";
+  const TD = "TenantDocumentController.ts at the pinned ref; the NestJS tenants controller at HEAD";
+  const W = "scripts/p2/write-comparator";
+  const out: Record<string, Binding> = {};
+
+  for (const mount of ["admin", "manager"] as const) {
+    const manager = mount === "manager";
+    const X = `/api/v1/${mount}/tenants`;
+    const guard = { branches: manager ? managerScope : pmGate, exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...(manager ? managerScopePinned : pmGatePinned) } };
+    const scope = manager ? { "handler:tenant-outside-scope-403": "a Tenant of the Company whose leases are all outside the manager's Buildings: 403 BUILDING_ACCESS_DENIED, after the Tenant is found (SECURITY #26, denyIfManagerTenantDenied)" } : {};
+    const scopeX = manager ? { "handler:tenant-outside-scope-403": noTag("a 403", "refuse-tenant-outside-scope") } : {};
+    const createAux = { ...LOGOUT, [`POST ${X}`]: "creates the Tenant the scenario then addresses (the route compared beside this one)" };
+    const bind = (route: string, file: string, zod: z.ZodTypeAny | null, branches: Record<string, string>, exclusions: Record<string, Exclusion>, auxiliary: Record<string, string> = LOGOUT) => {
+      out[route] = {
+        route,
+        scenarios: `${W}/${file}`,
+        admits: manager ? MANAGER : ADMIN,
+        zod,
+        handlerBranches: { ...branches, ...guard.branches },
+        exclusions: { ...guard.exclusions, ...exclusions },
+        auxiliary,
+      };
+    };
+
+    bind(`POST ${X}`, `scenarios-${mount}-tenants-post.json`, tenantCreateSchema, {
+      "handler:2xx": `createTenant answers 201 after it writes the Tenant, its Person (syncTenantPerson) and THEN its AuditLog, no transaction (${TC})`,
+      "handler:nothing-to-identify-400": "the schema's refine: no displayName, contactPhone, contactEmail, nationalId, passportNumber or userId: 400 on displayName",
+      "handler:user-not-found-400": "a userId naming no live User: validateUserForTenantProfile throws 'User not found', which the catch answers 400",
+      "handler:user-linked": "a userId of a User of the Company: the login is promoted to TENANT if it may be, linked, and its companyId set",
+      "handler:user-already-a-tenant-400": "a userId already linked to a live Tenant of the Company: 400",
+      "handler:user-role-forbidden-400": "a userId whose role may not be a tenant: 400 'This user role cannot be registered as a tenant'",
+      "handler:audit-write-fails-after-row": "the Tenant and its Person are written, THEN createAuditLog, no transaction: a failing audit write leaves both and answers 500",
+    }, {
+      "handler:2xx": handover("the 2xx: its AuditLog's description is the sentence `Created operational tenant record <the new Tenant's id>`, and R3 (judge.ts, frozen) names an id only as a whole value, never inside text, so the two arms' descriptions differ by design; every row the 2xx writes BEFORE that audit is compared here by the scenarios `<name>-then-the-audit-write-fails` (a declared fault at AuditLog.create)"),
+      "handler:nothing-to-identify-400": noTag("a schema refine's 400", "refuse-nothing-to-identify"),
+      "handler:user-not-found-400": noTag("a handler 400", "refuse-user-not-found"),
+      "handler:user-linked": handover("a body naming a login by userId (the ids differ by design across the arms, ADR-055)"),
+      "handler:user-already-a-tenant-400": handover("a body naming a login by userId"),
+      "handler:user-role-forbidden-400": handover("a body naming a login by userId"),
+      "handler:audit-write-fails-after-row": auditAfter("inserts a Tenant and a Person", "partial-failure-audit-write"),
+      ...digitFields,
+    });
+
+    bind(`POST ${X}/import`, `scenarios-${mount}-tenants-import.json`, tenantBulkImportSchema, {
+      "handler:2xx": `importTenantsBulk answers 200 { created, failed, errors } after one interactive transaction writes each row's Tenant and Person, THEN one BULK_IMPORT AuditLog (${TC})`,
+      "handler:row-refused-counted": "a row whose userId names no User fails alone: counted in failed with its index and message, the other rows written, 200",
+      "handler:row-user-linked": "a row naming a login by userId: promoted and linked inside the transaction",
+      "handler:a-row-with-nothing-to-identify-400": "the row schema's refine applies to every row: one row with nothing to identify refuses the whole body 400, nothing written",
+      "handler:audit-write-fails-after-commit": "the rows commit, THEN createAuditLog: a failing audit write leaves them and answers 500",
+    }, {
+      "handler:row-refused-counted": noTag("a 2xx that counts a refused row", "import-one-row-refused"),
+      "handler:row-user-linked": handover("a row naming a login by userId"),
+      "handler:a-row-with-nothing-to-identify-400": noTag("a schema refine's 400", "refuse-a-row-with-nothing-to-identify"),
+      "validation:tenants:too-short": { reason: "run.ts tagMet (frozen) reads too-short as a STRING value that is too short; tenants is an array (.min(1)), so its empty-array refusal cannot meet the tag", pinnedBy: "refuse-tenants-too-short" },
+      "handler:audit-write-fails-after-commit": auditAfter("inserts Tenants and Persons in a committed transaction", "partial-failure-audit-write"),
+    });
+
+    bind(`POST ${X}/:tenantId/create-user`, `scenarios-${mount}-tenants-create-user.json`, tenantCreateUserSchema, {
+      "handler:2xx": `createTenantUser answers 201 after one transaction writes the User (role TENANT, a bcrypt hash of the password), links it to the Tenant and its Person, THEN two AuditLogs (${TC})`,
+      "handler:not-found-404": "no live Tenant of the Company has the id: 404 'Tenant not found' (read AFTER the zod parse)",
+      "handler:already-has-a-login-400": "the Tenant already has a login: 400 'This tenant already has a portal user account'",
+      "handler:email-registered-400": "a User (any Company) already has the email, lower-cased: 400 'Email already registered'",
+      "handler:audit-write-fails-after-commit": "the login commits, THEN createAuditLog: a failing audit write leaves it and answers 500",
+      ...scope,
+    }, {
+      "handler:2xx": handover("the 2xx: the User row's password is a bcrypt hash with a random salt, never the same bytes on two arms; the handover test runs bcrypt with one fixed salt (in the test only) and proves the hash is the password's; the real answer's omission of the hash is proven on PostgreSQL by tenant-login-and-upload.postgres.test.ts"),
+      "handler:not-found-404": noTag("a handler 404", "refuse-tenant-not-found"),
+      "handler:already-has-a-login-400": noTag("a handler 400", "refuse-tenant-already-has-a-login"),
+      "handler:email-registered-400": noTag("a handler 400", "refuse-email-already-registered"),
+      "handler:audit-write-fails-after-commit": handover("reached only past a 2xx's random hash"),
+      ...scopeX,
+    });
+
+    bind(`PUT ${X}/:tenantId`, `scenarios-${mount}-tenants-put.json`, tenantUpdateSchema, {
+      "handler:2xx": `updateTenant answers 200 after it writes the Tenant's defined fields, its Person (syncTenantPerson; a Tenant with none gets one) and THEN its AuditLog, no transaction (${TC})`,
+      "handler:not-found-404": "no live Tenant of the Company has the id: 404 'Tenant not found' (read AFTER the zod parse)",
+      "handler:empty-body-400": "the schema's refine: no field at all: 400 'At least one field is required'",
+      "handler:already-linked-400": "a userId other than the Tenant's own login: 400 'Tenant is already linked to a user account', before any User is read",
+      "handler:user-linked": "a userId of a User of the Company, on a Tenant with no login: promoted, linked, its companyId set",
+      "handler:user-taken-400": "a userId already linked to another live Tenant: 400",
+      "handler:user-not-found-500": "a userId naming no User, on a Tenant with no login: validateUserForTenantProfile throws and the catch answers 500 'Failed to update tenant'",
+      "handler:audit-write-fails-after-row": "the Tenant and its Person are written, THEN createAuditLog: a failing audit write leaves both and answers 500",
+      ...scope,
+    }, {
+      "handler:not-found-404": noTag("a handler 404", "refuse-tenant-not-found"),
+      "handler:empty-body-400": noTag("a schema refine's 400", "refuse-empty-body"),
+      "handler:already-linked-400": noTag("a handler 400", "refuse-relink-a-linked-tenant"),
+      "handler:user-linked": handover("a body naming a login by userId"),
+      "handler:user-taken-400": handover("a body naming a login by userId"),
+      "handler:user-not-found-500": handover("a 500 on both arms, which R1 fails whatever the other arm answers"),
+      "handler:audit-write-fails-after-row": auditAfter("updates a Tenant and inserts a Person", "partial-failure-audit-write"),
+      ...digitFields,
+      ...scopeX,
+    });
+
+    bind(`DELETE ${X}/:tenantId`, `scenarios-${mount}-tenants-delete.json`, null, {
+      "handler:2xx": `deleteTenant answers 200 after it marks the Tenant deleted (isDeleted, isActive false), syncs its Person and THEN writes its AuditLog - nothing is removed (${TC})`,
+      "handler:not-found-404": "no live Tenant of the Company has the id: 404 'Tenant not found'",
+      "handler:active-lease-400": "the Tenant is on an ACTIVE, live Lease of the Company: 400 'Cannot delete tenant with an active lease', nothing written",
+      "handler:audit-write-fails-after-row": "the Tenant is marked deleted, THEN createAuditLog: a failing audit write leaves it deleted and answers 500",
+      ...scope,
+    }, {
+      "handler:not-found-404": noTag("a handler 404", "refuse-tenant-not-found"),
+      "handler:active-lease-400": noTag("a handler 400", "refuse-tenant-with-an-active-lease"),
+      "handler:audit-write-fails-after-row": auditAfter("updates a Tenant", "partial-failure-audit-write"),
+      ...scopeX,
+    }, createAux);
+
+    bind(`POST ${X}/:tenantId/documents`, `scenarios-${mount}-tenants-documents.json`, null, {
+      "handler:2xx": `uploadTenantDocument answers 200 after it stores the file, writes the Document and THEN its AuditLog (${TD})`,
+      "handler:passport-photo": "documentType PASSPORT_PHOTO: the stored url also becomes the Tenant's photoUrl, carried to its Person",
+      "handler:not-found-404": "no live Tenant of the Company has the id: 404 'Tenant not found'",
+      "handler:no-file-400": "no file in a field named file or document_*: 400 'No document file uploaded'",
+      "handler:file-content-400": "validateUploadedFileContent: bytes that are not what the declared type says: 400 INVALID_FILE_CONTENT, before the handler",
+      ...scope,
+    }, {
+      "handler:2xx": handover("the 2xx: the stored file's url is random (the fallback store's nanoid), so the Document row and the answer differ by design across the arms; the handover test's store is a fake keyed by the bytes"),
+      "handler:passport-photo": handover("a 2xx (its url is random)"),
+      "handler:not-found-404": noTag("a handler 404", "refuse-tenant-not-found"),
+      "handler:no-file-400": noTag("a handler 400", "refuse-no-file"),
+      "handler:file-content-400": noTag("a middleware 400", "refuse-file-content-not-its-type"),
+      ...scopeX,
+    });
   }
   return out;
 }

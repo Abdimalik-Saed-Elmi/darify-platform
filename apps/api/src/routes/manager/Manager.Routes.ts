@@ -25,8 +25,6 @@ import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import reportRoutes from "@/routes/admin/report/Report.Routes";
 
-import tenantRoutes from "@/routes/admin/tenant/Tenant.Routes";
-import tenantDocumentsRoutes from "@/routes/admin/tenant/TenantDocuments.Routes";
 import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import leaseUnderTenantRoutes from "@/routes/admin/lease/LeaseUnderTenant.Routes";
 import leaseRoutes from "@/routes/admin/lease/Lease.Routes";
@@ -66,14 +64,14 @@ router.use("/unit-assignments", unitAssignmentListRoutes);
 router.use("/owners", ownerRoutes);
 
 router.use("/tenants/:tenantId/leases", leaseUnderTenantRoutes);
-router.use("/tenants/:tenantId/documents", tenantDocumentsRoutes);
+// #203: /tenants/:tenantId/documents is served by NestJS (src/routes/nest/binders/tenants.ts).
 router.use("/leases/:leaseId/lease-tenants", leaseTenantsUnderLeaseRouter);
 router.use("/leases/:leaseId/schedules", rentScheduleUnderLeaseRouter);
 router.use("/leases/:leaseId/documents", leaseDocumentsRoutes);
 router.use("/lease-tenants", leaseTenantsByIdRouter);
 router.use("/rent-schedules", rentScheduleByIdRouter);
 router.use("/leases", leaseRoutes);
-router.use("/tenants", tenantRoutes);
+// #203: /tenants is served by NestJS (src/routes/nest/binders/tenants.ts), every route of it.
 // #104: /facilities is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #105: /unit-types is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.
 // #163: /maintenance-requests is served by NestJS (src/routes/nest/ported-routes.ts), every route of it.

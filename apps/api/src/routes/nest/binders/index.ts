@@ -2,6 +2,7 @@ import type express from "express";
 import type { DynamicModule, MiddlewareConsumer } from "@nestjs/common";
 import type { NodeMiddleware } from "./chain";
 import { ownershipBinder } from "./ownership";
+import { tenantsBinder } from "./tenants";
 
 /**
  * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
@@ -52,4 +53,9 @@ export type AreaBinder = {
 };
 
 /** Appended in merge order. Never insert, never reorder. */
-export const APPENDED_BINDERS: readonly AreaBinder[] = [ownershipBinder];
+export const APPENDED_BINDERS: readonly AreaBinder[] = [
+  // #203 (P2-16): pm's tenants.
+  tenantsBinder,
+  // #207 (P3 M05): ownership, fee settings, assignment and handover.
+  ownershipBinder,
+];
