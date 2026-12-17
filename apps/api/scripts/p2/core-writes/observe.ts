@@ -446,14 +446,40 @@ const REF_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] =
     ...cat("shop"),
   ];
 });
+/*
+ * #203 (P2-16): PM'S TENANTS, observed in a run of their own (P2_OBSERVE_SET=tenants) and merged the way the sales-title
+ * set is. Twelve writes, six per mount: a Tenant created, a bulk import of two, a portal login for the created Tenant, an
+ * edit, a document upload (PASSPORT_PHOTO, the branch that also writes the Tenant's photo and its Person) and the delete,
+ * all on Tenants the steps create (every fixture Tenant holds an active Lease, which refuses the delete).
+ */
+const TENANT_ROUTERS = ["routes/admin/tenant/Tenant.Routes.ts#default", "routes/admin/tenant/TenantDocuments.Routes.ts#default"];
+const TENANT_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] => {
+  const X = as === "admin" ? A : M;
+  const tag = as === "admin" ? "A" : "M";
+  const k = `ten${tag}`;
+  const name = `P2-16 Observed ${tag}`;
+  return [
+    { key: `POST ${X}/tenants`, as, url: () => `${X}/tenants`, body: () => ({ displayName: name, contactPhone: "+252610000016", occupation: "Trader" }),
+      after: async (db, c) => { c[k] = await idOf(db, "Tenant", { displayName: name }); } },
+    { key: `POST ${X}/tenants/import`, as, url: () => `${X}/tenants/import`,
+      body: () => ({ tenants: [{ displayName: `P2-16 Imported ${tag}1` }, { displayName: `P2-16 Imported ${tag}2`, contactEmail: `p2-16.imported.${tag.toLowerCase()}2@hamarhomes.test` }] }) },
+    { key: `POST ${X}/tenants/:tenantId/create-user`, as, url: (c) => `${X}/tenants/${c[k]}/create-user`,
+      body: () => ({ name, email: `p2-16.observed.${tag.toLowerCase()}@hamarhomes.test`, password: "observed-p2-16", phone: "+252610000017" }) },
+    { key: `PUT ${X}/tenants/:tenantId`, as, url: (c) => `${X}/tenants/${c[k]}`, body: () => ({ notes: "observed", employer: "Hamar Port" }) },
+    { key: `POST ${X}/tenants/:tenantId/documents`, as, url: (c) => `${X}/tenants/${c[k]}/documents`, upload: true,
+      fields: { documentType: "PASSPORT_PHOTO", name: "Passport photo" } },
+    { key: `DELETE ${X}/tenants/:tenantId`, as, url: (c) => `${X}/tenants/${c[k]}` },
+  ];
+});
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
 const REF = SET === "reference-lists";
 const SALES_TITLE = SET === "sales-title";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS];
+const TENANTS = SET === "tenants";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -603,7 +629,7 @@ async function main() {
   }
 
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -654,6 +680,25 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (TENANTS) {
+    // Merged under the twelve writes' own keys, as the sales-title set is; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { tenants?: unknown };
+    const ownKeys = new Set(TENANT_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      tenants: {
+        $comment: "#203 (P2-16): pm's tenant writes on both mounts, observed in a run of their own (P2_OBSERVE_SET=tenants) and merged here; their orders start at 5001. Each mount's six steps act on a Tenant its own first step created.",
+        fixture: report.fixture,
+        controls: report.controls,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} tenant steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
   if (SALES_TITLE) {
     // Merged under the six writes' own keys, as the maintenance set is; every other key is kept as it was.
     const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { salesTitle?: unknown };

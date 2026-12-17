@@ -1,0 +1,60 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p216_w203 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c266a474d36c19f5cdb2693a8cb96e1cc6018980 DIRTY (22 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] DELETE /api/v1/manager/tenants/c5wj0l7u1vfrq3c39d0m7vtqo 200 438.354ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz 400 25.671ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/ceozuji4lp87kd0gzzf26bwfi 404 30.420ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cx1vez0pett6y8tb1ky4qv2c0 403 20.382ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/manager/tenants 500 356.928ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError deleting tenant:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-ten-pin\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-ten-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cmxqrcazt0003upngswjb3s9o 500 303.927ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 401 0.698ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 401 2.290ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 401 1.920ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.569ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 401 0.485ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 401 5.710ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 4.755ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 500 1.708ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 6.765ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 11.672ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 12.018ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 14.072ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 5.986ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 12.245ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 12.090ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 12.739ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 403 11.601ms
+[12:00:00 PM] DELETE /api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55 404 14.537ms
