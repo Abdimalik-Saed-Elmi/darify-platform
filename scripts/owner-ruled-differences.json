@@ -1741,6 +1741,42 @@
       "headSha": "6ecac87cc2666fca340220e539762cb09e0456eee07e8e4de8a33dfeaa6d2caf",
       "pinChecksum": "Unit b715fa6d8f91df32d460c0bbf7155c5cd21154aaf4c669cb8874623992c7f179 64 / RentalProfile c4891539189eec7229980984d33106100a48f0f19852fa21bb7346fb86955296 64",
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
+    },
+    {
+      "ruling": "owner ruling 6 (batch 2, 17 Dec; #207 M05): a percentage Service Fee above 100 is refused 400 before anything is written - MongoDB stored 150",
+      "route": "PUT /api/v1/admin/units/:unitId/fee-settings",
+      "scenario": "percentage-above-100",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
+    },
+    {
+      "ruling": "owner ruling 6 (batch 2, 17 Dec; #207 M05): 100.01, the first value past the boundary, is refused 400 before anything is written - MongoDB stored it",
+      "route": "PUT /api/v1/admin/units/:unitId/fee-settings",
+      "scenario": "percentage-just-above-100",
+      "pin": {
+        "statuses": [
+          200
+        ]
+      },
+      "head": {
+        "statuses": [
+          400
+        ]
+      },
+      "headSha": "",
+      "pinChecksum": "",
+      "headChecksum": ""
     }
   ],
   "writesUnmeasured": [
