@@ -1,0 +1,10 @@
+diff --git a/apps/api/src/areas/billing/catalogue/infrastructure/service.catalogue.ts b/apps/api/src/areas/billing/catalogue/infrastructure/service.catalogue.ts
+index ba3c37b0..16543d57 100644
+--- a/apps/api/src/areas/billing/catalogue/infrastructure/service.catalogue.ts
++++ b/apps/api/src/areas/billing/catalogue/infrastructure/service.catalogue.ts
+@@ -68,4 +68,4 @@ export class ServicePromoCodeCatalogue implements PromoCodeCatalogue {
+ }
+ 
+ /** The audit writer the handlers called. */
+-export const auditLogCatalogueTrail: CatalogueAuditTrail = (entry) => createAuditLog(entry);
++export const auditLogCatalogueTrail: CatalogueAuditTrail = (entry) => createAuditLog(entry).catch(() => null);

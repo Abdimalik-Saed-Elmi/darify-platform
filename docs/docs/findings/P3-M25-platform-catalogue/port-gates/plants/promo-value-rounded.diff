@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/areas/billing/catalogue/presentation/promo-codes.controller.ts b/apps/api/src/areas/billing/catalogue/presentation/promo-codes.controller.ts
+index 4ec08517..bdecbc76 100644
+--- a/apps/api/src/areas/billing/catalogue/presentation/promo-codes.controller.ts
++++ b/apps/api/src/areas/billing/catalogue/presentation/promo-codes.controller.ts
+@@ -45,7 +45,7 @@ export class PromoCodesController {
+         res.status(400).json({ success: false, error: PERCENTAGE_TOO_LARGE });
+         return;
+       }
+-      res.status(201).json({ success: true, data: await this.promos.create(parsed.data) });
++      res.status(201).json({ success: true, data: await this.promos.create({ ...parsed.data, discountValue: Math.round(parsed.data.discountValue) }) });
+     } catch (error) {
+       res.status(400).json({ success: false, error: error instanceof Error ? error.message : "Failed to create promo code" });
+     }

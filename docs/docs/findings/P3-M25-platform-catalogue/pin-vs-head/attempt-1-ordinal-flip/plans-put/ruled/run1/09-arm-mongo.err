@@ -1,0 +1,24 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+(node:13292) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Failed to update plan PrismaClientKnownRequestError: 
+Invalid `prisma.subscriptionPlan.update()` invocation in
+C:\dev\w-m25-pin\apps\api\src\services\subscription-plan.service.ts:188:34
+
+  185   const dup = await prisma.subscriptionPlan.findFirst({ where: { name: input.name, isDeleted: false, NOT: { id } } });
+  186   if (dup) throw new PlanRuleError("NAME_TAKEN", "A plan with this name already exists");
+  187 }
+→ 188 return prisma.subscriptionPlan.update(
+Unique constraint failed on the constraint: `SubscriptionPlan_name_key`
+    at ri.handleRequestError (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:228:13)
+    at ri.handleAndLogRequestError (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
+    at ri.request (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
+    at async l (C:\dev\w-m25-pin\node_modules\.pnpm\@prisma+client@6.12.0_prisma@6.12.0_typescript@5.9.3__typescript@5.9.3\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:862:24)
+    at async putPlan (C:\dev\w-m25-pin\apps\api\src\controller\global\subscription\PlansController.ts:97:18) {
+  code: 'P2002',
+  meta: {
+    modelName: 'SubscriptionPlan',
+    target: 'SubscriptionPlan_name_key'
+  },
+  clientVersion: '6.12.0'
+}
