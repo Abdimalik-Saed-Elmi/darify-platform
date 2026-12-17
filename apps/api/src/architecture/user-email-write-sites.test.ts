@@ -70,6 +70,13 @@ const ALLOWED: Record<string, string> = {
   // ---- the one update, kept deliberately ----
   "src/controller/global/user/UserController.ts | update":
     "THE ONLY REMAINING UPDATE, and the owner kept it on purpose (23 November, 22:35, item 4): 'A client who typed their address wrong at setup is a real support call, and removing our own ability to fix it helps nobody.' GLOBAL_ADMIN only. It lower-cases what it writes, because this route is where the mixed-case rows came from. It is to be audited with a REQUIRED reason, and to notify both the old and the new address once platform e-mail exists.",
+  // #214 (P2-17): NOT NEW - moved. EmployeeController.ts syncEmployeeUser has rewritten a staff login's address on every
+  // staff edit since before this sweep existed (`prisma.user.update({ where, data })`), and the sweep never saw it: it
+  // reads only `key: value` properties of the call's argument, and that call passed `data` as a SHORTHAND property. The
+  // port spells it `data: update`, so the sweep finds it now. Preserved as Express did it (Phase 2 preserves behaviour);
+  // whether a staff edit may move a login address is a decision for the owner, raised in #214.
+  "src/areas/hr/people/infrastructure/prisma-people.ts | update":
+    "A staff member's login follows the staff record: an ADMIN editing a staff member with a login writes the login's name, email (the staff member's, trimmed), role and isActive. Express did the same (EmployeeController.ts, syncEmployeeUser), hidden from this sweep by a shorthand `data`. Company ADMIN only, the staff member's own Company.",
 };
 
 /**

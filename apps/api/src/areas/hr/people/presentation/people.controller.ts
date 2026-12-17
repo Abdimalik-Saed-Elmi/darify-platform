@@ -4,7 +4,6 @@ import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { designationCreateSchema, designationUpdateSchema, employeeCreateSchema, employeeUpdateSchema } from "@/validation/admin/hrm/HrmValidation";
 import { employeeUniqueViolationMessage, normalizeOptionalCode, withOptionalCode } from "@/utils/validators";
-import { needsStaffSeat } from "@/utils/plan-limit-rules";
 import { DEFAULT_STAFF_USER_ROLE, LOGIN_EMAIL_REQUIRED, PASSWORD_REQUIRED_FOR_LOGIN, PASSWORD_REQUIRED_TO_ENABLE } from "../domain/people";
 import { DESIGNATIONS, STAFF, syncStaffLogin, type DesignationsPort, type StaffPort, type StaffView } from "../application/people";
 import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "./people.routes";
@@ -273,7 +272,7 @@ export class HrPeopleController {
 
       let userId: string | undefined;
       const staffRole = parsed.data.role ?? DEFAULT_STAFF_USER_ROLE;
-      if (needsStaffSeat({ loginEnabled, role: staffRole }) && !(await this.ensureStaffSeatAvailable(companyId, res))) {
+      if (this.staff.needsStaffSeat({ loginEnabled, role: staffRole }) && !(await this.ensureStaffSeatAvailable(companyId, res))) {
         return;
       }
       if (loginEnabled) {
@@ -394,7 +393,7 @@ export class HrPeopleController {
 
       const staffRole = parsed.data.role ?? existing.role;
       if (
-        needsStaffSeat(
+        this.staff.needsStaffSeat(
           { loginEnabled, role: staffRole },
           {
             loginEnabled: existing.loginEnabled,

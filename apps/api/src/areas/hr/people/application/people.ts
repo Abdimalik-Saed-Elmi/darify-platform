@@ -68,6 +68,12 @@ export interface StaffPort {
   codeTaken(companyId: string, employeeCode: string | null | undefined, excludeId?: string): Promise<boolean>;
   /** hasDuplicateEmployeeUserId: another live staff member (any Company) holds this login. */
   loginLinkedElsewhere(userId: string, excludeId?: string): Promise<boolean>;
+  /**
+   * needsStaffSeat (plan-limit-rules.ts, billing's): whether this login takes a NEW staff seat - a seat role (ADMIN,
+   * MANAGER, PROPERTY_OWNER) with login access, that did not hold one before. Behind the port because hr may not read
+   * billing (ADR-041(b): the plan-limit check becomes a platform port); EmployeeController.ts called it directly.
+   */
+  needsStaffSeat(next: { loginEnabled: boolean; role: string }, previous?: { loginEnabled: boolean; role: string; userId?: string | null } | null): boolean;
   /** checkPlanLimit(companyId, "staff"): null when a seat is free, the refusal when the Plan has none. Any other error throws. */
   staffSeatRefusal(companyId: string): Promise<StaffSeatRefusal | null>;
   /** bcrypt (10 rounds) of the password, then user.create: the new login's id. */

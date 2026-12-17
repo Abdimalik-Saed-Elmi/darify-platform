@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-17T14:26:34.388Z",
+  "takenAt": "2026-12-17T19:39:52.720Z",
   "totals": {
-    "registrations": 851,
+    "registrations": 845,
     "byMethod": {
       "GET": 452,
-      "POST": 253,
-      "PUT": 75,
-      "DELETE": 53,
+      "POST": 251,
+      "PUT": 73,
+      "DELETE": 51,
       "PATCH": 18
     },
     "reads": 452,
-    "writes": 399,
+    "writes": 393,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1084,11 +1084,9 @@
     "DELETE /api/v1/admin/hrm/advances/:advanceId",
     "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
     "DELETE /api/v1/admin/hrm/deductions/:deductionId",
-    "DELETE /api/v1/admin/hrm/designations/:designationId",
     "DELETE /api/v1/admin/hrm/payrolls/:payrollId",
     "DELETE /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
     "DELETE /api/v1/admin/hrm/salary-structures/:structureId",
-    "DELETE /api/v1/admin/hrm/staff/:employeeId",
     "DELETE /api/v1/admin/inventory/items/:itemId",
     "DELETE /api/v1/admin/lease-tenants/:leaseTenantId",
     "DELETE /api/v1/admin/leases/:leaseId",
@@ -1204,7 +1202,6 @@
     "POST /api/v1/admin/hrm/advances",
     "POST /api/v1/admin/hrm/allowances",
     "POST /api/v1/admin/hrm/deductions",
-    "POST /api/v1/admin/hrm/designations",
     "POST /api/v1/admin/hrm/payrolls",
     "POST /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId/pay-salary",
     "POST /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId/process",
@@ -1212,7 +1209,6 @@
     "POST /api/v1/admin/hrm/payrolls/:payrollId/pay-salary",
     "POST /api/v1/admin/hrm/payrolls/:payrollId/process",
     "POST /api/v1/admin/hrm/salary-structures",
-    "POST /api/v1/admin/hrm/staff",
     "POST /api/v1/admin/inventory/items",
     "POST /api/v1/admin/inventory/items/:itemId/adjustments",
     "POST /api/v1/admin/inventory/items/:itemId/stock-in",
@@ -1405,11 +1401,9 @@
     "PUT /api/v1/admin/financial/payment-methods/:methodId",
     "PUT /api/v1/admin/hrm/allowances/:allowanceId",
     "PUT /api/v1/admin/hrm/deductions/:deductionId",
-    "PUT /api/v1/admin/hrm/designations/:designationId",
     "PUT /api/v1/admin/hrm/payrolls/:payrollId",
     "PUT /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
     "PUT /api/v1/admin/hrm/salary-structures/:structureId",
-    "PUT /api/v1/admin/hrm/staff/:employeeId",
     "PUT /api/v1/admin/inventory/items/:itemId",
     "PUT /api/v1/admin/lease-tenants/:leaseTenantId",
     "PUT /api/v1/admin/leases/:leaseId",
@@ -1684,6 +1678,56 @@
     },
     {
       "route": "POST /api/v1/admin/facilities/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/hrm/designations",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/hrm/designations",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/hrm/designations/:designationId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/hrm/designations/:designationId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/hrm/designations/:designationId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/hrm/staff",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/hrm/staff",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/hrm/staff/:employeeId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/hrm/staff/:employeeId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/hrm/staff/:employeeId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },

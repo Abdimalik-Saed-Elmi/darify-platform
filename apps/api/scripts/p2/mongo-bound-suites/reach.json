@@ -41,18 +41,18 @@
     }
   },
   "totals": {
-    "entries": 98,
-    "vitest": 45,
+    "entries": 99,
+    "vitest": 46,
     "harness": 49,
     "outsideApi": 4,
     "direct": 15,
-    "mount": 63,
+    "mount": 64,
     "http": 19,
     "path": 1,
     "mountNamingModuleRoutes": 49,
-    "mountNamingNoModuleRoute": 14,
+    "mountNamingNoModuleRoute": 15,
     "walksRoutes": 38,
-    "mountNamingNoneAndWalkingNone": 5,
+    "mountNamingNoneAndWalkingNone": 6,
     "namingOnlySegments": 10,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
@@ -3403,6 +3403,22 @@
       ],
       "moduleSegments": [],
       "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/gateway/hr-people-handover.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",
       "ownModuleLanes": []

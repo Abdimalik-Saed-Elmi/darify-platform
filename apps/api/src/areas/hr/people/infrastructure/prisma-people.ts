@@ -3,7 +3,7 @@ import type { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { hasDuplicateCompanyCode, hasDuplicateEmployeeCode, hasDuplicateEmployeeEmail, hasDuplicateEmployeeUserId } from "@/utils/validators";
-import { checkPlanLimit, PlanLimitError } from "@/utils/plan-limits";
+import { checkPlanLimit, needsStaffSeat, PlanLimitError } from "@/utils/plan-limits";
 import type { DesignationRow, DesignationsPort, EmployeeRow, StaffPort, StaffSeatRefusal, StaffView } from "../application/people";
 
 /**
@@ -96,6 +96,9 @@ export class PrismaStaff implements StaffPort {
   }
   async loginLinkedElsewhere(userId: string, excludeId?: string): Promise<boolean> {
     return hasDuplicateEmployeeUserId(prisma.employee, userId, excludeId);
+  }
+  needsStaffSeat(next: { loginEnabled: boolean; role: string }, previous?: { loginEnabled: boolean; role: string; userId?: string | null } | null): boolean {
+    return needsStaffSeat(next, previous);
   }
   async staffSeatRefusal(companyId: string): Promise<StaffSeatRefusal | null> {
     try {
