@@ -1,0 +1,27 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+(node:11704) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Failed to create plan PrismaClientKnownRequestError: 
+Invalid `tx.subscriptionPlanFeature.createMany()` invocation in
+C:\dev\w-m25-pin\apps\api\src\services\subscription-plan.service.ts:169:40
+
+  166   },
+  167 });
+  168 if (input.features?.length) {
+→ 169   await tx.subscriptionPlanFeature.createMany(
+Foreign key constraint violated on the constraint: `subscription_plan_feature_feature_key_fkey`
+    at ri.handleRequestError (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7459)
+    at ri.handleAndLogRequestError (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\w-m25-pin\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async C:\dev\w-m25-pin\apps\api\src\services\subscription-plan.service.ts:169:7
+    at async Proxy._transactionWithCallback (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:8173)
+    at async postPlan (C:\dev\w-m25-pin\apps\api\src\controller\global\subscription\PlansController.ts:75:18) {
+  code: 'P2003',
+  meta: {
+    modelName: 'SubscriptionPlanFeature',
+    constraint: 'subscription_plan_feature_feature_key_fkey'
+  },
+  clientVersion: '6.12.0'
+}

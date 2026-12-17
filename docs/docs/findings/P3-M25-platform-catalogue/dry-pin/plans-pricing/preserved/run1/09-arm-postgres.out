@@ -1,0 +1,46 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m25 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 868be4081c6d38838f02bb62403a6b4afdf6f506 DIRTY (1 path(s):  M apps/api/scripts/p2/write-comparator/bindings.ts)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] GET /api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/billing 200 95.191ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 200 337.796ms
+[12:00:00 PM] GET /api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/billing 200 18.396ms
+[12:00:00 PM] GET /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8 200 19.453ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 409 13.990ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 200 249.798ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 200 41.980ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 200 269.590ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 409 14.143ms
+[12:00:00 PM] PUT /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde/pricing 400 10.211ms
+[12:00:00 PM] PUT /api/v1/global/plans/c1wkj3a9qlyysnxf9ci2bmy8o/pricing 404 9.884ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 8.200ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 6.469ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 7.629ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 5.700ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 6.051ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 5.707ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 8.334ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 6.710ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 5.667ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 5.749ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 7.039ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 7.717ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 5.562ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 8.693ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 6.501ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 5.925ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 400 8.081ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 401 0.579ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 401 1.609ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 401 1.562ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.376ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 401 0.541ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 401 4.572ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 403 3.888ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 500 3.106ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 403 24.100ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 403 15.791ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 403 16.654ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 403 14.203ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 403 12.132ms
+[12:00:00 PM] PUT /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/pricing 500 49.306ms

@@ -1,0 +1,32 @@
+FAIL amend-the-discount  201/201 identical; 200/200 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-P1\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL fixed-to-percentage  201/201 identical; 200/200 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-P2\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL limit-and-expiry  201/201 identical; 200/200 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-P3\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL clear-limit-and-expiry  201/201 identical; 200/200 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-P4\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL switch-off  201/201 identical; 200/200 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-P5\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL rename-is-stored-as-given  201/201 identical; 200/200 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"m25-p6-renamed\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL scope-to-an-empty-list  201/201 identical; 200/200 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-P7\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL an-empty-body-still-writes  201/201 identical; 200/200 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-P8\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL refuse-discount-zero  201/201 identical; 400/400 identical  delta {"PromoCode":{"inserted":["PromoCode{code=\"M25-P9\"}"],"deleted":[],"modified":[]}}  1 difference(s)
+FAIL an-array-body-is-read-as-an-empty-body  200/200 different  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}  1 difference(s)
+PASS refuse-code-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-code-too-short  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-discountType-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-discountValue-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-scope-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-companyIds-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-maxRedemptions-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expiresAt-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-isActive-wrong-type  400/400 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-admin  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"PromoCode":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: FAIL (31 scenario(s), 10 failed, coverage missing: none) -> exit 1

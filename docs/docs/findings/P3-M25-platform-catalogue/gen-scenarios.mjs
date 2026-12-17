@@ -60,8 +60,8 @@ function guards(req) {
  * min length: too-short is a blank), "num" (z.coerce.number: wrong-type is an object, which coerces to NaN), "date",
  * "bool", "enum", "arr", "arrmin" (an array with a min: too-short is a string, refused under the field's own key).
  */
-/** A setup edit that pins a row's updatedAt to one instant on both arms (reverted after the scenario). */
-const PIN_CLOCK = (model, where) => [{ model, where, set: { updatedAt: "2026-11-30T00:00:00.000Z" } }];
+/** A setup edit that pins a row's createdAt and updatedAt to one instant on both arms (reverted after the scenario). */
+const PIN_CLOCK = (model, where) => [{ model, where, set: { createdAt: "2026-11-30T00:00:00.000Z", updatedAt: "2026-11-30T00:00:00.000Z" } }];
 
 function validation(make, valid, fields, emptyStatus, emptyExtra = {}) {
   // sanitizeAll spreads the body (`{ ...obj }`), so an array arrives as an object of its indexes: a schema whose fields
