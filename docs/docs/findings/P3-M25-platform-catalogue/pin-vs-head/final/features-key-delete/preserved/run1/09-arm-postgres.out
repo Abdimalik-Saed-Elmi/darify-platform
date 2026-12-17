@@ -1,0 +1,18 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m25 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c1b2714395f88554380795413fd7f79cc7a78231 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 404 29.815ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 401 0.512ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 401 2.266ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 401 1.334ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.796ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 401 0.688ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 401 9.609ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 403 4.792ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 500 3.630ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 403 19.142ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 403 16.838ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 403 14.115ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 403 16.504ms
+[12:00:00 PM] DELETE /api/v1/global/plans/features/c8x5c9qsvbr5u0qzjjbae0gaw 403 17.613ms

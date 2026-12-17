@@ -1,0 +1,15 @@
+{"slug":"promo-post","route":"POST /api/v1/global/promo-codes","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":{"run1":"FAIL exit=1"}}
+{"slug":"promo-put","route":"PUT /api/v1/global/promo-codes/:id","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":{"run1":"FAIL exit=1"}}
+{"slug":"promo-delete","route":"DELETE /api/v1/global/promo-codes/:id","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":null}
+{"slug":"promo-apply","route":"POST /api/v1/global/promo-codes/:id/apply","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":null}
+{"slug":"plans-post","route":"POST /api/v1/global/plans","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":{"run1":"CANNOT ANSWER exit=undefined"}}
+{"slug":"plans-put","route":"PUT /api/v1/global/plans/:id","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":{"run1":"CANNOT ANSWER exit=undefined"}}
+{"slug":"plans-pricing","route":"PUT /api/v1/global/plans/:id/pricing","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":null}
+{"slug":"plans-retire","route":"POST /api/v1/global/plans/:id/retire","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"slug":"plans-unretire","route":"POST /api/v1/global/plans/:id/unretire","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":null}
+{"slug":"plans-features-put","route":"PUT /api/v1/global/plans/:id/features","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":{"run1":"FAIL exit=1"}}
+{"slug":"features-post","route":"POST /api/v1/global/plans/features","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"slug":"features-key-put","route":"PUT /api/v1/global/plans/features/:key","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":null}
+{"slug":"features-key-delete","route":"DELETE /api/v1/global/plans/features/:key","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"slug":"membership-version","route":"PUT /api/v1/global/plans/memberships/:membershipId/version","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"checksumSeenRed":false}

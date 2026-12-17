@@ -1,0 +1,4 @@
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "scenario unretire-a-plan sends GET /api/v1/global/plans/:id: neither POST /api/v1/global/plans/:id/unretire nor an auxiliary request bindings.ts allows"
+}

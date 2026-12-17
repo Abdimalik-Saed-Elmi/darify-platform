@@ -1,0 +1,23 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m25 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 0e8487882736e916af63314e91f1966282b426be clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] POST /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/retire 200 92.049ms
+[12:00:00 PM] GET /api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/billing 200 54.881ms
+[12:00:00 PM] POST /api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8/retire 409 12.846ms
+[12:00:00 PM] POST /api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde/retire 409 7.847ms
+[12:00:00 PM] POST /api/v1/global/plans/c1wkj3a9qlyysnxf9ci2bmy8o/retire 404 8.130ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 401 0.595ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 401 1.838ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 401 1.593ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.886ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 401 0.666ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 401 5.438ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 403 6.649ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 500 2.076ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 403 19.741ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 403 13.453ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 403 19.316ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 403 16.461ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 403 12.162ms
+[12:00:00 PM] POST /api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr/retire 500 44.759ms

@@ -1,0 +1,5 @@
+{"slug":"promo-post","route":"POST /api/v1/global/promo-codes","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":{"run1":"FAIL exit=1"}}
+{"slug":"promo-put","route":"PUT /api/v1/global/promo-codes/:id","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":{"run1":"FAIL exit=1"}}
+{"slug":"promo-delete","route":"DELETE /api/v1/global/promo-codes/:id","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"slug":"promo-apply","route":"POST /api/v1/global/promo-codes/:id/apply","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"checksumSeenRed":true}

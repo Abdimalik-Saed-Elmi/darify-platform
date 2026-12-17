@@ -1,0 +1,19 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m25 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c1b2714395f88554380795413fd7f79cc7a78231 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4962
+[12:00:00 PM] POST /api/v1/global/promo-codes 201 76.564ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 200 21.354ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 401 0.567ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 401 2.972ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 401 1.624ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.754ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 401 0.615ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 401 5.433ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 403 4.271ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 500 1.952ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 403 18.684ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 403 12.833ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 403 11.939ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 403 12.604ms
+[12:00:00 PM] DELETE /api/v1/global/promo-codes/cmxrby5zq0000uph84y6ilc00 403 13.401ms

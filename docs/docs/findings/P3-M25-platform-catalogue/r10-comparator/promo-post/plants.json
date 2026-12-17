@@ -1,0 +1,45 @@
+{
+  "allRedAndLanded": true,
+  "plants": [
+    {
+      "plant": "link-extra-on-postgres",
+      "report": "report-plant-link-extra-on-postgres.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:User.findUnique"
+        ],
+        "postgres": [
+          "fault:User.findUnique",
+          "plant:link-extra-on-postgres"
+        ]
+      },
+      "failedScenarios": [
+        "create-fixed"
+      ],
+      "red": true
+    },
+    {
+      "plant": "link-only-on-postgres",
+      "report": "report-plant-link-only-on-postgres.json",
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "landed": true,
+      "evidence": {
+        "mongo": [
+          "fault:User.findUnique"
+        ],
+        "postgres": [
+          "fault:User.findUnique",
+          "plant:link-only-on-postgres"
+        ]
+      },
+      "failedScenarios": [
+        "create-percentage-full"
+      ],
+      "red": true
+    }
+  ]
+}

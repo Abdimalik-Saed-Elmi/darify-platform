@@ -1,0 +1,12 @@
+# POST /api/v1/admin/suppliers (P2-14, #189) on its own pin tree p2-pin/reference-lists/2026-12-16 (bb7a8ac6), the same fixture twice:
+#   before: that tag's run.ts and judge.ts (identical to 2d40d716~1's); after: run.ts and judge.ts of 2d40d716 (R10).
+# Both PASS, 27 of 27. diff of the two report-run1.json - the only lines that differ are the serving trees' dirty flag (the after-run's tree carried the swapped run.ts/judge.ts):
+9c9
+<       "dirty": false
+---
+>       "dirty": true
+13c13
+<       "dirty": false
+---
+>       "dirty": true
+# diff of the two report-run1.log (empty = identical):

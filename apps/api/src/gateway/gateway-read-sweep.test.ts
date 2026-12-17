@@ -237,6 +237,13 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/units",
       "/api/v1/admin/units-of-measure",
       "/api/v1/admin/units/:unitId",
+      // #204: the six reads of the platform catalogue (platform-catalogue-handover.test.ts).
+      "/api/v1/global/plans",
+      "/api/v1/global/plans/:id",
+      "/api/v1/global/plans/features",
+      "/api/v1/global/plans/for-sale",
+      "/api/v1/global/promo-codes",
+      "/api/v1/global/promo-codes/:id/usages",
       // #153: the two global/selling reads - the overrides and the bill (overrides-handover.test.ts).
       "/api/v1/global/selling/:companyId/billing",
       "/api/v1/global/selling/:companyId/overrides",
@@ -288,8 +295,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     // #106: and the two Persons reads; #105: and the four unit-type reads; #108: and the ten unit reads; #110: and the three
     // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads;
     // #189: and the ten reference-list reads; #194: and the five sales title-chain and inventory-item reads; #203: and the
-    // six tenant reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6);
+    // six tenant reads; #204: and the six platform-catalogue reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

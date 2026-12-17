@@ -1,0 +1,12 @@
+p2-write-comparator: CANNOT ANSWER - PrismaClientKnownRequestError: 
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Raw query failed. Code: `23505`. Message: `Key (name)=(Unlimited) already exists.`
+    at ri.handleRequestError (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7459)
+    at ri.handleAndLogRequestError (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async l (C:\dev\w-m25-pin\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async set (C:\dev\w-m25-pin\apps\api\scripts\p2\write-comparator\run.ts:423:15)
+    at async C:\dev\w-m25-pin\apps\api\scripts\p2\write-comparator\run.ts:430:5
+    at async main (C:\dev\w-m25-pin\apps\api\scripts\p2\write-comparator\run.ts:676:37)
