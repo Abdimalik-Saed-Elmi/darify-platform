@@ -176,7 +176,7 @@ for (const mount of ["admin", "manager"]) {
         one("rename-and-recode", ["handler:2xx"], p("EVC Plus", { name: "EVC Plus Main", code: "EVC2" }, { status: 200 })),
         one("deactivate", ["handler:2xx"], p("Premier Bank", { isActive: false }, { status: 200 })),
         one("keep-its-own-code", ["handler:2xx"], p("Salaam Bank", { code: "SALAAM", bankName: "Salaam Somali Bank" }, { status: 200 }), { why: "its own code is not a duplicate (the check excludes the account itself)" }),
-        one("balance-is-never-edited", ["handler:2xx"], p("Salaam Bank", { balance: 999999, openingBalance: 1, openingDate: "2020-01-01" }, { status: 200 }), { why: "accountUpdateSchema has no money field: the three are stripped, and only updatedAt moves" }),
+        one("balance-is-never-edited", ["handler:2xx"], p("M01 Legacy M", { balance: 999999, openingBalance: 1, openingDate: "2020-01-01" }, { status: 200 }), { why: "accountUpdateSchema has no money field: the three are stripped, and only updatedAt moves - even on an account with no Opening Balance. A row no earlier 2xx scenario of this file wrote: a modified row's starting state is compared, and an earlier write leaves each arm its own updatedAt" }),
         one("refuse-code-of-another-account", [], p("Cash box", { code: "SALAAM" }, { status: 409 }), { why: "pins handler:duplicate-code-409 (bindings.ts)" }),
         one("refuse-a-deleted-account", [], p("Premier Bank", { description: "x" }, { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts)", setup: [{ model: "Account", where: { name: "Premier Bank" }, set: { isDeleted: true } }] }),
         one("refuse-type-unknown", [], p("Cash box", { type: "SAVINGS" }, { status: 400 })),
