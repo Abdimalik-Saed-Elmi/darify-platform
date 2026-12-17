@@ -43,6 +43,7 @@ const TABLES = [
   "subscription_plan_feature",
   "promo_code",
   "promo_code_company",
+  "promo_code_usage",
   "audit_log",
 ];
 
@@ -194,6 +195,7 @@ describe.skipIf(!URL_)("#204 the platform catalogue on a real PostgreSQL", () =>
     await plan("p-doomed", "Doomed Plan", 300);
     await version("v-doomed-1", "p-doomed", 1, 300);
     await plan("p-gone", "Gone", 10, { is_deleted: true });
+    await plan("p-gone-too", "Gone Too", 10, { is_deleted: true });
     await definition("support");
     await definition("units");
     await feature("p-other", "support", "Phone");
@@ -266,12 +268,16 @@ describe.skipIf(!URL_)("#204 the platform catalogue on a real PostgreSQL", () =>
     expect(await featuresOf("p-other")).toEqual([{ feature_key: "units", value: "40" }]);
   });
 
-  it("ruling 8: a deleted plan's name is reusable - created, and a live plan renamed to it", async () => {
+  it("ruling 8: a deleted plan's name is reusable - created anew, and a live plan renamed to another deleted name; a live name stays taken", async () => {
     const a = await call(plans.create.bind(plans), {}, { name: "Gone", monthlyPrice: 11, setupPrice: 0, maxBuildings: 1, maxStaffUsers: 1 });
     expect(a.status).toBe(201);
     expect((await planRows("Gone")).map((p) => p.is_deleted)).toEqual([true, false]);
     const taken = await call(plans.update.bind(plans), { id: "p-other" }, { name: "Gone" });
     expect(taken).toMatchObject({ status: 400, body: { code: "NAME_TAKEN" } });
+    const renamed = await call(plans.update.bind(plans), { id: "p-other" }, { name: "Gone Too" });
+    expect(renamed.status).toBe(200);
+    expect((await planRows("Gone Too")).map((p) => p.is_deleted)).toEqual([true, false]);
+    expect((await planRows("Gone Too"))[1].id).toBe("p-other");
   });
 
   it("POST /promo-codes 201 and PUT 200: the discount as given, the code upper-cased, the Company list through its join table", async () => {
@@ -281,10 +287,18 @@ describe.skipIf(!URL_)("#204 the platform catalogue on a real PostgreSQL", () =>
     const [row] = await promoRows("HAMAR15");
     expect(row).toMatchObject({ discount_type: "PERCENTAGE", discount_value: 12.345, is_deleted: false });
     expect(await q(`SELECT company_id FROM promo_code_company WHERE promo_code_id = $1 ORDER BY company_id`, row.id)).toEqual([{ company_id: "c-hamar" }, { company_id: "c-jubba" }]);
+    // The list is read where it decides: a listed Company is priced (12.345 per cent of 200).
+    const priced = await call(promos.preview.bind(promos), { id: row.id }, { companyId: "c-hamar", amount: 200 });
+    expect({ status: priced.status, error: priced.body.error, code: priced.body.code }).toEqual({ status: 200, error: undefined, code: undefined });
+    expect(priced.body.data.discountApplied).toBe(24.69);
+    expect(priced.body.data.finalAmount).toBeCloseTo(175.31, 10);
     const e = await call(promos.update.bind(promos), { id: row.id }, { discountValue: 100, companyIds: ["c-hamar"] });
     expect(e.status).toBe(200);
     expect((await promoRows("HAMAR15"))[0]).toMatchObject({ discount_value: 100 });
     expect(await q(`SELECT company_id FROM promo_code_company WHERE promo_code_id = $1`, row.id)).toEqual([{ company_id: "c-hamar" }]);
+    // Jubba left the list: refused for the scope, and Hamar still priced.
+    expect(await call(promos.preview.bind(promos), { id: row.id }, { companyId: "c-jubba", amount: 200 })).toMatchObject({ status: 400, body: { code: "PROMO_SCOPE" } });
+    expect((await call(promos.preview.bind(promos), { id: row.id }, { companyId: "c-hamar", amount: 200 })).status).toBe(200);
   });
 
   it("ruling 6: a percentage over 100 is a 400 and nothing is written - created so, given a new value, or a fixed code turned into one", async () => {

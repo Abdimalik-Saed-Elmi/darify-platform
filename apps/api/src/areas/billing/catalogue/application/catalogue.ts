@@ -4,16 +4,20 @@
  * versioned prices, their feature matrix, and the promo codes. The ports the controllers call, bound by the module to
  * the infrastructure.
  *
- * Wrap, do not rewrite: every method of these ports IS the service function PlansController and PromoCodesController
+ * Wrap, do not rewrite: every method of these ports is the service function PlansController and PromoCodesController
  * called (src/services/subscription-plan.service.ts, src/services/promo-code.service.ts) - the plan rules (a price is a
- * version, never an edit; retire, never delete), the transactions and the promo-code rules stay where they are. Only
+ * version, never an edit; retire, never delete), the transactions and the promo-code rules stay where they are; the
+ * infrastructure only translates their rule errors into CatalogueRuleError (ADR-057). Only
  * what the owner ruled differently is new, and it is named where it is made:
  *   - ruling 6 (batch 2, 17 Dec): a promo value the PostgreSQL CHECK refuses (a percentage over 100) answers 400 on the
- *     new stack, nothing written (`promoCodes.find`, read by the controller to judge an edit);
+ *     new stack, nothing written (`PromoCodeCatalogue.find`, read by the controller to judge an edit);
  *   - ruling 6 by analogy (FK, taken on the recommendation 17 Dec): a plan's feature value naming no feature definition
- *     answers 400, nothing written (`plans.definedFeatureKeys`).
- * Ruling 8 (a deleted plan or promo-code name is reusable) needs no code: PostgreSQL's live-name indexes are partial
- * (subscription_plan_name_live_key, promo_code_code_live_key) and the services' checks read live rows only.
+ *     answers 400, nothing written (`PlanCatalogue.definedFeatureKeys`).
+ * Ruling 8 (a deleted plan or promo-code name is reusable) needs no code here: PostgreSQL's live-name indexes are partial
+ * (subscription_plan_name_live_key, promo_code_code_live_key). The services' own checks are not all live-only:
+ * createPromoCode looks the code up with findUnique({ code }), which, once a deleted and a live row share a code, may
+ * return either - a create of a live code is still refused (the service sees it, or the partial index does), but the
+ * lookup by code is ambiguous and M26 (the payment path) must not rely on it.
  */
 export const PLAN_CATALOGUE = Symbol("PLAN_CATALOGUE");
 export const PROMO_CODE_CATALOGUE = Symbol("PROMO_CODE_CATALOGUE");

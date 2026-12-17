@@ -825,7 +825,11 @@ async function main() {
       R6: { rule: "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId", register: Object.fromEntries(DECLARED.map((m) => [m, REGISTER[m] ?? {}])) },
       R7: { rule: "every response header is compared except this register", notCompared: HEADERS_NOT_COMPARED },
       R8: { rule: "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last", finalQuietMs: FINAL_QUIET_MS },
-      // R10 (#204): named only when a declared model has a link list, so no earlier route's report changes.
+      // R10 (#204): named only when a declared model has a link list (LINK_LISTS: User, UtilityCompany, PromoCode). That
+      // is not "no earlier report changes": every route declaring User - the eight tenant writes (#203) among them - now
+      // carries rules.R10 in its report header, and its User rows compare utilityCompanyIds as a set. Latent risk: a
+      // MongoDB User with no utilityCompanyIds field against PostgreSQL's folded [] - R2 (absent = null) does not make
+      // absent equal [], so such a row would differ; no committed fixture User has been seen to lack it.
       ...(DECLARED.some((m) => SHAPES[m]?.linkLists?.length) ? { R10: { rule: "a MongoDB scalar list PostgreSQL keeps as a join table (LINK_LISTS, src/lib/postgres-translated-fields.ts) is compared as a set of id names: on PostgreSQL the join rows are folded into their owner row and its hash (a join-table write is its owner modified), and the join table is not a model of its own", lists: Object.fromEntries(DECLARED.filter((m) => SHAPES[m]?.linkLists?.length).map((m) => [m, SHAPES[m].linkLists])) } } : {}),
       checksums: "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
       R9: LARGE_FIELD_RULE,

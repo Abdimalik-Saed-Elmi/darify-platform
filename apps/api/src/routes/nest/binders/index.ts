@@ -54,8 +54,8 @@ export type AreaBinder = {
 
 /** Appended in merge order. Never insert, never reorder. */
 export const APPENDED_BINDERS: readonly AreaBinder[] = [
-  // #204 (P3 M25): the platform catalogue - /global/plans and /global/promo-codes.
-  platformCatalogueBinder,
   // #203 (P2-16): pm's tenants.
   tenantsBinder,
+  // #204 (P3 M25): the platform catalogue - /global/plans and /global/promo-codes.
+  platformCatalogueBinder,
 ];

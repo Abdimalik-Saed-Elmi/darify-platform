@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/services/promo-code.service.ts b/apps/api/src/services/promo-code.service.ts
+index d93d1268..ae6fb240 100644
+--- a/apps/api/src/services/promo-code.service.ts
++++ b/apps/api/src/services/promo-code.service.ts
+@@ -32,7 +32,7 @@ export async function validatePromoForCompany(input: {
+ 
+   if (
+     promo.scope === PromoScope.COMPANY_LIST &&
+-    !promo.companyIds.includes(input.companyId)
++    promo.companyIds.includes(input.companyId)
+   ) {
+     throw new PromoCodeError(
+       "Promo code is not valid for this company",
