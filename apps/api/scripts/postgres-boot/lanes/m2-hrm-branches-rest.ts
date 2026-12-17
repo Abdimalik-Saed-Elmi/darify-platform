@@ -24,6 +24,12 @@ import branchReportRoutes from "@/routes/admin/branch/BranchReport.Routes";
 export const ported = [
   "GET /api/v1/admin/branches/:branchId/maintenance-requests",
   "GET /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+  // #214: HRM people's four reads are served by NestJS (src/areas/hr/people, through src/routes/nest/binders/hr-people.ts);
+  // their registrations left Hrm.Routes.ts, which this lane still mounts for the rest of /hrm (money, Phase 3).
+  "GET /api/v1/admin/hrm/designations",
+  "GET /api/v1/admin/hrm/designations/:designationId",
+  "GET /api/v1/admin/hrm/staff",
+  "GET /api/v1/admin/hrm/staff/:employeeId",
 ] as const;
 
 export function mount(app: Express): void {

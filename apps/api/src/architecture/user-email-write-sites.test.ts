@@ -50,7 +50,7 @@ const ALLOWED: Record<string, string> = {
     "The service-provider company's own first admin, made with the company.",
   "src/controller/admin/branch/BranchUsers.Controller.ts | create":
     "A branch user.",
-  "src/controller/admin/hrm/EmployeeController.ts | create":
+  "src/areas/hr/people/infrastructure/prisma-people.ts | create":
     "An employee's login, when HRM is asked to make one. (The employee's own contact `email` is a different column on a different model.)",
   "src/areas/pm/tenants/infrastructure/tenant-handlers.ts | create":
     "A tenant's login, when one is asked for.",
