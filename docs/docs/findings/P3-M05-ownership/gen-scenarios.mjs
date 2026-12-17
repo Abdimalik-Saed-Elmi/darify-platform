@@ -289,14 +289,17 @@ for (const mount of ["admin", "manager"]) {
     const fees = [{ name: "Cleaning", type: "FIXED", value: 12.25 }, { name: "Security", type: "PERCENTAGE", value: 2.5 }];
     const sc = A
       ? [
-          { name: "set-fee-terms", covers: ["handler:2xx"], why: "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner" + READ_BACK_NOTE,
-            requests: [f(["Hodan Towers", "401"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 7.5, additionalFees: fees }, { status: 200 })] },
-          one("set-a-fixed-fee", ["handler:2xx"], f(["Hodan Towers", "402"], { serviceFeeType: "FIXED", serviceFeeValue: 25 }, { status: 200 })),
+          // Each 2xx starts from a fee row no earlier scenario of the file wrote (dry run at 0cc3de00): a modified row's
+          // "before" state carries the wall clock of the scenario that last wrote it, which differs across the arms. So the
+          // replace follows the set inside ONE scenario, and the fixed fee is set on Waberi Heights 302, not on 402 (the
+          // array-body scenario's Unit).
+          { name: "set-fee-terms", covers: ["handler:2xx"], why: "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner; then the same terms lowered and the named fees cleared (a write that lowers a charge is never refused)" + READ_BACK_NOTE,
+            requests: [f(["Hodan Towers", "401"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 7.5, additionalFees: fees }, { status: 200 }), f(["Hodan Towers", "401"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 5, additionalFees: [] }, { status: 200 })] },
+          one("set-a-fixed-fee", ["handler:2xx"], f(["Waberi Heights", "302"], { serviceFeeType: "FIXED", serviceFeeValue: 25 }, { status: 200 })),
           one("set-the-defaults", ["handler:2xx"], f(["Hodan Towers", "403"], {}, { status: 200 }), { why: "every field defaults: PERCENTAGE 0, no named fees" }),
           one("numbers-as-strings", ["handler:2xx"], f(["Hodan Towers", "404"], { serviceFeeValue: "12.5", additionalFees: [{ name: "Water", type: "FIXED", value: "3.75" }] }, { status: 200 }), { why: "z.coerce: stored as numbers on both arms" }),
           one("sub-cent-values", ["handler:2xx"], f(["Waberi Heights", "201"], { serviceFeeType: "FIXED", serviceFeeValue: 0.015, additionalFees: [{ name: "Levy", type: "PERCENTAGE", value: 0.005 }] }, { status: 200 }), { why: "loose money input stays as it is in Phase 3 (batch 1 ruling 4)" }),
           one("percentage-of-exactly-100", ["handler:2xx"], f(["Waberi Heights", "202"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 100 }, { status: 200 }), { why: "the boundary PostgreSQL's CHECK allows (0..100)" }),
-          one("replace-and-clear-the-named-fees", ["handler:2xx"], f(["Hodan Towers", "401"], { serviceFeeType: "PERCENTAGE", serviceFeeValue: 5, additionalFees: [] }, { status: 200 }), { why: "the terms set by the first scenario, lowered and the named fees cleared (a write that lowers a charge is never refused)" }),
           one("fees-on-a-unit-with-no-owner", ["handler:2xx"], f(["Bakara Plaza", "G03"], { serviceFeeType: "FIXED", serviceFeeValue: 10 }, { status: 200 }), { why: "the Company's own Unit (no Ownership; its open Mandate is the backfill's, BACKFILL_ASSUMED): the terms are written on it" }),
           one("refuse-a-fee-named-twice", [], f(["Hodan Towers", "402"], { additionalFees: [fees[0], { ...fees[0], value: 1 }] }, { status: 400 }), { why: "the superRefine: each named fee once" }),
           one("refuse-a-negative-service-fee", [], f(["Hodan Towers", "402"], { serviceFeeType: "FIXED", serviceFeeValue: -1 }, { status: 400 })),

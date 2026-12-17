@@ -72,7 +72,7 @@
     {
       "name": "set-fee-terms-then-the-audit-write-fails",
       "covers": [],
-      "why": "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
+      "why": "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner; then the same terms lowered and the named fees cleared (a write that lowers a charge is never refused) (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -111,6 +111,33 @@
           "expect": {
             "status": 500
           }
+        },
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/admin/units/:unitId/fee-settings",
+          "params": {
+            "unitId": {
+              "model": "Unit",
+              "where": {
+                "buildingId": {
+                  "model": "Building",
+                  "where": {
+                    "name": "Hodan Towers"
+                  }
+                },
+                "unitNumber": "401"
+              }
+            }
+          },
+          "body": {
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 5,
+            "additionalFees": []
+          },
+          "expect": {
+            "status": 500
+          }
         }
       ],
       "fault": "AuditLog.create"
@@ -130,10 +157,10 @@
                 "buildingId": {
                   "model": "Building",
                   "where": {
-                    "name": "Hodan Towers"
+                    "name": "Waberi Heights"
                   }
                 },
-                "unitNumber": "402"
+                "unitNumber": "302"
               }
             }
           },
@@ -287,41 +314,6 @@
           "body": {
             "serviceFeeType": "PERCENTAGE",
             "serviceFeeValue": 100
-          },
-          "expect": {
-            "status": 500
-          }
-        }
-      ],
-      "fault": "AuditLog.create"
-    },
-    {
-      "name": "replace-and-clear-the-named-fees-then-the-audit-write-fails",
-      "covers": [],
-      "why": "the terms set by the first scenario, lowered and the named fees cleared (a write that lowers a charge is never refused) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "PUT",
-          "path": "/api/v1/admin/units/:unitId/fee-settings",
-          "params": {
-            "unitId": {
-              "model": "Unit",
-              "where": {
-                "buildingId": {
-                  "model": "Building",
-                  "where": {
-                    "name": "Hodan Towers"
-                  }
-                },
-                "unitNumber": "401"
-              }
-            }
-          },
-          "body": {
-            "serviceFeeType": "PERCENTAGE",
-            "serviceFeeValue": 5,
-            "additionalFees": []
           },
           "expect": {
             "status": 500
