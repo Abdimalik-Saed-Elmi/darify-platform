@@ -170,7 +170,7 @@ async function rowsAfter(ctx: ExtensionContext) {
       feesAreAssumed: m.feesAreAssumed, periodApportionment: m.periodApportionment ?? null, closedFeeTerms: m.closedFeeTerms ?? null,
     }))),
     feeRows: byKey(feeRows.map((f) => ({
-      key: `${unit.get(f.unitId)}${f.isDeleted ? " (deleted)" : ""} ${f.mandateId ?? "(no mandate)"}`.replace(/ [0-9a-f]{24}$/, ""),
+      key: `${unit.get(f.unitId)}${f.isDeleted ? " (deleted)" : ""}${f.mandateId ? "" : " (no mandate)"}`, // no id in the key, on either engine
       unit: unit.get(f.unitId), serviceFeeType: f.serviceFeeType, serviceFeeValue: f.serviceFeeValue, additionalFees: f.additionalFees ?? null, isDeleted: f.isDeleted,
       mandate: f.mandateId ? (() => { const m = mandates.find((x) => x.id === f.mandateId); return m ? `${unit.get(m.unitId)} from ${day(m.startDate)}` : "?"; })() : null,
     }))),
