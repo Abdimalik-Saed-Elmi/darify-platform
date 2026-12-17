@@ -1743,7 +1743,7 @@
       "headChecksum": "Unit 9774c60d8cdc97005e9bb458474d79e229d1fbcfa3b091dc205769076db9eb58 54 / RentalProfile 7d13f74984d2fdca29be05ecbd0b9706afe1cd2094e5e563d30b655f363afaf8 54"
     },
     {
-      "ruling": "17 Dec, batch 2 ruling 6 (RUN.md, #204): a promo value the PostgreSQL CHECK refuses - a percentage over 100 - answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "ruling": "17 Dec, #204 item 1: batch 2 ruling 6 (RUN.md) - a promo value the PostgreSQL CHECK refuses - a percentage over 100 - answers 400 on the new stack, nothing written (MongoDB stored it)",
       "route": "POST /api/v1/global/promo-codes",
       "scenario": "ruling-6-percentage-above-a-hundred",
       "pin": {
@@ -1761,7 +1761,7 @@
       "headChecksum": "9686241d4cb82a040f4e23516ce2bc609306bed0d5820fb84b5d232352c2c9c8"
     },
     {
-      "ruling": "17 Dec, batch 2 ruling 6 (RUN.md, #204): a promo value the PostgreSQL CHECK refuses - a percentage over 100 - answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "ruling": "17 Dec, #204 item 1: batch 2 ruling 6 (RUN.md) - a promo value the PostgreSQL CHECK refuses - a percentage over 100 - answers 400 on the new stack, nothing written (MongoDB stored it)",
       "route": "PUT /api/v1/global/promo-codes/:id",
       "scenario": "ruling-6-fixed-150-becomes-a-percentage",
       "pin": {
@@ -1781,7 +1781,7 @@
       "headChecksum": "5d01b268c5f004b5dc53fb68b93c204578d5cc7a4bdcca034a6e115e50a7dc46"
     },
     {
-      "ruling": "17 Dec, batch 2 ruling 8 (RUN.md, #204): a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "ruling": "17 Dec, #204 item 2: batch 2 ruling 8 (RUN.md) - a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
       "route": "POST /api/v1/global/promo-codes",
       "scenario": "ruling-8-reuse-a-deleted-code",
       "pin": {
@@ -1803,7 +1803,7 @@
       "headChecksum": "9686241d4cb82a040f4e23516ce2bc609306bed0d5820fb84b5d232352c2c9c8"
     },
     {
-      "ruling": "17 Dec, batch 2 ruling 8 (RUN.md, #204): a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "ruling": "17 Dec, #204 item 2: batch 2 ruling 8 (RUN.md) - a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
       "route": "POST /api/v1/global/plans",
       "scenario": "ruling-8-reuse-a-deleted-plans-name",
       "pin": {
@@ -1821,7 +1821,7 @@
       "headChecksum": "048e33a0f68958d31a3b07437c07e12bdce08363fec18f72808c37f0710ac6dd"
     },
     {
-      "ruling": "17 Dec, batch 2 ruling 8 (RUN.md, #204): a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
+      "ruling": "17 Dec, #204 item 2: batch 2 ruling 8 (RUN.md) - a deleted plan or promo-code name is reusable (MongoDB refused it: a plan 500 on the full unique index, a code 400)",
       "route": "PUT /api/v1/global/plans/:id",
       "scenario": "ruling-8-rename-to-a-deleted-plans-name",
       "pin": {
@@ -1839,7 +1839,7 @@
       "headChecksum": "4629caf6bff2a3f7bd9211fc3d909bf4d611ebe946ab4195319e4f9fa04628f4"
     },
     {
-      "ruling": "17 Dec, owner ruling 6 by analogy (FK), taken on the recommendation (RUN.md, #204): a feature value naming no feature definition answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "ruling": "17 Dec, #204 item 3: owner ruling 6 by analogy (FK), taken on the recommendation (RUN.md) - a feature value naming no feature definition answers 400 on the new stack, nothing written (MongoDB stored it)",
       "route": "POST /api/v1/global/plans",
       "scenario": "ruling-6-fk-feature-value-names-no-definition",
       "pin": {
@@ -1857,7 +1857,7 @@
       "headChecksum": "048e33a0f68958d31a3b07437c07e12bdce08363fec18f72808c37f0710ac6dd"
     },
     {
-      "ruling": "17 Dec, owner ruling 6 by analogy (FK), taken on the recommendation (RUN.md, #204): a feature value naming no feature definition answers 400 on the new stack, nothing written (MongoDB stored it)",
+      "ruling": "17 Dec, #204 item 3: owner ruling 6 by analogy (FK), taken on the recommendation (RUN.md) - a feature value naming no feature definition answers 400 on the new stack, nothing written (MongoDB stored it)",
       "route": "PUT /api/v1/global/plans/:id/features",
       "scenario": "ruling-6-fk-feature-value-names-no-definition",
       "pin": {
