@@ -1,0 +1,33 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 200 149.552ms
+[12:00:00 PM] GET /api/v1/admin/financial/accounts/6d0100000000000000000a01 200 18.497ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 400 22.671ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6afd5936cb73743928a01e0d/opening-balance 400 53.360ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 400 31.378ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 400 34.186ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 404 15.213ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 400 13.277ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 400 13.930ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 400 35.669ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 400 13.184ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 400 11.133ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a02/opening-balance 400 11.888ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 401 1.252ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 401 2.452ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 401 2.719ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.328ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 401 1.056ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 401 4.612ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 4.746ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 500 2.191ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 7.585ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 9.042ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 11.373ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 5.298ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 11.280ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 12.994ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 15.628ms
+[12:00:00 PM] POST /api/v1/admin/financial/accounts/6d0100000000000000000a01/opening-balance 403 12.117ms

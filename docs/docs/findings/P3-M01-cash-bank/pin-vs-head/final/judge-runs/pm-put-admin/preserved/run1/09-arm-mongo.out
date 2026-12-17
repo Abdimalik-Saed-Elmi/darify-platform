@@ -1,0 +1,33 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e1a 200 62.957ms
+[12:00:00 PM] GET /api/v1/admin/financial/payment-methods 200 18.192ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e1a 400 15.211ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e1b 200 25.810ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 200 29.332ms
+[12:00:00 PM] POST /api/v1/admin/financial/payment-methods 201 26.292ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/payment-methods/6b2376dcce3341cbfc935fb9 200 25.070ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6b2376dcce3341cbfc935fb9 404 15.763ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 404 18.862ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 400 16.515ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 400 22.638ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 400 19.860ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 400 50.555ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 401 1.341ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 401 3.448ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 401 2.961ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.244ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 401 0.870ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 401 6.228ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 3.951ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 500 2.935ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 6.350ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 12.774ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 11.431ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 7.353ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 20.050ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 17.823ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 12.861ms
+[12:00:00 PM] PUT /api/v1/admin/financial/payment-methods/6afd5936cb73743928a01e19 403 12.595ms

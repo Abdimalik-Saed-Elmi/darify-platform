@@ -1,0 +1,9 @@
+took /c/dev/.heavy-lock-2 (free 4319 MB)
+judge exit 0
+pm-post-admin ruled cmp exit 0
+pm-post-admin preserved cmp exit 0
+pm-put-admin ruled cmp exit 0
+pm-put-admin preserved cmp exit 0
+rejudge exit 0
+released /c/dev/.heavy-lock-2; exit 0
+waiter exit 0

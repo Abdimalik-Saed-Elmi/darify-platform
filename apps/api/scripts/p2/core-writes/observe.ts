@@ -446,6 +446,42 @@ const REF_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] =
     ...cat("shop"),
   ];
 });
+/**
+ * #205 (P3 M01): CASH AND BANK CORE, observed in a run of their own (P2_OBSERVE_SET=cash-bank) and merged the way the
+ * other sets are. Eighteen writes on the /financial router: the four /accounts writes, the three /payment-methods writes
+ * and the two /bank-deposits writes, each on the admin and the manager mount. Each mount makes its own Cash & Bank
+ * Account and walks it through every account write; a Transfer from the fixture's Cash box into that account is recorded
+ * and deleted; a payment method is made, edited and deleted. POST /accounts/:accountId/opening-balance sets an Opening
+ * Balance ONCE, on an account created before Opening Balances existed (no openingDate): the fixture has none, so one is
+ * inserted per mount on the work copy before the steps (preparation). Dates fall after the fixture's Books Start Date
+ * (2026-08-01), so every posting reaches the journal.
+ */
+const CASH_BANK_ROUTERS = ["routes/admin/financial/Financial.Routes.ts#default"];
+const CASH_BANK_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] => {
+  const F = `${as === "admin" ? A : M}/financial`;
+  const tag = as === "admin" ? "A" : "M";
+  const acct = `cbAcct${tag}`;
+  const legacy = `cbLegacy${tag}`;
+  const method = `cbMethod${tag}`;
+  const dep = `cbDep${tag}`;
+  return [
+    { key: `POST ${F}/accounts`, as, url: () => `${F}/accounts`,
+      body: () => ({ name: `M01 Observed ${tag}`, code: `M01-${tag}`, type: "BANK", bankName: "Observed Bank", openingBalance: 120.5, openingDate: "2026-09-01" }),
+      after: async (db, c) => { c[acct] = await idOf(db, "Account", { name: `M01 Observed ${tag}` }); } },
+    { key: `PUT ${F}/accounts/:accountId`, as, url: (c) => `${F}/accounts/${c[acct]}`, body: () => ({ description: "observed", accountNumber: "0000-M01" }) },
+    { key: `POST ${F}/accounts/:accountId/opening-balance`, as, url: (c) => `${F}/accounts/${c[legacy]}/opening-balance`,
+      body: () => ({ openingBalance: 40, openingDate: "2026-09-02" }) },
+    { key: `POST ${F}/bank-deposits`, as, url: () => `${F}/bank-deposits`,
+      body: (c) => ({ amount: 25.25, depositedAt: "2026-11-15", fromAccountId: c.cbCash, toAccountId: c[acct], referenceNumber: `M01-OBS-${tag}` }),
+      after: async (db, c) => { c[dep] = await idOf(db, "BankDeposit", { referenceNumber: `M01-OBS-${tag}` }); } },
+    { key: `DELETE ${F}/bank-deposits/:depositId`, as, url: (c) => `${F}/bank-deposits/${c[dep]}` },
+    { key: `DELETE ${F}/accounts/:accountId`, as, url: (c) => `${F}/accounts/${c[acct]}` },
+    { key: `POST ${F}/payment-methods`, as, url: () => `${F}/payment-methods`, body: () => ({ name: `M01 Observed ${tag}`, description: "observed" }),
+      after: async (db, c) => { c[method] = await idOf(db, "PaymentMethod", { name: `M01 Observed ${tag}` }); } },
+    { key: `PUT ${F}/payment-methods/:methodId`, as, url: (c) => `${F}/payment-methods/${c[method]}`, body: () => ({ description: "observed, edited", isActive: false }) },
+    { key: `DELETE ${F}/payment-methods/:methodId`, as, url: (c) => `${F}/payment-methods/${c[method]}` },
+  ];
+});
 /*
  * #203 (P2-16): PM'S TENANTS, observed in a run of their own (P2_OBSERVE_SET=tenants) and merged the way the sales-title
  * set is. Twelve writes, six per mount: a Tenant created, a bulk import of two, a portal login for the created Tenant, an
@@ -509,10 +545,11 @@ const MAINT = SET === "maintenance";
 const REF = SET === "reference-lists";
 const SALES_TITLE = SET === "sales-title";
 const TENANTS = SET === "tenants";
+const CASH_BANK = SET === "cash-bank";
 const CATALOGUE = SET === "global-catalogue";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS];
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : CASH_BANK ? CASH_BANK_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : CASH_BANK ? CASH_BANK_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS, ...CASH_BANK_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -649,6 +686,26 @@ async function main() {
     if (r.matchedCount !== 1) die("the fixture Company holds no sales Entitlement to set active");
   }
 
+  const cashBankControls: Record<string, unknown> = {};
+  if (CASH_BANK) {
+    c.cbCash = await idOf(db, "Account", { companyId: c.company, code: "CASH" });
+    for (const tag of ["A", "M"]) {
+      // An account as the screens made it before Opening Balances existed: no openingBalance, no openingDate, no movement.
+      const at = new Date("2026-07-15T09:00:00.000Z");
+      const r = await db.collection("Account").insertOne({
+        name: `M01 Legacy ${tag}`, type: "CASH", balance: 0, isActive: true, isDeleted: false, createdAt: at, updatedAt: at, companyId: oid(c.company),
+      } as never);
+      c[`cbLegacy${tag}`] = String(r.insertedId);
+      preparation.push({ step: `Account "M01 Legacy ${tag}" (no Opening Balance) inserted on the work copy`, inserted: 1 });
+    }
+    // GET /financial/accounts and GET /financial/bank-deposits: reads, which must change nothing.
+    for (const [k, p] of [["getAdminAccounts", `${A}/financial/accounts`], ["getAdminBankDeposits", `${A}/financial/bank-deposits`]]) {
+      const before = await settledSnapshot(db);
+      const res = await fetch(base + p, { headers: { Authorization: `Bearer ${tokens.admin}` } });
+      await res.text();
+      cashBankControls[k] = { status: res.status, changed: diff(before, await settledSnapshot(db)) };
+    }
+  }
   if (CATALOGUE) {
     c.membership = await idOf(db, "CompanyMembership", { companyId: c.company });
     c.enterprise = await idOf(db, "SubscriptionPlan", { name: "Enterprise" });
@@ -669,7 +726,7 @@ async function main() {
   }
 
   const observations: Record<string, unknown> = {};
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : CASH_BANK ? 7000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -720,6 +777,26 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (CASH_BANK) {
+    // Merged under the eighteen writes' own keys, as the other sets are; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { cashAndBank?: unknown };
+    const ownKeys = new Set(CASH_BANK_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      cashAndBank: {
+        $comment: "#205 (P3 M01): the eighteen Cash & Bank writes of the /financial router (accounts, payment methods, bank deposits, on both mounts), observed in a run of their own (P2_OBSERVE_SET=cash-bank) and merged here; their orders start at 7001. preparation: what was changed on the work copy before the steps. controls.getAdminAccounts and getAdminBankDeposits: what two of the router's reads changed (nothing may change).",
+        fixture: report.fixture,
+        controls: { ...report.controls, ...cashBankControls },
+        preparation,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} cash-bank steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
   if (CATALOGUE) {
     // Merged under the fourteen writes' own keys, as the other sets are; every other key is kept as it was.
     const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { globalCatalogue?: unknown };

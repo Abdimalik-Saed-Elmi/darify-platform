@@ -108,6 +108,18 @@ beforeAll(async () => {
   allRoutes = listRoutes(adminRoutes as never);
   const app = express();
   app.use(express.json());
+  // #205: the Cash & Bank reads are NestJS's (src/areas/books/cash-and-bank); the composition root serves them ahead of
+  // the legacy router behind the admin mount's guards. Mounted here the same way - the same three guards, then the
+  // controller as its module builds it - so "the surfaces teams forget" still reach the account by id and the list.
+  const { authenticate: authn, authorize: authz } = await import("@/middlewares/auth");
+  const { requireWritableCompany: writable } = await import("@/middlewares/company-access");
+  const { UserRole } = await import("@prisma/client");
+  const { CashAndBankController } = await import("@/areas/books/cash-and-bank/presentation/cash-and-bank.controller");
+  const { ServiceCashAndBankBooks } = await import("@/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books");
+  const cashAndBank = new CashAndBankController(new ServiceCashAndBankBooks());
+  const guards = [authn, writable, authz(UserRole.ADMIN)];
+  app.get("/api/v1/admin/financial/accounts", ...guards, (req, res) => void cashAndBank.listAccounts(req, res));
+  app.get("/api/v1/admin/financial/accounts/:accountId", ...guards, (req, res) => void cashAndBank.getAccountById(req, res));
   app.use("/api/v1/admin", adminRoutes);
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => res.status(500).json({ success: false, error: String(err) }));
   server = app.listen(0);

@@ -52,6 +52,7 @@ import {
   titleLinkCreateSchema,
 } from "@/validation/admin/sales/TitleValidation";
 import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
+import { accountCreateSchema, accountOpeningBalanceSchema, accountUpdateSchema, bankDepositCreateSchema, paymentMethodCreateSchema, paymentMethodUpdateSchema } from "@/validation/admin/financial/FinancialValidation";
 import { grantOverrideSchema, revokeOverrideSchema } from "@/validation/global/subscription/OverrideValidation";
 import {
   applyPromoSchema,
@@ -123,6 +124,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...maintenanceBindings(),
   ...salesTitleBindings(),
   ...referenceListBindings(),
+  ...cashAndBankBindings(),
   ...platformCatalogueBindings(),
   ...tenantBindings(),
 };
@@ -1845,6 +1847,179 @@ function referenceListBindings(): Record<string, Binding> {
         "handler:has-items-400": noTag("a handler 400", "refuse-a-category-with-items"),
       }, aux, manager);
     }
+  }
+  return out;
+}
+
+/*
+ * #205 (P3 M01, plan phase-3/02 section 3): CASH AND BANK CORE - the nine Cash & Bank writes of the /financial router
+ * (Financial.Routes.ts), on the admin and the manager mounts: /accounts (POST, PUT /:accountId, POST
+ * /:accountId/opening-balance, DELETE /:accountId), /payment-methods (POST, PUT /:methodId, DELETE /:methodId) and
+ * /bank-deposits (POST, DELETE /:depositId). The router has no write gate on these nine (the owner's cut of 16 November:
+ * the books cannot exist without them) and no route middleware: each mount's guards, then the handler.
+ *
+ * PROOF DEPTH ON THE MANAGER TWIN (owner ruling 10, batch 2, 17 Dec): the same router file is mounted twice and each
+ * route is ONE handler. The admin registration carries the full validation matrix; the manager registration carries its
+ * whole guard chain (requireManagerScope included), one success per route and the money checksum. Its derived
+ * validation tags are therefore excluded here by name, each pinned by the admin file's scenario of the same name.
+ *
+ * WHAT NO SCENARIO CAN SEND, AND WHERE IT IS HELD INSTEAD:
+ *   - A body naming a row by id (POST /bank-deposits' fromAccountId and toAccountId): a row has a different id on each
+ *     arm and run.ts resolves ids only in a path (path-params.ts, frozen). So a Transfer's 2xx and its "source account
+ *     not found" refusal are held by the golden master's appended step C1 (MongoDB main against head, and MongoDB
+ *     against PostgreSQL at head) and by the real-PostgreSQL tests at head. Its refusals that need no real id (the same
+ *     id twice, a destination that is no account) are compared here.
+ *   - A duplicate LIVE payment-method name: P2002 on PaymentMethod (companyId, name), caught by the handler's catch-all,
+ *     answers 500 on BOTH arms - and run.ts R1 never calls a 5xx on both arms identical. Held by the real-PostgreSQL test.
+ *   - A DELETED payment method's name again (owner ruling 8): 500 on MongoDB (its unique index covers deleted rows),
+ *     201 / 200 on PostgreSQL (payment_method_company_id_name_live_key is partial). The -ruled.json files.
+ *   - An association's account refused by name (ASSOCIATION_ACCOUNT_NOT_DELETABLE): reachable only while the deployment
+ *     releases the assoc Module (ENABLED_MODULES), which neither arm does; with it unreleased the account is not visible
+ *     and the answer is the 404 compared here. Held by the real-PostgreSQL test.
+ */
+function cashAndBankBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const managerScopePinned: Record<string, Exclusion> = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
+    "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
+  };
+  const ruling10 = (schema: z.ZodTypeAny | null): Record<string, Exclusion> =>
+    schema
+      ? Object.fromEntries(
+          validationTags(schema).map((t) => [t, {
+            reason: `owner ruling 10 (batch 2, 17 Dec): the manager registration runs the SAME handler as the admin one (Financial.Routes.ts is mounted on both); ${t} is compared by the admin registration's scenario file`,
+          }]),
+        )
+      : {};
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const AC = "AccountController.ts at the pinned ref; NestJS CashAndBankController at HEAD";
+  const PM = "PaymentMethodController.ts at the pinned ref; NestJS CashAndBankController at HEAD";
+  const BD = "BankDepositController.ts at the pinned ref; NestJS CashAndBankController at HEAD";
+  const out: Record<string, Binding> = {};
+  for (const mount of ["admin", "manager"] as const) {
+    const manager = mount === "manager";
+    const F = `/api/v1/${mount}/financial`;
+    const admits = manager ? MANAGER : ADMIN;
+    // What a scenario may send beside its route: the logout, the router's READ-BACKS, and the two payment-method writes
+    // a scenario uses to make (and delete) the row it then addresses - ruling 8's -ruled.json files among them.
+    const AUX: Record<string, string> = {
+      ...LOGOUT,
+      [`GET ${F}/accounts`]: "the READ-BACK: every live account of the Company's own Book, with its balance (listAccounts)",
+      [`GET ${F}/accounts/:accountId`]: "the READ-BACK: one account and its latest fifty movements (getAccountById)",
+      [`GET ${F}/payment-methods`]: "the READ-BACK: the live, active payment methods (listPaymentMethods)",
+      [`GET ${F}/bank-deposits`]: "the READ-BACK: the live Transfers with both accounts' names (listBankDeposits)",
+      [`POST ${F}/payment-methods`]: "makes the payment method a scenario then addresses",
+      [`DELETE ${F}/payment-methods/:methodId`]: "deletes the payment method a scenario then addresses (ruling 8: its name is then reusable)",
+    };
+    const bind = (route: string, file: string, zod: z.ZodTypeAny | null, branches: Record<string, string>, exclusions: Record<string, Exclusion>) => {
+      const auxiliary = Object.fromEntries(Object.entries(AUX).filter(([k]) => k !== route));
+      out[route] = {
+        route,
+        scenarios: `scripts/p2/write-comparator/${file}`,
+        admits,
+        zod,
+        handlerBranches: { ...branches, ...(manager ? managerScope : {}) },
+        exclusions: {
+          "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+          ...exclusions,
+          ...(manager ? { ...managerScopePinned, ...ruling10(zod) } : {}),
+        },
+        auxiliary,
+      };
+    };
+    const adminOnly = (e: Record<string, Exclusion>, managerReason: string): Record<string, Exclusion> =>
+      manager ? Object.fromEntries(Object.keys(e).map((k) => [k, { reason: `owner ruling 10 (batch 2, 17 Dec): ${managerReason} - its scenario there is ${e[k].pinnedBy ?? k}` }])) : e;
+
+    // ---- accounts
+    bind(`POST ${F}/accounts`, `scenarios-${mount}-financial-accounts-post.json`, accountCreateSchema, {
+      "handler:2xx": `createAccount answers 201 after ONE withCashAndBankTransaction writes the Account, postOpeningBalance its balance, openingBalance and first AccountTransaction, and postCashAndBankOpening its LedgerAccount and (on or after the Books Start Date) its journal entry (${AC})`,
+      "handler:duplicate-code-409": "a code (trimmed) that a live account of the Company already has: 409 before anything is written (hasDuplicateCompanyCode)",
+      "handler:rule-400": "a Cash & Bank or books rule the posting breaks (an opening date in the future): 400 with its message, nothing written (the transaction rolls back)",
+    }, adminOnly({
+      "handler:duplicate-code-409": noTag("a handler 409", "refuse-code-of-a-live-account"),
+      "handler:rule-400": noTag("a handler 400", "refuse-opening-date-in-the-future"),
+    }, "the same handler's refusals are compared on the admin registration"));
+    bind(`PUT ${F}/accounts/:accountId`, `scenarios-${mount}-financial-accounts-put.json`, accountUpdateSchema, {
+      "handler:2xx": `updateAccount answers 200 after ONE direct prisma.account.update outside any transaction - never the balance (${AC})`,
+      "handler:not-found-404": "no live account of the Company has the id, or the account's Book is one the Company may not write: 404",
+      "handler:duplicate-code-409": "a code another live account of the Company has: 409, nothing written",
+    }, {
+      ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and goes on, never answering the 400 the tag reads: the pinning scenario sends it to a row marked deleted and both arms answer the handler's 404", pinnedBy: "an-array-body-is-read-as-an-empty-body" }, }),
+      ...adminOnly({
+        "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-account"),
+        "handler:duplicate-code-409": noTag("a handler 409", "refuse-code-of-another-account"),
+      }, "the same handler's refusals are compared on the admin registration"),
+    });
+    bind(`POST ${F}/accounts/:accountId/opening-balance`, `scenarios-${mount}-financial-accounts-opening-balance.json`, accountOpeningBalanceSchema, {
+      "handler:2xx": `setAccountOpeningBalance answers 200 after ONE withCashAndBankTransaction moves the balance, re-bases the account's movements and posts the Opening Balance (${AC})`,
+      "handler:not-found-404": "no live account of the Company has the id: 404",
+      "handler:rule-400": "the Opening Balance is already set, or the date is after the account's first movement or in the future: 400 with the rule's message, nothing written",
+    }, adminOnly({
+      "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-account"),
+      "handler:rule-400": noTag("a handler 400", "refuse-opening-balance-already-set"),
+    }, "the same handler's refusals are compared on the admin registration"));
+    bind(`DELETE ${F}/accounts/:accountId`, `scenarios-${mount}-financial-accounts-delete.json`, null, {
+      "handler:2xx": `deleteAccount answers 200 after ONE direct prisma.account.update (isDeleted, isActive false) outside any transaction; its movements and journal stay (${AC})`,
+      "handler:not-found-404": "no live account of the Company has the id, or its Book is not writable by the Company: 404",
+      "handler:association-account-400": "an account on an association's Book: 400 ASSOCIATION_ACCOUNT_NOT_DELETABLE",
+    }, {
+      "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-account"),
+      "handler:association-account-400": {
+        reason: "reachable only while the deployment releases the assoc Module (ENABLED_MODULES), which neither arm does; unreleased, an association's account is not visible and answers the 404 of refuse-an-association-books-account. Held by the real-PostgreSQL test at head",
+      },
+    });
+
+    // ---- payment methods
+    bind(`POST ${F}/payment-methods`, `scenarios-${mount}-financial-payment-methods-post.json`, paymentMethodCreateSchema, {
+      "handler:2xx": `createPaymentMethod answers 201 after ONE direct prisma.paymentMethod.create; no audit row (${PM})`,
+      "handler:duplicate-name-500": "a name a live payment method of the Company has: P2002 on (companyId, name), caught by the catch-all, 500",
+    }, {
+      "handler:duplicate-name-500": { reason: "500 on BOTH arms, which run.ts R1 never calls identical; held by the real-PostgreSQL test at head" },
+    });
+    bind(`PUT ${F}/payment-methods/:methodId`, `scenarios-${mount}-financial-payment-methods-put.json`, paymentMethodUpdateSchema, {
+      "handler:2xx": `updatePaymentMethod answers 200 after ONE direct prisma.paymentMethod.update; no audit row (${PM})`,
+      "handler:not-found-404": "no live payment method of the Company has the id: 404",
+      "handler:duplicate-name-500": "a name another live payment method has: P2002, 500",
+    }, {
+      ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and goes on, never answering the 400 the tag reads: the pinning scenario sends it to a row marked deleted and both arms answer the handler's 404", pinnedBy: "an-array-body-is-read-as-an-empty-body" }, }),
+      ...adminOnly({ "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-method") }, "the same handler's refusals are compared on the admin registration"),
+      "handler:duplicate-name-500": { reason: "500 on BOTH arms, which run.ts R1 never calls identical; held by the real-PostgreSQL test at head" },
+    });
+    bind(`DELETE ${F}/payment-methods/:methodId`, `scenarios-${mount}-financial-payment-methods-delete.json`, null, {
+      "handler:2xx": `deletePaymentMethod answers 200 after ONE direct prisma.paymentMethod.update (isDeleted, isActive false); no audit row (${PM})`,
+      "handler:not-found-404": "no live payment method of the Company has the id: 404",
+    }, adminOnly({ "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-method") }, "the same handler's refusals are compared on the admin registration"));
+
+    // ---- bank deposits (Transfers)
+    bind(`POST ${F}/bank-deposits`, `scenarios-${mount}-financial-bank-deposits-post.json`, bankDepositCreateSchema, {
+      "handler:2xx": `createBankDeposit answers 201 after ONE withCashAndBankTransaction writes the BankDeposit and postTransfer moves both accounts and posts the journal entry (${BD})`,
+      "handler:same-account-400": "the same account on both sides: 400 before anything is read",
+      "handler:destination-not-found-400": "no live, active account of the Company's own Book has the destination id: 400",
+      "handler:source-not-found-400": "the destination is found and no live, active account of the Company's own Book has the source id: 400",
+      "handler:rule-400": "a books rule the posting breaks (a Transfer dated before the Books Start Date): 400, nothing written",
+    }, {
+      "handler:2xx": { reason: "every 2xx names two accounts BY ID in the body, and run.ts resolves ids only in a path (path-params.ts, frozen): held by the golden master's appended step C1 (pin and head, both engines) and the real-PostgreSQL tests at head" },
+      "handler:source-not-found-400": { reason: "reached only after the destination id is found, so it needs a real id in the body (as handler:2xx): held by the real-PostgreSQL test at head" },
+      "handler:rule-400": { reason: "reached only after both ids are found (as handler:2xx): held by the real-PostgreSQL test at head" },
+      ...adminOnly({
+        "handler:same-account-400": noTag("a handler 400", "refuse-the-same-account-twice"),
+        "handler:destination-not-found-400": noTag("a handler 400", "refuse-a-destination-that-is-no-account"),
+      }, "the same handler's refusals are compared on the admin registration"),
+    });
+    bind(`DELETE ${F}/bank-deposits/:depositId`, `scenarios-${mount}-financial-bank-deposits-delete.json`, null, {
+      "handler:2xx": `deleteBankDeposit answers 200 after ONE withCashAndBankTransaction (undoTransfer) reverses both accounts and the journal entry and marks the Transfer deleted (${BD})`,
+      "handler:not-found-404": "no live Transfer of the Company has the id: 404",
+      "handler:rule-400": "a books rule the reversal breaks (the Transfer is dated before the Books Start Date): 400, nothing written",
+    }, adminOnly({
+      "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-transfer"),
+      "handler:rule-400": noTag("a handler 400", "refuse-a-transfer-before-the-books-start"),
+    }, "the same handler's refusals are compared on the admin registration"));
   }
   return out;
 }

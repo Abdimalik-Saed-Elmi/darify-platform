@@ -1,0 +1,4 @@
+Bank Transfer (Salaam)|null|true|false
+Cash|null|true|false
+EVC Plus|Hormuud EVC A|false|false
+M01 Gone|null|false|true

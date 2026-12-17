@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1c7808601f529615a0c4a3bf42d441253036badf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 201 182.143ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts/cmxr6rp230001upj0nv5pz20n 200 33.666ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts 200 23.113ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 409 20.710ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 401 1.354ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 401 3.742ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 401 2.975ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.715ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 401 1.178ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 401 6.328ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 8.708ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 500 3.085ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 42.409ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 12.633ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 12.968ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 11.794ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 5.555ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 12.564ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 14.409ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 10.264ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 403 12.022ms
+[12:00:00 PM] POST /api/v1/manager/financial/accounts 404 15.503ms

@@ -1,0 +1,22 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 652502d22010bb251f3ee591f2a6e01025c2ab32 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 30.770ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 7.858ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 1.991ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.782ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 0.976ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 16.274ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 5.568ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 500 4.130ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 9.750ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 23.205ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 14.477ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 15.933ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 5.457ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 15.583ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 11.670ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 11.793ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 12.448ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 404 22.617ms

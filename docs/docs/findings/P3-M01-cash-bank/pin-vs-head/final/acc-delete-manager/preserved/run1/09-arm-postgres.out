@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1c7808601f529615a0c4a3bf42d441253036badf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/cwwvc971fuphiawgbyy5zgh3l 200 114.209ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts 200 19.841ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/cwwvc971fuphiawgbyy5zgh3l 404 16.788ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 404 16.084ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 0.656ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 2.164ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 1.616ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.924ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 1.721ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 401 7.814ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 5.423ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 500 3.212ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 7.734ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 19.756ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 14.846ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 12.800ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 6.146ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 13.626ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 13.250ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 12.418ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 403 12.572ms
+[12:00:00 PM] DELETE /api/v1/manager/financial/accounts/ccltvd98xjrs81qrq05yy8kh0 404 15.849ms

@@ -1,0 +1,291 @@
+{
+  "tool": "p3-ruled-writes (scripts/p2/write-comparator/ruled-writes.ts over ruled-writes-judge.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "differences": "../m01-final2/judge-plants/differences-no-ruling.json",
+  "entries": 92,
+  "runs": [
+    {
+      "run": 1,
+      "files": [
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-post-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/financial/payment-methods",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-post-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/financial/payment-methods/:methodId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-put-ruled.json"
+        }
+      ],
+      "judgement": {
+        "verdict": "FAIL",
+        "identical": 751,
+        "ownerRuled": 92,
+        "unexplained": [],
+        "stale": [],
+        "changed": [],
+        "noRuling": [
+          {
+            "route": "POST /api/v1/admin/financial/payment-methods",
+            "scenario": "ruling-8-reuse-a-deleted-methods-name",
+            "ruling": ""
+          }
+        ],
+        "identicalInRuledFile": [],
+        "duplicateEntries": []
+      }
+    },
+    {
+      "run": 2,
+      "files": [
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/branches/:branchId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-branches-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-branches-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/buildings",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-buildings-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-buildings-post-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/buildings/:buildingId/units",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-buildings-units-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types/bulk",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-bulk-ruled.json"
+        },
+        {
+          "route": "DELETE /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-delete-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/manager/unit-types",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/manager/unit-types/:unitTypeId",
+          "preserved": "scripts/p2/write-comparator/scenarios-manager-unit-types-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-manager-unit-types-put-ruled.json"
+        },
+        {
+          "route": "POST /api/v1/admin/financial/payment-methods",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-post.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-post-ruled.json"
+        },
+        {
+          "route": "PUT /api/v1/admin/financial/payment-methods/:methodId",
+          "preserved": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-put.json",
+          "ruled": "scripts/p2/write-comparator/scenarios-admin-financial-payment-methods-put-ruled.json"
+        }
+      ],
+      "judgement": {
+        "verdict": "FAIL",
+        "identical": 751,
+        "ownerRuled": 91,
+        "unexplained": [],
+        "stale": [],
+        "changed": [
+          {
+            "route": "PUT /api/v1/admin/financial/payment-methods/:methodId",
+            "scenario": "ruling-8-rename-to-a-deleted-methods-name",
+            "field": "headSha",
+            "recorded": "4c26c92fcc4c4da315196a610041d38e039e4be68e1a2dd7a7851834c708ea4c",
+            "found": "f4d5dacf0d5733429b9716974e5c950c009a4ee0e12abe411399e11c747f44df"
+          }
+        ],
+        "noRuling": [
+          {
+            "route": "POST /api/v1/admin/financial/payment-methods",
+            "scenario": "ruling-8-reuse-a-deleted-methods-name",
+            "ruling": ""
+          }
+        ],
+        "identicalInRuledFile": [],
+        "duplicateEntries": []
+      }
+    }
+  ]
+}

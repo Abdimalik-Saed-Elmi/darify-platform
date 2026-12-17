@@ -1,0 +1,230 @@
+{
+  "tool": "m01-plants",
+  "suite": "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts",
+  "control": {
+    "exit": 0,
+    "report": {
+      "numFailedTests": 0,
+      "numPassedTests": 8,
+      "numTotalTests": 8,
+      "tests": [
+        {
+          "title": "1. POST /accounts: the Account, its Opening Balance movement, its Ledger Account and a balanced journal entry",
+          "status": "passed"
+        },
+        {
+          "title": "2. POST /:accountId/opening-balance: the balance moves, the earlier movement is re-based, the entry posts; a second is refused",
+          "status": "passed"
+        },
+        {
+          "title": "3-4. POST /bank-deposits moves both accounts and posts; DELETE reverses both and the entry, and retires the Transfer",
+          "status": "passed"
+        },
+        {
+          "title": "5. THE RACE: two Transfers into one Account at once - both land, balanceAfter runs in commit order, B is re-run",
+          "status": "passed"
+        },
+        {
+          "title": "6a. payment methods: a live name again is P2002 and 500; a deleted one's name is reusable (owner ruling 8)",
+          "status": "passed"
+        },
+        {
+          "title": "6b. an association's account is refused by name once its Book is visible, and nothing is deleted",
+          "status": "passed"
+        },
+        {
+          "title": "7. #211 PINNED: two DELETEs of one Transfer at once - both pass the live read, both reverse the accounts, the entry is reversed once",
+          "status": "passed"
+        },
+        {
+          "title": "8. a running balance from a noisy sum: MEASURED - PostgreSQL keeps the Account's exact sum, balanceAfter arrives rounded",
+          "status": "passed"
+        }
+      ]
+    },
+    "ok": true
+  },
+  "plants": [
+    {
+      "plant": "balance-set-not-incremented",
+      "rule": "an Account's balance moves by the movement's amount, an increment in the database (planted: the balance SET to the amount)",
+      "file": "src/services/financial/cash-and-bank-posting.service.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "3-4.",
+      "namedTests": [
+        {
+          "title": "3-4. POST /bank-deposits moves both accounts and posts; DELETE reverses both and the entry, and retires the Transfer",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "money-transaction-isolation-lowered",
+      "rule": "a money transaction runs REPEATABLE READ, so a concurrent writer of the same Account conflicts and is re-run (the race's B, attempts 2)",
+      "file": "src/services/financial/cash-and-bank-posting.service.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "5. THE RACE",
+      "namedTests": [
+        {
+          "title": "5. THE RACE: two Transfers into one Account at once - both land, balanceAfter runs in commit order, B is re-run",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "opening-account-outside-the-transaction",
+      "rule": "an Account and its Opening Balance are one transaction (a refused opening leaves no Account)",
+      "file": "src/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "1. POST /accounts",
+      "namedTests": [
+        {
+          "title": "1. POST /accounts: the Account, its Opening Balance movement, its Ledger Account and a balanced journal entry",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "opening-balance-set-twice",
+      "rule": "an Opening Balance is set once",
+      "file": "src/services/financial/cash-and-bank-posting.service.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "2. POST /:accountId/opening-balance",
+      "namedTests": [
+        {
+          "title": "2. POST /:accountId/opening-balance: the balance moves, the earlier movement is re-based, the entry posts; a second is refused",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "earlier-movements-not-rebased",
+      "rule": "setting an Opening Balance re-bases every earlier movement's balanceAfter",
+      "file": "src/services/financial/cash-and-bank-posting.service.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "2. POST /:accountId/opening-balance",
+      "namedTests": [
+        {
+          "title": "2. POST /:accountId/opening-balance: the balance moves, the earlier movement is re-based, the entry posts; a second is refused",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "transfer-row-outside-the-transaction",
+      "rule": "a Transfer, both movements and its journal entry are one transaction (a refused Transfer leaves no BankDeposit)",
+      "file": "src/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "3-4.",
+      "namedTests": [
+        {
+          "title": "3-4. POST /bank-deposits moves both accounts and posts; DELETE reverses both and the entry, and retires the Transfer",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "transfer-delete-not-reversed",
+      "rule": "deleting a Transfer reverses both accounts and its journal entry",
+      "file": "src/areas/books/cash-and-bank/infrastructure/service.cash-and-bank-books.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "3-4.",
+      "namedTests": [
+        {
+          "title": "3-4. POST /bank-deposits moves both accounts and posts; DELETE reverses both and the entry, and retires the Transfer",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "source-account-refusal-skipped",
+      "rule": "a Transfer whose source is no live account of the Company's own Book answers its own 400 (\"Source Cash & Bank Account not found\") before any write - planted: the controller's check skipped; postCashAndBank is a second guard and still refuses, so the money rule itself is NOT broken by this plant, only the answer",
+      "file": "src/areas/books/cash-and-bank/presentation/cash-and-bank.controller.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "3-4.",
+      "namedTests": [
+        {
+          "title": "3-4. POST /bank-deposits moves both accounts and posts; DELETE reverses both and the entry, and retires the Transfer",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "association-account-deletable",
+      "rule": "an association's account is never deleted",
+      "file": "src/areas/books/cash-and-bank/presentation/cash-and-bank.controller.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "6b.",
+      "namedTests": [
+        {
+          "title": "6b. an association's account is refused by name once its Book is visible, and nothing is deleted",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "test-schema-keeps-full-name-index",
+      "rule": "TEST SETUP, not product code: the scratch schema mirrors migrations-postgres/0002 (the payment-method name index is the partial live one); ruling 8 itself is proven against Express by the two ruled comparator scenarios",
+      "file": "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "6a.",
+      "namedTests": [
+        {
+          "title": "6a. payment methods: a live name again is P2002 and 500; a deleted one's name is reusable (owner ruling 8)",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    }
+  ],
+  "allRedAndLanded": true
+}

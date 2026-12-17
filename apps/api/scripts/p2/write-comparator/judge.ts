@@ -15,13 +15,15 @@
  *   R3 IDS-BY-NATURAL-KEY       A fixture row is named by its MongoDB _id on both arms (PostgreSQL
  *      carries it in legacy_id). A row the run created is named by its model's declared NATURAL KEY,
  *      never by creation order, and that name replaces the raw id everywhere it appears: in columns,
- *      in response bodies, and inside Json columns (the AuditLog's newData / oldData images).
+ *      in response bodies, and inside Json columns (the AuditLog's newData / oldData images) - and, #205, as a
+ *      colon-separated SEGMENT of a string (the books' postingKey and uniqueKey embed the ids they key on).
  *   R4 DB-CLOCK                 A column whose value the database side produces (@default(now()) or
  *      @updatedAt, read from BOTH generated clients' DMMF) is masked BY THIS NAMED RULE and no other:
  *      the instant is replaced by a token naming every (row, column) that holds that same instant, so
  *      "createdAt equals updatedAt" and "the audit image carries the row's own createdAt" are still
  *      compared; and every masked instant must lie inside the scenario's measured wall-clock window plus
- *      DB_CLOCK_TOLERANCE_MS, so a value a frozen Node clock (or anything else) produced is caught.
+ *      DB_CLOCK_TOLERANCE_MS, so a value a frozen Node clock (or anything else) produced is caught - bar (#205) an
+ *      instant a request of the scenario SENT, held identically by both arms on the same row (sentInstants).
  *   R5 SCOPE                    A change to any model outside the write's declared set is a failure by
  *      model name, on either arm.
  *   R6 TRANSLATION-ADDED        Columns PostgreSQL has and MongoDB never had are not compared ONLY when
@@ -78,7 +80,7 @@ export const HEADERS_NOT_COMPARED: Record<string, string> = {
   "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants",
 };
 
-export type ScenarioRequestSpec = { expect: { status: number; code?: string; reason?: string } };
+export type ScenarioRequestSpec = { expect: { status: number; code?: string; reason?: string }; body?: unknown };
 export type ScenarioSpec = {
   name: string;
   covers: string[];
@@ -122,9 +124,23 @@ function sortDeep(v: unknown): unknown {
 }
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
-/** Replace every string that is a known id (or a masked instant) with its name, deeply. */
+/**
+ * Replace every string that is a known id (or a masked instant) with its name, deeply. #205 (R3, embedded ids): a
+ * string that is not itself an id but is made of colon-separated segments, one or more of which IS a known id, has
+ * each such segment replaced by its name - the books' keys are built that way (JournalEntry.postingKey
+ * `<companyId>:TRANSFER:<depositId>`, `...:reversal:<entryId>`; LedgerAccount.uniqueKey `<companyId>:cash:<accountId>`).
+ * Naming, not masking: a segment naming the wrong row still names a different row, and an unknown segment is kept raw.
+ */
 export function canon(v: unknown, ids: IdNames, clocks: Map<string, string> = new Map()): unknown {
-  if (typeof v === "string") return ids.get(v) ?? clocks.get(v) ?? v;
+  if (typeof v === "string") {
+    const whole = ids.get(v) ?? clocks.get(v);
+    if (whole !== undefined) return whole;
+    if (v.includes(":")) {
+      const parts = v.split(":");
+      if (parts.some((p) => ids.has(p))) return parts.map((p) => ids.get(p) ?? p).join(":");
+    }
+    return v;
+  }
   if (Array.isArray(v)) return v.map((x) => canon(x, ids, clocks));
   if (v && typeof v === "object") {
     return Object.fromEntries(
@@ -163,7 +179,8 @@ export function nameNewRows(
       const keys = naturalKeys[model];
       if (!keys || !keys.length) continue;
       const values = keys.map((k) => (row[k] === undefined ? null : row[k]));
-      if (values.some((v) => typeof v === "string" && rawNewIds.has(v) && !ids.has(v))) continue;
+      const unnamedNew = (x: string) => rawNewIds.has(x) && !ids.has(x);
+      if (values.some((v) => typeof v === "string" && (unnamedNew(v) || (v.includes(":") && v.split(":").some(unnamedNew))))) continue;
       const key = `${model}{${keys.map((k, j) => `${k}=${stableJson(canon(values[j], ids))}`).join(",")}}`;
       ready.push({ model, row, key });
       pending.splice(i, 1);
@@ -224,6 +241,28 @@ export function clockTokens(delta: ArmDelta, shapes: Record<string, ModelShape>,
  */
 export const DB_CLOCK_TOLERANCE_MS = 2_000;
 
+/**
+ * #205: the instants the scenario's own requests SENT - every string leaf of every request body that is an ISO day
+ * (`2026-09-01`) or an ISO instant, as ms since epoch. A clock column the app writes FROM the client's value (the
+ * books' Opening Balance movement: `createdAt: openingDate`, cash-and-bank-posting.service.ts) holds one of these,
+ * not a clock reading. R4 lets such an instant stand outside the window ONLY when both arms hold that same instant on
+ * the same named row and column; a Node clock (frozen or not) is never a value a request sent, so it is still caught.
+ */
+export function sentInstants(spec: ScenarioSpec): Set<number> {
+  const out = new Set<number>();
+  const walk = (v: unknown) => {
+    if (typeof v === "string") {
+      if (/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/.test(v)) {
+        const t = Date.parse(v);
+        if (!Number.isNaN(t)) out.add(t);
+      }
+    } else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  for (const r of spec.requests) walk(r.body);
+  return out;
+}
+
 // ---- the comparison ---------------------------------------------------------------------------------
 
 const is5xx = (s: number) => s >= 500;
@@ -273,11 +312,14 @@ export function judgeScenario(
     postgres: clockTokens(obs.postgres.delta, shapes, ids.postgres),
   };
 
-  // R4: every instant the write produced lies inside the scenario's window.
+  // R4: every instant the write produced lies inside the scenario's window - bar one the request itself sent (#205).
+  const sent = sentInstants(spec);
   for (const arm of ARMS) {
     const { from, to } = obs[arm].window;
+    const other = arm === "mongo" ? clocks.postgres.instants : clocks.mongo.instants;
     for (const { where, iso } of clocks[arm].instants) {
       const t = Date.parse(iso);
+      if (!Number.isNaN(t) && sent.has(t) && other.some((o) => o.where === where && o.iso === iso)) continue;
       if (Number.isNaN(t) || t < from - DB_CLOCK_TOLERANCE_MS || t > to + DB_CLOCK_TOLERANCE_MS) {
         differences.push({
           where: `row ${where}`,

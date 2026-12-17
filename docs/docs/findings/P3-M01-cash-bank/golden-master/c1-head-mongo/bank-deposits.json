@@ -1,0 +1,92 @@
+{
+  "body": {
+    "data": [
+      {
+        "amount": 400.25,
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#4",
+        "depositedAt": "2025-03-12T00:00:00.000Z",
+        "fromAccount": {
+          "id": "Account#4",
+          "name": "EVC Plus"
+        },
+        "fromAccountId": "Account#4",
+        "id": "BankDeposit#5",
+        "isDeleted": false,
+        "notes": null,
+        "referenceNumber": "C1-DEP-0002",
+        "toAccount": {
+          "id": "Account#1",
+          "name": "Salaam Bank"
+        },
+        "toAccountId": "Account#1",
+        "updatedAt": "t#4"
+      },
+      {
+        "amount": 800,
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#3",
+        "depositedAt": "2025-02-20T09:00:00.000Z",
+        "fromAccount": {
+          "id": "Account#3",
+          "name": "Cash box"
+        },
+        "fromAccountId": "Account#3",
+        "id": "BankDeposit#3",
+        "isDeleted": false,
+        "notes": null,
+        "referenceNumber": "DEP-0003",
+        "toAccount": {
+          "id": "Account#2",
+          "name": "Premier Bank"
+        },
+        "toAccountId": "Account#2",
+        "updatedAt": "t#3"
+      },
+      {
+        "amount": 1500,
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#2",
+        "depositedAt": "2025-01-20T09:00:00.000Z",
+        "fromAccount": {
+          "id": "Account#4",
+          "name": "EVC Plus"
+        },
+        "fromAccountId": "Account#4",
+        "id": "BankDeposit#2",
+        "isDeleted": false,
+        "notes": null,
+        "referenceNumber": "DEP-0002",
+        "toAccount": {
+          "id": "Account#1",
+          "name": "Salaam Bank"
+        },
+        "toAccountId": "Account#1",
+        "updatedAt": "t#2"
+      },
+      {
+        "amount": 1000,
+        "companyId": "books_repost_guards#1",
+        "createdAt": "t#1",
+        "depositedAt": "2024-12-20T09:00:00.000Z",
+        "fromAccount": {
+          "id": "Account#3",
+          "name": "Cash box"
+        },
+        "fromAccountId": "Account#3",
+        "id": "BankDeposit#1",
+        "isDeleted": false,
+        "notes": null,
+        "referenceNumber": "DEP-0001",
+        "toAccount": {
+          "id": "Account#1",
+          "name": "Salaam Bank"
+        },
+        "toAccountId": "Account#1",
+        "updatedAt": "t#1"
+      }
+    ],
+    "success": true
+  },
+  "status": 200
+}

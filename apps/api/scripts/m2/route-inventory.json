@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-17T14:26:34.388Z",
+  "takenAt": "2026-12-17T18:17:19.718Z",
   "totals": {
-    "registrations": 851,
+    "registrations": 833,
     "byMethod": {
       "GET": 452,
-      "POST": 253,
-      "PUT": 75,
-      "DELETE": 53,
+      "POST": 245,
+      "PUT": 71,
+      "DELETE": 47,
       "PATCH": 18
     },
     "reads": 452,
-    "writes": 399,
+    "writes": 381,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1075,10 +1075,7 @@
     "DELETE /api/v1/admin/expenses/:expenseId",
     "DELETE /api/v1/admin/expenses/:expenseId/permanent",
     "DELETE /api/v1/admin/expenses/categories/:categoryId",
-    "DELETE /api/v1/admin/financial/accounts/:accountId",
-    "DELETE /api/v1/admin/financial/bank-deposits/:depositId",
     "DELETE /api/v1/admin/financial/invoices/:invoiceId",
-    "DELETE /api/v1/admin/financial/payment-methods/:methodId",
     "DELETE /api/v1/admin/financial/payments/:paymentId",
     "DELETE /api/v1/admin/financial/utility-charges/:chargeId",
     "DELETE /api/v1/admin/hrm/advances/:advanceId",
@@ -1108,10 +1105,7 @@
     "DELETE /api/v1/manager/expenses/:expenseId",
     "DELETE /api/v1/manager/expenses/:expenseId/permanent",
     "DELETE /api/v1/manager/expenses/categories/:categoryId",
-    "DELETE /api/v1/manager/financial/accounts/:accountId",
-    "DELETE /api/v1/manager/financial/bank-deposits/:depositId",
     "DELETE /api/v1/manager/financial/invoices/:invoiceId",
-    "DELETE /api/v1/manager/financial/payment-methods/:methodId",
     "DELETE /api/v1/manager/financial/payments/:paymentId",
     "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
     "DELETE /api/v1/manager/inventory/items/:itemId",
@@ -1175,9 +1169,6 @@
     "POST /api/v1/admin/expenses",
     "POST /api/v1/admin/expenses/:expenseId/cancel",
     "POST /api/v1/admin/expenses/categories",
-    "POST /api/v1/admin/financial/accounts",
-    "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
-    "POST /api/v1/admin/financial/bank-deposits",
     "POST /api/v1/admin/financial/invoices",
     "POST /api/v1/admin/financial/invoices/:invoiceId/cancel",
     "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
@@ -1192,7 +1183,6 @@
     "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/payments",
     "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/send",
     "POST /api/v1/admin/financial/owner-invoices/generate",
-    "POST /api/v1/admin/financial/payment-methods",
     "POST /api/v1/admin/financial/payments",
     "POST /api/v1/admin/financial/payments/:paymentId/cancel",
     "POST /api/v1/admin/financial/payments/:paymentId/refund-waafi",
@@ -1322,9 +1312,6 @@
     "POST /api/v1/manager/expenses",
     "POST /api/v1/manager/expenses/:expenseId/cancel",
     "POST /api/v1/manager/expenses/categories",
-    "POST /api/v1/manager/financial/accounts",
-    "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
-    "POST /api/v1/manager/financial/bank-deposits",
     "POST /api/v1/manager/financial/invoices",
     "POST /api/v1/manager/financial/invoices/:invoiceId/cancel",
     "POST /api/v1/manager/financial/invoices/:invoiceId/pay-waafi",
@@ -1339,7 +1326,6 @@
     "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/payments",
     "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/send",
     "POST /api/v1/manager/financial/owner-invoices/generate",
-    "POST /api/v1/manager/financial/payment-methods",
     "POST /api/v1/manager/financial/payments",
     "POST /api/v1/manager/financial/payments/:paymentId/cancel",
     "POST /api/v1/manager/financial/payments/:paymentId/refund-waafi",
@@ -1400,9 +1386,7 @@
     "PUT /api/v1/admin/branches/:branchId/users/:userId",
     "PUT /api/v1/admin/expenses/:expenseId",
     "PUT /api/v1/admin/expenses/categories/:categoryId",
-    "PUT /api/v1/admin/financial/accounts/:accountId",
     "PUT /api/v1/admin/financial/invoices/:invoiceId",
-    "PUT /api/v1/admin/financial/payment-methods/:methodId",
     "PUT /api/v1/admin/hrm/allowances/:allowanceId",
     "PUT /api/v1/admin/hrm/deductions/:deductionId",
     "PUT /api/v1/admin/hrm/designations/:designationId",
@@ -1448,9 +1432,7 @@
     "PUT /api/v1/global/user/update/:id",
     "PUT /api/v1/manager/expenses/:expenseId",
     "PUT /api/v1/manager/expenses/categories/:categoryId",
-    "PUT /api/v1/manager/financial/accounts/:accountId",
     "PUT /api/v1/manager/financial/invoices/:invoiceId",
-    "PUT /api/v1/manager/financial/payment-methods/:methodId",
     "PUT /api/v1/manager/inventory/items/:itemId",
     "PUT /api/v1/manager/lease-tenants/:leaseTenantId",
     "PUT /api/v1/manager/leases/:leaseId",
@@ -1684,6 +1666,71 @@
     },
     {
       "route": "POST /api/v1/admin/facilities/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/accounts",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/accounts",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/bank-deposits",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/bank-deposits",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/financial/bank-deposits/:depositId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/payment-methods",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/payment-methods",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/financial/payment-methods/:methodId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/admin/financial/payment-methods/:methodId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },
@@ -2224,6 +2271,71 @@
     },
     {
       "route": "POST /api/v1/manager/facilities/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/accounts",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/accounts",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/financial/accounts/:accountId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/bank-deposits",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/bank-deposits",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/financial/bank-deposits/:depositId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/payment-methods",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/payment-methods",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/financial/payment-methods/:methodId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/manager/financial/payment-methods/:methodId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
     },

@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m01 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 652502d22010bb251f3ee591f2a6e01025c2ab32 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4972
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c0hp36q0gyglv86x2u5uy36a8 200 249.667ms
+[12:00:00 PM] GET /api/v1/admin/financial/bank-deposits 200 33.127ms
+[12:00:00 PM] GET /api/v1/admin/financial/accounts 200 14.403ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c0hp36q0gyglv86x2u5uy36a8 404 20.606ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c0hp36q0gyglv86x2u5uy36a8 404 16.146ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 400 35.057ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 0.669ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 1.489ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 4.247ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.835ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 0.872ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 401 61.810ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 7.639ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 500 4.058ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 11.056ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 12.326ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 12.455ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 6.250ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 15.944ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 13.926ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 10.273ms
+[12:00:00 PM] DELETE /api/v1/admin/financial/bank-deposits/c9ick8u9wz8bt7qwrpstnhbj1 403 10.912ms

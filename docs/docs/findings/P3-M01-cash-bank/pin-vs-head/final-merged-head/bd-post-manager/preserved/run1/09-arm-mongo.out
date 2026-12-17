@@ -1,0 +1,22 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 24.968ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 4.750ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 1.906ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.425ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 0.805ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 401 7.868ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 4.854ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 500 2.514ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 10.971ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 30.414ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 16.864ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 17.344ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 6.073ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 28.599ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 12.045ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 15.469ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 403 13.998ms
+[12:00:00 PM] POST /api/v1/manager/financial/bank-deposits 404 18.442ms

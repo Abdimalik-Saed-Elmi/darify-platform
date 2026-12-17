@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27820 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ac54b6bfced79764f60c1370abc38c060ff4c038 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4971
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e16 200 58.890ms
+[12:00:00 PM] GET /api/v1/manager/financial/accounts/6afd5936cb73743928a01e16 200 28.189ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e16 400 19.316ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 0.661ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 1.775ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 1.742ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.731ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 0.922ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 401 5.591ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 4.903ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 500 4.620ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 10.276ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 65.546ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 21.183ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 14.240ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 6.394ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 12.072ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 21.648ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 14.034ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 403 11.420ms
+[12:00:00 PM] PUT /api/v1/manager/financial/accounts/6afd5936cb73743928a01e13 404 13.987ms
