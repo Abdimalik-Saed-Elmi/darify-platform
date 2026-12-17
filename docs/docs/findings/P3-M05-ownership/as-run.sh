@@ -74,15 +74,16 @@ translate_refs() { # dir
     pg "UPDATE core_unit_events e SET summary = jsonb_set(e.summary, '{facts,state,ownerUserId}', to_jsonb(u.id)) FROM \"user\" u WHERE e.source_kind = 'OWNERSHIP' AND e.summary #>> '{facts,state,ownerUserId}' = u.legacy_id RETURNING e.id" | wc -l | sed 's/^/summary ownerUserId: /'
   } > "$1/pg-refs-translated.txt" 2>&1
 }
-# THE LETTING GUARD, CLEARED ON THE MONGODB ARM BEFORE EVERY RE-LOAD (head run at 371e15a2, fee-put-admin run 2 FAIL):
-# pm_unit_letting_guards is not in model-set.txt, so the lane's re-load (fixture-lane.ts) never touches it on MongoDB,
-# while the PostgreSQL load starts every table empty. Run 1's guards survived into run 2 on MongoDB only - and a guard's
-# _id IS its Unit's id, so run.ts named that id `UnitLettingGuard:<id>` on MongoDB and `Unit:<id>` on PostgreSQL, and the
-# claim was an update on one arm and an insert on the other. The fixture holds no guard, so both arms start each run
-# with none. Count per re-load in <run>/mongo-guards-cleared.txt.
+# THE LETTING GUARD, CLEARED ON BOTH ARMS BEFORE EVERY RE-LOAD. pm_unit_letting_guards is not in model-set.txt, so the
+# lane's re-load (fixture-lane.ts) touches it on NEITHER arm: run 1's guards survive into run 2. Head run at 371e15a2:
+# fee-put-admin run 2 FAIL - a MongoDB guard's _id IS its Unit's id, so run.ts, building its fixture names from the
+# documents present, named that id `UnitLettingGuard:<id>` on MongoDB and `Unit:<id>` on PostgreSQL. Head run at
+# 8e3807a4 (MongoDB cleared only): run 2 CANNOT ANSWER, "UnitLettingGuard has 0 documents and 4 rows". The fixture holds
+# no guard, so both arms start each run with none. Counts per re-load in <run>/guards-cleared.txt.
 clear_guards() { # dir
-  (cd "$PIN/apps/api" && node -e 'const { MongoClient } = require("mongodb"); (async () => { const c = await MongoClient.connect(process.argv[1]); const r = await c.db().collection("pm_unit_letting_guards").deleteMany({}); console.log("pm_unit_letting_guards removed: " + r.deletedCount); await c.close(); })().catch((e) => { console.error(e); process.exit(2); });' "$P2_MONGO_URL") > "$1/mongo-guards-cleared.txt" 2>&1 \
-    || { say "could not clear pm_unit_letting_guards on the MongoDB arm (see $1/mongo-guards-cleared.txt)"; exit 2; }
+  { (cd "$PIN/apps/api" && node -e 'const { MongoClient } = require("mongodb"); (async () => { const c = await MongoClient.connect(process.argv[1]); const r = await c.db().collection("pm_unit_letting_guards").deleteMany({}); console.log("mongodb pm_unit_letting_guards removed: " + r.deletedCount); await c.close(); })().catch((e) => { console.error(e); process.exit(2); });' "$P2_MONGO_URL") \
+      && ids="$(docker exec sukaan-pg psql -U sukaan -d "$P2_PG_DB" -v ON_ERROR_STOP=1 -tAc "DELETE FROM pm_unit_letting_guards RETURNING id")" && echo "postgresql pm_unit_letting_guards removed: $(printf '%s' "$ids" | grep -c .)"
+  } > "$1/guards-cleared.txt" 2>&1 || { say "could not clear pm_unit_letting_guards (see $1/guards-cleared.txt)"; exit 2; }
 }
 
 start_arm() { # label port api-dir
