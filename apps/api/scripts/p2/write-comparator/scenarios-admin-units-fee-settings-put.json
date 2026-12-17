@@ -70,11 +70,9 @@
   },
   "scenarios": [
     {
-      "name": "set-fee-terms",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner (no read-back: a scenario ends with its own route's request; the table delta is compared row by row)",
+      "name": "set-fee-terms-then-the-audit-write-fails",
+      "covers": [],
+      "why": "a percentage Service Fee and two named fees on the Unit's open Mandate, in the money runner (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -111,16 +109,15 @@
             ]
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "set-a-fixed-fee",
-      "covers": [
-        "handler:2xx"
-      ],
+      "name": "set-a-fixed-fee-then-the-audit-write-fails",
+      "covers": [],
       "requests": [
         {
           "actor": "admin",
@@ -145,17 +142,17 @@
             "serviceFeeValue": 25
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create",
+      "why": "set-a-fixed-fee - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared"
     },
     {
-      "name": "set-the-defaults",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "every field defaults: PERCENTAGE 0, no named fees",
+      "name": "set-the-defaults-then-the-audit-write-fails",
+      "covers": [],
+      "why": "every field defaults: PERCENTAGE 0, no named fees - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -177,17 +174,16 @@
           },
           "body": {},
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "numbers-as-strings",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "z.coerce: stored as numbers on both arms",
+      "name": "numbers-as-strings-then-the-audit-write-fails",
+      "covers": [],
+      "why": "z.coerce: stored as numbers on both arms - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -218,17 +214,16 @@
             ]
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "sub-cent-values",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "loose money input stays as it is in Phase 3 (batch 1 ruling 4)",
+      "name": "sub-cent-values-then-the-audit-write-fails",
+      "covers": [],
+      "why": "loose money input stays as it is in Phase 3 (batch 1 ruling 4) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -260,17 +255,16 @@
             ]
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "percentage-of-exactly-100",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "the boundary PostgreSQL's CHECK allows (0..100)",
+      "name": "percentage-of-exactly-100-then-the-audit-write-fails",
+      "covers": [],
+      "why": "the boundary PostgreSQL's CHECK allows (0..100) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -295,17 +289,16 @@
             "serviceFeeValue": 100
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "replace-and-clear-the-named-fees",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "the terms set by the first scenario, lowered and the named fees cleared (a write that lowers a charge is never refused)",
+      "name": "replace-and-clear-the-named-fees-then-the-audit-write-fails",
+      "covers": [],
+      "why": "the terms set by the first scenario, lowered and the named fees cleared (a write that lowers a charge is never refused) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -331,17 +324,16 @@
             "additionalFees": []
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
-      "name": "fees-on-a-unit-with-no-owner",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "the Company's own Unit (no Ownership; its open Mandate is the backfill's, BACKFILL_ASSUMED): the terms are written on it",
+      "name": "fees-on-a-unit-with-no-owner-then-the-audit-write-fails",
+      "covers": [],
+      "why": "the Company's own Unit (no Ownership; its open Mandate is the backfill's, BACKFILL_ASSUMED): the terms are written on it - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -366,10 +358,11 @@
             "serviceFeeValue": 10
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-a-fee-named-twice",
@@ -919,9 +912,9 @@
       ]
     },
     {
-      "name": "an-array-body-is-read-as-an-empty-body",
+      "name": "an-array-body-is-read-as-an-empty-body-then-the-audit-write-fails",
       "covers": [],
-      "why": "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the write answers its 2xx with the defaults",
+      "why": "pins validation:body:not-an-object (bindings.ts): every field is optional, so the array is read as {} and the write answers its 2xx with the defaults - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -945,10 +938,11 @@
             "x"
           ],
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-serviceFeeType-wrong-type",

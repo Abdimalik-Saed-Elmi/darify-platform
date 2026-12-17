@@ -72,7 +72,7 @@
     {
       "name": "delete-an-ownership-then-the-audit-write-fails",
       "covers": [],
-      "why": "the active Ownership soft-deleted: its Mandate closes and freezes the fee terms, the Unit Event is marked; read back; deleting it again answers 404 - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared",
+      "why": "the active Ownership soft-deleted: its Mandate closes and freezes the fee terms, the Unit Event is marked; read back; deleting it again answers 404 - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -166,61 +166,9 @@
       "fault": "AuditLog.create"
     },
     {
-      "name": "delete-a-closed-ownership-then-the-audit-write-fails",
-      "covers": [],
-      "why": "an Ownership made inactive by a setup edit, then deleted - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared",
-      "setup": [
-        {
-          "model": "Ownership",
-          "where": {
-            "createdAt": "2026-11-18T07:52:23.548Z"
-          },
-          "set": {
-            "isActive": false
-          }
-        }
-      ],
-      "requests": [
-        {
-          "actor": "admin",
-          "method": "DELETE",
-          "path": "/api/v1/admin/ownerships/:ownershipId",
-          "params": {
-            "ownershipId": {
-              "model": "Ownership",
-              "where": {
-                "unitId": {
-                  "model": "Unit",
-                  "where": {
-                    "buildingId": {
-                      "model": "Building",
-                      "where": {
-                        "name": "Hodan Towers"
-                      }
-                    },
-                    "unitNumber": "302"
-                  }
-                },
-                "ownerId": {
-                  "model": "User",
-                  "where": {
-                    "email": "abdirahman.owner@hamarhomes.test"
-                  }
-                }
-              }
-            }
-          },
-          "expect": {
-            "status": 500
-          }
-        }
-      ],
-      "fault": "AuditLog.create"
-    },
-    {
       "name": "delete-on-a-let-unit-then-the-audit-write-fails",
       "covers": [],
-      "why": "Fadumo's Ownership of Hodan Towers 401: the Mandate closes with her 8% frozen - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared",
+      "why": "Fadumo's Ownership of Hodan Towers 401: the Mandate closes with her 8% frozen - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",

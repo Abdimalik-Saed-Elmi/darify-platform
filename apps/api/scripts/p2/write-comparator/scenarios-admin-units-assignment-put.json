@@ -70,11 +70,9 @@
   },
   "scenarios": [
     {
-      "name": "clear-an-assignment",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "{ clear: true }: the Unit's active Ownership ends today and its Mandate closes, the fee terms frozen (no read-back: a scenario ends with its own route's request; the table delta is compared row by row)",
+      "name": "clear-an-assignment-then-the-audit-write-fails",
+      "covers": [],
+      "why": "{ clear: true }: the Unit's active Ownership ends today and its Mandate closes, the fee terms frozen (no read-back: a scenario ends with its own route's request; the table delta is compared row by row) - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -98,17 +96,18 @@
             "clear": true
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "clear-a-unit-with-no-owner",
       "covers": [
         "handler:2xx"
       ],
-      "why": "the Company's own Unit: nothing to end",
+      "why": "the Company's own Unit: nothing to end, so no audit row is written (UnitAssignmentController.ts audits only an ended Ownership): compared as a plain 2xx",
       "requests": [
         {
           "actor": "admin",
@@ -138,11 +137,9 @@
       ]
     },
     {
-      "name": "clear-wins-over-the-rest",
-      "covers": [
-        "handler:2xx"
-      ],
-      "why": "clear: true is read before the schema: the other fields are never looked at",
+      "name": "clear-wins-over-the-rest-then-the-audit-write-fails",
+      "covers": [],
+      "why": "clear: true is read before the schema: the other fields are never looked at - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared",
       "requests": [
         {
           "actor": "admin",
@@ -168,10 +165,11 @@
             "startDate": {}
           },
           "expect": {
-            "status": 200
+            "status": 500
           }
         }
-      ]
+      ],
+      "fault": "AuditLog.create"
     },
     {
       "name": "refuse-an-owner-of-no-row",

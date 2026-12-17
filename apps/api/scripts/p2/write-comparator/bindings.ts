@@ -1785,8 +1785,8 @@ function ownershipBindings(): Record<string, Binding> {
     });
 
     // ---- O2 change an Ownership
-    const auditText = (sentence: string): Exclusion => ({
-      reason: `the 2xx: its AuditLog's description is the sentence \`${sentence} <the Ownership's id>\` (OwnershipController.ts), and R3 (judge.ts, frozen) names an id only as a whole value, never inside text, so the two arms' descriptions differ by design; every row the 2xx writes BEFORE that audit (Ownership, Mandate, fee row, Unit, RentalProfile, Unit Events) is compared here by the scenarios \`<name>-then-the-audit-write-fails\` (a declared fault at AuditLog.create; createAuditLog rethrows, so they answer 500); the 2xx itself is held by ownership-writes.postgres.test.ts and the golden master's appended step (O1)`,
+    const auditText = (sentence: string, file = "OwnershipController.ts", whose = "the Ownership's id", gm = " and the golden master's appended step (O1)"): Exclusion => ({
+      reason: `the 2xx: its AuditLog's description is the sentence \`${sentence} <${whose}>\` (${file}), and R3 (judge.ts, frozen) names an id only as a whole value, never inside text, so the two arms' descriptions differ by design; every row the 2xx writes BEFORE that audit (Ownership, Mandate, fee row, letting guard, Unit, RentalProfile, Unit Events, as the write reaches them) is compared here by the scenarios \`<name>-then-the-audit-write-fails\` (a declared fault at AuditLog.create; createAuditLog rethrows, so they answer 500); the 2xx itself is held by ownership-writes.postgres.test.ts at head${gm}`,
     });
     bind(`PUT ${P}/ownerships/:ownershipId`, `scenarios-${mount}-ownerships-put.json`, ownershipUpdateSchema, {
       "handler:2xx": `updateOwnership answers 200 after ONE transaction (changeOwnership: the Unit Event, and the Mandate follows the change), then syncUnitOccupancy OUTSIDE it, then the audit row (${OC})`,
@@ -1818,6 +1818,7 @@ function ownershipBindings(): Record<string, Binding> {
       "handler:one-active-mandate-409": "OneActiveMandateError: 409",
     }, {
       "handler:assign-2xx": BODY_ID("the Owner (ownerId)"),
+      "handler:2xx": auditText("Cleared unit assignment for unit", "UnitAssignmentController.ts", "the Unit's id", ""),
       "handler:one-active-mandate-409": MANDATE_RACE,
       ...adminOnly({
         "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit"),
@@ -1832,6 +1833,7 @@ function ownershipBindings(): Record<string, Binding> {
       "handler:owner-occupied-400": "the Unit has an active Ownership and its derived occupancy is OWNER_OCCUPIED: 400 'Fee settings apply to Rental units only'",
       "handler:not-in-pm-409": "a write that raises a charge on a Unit outside Property Management (Brief 20): 409 UNIT_NOT_IN_PROPERTY_MANAGEMENT",
     }, {
+      "handler:2xx": auditText("Updated fee settings for unit", "UnitFeeSettingsController.ts", "the Unit's id", ""),
       ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional with a default and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and writes the defaults - on both arms", pinnedBy: "an-array-body-is-read-as-an-empty-body" } }),
       "handler:owner-occupied-400": { reason: "the occupancy is derived from the Unit's active Lease (an OWNER occupant), and the fixture holds no owner-occupied Lease; a setup edit can set a field but not make the Lease the derivation reads: held by the real-PostgreSQL test at head" },
       "handler:not-in-pm-409": { reason: "the refusal needs a Unit of a Building with a Property Management period whose Unit holds no role in force today, and a write that RAISES a charge on it; the scenarios write only to Hodan Towers, Bakara Plaza and Waberi Heights, which hold no period (the control of unitIdsOutsidePm: every Unit is in): held by src/areas/pm/mandate/unit-fee-settings.b20.test.ts at both refs" },

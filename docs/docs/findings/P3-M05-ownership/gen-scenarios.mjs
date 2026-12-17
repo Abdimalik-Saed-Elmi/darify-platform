@@ -137,23 +137,26 @@ function validation(make, valid, fields, emptyStatus) {
 }
 
 const files = [];
-// THE 2xx AUDIT ROW NAMES AN OWNERSHIP ID INSIDE ITS TEXT. PUT and DELETE /ownerships/:ownershipId end with createAuditLog,
-// whose description embeds the Ownership's id ("Updated ownership <id>", "Deleted ownership <id>",
-// OwnershipController.ts), an ObjectId on one arm and a cuid on the other; R3 (judge.ts, frozen) names an id only as a
-// whole value, so the two descriptions differ by design (dry run at e1eee04d, own-delete-admin). So, as P2-16's tenants
-// (#203/#206), each 2xx is sent as `<name>-then-the-audit-write-fails`: a declared fault at AuditLog.create on both arms.
-// createAuditLog (src/lib/audit-log-writer.ts) logs AND RETHROWS, and the write runs outside any transaction with the
-// audit, so the route answers 500 after every row it writes BEFORE the audit - Ownership, Mandate, fee row, Unit, its
-// RentalProfile, Unit Events - and those rows are compared; covers is empty and handler:2xx is excluded in bindings.ts
-// (the 2xx itself is held by ownership-writes.postgres.test.ts and the golden master's step 07, O1).
-// The assignment and fee-settings writes embed only the UNIT's id, which the load keeps on both arms (a fixture Unit is
-// named by its MongoDB id on PostgreSQL too; own-post's "Created ownership for unit <id>" passed at 20ee38d3), so they
-// are compared as plain 2xx (dry run at 20ee38d3: under the fault they answered 500, the audit write is not caught).
-const AUDIT_ID_IN_TEXT = /-(ownerships-put|ownerships-delete)\.json$/;
-const AUDIT_NOTE = " - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds the Ownership's id): 500 after every row written before the audit, which are compared";
+// THE 2xx AUDIT ROW NAMES AN ID INSIDE ITS TEXT. Four writes end with createAuditLog, whose description embeds the
+// Ownership's or the Unit's id ("Updated ownership <id>", "Deleted ownership <id>", OwnershipController.ts; "Cleared unit
+// assignment for unit <id>", UnitAssignmentController.ts; "Updated fee settings for unit <id>", UnitFeeSettingsController.ts),
+// an ObjectId on one arm and a cuid on the other (the load gives every row, Units included, a new id; legacy_id keeps the
+// old); R3 (judge.ts, frozen) names an id only as a whole value, so the two descriptions differ by design (dry runs at
+// e1eee04d and 113a4060). So, as P2-16's tenants (#203/#206), each 2xx is sent as `<name>-then-the-audit-write-fails`: a
+// declared fault at AuditLog.create on both arms. createAuditLog (src/lib/audit-log-writer.ts) logs AND RETHROWS, and the
+// write runs outside any transaction with the audit, so the route answers 500 after every row it writes BEFORE the audit -
+// Ownership, Mandate, fee row, letting guard, Unit, its RentalProfile, Unit Events - and those rows are compared; covers is
+// empty and handler:2xx is excluded in bindings.ts (the 2xx itself is held by ownership-writes.postgres.test.ts at head,
+// and for PUT and DELETE /ownerships also by the golden master's appended step O1). POST /ownerships writes "Created
+// ownership for unit <id>" too, but its 2xx is already excluded (its body names the Owner by id) - its PASS at 20ee38d3
+// never reached that audit, which is what misled the earlier reading that a Unit keeps its id. The ruled file
+// (-fee-settings-put-ruled.json) is not matched: ruled-writes.ts judges its statuses.
+const AUDIT_ID_IN_TEXT = /-(ownerships-put|ownerships-delete|units-assignment-put|units-fee-settings-put)\.json$/;
+const AUDIT_NOTE = " - WRITTEN AS A DECLARED FAULT AT AuditLog.create (its description embeds an id): 500 after every row written before the audit, which are compared";
 const write = (name, route, scenarios) => {
   if (AUDIT_ID_IN_TEXT.test(name))
     for (const s of scenarios) {
+      if (s.auditless) { delete s.auditless; continue; } // writes no audit row: a declared fault would never fire
       // Every request of the route that answers its 2xx (a scenario may repeat the write: delete, then delete again: 404).
       const ok = s.requests.filter((r) => `${r.method} ${r.path}` === route && r.expect && r.expect.status >= 200 && r.expect.status < 300);
       if (!ok.length) continue;
@@ -213,7 +216,10 @@ for (const mount of ["admin", "manager"]) {
           one("move-its-start", ["handler:2xx"], p(h("104"), { startDate: "2025-06-01" }, { status: 200 }), { why: "a CORRECTION Unit Event, and the Mandate's start follows" }),
           one("clear-its-end", ["handler:2xx"], p(h("201"), { endDate: null }, { status: 200 })),
           one("occupancy-is-ignored", ["handler:2xx"], p(h("202"), { occupancyType: "RENTAL" }, { status: 200 }), { why: "occupancyType is accepted and ignored (derived from the Lease): the change is empty, the Ownership is written with nothing new" }),
-          one("reactivate-a-closed-ownership", ["handler:2xx"], p(h("103"), { isActive: true }, { status: 200 }), { why: "the Ownership deactivated above, made active again: a Mandate opens" }),
+          // Self-contained (dry run at 113a4060): reactivating 103, the row deactivate-an-ownership modified, read a
+          // "before" state stamped with each arm's own wall clock by the scenario before; both writes are now one delta.
+          { name: "reactivate-a-closed-ownership", covers: ["handler:2xx"], why: "an Ownership made inactive, then active again in the same scenario: its Mandate closes, then one opens",
+            requests: [p(h("302"), { isActive: false }, { status: 200 }), p(h("302"), { isActive: true }, { status: 200 })] },
           one("refuse-an-empty-edit", [], p(h("203"), {}, { status: 400 }), { why: "ownershipUpdateSchema refines 'At least one field is required'" }),
           one("refuse-a-deleted-ownership", [], p(h("204"), { endDate: "2026-12-31" }, { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts)", setup: [OWNERSHIP_EDIT("204", { isDeleted: true })] }),
           one("refuse-occupancy-unknown", [], p(h("203"), { occupancyType: "LEASED" }, { status: 400 })),
@@ -235,8 +241,12 @@ for (const mount of ["admin", "manager"]) {
       ? [
           { name: "delete-an-ownership", covers: ["handler:2xx"], why: "the active Ownership soft-deleted: its Mandate closes and freezes the fee terms, the Unit Event is marked; read back; deleting it again answers 404",
             requests: [d(["Hodan Towers", "301", O("abdirahman")], { status: 200 }), listOwnerships("Hodan Towers", "301"), d(["Hodan Towers", "301", O("abdirahman")], { status: 404 })] },
-          one("delete-a-closed-ownership", ["handler:2xx"], d(["Hodan Towers", "302", O("abdirahman")], { status: 200 }), {
-            why: "an Ownership made inactive by a setup edit, then deleted", setup: [OWNERSHIP_EDIT("302", { isActive: false })] }),
+          // delete-a-closed-ownership is NOT sent (dry run at 113a4060): it closed Hodan Towers 302 by a setup edit and then
+          // deleted that same row. run.ts (frozen) reverts a setup edit on MongoDB by replaceOne(prior) - the WHOLE
+          // document, which also wipes the scenario's own write to it - and on PostgreSQL by the set columns only; so the
+          // scenario judged PASS but the arms then held 302 deleted on PostgreSQL only (the Ownership checksum red). A
+          // scenario's write never touches the row its setup edited. Deleting an Ownership is held by delete-an-ownership,
+          // delete-on-a-let-unit and ownership-writes.postgres.test.ts.
           one("delete-on-a-let-unit", ["handler:2xx"], d(["Hodan Towers", "401", O("fadumo")], { status: 200 }), { why: "Fadumo's Ownership of Hodan Towers 401: the Mandate closes with her 8% frozen" }),
           one("refuse-a-deleted-ownership", [], d(["Hodan Towers", "301", O("abdirahman")], { status: 404 }), { why: "pins handler:not-found-404 (bindings.ts): deleted by the scenario before" }),
         ]
@@ -257,7 +267,7 @@ for (const mount of ["admin", "manager"]) {
       ? [
           { name: "clear-an-assignment", covers: ["handler:2xx"], why: "{ clear: true }: the Unit's active Ownership ends today and its Mandate closes, the fee terms frozen" + READ_BACK_NOTE,
             requests: [a(["Hodan Towers", "302"], { clear: true }, { status: 200 })] },
-          one("clear-a-unit-with-no-owner", ["handler:2xx"], a(["Bakara Plaza", "G03"], { clear: true }, { status: 200 }), { why: "the Company's own Unit: nothing to end" }),
+          one("clear-a-unit-with-no-owner", ["handler:2xx"], a(["Bakara Plaza", "G03"], { clear: true }, { status: 200 }), { why: "the Company's own Unit: nothing to end, so no audit row is written (UnitAssignmentController.ts audits only an ended Ownership): compared as a plain 2xx", auditless: true }),
           one("clear-wins-over-the-rest", ["handler:2xx"], a(["Hodan Towers", "303"], { clear: true, ownerId: NOT_A_ROW, startDate: {} }, { status: 200 }), { why: "clear: true is read before the schema: the other fields are never looked at" }),
           one("refuse-an-owner-of-no-row", [], a(["Hodan Towers", "304"], valid, { status: 400 }), { why: "pins handler:owner-not-found-400 (bindings.ts)" }),
           one("refuse-a-deleted-unit", [], a(["Hodan Towers", "304"], { clear: true }, { status: 404 }), { why: "pins handler:unit-not-found-404 (bindings.ts)", setup: [DELETE_UNIT("304")] }),
