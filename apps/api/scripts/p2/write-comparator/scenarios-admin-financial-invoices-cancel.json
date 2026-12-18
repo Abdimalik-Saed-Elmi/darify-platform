@@ -54,7 +54,7 @@
       "covers": [
         "handler:2xx"
       ],
-      "why": "CANCELLED with balance 0 and its journal entry reversed, read back one by one, in both lists and in the KPIs; cancelled again answers 200 and reverses nothing more",
+      "why": "CANCELLED with balance 0 and its journal entry reversed, read back one by one, in both lists and in the KPIs; a scenario ends with the route itself, so it is then refused for want of a reason",
       "requests": [
         {
           "actor": "admin",
@@ -115,6 +115,31 @@
             "status": 200
           }
         },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/financial/invoices/:invoiceId/cancel",
+          "params": {
+            "invoiceId": {
+              "model": "Invoice",
+              "where": {
+                "invoiceNumber": "INV-26-000063"
+              }
+            }
+          },
+          "body": {},
+          "expect": {
+            "status": 400,
+            "code": "REASON_REQUIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel-a-cancelled-invoice",
+      "covers": [],
+      "why": "cancelled again answers 200 and reverses nothing more",
+      "requests": [
         {
           "actor": "admin",
           "method": "POST",
