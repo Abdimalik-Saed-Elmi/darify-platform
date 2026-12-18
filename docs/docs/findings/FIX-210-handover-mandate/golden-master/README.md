@@ -23,3 +23,5 @@ Unit the step hands over, Waberi Heights 101, on 2025-03-15:
 
 No step-07 output is committed as a reference; CI makes both engines' output from one commit and compares them.
 The full differences are `main-to-pr-mongo.diff` and `main-to-pr-pg.diff`.
+
+After `main` was merged in (#229), the outputs at `873d9faa` (run 50243416897) are the same as at `4915aab6`, on both engines.
