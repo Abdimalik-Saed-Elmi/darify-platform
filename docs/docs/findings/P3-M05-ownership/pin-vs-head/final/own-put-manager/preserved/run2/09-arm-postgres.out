@@ -1,0 +1,40 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m05 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 0dc3e859ad1e34cdb3b80ec5d552dabceb8bb2cf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4976
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError updating ownership:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c4cs7fub9mrzjippaab7ygxvd 500 262.449ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c9pylm25e1u7ks2eb5exe3tq1 403 24.301ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 401 0.817ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 401 3.439ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 401 2.229ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.510ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 401 1.080ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 401 6.959ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 6.418ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 500 2.803ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 11.330ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 19.815ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 15.526ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 14.486ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 8.495ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 13.852ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 14.971ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 13.552ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 403 21.764ms
+[12:00:00 PM] PUT /api/v1/manager/ownerships/c5ryx4fab5he6yx9yona5ydby 404 17.783ms

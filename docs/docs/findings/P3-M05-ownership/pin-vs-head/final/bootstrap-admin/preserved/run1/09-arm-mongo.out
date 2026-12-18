@@ -1,0 +1,37 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27824 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 6bb5e48dd46892abb1d82a5b76626d90d4937230 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4975
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 81.129ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 404 28.794ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 18.384ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 21.364ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 18.607ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 35.715ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 19.063ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 18.247ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 21.792ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 29.123ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 16.320ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 14.888ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 15.809ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 22.868ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 16.426ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 14.005ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 400 18.029ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 401 0.584ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 401 1.900ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 401 2.728ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.516ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 401 1.073ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 401 15.407ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 5.149ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 500 3.865ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 9.423ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 16.240ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 16.857ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 7.722ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 16.845ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 16.455ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 15.284ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/owners/bootstrap 403 18.555ms

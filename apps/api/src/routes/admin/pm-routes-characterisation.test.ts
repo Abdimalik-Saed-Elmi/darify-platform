@@ -109,6 +109,13 @@ import {
   UNIT_IMAGE_UPLOAD_ROUTES,
   UNITS_BULK_ASSIGN_TYPE_ROUTES,
 } from "@/areas/core/unit/presentation/unit.routes";
+import { OWNERSHIP_BY_ID_ROUTES, UNIT_OWNERSHIPS_ROUTES } from "@/areas/core/ownership-writes/presentation/ownership-writes.routes";
+import {
+  OWNER_BULK_OWNERSHIPS_ROUTES,
+  UNIT_ASSIGNMENT_ROUTES,
+  UNIT_FEE_SETTINGS_ROUTES,
+  UNIT_OWNER_BOOTSTRAP_ROUTES,
+} from "@/areas/pm/unit-owner-writes/presentation/unit-owner-writes.routes";
 
 /**
  * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
@@ -263,6 +270,17 @@ const HANDED_OVER_TO_NEST = [
   ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(DESIGNATION_BY_ID_ROUTE)}`),
   ...(["GET", "POST"] as const).map((v) => `${v} ${relative(STAFF_ROUTE)}`),
   ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(STAFF_BY_ID_ROUTE)}`),
+  /* #207 (P3 M05): the seven ownership writes of the admin mount left too - POST /units/:unitId/ownerships, PUT and DELETE
+     /ownerships/:ownershipId, PUT /units/:unitId/assignment and /fee-settings, the owner bootstrap and the bulk assignment
+     (the write comparator; ownership-writes.postgres.test.ts in src/areas/core/ownership-writes drives the gateway with pm suspended:
+     403 MODULE_DISABLED on the assignment and the fee settings, the two that carry the pm gate). The handover is not pm's (NOT_PM). */
+  `POST ${relative(UNIT_OWNERSHIPS_ROUTES.admin)}`,
+  `PUT ${relative(OWNERSHIP_BY_ID_ROUTES.admin)}`,
+  `DELETE ${relative(OWNERSHIP_BY_ID_ROUTES.admin)}`,
+  `PUT ${relative(UNIT_ASSIGNMENT_ROUTES.admin)}`,
+  `PUT ${relative(UNIT_FEE_SETTINGS_ROUTES.admin)}`,
+  `POST ${relative(UNIT_OWNER_BOOTSTRAP_ROUTES.admin)}`,
+  `POST ${relative(OWNER_BULK_OWNERSHIPS_ROUTES.admin)}`,
   /* #221: the e-mail, e-mail template, SMS and WhatsApp settings left too (company-settings-a-handover.test.ts). The
      other /settings routers stay. */
   ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS_A.EMAIL_SETTINGS_ROUTE)}`),

@@ -106,6 +106,12 @@ LeaseTenant
 # of this slice reads or writes it (core-writes HR6 observed the delete of a staff member with payroll lines touch none).
 Designation
 Employee
+# #207 (P3 M05): ownership, fee settings, assignment, handover - every Ownership write closes and opens the Unit's
+# Management Mandate (freezing its fee terms) and re-points the Unit's fee row; PUT /fee-settings writes that row. Loaded
+# Mandate before fee row (UnitFeeSettings points at it) so every load resets them on BOTH arms; the Mandate's unbacked id
+# columns are declared in opaque-ids.json.
+ManagementMandate
+UnitFeeSettings
 # #221 (P2-18): the e-mail template, SMS and WhatsApp settings and the message log - with CompanySettings above, what the
 # fifteen settings writes write. The fixture's stored provider credentials are loaded with their rows (no scenario reads
 # one back: a PASS report names rows, never their values).

@@ -1,0 +1,644 @@
+{
+  "tool": "p2-write-comparator (scripts/p2/write-comparator/run.ts)",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "lane": "p2-core-writes",
+  "trees": {
+    "mongo": {
+      "sha": "b34cf11425b161ee81ef6ae56d999d9477b5b9d4",
+      "dirty": false
+    },
+    "postgres": {
+      "sha": "b34cf11425b161ee81ef6ae56d999d9477b5b9d4",
+      "dirty": false
+    }
+  },
+  "route": "PUT /api/v1/admin/units/:unitId/fee-settings",
+  "scenariosFile": "scripts/p2/write-comparator/scenarios-admin-units-fee-settings-put-ruled.json",
+  "scenariosSha256": "f5cffc17823876dbe3ee3a662bda6139081c4c03711b2e37c6399274e2396803",
+  "declaredModels": {
+    "source": "scripts/p2/core-writes/inventory.json observed.models + conditionalModels of PUT /api/v1/admin/units/:unitId/fee-settings (bindings.ts)",
+    "models": [
+      "AuditLog",
+      "UnitFeeSettings",
+      "UnitLettingGuard"
+    ]
+  },
+  "rules": {
+    "R1": "a 5xx on both arms is never identical; only a declared fault proven fired on both arms is classed declared-fault-5xx",
+    "R2": "row translation: absent = null (also when deciding whether a MongoDB document changed at all)",
+    "R3": {
+      "rule": "ids by natural key, also inside Json columns, response bodies and headers; fixture rows by MongoDB _id (PostgreSQL legacy_id)",
+      "naturalKeys": {
+        "Ownership": [
+          "unitId",
+          "ownerId",
+          "startDate"
+        ],
+        "ManagementMandate": [
+          "unitId",
+          "startDate",
+          "ownershipId"
+        ],
+        "UnitFeeSettings": [
+          "unitId",
+          "mandateId"
+        ],
+        "UnitEvent": [
+          "unitId",
+          "type",
+          "sourceKind",
+          "sourceRef"
+        ],
+        "Person": [
+          "companyId",
+          "name"
+        ],
+        "User": [
+          "email"
+        ],
+        "Unit": [
+          "buildingId",
+          "unitNumber"
+        ],
+        "RentalProfile": [
+          "unitId"
+        ],
+        "AuditLog": [
+          "entityType",
+          "entityId",
+          "action"
+        ],
+        "UnitLettingGuard": [
+          "id"
+        ]
+      }
+    },
+    "R4": {
+      "rule": "db-clock: @default(now()) and @updatedAt columns, read from both clients' DMMF, masked to a token naming every (row, column) holding the same instant; each instant must lie in the scenario's measured window plus the tolerance",
+      "toleranceMs": 2000,
+      "columns": {
+        "AuditLog": [
+          "createdAt",
+          "timestamp",
+          "updatedAt"
+        ],
+        "UnitFeeSettings": [
+          "createdAt",
+          "updatedAt"
+        ],
+        "UnitLettingGuard": []
+      }
+    },
+    "R5": "scope: any change to a model outside the declared set fails by name (every table and collection is snapshotted)",
+    "R6": {
+      "rule": "only the PostgreSQL-only columns registered in translation-added.json are not compared; a created row carries legacyId = NULL, a modified row keeps its legacyId",
+      "register": {
+        "AuditLog": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+          "userNameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(user_name); no application write can set it, and `userName` itself is compared"
+        },
+        "UnitFeeSettings": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+        },
+        "UnitLettingGuard": {
+          "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+        }
+      }
+    },
+    "R7": {
+      "rule": "every response header is compared except this register",
+      "notCompared": {
+        "date": "the wall clock at the moment of answering",
+        "etag": "a hash of the body BYTES, which carry raw ids; the body itself is compared after id naming",
+        "content-length": "the length of the body bytes, which carry raw ids of different lengths (ObjectId vs cuid); the body is compared",
+        "connection": "transport, set by Node's http server, not by the application",
+        "keep-alive": "transport, set by Node's http server, not by the application",
+        "ratelimit-reset": "seconds left in the limiter's 15-minute window, counted from each arm's own first request; RateLimit-Policy/-Limit/-Remaining are compared",
+        "x-p2-hooks-fired": "this harness's own report of its hooks (arm-hooks.ts); judged separately for faults and plants"
+      }
+    },
+    "R8": {
+      "rule": "the state a scenario starts from is the state the previous one ended in (setup edits apart, which are reverted and proven), and nothing changes in a quiet period after the last",
+      "finalQuietMs": 3000
+    },
+    "checksums": "PostgreSQL arm: sha256(to_jsonb(row)) computed inside PostgreSQL; MongoDB arm: sha256 of each document's canonical EJSON",
+    "R9": {
+      "rule": "large fields (owner ruling of 6 Dec, #122): every data URL, and every other string of minBytes UTF-8 bytes or more, in a response body or a row, is compared and reported as its fingerprint - bytes and sha256 - never as its bytes",
+      "minBytes": 65536,
+      "form": "<large-field [data:<media type>] bytes=<n> sha256=<hex>>"
+    },
+    "maskedOtherwise": "nothing"
+  },
+  "startingPoint": {
+    "AuditLog": {
+      "mongo": 60,
+      "postgres": 60
+    },
+    "Building": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Company": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanyMembership": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "CompanySettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "Document": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Entitlement": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "InventoryCategory": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "InventoryItem": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "MaintenanceRequest": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "ManagementMandate": {
+      "mongo": 56,
+      "postgres": 56
+    },
+    "Ownership": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "Person": {
+      "mongo": 8,
+      "postgres": 8
+    },
+    "PlatformIntegrationSettings": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "PmBuildingAttachment": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "PmBuildingOwner": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "Property": {
+      "mongo": 1,
+      "postgres": 1
+    },
+    "RentalProfile": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "RentalUnit": {
+      "mongo": 22,
+      "postgres": 22
+    },
+    "SaleProduct": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SaleProductCategory": {
+      "mongo": 2,
+      "postgres": 2
+    },
+    "StaffAssignment": {
+      "mongo": 3,
+      "postgres": 3
+    },
+    "SubscriptionFeatureDefinition": {
+      "mongo": 15,
+      "postgres": 15
+    },
+    "SubscriptionPlan": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "SubscriptionPlanFeature": {
+      "mongo": 45,
+      "postgres": 45
+    },
+    "SubscriptionPlanVersion": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "Supplier": {
+      "mongo": 5,
+      "postgres": 5
+    },
+    "Unit": {
+      "mongo": 48,
+      "postgres": 48
+    },
+    "UnitEvent": {
+      "mongo": 109,
+      "postgres": 109
+    },
+    "UnitFeeSettings": {
+      "mongo": 41,
+      "postgres": 41
+    },
+    "UnitLettingGuard": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "UnitOfMeasure": {
+      "mongo": 10,
+      "postgres": 10
+    },
+    "UnitType": {
+      "mongo": 4,
+      "postgres": 4
+    },
+    "User": {
+      "mongo": 14,
+      "postgres": 14
+    }
+  },
+  "coverage": {
+    "source": "bindings.ts (derived from src/middlewares/auth.ts, src/utils/company-access.ts, the UserRole enum, the route's zod schema, and the handler branches named there)",
+    "required": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:GLOBAL_ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "guard:writable-company:COMPANY_DISABLED",
+      "guard:writable-company:COMPANY_NOT_FOUND",
+      "guard:writable-company:MEMBERSHIP_EXPIRED",
+      "validation:additionalFees:wrong-type",
+      "validation:serviceFeeType:wrong-type",
+      "validation:serviceFeeValue:wrong-type"
+    ],
+    "excluded": {
+      "guard:authenticate:CONFIG_ERROR": {
+        "reason": "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request"
+      },
+      "handler:2xx": {
+        "reason": "the 2xx: its AuditLog's description is the sentence `Updated fee settings for unit <the Unit's id>` (UnitFeeSettingsController.ts), and R3 (judge.ts, frozen) names an id only as a whole value, never inside text, so the two arms' descriptions differ by design; every row the 2xx writes BEFORE that audit (Ownership, Mandate, fee row, letting guard, Unit, RentalProfile, Unit Events, as the write reaches them) is compared here by the scenarios `<name>-then-the-audit-write-fails` (a declared fault at AuditLog.create; createAuditLog rethrows, so they answer 500); the 2xx itself is held by ownership-writes.postgres.test.ts at head"
+      },
+      "validation:body:not-an-object": {
+        "reason": "every field of the schema is optional with a default and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and writes the defaults - on both arms",
+        "pinnedBy": "an-array-body-is-read-as-an-empty-body"
+      },
+      "handler:owner-occupied-400": {
+        "reason": "the occupancy is derived from the Unit's active Lease (an OWNER occupant), and the fixture holds no owner-occupied Lease; a setup edit can set a field but not make the Lease the derivation reads: held by the real-PostgreSQL test at head"
+      },
+      "handler:not-in-pm-409": {
+        "reason": "the refusal needs a Unit of a Building with a Property Management period whose Unit holds no role in force today, and a write that RAISES a charge on it; the scenarios write only to Hodan Towers, Bakara Plaza and Waberi Heights, which hold no period (the control of unitIdsOutsidePm: every Unit is in): held by src/areas/pm/mandate/unit-fee-settings.b20.test.ts at both refs"
+      },
+      "handler:unit-not-found-404": {
+        "reason": "no tag kind for a handler 404 in run.ts tagMet (frozen)",
+        "pinnedBy": "refuse-a-deleted-unit"
+      }
+    },
+    "auxiliaryRequests": {
+      "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
+      "GET /api/v1/admin/units/:unitId/ownerships": "the READ-BACK: the Unit's Ownerships with their owners (listOwnershipsForUnit)",
+      "GET /api/v1/admin/units/:unitId/assignment": "the READ-BACK: the Unit's active Owner and occupancy (getUnitAssignment)",
+      "GET /api/v1/admin/units/:unitId/fee-settings": "the READ-BACK: the fee terms of the Unit's open Mandate (getUnitFeeSettings)"
+    },
+    "metBy": {},
+    "missing": [
+      "guard:authenticate:AUTH_ERROR",
+      "guard:authenticate:INVALID_TOKEN",
+      "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
+      "guard:authenticate:TOKEN_REVOKED",
+      "guard:authenticate:USER_INACTIVE",
+      "guard:authenticate:USER_NOT_FOUND",
+      "guard:role:GLOBAL_ADMIN",
+      "guard:role:MANAGER",
+      "guard:role:PROPERTY_OWNER",
+      "guard:role:TENANT",
+      "guard:role:UTILITY_ADMIN",
+      "guard:writable-company:COMPANY_DISABLED",
+      "guard:writable-company:COMPANY_NOT_FOUND",
+      "guard:writable-company:MEMBERSHIP_EXPIRED",
+      "validation:additionalFees:wrong-type",
+      "validation:serviceFeeType:wrong-type",
+      "validation:serviceFeeValue:wrong-type"
+    ],
+    "unknownTags": [],
+    "pinnedExclusionsNotHeld": [
+      "validation:body:not-an-object (pinned by an-array-body-is-read-as-an-empty-body)",
+      "handler:unit-not-found-404 (pinned by refuse-a-deleted-unit)"
+    ]
+  },
+  "afterLastScenario": [],
+  "plant": null,
+  "failedScenarios": [
+    "percentage-above-100",
+    "percentage-just-above-100"
+  ],
+  "scenarios": [
+    {
+      "name": "percentage-above-100",
+      "covers": [],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 500
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "AuditLog": {
+            "inserted": [
+              "AuditLog{entityType=\"UNIT_FEE_SETTINGS\",entityId=\"UnitFeeSettings:6afd5939cb73743928a01f00\",action=\"UPDATE\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitFeeSettings": {
+            "inserted": [],
+            "deleted": [],
+            "modified": [
+              "UnitFeeSettings:6afd5939cb73743928a01f00"
+            ]
+          },
+          "UnitLettingGuard": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": null
+          },
+          "postgres": {
+            "status": 500,
+            "code": null,
+            "expected": null
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 500
+        },
+        {
+          "where": "request[0].body.data",
+          "rule": "response",
+          "mongo": {
+            "additionalFees": [],
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "2026-11-18T07:52:25.405Z",
+            "id": "UnitFeeSettings:6afd5939cb73743928a01f00",
+            "isDeleted": false,
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 150,
+            "unitId": "Unit:6afd5939cb73743928a01efa",
+            "updatedAt": "<db-clock UnitFeeSettings:6afd5939cb73743928a01f00.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": "Failed to save fee settings"
+        },
+        {
+          "where": "request[0].body.message",
+          "rule": "response",
+          "mongo": "Fee settings saved",
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[0].status",
+          "rule": "R1 a 5xx is never identical (only a declared fault, proven fired on both arms, is classed declared-fault-5xx)",
+          "mongo": {
+            "status": 200,
+            "hooksFired": []
+          },
+          "postgres": {
+            "status": 500,
+            "hooksFired": []
+          }
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_FEE_SETTINGS\",entityId=\"UnitFeeSettings:6afd5939cb73743928a01f00\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row UnitFeeSettings:6afd5939cb73743928a01f00",
+          "rule": "modified on one arm only",
+          "mongo": "modified",
+          "postgres": "(absent)"
+        }
+      ]
+    },
+    {
+      "name": "percentage-just-above-100",
+      "covers": [],
+      "verdict": "FAIL",
+      "requests": [
+        {
+          "status": {
+            "mongo": 200,
+            "postgres": 500
+          },
+          "response": "different",
+          "matchesExpectation": false,
+          "headersCompared": [
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "content-security-policy",
+            "content-type",
+            "cross-origin-opener-policy",
+            "cross-origin-resource-policy",
+            "origin-agent-cluster",
+            "ratelimit-limit",
+            "ratelimit-policy",
+            "ratelimit-remaining",
+            "referrer-policy",
+            "strict-transport-security",
+            "vary",
+            "x-content-type-options",
+            "x-dns-prefetch-control",
+            "x-download-options",
+            "x-frame-options",
+            "x-permitted-cross-domain-policies",
+            "x-xss-protection"
+          ]
+        }
+      ],
+      "delta": {
+        "declared": {
+          "AuditLog": {
+            "inserted": [
+              "AuditLog{entityType=\"UNIT_FEE_SETTINGS\",entityId=\"UnitFeeSettings:6afd5939cb73743928a01f06\",action=\"UPDATE\"}"
+            ],
+            "deleted": [],
+            "modified": []
+          },
+          "UnitFeeSettings": {
+            "inserted": [],
+            "deleted": [],
+            "modified": [
+              "UnitFeeSettings:6afd5939cb73743928a01f06"
+            ]
+          },
+          "UnitLettingGuard": {
+            "inserted": [],
+            "deleted": [],
+            "modified": []
+          }
+        },
+        "undeclaredChanged": []
+      },
+      "twoXxWithDelta": false,
+      "differences": [
+        {
+          "where": "request[0].expectation",
+          "rule": "the scenario must exercise what it states (status, and code when stated) on both arms",
+          "mongo": {
+            "status": 200,
+            "code": null,
+            "expected": null
+          },
+          "postgres": {
+            "status": 500,
+            "code": null,
+            "expected": null
+          }
+        },
+        {
+          "where": "request[0].status",
+          "rule": "response",
+          "mongo": 200,
+          "postgres": 500
+        },
+        {
+          "where": "request[0].body.data",
+          "rule": "response",
+          "mongo": {
+            "additionalFees": [
+              {
+                "name": "Cleaning",
+                "type": "FIXED",
+                "value": 12.25
+              }
+            ],
+            "companyId": "Company:6afd5935cb73743928a01de2",
+            "createdAt": "2026-11-18T07:52:25.475Z",
+            "id": "UnitFeeSettings:6afd5939cb73743928a01f06",
+            "isDeleted": false,
+            "serviceFeeType": "PERCENTAGE",
+            "serviceFeeValue": 100.01,
+            "unitId": "Unit:6afd5939cb73743928a01f01",
+            "updatedAt": "<db-clock UnitFeeSettings:6afd5939cb73743928a01f06.updatedAt>"
+          },
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.error",
+          "rule": "response",
+          "mongo": null,
+          "postgres": "Failed to save fee settings"
+        },
+        {
+          "where": "request[0].body.message",
+          "rule": "response",
+          "mongo": "Fee settings saved",
+          "postgres": null
+        },
+        {
+          "where": "request[0].body.success",
+          "rule": "response",
+          "mongo": true,
+          "postgres": false
+        },
+        {
+          "where": "request[0].status",
+          "rule": "R1 a 5xx is never identical (only a declared fault, proven fired on both arms, is classed declared-fault-5xx)",
+          "mongo": {
+            "status": 200,
+            "hooksFired": []
+          },
+          "postgres": {
+            "status": 500,
+            "hooksFired": []
+          }
+        },
+        {
+          "where": "row AuditLog{entityType=\"UNIT_FEE_SETTINGS\",entityId=\"UnitFeeSettings:6afd5939cb73743928a01f06\",action=\"UPDATE\"}",
+          "rule": "inserted on one arm only",
+          "mongo": "inserted",
+          "postgres": "(absent)"
+        },
+        {
+          "where": "row UnitFeeSettings:6afd5939cb73743928a01f06",
+          "rule": "modified on one arm only",
+          "mongo": "modified",
+          "postgres": "(absent)"
+        }
+      ]
+    }
+  ]
+}

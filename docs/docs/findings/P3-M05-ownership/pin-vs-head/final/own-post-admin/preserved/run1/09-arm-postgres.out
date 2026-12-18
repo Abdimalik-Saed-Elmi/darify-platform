@@ -1,0 +1,32 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m05 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 0dc3e859ad1e34cdb3b80ec5d552dabceb8bb2cf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4976
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 464.472ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 404 30.130ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 22.645ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 21.025ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 20.351ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 21.179ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 24.659ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 17.191ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 13.549ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 20.667ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 12.032ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 400 16.536ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 401 1.134ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 401 1.653ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 401 1.747ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.412ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 401 1.108ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 401 4.420ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 3.899ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 500 1.863ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 7.907ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 10.444ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 14.200ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 8.809ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 12.157ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 12.163ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 12.278ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/ownerships 403 12.532ms

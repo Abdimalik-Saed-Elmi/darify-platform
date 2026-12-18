@@ -1,0 +1,54 @@
+{
+  "a": {
+    "ok": true
+  },
+  "b": {
+    "ok": true
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      null
+    ],
+    "B": [
+      null,
+      null
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "LedgerAccount"
+        },
+        "message": "→ 205     return await db.ledgerAccount.create( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "accounts": [
+      "RENT_RECEIVABLE",
+      "UTILITY_INCOME"
+    ],
+    "entries": [
+      {
+        "source": "INVOICE",
+        "of": "6b24b1e8f62b2e0269036d71",
+        "total": 100
+      },
+      {
+        "source": "INVOICE",
+        "of": "6b24b1e8f62b2e0269036d72",
+        "total": 100
+      }
+    ],
+    "postingFailures": []
+  }
+}

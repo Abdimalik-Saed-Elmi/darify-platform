@@ -371,6 +371,19 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "get /api/v1/admin/hrm/staff/:employeeId",
       "put /api/v1/admin/hrm/staff/:employeeId",
       "delete /api/v1/admin/hrm/staff/:employeeId",
+      // #207 (P3 M05): the ownership writes - POST /units/:unitId/ownerships, PUT and DELETE /ownerships/:ownershipId,
+      // PUT /units/:unitId/assignment and /fee-settings, the owner bootstrap and the bulk assignment on both mounts, and
+      // the handover on the admin mount
+      ...(["admin", "manager"] as const).flatMap((m) => [
+        `post /api/v1/${m}/units/:unitId/ownerships`,
+        `put /api/v1/${m}/ownerships/:ownershipId`,
+        `delete /api/v1/${m}/ownerships/:ownershipId`,
+        `put /api/v1/${m}/units/:unitId/assignment`,
+        `put /api/v1/${m}/units/:unitId/fee-settings`,
+        `post /api/v1/${m}/units/:unitId/owners/bootstrap`,
+        `post /api/v1/${m}/owners/:ownerId/ownerships/bulk`,
+      ]),
+      "post /api/v1/admin/units/:unitId/handover",
       // #221: Company settings A - the e-mail, e-mail template, SMS and WhatsApp settings (the admin mount's /settings)
       "get /api/v1/admin/settings/email",
       "put /api/v1/admin/settings/email",

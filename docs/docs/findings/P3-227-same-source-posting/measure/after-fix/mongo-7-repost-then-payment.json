@@ -1,0 +1,58 @@
+{
+  "a": {
+    "ok": true,
+    "value": "done"
+  },
+  "b": {
+    "ok": true,
+    "value": 201
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      null
+    ],
+    "B": [
+      null,
+      null
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "JournalEntry"
+        },
+        "message": "→ 512 const entry = await tx.journalEntry.create( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "entries": [
+      "INVOICE 100 reversal",
+      "INVOICE 100 reversed",
+      "INVOICE 130 active",
+      "PAYMENT 40 active"
+    ],
+    "invoices": [
+      {
+        "paidAmount": 40,
+        "balance": 90
+      }
+    ],
+    "payments": [
+      40
+    ],
+    "tills": [
+      40
+    ],
+    "postingFailures": []
+  }
+}

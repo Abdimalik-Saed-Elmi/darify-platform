@@ -3,6 +3,7 @@ import type { DynamicModule, MiddlewareConsumer } from "@nestjs/common";
 import type { NodeMiddleware } from "./chain";
 import { platformCatalogueBinder } from "./platform-catalogue";
 import { cashAndBankBinder } from "./cash-and-bank";
+import { ownershipBinder } from "./ownership";
 import { tenantsBinder } from "./tenants";
 import { hrPeopleBinder } from "./hr-people";
 import { companySettingsBinder } from "./company-settings";
@@ -65,6 +66,8 @@ export const APPENDED_BINDERS: readonly AreaBinder[] = [
   cashAndBankBinder,
   // #214 (P2-17): HRM people (designations and staff).
   hrPeopleBinder,
+  // #207 (P3 M05): ownership, fee settings, assignment and handover.
+  ownershipBinder,
   // #221 (P2-18): Company settings A (e-mail, e-mail templates, SMS, WhatsApp).
   companySettingsBinder,
 ];

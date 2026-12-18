@@ -1,0 +1,42 @@
+{
+  "a": {
+    "ok": true,
+    "value": "6b24b1eef62b2e0269036d9f"
+  },
+  "b": {
+    "ok": true,
+    "value": "6b24b1eef62b2e0269036d9f"
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      null
+    ],
+    "B": [
+      null,
+      null
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "BooksSettings"
+        },
+        "message": "→ 191   return await db.booksSettings.create( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "rows": [
+    {
+      "id": "6b24b1eef62b2e0269036d9f"
+    }
+  ]
+}

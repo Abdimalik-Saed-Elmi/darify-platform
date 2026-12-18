@@ -1,0 +1,4 @@
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "scenario delete-an-ownership must end with a request to DELETE /api/v1/manager/ownerships/:ownershipId"
+}

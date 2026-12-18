@@ -72,6 +72,10 @@ import { createEmailTemplateSchema, previewEmailTemplateSchema, updateEmailTempl
 import { smsSettingsPutSchema, smsSettingsSendTestSchema, smsSettingsTestSchema } from "@/validation/admin/setting/SmsSettingsValidation";
 import { whatsAppSettingsSendTestSchema, whatsAppWebEnabledSchema } from "@/validation/admin/setting/WhatsAppSettingsValidation";
 import { designationCreateSchema, designationUpdateSchema, employeeCreateSchema, employeeUpdateSchema } from "@/validation/admin/hrm/HrmValidation";
+import { ownershipCreateSchema, ownershipUpdateSchema } from "@/validation/admin/unit/OwnershipValidation";
+import { ownerBulkAssignSchema, unitAssignmentUpsertSchema, unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
+import { ownerBootstrapSchema } from "@/validation/admin/owner/OwnerValidation";
+import { unitHandoverSchema } from "@/validation/admin/unit/UnitHandoverValidation";
 
 const API_ROOT = path.resolve(__dirname, "..", "..", "..");
 export const INVENTORY = "scripts/p2/core-writes/inventory.json";
@@ -133,6 +137,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...platformCatalogueBindings(),
   ...tenantBindings(),
   ...staffBindings(),
+  ...ownershipBindings(),
   ...settingsABindings(),
 };
 
@@ -2484,6 +2489,222 @@ function staffBindings(): Record<string, Binding> {
     "handler:login-retired": handover(LOGIN_ROW),
     "handler:not-found-404": noTag("a handler 404", "refuse-not-a-staff-member"),
   }, staffAux);
+  return out;
+}
+
+/*
+ * #207 (P3 M05, plan phase-3/02 section 3): OWNERSHIP, FEE SETTINGS, ASSIGNMENT, HANDOVER - fifteen writes:
+ * POST /units/:unitId/ownerships (OwnershipUnderUnit.Routes.ts), PUT and DELETE /ownerships/:ownershipId
+ * (OwnershipById.Routes.ts), PUT /units/:unitId/assignment and /units/:unitId/fee-settings (UnitOwnerExtras.Routes.ts),
+ * POST /units/:unitId/owners/bootstrap (OwnerBootstrap.Routes.ts) and POST /owners/:ownerId/ownerships/bulk
+ * (Owner.Routes.ts), each on the admin and the manager mount; and POST /units/:unitId/handover (UnitHandover.Routes.ts),
+ * admin only, behind the route's Module switch. The admin mount puts the pm write gate in front of /assignment and
+ * /fee-settings (requirePmForWrites: the fixture Company holds pm, so it lets every request through).
+ *
+ * PROOF DEPTH ON THE MANAGER TWIN (owner ruling 10, batch 2, 17 Dec): the same router file is mounted twice and each
+ * route is ONE handler. The admin registration carries the full validation matrix; the manager registration carries its
+ * whole guard chain (requireManagerScope included), one success per route where a success can be sent, the handler's
+ * own manager-building refusal (denyIfManagerBuildingDenied) and the money checksum. Its derived validation tags are
+ * excluded here by name, each pinned by the admin file's scenario of the same name.
+ *
+ * WHAT NO SCENARIO CAN SEND, AND WHERE IT IS HELD INSTEAD:
+ *   - A 2xx whose body names a row by id: POST /ownerships' and the assignment's ownerId, the bulk's unitIds, the
+ *     handover's saleRef. A row has a different id on each arm and run.ts resolves ids only in a path (path-params.ts,
+ *     frozen). Held by the golden master (set-up S01-S03 open three Ownerships through POST /ownerships; appended step
+ *     O1/H1 assigns, bulk-assigns and hands a let Unit over - MongoDB main against head, MongoDB against PostgreSQL at
+ *     head) and by the real-PostgreSQL tests at head (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts).
+ *     Their refusals that need no real id (an owner, a unit or a sale of no row) are compared here.
+ *   - The bootstrap's 2xx: the new login's password is a bcrypt hash with a random salt, never the same bytes on two
+ *     arms. Held by the real-PostgreSQL test at head (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts: the
+ *     hash proved to be the password's, the Mandate following the new Owner) and the golden master's step O1. #208 (the
+ *     manager's bootstrap names no building check) is preserved, and pinned by the manager file's refusals.
+ *   - ONE_ACTIVE_MANDATE (409; 500 on the bootstrap, whose catch-all does not name it): two writes racing on one Unit.
+ *     Held by src/services/ownership-creation.race.postgres.test.ts (F1's index one_active_mandate_per_unit).
+ *   - A percentage Service Fee above 100 (owner ruling 6): 200 on MongoDB, 400 on the new stack. The -ruled.json file.
+ */
+function ownershipBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const managerScope = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+    "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+  };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const managerScopePinned: Record<string, Exclusion> = {
+    "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
+    "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
+  };
+  const ruling10 = (schema: z.ZodTypeAny | null): Record<string, Exclusion> =>
+    schema
+      ? Object.fromEntries(
+          validationTags(schema).map((t) => [t, {
+            reason: `owner ruling 10 (batch 2, 17 Dec): the manager registration runs the SAME handler as the admin one (the router file is mounted on both); ${t} is compared by the admin registration's scenario file`,
+          }]),
+        )
+      : {};
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const BODY_ID = (what: string) =>
+    ({ reason: `every 2xx names ${what} BY ID in the body, and run.ts resolves ids only in a path (path-params.ts, frozen): held by the golden master (set-up and appended step O1/H1; MongoDB main against head, MongoDB against PostgreSQL at head) and the real-PostgreSQL tests at head` });
+  const MANDATE_RACE: Exclusion = { reason: "a second open Mandate on one Unit is reached only by two writes racing (the index one_active_mandate_per_unit): held by src/services/ownership-creation.race.postgres.test.ts at head" };
+  const OC = "OwnershipController.ts at the pinned ref; NestJS OwnershipWritesController (src/areas/core/ownership-writes) at HEAD";
+  const UA = "UnitAssignmentController.ts at the pinned ref; NestJS UnitOwnerWritesController (src/areas/pm/unit-owner-writes) at HEAD";
+  const FS = "UnitFeeSettingsController.ts at the pinned ref; NestJS UnitOwnerWritesController at HEAD";
+  const OB = "OwnerController.ts's bootstrapOwnerForUnit at the pinned ref; NestJS UnitOwnerWritesController at HEAD";
+  const HO = "UnitHandoverController.ts's makeUnitHandoverHandler at the pinned ref; NestJS OwnershipWritesController at HEAD";
+  const out: Record<string, Binding> = {};
+  for (const mount of ["admin", "manager"] as const) {
+    const manager = mount === "manager";
+    const P = `/api/v1/${mount}`;
+    const admits = manager ? MANAGER : ADMIN;
+    const AUX: Record<string, string> = {
+      ...LOGOUT,
+      [`GET ${P}/units/:unitId/ownerships`]: "the READ-BACK: the Unit's Ownerships with their owners (listOwnershipsForUnit)",
+      [`GET ${P}/units/:unitId/assignment`]: "the READ-BACK: the Unit's active Owner and occupancy (getUnitAssignment)",
+      [`GET ${P}/units/:unitId/fee-settings`]: "the READ-BACK: the fee terms of the Unit's open Mandate (getUnitFeeSettings)",
+    };
+    const managerBuilding = { "handler:manager-building-403": "denyIfManagerBuildingDenied (src/utils/manager-scope.ts): a Unit outside the manager's buildings answers 403" };
+    const managerBuildingPinned = { "handler:manager-building-403": noTag("a handler 403", "refuse-outside-his-buildings") };
+    const bind = (route: string, file: string, zod: z.ZodTypeAny | null, branches: Record<string, string>, exclusions: Record<string, Exclusion>, withBuilding = true) => {
+      out[route] = {
+        route,
+        scenarios: `scripts/p2/write-comparator/${file}`,
+        admits,
+        zod,
+        handlerBranches: { ...branches, ...(manager ? { ...managerScope, ...(withBuilding ? managerBuilding : {}) } : {}) },
+        exclusions: {
+          "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+          ...(manager ? { ...managerScopePinned, ...(withBuilding ? managerBuildingPinned : {}), ...ruling10(zod) } : {}),
+          // The route's own exclusions last: a reason written for one route (the bulk's manager-building check, which needs
+          // Unit ids in the body) overrides the mount's generic one.
+          ...exclusions,
+        },
+        auxiliary: AUX,
+      };
+    };
+    const adminOnly = (e: Record<string, Exclusion>, managerReason = "the same handler's refusals are compared on the admin registration"): Record<string, Exclusion> =>
+      manager ? Object.fromEntries(Object.keys(e).map((k) => [k, { reason: `owner ruling 10 (batch 2, 17 Dec): ${managerReason} - its scenario there is ${e[k].pinnedBy ?? k}` }])) : e;
+
+    // ---- O1 open an Ownership
+    bind(`POST ${P}/units/:unitId/ownerships`, `scenarios-${mount}-units-ownerships-post.json`, ownershipCreateSchema, {
+      "handler:2xx": `createOwnershipForUnit answers 201 after ONE transaction (runCreateOwnershipTransaction: openOwnership ends the Unit's other active Ownerships, records the Owner's Person and the Unit Events, and the observers close and open the Management Mandate, freezing its fee terms and re-pointing the fee row; then the occupancy cache), THEN the audit row (${OC})`,
+      "handler:unit-not-found-404": "no live Unit of the Company has the id: 404",
+      "handler:owner-not-found-400": "no live User of the Company has the body's ownerId: 400, nothing written",
+      "handler:owner-not-property-owner-400": "the ownerId names a User of the Company who is no PROPERTY_OWNER: 400",
+      "handler:one-active-mandate-409": "OneActiveMandateError (P2002 on the one-active-Mandate index): 409 ONE_ACTIVE_MANDATE, the transaction rolled back",
+    }, {
+      "handler:2xx": BODY_ID("the Owner (ownerId)"),
+      "handler:owner-not-property-owner-400": { reason: "needs the id of a real User in the body (as handler:2xx): held by the real-PostgreSQL test at head" },
+      "handler:one-active-mandate-409": MANDATE_RACE,
+      "handler:owner-not-found-400": noTag("a handler 400", "refuse-an-owner-of-no-row"),
+      ...adminOnly({ "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit") }),
+    });
+
+    // ---- O2 change an Ownership
+    const auditText = (sentence: string, file = "OwnershipController.ts", whose = "the Ownership's id", gm = " and the golden master's appended step (O1)"): Exclusion => ({
+      reason: `the 2xx: its AuditLog's description is the sentence \`${sentence} <${whose}>\` (${file}), and R3 (judge.ts, frozen) names an id only as a whole value, never inside text, so the two arms' descriptions differ by design; every row the 2xx writes BEFORE that audit (Ownership, Mandate, fee row, letting guard, Unit, RentalProfile, Unit Events, as the write reaches them) is compared here by the scenarios \`<name>-then-the-audit-write-fails\` (a declared fault at AuditLog.create; createAuditLog rethrows, so they answer 500); the 2xx itself is held by ownership-writes.postgres.test.ts at head${gm}`,
+    });
+    bind(`PUT ${P}/ownerships/:ownershipId`, `scenarios-${mount}-ownerships-put.json`, ownershipUpdateSchema, {
+      "handler:2xx": `updateOwnership answers 200 after ONE transaction (changeOwnership: the Unit Event, and the Mandate follows the change), then syncUnitOccupancy OUTSIDE it, then the audit row (${OC})`,
+      "handler:not-found-404": "no live Ownership of the Company has the id: 404",
+      "handler:one-active-mandate-409": "OneActiveMandateError: 409 ONE_ACTIVE_MANDATE, the change rolled back",
+    }, {
+      "handler:one-active-mandate-409": MANDATE_RACE,
+      "handler:2xx": auditText("Updated ownership"),
+      ...adminOnly({ "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-ownership") }),
+    });
+
+    // ---- O3 delete an Ownership
+    bind(`DELETE ${P}/ownerships/:ownershipId`, `scenarios-${mount}-ownerships-delete.json`, null, {
+      "handler:2xx": `deleteOwnership answers 200 after ONE transaction (changeOwnership isDeleted: the Unit Event marked, the Mandate closed with its fee terms frozen), then the audit row (${OC})`,
+      "handler:not-found-404": "no live Ownership of the Company has the id: 404",
+      "handler:one-active-mandate-409": "OneActiveMandateError: 409 ONE_ACTIVE_MANDATE",
+    }, {
+      "handler:one-active-mandate-409": MANDATE_RACE,
+      "handler:2xx": auditText("Deleted ownership"),
+      ...adminOnly({ "handler:not-found-404": noTag("a handler 404", "refuse-a-deleted-ownership") }),
+    });
+
+    // ---- O4 the unit assignment
+    bind(`PUT ${P}/units/:unitId/assignment`, `scenarios-${mount}-units-assignment-put.json`, unitAssignmentUpsertSchema, {
+      "handler:2xx": `upsertUnitAssignment's clear path ({ clear: true }, read before the schema) answers 200 after ONE transaction ending the active Ownership (and its Mandate), then the occupancy cache and the audit row (${UA})`,
+      "handler:assign-2xx": "the assign path: the same owner's dates moved, or a new Owner opened through createOwnershipRecord (as POST /ownerships), 200",
+      "handler:unit-not-found-404": "no live Unit of the Company has the id: 404",
+      "handler:owner-not-found-400": "the ownerId names no active PROPERTY_OWNER of the Company: 400",
+      "handler:one-active-mandate-409": "OneActiveMandateError: 409",
+    }, {
+      "handler:assign-2xx": BODY_ID("the Owner (ownerId)"),
+      "handler:2xx": auditText("Cleared unit assignment for unit", "UnitAssignmentController.ts", "the Unit's id", ""),
+      "handler:one-active-mandate-409": MANDATE_RACE,
+      ...adminOnly({
+        "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit"),
+        "handler:owner-not-found-400": noTag("a handler 400", "refuse-an-owner-of-no-row"),
+      }),
+    });
+
+    // ---- O5 the fee terms
+    bind(`PUT ${P}/units/:unitId/fee-settings`, `scenarios-${mount}-units-fee-settings-put.json`, unitFeeSettingsUpsertSchema, {
+      "handler:2xx": `upsertUnitFeeSettings answers 200 after ONE withCashAndBankTransaction (saveUnitFeeSettings: the Unit's letting guard claimed, the open Mandate's fee row written, the Mandate opened when the Unit has none), then the audit row (${FS})`,
+      "handler:unit-not-found-404": "no live Unit of the Company has the id: 404",
+      "handler:owner-occupied-400": "the Unit has an active Ownership and its derived occupancy is OWNER_OCCUPIED: 400 'Fee settings apply to Rental units only'",
+      "handler:not-in-pm-409": "a write that raises a charge on a Unit outside Property Management (Brief 20): 409 UNIT_NOT_IN_PROPERTY_MANAGEMENT",
+    }, {
+      "handler:2xx": auditText("Updated fee settings for unit", "UnitFeeSettingsController.ts", "the Unit's id", ""),
+      ...(manager ? {} : { "validation:body:not-an-object": { reason: "every field of the schema is optional with a default and sanitizeAll spreads an array body into an object of its indexes, so the handler reads {} and writes the defaults - on both arms", pinnedBy: "an-array-body-is-read-as-an-empty-body-then-the-audit-write-fails" } }),
+      "handler:owner-occupied-400": { reason: "the occupancy is derived from the Unit's active Lease (an OWNER occupant), and the fixture holds no owner-occupied Lease; a setup edit can set a field but not make the Lease the derivation reads: held by the real-PostgreSQL test at head" },
+      "handler:not-in-pm-409": { reason: "the refusal needs a Unit of a Building with a Property Management period whose Unit holds no role in force today, and a write that RAISES a charge on it; the scenarios write only to Hodan Towers, Bakara Plaza and Waberi Heights, which hold no period (the control of unitIdsOutsidePm: every Unit is in): held by src/areas/pm/mandate/unit-fee-settings.b20.test.ts at both refs" },
+      ...adminOnly({ "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit") }),
+    });
+
+    // ---- O6 the owner bootstrap
+    bind(`POST ${P}/units/:unitId/owners/bootstrap`, `scenarios-${mount}-units-owners-bootstrap.json`, ownerBootstrapSchema, {
+      "handler:2xx": `bootstrapOwnerForUnit answers 201 after ONE transaction (the User, role PROPERTY_OWNER with a bcrypt hash of the password; its Person; an Ownership through createOwnershipRecord, as POST /ownerships), THEN two audit rows (${OB})`,
+      "handler:unit-not-found-404": "no live Unit of the Company has the id: 404",
+      "handler:email-registered-400": "a User with the e-mail exists: 400 'Email already registered', nothing written",
+      "handler:one-active-mandate-500": "OneActiveMandateError reaches the handler's catch-all, which names no AppError: 500",
+    }, {
+      "handler:2xx": { reason: "the User row holds a bcrypt hash whose salt is random, so the two arms never write the same bytes: held by the real-PostgreSQL test at head (the hash proved to be the password's, the Mandate following the new Owner) and the golden master's step O1" },
+      "handler:one-active-mandate-500": MANDATE_RACE,
+      "handler:email-registered-400": noTag("a handler 400", "refuse-an-email-already-registered"),
+      ...adminOnly({ "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit") }),
+    }, false);
+
+    // ---- O7 the bulk assignment
+    bind(`POST ${P}/owners/:ownerId/ownerships/bulk`, `scenarios-${mount}-owners-ownerships-bulk.json`, ownerBulkAssignSchema, {
+      "handler:2xx": `bulkAssignUnitsToOwner answers 200 after ONE transaction ({ maxWait 10000, timeout 60000 }) opening an Ownership per Unit through createOwnershipRecord (${UA})`,
+      "handler:owner-not-found-404": "the path names no active PROPERTY_OWNER of the Company: 404",
+      "handler:units-not-found-404": "a unitId names no live Unit of the Company: 404 'Some units were not found'",
+      "handler:units-already-owned-409": "a Unit already has another active Owner and confirmReassign is not true: 409 UNITS_ALREADY_OWNED, nothing written",
+      "handler:one-active-mandate-409": "OneActiveMandateError: 409",
+    }, {
+      "handler:2xx": BODY_ID("the Units (unitIds)"),
+      "handler:units-already-owned-409": { reason: "needs the ids of real Units in the body (as handler:2xx): held by the golden master's step O1 and the real-PostgreSQL test at head" },
+      "handler:one-active-mandate-409": MANDATE_RACE,
+      "handler:units-not-found-404": noTag("a handler 404", "refuse-units-of-no-row"),
+      ...adminOnly({ "validation:unitIds:too-short": { reason: "run.ts tagMet reads too-short as a STRING sent, and unitIds is an array (zod min(1)): the empty array is sent and refused 400 but can carry no tag", pinnedBy: "refuse-unitIds-empty" } }),
+      ...adminOnly({ "handler:owner-not-found-404": noTag("a handler 404", "refuse-an-owner-who-is-a-tenant") }),
+      ...(manager ? { "handler:manager-building-403": { reason: "the manager-building check runs per Unit after the Units are read, so it needs the ids of real Units in the body (as handler:2xx): held by the real-PostgreSQL test at head" } } : {}),
+    });
+
+    // ---- H1 the handover (admin only)
+    if (!manager) {
+      bind(`POST ${P}/units/:unitId/handover`, `scenarios-${mount}-units-handover.json`, unitHandoverSchema, {
+        "handler:2xx": `the handover answers 200 after ONE transaction (handOverUnit over the composition root's ports: the closed sale read, pm's blockers checked, the seller's Ownership ended and the buyers' begun, the target attached, sales detached - the Mandate does NOT follow: #210, ported as-is by owner ruling 17 Dec), then the audit row (${HO})`,
+        "handler:module-disabled-403": "the route's Module switch, requireModulesFrom(handoverModules): a Company that does not hold the source Module (sales) or the target's (assoc) is refused before the handler",
+        "handler:unit-not-found-404": "no live Unit of the Company has the id: 404",
+        "handler:sale-not-found": "no Deal of the Company has the saleRef: HandoverRefused SALE_NOT_FOUND",
+        "handler:handover-refused": "every other HandoverRefused / OwnershipTransferRefused: SALE_FOR_ANOTHER_UNIT, SALE_NOT_CLOSED, NOT_IN_SALES, pm's blockers (open or later Invoices, later Management Charges, unbilled or unposted rent before the transfer), a transfer date in the future",
+        "handler:unit-role-409": "UnitRoleRuleError from the target's attach or the source's detach: 409",
+      }, {
+        "handler:2xx": { reason: "needs a CLOSED Deal on the Unit, and the fixture holds no sales_deals (0 documents) - nor can a scenario name one in the body (run.ts resolves ids only in a path): held by the golden master's appended step H1 (a let Unit handed over; MongoDB main against head, MongoDB against PostgreSQL at head) and the real-PostgreSQL test at head" },
+        "handler:handover-refused": { reason: "every refusal past SALE_NOT_FOUND needs a Deal (as handler:2xx): held by the golden master's step H1 (a second handover of the same sale: NOT_IN_SALES) and the real-PostgreSQL test at head" },
+        "handler:unit-role-409": { reason: "needs a Deal (as handler:2xx); held by src/areas/core/unit-handover tests at head" },
+        "validation:buyers:too-short": { reason: "run.ts tagMet reads too-short as a STRING sent, and buyers is an array (zod min(1)): the empty array is sent and refused 400 but can carry no tag", pinnedBy: "refuse-buyers-empty" },
+        "handler:module-disabled-403": noTag("the Module switch's 403", "refuse-sales-module-not-held"),
+        "handler:unit-not-found-404": noTag("a handler 404", "refuse-a-deleted-unit"),
+        "handler:sale-not-found": noTag("a HandoverRefused", "refuse-a-sale-of-no-row"),
+      });
+    }
+  }
   return out;
 }
 

@@ -1,0 +1,32 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27824 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 6bb5e48dd46892abb1d82a5b76626d90d4937230 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4975
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 205.843ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 404 52.695ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 28.580ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 26.977ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 47.291ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 25.450ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 29.123ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 17.603ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 12.934ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 28.821ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 11.721ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 400 15.991ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 401 1.034ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 401 2.400ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 401 1.750ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.381ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 401 0.821ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 401 4.271ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 5.187ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 500 1.706ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 11.580ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 9.591ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 14.089ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 8.012ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 12.312ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 12.005ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 13.583ms
+[12:00:00 PM] POST /api/v1/admin/units/6afd5936cb73743928a01e31/ownerships 403 14.567ms

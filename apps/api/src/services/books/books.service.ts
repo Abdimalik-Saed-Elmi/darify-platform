@@ -1,3 +1,4 @@
+import { throwIfTransactionIsLost } from "@/lib/lost-insert";
 import { randomUUID } from "crypto";
 import type { JournalEntry, JournalLine, Prisma } from "@prisma/client";
 import {
@@ -193,6 +194,7 @@ export async function ensureBooksSettings(db: Db, companyId: string) {
     });
   } catch (err) {
     if (!isUniqueViolation(err)) throw err;
+    throwIfTransactionIsLost(db, err, "companyId");
     return db.booksSettings.findFirstOrThrow({ where: { companyId } });
   }
 }
@@ -219,6 +221,7 @@ export async function createLedgerAccount(db: Db, companyId: string, seed: Ledge
   } catch (err) {
     // Seeded at the same moment by another request: use theirs.
     if (!isUniqueViolation(err)) throw err;
+    throwIfTransactionIsLost(db, err, "uniqueKey");
     return db.ledgerAccount.findFirstOrThrow({ where: { uniqueKey: seed.uniqueKey } });
   }
 }
@@ -522,6 +525,11 @@ async function writeEntry(
       reason: input.reason ?? null,
       createdById: input.createdById ?? null,
     },
+  }).catch((err: unknown) => {
+    // #227: the same source posted, or the same entry reversed, by another request at the same moment. The retry
+    // runner starts again and finds that entry; its answer and the newer lines then follow from a fresh read.
+    throwIfTransactionIsLost(tx, err, "postingKey");
+    throw err;
   });
   await tx.journalLine.createMany({
     data: input.lines.map((l, position) => ({

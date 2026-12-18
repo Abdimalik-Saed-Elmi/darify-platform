@@ -1,0 +1,16 @@
+{"slug":"own-post-admin","route":"POST /api/v1/admin/units/:unitId/ownerships","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"slug":"own-put-admin","route":"PUT /api/v1/admin/ownerships/:ownershipId","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":null}
+{"slug":"own-delete-admin","route":"DELETE /api/v1/admin/ownerships/:ownershipId","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":false},"ruled":null}
+{"slug":"assign-put-admin","route":"PUT /api/v1/admin/units/:unitId/assignment","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":null}
+{"slug":"fee-put-admin","route":"PUT /api/v1/admin/units/:unitId/fee-settings","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":{"run1":"FAIL exit=1"}}
+{"slug":"bootstrap-admin","route":"POST /api/v1/admin/units/:unitId/owners/bootstrap","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"slug":"bulk-admin","route":"POST /api/v1/admin/owners/:ownerId/ownerships/bulk","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":null}
+{"slug":"handover-admin","route":"POST /api/v1/admin/units/:unitId/handover","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":null}
+{"slug":"own-post-manager","route":"POST /api/v1/manager/units/:unitId/ownerships","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"slug":"own-put-manager","route":"PUT /api/v1/manager/ownerships/:ownershipId","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":null}
+{"slug":"own-delete-manager","route":"DELETE /api/v1/manager/ownerships/:ownershipId","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":null}
+{"slug":"assign-put-manager","route":"PUT /api/v1/manager/units/:unitId/assignment","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":null}
+{"slug":"fee-put-manager","route":"PUT /api/v1/manager/units/:unitId/fee-settings","measurementOnly":true,"preserved":{"run1":"CANNOT ANSWER exit=undefined","moneyChecksumEqual":true},"ruled":null}
+{"slug":"bootstrap-manager","route":"POST /api/v1/manager/units/:unitId/owners/bootstrap","measurementOnly":true,"preserved":{"run1":"PASS exit=0","moneyChecksumEqual":true},"ruled":null}
+{"slug":"bulk-manager","route":"POST /api/v1/manager/owners/:ownerId/ownerships/bulk","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":null}
+{"checksumSeenRed":true}

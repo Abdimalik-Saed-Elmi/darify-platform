@@ -25,6 +25,7 @@
  * document, which is what reliably conflicts. It carries no dates and no business data.
  */
 import type { Prisma } from "@prisma/client";
+import { throwIfTransactionIsLost } from "@/lib/lost-insert";
 
 type Db = Prisma.TransactionClient;
 
@@ -56,6 +57,7 @@ export async function ensureUnitLettingGuard(db: Db, companyId: string, unitId: 
     await db.unitLettingGuard.create({ data: { id: unitId, companyId, version: 0 } });
   } catch (err) {
     if (!isDuplicateKey(err)) throw err;
+    throwIfTransactionIsLost(db, err, "id");
   }
 }
 
