@@ -239,6 +239,12 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/sales/title/rules",
       "/api/v1/admin/sales/title/units/:unitId/chain",
       "/api/v1/admin/sales/units/:unitId/inventory-items",
+      // #221: the five company-settings reads - e-mail, the e-mail templates (and one), SMS, WhatsApp (company-settings-a-handover.test.ts).
+      "/api/v1/admin/settings/email",
+      "/api/v1/admin/settings/email-templates",
+      "/api/v1/admin/settings/email-templates/:id",
+      "/api/v1/admin/settings/sms",
+      "/api/v1/admin/settings/whatsapp",
       "/api/v1/admin/suppliers",
       // #203: the six tenant reads - the list, one Tenant and its documents, both mounts (tenants-handover.test.ts).
       "/api/v1/admin/tenants",
@@ -313,8 +319,8 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads;
     // #189: and the ten reference-list reads; #194: and the five sales title-chain and inventory-item reads; #203: and the
     // six tenant reads; #204: and the six platform-catalogue reads; #205: and the eight Cash & Bank reads; #214: and the
-    // four HRM people reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4);
+    // four HRM people reads; #221: and the five company-settings reads.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4 - 5);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

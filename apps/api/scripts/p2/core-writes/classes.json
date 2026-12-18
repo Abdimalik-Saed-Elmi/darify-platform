@@ -1026,6 +1026,159 @@
         "JournalEntry",
         "JournalLine"
       ]
+    },
+    "SA1": {
+      "what": "edit the e-mail settings (from name, from address, Resend API key)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "saves the CompanySettings row, THEN verifies the key with the provider and stamps emailLastVerifiedAt; a refused key answers 400 with the row already saved. None of the row's money-related settings (automatic invoicing, due day) is written (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "CompanySettings"
+      ]
+    },
+    "SA2": {
+      "what": "send a test e-mail",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "verifies the key, sends one e-mail and stamps CompanySettings.emailLastVerifiedAt (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "CompanySettings"
+      ]
+    },
+    "SA3": {
+      "what": "create an e-mail template",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one EmailTemplate; with activate, the active template of that type is switched off first; the Company has no template yet: ensureDefaultEmailTemplates makes the three defaults first (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "EmailTemplate"
+      ]
+    },
+    "SA4": {
+      "what": "preview an e-mail template (POST, writes nothing)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "renders the text sent with sample values and the Company's name; writes nothing (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [],
+      "conditionalModels": [
+        {
+          "models": [
+            "EmailTemplate"
+          ],
+          "when": "never: the route writes nothing. Declared so the write comparator has a model set to compare (run.ts refuses an empty one): the EmailTemplate delta must be empty on both arms, and R5 refuses a change to any other model"
+        }
+      ]
+    },
+    "SA5": {
+      "what": "edit an e-mail template",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the EmailTemplate's name, subject and body (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "EmailTemplate"
+      ]
+    },
+    "SA6": {
+      "what": "make an e-mail template the active one of its type",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "switches the other active template of the type off and this one on, in one transaction (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "EmailTemplate"
+      ]
+    },
+    "SA7": {
+      "what": "put a default e-mail template back to its shipped text",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "rewrites the default EmailTemplate's name, subject and body (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "EmailTemplate"
+      ]
+    },
+    "SA8": {
+      "what": "delete an e-mail template (HARD: the row is removed)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "removes the Company's own EmailTemplate; a default or an active template is refused with a 400. No other model names a template (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "EmailTemplate"
+      ]
+    },
+    "SA9": {
+      "what": "save the SMS provider's credentials",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "checks the credentials with the provider, then writes CompanySmsSettings, the password encrypted (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "CompanySmsSettings"
+      ]
+    },
+    "SA10": {
+      "what": "test the SMS credentials (POST, writes nothing)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "asks the provider for a token; writes nothing (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [],
+      "conditionalModels": [
+        {
+          "models": [
+            "CompanySmsSettings"
+          ],
+          "when": "never: the route writes nothing. Declared so the write comparator has a model set to compare (run.ts refuses an empty one): the CompanySmsSettings delta must be empty on both arms, and R5 refuses a change to any other model"
+        }
+      ]
+    },
+    "SA11": {
+      "what": "send a test SMS (POST, writes nothing)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "sends one SMS through the provider; writes no row, not even an OutboundMessage (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [],
+      "conditionalModels": [
+        {
+          "models": [
+            "CompanySmsSettings"
+          ],
+          "when": "never: the route writes nothing. Declared so the write comparator has a model set to compare (run.ts refuses an empty one): the CompanySmsSettings delta must be empty on both arms, and R5 refuses a change to any other model"
+        }
+      ]
+    },
+    "SA12": {
+      "what": "switch WhatsApp messaging on or off",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes CompanyWhatsAppSettings.enabled; refused with a 400 unless a phone is linked (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "CompanyWhatsAppSettings"
+      ]
+    },
+    "SA13": {
+      "what": "start linking a WhatsApp phone",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes CompanyWhatsAppSettings: initializing, then ready when the phone is linked (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "CompanyWhatsAppSettings"
+      ]
+    },
+    "SA14": {
+      "what": "unlink the WhatsApp phone",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes CompanyWhatsAppSettings: disconnected, not enabled, no phone; nothing when there is no row (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "CompanyWhatsAppSettings"
+      ]
+    },
+    "SA15": {
+      "what": "send a test WhatsApp message",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "sends one message, then logs it in OutboundMessage, SENT or FAILED, not awaited (observed: P2_OBSERVE_SET=settings-a). #221 (P2-18)",
+      "planModels": [
+        "OutboundMessage"
+      ]
     }
   },
   "routes": {}

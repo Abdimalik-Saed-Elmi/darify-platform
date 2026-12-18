@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_seta port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git affe9ad35066c1f4a7f1ac488397f196f7667310 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 200 131.921ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 200 20.048ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 21.035ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 18.722ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 18.066ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 16.286ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 13.419ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 18.100ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 18.010ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 22.200ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 13.031ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 0.635ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 2.435ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 2.871ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.140ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 1.071ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 5.478ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 8.376ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 500 2.003ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 7.386ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 13.509ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 21.114ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 8.477ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 15.453ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 12.369ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 12.530ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 12.093ms

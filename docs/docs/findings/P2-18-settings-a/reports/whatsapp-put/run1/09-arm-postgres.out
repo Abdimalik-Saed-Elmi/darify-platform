@@ -1,0 +1,24 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_seta port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git affe9ad35066c1f4a7f1ac488397f196f7667310 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 400 78.434ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 400 16.264ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 400 21.038ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 400 14.541ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 401 0.735ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 401 1.931ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 401 2.193ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.130ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 401 2.016ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 401 6.045ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 8.626ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 500 2.436ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 7.151ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 8.968ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 17.497ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 6.360ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 13.851ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 14.048ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 12.327ms
+[12:00:00 PM] PUT /api/v1/admin/settings/whatsapp 403 14.540ms

@@ -112,3 +112,10 @@ Employee
 # columns are declared in opaque-ids.json.
 ManagementMandate
 UnitFeeSettings
+# #221 (P2-18): the e-mail template, SMS and WhatsApp settings and the message log - with CompanySettings above, what the
+# fifteen settings writes write. The fixture's stored provider credentials are loaded with their rows (no scenario reads
+# one back: a PASS report names rows, never their values).
+EmailTemplate
+CompanySmsSettings
+CompanyWhatsAppSettings
+OutboundMessage

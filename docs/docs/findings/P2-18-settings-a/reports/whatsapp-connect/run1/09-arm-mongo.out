@@ -1,0 +1,20 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ecc5593b091225c89c2ea1054a918a2c0f2811a5 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 401 7.697ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 401 8.904ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 401 3.517ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 4.004ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 401 1.240ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 401 17.396ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 7.311ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 500 3.100ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 66.457ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 19.743ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 18.910ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 8.501ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 17.379ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 15.573ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 19.209ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/web/connect 403 16.137ms

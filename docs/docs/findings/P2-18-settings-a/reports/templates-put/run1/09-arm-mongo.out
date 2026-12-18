@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ecc5593b091225c89c2ea1054a918a2c0f2811a5 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7895 200 83.936ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 106.807ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b24e7dc194cb2849abcf8cf 200 55.620ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 400 40.330ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 400 28.131ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6afd5936cb73743928a01e2e 404 17.808ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 1.579ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 2.252ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 5.007ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.217ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 1.001ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 5.495ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 5.452ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 500 4.502ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 14.867ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 9.041ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 13.144ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 7.894ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 18.584ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 20.595ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 13.719ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 19.579ms

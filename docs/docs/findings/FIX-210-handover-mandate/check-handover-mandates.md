@@ -15,7 +15,7 @@ The second table has one row for each Unit whose open Mandate is not on an Owner
 | list | meaning | what to do |
 |---|---|---|
 | `TO CORRECT` | The Unit has one Owner and the Mandate is still with someone else. | Below. |
-| `JOINT OWNERS (issue 228: leave)` | The Unit was handed to several buyers. Who holds the Mandate is not decided. | Leave it. Keep the list for #228. |
+| `JOINT OWNERS (issue 228: leave)` | The Unit was handed to several buyers. The buyers' named representative will hold the Mandate (owner's ruling of 18 December 2026, #228); that is built after go-live. | Leave it. Keep the list for #228. |
 | `NO OWNER NOW` | The Mandate's Ownership ended and the Unit has no active Owner. | Send the row to support. Do not correct it by hand. |
 
 ## A Unit marked `TO CORRECT`

@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_seta port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git affe9ad35066c1f4a7f1ac488397f196f7667310 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 110.867ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 105.677ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 32.045ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 16.861ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 12.690ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 12.359ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 23.526ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 17.988ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 18.972ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 11.756ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 17.820ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 17.681ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 18.104ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 23.568ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 16.900ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 13.232ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 0.508ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 1.541ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 2.811ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.907ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 0.729ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 5.404ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 4.762ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 500 1.981ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 7.272ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 11.445ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 19.112ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 6.181ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 17.844ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 12.198ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 13.129ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 12.873ms
