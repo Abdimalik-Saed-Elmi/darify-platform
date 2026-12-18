@@ -6,7 +6,7 @@
       "body": {
         "success": true,
         "data": {
-          "id": "cmxsh8emt000wupj0xrfpuuul",
+          "id": "cmxshode6000wup9owtg9r2pl",
           "amount": 100,
           "billedAmount": 100,
           "discountType": "NONE",
@@ -28,34 +28,34 @@
           "cancelReason": null,
           "cancelledById": null,
           "isDeleted": false,
-          "createdAt": "2026-12-18T04:17:05.813Z",
-          "updatedAt": "2026-12-18T04:17:05.813Z",
-          "companyId": "cmxsh8c5o000fupj0cz2j9w96",
-          "invoiceId": "cmxsh8eg2000oupj0amgcdtwj",
-          "tenantId": "cmxsh8c67000iupj0yysym6h4",
+          "createdAt": "2026-12-18T04:29:30.702Z",
+          "updatedAt": "2026-12-18T04:29:30.702Z",
+          "companyId": "cmxshoama000fup9og53sondz",
+          "invoiceId": "cmxshodb9000oup9o5564tqfq",
+          "tenantId": "cmxshoann000iup9ouojh7qna",
           "unitId": null,
           "leaseId": null,
-          "accountId": "cmxsh8el0000qupj0m7pp5uz3",
-          "paymentMethodId": "cmxsh8c6f000kupj04ehotn21",
-          "recordedById": "cmxsh8c6o000mupj03s5n5j3s",
+          "accountId": "cmxshodbj000qup9o14bon07d",
+          "paymentMethodId": "cmxshoany000kup9oxkwlwdfa",
+          "recordedById": "cmxshoaog000mup9o7rksgqfx",
           "tenant": {
-            "id": "cmxsh8c67000iupj0yysym6h4",
+            "id": "cmxshoann000iup9ouojh7qna",
             "displayName": "First Use Tenant",
             "contactEmail": null,
             "contactPhone": null
           },
           "unit": null,
           "account": {
-            "id": "cmxsh8el0000qupj0m7pp5uz3",
+            "id": "cmxshodbj000qup9o14bon07d",
             "name": "Till A",
             "type": "CASH"
           },
           "paymentMethod": {
-            "id": "cmxsh8c6f000kupj04ehotn21",
+            "id": "cmxshoany000kup9oxkwlwdfa",
             "name": "Cash"
           },
           "invoice": {
-            "id": "cmxsh8eg2000oupj0amgcdtwj",
+            "id": "cmxshodb9000oup9o5564tqfq",
             "invoiceNumber": "FU-11",
             "totalAmount": 100,
             "balance": 0,
@@ -69,9 +69,9 @@
             "wasteAmount": null
           },
           "recordedBy": {
-            "id": "cmxsh8c6o000mupj03s5n5j3s",
+            "id": "cmxshoaog000mup9o7rksgqfx",
             "name": "First Use Admin",
-            "email": "first.use.admin.1980.9@example.test"
+            "email": "first.use.admin.14604.9@example.test"
           },
           "ownerAccount": null
         },
@@ -86,7 +86,7 @@
       "body": {
         "success": true,
         "data": {
-          "id": "cmxsh8ev4001gupj0v7x857fu",
+          "id": "cmxshodlv001gup9oq5ohozz8",
           "amount": 100,
           "billedAmount": 100,
           "discountType": "NONE",
@@ -108,34 +108,34 @@
           "cancelReason": null,
           "cancelledById": null,
           "isDeleted": false,
-          "createdAt": "2026-12-18T04:17:06.112Z",
-          "updatedAt": "2026-12-18T04:17:06.112Z",
-          "companyId": "cmxsh8c5o000fupj0cz2j9w96",
-          "invoiceId": "cmxsh8elh000supj0llr16yqe",
-          "tenantId": "cmxsh8c67000iupj0yysym6h4",
+          "createdAt": "2026-12-18T04:29:30.979Z",
+          "updatedAt": "2026-12-18T04:29:30.979Z",
+          "companyId": "cmxshoama000fup9og53sondz",
+          "invoiceId": "cmxshodbx000sup9oh0taoyjk",
+          "tenantId": "cmxshoann000iup9ouojh7qna",
           "unitId": null,
           "leaseId": null,
-          "accountId": "cmxsh8elq000uupj0cndxuidf",
-          "paymentMethodId": "cmxsh8c6f000kupj04ehotn21",
-          "recordedById": "cmxsh8c6o000mupj03s5n5j3s",
+          "accountId": "cmxshodcc000uup9o91a21eph",
+          "paymentMethodId": "cmxshoany000kup9oxkwlwdfa",
+          "recordedById": "cmxshoaog000mup9o7rksgqfx",
           "tenant": {
-            "id": "cmxsh8c67000iupj0yysym6h4",
+            "id": "cmxshoann000iup9ouojh7qna",
             "displayName": "First Use Tenant",
             "contactEmail": null,
             "contactPhone": null
           },
           "unit": null,
           "account": {
-            "id": "cmxsh8elq000uupj0cndxuidf",
+            "id": "cmxshodcc000uup9o91a21eph",
             "name": "Till B",
             "type": "CASH"
           },
           "paymentMethod": {
-            "id": "cmxsh8c6f000kupj04ehotn21",
+            "id": "cmxshoany000kup9oxkwlwdfa",
             "name": "Cash"
           },
           "invoice": {
-            "id": "cmxsh8elh000supj0llr16yqe",
+            "id": "cmxshodbx000sup9oh0taoyjk",
             "invoiceNumber": "FU-13",
             "totalAmount": 100,
             "balance": 0,
@@ -149,9 +149,9 @@
             "wasteAmount": null
           },
           "recordedBy": {
-            "id": "cmxsh8c6o000mupj03s5n5j3s",
+            "id": "cmxshoaog000mup9o7rksgqfx",
             "name": "First Use Admin",
-            "email": "first.use.admin.1980.9@example.test"
+            "email": "first.use.admin.14604.9@example.test"
           },
           "ownerAccount": null
         },
@@ -195,28 +195,28 @@
       "RENT_RECEIVABLE",
       "UNCOLLECTED_OWNER_RENT",
       "UTILITY_INCOME",
-      "cash:cmxsh8el0000qupj0m7pp5uz3",
-      "cash:cmxsh8elq000uupj0cndxuidf"
+      "cash:cmxshodbj000qup9o14bon07d",
+      "cash:cmxshodcc000uup9o91a21eph"
     ],
     "entries": [
       {
         "source": "INVOICE",
-        "of": "cmxsh8eg2000oupj0amgcdtwj",
+        "of": "cmxshodb9000oup9o5564tqfq",
         "total": 100
       },
       {
         "source": "INVOICE",
-        "of": "cmxsh8elh000supj0llr16yqe",
+        "of": "cmxshodbx000sup9oh0taoyjk",
         "total": 100
       },
       {
         "source": "PAYMENT",
-        "of": "cmxsh8emt000wupj0xrfpuuul",
+        "of": "cmxshode6000wup9owtg9r2pl",
         "total": 100
       },
       {
         "source": "PAYMENT",
-        "of": "cmxsh8ev4001gupj0v7x857fu",
+        "of": "cmxshodlv001gup9oq5ohozz8",
         "total": 100
       }
     ],
@@ -224,11 +224,11 @@
   },
   "payments": [
     {
-      "id": "cmxsh8emt000wupj0xrfpuuul",
+      "id": "cmxshode6000wup9owtg9r2pl",
       "amount": 100
     },
     {
-      "id": "cmxsh8ev4001gupj0v7x857fu",
+      "id": "cmxshodlv001gup9oq5ohozz8",
       "amount": 100
     }
   ],

@@ -1,11 +1,11 @@
 {
   "a": {
     "ok": true,
-    "value": "cmxsh8f07001rupj0myojrie4"
+    "value": "cmxshodq2001rup9oq0m1txgq"
   },
   "b": {
     "ok": true,
-    "value": "cmxsh8f07001rupj0myojrie4"
+    "value": "cmxshodq2001rup9oq0m1txgq"
   },
   "attempts": {
     "A": 1,
@@ -39,7 +39,7 @@
   "releasedBecause": "B waits on a lock",
   "rows": [
     {
-      "id": "cmxsh8f07001rupj0myojrie4"
+      "id": "cmxshodq2001rup9oq0m1txgq"
     }
   ]
 }

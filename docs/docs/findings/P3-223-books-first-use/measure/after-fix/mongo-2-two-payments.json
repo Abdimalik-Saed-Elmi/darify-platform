@@ -6,7 +6,7 @@
       "body": {
         "success": true,
         "data": {
-          "id": "6b24b3e1fcce51a752d8f425",
+          "id": "6b24b6cdc33346db6165dc9e",
           "amount": 100,
           "billedAmount": 100,
           "discountType": "NONE",
@@ -28,34 +28,34 @@
           "cancelReason": null,
           "cancelledById": null,
           "isDeleted": false,
-          "createdAt": "2026-12-18T04:17:37.262Z",
-          "updatedAt": "2026-12-18T04:17:37.262Z",
-          "companyId": "6b24b3defcce51a752d8f41c",
-          "invoiceId": "6b24b3e1fcce51a752d8f421",
-          "tenantId": "6b24b3defcce51a752d8f41e",
+          "createdAt": "2026-12-18T04:30:05.275Z",
+          "updatedAt": "2026-12-18T04:30:05.275Z",
+          "companyId": "6b24b6cac33346db6165dc95",
+          "invoiceId": "6b24b6cdc33346db6165dc9a",
+          "tenantId": "6b24b6cac33346db6165dc97",
           "unitId": null,
           "leaseId": null,
-          "accountId": "6b24b3e1fcce51a752d8f422",
-          "paymentMethodId": "6b24b3defcce51a752d8f41f",
-          "recordedById": "6b24b3defcce51a752d8f420",
+          "accountId": "6b24b6cdc33346db6165dc9b",
+          "paymentMethodId": "6b24b6cac33346db6165dc98",
+          "recordedById": "6b24b6cac33346db6165dc99",
           "tenant": {
-            "id": "6b24b3defcce51a752d8f41e",
+            "id": "6b24b6cac33346db6165dc97",
             "displayName": "First Use Tenant",
             "contactEmail": null,
             "contactPhone": null
           },
           "unit": null,
           "account": {
-            "id": "6b24b3e1fcce51a752d8f422",
+            "id": "6b24b6cdc33346db6165dc9b",
             "name": "Till A",
             "type": "CASH"
           },
           "paymentMethod": {
-            "id": "6b24b3defcce51a752d8f41f",
+            "id": "6b24b6cac33346db6165dc98",
             "name": "Cash"
           },
           "invoice": {
-            "id": "6b24b3e1fcce51a752d8f421",
+            "id": "6b24b6cdc33346db6165dc9a",
             "invoiceNumber": "FU-11",
             "totalAmount": 100,
             "balance": 0,
@@ -69,9 +69,9 @@
             "wasteAmount": null
           },
           "recordedBy": {
-            "id": "6b24b3defcce51a752d8f420",
+            "id": "6b24b6cac33346db6165dc99",
             "name": "First Use Admin",
-            "email": "first.use.admin.7824.9@example.test"
+            "email": "first.use.admin.6644.9@example.test"
           },
           "ownerAccount": null
         },
@@ -86,7 +86,7 @@
       "body": {
         "success": true,
         "data": {
-          "id": "6b24b3e1fcce51a752d8f435",
+          "id": "6b24b6cdc33346db6165dcae",
           "amount": 100,
           "billedAmount": 100,
           "discountType": "NONE",
@@ -108,34 +108,34 @@
           "cancelReason": null,
           "cancelledById": null,
           "isDeleted": false,
-          "createdAt": "2026-12-18T04:17:37.502Z",
-          "updatedAt": "2026-12-18T04:17:37.502Z",
-          "companyId": "6b24b3defcce51a752d8f41c",
-          "invoiceId": "6b24b3e1fcce51a752d8f423",
-          "tenantId": "6b24b3defcce51a752d8f41e",
+          "createdAt": "2026-12-18T04:30:05.574Z",
+          "updatedAt": "2026-12-18T04:30:05.574Z",
+          "companyId": "6b24b6cac33346db6165dc95",
+          "invoiceId": "6b24b6cdc33346db6165dc9c",
+          "tenantId": "6b24b6cac33346db6165dc97",
           "unitId": null,
           "leaseId": null,
-          "accountId": "6b24b3e1fcce51a752d8f424",
-          "paymentMethodId": "6b24b3defcce51a752d8f41f",
-          "recordedById": "6b24b3defcce51a752d8f420",
+          "accountId": "6b24b6cdc33346db6165dc9d",
+          "paymentMethodId": "6b24b6cac33346db6165dc98",
+          "recordedById": "6b24b6cac33346db6165dc99",
           "tenant": {
-            "id": "6b24b3defcce51a752d8f41e",
+            "id": "6b24b6cac33346db6165dc97",
             "displayName": "First Use Tenant",
             "contactEmail": null,
             "contactPhone": null
           },
           "unit": null,
           "account": {
-            "id": "6b24b3e1fcce51a752d8f424",
+            "id": "6b24b6cdc33346db6165dc9d",
             "name": "Till B",
             "type": "CASH"
           },
           "paymentMethod": {
-            "id": "6b24b3defcce51a752d8f41f",
+            "id": "6b24b6cac33346db6165dc98",
             "name": "Cash"
           },
           "invoice": {
-            "id": "6b24b3e1fcce51a752d8f423",
+            "id": "6b24b6cdc33346db6165dc9c",
             "invoiceNumber": "FU-13",
             "totalAmount": 100,
             "balance": 0,
@@ -149,9 +149,9 @@
             "wasteAmount": null
           },
           "recordedBy": {
-            "id": "6b24b3defcce51a752d8f420",
+            "id": "6b24b6cac33346db6165dc99",
             "name": "First Use Admin",
-            "email": "first.use.admin.7824.9@example.test"
+            "email": "first.use.admin.6644.9@example.test"
           },
           "ownerAccount": null
         },
@@ -192,28 +192,28 @@
       "RENT_RECEIVABLE",
       "UNCOLLECTED_OWNER_RENT",
       "UTILITY_INCOME",
-      "cash:6b24b3e1fcce51a752d8f422",
-      "cash:6b24b3e1fcce51a752d8f424"
+      "cash:6b24b6cdc33346db6165dc9b",
+      "cash:6b24b6cdc33346db6165dc9d"
     ],
     "entries": [
       {
         "source": "INVOICE",
-        "of": "6b24b3e1fcce51a752d8f421",
+        "of": "6b24b6cdc33346db6165dc9a",
         "total": 100
       },
       {
         "source": "INVOICE",
-        "of": "6b24b3e1fcce51a752d8f423",
+        "of": "6b24b6cdc33346db6165dc9c",
         "total": 100
       },
       {
         "source": "PAYMENT",
-        "of": "6b24b3e1fcce51a752d8f425",
+        "of": "6b24b6cdc33346db6165dc9e",
         "total": 100
       },
       {
         "source": "PAYMENT",
-        "of": "6b24b3e1fcce51a752d8f435",
+        "of": "6b24b6cdc33346db6165dcae",
         "total": 100
       }
     ],
@@ -221,11 +221,11 @@
   },
   "payments": [
     {
-      "id": "6b24b3e1fcce51a752d8f425",
+      "id": "6b24b6cdc33346db6165dc9e",
       "amount": 100
     },
     {
-      "id": "6b24b3e1fcce51a752d8f435",
+      "id": "6b24b6cdc33346db6165dcae",
       "amount": 100
     }
   ],
