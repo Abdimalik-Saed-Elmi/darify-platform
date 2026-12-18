@@ -1,0 +1,63 @@
+{
+  "a": {
+    "ok": true,
+    "value": "reversed"
+  },
+  "b": {
+    "ok": false,
+    "error": {
+      "name": "JournalRuleError",
+      "message": "This Journal Entry is already reversed"
+    },
+    "thrown": {
+      "name": "JournalRuleError",
+      "message": "This Journal Entry is already reversed"
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "Error",
+        "code": "P2034",
+        "message": "Write conflict: another request created the same row at the same moment"
+      },
+      {
+        "name": "JournalRuleError",
+        "message": "This Journal Entry is already reversed"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "entries": [
+      "MANUAL 25 reversal",
+      "MANUAL 25 reversed"
+    ],
+    "invoices": [],
+    "payments": [],
+    "tills": [
+      0
+    ],
+    "postingFailures": []
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "a": {
+    "ok": true,
+    "value": "done"
+  },
+  "b": {
+    "ok": true,
+    "value": 500
+  },
+  "attempts": {
+    "A": 1,
+    "B": 1
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2002",
+        "meta": {
+          "modelName": "JournalEntry",
+          "target": [
+            "posting_key"
+          ]
+        },
+        "message": "→ 512 const entry = await tx.journalEntry.create( | Unique constraint failed on the fields: (`posting_key`)"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "entries": [
+      "INVOICE 100 reversal",
+      "INVOICE 100 reversed",
+      "INVOICE 130 active"
+    ],
+    "invoices": [
+      {
+        "paidAmount": 0,
+        "balance": 130
+      }
+    ],
+    "payments": [],
+    "tills": [
+      0
+    ],
+    "postingFailures": []
+  }
+}
