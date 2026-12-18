@@ -57,7 +57,7 @@ export async function ensureUnitLettingGuard(db: Db, companyId: string, unitId: 
     await db.unitLettingGuard.create({ data: { id: unitId, companyId, version: 0 } });
   } catch (err) {
     if (!isDuplicateKey(err)) throw err;
-    throwIfTransactionIsLost(db, err);
+    throwIfTransactionIsLost(db, err, "id");
   }
 }
 
