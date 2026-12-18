@@ -23,6 +23,8 @@ export type StepRegistration = {
 export const STEP_REGISTRY: readonly StepRegistration[] = [
   // #205 (P3 M01): a bank deposit, an account's Opening Balance, a deposit deleted (./06-c1-bank-deposit.ts).
   { name: "C1 bank deposit, account opening balance, deposit delete", dir: "06-c1-bank-deposit", files: ["transcript.json", "bank-deposits.json", "books-after.json"] },
+  // #222 (P3 M02): an Invoice edited, then paid (./07-i1-invoice-edit.ts).
+  { name: "I1 invoice edit then pay", dir: "07-i1-invoice-edit", files: ["transcript.json", "invoice.json", "books-after.json"] },
 ];
 
 /** The file run.ts writes in each step's directory, beside the step's own files. */

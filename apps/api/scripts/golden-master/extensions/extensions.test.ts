@@ -11,7 +11,7 @@ const C1 = step("06-c1-bank-deposit", ["deposits.json", "books-after.json"], "C1
 
 describe("golden-master appended steps (./extensions)", () => {
   it("holds the appended steps in merge order, the first being #205's C1, and the registry refuses none of them", () => {
-    expect(STEP_REGISTRY.map((s) => s.dir)).toEqual(["06-c1-bank-deposit"]);
+    expect(STEP_REGISTRY.map((s) => s.dir)).toEqual(["06-c1-bank-deposit", "07-i1-invoice-edit"]);
     expect(registryProblems(STEP_REGISTRY, new Set(CORE.map((f) => f.split("/")[0])))).toEqual([]);
   });
 
