@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/665f00000000000000221001 200 109.599ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7895 400 76.814ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 118.155ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b24db255fb95eee1fd4a3a4 400 24.065ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6afd5936cb73743928a01e2e 404 26.696ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 0.626ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 1.550ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 1.799ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 4.366ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 0.878ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 401 9.873ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 4.608ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 500 4.139ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 8.928ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 22.131ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 15.165ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 5.276ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 11.128ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 18.599ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 27.217ms
+[12:00:00 PM] DELETE /api/v1/admin/settings/email-templates/6b032631616ad62493fb7893 403 20.991ms

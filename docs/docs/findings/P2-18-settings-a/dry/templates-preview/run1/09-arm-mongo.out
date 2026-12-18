@@ -1,0 +1,31 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 200 152.108ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 200 157.646ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 12.749ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 12.397ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 13.279ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 11.399ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 88.107ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 23.547ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 16.764ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 16.762ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 400 15.302ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 1.020ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 2.244ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 2.085ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.009ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 0.894ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 401 4.318ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 4.339ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 500 3.133ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 11.723ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 11.083ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 11.093ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 7.537ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 20.481ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 16.400ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 13.597ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/preview 403 12.105ms

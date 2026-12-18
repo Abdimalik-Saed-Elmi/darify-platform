@@ -33,6 +33,8 @@ import jwt from "jsonwebtoken";
 import { MongoClient, BSON, ObjectId, type Db } from "mongodb";
 import { Prisma } from "@prisma/client";
 import { buildApp, walkModule } from "./module";
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { maskSecrets } = require("../fake-providers/fake-providers.cjs") as { maskSecrets: (v: unknown) => unknown };
 
 const WORK_URL = process.env.DATABASE_URL || "";
 const SRC_DB = process.env.P201_SRC_DB || "p201_core_writes_src";
@@ -558,6 +560,40 @@ const STAFF_STEPS: Step[] = [
   { key: `DELETE ${A}/hrm/staff/:employeeId`, as: "admin", url: (c) => `${A}/hrm/staff/${c.sahra}` },
   { key: `DELETE ${A}/hrm/designations/:designationId`, as: "admin", url: (c) => `${A}/hrm/designations/${c.desig}` },
 ];
+/*
+ * #221 (P2-18): COMPANY SETTINGS A (e-mail, e-mail templates, SMS, WhatsApp), observed in a run of their own:
+ *
+ *   P2_OBSERVE_SET=settings-a P2_FAKE_PROVIDERS=1 P2_FAKE_WHATSAPP_START=ready \
+ *   NODE_OPTIONS="--require ./scripts/p2/fake-providers/fake-providers.cjs" bash .../observe.sh <scratch-dir>
+ *
+ * Fifteen writes on the admin mount. The providers are fakes (fake-providers.cjs), so every route reaches its success and
+ * nothing leaves the machine. The observed template is created ACTIVE, then the default of its type is activated in its
+ * place, so the delete is the one Express allows: not a default, not active. Secrets are masked before they are recorded.
+ */
+const SETTINGS_A_ROUTERS = ["email", "email-templates", "sms", "whatsapp"].map((r) => `routes/admin/setting/${r}.Routes.ts#default`);
+const S = `${A}/settings`;
+const SETTINGS_A_STEPS: Step[] = [
+  { key: `PUT ${S}/email`, as: "admin", url: () => `${S}/email`, body: () => ({ fromEmail: "observed@settings-a.test", fromName: "P2-18 Observed", apiKey: "re_FAKE_resend_key_not_real" }) },
+  { key: `POST ${S}/email/test`, as: "admin", url: () => `${S}/email/test`, body: () => ({ to: "nobody@settings-a.test", message: "observed" }) },
+  { key: `POST ${S}/email-templates`, as: "admin", url: () => `${S}/email-templates`,
+    body: () => ({ name: "P2-18 Observed Template", type: "OTHER", subject: "Observed {{companyName}}", htmlBody: "<p>observed</p>", activate: true }),
+    after: async (db, c) => {
+      c.template = await idOf(db, "email_templates", { name: "P2-18 Observed Template" });
+      c.templateDefault = await idOf(db, "email_templates", { type: "OTHER", isDefault: true });
+    } },
+  { key: `POST ${S}/email-templates/preview`, as: "admin", url: () => `${S}/email-templates/preview`, body: () => ({ type: "OTHER", subject: "Observed {{companyName}}", htmlBody: "<p>observed</p>" }) },
+  { key: `PUT ${S}/email-templates/:id`, as: "admin", url: (c) => `${S}/email-templates/${c.template}`, body: () => ({ subject: "Observed, edited" }) },
+  { key: `POST ${S}/email-templates/:id/activate`, as: "admin", url: (c) => `${S}/email-templates/${c.templateDefault}/activate` },
+  { key: `POST ${S}/email-templates/:id/restore-default`, as: "admin", url: (c) => `${S}/email-templates/${c.templateDefault}/restore-default` },
+  { key: `DELETE ${S}/email-templates/:id`, as: "admin", url: (c) => `${S}/email-templates/${c.template}` },
+  { key: `PUT ${S}/sms`, as: "admin", url: () => `${S}/sms`, body: () => ({ username: "p2-18-observed", apiPassword: "FAKE-sms-password-not-real", senderId: "OBSERVED" }) },
+  { key: `POST ${S}/sms/test`, as: "admin", url: () => `${S}/sms/test`, body: () => ({}) },
+  { key: `POST ${S}/sms/send-test`, as: "admin", url: () => `${S}/sms/send-test`, body: () => ({ toPhone: "+252610000221", message: "observed" }) },
+  { key: `POST ${S}/whatsapp/web/connect`, as: "admin", url: () => `${S}/whatsapp/web/connect` },
+  { key: `PUT ${S}/whatsapp`, as: "admin", url: () => `${S}/whatsapp`, body: () => ({ enabled: false }) },
+  { key: `POST ${S}/whatsapp/send-test`, as: "admin", url: () => `${S}/whatsapp/send-test`, body: () => ({ toPhone: "+252610000221", message: "observed" }) },
+  { key: `POST ${S}/whatsapp/web/disconnect`, as: "admin", url: () => `${S}/whatsapp/web/disconnect` },
+];
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
@@ -567,9 +603,10 @@ const TENANTS = SET === "tenants";
 const CASH_BANK = SET === "cash-bank";
 const CATALOGUE = SET === "global-catalogue";
 const STAFF = SET === "staff";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : CASH_BANK ? CASH_BANK_STEPS : STAFF ? STAFF_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : CASH_BANK ? CASH_BANK_ROUTERS : STAFF ? STAFF_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS, ...CASH_BANK_ROUTERS, ...STAFF_ROUTERS];
+const SETTINGS_A = SET === "settings-a";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : CASH_BANK ? CASH_BANK_STEPS : STAFF ? STAFF_STEPS : SETTINGS_A ? SETTINGS_A_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : CASH_BANK ? CASH_BANK_ROUTERS : STAFF ? STAFF_ROUTERS : SETTINGS_A ? SETTINGS_A_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS, ...CASH_BANK_ROUTERS, ...STAFF_ROUTERS, ...SETTINGS_A_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -733,6 +770,34 @@ async function main() {
   }
   if (STAFF) c.sahra = await idOf(db, "Employee", { fullName: "Sahra Mohamed Ali" });
 
+  const settingsControls: Record<string, unknown> = {};
+  if (SETTINGS_A) {
+    if (process.env.P2_FAKE_PROVIDERS !== "1") die("the settings-a set calls outside providers: run it with P2_FAKE_PROVIDERS=1 and the fake-providers preload (see its header)");
+    // Two reads that write: GET /settings/email makes a missing CompanySettings row, GET /settings/email-templates the
+    // defaults. Each runs on a work copy without those rows, and the copy is put back after.
+    const settings = db.collection("CompanySettings");
+    const mine = { companyId: oid(c.company) } as never;
+    const kept = await settings.findOne(mine);
+    if (!kept) die("the fixture Company has no CompanySettings row");
+    const readAfterRemoving = async (key: string, path: string) => {
+      const before = await settledSnapshot(db);
+      const res = await fetch(base + path, { headers: { Authorization: `Bearer ${tokens.admin}` } });
+      await res.text();
+      settingsControls[key] = { status: res.status, changed: diff(before, await settledSnapshot(db)) };
+    };
+    await settings.deleteOne(mine);
+    await readAfterRemoving("getEmailWithNoCompanySettings", `${S}/email`);
+    const made = await settings.findOne(mine);
+    const { _id, createdAt, updatedAt, companyId, ...columns } = (made ?? {}) as Record<string, unknown>;
+    settingsControls.companySettingsColumnsMade = columns;
+    await settings.deleteOne(mine);
+    await settings.insertOne(kept);
+    const templatesBefore = (await db.collection("email_templates").find({}).toArray()).map((t) => t._id);
+    await readAfterRemoving("getEmailTemplates", `${S}/email-templates`);
+    await db.collection("email_templates").deleteMany({ _id: { $nin: templatesBefore } });
+    preparation.push({ step: "the CompanySettings row put back, and the default templates the read made removed", templatesInTheFixture: templatesBefore.length });
+  }
+
   const refControls: Record<string, unknown> = {};
   if (REF) {
     for (const u of ["bag", "roll"]) c[`uom_${u}`] = await idOf(db, "UnitOfMeasure", { companyId: c.company, name: u });
@@ -749,7 +814,7 @@ async function main() {
   const observations: Record<string, unknown> = {};
   // #214's staff set was observed at its pin (before #204 and #205 merged), where 6000 was free: its orders start at
   // 6001, as the catalogue's do. An order is unique within a set only; observations.json keys every step by its route.
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : CASH_BANK ? 7000 : STAFF ? 6000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : CASH_BANK ? 7000 : STAFF ? 6000 : SETTINGS_A ? 8000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -768,7 +833,7 @@ async function main() {
     observations[s.key] = {
       order,
       as: s.as,
-      request: s.upload ? (s.fields ? { multipart: { ...s.fields, file: "one 1x1 PNG" } } : "multipart: one 1x1 PNG in field `file`") : s.body ? s.body(Object.fromEntries(Object.keys(c).map((k) => [k, `<${k}>`]))) : null,
+      request: SETTINGS_A ? (s.body ? maskSecrets(s.body({})) : null) : s.upload ? (s.fields ? { multipart: { ...s.fields, file: "one 1x1 PNG" } } : "multipart: one 1x1 PNG in field `file`") : s.body ? s.body(Object.fromEntries(Object.keys(c).map((k) => [k, `<${k}>`]))) : null,
       status,
       outcome: succeeded ? "succeeded" : "refused",
       ...(refusal ? { refusal } : {}),
@@ -837,6 +902,26 @@ async function main() {
     fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
     await client.close();
     process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} global-catalogue steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
+  if (SETTINGS_A) {
+    // Merged under the fifteen writes' own keys, as the staff set is; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { settingsA?: unknown };
+    const ownKeys = new Set(SETTINGS_A_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      settingsA: {
+        $comment: "#221 (P2-18): the e-mail, e-mail template, SMS and WhatsApp settings writes, observed in a run of their own (P2_OBSERVE_SET=settings-a) against fake providers and merged here; their orders start at 8001. controls: the two reads that write, each on a work copy without the rows it makes. Secrets are masked by fake-providers.cjs maskSecrets.",
+        fixture: report.fixture,
+        controls: { ...report.controls, ...settingsControls },
+        preparation,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} settings-a steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
     process.exit(unexpected.length ? 1 : 0);
   }
   if (STAFF) {

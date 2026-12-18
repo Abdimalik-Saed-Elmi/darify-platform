@@ -1,0 +1,51 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_seta port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 200 101.747ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 27.680ms
+[90m[12:00:00][0m [43m[30m[1m WARN [0m ⚠️ [33mHormuud send rejected[0m
+[90m{
+  "path": "/api/SendSMS",
+  "httpStatus": 200,
+  "mobile": "610000221",
+  "senderid": "DEMO",
+  "responseCode": "203",
+  "responseMessage": "Invalid Sender ID"
+}[0m
+[90m[12:00:00][0m [43m[30m[1m WARN [0m ⚠️ [33mHormuud send rejected[0m
+[90m{
+  "path": "/api/Outbound/SendSMS",
+  "httpStatus": 200,
+  "mobile": "610000221",
+  "senderid": "DEMO",
+  "responseCode": "203",
+  "responseMessage": "Invalid Sender ID"
+}[0m
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 42.479ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 28.442ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 15.450ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 25.456ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 21.378ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 19.209ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 13.360ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 14.056ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 13.029ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 14.384ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 400 14.568ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 401 1.101ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 401 2.807ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 401 3.573ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.042ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 401 1.050ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 401 10.970ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 7.381ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 500 3.813ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 10.333ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 12.959ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 18.845ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 6.806ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 13.954ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 17.703ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 21.946ms
+[12:00:00 PM] POST /api/v1/admin/settings/sms/send-test 403 14.866ms

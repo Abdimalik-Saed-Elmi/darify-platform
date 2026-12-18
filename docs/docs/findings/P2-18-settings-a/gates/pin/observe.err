@@ -1,0 +1,18 @@
+replSetInitiate sent for p201 with one member 127.0.0.1:27709
+PRIMARY: setName=p201 me=127.0.0.1:27709 - transactions are available
+8001 200 PUT /api/v1/admin/settings/email  ->  CompanySettings(+0/~1/-0)
+8002 200 POST /api/v1/admin/settings/email/test  ->  CompanySettings(+0/~1/-0)
+8003 201 POST /api/v1/admin/settings/email-templates  ->  EmailTemplate(+1/~1/-0)
+8004 200 POST /api/v1/admin/settings/email-templates/preview  ->  (nothing)
+8005 200 PUT /api/v1/admin/settings/email-templates/:id  ->  EmailTemplate(+0/~1/-0)
+8006 200 POST /api/v1/admin/settings/email-templates/:id/activate  ->  EmailTemplate(+0/~2/-0)
+8007 200 POST /api/v1/admin/settings/email-templates/:id/restore-default  ->  EmailTemplate(+0/~1/-0)
+8008 200 DELETE /api/v1/admin/settings/email-templates/:id  ->  EmailTemplate(+0/~0/-1)
+8009 200 PUT /api/v1/admin/settings/sms  ->  CompanySmsSettings(+0/~1/-0)
+8010 200 POST /api/v1/admin/settings/sms/test  ->  (nothing)
+8011 200 POST /api/v1/admin/settings/sms/send-test  ->  (nothing)
+8012 200 POST /api/v1/admin/settings/whatsapp/web/connect  ->  CompanyWhatsAppSettings(+1/~0/-0)
+8013 200 PUT /api/v1/admin/settings/whatsapp  ->  CompanyWhatsAppSettings(+0/~1/-0)
+8014 200 POST /api/v1/admin/settings/whatsapp/send-test  ->  OutboundMessage(+1/~0/-0)
+8015 200 POST /api/v1/admin/settings/whatsapp/web/disconnect  ->  CompanyWhatsAppSettings(+0/~1/-0)
+observe-core-writes: 15 settings-a steps merged; 0 with an unstated outcome; written C:\dev\w-seta-pin\apps\api\scripts\p2\core-writes\observations.json

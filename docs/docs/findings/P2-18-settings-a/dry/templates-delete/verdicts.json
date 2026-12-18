@@ -1,0 +1,1 @@
+[{"route":"DELETE /api/v1/admin/settings/email-templates/:id","run1":"PASS exit=0"}]

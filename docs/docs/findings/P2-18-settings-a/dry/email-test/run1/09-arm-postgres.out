@@ -1,0 +1,35 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_seta port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 200 255.145ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 200 127.444ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 19.261ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 77.404ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 19.397ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 22.056ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 20.490ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 20.325ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 22.745ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 21.898ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 19.069ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 17.843ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 17.470ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 14.363ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 18.007ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 1.235ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 3.077ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 2.324ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 4.269ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 0.984ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 5.776ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 8.674ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 500 2.243ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 8.778ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 14.886ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 19.214ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 9.519ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 19.645ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 18.711ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 15.692ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 17.183ms
