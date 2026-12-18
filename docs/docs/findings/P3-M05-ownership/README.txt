@@ -125,6 +125,7 @@ RESULTS AT HEAD (pin 6bb5e48d, tag p3-pin/ownership/2026-12-17; head of the comp
       the merge 7ed66f6c over M01's final-r11 runs (which hold M25's and P3-06..P3-02's) plus this slice's: run 1 and run 2
       PASS - identical 943, owner-ruled 101, unexplained 0; the four judge plants red again. judge-runs/ carries
       those committed runs and this slice's fee-put-admin. writesRunOfRecord points here.
+      Re-judged again at 67367ccf, the merge of #217 and #218: PASS both runs, the same counts, the four judge plants red.
   (d) golden-master-pin/ 35/35 identical; at head: the PR's CI golden-master job.
   (e) real-PostgreSQL tests 10/10 at head; targeted vitest 313 passed, 0 failed.
   (f) plants at 0dc3e859 (plants/plants.jsonl), each landed, red and reverted to the committed blob:
