@@ -200,6 +200,8 @@ const POSTGRES_SUITES = {
   // (one_active_mandate_per_unit). Same scratch database; each its own schema.
   "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/ownership-creation.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #210: the handover moves the Management Mandate and no money. Same scratch database; its own schema.
+  "src/areas/core/ownership-writes/unit-handover.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

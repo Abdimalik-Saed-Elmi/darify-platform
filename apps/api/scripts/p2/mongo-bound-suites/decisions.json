@@ -385,6 +385,10 @@
       "decision": "move",
       "reason": "#207 (P3 M05): the real-PostgreSQL test of the ported ownership writes. It imports UNIT_HANDOVER_PORTS (and the handover's Module rule) from UnitHandover.Routes.ts to build the NestJS controller exactly as its module builds it; the Express handover registration is already deleted. When unitHistoryRoutes, the file's last route, leaves for NestJS, the ports move with it to the units composition and this import is re-pointed there; its assertions are unchanged."
     },
+    "src/areas/core/ownership-writes/unit-handover.postgres.test.ts": {
+      "decision": "move",
+      "reason": "#210: the real-PostgreSQL test of the unit handover. It imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts to build the NestJS controller exactly as its module builds it, as ownership-writes.postgres.test.ts does. When unitHistoryRoutes, the file's last route, leaves for NestJS, the ports move with it to the units composition and this import is re-pointed there; its assertions are unchanged."
+    },
     "src/areas/core/ownership-single-writer.test.ts": {
       "decision": "stays",
       "reason": "Scans every production file for writes to Ownership; names scripts/p2/core-writes/observe.ts as a read-only exception. It will scan the NestJS files automatically.",

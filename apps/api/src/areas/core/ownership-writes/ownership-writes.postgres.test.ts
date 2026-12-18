@@ -12,8 +12,8 @@
  *   - an Ownership ended or deleted (PUT, DELETE, the assignment's clear): its Mandate closed, the terms frozen;
  *   - the fee terms written (PUT /fee-settings) on the open Mandate's row, and owner ruling 6: a percentage above 100
  *     answers 400 and writes nothing;
- *   - the handover of a let Unit: the seller's Ownership ended on the transfer day, the buyer's begun, and the open Mandate
- *     STAYING on the seller's ended Ownership: today's behaviour, pinned (#210, ported as-is by owner ruling 17 Dec).
+ *   - the handover of a let Unit: the seller's Ownership ended on the transfer day, the buyer's begun, and the Mandate
+ *     moving to him with its fee terms (#210; unit-handover.postgres.test.ts holds the handover in full).
  *
  * OVER HTTP, through the NestJS gateway and the binder's own chains (src/routes/nest/binders/ownership.ts):
  *   - the pm write gate on the admin assignment and fee-settings PUTs: 403 MODULE_DISABLED while pm is suspended;
@@ -240,7 +240,7 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     await expectMandateMovedTo(2, OWNER.khadija);
   });
 
-  it("POST /units/:unitId/handover: a closed sale hands the Unit to its buyer on the transfer day, the Mandate staying on the seller (#210, ported as-is); a second is refused", async () => {
+  it("POST /units/:unitId/handover: a closed sale hands the Unit to its buyer on the transfer day, the Mandate moving to the buyer with its fee terms (#210); a second is refused", async () => {
     await insertRow(raw, SCHEMA, "platform_entitlements", { id: hexId(0x5a1d), company_id: C, capability: "sales", source: "plan", status: "active", starts_on: day("2026-01-01"), updated_at: NOW });
     const item = hexId(0x5a1e);
     await insertRow(raw, SCHEMA, "sales_inventory_items", { id: item, company_id: C, unit_id: unit(4), effective_from: day("2026-11-01"), updated_at: NOW });
@@ -257,14 +257,8 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     expect(buyer).toMatchObject({ person_id: PERSON.fadumo, start_date: day("2026-11-30") });
     const [seller] = await q<{ end_date: Date | null }>(`SELECT end_date FROM ownership WHERE id = $1`, ownership(4));
     expect(seller.end_date).not.toBeNull();
-    // #210 (owner ruling 17 Dec: ported AS-IS, fixed in its own PR): today's handover leaves the open Mandate on the
-    // seller's ended Ownership - UnitHandover.Routes.ts wires makePmHandover(NO_MANDATE_YET) and transferOwnership
-    // notifies no Ownership observer. This pins that, on PostgreSQL; the fix PR flips it to the buyer's Ownership.
-    const open = await openMandate(4);
-    expect(open).toHaveLength(1);
-    expect(open[0].id).toBe(mandate(4));
-    expect(open[0].ownership_id).toBe(ownership(4));
-    expect(open[0].representative_owner_user_id).toBe(OWNER.nimco);
+    // #210: as every other change of Owner - the seller's Mandate closed with its terms frozen, the buyer's open, the fee row on it.
+    await expectMandateMovedTo(4, OWNER.fadumo);
     expect((await call(h.unitHandover, { unitId: unit(4) }, body)).statusCode).toBeGreaterThanOrEqual(400);
   });
 
