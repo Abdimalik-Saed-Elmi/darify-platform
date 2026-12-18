@@ -5,6 +5,7 @@ import { platformCatalogueBinder } from "./platform-catalogue";
 import { cashAndBankBinder } from "./cash-and-bank";
 import { tenantsBinder } from "./tenants";
 import { hrPeopleBinder } from "./hr-people";
+import { invoicesBinder } from "./invoices";
 
 /**
  * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
@@ -64,4 +65,6 @@ export const APPENDED_BINDERS: readonly AreaBinder[] = [
   cashAndBankBinder,
   // #214 (P2-17): HRM people (designations and staff).
   hrPeopleBinder,
+  // #222 (P3 M02): pm's invoices (reads, cancel, send-reminder, DELETE).
+  invoicesBinder,
 ];

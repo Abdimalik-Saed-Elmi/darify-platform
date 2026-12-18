@@ -16,7 +16,10 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { deleteInvoice } from "./InvoiceController";
+import { InvoicesController } from "./presentation/invoices.controller";
+import { ServiceInvoiceRegister } from "./infrastructure/service.invoice-register";
+
+const deleteInvoice = (req: Request, res: Response) => new InvoicesController(new ServiceInvoiceRegister()).deleteInvoice(req, res);
 import * as invoiceService from "@/services/financial/invoice.service";
 
 const C = "c1";
