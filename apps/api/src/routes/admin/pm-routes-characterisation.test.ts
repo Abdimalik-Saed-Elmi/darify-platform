@@ -271,7 +271,8 @@ const HANDED_OVER_TO_NEST = [
   ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(STAFF_BY_ID_ROUTE)}`),
   /* #207 (P3 M05): the seven ownership writes of the admin mount left too - POST /units/:unitId/ownerships, PUT and DELETE
      /ownerships/:ownershipId, PUT /units/:unitId/assignment and /fee-settings, the owner bootstrap and the bulk assignment
-     (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts; the write comparator). The handover is not pm's (NOT_PM). */
+     (the write comparator; ownership-writes.postgres.test.ts in src/areas/core/ownership-writes drives the gateway with pm suspended:
+     403 MODULE_DISABLED on the assignment and the fee settings, the two that carry the pm gate). The handover is not pm's (NOT_PM). */
   `POST ${relative(UNIT_OWNERSHIPS_ROUTES.admin)}`,
   `PUT ${relative(OWNERSHIP_BY_ID_ROUTES.admin)}`,
   `DELETE ${relative(OWNERSHIP_BY_ID_ROUTES.admin)}`,

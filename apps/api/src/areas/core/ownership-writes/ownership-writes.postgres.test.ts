@@ -15,12 +15,40 @@
  *   - the handover of a let Unit: the seller's Ownership ended on the transfer day, the buyer's begun, and the open Mandate
  *     STAYING on the seller's ended Ownership: today's behaviour, pinned (#210, ported as-is by owner ruling 17 Dec).
  *
+ * OVER HTTP, through the NestJS gateway and the binder's own chains (src/routes/nest/binders/ownership.ts):
+ *   - the pm write gate on the admin assignment and fee-settings PUTs: 403 MODULE_DISABLED while pm is suspended;
+ *   - three refusals the comparator excludes by name: owner-not-property-owner-400, owner-occupied-400, and
+ *     manager-building-403 on the manager's bulk. Each refusal leaves every row of the tables it could write as it was;
+ *   - one manager 2xx each of POST /ownerships, the bootstrap and the bulk, with its AuditLog rows read back.
+ *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (registered in scripts/suite-shards.js
  * POSTGRES_SUITES). Makes and drops its own schema, `m05_own_2xx_<pid>`.
  */
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import type { INestApplication } from "@nestjs/common";
+import type { Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { listen, send } from "@/test-support/gateway-arms";
 import { dropScratchSchema, hexId, insertRow, makeScratchSchema, PG_URL, type Raw } from "@/test-support/pg-race";
+
+// The gateway boots the whole legacy app behind it: no browser, and no shell command.
+vi.mock("whatsapp-web.js", () => {
+  class Client {
+    on() { return this; }
+    async initialize() { throw new Error("no browser in this test"); }
+    async destroy() {}
+    async logout() {}
+  }
+  class LocalAuth {}
+  class MessageMedia {}
+  return { Client, LocalAuth, MessageMedia, default: { Client, LocalAuth, MessageMedia } };
+});
+vi.mock("child_process", async (importActual) => {
+  const actual = await importActual<typeof import("child_process")>();
+  const execSync = () => Buffer.alloc(0);
+  return { ...actual, execSync, default: { ...actual, execSync } };
+});
 
 const SCHEMA = `m05_own_2xx_${process.pid}`;
 const C = hexId(0xc07);
@@ -36,12 +64,16 @@ const mandate = (n: number) => hexId(0xf700 + n);
 const feeRow = (n: number) => hexId(0xf800 + n);
 const TERMS = { serviceFeeType: "PERCENTAGE", serviceFeeValue: 8, additionalFees: [{ name: "Cleaning", type: "FIXED", value: 12.5 }] };
 const TABLES = ["company", "user", "core_persons", "building", "unit", "ownership", "pm_management_mandates", "unit_fee_settings", "core_unit_events", "audit_log",
-  "sales_inventory_items", "sales_listings", "sales_deals", "pm_rental_units", "pm_building_attachments", "platform_entitlements"];
+  "sales_inventory_items", "sales_listings", "sales_deals", "pm_rental_units", "pm_building_attachments", "platform_entitlements", "staff_assignment", "lease", "pm_unit_letting_guards"];
 
 let raw: Raw;
 let prisma: import("@prisma/client").PrismaClient;
 type Handler = (req: unknown, res: unknown) => Promise<unknown>;
 let h: Record<string, Handler>;
+const JWT_SECRET = "ownership-writes-test-secret-32-chars-min";
+let gateway: INestApplication | undefined;
+let server: Server | undefined;
+let gatewayBase = "";
 
 type Res = { statusCode: number; body: Record<string, unknown> };
 const call = async (fn: Handler, params: Record<string, string>, body: unknown): Promise<Res> => {
@@ -75,15 +107,23 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     raw = made.raw;
     vi.stubEnv("SUKAAN_DB", "postgres");
     vi.stubEnv("DATABASE_URL_POSTGRES", made.url);
+    vi.stubEnv("JWT_SECRET_KEY", JWT_SECRET);
     vi.resetModules();
     const { ownershipWriteHandlers } = await import("./ownership-writes.module");
     const { unitOwnerWriteHandlers } = await import("@/areas/pm/unit-owner-writes/unit-owner-writes.module");
     const { UNIT_HANDOVER_PORTS } = await import("@/routes/admin/unit/UnitHandover.Routes");
     h = { ...(ownershipWriteHandlers(UNIT_HANDOVER_PORTS) as unknown as Record<string, Handler>), ...(unitOwnerWriteHandlers as unknown as Record<string, Handler>) };
     prisma = (await import("@/lib/prisma")).default as unknown as typeof prisma;
+    (await import("@/routes/books-module-ports")).registerBooksModulePorts();
+    const { createLegacyExpressApp } = await import("@/legacy-express-app");
+    const { createGateway } = await import("@/gateway/create-gateway");
+    gateway = await createGateway(createLegacyExpressApp().app as never, { logger: false });
+    ({ server, base: gatewayBase } = await listen(gateway.getHttpAdapter().getInstance()));
   }, 180_000);
 
   afterAll(async () => {
+    if (server) await new Promise<void>((r) => server!.close(() => r()));
+    await gateway?.close();
     if (prisma) await prisma.$disconnect();
     await dropScratchSchema(raw, SCHEMA);
     vi.unstubAllEnvs();
@@ -226,5 +266,133 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     expect(open[0].ownership_id).toBe(ownership(4));
     expect(open[0].representative_owner_user_id).toBe(OWNER.nimco);
     expect((await call(h.unitHandover, { unitId: unit(4) }, body)).statusCode).toBeGreaterThanOrEqual(400);
+  });
+
+  // ------------------------------------------------------------------ over HTTP, through the gateway's real chains
+  const MGR = { id: hexId(0xad8), email: "hassan.manager@hamarhomes.test", name: "Hassan", role: "MANAGER" };
+  const ADMIN_USER = { id: ADMIN, email: "ahmed@gmail.com", name: "Ahmed", role: "ADMIN" };
+  const OTHER_BUILDING = hexId(0xb08);
+  const ELSEWHERE = unit(6); // in OTHER_BUILDING, which is not the manager's
+  /** One request to the NestJS gateway: the binder's own chain - sign-in, role, manager scope, pm write gate - then the handler. */
+  const http = async (actor: typeof MGR, method: string, path: string, body: unknown): Promise<Res> => {
+    const token = jwt.sign({ id: actor.id, email: actor.email, role: actor.role, companyId: C }, JWT_SECRET, { expiresIn: "1h" });
+    const answer = await send(gatewayBase, { method, path: `/api/v1${path}`, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(body) });
+    return { statusCode: answer.status, body: JSON.parse(answer.body.toString("utf8") || "null") };
+  };
+  const seedManager = async () => {
+    await insertRow(raw, SCHEMA, "user", { id: MGR.id, company_id: C, email: MGR.email, name: MGR.name, role: MGR.role, is_active: true, is_deleted: false, updated_at: NOW });
+    await insertRow(raw, SCHEMA, "staff_assignment", { id: hexId(0x5aff), company_id: C, user_id: MGR.id, building_id: BUILDING, role: "MANAGER", is_active: true, is_deleted: false, updated_at: NOW });
+    await insertRow(raw, SCHEMA, "building", { id: OTHER_BUILDING, company_id: C, name: "Bakara Plaza", is_deleted: false, updated_at: NOW });
+    await insertRow(raw, SCHEMA, "unit", { id: ELSEWHERE, company_id: C, building_id: OTHER_BUILDING, unit_number: "G01", floor_number: 0, is_deleted: false, updated_at: NOW });
+  };
+  const seedPm = (status: "active" | "suspended") =>
+    insertRow(raw, SCHEMA, "platform_entitlements", { id: hexId(0x9e1), company_id: C, capability: "pm", source: "plan", status, starts_on: day("2026-01-01"), updated_at: NOW });
+  /** Every row of every table these writes touch, as text: equal before and after means nothing was written. */
+  const everyRow = async () => {
+    const out: Record<string, string[]> = {};
+    for (const t of ["user", "core_persons", "unit", "ownership", "pm_management_mandates", "unit_fee_settings", "pm_unit_letting_guards", "core_unit_events", "audit_log"]) {
+      out[t] = (await q<{ r: string }>(`SELECT to_jsonb(t)::text AS r FROM "${t}" t ORDER BY 1`)).map((x) => x.r);
+    }
+    return out;
+  };
+  type Audit = { action: string; entity_type: string; entity_id: string; old_data: unknown; new_data: Record<string, unknown>; description: string; metadata: unknown; company_id: string; user_id: string; user_name: string; user_email: string; user_role: string };
+  const audits = () =>
+    q<Audit>(`SELECT action, entity_type, entity_id, old_data, new_data, description, metadata, company_id, user_id, user_name, user_email, user_role FROM audit_log ORDER BY entity_type, entity_id`);
+  const BY_MANAGER = { company_id: C, user_id: MGR.id, user_name: MGR.name, user_email: MGR.email, user_role: MGR.role };
+
+  for (const [name, route, n, body] of [
+    ["assignment", "assignment", 4, { clear: true }],
+    ["fee-settings", "fee-settings", 2, { serviceFeeType: "FIXED", serviceFeeValue: 25.5 }],
+  ] as const) {
+    it(`PUT /admin/units/:unitId/${name}: 403 MODULE_DISABLED with pm suspended, nothing written; the same request is 200 with pm active`, async () => {
+      await seedPm("suspended");
+      const before = await everyRow();
+      const refused = await http(ADMIN_USER, "PUT", `/admin/units/${unit(n)}/${route}`, body);
+      expect(refused, JSON.stringify(refused.body)).toMatchObject({ statusCode: 403, body: { code: "MODULE_DISABLED" } });
+      expect(await everyRow()).toEqual(before);
+      await raw.$executeRawUnsafe(`UPDATE platform_entitlements SET status = 'active' WHERE company_id = $1`, C);
+      const allowed = await http(ADMIN_USER, "PUT", `/admin/units/${unit(n)}/${route}`, body);
+      expect(allowed.statusCode, JSON.stringify(allowed.body)).toBe(200);
+    });
+  }
+
+  it("POST /units/:unitId/ownerships: 400 for an owner who is not a PROPERTY_OWNER, nothing written", async () => {
+    const before = await everyRow();
+    const out = await http(ADMIN_USER, "POST", `/admin/units/${unit(1)}/ownerships`, { ownerId: ADMIN, startDate: "2026-12-01" });
+    expect(out).toEqual({ statusCode: 400, body: { success: false, error: "Owner must have the PROPERTY_OWNER role." } });
+    expect(await everyRow()).toEqual(before);
+  });
+
+  it("PUT /units/:unitId/fee-settings: 400 for an owner-occupied Unit (its active Lease's occupant is the OWNER), nothing written; 200 once the occupant is a TENANT", async () => {
+    await seedPm("active");
+    await insertRow(raw, SCHEMA, "lease", { id: hexId(0x1ea5e), company_id: C, unit_id: unit(2), start_date: day("2026-01-01"), end_date: day("2026-12-31"), rent_amount: 0, currency: "USD", status: "ACTIVE", occupant_type: "OWNER", is_deleted: false, updated_at: NOW });
+    const body = { serviceFeeType: "FIXED", serviceFeeValue: 25.5 };
+    const before = await everyRow();
+    const out = await http(ADMIN_USER, "PUT", `/admin/units/${unit(2)}/fee-settings`, body);
+    expect(out).toEqual({ statusCode: 400, body: { success: false, error: "Fee settings apply to Rental units only (not owner-occupied)" } });
+    expect(await everyRow()).toEqual(before);
+    await raw.$executeRawUnsafe(`UPDATE lease SET occupant_type = 'TENANT' WHERE unit_id = $1`, unit(2));
+    const allowed = await http(ADMIN_USER, "PUT", `/admin/units/${unit(2)}/fee-settings`, body);
+    expect(allowed.statusCode, JSON.stringify(allowed.body)).toBe(200);
+  });
+
+  it("manager POST /owners/:ownerId/ownerships/bulk: 403 BUILDING_ACCESS_DENIED when one Unit is outside his Buildings, and no row written for any of them", async () => {
+    await seedManager();
+    const before = await everyRow();
+    const out = await http(MGR, "POST", `/manager/owners/${OWNER.khadija}/ownerships/bulk`, { unitIds: [unit(1), ELSEWHERE], startDate: "2026-12-01", confirmReassign: true });
+    expect(out).toEqual({ statusCode: 403, body: { success: false, error: "Building not in your assignments", code: "BUILDING_ACCESS_DENIED" } });
+    expect(await everyRow()).toEqual(before);
+  });
+
+  it("manager POST /units/:unitId/ownerships: 201, and the audit row names him, the new Ownership and its Owner", async () => {
+    await seedManager();
+    const out = await http(MGR, "POST", `/manager/units/${unit(1)}/ownerships`, { ownerId: OWNER.khadija, startDate: "2026-12-01" });
+    expect(out.statusCode, JSON.stringify(out.body)).toBe(201);
+    await expectMandateMovedTo(1, OWNER.khadija);
+    const [created] = await activeOwnershipsOf(1);
+    const rows = await audits();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      ...BY_MANAGER, action: "CREATE", entity_type: "OWNERSHIP", entity_id: created.id, old_data: null,
+      new_data: { id: created.id, unitId: unit(1), ownerId: OWNER.khadija, companyId: C, isActive: true },
+      description: `Created ownership for unit ${unit(1)}`, metadata: { unitId: unit(1), ownerId: OWNER.khadija },
+    });
+  });
+
+  it("manager POST /units/:unitId/owners/bootstrap: 201, one audit row for the login (no password in it) and one for the Ownership", async () => {
+    await seedManager();
+    const email = "sahra.owner@hamarhomes.test";
+    const out = await http(MGR, "POST", `/manager/units/${unit(1)}/owners/bootstrap`, { name: "Sahra Ali Duale", email, password: "O1-bootstrap-pass", startDate: "2026-12-01" });
+    expect(out.statusCode, JSON.stringify(out.body)).toBe(201);
+    const [u] = await q<{ id: string }>(`SELECT id FROM "user" WHERE email = $1`, email);
+    await expectMandateMovedTo(1, u.id);
+    const [created] = await activeOwnershipsOf(1);
+    const rows = await audits();
+    expect(rows.map((r) => r.entity_type)).toEqual(["OWNERSHIP", "USER"]);
+    expect(rows[0]).toMatchObject({
+      ...BY_MANAGER, action: "CREATE", entity_id: created.id, new_data: { id: created.id, unitId: unit(1), ownerId: u.id },
+      description: `Created ownership for unit ${unit(1)} (bootstrap)`, metadata: { unitId: unit(1), ownerId: u.id, bootstrap: true },
+    });
+    expect(rows[1]).toMatchObject({
+      ...BY_MANAGER, action: "CREATE", entity_id: u.id, description: `Bootstrapped property owner ${email} for unit ${unit(1)}`,
+      metadata: { unitId: unit(1), module: "admin-owners-bootstrap" },
+    });
+    expect(rows[1].new_data).toEqual({ id: u.id, name: "Sahra Ali Duale", email, role: "PROPERTY_OWNER", companyId: C });
+  });
+
+  it("manager POST /owners/:ownerId/ownerships/bulk: 200 in his own Building, and one audit row names every Unit, new Ownership and Owner replaced", async () => {
+    await seedManager();
+    const out = await http(MGR, "POST", `/manager/owners/${OWNER.khadija}/ownerships/bulk`, { unitIds: [unit(1), unit(5)], startDate: "2026-12-01", confirmReassign: true });
+    expect(out.statusCode, JSON.stringify(out.body)).toBe(200);
+    await expectMandateMovedTo(1, OWNER.khadija);
+    const ids = [(await activeOwnershipsOf(1))[0].id, (await activeOwnershipsOf(5))[0].id];
+    const rows = await audits();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      ...BY_MANAGER, action: "CREATE", entity_type: "OWNERSHIP", entity_id: OWNER.khadija,
+      old_data: { reassigned: [{ unitId: unit(1), ownershipId: ownership(1), currentOwner: { id: OWNER.nimco } }] },
+      description: "Bulk assigned 2 unit(s) to owner khadija (1 reassigned)", metadata: { ownerId: OWNER.khadija, module: "unit-assignment", bulk: true },
+    });
+    expect(rows[0].new_data).toEqual({ ownershipIds: ids, unitIds: [unit(1), unit(5)] });
   });
 });
