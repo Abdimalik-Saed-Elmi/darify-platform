@@ -32,6 +32,11 @@
       "invoiceId",
       "sentById"
     ],
+    "EmailTemplate": [
+      "companyId",
+      "type",
+      "name"
+    ],
     "FinancialPayment": [
       "receiptNumber"
     ],

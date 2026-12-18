@@ -22,6 +22,7 @@ const INVOICE = (n) => ({ model: "Invoice", where: { invoiceNumber: `INV-26-0000
 const KEYS = {
   Invoice: ["invoiceNumber"],
   InvoiceReminder: ["invoiceId", "sentById"],
+  EmailTemplate: ["companyId", "type", "name"],
   FinancialPayment: ["receiptNumber"],
   JournalEntry: ["sourceType", "sourceId", "reversalOfId"],
   JournalLine: ["journalEntryId", "position"],

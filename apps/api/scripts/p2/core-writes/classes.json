@@ -1034,6 +1034,14 @@
       "reason": "reads the Invoice's balance and writes no money column: one InvoiceReminder row, and the message log of each channel that sent; with no channel configured it answers 422 (observed: P2_OBSERVE_SET=invoices)",
       "planModels": [
         "InvoiceReminder"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "EmailTemplate"
+          ],
+          "when": "the FIRST e-mail attempt of a Company that has no template: ensureDefaultEmailTemplates (src/services/integration/email-template.service.ts) creates its three defaults, whether or not an e-mail can be sent. The observed request sends by SMS only"
+        }
       ]
     },
     "IV2": {
