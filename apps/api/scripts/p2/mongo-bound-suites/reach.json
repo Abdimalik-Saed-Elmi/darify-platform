@@ -39,18 +39,18 @@
     }
   },
   "totals": {
-    "entries": 101,
-    "vitest": 47,
+    "entries": 102,
+    "vitest": 48,
     "harness": 50,
     "outsideApi": 4,
     "direct": 14,
-    "mount": 68,
+    "mount": 69,
     "http": 18,
     "path": 1,
     "mountNamingModuleRoutes": 51,
-    "mountNamingNoModuleRoute": 17,
+    "mountNamingNoModuleRoute": 18,
     "walksRoutes": 39,
-    "mountNamingNoneAndWalkingNone": 8,
+    "mountNamingNoneAndWalkingNone": 9,
     "namingOnlySegments": 11,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
@@ -3364,6 +3364,22 @@
       "moduleSegments": [
         "buildings"
       ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/gateway/company-settings-a-handover.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
       "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",

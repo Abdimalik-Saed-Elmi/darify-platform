@@ -1,0 +1,15 @@
+scenarios-admin-settings-email-put.json 25 scenarios
+scenarios-admin-settings-email-test.json 30 scenarios
+scenarios-admin-settings-email-templates-post.json 31 scenarios
+scenarios-admin-settings-email-templates-preview.json 26 scenarios
+scenarios-admin-settings-email-templates-put.json 20 scenarios
+scenarios-admin-settings-email-templates-activate.json 18 scenarios
+scenarios-admin-settings-email-templates-restore.json 20 scenarios
+scenarios-admin-settings-email-templates-delete.json 19 scenarios
+scenarios-admin-settings-sms-put.json 21 scenarios
+scenarios-admin-settings-sms-test.json 20 scenarios
+scenarios-admin-settings-sms-send-test.json 28 scenarios
+scenarios-admin-settings-whatsapp-put.json 19 scenarios
+scenarios-admin-settings-whatsapp-connect.json 15 scenarios
+scenarios-admin-settings-whatsapp-disconnect.json 16 scenarios
+scenarios-admin-settings-whatsapp-send-test.json 23 scenarios

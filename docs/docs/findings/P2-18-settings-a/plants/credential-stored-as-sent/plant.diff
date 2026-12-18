@@ -1,0 +1,13 @@
+diff --git a/providers.ts b/src/areas/platform/company-settings/infrastructure/providers.ts
+index 5a703e27..a0b06a2f 100644
+--- a/providers.ts
++++ b/src/areas/platform/company-settings/infrastructure/providers.ts
+@@ -14,7 +14,7 @@ export class SmsKeyCredentialCipher implements CredentialCipherPort {
+     return isSmsCryptoConfigured();
+   }
+   encrypt(plain: string): string {
+-    return encryptSmsSecret(plain);
++    return plain;
+   }
+   decrypt(stored: string): string {
+     return decryptSmsSecret(stored);

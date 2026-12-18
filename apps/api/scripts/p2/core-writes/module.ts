@@ -123,6 +123,10 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // The router stays walked after the port, as Title.Routes.ts does: a designation or staff write that comes back on
   // Express reddens the gate.
   ["routes/admin/hrm/Hrm.Routes.ts#default", hrmRoutes],
+  // #221 (P2-18, plan 03 slice 7): the e-mail, e-mail template, SMS and WhatsApp settings routers were walked here at the
+  // pin. Their writes are served by NestJS now (src/areas/platform/company-settings) and the router files are deleted;
+  // observations.json keeps what each was observed to change (SA1-SA15, observe.ts set "settings-a"). The other settings
+  // writes are on the neighbour net ("settings").
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -274,7 +278,7 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "financial", "tenants", "hrm", "owners"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "financial", "tenants", "hrm", "owners", "settings"];
 
 /** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];

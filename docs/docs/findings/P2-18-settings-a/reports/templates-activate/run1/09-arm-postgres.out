@@ -1,0 +1,24 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_seta port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git affe9ad35066c1f4a7f1ac488397f196f7667310 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 211.760ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmxspeqwz0001upywa4hr1yzp/activate 200 42.895ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cp6j99st1ef4lgcusk5ckt18y/activate 200 109.906ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cly3qbwqh7s4uxqlvis1gg9ah/activate 404 19.130ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 401 1.085ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 401 1.546ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 401 2.224ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 4.239ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 401 1.520ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 401 38.392ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 9.956ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 500 3.690ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 11.531ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 11.735ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 16.798ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 6.421ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 17.275ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 14.603ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 26.838ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates/cmrti7mdmrf21xyxc10ru1nmp/activate 403 13.501ms

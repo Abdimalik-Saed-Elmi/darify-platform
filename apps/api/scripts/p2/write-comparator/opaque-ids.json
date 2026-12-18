@@ -117,6 +117,13 @@
     "ManagementMandate.ownershipId": "Ownership",
     "ManagementMandate.representativeOwnerUserId": "User",
     "ManagementMandate.representativePersonId": "Person"
+,
+    "CompanySmsSettings.senderId": "(not a reference to a row)",
+    "CompanyWhatsAppSettings.phoneNumberId": "(not a reference to a row)",
+    "CompanyWhatsAppSettings.businessAccountId": "(not a reference to a row)",
+    "CompanyWhatsAppSettings.webClientId": "(not a reference to a row)",
+    "OutboundMessage.relatedId": "(any row of the fixture, by its id)",
+    "OutboundMessage.providerMessageId": "(not a reference to a row)"
   },
   "backfill": {
     "Company.currentMembershipId": "CompanyMembership"
