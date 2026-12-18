@@ -71,6 +71,7 @@ import { emailSettingsPutSchema, emailSettingsTestSchema } from "@/validation/ad
 import { createEmailTemplateSchema, previewEmailTemplateSchema, updateEmailTemplateSchema } from "@/validation/admin/setting/EmailTemplateValidation";
 import { smsSettingsPutSchema, smsSettingsSendTestSchema, smsSettingsTestSchema } from "@/validation/admin/setting/SmsSettingsValidation";
 import { whatsAppSettingsSendTestSchema, whatsAppWebEnabledSchema } from "@/validation/admin/setting/WhatsAppSettingsValidation";
+import { scheduleDemoMessageSchema } from "@/validation/admin/setting/JobDemoValidation";
 import { designationCreateSchema, designationUpdateSchema, employeeCreateSchema, employeeUpdateSchema } from "@/validation/admin/hrm/HrmValidation";
 import { ownershipCreateSchema, ownershipUpdateSchema } from "@/validation/admin/unit/OwnershipValidation";
 import { ownerBulkAssignSchema, unitAssignmentUpsertSchema, unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
@@ -139,6 +140,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...staffBindings(),
   ...ownershipBindings(),
   ...settingsABindings(),
+  ...settingsBBindings(),
 };
 
 /*
@@ -289,6 +291,182 @@ function settingsABindings(): Record<string, Binding> {
     "handler:send-fails-400": "the send fails: 400 with its message, and the message logged FAILED",
     "handler:not-linked-400": "no linked phone: 400 'WhatsApp Web is not connected. Link your device first.', nothing logged",
   }, { "handler:2xx": handover(CLIENT_ID), "handler:send-fails-400": handover(CLIENT_ID), "handler:not-linked-400": noTag("a handler 400", "refuse-not-linked") });
+  return out;
+}
+
+/*
+ * #233 (P2-19): COMPANY SETTINGS B (admin mount) AND THE UTILITY PORTAL'S SETTINGS, SIXTEEN WRITES. Both arms run with
+ * scripts/p2/fake-providers. The portal is the first mount of its own chain: authenticate, requireWritableCompany, then
+ * checkRole([UTILITY_ADMIN]). The fixture holds no UTILITY_ADMIN: every lane's source copy gets the four service providers
+ * and users of scripts/p2/utility-portal-seed.cjs.
+ *
+ * WHAT THIS COMPARATOR CANNOT COMPARE, each excluded by name and held by src/gateway/company-settings-b-handover.test.ts
+ * and on real PostgreSQL by the two modules' *.postgres.test.ts:
+ *   - a write that ENCRYPTS a credential (random IV) and the first PUT /sms (random webhook secret);
+ *   - a connect: it writes webClientId utility_<the provider's id>, an id the frozen judge cannot name inside a string;
+ *   - the logo's 2xx: the fallback store names the file with a nanoid;
+ *   - a changed UtilityCompany row (PUT /utility/settings): MongoDB's parentCompanyId is PostgreSQL's companyId, so the
+ *     two rows never compare equal;
+ *   - a request that names a provider by id in its body, query or header: the frozen runner fills ids into paths only.
+ */
+function settingsBBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const PORTAL = { roles: ["UTILITY_ADMIN"], file: "src/routes/utility/index.ts", text: "router.use(checkRole([UserRole.UTILITY_ADMIN]));" };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const handover = (what: string): Exclusion => ({ reason: `${what}; held by src/gateway/company-settings-b-handover.test.ts` });
+  const noDelta = (pinnedBy: string): Exclusion => ({ reason: "run.ts tagMet's 2xx kind needs a row delta, and this route writes NOTHING (observed, core-writes set settings-b)", pinnedBy });
+  const ENCRYPTS = "it encrypts a credential under a random IV, never the same bytes on two arms";
+  const BY_ID = "the request names the provider by id in its body, and the frozen runner fills an arm's ids into paths only";
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const S = "/api/v1/admin/settings", U = "/api/v1/utility";
+  const at = (controller: string) => `${controller} at the pinned ref; the NestJS controllers at HEAD`;
+  const defaults = z.boolean().optional();
+  const out: Record<string, Binding> = {};
+  const bind = (admits: Binding["admits"], route: string, file: string, schema: z.ZodTypeAny | null, branches: Record<string, string>, exclusions: Record<string, Exclusion>) => {
+    out[route] = {
+      route,
+      scenarios: `scripts/p2/write-comparator/${file}`,
+      admits,
+      zod: schema,
+      handlerBranches: branches,
+      exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...exclusions },
+      auxiliary: LOGOUT,
+    };
+  };
+  const arrayIsEmpty = (pinnedBy: string): Exclusion => ({
+    reason: "every field of the schema is optional and sanitizeAll turns an array body into an object: it parses as an EMPTY body on both arms (Express behaviour, kept), so the 400 the tag reads is not the parse's",
+    pinnedBy,
+  });
+  const defaultsRefused = { "handler:defaults-refused-400": "an outside provider asks for the Company's settings: 400, nothing removed" };
+  const defaultsRefusedPin = { "handler:defaults-refused-400": noTag("a handler 400", "refuse-the-company-settings-for-an-outside-provider") };
+
+  bind(ADMIN, `PUT ${S}/notifications`, "scenarios-admin-settings-notifications-put.json", null, {
+    "handler:2xx": `updateSettings writes maintenanceAlertsEnabled (${at("NotificationSettingsController.ts")})`,
+    "handler:wrong-type-400": "maintenanceAlertsEnabled is not a boolean: 400 with a sentence, not a field map",
+    "handler:row-made-first": "a Company with no CompanySettings row gets one with the column defaults",
+  }, {
+    "handler:wrong-type-400": noTag("a 400 whose error is a sentence", "refuse-not-a-boolean"),
+    "handler:row-made-first": handover("the fixture Company has its row and no route deletes it"),
+  });
+  bind(ADMIN, `PUT ${S}/pdf`, "scenarios-admin-settings-pdf-put.json", null, {
+    "handler:2xx": `updatePdfSettings writes the fields sent (${at("PdfSettingsController.ts")})`,
+    "handler:refuses-a-field-400": "a text, flag, size, subtitle or colour that fails its check: 400 with a sentence naming the field, nothing written",
+  }, { "handler:refuses-a-field-400": noTag("a 400 whose error is a sentence", "refuse-a-text-that-is-not-text") });
+  bind(ADMIN, `POST ${S}/job-demo`, "scenarios-admin-settings-job-demo-post.json", scheduleDemoMessageSchema, {
+    "handler:2xx": `scheduleJobDemo writes one PENDING ScheduledDemoMessage (${at("JobDemoController.ts")})`,
+  }, {});
+  bind(ADMIN, `POST ${S}/company-profile/logo`, "scenarios-admin-settings-company-logo-post.json", null, {
+    "handler:2xx": `uploadCompanyLogo stores the file, then writes a Document, Company.logo and an AuditLog row (${at("CompanyProfileController.ts")})`,
+    "handler:no-file-400": "no file in a field named logo or file: 400 NO_FILE",
+    "handler:too-large-400": "more than 5 MB: 400 FILE_TOO_LARGE",
+    "handler:content-400": "the bytes are not what the part says: 400 INVALID_FILE_CONTENT",
+  }, {
+    "handler:2xx": handover("the store has no bucket in the harness and the fallback names the file with a nanoid, never the same on two arms"),
+    "handler:no-file-400": noTag("a handler 400", "refuse-no-file"),
+    "handler:too-large-400": handover("a committed fixture of more than 5 MB"),
+    "handler:content-400": noTag("a middleware 400", "refuse-a-file-that-is-not-what-it-says"),
+  });
+
+  bind(PORTAL, `PUT ${U}/active-company`, "scenarios-utility-active-company-put.json", null, {
+    "handler:2xx": `setMyActiveUtilityCompany writes User.utilityCompanyId (${at("UtilityPortalController.ts")})`,
+    "handler:validation-400": "no utilityCompanyId: 400 'Validation failed' with details",
+    "handler:not-assigned-403": "a provider the user is not assigned to: 403",
+  }, {
+    "handler:2xx": handover(BY_ID),
+    "handler:validation-400": noTag("a 400 whose error is a sentence", "refuse-nothing-sent"),
+    "handler:not-assigned-403": noTag("a handler 403", "refuse-a-provider-not-assigned"),
+  });
+  bind(PORTAL, `PUT ${U}/settings`, "scenarios-utility-settings-put.json", null, {
+    "handler:2xx": `updateUtilitySettings writes the UtilityCompany row (${at("UtilityPortalController.ts")})`,
+    "handler:validation-400": "a negative rate, or a unit label of the wrong length: 400 'Validation failed' with details",
+    "handler:provider-inactive-403": "the provider is switched off: 403",
+  }, {
+    "handler:2xx": handover("a changed UtilityCompany row never compares equal: MongoDB's parentCompanyId is PostgreSQL's companyId"),
+    "handler:validation-400": noTag("a 400 whose error is a sentence", "refuse-a-negative-rate"),
+    "handler:provider-inactive-403": noTag("a handler 403", "refuse-an-inactive-provider"),
+  });
+
+  bind(PORTAL, `PUT ${U}/settings/email`, "scenarios-utility-settings-email-put.json", emailSettingsPutSchema.extend({ useCompanyDefaults: defaults }), {
+    "handler:2xx": `putUtilityEmailSettings saves the row, verifies the key and stamps it; useCompanyDefaults REMOVES the row (a hard delete, kept) (${at("UtilityEmailSettingsController.ts")})`,
+    "handler:saved-before-verified-400": "the provider refuses the stored key: 400 with its message, and the fields sent are ALREADY saved",
+    "handler:row-made-then-no-key-400": "no row and no key: the row is MADE, then 400 'Resend API key is required ...'",
+    "handler:2xx-new-key": "a key in the body is stored encrypted",
+    ...defaultsRefused,
+  }, {
+    "validation:body:not-an-object": arrayIsEmpty("an-array-body-is-read-as-an-empty-body"),
+    "handler:saved-before-verified-400": noTag("a handler 400 that leaves a write", "save-then-the-key-is-refused"),
+    "handler:row-made-then-no-key-400": noTag("a handler 400 that leaves a write", "make-the-row-then-no-key"),
+    "handler:2xx-new-key": handover(ENCRYPTS),
+    ...defaultsRefusedPin,
+  });
+  bind(PORTAL, `POST ${U}/settings/email/test`, "scenarios-utility-settings-email-test.json", emailSettingsTestSchema, {
+    "handler:2xx": `postUtilityEmailSettingsTest verifies the key, sends and stamps the provider's own row (${at("UtilityEmailSettingsController.ts")})`,
+    "handler:incomplete-400": "no key or no from address: 400 'Complete Resend settings ...', nothing sent",
+    "handler:provider-refuses-400": "the provider refuses the e-mail: 400 with its message, nothing written",
+  }, {
+    "handler:incomplete-400": noTag("a handler 400", "refuse-incomplete-settings"),
+    "handler:provider-refuses-400": noTag("a handler 400", "refuse-when-the-provider-refuses"),
+  });
+  bind(PORTAL, `PUT ${U}/settings/sms`, "scenarios-utility-settings-sms-put.json", smsSettingsPutSchema.extend({ useCompanyDefaults: defaults }), {
+    "handler:2xx": `useCompanyDefaults REMOVES the provider's row (a hard delete, kept) (${at("UtilitySmsSettingsController.ts")})`,
+    "handler:2xx-credentials": "the credentials are checked with the provider, then written, the password encrypted",
+    "handler:incomplete-400": "no username, sender id or password on a first save: 400 naming it",
+    "handler:provider-refuses-500": "the provider refuses the credentials: 500 with its message (Express behaviour, kept), nothing written",
+    ...defaultsRefused,
+  }, {
+    "validation:body:not-an-object": arrayIsEmpty("an-array-body-is-read-as-an-empty-body"),
+    "handler:2xx-credentials": handover(ENCRYPTS),
+    "handler:incomplete-400": noTag("a 400 whose error is a sentence", "refuse-a-first-save-with-no-password"),
+    "handler:provider-refuses-500": handover("R1: the judge never reads an undeclared 5xx on both arms as identical"),
+    ...defaultsRefusedPin,
+  });
+  bind(PORTAL, `POST ${U}/settings/sms/test`, "scenarios-utility-settings-sms-test.json", smsSettingsTestSchema, {
+    "handler:2xx": `postUtilitySmsSettingsTest asks the provider for a token and writes nothing (${at("UtilitySmsSettingsController.ts")})`,
+    "handler:provider-refuses-400": "the provider refuses the credentials: 400 with its message",
+  }, {
+    "validation:body:not-an-object": arrayIsEmpty("an-array-body-tests-the-stored-credentials"),
+    "handler:2xx": noDelta("test-the-stored-credentials"),
+    "handler:provider-refuses-400": noTag("a handler 400", "refuse-when-the-provider-refuses"),
+  });
+  bind(PORTAL, `POST ${U}/settings/sms/send-test`, "scenarios-utility-settings-sms-send-test.json", smsSettingsSendTestSchema, {
+    "handler:2xx": `postUtilitySmsSettingsSendTest sends one SMS and writes nothing (${at("UtilitySmsSettingsController.ts")})`,
+    "handler:invalid-phone-400": "the number is not one the provider can reach: 400 'Invalid phone number'",
+    "handler:provider-refuses-400": "the provider refuses the message: 400 with its message",
+  }, {
+    "handler:2xx": noDelta("send-with-the-stored-credentials"),
+    "handler:invalid-phone-400": noTag("a handler 400", "refuse-an-invalid-phone"),
+    "handler:provider-refuses-400": noTag("a handler 400", "refuse-when-the-provider-refuses"),
+  });
+  const W = at("UtilityWhatsAppSettingsController.ts");
+  bind(PORTAL, `PUT ${U}/settings/whatsapp`, "scenarios-utility-settings-whatsapp-put.json", whatsAppWebEnabledSchema.extend({ useCompanyDefaults: defaults }), {
+    "handler:2xx": `putUtilityWhatsAppSettings writes enabled; useCompanyDefaults REMOVES the row (a hard delete, kept) (${W})`,
+    "handler:not-linked-400": "no phone is linked: 400 'Link WhatsApp Web with the QR code ...'",
+    ...defaultsRefused,
+  }, { "handler:not-linked-400": noTag("a handler 400", "refuse-not-linked"), ...defaultsRefusedPin });
+  bind(PORTAL, `POST ${U}/settings/whatsapp/web/connect`, "scenarios-utility-settings-whatsapp-connect.json", null, {
+    "handler:2xx": `postUtilityWhatsAppWebConnect starts a session and writes the row (${W})`,
+  }, { "handler:2xx": handover("the row holds webClientId utility_<the provider's id>, an id the frozen judge cannot name inside a string") });
+  bind(PORTAL, `POST ${U}/settings/whatsapp/web/disconnect`, "scenarios-utility-settings-whatsapp-disconnect.json", null, {
+    "handler:2xx": `postUtilityWhatsAppWebDisconnect unlinks the phone (${W})`,
+    "handler:uses-the-company-400": "the Company's own service with no row of its own: 400 'Using ... WhatsApp settings ...'",
+  }, { "handler:uses-the-company-400": noTag("a handler 400", "refuse-while-it-uses-the-company-settings") });
+  bind(PORTAL, `POST ${U}/settings/whatsapp/send-test`, "scenarios-utility-settings-whatsapp-send-test.json", whatsAppSettingsSendTestSchema, {
+    "handler:2xx": `postUtilityWhatsAppSettingsSendTest sends one message and writes nothing (${W})`,
+    "handler:not-linked-400": "no phone is linked: 400 'WhatsApp Web is not connected. ...'",
+    "handler:session-refuses-400": "the session refuses the message: 400 with its message",
+  }, {
+    "handler:2xx": noDelta("send-a-message"),
+    "handler:not-linked-400": noTag("a handler 400", "refuse-not-linked"),
+    "handler:session-refuses-400": noTag("a handler 400", "refuse-when-the-session-refuses"),
+  });
+  bind(PORTAL, `PUT ${U}/settings/pdf`, "scenarios-utility-settings-pdf-put.json", null, {
+    "handler:2xx": `putUtilityPdfSettings writes the fields sent, the row made first when there is none (${at("UtilityPdfSettingsController.ts")})`,
+    "handler:own-service-400": "the Company's own service inherits its documents' look: 400",
+    "handler:refuses-a-field-400": "a text, flag, size, subtitle or colour that fails its check: 400 with a sentence naming the field, nothing written",
+  }, {
+    "handler:own-service-400": noTag("a handler 400", "refuse-the-company-s-own-service"),
+    "handler:refuses-a-field-400": noTag("a 400 whose error is a sentence", "refuse-a-text-that-is-not-text"),
+  });
   return out;
 }
 

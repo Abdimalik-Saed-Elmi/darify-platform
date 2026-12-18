@@ -1,0 +1,24 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 3387c1304d1bb39dfd44cfb9eee9bab08d210e48 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] PUT /api/v1/utility/active-company 400 56.262ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 400 14.189ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 400 16.741ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 48.208ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 1.623ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 3.161ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 2.112ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.729ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 1.318ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 8.122ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 4.902ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 500 2.345ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 7.600ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 11.067ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 11.219ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 13.242ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 10.545ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 11.724ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 13.257ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 13.141ms

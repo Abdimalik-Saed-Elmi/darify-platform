@@ -1,0 +1,677 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/utility/settings/sms",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    },
+    "portalExt": {
+      "email": "portal.ext@settings-b.test"
+    },
+    "portalBare": {
+      "email": "portal.bare@settings-b.test"
+    },
+    "portalOwn": {
+      "email": "portal.own@settings-b.test"
+    },
+    "portalPlain": {
+      "email": "portal.plain@settings-b.test"
+    }
+  },
+  "naturalKeys": {
+    "CompanySettings": [
+      "companyId"
+    ],
+    "CompanyPdfSettings": [
+      "companyId"
+    ],
+    "ScheduledDemoMessage": [
+      "companyId",
+      "message"
+    ],
+    "Company": [
+      "name"
+    ],
+    "Document": [
+      "companyId",
+      "fileName",
+      "type"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "User": [
+      "email"
+    ],
+    "UtilityCompany": [
+      "name"
+    ],
+    "UtilityCompanyIntegrationSettings": [
+      "utilityCompanyId"
+    ],
+    "UtilityCompanySmsSettings": [
+      "utilityCompanyId"
+    ],
+    "UtilityCompanyWhatsAppSettings": [
+      "utilityCompanyId"
+    ],
+    "UtilityCompanyPdfSettings": [
+      "utilityCompanyId"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "use-the-company-settings",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "REMOVES the provider's own row (a hard delete, Express behaviour kept): the delta is one deleted row, its content compared",
+      "requests": [
+        {
+          "actor": "portalOwn",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "useCompanyDefaults": true
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-the-company-settings-for-an-outside-provider",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "useCompanyDefaults": true
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "an-array-body-is-read-as-an-empty-body",
+      "covers": [],
+      "why": "400 'username is required', not a parse refusal",
+      "requests": [
+        {
+          "actor": "portalBare",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-first-save-with-no-sender",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "portalBare",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "p2-19"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-first-save-with-no-password",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "portalBare",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "p2-19",
+            "senderId": "P2-19"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-username-too-short",
+      "covers": [
+        "validation:username:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": ""
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-senderId-too-short",
+      "covers": [
+        "validation:senderId:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "senderId": ""
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-username-wrong-type",
+      "covers": [
+        "validation:username:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-apiPassword-wrong-type",
+      "covers": [
+        "validation:apiPassword:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "apiPassword": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-senderId-wrong-type",
+      "covers": [
+        "validation:senderId:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "senderId": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-dlrWebhookSecret-wrong-type",
+      "covers": [
+        "validation:dlrWebhookSecret:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "dlrWebhookSecret": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-useCompanyDefaults-wrong-type",
+      "covers": [
+        "validation:useCompanyDefaults:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "useCompanyDefaults": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "token": "bad-signature",
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "token": "expired",
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "portal.ext@settings-b.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "portal.ext@settings-b.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/sms",
+          "body": {
+            "username": "refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "gate": "p2-01-core-write-inventory",
+  "verdict": "PASS",
+  "registrations": 16,
+  "pinnedRegistrations": 16,
+  "byteIdentical": true,
+  "addedSincePinned": [],
+  "removedSincePinned": [],
+  "neighboursAdded": [],
+  "neighboursRemoved": [],
+  "problems": []
+}

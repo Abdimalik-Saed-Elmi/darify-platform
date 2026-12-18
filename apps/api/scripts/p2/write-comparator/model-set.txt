@@ -119,3 +119,13 @@ EmailTemplate
 CompanySmsSettings
 CompanyWhatsAppSettings
 OutboundMessage
+# #233 (P2-19): the document (PDF) settings, the demo message, the service providers and their own settings - with
+# CompanySettings above, what the sixteen writes of Company settings B and the utility portal write. User is loaded before
+# UtilityCompany, so User.utilityCompanyId is set by opaque-ids.json `backfill` once the providers are in.
+CompanyPdfSettings
+ScheduledDemoMessage
+UtilityCompany
+UtilityCompanyIntegrationSettings
+UtilityCompanySmsSettings
+UtilityCompanyWhatsAppSettings
+UtilityCompanyPdfSettings
