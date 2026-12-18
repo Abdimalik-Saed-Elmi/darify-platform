@@ -303,6 +303,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/controller/global/user/**",
     "src/controller/global/audit/**",
     "src/controller/global/settings/**",
+    // #221: the e-mail, e-mail template, SMS and WhatsApp controllers left this folder (src/areas/platform/company-settings).
     "src/controller/admin/setting/**",
     "src/controller/admin/user/**",
     "src/controller/admin/audit/**",
