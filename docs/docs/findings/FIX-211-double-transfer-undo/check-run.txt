@@ -1,0 +1,5 @@
+== sukaan_b23_test (read-only test copy), 2026-12-17T21:46:35Z
+Database: sukaan_b23_test
+BANK_DEPOSIT movements scanned: 6
+Transfers reversed more than once: 0
+exit 0

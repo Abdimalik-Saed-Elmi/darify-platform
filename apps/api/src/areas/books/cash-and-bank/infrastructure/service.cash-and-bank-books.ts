@@ -228,9 +228,10 @@ export class ServiceCashAndBankBooks implements CashAndBankBooks {
     }) as unknown as Promise<Row | null>;
   }
 
-  async undoTransfer(companyId: string, transfer: Row, recordedById: string | undefined): Promise<void> {
-    // Reverse both Cash & Bank Accounts and the Journal Entry, then retire it.
-    await withCashAndBankTransaction((tx) =>
+  async undoTransfer(companyId: string, transfer: Row, recordedById: string | undefined): Promise<boolean> {
+    // Retire it, then reverse both Cash & Bank Accounts and the Journal Entry; false when another request already
+    // retired it (#211), with nothing written.
+    return withCashAndBankTransaction((tx) =>
       undoTransfer(tx, {
         companyId,
         transfer: transfer as unknown as TransferRow,

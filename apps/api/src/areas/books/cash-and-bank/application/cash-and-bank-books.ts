@@ -69,6 +69,9 @@ export interface CashAndBankBooks {
   /** One transaction: the Transfer, both accounts moved and the journal entry posted. */
   recordTransfer(companyId: string, input: TransferCreate, recordedById: string | undefined): Promise<Row>;
   liveTransfer(companyId: string, depositId: string): Promise<Row | null>;
-  /** One transaction: both accounts reversed, the journal entry reversed, the Transfer retired. */
-  undoTransfer(companyId: string, transfer: Row, recordedById: string | undefined): Promise<void>;
+  /**
+   * One transaction: the Transfer retired, both accounts reversed, the journal entry reversed. False (nothing written)
+   * when the Transfer was no longer live inside the transaction - a concurrent DELETE won it (#211).
+   */
+  undoTransfer(companyId: string, transfer: Row, recordedById: string | undefined): Promise<boolean>;
 }

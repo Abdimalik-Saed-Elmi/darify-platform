@@ -235,11 +235,13 @@ describe.skipIf(!PG_URL)("#205 the Cash & Bank core on a real PostgreSQL", { tim
     expect((await call(ctl.deleteAccount, { params: { accountId: id } })).status).toBe(404);
   });
 
-  it("7. #211 PINNED: two DELETEs of one Transfer at once - both pass the live read, both reverse the accounts, the entry is reversed once", async () => {
-    // pins #211; the fix PR flips it. Today undoTransfer never re-reads isDeleted inside its transaction: B waits on A's
-    // account row, A commits, B's REPEATABLE READ transaction conflicts and is re-run with the Transfer row both read
-    // before (the controller's live read, outside the transaction), and posts a second reversal of both accounts. The
-    // journal entry has nothing left to reverse the second time, and reverseJournalEntry says nothing.
+  it("7. #211 FIXED: two DELETEs of one Transfer at once - both pass the live read, ONE reverses the accounts and the entry, the other changes nothing", async () => {
+    // #211 pinned the defect here (M01, #209): undoTransfer never re-read isDeleted inside its transaction, so B,
+    // re-run after A committed, reversed both accounts a second time (1750/1250, four reversal movements) while the
+    // journal entry was reversed once. Now undoTransfer first claims the Transfer with a conditional retire
+    // (isDeleted false -> true): B's claim waits on A's bank_deposit row, A commits, B's REPEATABLE READ transaction
+    // conflicts and is re-run, its claim finds the Transfer retired, and B returns false with nothing written - which
+    // the controller answers 404, as a sequential second DELETE is answered.
     const from = await fixtureAccount("M01 Undo From", 1000);
     const to = await fixtureAccount("M01 Undo To", 2000);
     const t = await books.recordTransfer(C, { amount: 750, depositedAt: new Date("2026-11-21T00:00:00.000Z"), fromAccountId: from, toAccountId: to, referenceNumber: "M01-UNDO-RACE" }, ADMIN);
@@ -250,13 +252,46 @@ describe.skipIf(!PG_URL)("#205 the Cash & Bank core on a real PostgreSQL", { tim
     const reversals = await q<{ n: number }>(`SELECT count(*)::int AS n FROM account_transaction WHERE reference_id = $1 AND reference_type = 'BANK_DEPOSIT_REVERSAL'`, live!.id);
     const journal = await entries(live!.id);
     record("m01-two-transfer-deletes-one-transfer", { ...out, balances, reversals, journal: journal.map((e) => [e.source_type, e.total_amount, e.reversal_of_id !== null]) });
+    expect(out.releasedBecause).toBe("B waits on a lock");
     expect([out.a.ok, out.b.ok]).toEqual([true, true]);
+    // A undid it; B, re-run after A committed, found it retired and did nothing.
+    expect([out.a.ok && out.a.value, out.b.ok && out.b.value]).toEqual([true, false]);
     expect(out.attempts).toEqual({ A: 1, B: 2 });
-    // Today: each account reversed twice (1000 - 750 + 750 + 750; 2000 + 750 - 750 - 750) - off by the 750 against the ledger.
-    expect(balances).toEqual([1750, 1250]);
-    expect(reversals).toEqual([{ n: 4 }]);
-    // ... while the journal entry is reversed once: the original and one reversal.
+    // Each account reversed once (1000 - 750 + 750; 2000 + 750 - 750): back to where it started, as the ledger is.
+    expect(balances).toEqual([1000, 2000]);
+    expect(reversals).toEqual([{ n: 2 }]);
+    // ... and the journal entry is reversed once: the original and one reversal.
     expect(journal.map((e) => e.reversal_of_id !== null)).toEqual([false, true]);
+    expect(await q(`SELECT is_deleted FROM bank_deposit WHERE id = $1`, live!.id)).toEqual([{ is_deleted: true }]);
+    // The losing request's HTTP answer is the sequential second DELETE's: 404, nothing written.
+    const again = await call(ctl.deleteBankDeposit, { params: { depositId: live!.id } });
+    expect([again.status, again.body.error]).toEqual([404, "Transfer not found"]);
+    expect(await q<{ n: number }>(`SELECT count(*)::int AS n FROM account_transaction WHERE reference_id = $1 AND reference_type = 'BANK_DEPOSIT_REVERSAL'`, live!.id)).toEqual([{ n: 2 }]);
+  });
+
+  it("7b. #211: the controller's not-found branch - a stale live read of a Transfer an earlier undo already retired answers 404, nothing written", async () => {
+    // Not a race: an undo completes first, then the controller runs with a live read that still returns the Transfer
+    // (stubbed stale), so undoTransfer finds it retired inside its transaction and returns false. This proves the
+    // controller's answer to false - 404 "Transfer not found", the sequential second DELETE's - and that nothing is
+    // written. The race itself, and its loser returning false, is test 7.
+    const from = await fixtureAccount("M01 Undo404 From", 300);
+    const to = await fixtureAccount("M01 Undo404 To", 0);
+    const t = await books.recordTransfer(C, { amount: 120, depositedAt: new Date("2026-11-21T00:00:00.000Z"), fromAccountId: from, toAccountId: to, referenceNumber: "M01-UNDO-404" }, ADMIN);
+    const id = (t as { id: string }).id;
+    const live = await books.liveTransfer(C, id);
+    const stale = Object.create(books, { liveTransfer: { value: async () => live } }) as Books;
+    expect(await books.undoTransfer(C, live!, ADMIN)).toBe(true);
+    const { CashAndBankController } = await import("./presentation/cash-and-bank.controller");
+    const saved = ctl;
+    ctl = new CashAndBankController(stale);
+    try {
+      const r = await call(ctl.deleteBankDeposit, { params: { depositId: id } });
+      expect([r.status, r.body]).toEqual([404, { success: false, error: "Transfer not found" }]);
+    } finally {
+      ctl = saved;
+    }
+    expect([(await accountRow("M01 Undo404 From")).balance, (await accountRow("M01 Undo404 To")).balance]).toEqual([300, 0]);
+    expect(await q<{ n: number }>(`SELECT count(*)::int AS n FROM account_transaction WHERE reference_id = $1 AND reference_type = 'BANK_DEPOSIT_REVERSAL'`, id)).toEqual([{ n: 2 }]);
   });
 
   it("8. a running balance from a noisy sum: MEASURED - PostgreSQL keeps the Account's exact sum, balanceAfter arrives rounded", async () => {
