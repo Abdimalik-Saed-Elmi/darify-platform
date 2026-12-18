@@ -42,6 +42,10 @@ import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
 import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+import settingsEmailRoutes from "@/routes/admin/setting/email.Routes";
+import settingsEmailTemplatesRoutes from "@/routes/admin/setting/email-templates.Routes";
+import settingsSmsRoutes from "@/routes/admin/setting/sms.Routes";
+import settingsWhatsAppRoutes from "@/routes/admin/setting/whatsapp.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
 export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
@@ -110,6 +114,12 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // The router stays walked after the port, as Title.Routes.ts does: a designation or staff write that comes back on
   // Express reddens the gate.
   ["routes/admin/hrm/Hrm.Routes.ts#default", hrmRoutes],
+  // #221 (P2-18, plan 03 slice 7): Company settings A - the e-mail, e-mail template, SMS and WhatsApp settings routers,
+  // admin mount only. The other settings routers are not walked; their writes are on the neighbour net ("settings").
+  ["routes/admin/setting/email.Routes.ts#default", settingsEmailRoutes],
+  ["routes/admin/setting/email-templates.Routes.ts#default", settingsEmailTemplatesRoutes],
+  ["routes/admin/setting/sms.Routes.ts#default", settingsSmsRoutes],
+  ["routes/admin/setting/whatsapp.Routes.ts#default", settingsWhatsAppRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -240,7 +250,7 @@ export const CARVED_OUT: Record<string, string> = {
 };
 
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
-export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "financial", "tenants", "hrm"];
+export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons", "pm", "associations", "sales", "maintenance-requests", "units-of-measure", "suppliers", "inventory", "pos", "financial", "tenants", "hrm", "settings"];
 
 /** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];

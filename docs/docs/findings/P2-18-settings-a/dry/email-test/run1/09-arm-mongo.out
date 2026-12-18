@@ -1,0 +1,35 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 200 185.142ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 200 129.338ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 21.739ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 34.681ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 20.633ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 22.057ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 79.884ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 20.569ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 26.887ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 21.943ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 16.343ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 17.808ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 14.451ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 20.402ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 400 16.813ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 0.975ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 3.529ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 2.970ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.726ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 1.025ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 401 5.758ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 22.034ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 500 2.884ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 14.137ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 12.740ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 43.220ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 16.150ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 43.246ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 19.802ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 17.601ms
+[12:00:00 PM] POST /api/v1/admin/settings/email/test 403 14.356ms

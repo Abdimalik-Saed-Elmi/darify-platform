@@ -1,0 +1,1 @@
+[{"route":"POST /api/v1/admin/settings/email-templates/:id/restore-default","run1":"PASS exit=0"}]

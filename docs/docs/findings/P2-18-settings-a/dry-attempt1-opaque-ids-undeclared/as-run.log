@@ -1,0 +1,10 @@
+started mongod as PID 4288
+mongod PRIMARY of p202 on 27826
+source copied: 61 collection(s)
+p202_seta created from empty, baseline applied
+raw DDL applied
+FIXTURE FAILED: these id columns are backed by no relation and are not declared in OPAQUE_ID_COLUMNS, so this loader will not guess what they point at: CompanySmsSettings.senderId
+P2-02-LANE-CANNOT-ANSWER: fixture load initial failed (exit 2)
+run-lane.sh /c/dev/seta-dbp-email-put (PUT /api/v1/admin/settings/email) exit 2
+stopped mongod (PID 4288)
+p202_seta dropped
