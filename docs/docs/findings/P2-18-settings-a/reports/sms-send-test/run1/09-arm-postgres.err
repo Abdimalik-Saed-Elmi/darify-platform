@@ -1,0 +1,10 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+postSmsSettingsSendTest HormuudApiError: Invalid Sender ID.
+    at sendHormuudSms (C:\dev\w-seta\apps\api\src\services\sms\hormuud.client.ts:239:17)
+    at async HormuudSmsProvider.send (C:\dev\w-seta\apps\api\src\areas\platform\company-settings\infrastructure\providers.ts:47:5)
+    at async SmsSettingsController.sendTest (C:\dev\w-seta\apps\api\src\areas\platform\company-settings\presentation\sms-settings.controller.ts:217:7)
+    at async C:\dev\w-seta\node_modules\.pnpm\@nestjs+core@11.2.12_@nestjs+common@11.2.12_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+platfo_mfhra7xoxfzeu3gkfx3tgsx3a4\node_modules\@nestjs\core\router\router-execution-context.js:92:62
+    at async C:\dev\w-seta\node_modules\.pnpm\@nestjs+core@11.2.12_@nestjs+common@11.2.12_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+platfo_mfhra7xoxfzeu3gkfx3tgsx3a4\node_modules\@nestjs\core\router\router-proxy.js:9:17 {
+  providerResponse: { ResponseCode: '203', ResponseMessage: 'Invalid Sender ID' },
+  httpStatus: 200
+}

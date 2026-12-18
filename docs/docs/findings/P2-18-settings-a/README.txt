@@ -67,3 +67,21 @@ HANDOVER RECORDING: apps/api/src/gateway/company-settings-a-handover.test.ts, re
   src/gateway/__recordings__/company-settings-a.json, written at the pin with P2_RECORD_SETTINGS_A=1
   (handover-record-at-pin.vitest.json). A first recording run failed on one test, which looked for a 429 these routes never
   answer; the test now pins the limiter's exemption instead, and the recording was made again at the pin.
+
+PORT (src/areas/platform/company-settings, bound by routes/nest/binders/company-settings.ts). Merged with origin/main
+  0e49703e before the gates and the run of record.
+
+RUN OF RECORD (reports/, one folder per route; RUNS=1): pin ecc5593b (Express on MongoDB) against head affe9ad3 (NestJS on
+  PostgreSQL). All fifteen lanes PASS, 331 scenarios, 0 failed, no coverage missing. Commits after affe9ad3 on this branch
+  add evidence only, unless the pull request says otherwise.
+
+GATES AT THE HEAD (gates/port/): tsc, the lanes, golden-master and backfills projects, route inventory, core-writes gate
+  (0 writes left to list on the walked routers, byteIdentical), suite reach: each exit 0.
+  handover-replay.vitest.json  Express's recorded answers replayed on NestJS: 8 passed, 1 skipped (the recording step).
+  targeted-before-the-router-assertion-fix.vitest.json  the architecture, fall-through, read-sweep and characterisation
+      suites passed. One handover assertion failed: it expected each route once on the router, and Nest puts two layers
+      there (guard chain, handler). The assertion now counts two, and handover-replay is the run after it.
+  pg-settings.vitest.json  the real-PostgreSQL test: 6 passed (run before the merge with main; CI runs it again).
+
+PLANT (plants/credential-stored-as-sent/): the cipher returns the credential as sent. The real-PostgreSQL test goes red
+  (2 failed, 4 passed); restored by hash (hashes.txt), 6 passed. FAKE strings in the red output are made up.

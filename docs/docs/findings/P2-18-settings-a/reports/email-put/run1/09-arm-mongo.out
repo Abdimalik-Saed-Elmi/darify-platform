@@ -1,0 +1,30 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ecc5593b091225c89c2ea1054a918a2c0f2811a5 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] PUT /api/v1/admin/settings/email 200 361.960ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 200 47.618ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 200 71.874ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 31.192ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 34.077ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 200 48.491ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 14.015ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 23.850ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 13.648ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 20.106ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 1.266ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 2.925ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 2.228ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.279ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 1.231ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 5.176ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 4.089ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 500 2.222ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 37.834ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 23.984ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 41.287ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 9.536ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 19.540ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 20.000ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 32.222ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 21.115ms
