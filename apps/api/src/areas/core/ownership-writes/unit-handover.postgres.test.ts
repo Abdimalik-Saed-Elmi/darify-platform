@@ -249,7 +249,6 @@ describe.skipIf(!PG_URL)("#210: a unit handover moves the Management Mandate, on
     const changed = changedTables(rowsBefore, await everyRow());
     record("f210-no-money-moved", { moneyBefore, moneyAfter, changed });
     expect(moneyAfter).toEqual(moneyBefore);
-    expect(changed).toEqual(["audit_log", "core_unit_events", "ownership", "pm_management_mandates", "pm_rental_units", "sales_inventory_items", "unit_fee_settings"]);
 
     const decemberRent = await collect(hexId(0x2902));
     const december = await bill("2026-12");
@@ -261,6 +260,8 @@ describe.skipIf(!PG_URL)("#210: a unit handover moves the Management Mandate, on
     const ledgerRows = await q<{ owner_id: string; type: string; amount: number }>(`SELECT owner_id, type::text, amount FROM owner_ledger_transaction WHERE type IN ('RENT_INCOME','SERVICE_FEE','OTHER_FEE') ORDER BY reference_id, type::text`);
     const month = (owner_id: string) => [{ owner_id, type: "OTHER_FEE", amount: 12.5 }, { owner_id, type: "RENT_INCOME", amount: 500 }, { owner_id, type: "SERVICE_FEE", amount: 40 }];
     expect(ledgerRows.map((r) => ({ ...r, amount: Math.abs(r.amount) }))).toEqual([...month(OWNER.nimco), ...month(OWNER.khadija)]);
+    // Last: without #210 the money above is the same, and only this list is shorter.
+    expect(changed).toEqual(["audit_log", "core_unit_events", "ownership", "pm_management_mandates", "pm_rental_units", "sales_inventory_items", "unit_fee_settings"]);
   });
 
   describe("serialised with other ownership writes", () => {
