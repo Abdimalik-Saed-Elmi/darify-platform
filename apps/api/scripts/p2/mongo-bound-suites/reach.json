@@ -39,11 +39,11 @@
     }
   },
   "totals": {
-    "entries": 102,
-    "vitest": 48,
+    "entries": 103,
+    "vitest": 49,
     "harness": 50,
     "outsideApi": 4,
-    "direct": 14,
+    "direct": 15,
     "mount": 69,
     "http": 18,
     "path": 1,
@@ -3090,6 +3090,20 @@
         "ownerships",
         "units"
       ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/core/ownership-writes/unit-handover.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "direct",
+      "chain": [
+        "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
       "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",

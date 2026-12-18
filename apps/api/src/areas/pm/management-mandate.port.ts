@@ -2,11 +2,9 @@ import type { Prisma } from "@prisma/client";
 import type { PeriodApportionmentMode } from "@/areas/core/ownership-period";
 
 /**
- * The Management Mandate as a unit handover needs it: the interface plan step 8 must satisfy.
- *
- * The Mandate does not exist yet (BRIEF-8-contracts.md section 1, fact 2). This file states what a
- * change of Owner requires of it, so step 8 builds against a written contract instead of
- * rediscovering it, and the handover calls it today through NO_MANDATE_YET:
+ * The Management Mandate as a unit handover needs it. Implemented by areas/pm/mandate/mandate-handover.ts
+ * (MANAGEMENT_MANDATE), wired in src/routes/admin/unit/UnitHandover.Routes.ts (#210). What a change of Owner
+ * requires of the Mandate:
  *
  *   - ADR-025: a change of Owner ENDS the current Mandate and OPENS a new one, copying the fees.
  *     One Mandate surviving a sale was rejected, because a payout must stay traceable to the Owner.
@@ -22,8 +20,7 @@ import type { PeriodApportionmentMode } from "@/areas/core/ownership-period";
  *     src/areas/core/ownership-period.ts) under the Mandate's setting: one function for pm and assoc.
  *   - The Lease is not the Mandate's: the tenant's Lease runs on, unchanged, across the change.
  *
- * Step 8 replaces NO_MANDATE_YET with the real implementation and wires it in
- * src/routes/admin/unit/UnitHandover.Routes.ts. Nothing else changes.
+ * JOINT BUYERS are the exception: their handover leaves the seller's Mandate open (#228, not decided).
  */
 
 type Db = Prisma.TransactionClient;
@@ -47,29 +44,11 @@ export type MandateChangeResult = {
 };
 
 export interface ManagementMandatePort {
-  /** True once step 8 has built the Mandate. The handover records which one ran. */
+  /** Recorded in the handover's answer and audit row as `mandateImplemented`; handovers before #210 recorded false. */
   readonly implemented: boolean;
   /**
-   * Ends the Unit's active Mandate on `transferDate` and opens one for the new Representative Owner
-   * (ADR-004 follow-up: one per jointly owned Unit), copying fees and periodApportionment
-   * (ADR-025). Must run inside the handover's transaction and must not write any Lease row.
+   * The Unit's Mandate after the change of Owner: the one ended on `transferDate` and the one opened for the buyer,
+   * with the fees and periodApportionment copied (ADR-025). Runs inside the handover's transaction and writes no Lease.
    */
   ownerChanged(db: Db, change: MandateOwnerChange): Promise<MandateChangeResult>;
-  /** The setting that decides a split period on this Unit at `on` (ADR-046 M6-Q3). */
-  periodApportionmentFor(db: Db, args: { companyId: string; unitId: string; on: Date }): Promise<PeriodApportionmentMode>;
 }
-
-/**
- * Today's behaviour, stated as an implementation of the port: there is no Mandate, the fees stay on
- * the Unit (UnitFeeSettings, one row per Unit), and every split period is WHOLE_PERIOD, which is
- * what PM does today and what step 8 backfills (ADR-046).
- */
-export const NO_MANDATE_YET: ManagementMandatePort = {
-  implemented: false,
-  async ownerChanged() {
-    return { endedMandateIds: [], openedMandateId: null, periodApportionment: "WHOLE_PERIOD" };
-  },
-  async periodApportionmentFor() {
-    return "WHOLE_PERIOD";
-  },
-};

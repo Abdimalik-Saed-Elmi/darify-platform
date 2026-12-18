@@ -76,7 +76,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
   vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
   const COLLECTIONS = [
     "Company", "User", "Unit", "Ownership", "Tenant", "Lease", "LeaseTenant", "Invoice", "OwnerLedgerTransaction", "UnitFeeSettings",
-    "OwnerInvoice", "OwnerInvoiceLine", "RentSchedule", "FinancialPayment", "core_persons", "core_unit_events", "pm_rental_units",
+    "OwnerInvoice", "OwnerInvoiceLine", "RentSchedule", "FinancialPayment", "core_persons", "core_unit_events", "pm_rental_units", "pm_management_mandates",
     "sales_inventory_items", "sales_deals", "assoc_associations", "assoc_units", "assoc_quotas",
     // Brief 9 B1: the books catch-up and the Owner Charge cases write these.
     "JournalEntry", "JournalLine", "LedgerAccount", "BooksSettings", "PostingFailure", "AccountTransaction", "Account", "Expense", "ExpenseCategory",
@@ -209,7 +209,13 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
 
     expect(result.detached).toMatchObject({ module: "sales", roleKind: "SALES_INVENTORY_ITEM", outcome: "DETACHED" });
     expect(result.attached).toMatchObject({ module: "pm", roleKind: "PM_RENTAL_UNIT", outcome: "CONTINUED" });
-    expect(result.listeners.pm).toMatchObject({ occupancy: "RENTED", mandateImplemented: false, mandate: { periodApportionment: "WHOLE_PERIOD" } });
+    // #210: the Mandate follows the sale - the seller's closed on the transfer date, the buyer's open from it.
+    const mandates = await db.managementMandate.findMany({ where: { unitId: U }, select: { id: true, representativeOwnerUserId: true, startDate: true, endDate: true, isActive: true }, orderBy: { startDate: "asc" } });
+    expect(mandates).toMatchObject([
+      { representativeOwnerUserId: seller.userId, startDate: day("2024-01-01"), endDate: day("2025-04-01"), isActive: false },
+      { representativeOwnerUserId: buyer.userId, startDate: day("2025-04-01"), endDate: null, isActive: true },
+    ]);
+    expect(result.listeners.pm).toMatchObject({ occupancy: "RENTED", mandateImplemented: true, mandate: { endedMandateIds: [mandates[0].id], openedMandateId: mandates[1].id, periodApportionment: "WHOLE_PERIOD" } });
 
     const items = await db.salesInventoryItem.findMany({ where: { unitId: U } });
     expect(items.map((i) => i.effectiveTo?.toISOString())).toEqual(["2025-04-01T00:00:00.000Z"]);
@@ -460,6 +466,8 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     });
     expect(r.attached).toEqual({ module: "assoc", roleKind: "ASSOC_UNIT", ref: member.id, outcome: "CONTINUED" });
     expect(r.ownership.began.map((o) => o.ownerShare)).toEqual([6667, 3333]);
+    // #228, not decided: joint buyers leave the seller's Mandate open, as before #210.
+    expect(await db.managementMandate.findMany({ where: { unitId: U, isActive: true }, select: { representativeOwnerUserId: true } })).toEqual([{ representativeOwnerUserId: seller.userId }]);
     const other = await db.association.create({ data: { companyId: C, name: "Block C" }, select: { id: true } });
     await list(C, U, "2025-05-01");
     const deal2 = await closedDeal(C, U, seller.personId);
@@ -906,8 +914,10 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     expect(r.ownership.ended).toEqual([]);
     expect(r.ownership.began).toMatchObject([{ personId: buyer.personId, ownerId: buyer.userId, ownerShare: 10000 }]);
     expect(r.disclosure.disclosedTo).toEqual({ sellers: [self], buyers: [buyer.personId] });
-    // pm's listener ran with nothing to end, and the flat is in no other business.
-    expect(r.listeners.pm).toMatchObject({ mandateImplemented: false });
+    // pm's listener ran, the buyer's Mandate is open (#210), and the flat is in no other business.
+    const open = await db.managementMandate.findMany({ where: { unitId: U, isActive: true }, select: { id: true, representativeOwnerUserId: true } });
+    expect(open.map((m) => m.representativeOwnerUserId)).toEqual([buyer.userId]);
+    expect(r.listeners.pm).toMatchObject({ mandateImplemented: true, mandate: { openedMandateId: open[0].id } });
     expect(await db.ownership.findMany({ where: { unitId: U }, select: { personId: true, ownerId: true, isActive: true, startDate: true, endDate: true } })).toEqual([
       { personId: buyer.personId, ownerId: buyer.userId, isActive: true, startDate: day("2025-03-20"), endDate: null },
     ]);

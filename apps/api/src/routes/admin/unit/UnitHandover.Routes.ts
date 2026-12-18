@@ -3,7 +3,7 @@ import { getUnitHistory } from "@/controller/admin/unit/UnitHandoverController";
 import type { HandoverPorts } from "@/areas/core/unit-handover";
 import { salesHandoverSource } from "@/areas/sales/unit-handover-source";
 import { makePmHandover } from "@/areas/pm/unit-handover";
-import { NO_MANDATE_YET } from "@/areas/pm/management-mandate.port";
+import { MANAGEMENT_MANDATE } from "@/areas/pm/mandate/mandate-handover";
 import { readTenancyDisclosure } from "@/areas/pm/tenancy-encumbrance";
 import { assocHandoverTarget } from "@/areas/assoc/unit-handover-target";
 import { readCompanyTimeZone } from "@/areas/platform/company-time-zone";
@@ -15,10 +15,8 @@ import { requireModulesFrom, type SwitchedModule } from "@/middlewares/module-sw
  * Composition root for the unit handover (brief 8 section I; ADR-041(c)). The three Modules never
  * read each other; this file is where they meet, as CODE_UNCHECKED_GLOBS ("src/routes/**") allows.
  * It wires each Module's port into the core handover and holds no logic of its own.
- *
- * Step 8 replaces NO_MANDATE_YET with the Management Mandate.
  */
-const pm = makePmHandover(NO_MANDATE_YET);
+const pm = makePmHandover(MANAGEMENT_MANDATE);
 
 export const UNIT_HANDOVER_PORTS: HandoverPorts = {
   source: salesHandoverSource,

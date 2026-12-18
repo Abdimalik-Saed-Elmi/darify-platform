@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { HandoverRefused, type HandoverTarget, type OwnershipChangeListener } from "@/areas/core/unit-handover";
 import { attachRentalUnit, listRentalUnitPeriods } from "@/areas/pm/rental-unit.service";
-import { NO_MANDATE_YET, type ManagementMandatePort } from "@/areas/pm/management-mandate.port";
+import type { ManagementMandatePort } from "@/areas/pm/management-mandate.port";
 import { ownershipHandover } from "@/areas/core/unit-history.service";
 import { businessDay, findActiveJournalEntry, getBooksStartDate } from "@/services/books/books.service";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
@@ -182,7 +182,7 @@ async function handoverAfterPaymentDays(db: Db, args: { companyId: string; unitI
   return handoverAfterDay(db, { companyId: args.companyId, unitId: args.unitId, day: days[0] });
 }
 
-export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET): { target: HandoverTarget; listener: OwnershipChangeListener } {
+export function makePmHandover(mandate: ManagementMandatePort): { target: HandoverTarget; listener: OwnershipChangeListener } {
   const target: HandoverTarget = {
     module: "pm",
     acceptsJointOwnership: false,
