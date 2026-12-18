@@ -8712,6 +8712,250 @@
         }
       ],
       "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/financial/invoices/:invoiceId/send-reminder": {
+      "order": 8001,
+      "as": "admin",
+      "request": {
+        "channels": [
+          "sms"
+        ],
+        "attachPdf": false
+      },
+      "status": 422,
+      "outcome": "refused",
+      "refusal": {
+        "code": null,
+        "error": null
+      },
+      "whyNoSuccess": "the fixture Company has no SMS gateway: the one channel asked for fails, and the answer is 422",
+      "changed": [
+        {
+          "model": "InvoiceReminder",
+          "collection": "InvoiceReminder",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "channelResults",
+            "channels",
+            "companyId",
+            "createdAt",
+            "invoiceId",
+            "messages",
+            "sentById",
+            "tenantId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/financial/invoices/:invoiceId/cancel": {
+      "order": 8002,
+      "as": "admin",
+      "request": {
+        "reason": "M02 observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Invoice",
+          "collection": "Invoice",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "balance",
+            "status",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "reversedAt",
+            "reversedById",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 5,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/financial/invoices/:invoiceId": {
+      "order": 8003,
+      "as": "admin",
+      "request": null,
+      "status": 409,
+      "outcome": "refused",
+      "refusal": {
+        "code": "INVOICE_DELETE_NOT_ALLOWED",
+        "error": "Invoices can't be deleted. Cancel INV-26-000001 instead (cancel its payments first): it stays listed as Cancelled."
+      },
+      "whyNoSuccess": "deleteInvoice never deletes: 409 INVOICE_DELETE_NOT_ALLOWED, an Invoice is cancelled instead",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/financial/invoices/:invoiceId/send-reminder": {
+      "order": 8004,
+      "as": "manager",
+      "request": {
+        "channels": [
+          "sms"
+        ],
+        "attachPdf": false
+      },
+      "status": 422,
+      "outcome": "refused",
+      "refusal": {
+        "code": null,
+        "error": null
+      },
+      "whyNoSuccess": "the fixture Company has no SMS gateway: the one channel asked for fails, and the answer is 422",
+      "changed": [
+        {
+          "model": "InvoiceReminder",
+          "collection": "InvoiceReminder",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "channelResults",
+            "channels",
+            "companyId",
+            "createdAt",
+            "invoiceId",
+            "messages",
+            "sentById",
+            "tenantId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/financial/invoices/:invoiceId/cancel": {
+      "order": 8005,
+      "as": "manager",
+      "request": {
+        "reason": "M02 observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "Invoice",
+          "collection": "Invoice",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "balance",
+            "status",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalEntry",
+          "collection": "JournalEntry",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "date",
+            "isManual",
+            "memo",
+            "number",
+            "postingKey",
+            "reason",
+            "reversalOfId",
+            "reversedAt",
+            "reversedById",
+            "sourceId",
+            "sourceType",
+            "totalAmount",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "JournalLine",
+          "collection": "JournalLine",
+          "inserted": 5,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "buildingId",
+            "companyId",
+            "createdAt",
+            "credit",
+            "date",
+            "debit",
+            "journalEntryId",
+            "ledgerAccountId",
+            "memo",
+            "ownerId",
+            "position",
+            "supplierId",
+            "unitId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/manager/financial/invoices/:invoiceId": {
+      "order": 8006,
+      "as": "manager",
+      "request": null,
+      "status": 409,
+      "outcome": "refused",
+      "refusal": {
+        "code": "INVOICE_DELETE_NOT_ALLOWED",
+        "error": "Invoices can't be deleted. Cancel INV-26-000002 instead (cancel its payments first): it stays listed as Cancelled."
+      },
+      "whyNoSuccess": "deleteInvoice never deletes: 409 INVOICE_DELETE_NOT_ALLOWED, an Invoice is cancelled instead",
+      "changed": [],
+      "outboundCallsRefused": []
     }
   },
   "businessDoors": {
@@ -8958,5 +9202,20 @@
         "inserted": 1
       }
     ]
+  },
+  "invoices": {
+    "$comment": "#222 (P3 M02): the invoice writes that move to NestJS (send-reminder, cancel, and DELETE, which always refuses), on both mounts, observed in a run of their own (P2_OBSERVE_SET=invoices) and merged here; their orders start at 8001.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    }
   }
 }

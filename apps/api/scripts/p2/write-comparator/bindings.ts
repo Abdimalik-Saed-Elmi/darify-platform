@@ -52,7 +52,7 @@ import {
   titleLinkCreateSchema,
 } from "@/validation/admin/sales/TitleValidation";
 import { bulkAssignUnitTypeSchema, unitTypeBulkCreateSchema, unitTypeCreateSchema, unitTypeUpdateSchema } from "@/validation/admin/unit-type/UnitTypeValidation";
-import { accountCreateSchema, accountOpeningBalanceSchema, accountUpdateSchema, bankDepositCreateSchema, paymentMethodCreateSchema, paymentMethodUpdateSchema } from "@/validation/admin/financial/FinancialValidation";
+import { accountCreateSchema, accountOpeningBalanceSchema, accountUpdateSchema, bankDepositCreateSchema, invoiceSendReminderSchema, paymentMethodCreateSchema, paymentMethodUpdateSchema } from "@/validation/admin/financial/FinancialValidation";
 import { grantOverrideSchema, revokeOverrideSchema } from "@/validation/global/subscription/OverrideValidation";
 import {
   applyPromoSchema,
@@ -129,6 +129,7 @@ export const BINDINGS: Record<string, Binding> = {
   ...platformCatalogueBindings(),
   ...tenantBindings(),
   ...staffBindings(),
+  ...invoiceBindings(),
 };
 
 /*
@@ -2328,6 +2329,107 @@ function staffBindings(): Record<string, Binding> {
     "handler:login-retired": handover(LOGIN_ROW),
     "handler:not-found-404": noTag("a handler 404", "refuse-not-a-staff-member"),
   }, staffAux);
+  return out;
+}
+
+/*
+ * #222 (P3 M02, plan phase-3/02 section 3): INVOICES - the three invoice writes that move to NestJS, on the admin and the
+ * manager mounts: POST /:invoiceId/cancel, POST /:invoiceId/send-reminder and DELETE /:invoiceId. The /financial router
+ * puts requirePmForWrites("/financial/invoices") in front of them on BOTH mounts, after each mount's own guards. The other
+ * four invoice writes stay on Express (issue #222) and are not bound here.
+ *
+ * PROOF DEPTH ON THE MANAGER TWIN: owner ruling 10 (batch 2, 17 Dec), as cashAndBankBindings states it.
+ */
+function invoiceBindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const MANAGER = { roles: ["MANAGER"], file: "src/routes/manager/Manager.Routes.ts", text: "router.use(checkRole([UserRole.MANAGER]));" };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const IC = "InvoiceController.ts at the pinned ref; the NestJS InvoicesController at HEAD";
+  const out: Record<string, Binding> = {};
+  for (const mount of ["admin", "manager"] as const) {
+    const manager = mount === "manager";
+    const I = `/api/v1/${mount}/financial/invoices`;
+    const AUX: Record<string, string> = {
+      ...LOGOUT,
+      [`GET ${I}`]: "the READ-BACK: the Company's (the manager's Buildings') live Invoices (listInvoices)",
+      [`GET ${I}/:invoiceId`]: "the READ-BACK: one Invoice with its Payments (getInvoiceById)",
+      [`GET ${I}/kpis`]: "the READ-BACK: counts by status and the amount outstanding (getInvoiceKpis)",
+      [`GET ${I}?tab=cancelled`]: "the READ-BACK: the cancelled Invoices",
+      [`GET ${I}?limit=100`]: "the READ-BACK: every live Invoice on one page",
+      [`POST ${I}/:invoiceId/cancel?reason=M02%20query`]: "the route itself with the reason in the query: run.ts matches a path with its query",
+    };
+    const ruling10 = (pinned: string): Exclusion => ({ reason: `owner ruling 10 (batch 2, 17 Dec): the manager registration runs the SAME handler as the admin one; compared by the admin registration's scenario ${pinned}` });
+    const bind = (route: string, file: string, zod: z.ZodTypeAny | null, branches: Record<string, string>, exclusions: Record<string, Exclusion>) => {
+      out[route] = {
+        route,
+        scenarios: `scripts/p2/write-comparator/${file}`,
+        admits: manager ? MANAGER : ADMIN,
+        zod,
+        handlerBranches: {
+          ...branches,
+          "guard:pm-write-gate:MODULE_DISABLED": "requirePmForWrites (src/areas/platform/access/pm-write-gate.ts, mounted on /invoices by Financial.Routes.ts, so on both mounts): a write while the Company does not hold pm answers 403 MODULE_DISABLED before the handler",
+          ...(manager
+            ? {
+                "guard:manager-scope:MANAGER_NO_BUILDING": "requireManagerScope (src/utils/manager-scope.ts) answers 403 MANAGER_NO_BUILDING when the manager has no active assignment",
+                "guard:manager-scope:BUILDING_NOT_FOUND": "requireManagerScope answers 404 BUILDING_NOT_FOUND when every assigned Building is deleted",
+              }
+            : {}),
+        },
+        exclusions: {
+          "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR,
+          "guard:pm-write-gate:MODULE_DISABLED": noTag("the pm write gate", "refuse-pm-suspended"),
+          ...exclusions,
+          ...(manager
+            ? {
+                "guard:manager-scope:MANAGER_NO_BUILDING": noTag("the manager-scope guard", "refuse-manager-no-building"),
+                "guard:manager-scope:BUILDING_NOT_FOUND": noTag("the manager-scope guard", "refuse-manager-building-not-found"),
+              }
+            : {}),
+        },
+        auxiliary: AUX,
+      };
+    };
+    const outOfScope: Record<string, string> = manager ? { "handler:building-denied-403": "an Invoice of a Building outside the manager's: 403 BUILDING_ACCESS_DENIED, after the Invoice is found" } : {};
+    const outOfScopeX: Record<string, Exclusion> = manager ? { "handler:building-denied-403": noTag("a 403", "refuse-an-invoice-outside-scope") } : {};
+
+    bind(`POST ${I}/:invoiceId/cancel`, `scenarios-${mount}-financial-invoices-cancel.json`, null, {
+      "handler:2xx": `cancelInvoice answers 200 after ONE withCashAndBankTransaction refuses an Invoice with Payments, sets CANCELLED and balance 0, and reverses its journal entry (${IC})`,
+      "handler:not-found-404": "no live Invoice of the Company has the id: 404",
+      "handler:reason-required-400": "no reason in the body or the query: 400 REASON_REQUIRED, after the Invoice is found",
+      "handler:has-payments-400": "the Invoice has Payments that count: 400 with the rule's message, the transaction rolls back",
+      ...outOfScope,
+    }, {
+      "handler:not-found-404": manager ? ruling10("refuse-a-deleted-invoice") : noTag("a handler 404", "refuse-a-deleted-invoice"),
+      "handler:reason-required-400": manager ? ruling10("refuse-without-a-reason") : noTag("a handler 400", "refuse-without-a-reason"),
+      "handler:has-payments-400": manager ? ruling10("refuse-an-invoice-with-payments") : noTag("a handler 400", "refuse-an-invoice-with-payments"),
+      ...outOfScopeX,
+    });
+    bind(`DELETE ${I}/:invoiceId`, `scenarios-${mount}-financial-invoices-delete.json`, null, {
+      "handler:never-deletes-409": `deleteInvoice always refuses a live Invoice: 409 INVOICE_DELETE_NOT_ALLOWED, nothing written - there is no 2xx (${IC})`,
+      "handler:not-found-404": "no live Invoice of the Company has the id: 404",
+      ...outOfScope,
+    }, {
+      "handler:never-deletes-409": noTag("a handler 409", "refuse-to-delete-an-invoice"),
+      "handler:not-found-404": manager ? ruling10("refuse-a-deleted-invoice") : noTag("a handler 404", "refuse-a-deleted-invoice"),
+      ...outOfScopeX,
+    });
+    const reminderTags = validationTags(invoiceSendReminderSchema);
+    bind(`POST ${I}/:invoiceId/send-reminder`, `scenarios-${mount}-financial-invoices-send-reminder.json`, invoiceSendReminderSchema, {
+      "handler:2xx": `sendInvoiceReminderHandler answers 200 when at least one channel sent, after it writes the InvoiceReminder (${IC})`,
+      "handler:every-channel-failed-422": "no channel sent (none is configured): 422 with each channel's error, and the InvoiceReminder is written all the same",
+      "handler:not-found-404": "no live Invoice of the Company has the id: 404 'Invoice not found'",
+      "handler:paid-or-cancelled-400": "a PAID or CANCELLED Invoice: 400, nothing written",
+    }, {
+      "handler:2xx": { reason: "a 2xx needs a message to leave, and both arms refuse every outbound call (serve-arm.ts): held by the real-PostgreSQL test at head, with a fake at the provider port" },
+      "handler:every-channel-failed-422": noTag("a handler 422", "remind-with-no-channel-configured"),
+      "handler:not-found-404": manager ? ruling10("refuse-a-deleted-invoice") : noTag("a handler 404", "refuse-a-deleted-invoice"),
+      "handler:paid-or-cancelled-400": manager ? ruling10("refuse-a-paid-invoice") : noTag("a handler 400", "refuse-a-paid-invoice"),
+      ...(manager
+        ? Object.fromEntries(reminderTags.map((t) => [t, ruling10(`for ${t}`)]))
+        : { "validation:channels:too-short": { reason: "run.ts tagMet (frozen) reads too-short as a STRING value that is too short; channels is an array (.min(1))", pinnedBy: "refuse-channels-empty" } }),
+    });
+  }
   return out;
 }
 
