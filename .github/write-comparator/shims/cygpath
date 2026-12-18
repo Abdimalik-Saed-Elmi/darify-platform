@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Linux stand-in for Git Bash's cygpath, for the write-comparator workflow only. The slices' as-run.sh files call
+# `cygpath -w <path>` to hand a Windows tool a Windows path; on the hosted Ubuntu runner every tool takes the POSIX
+# path as it is. Options are dropped, the path is printed unchanged.
+for a in "$@"; do
+  case "$a" in -*) ;; *) printf '%s\n' "$a" ;; esac
+done
