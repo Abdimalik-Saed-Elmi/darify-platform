@@ -1179,6 +1179,41 @@
       "planModels": [
         "OutboundMessage"
       ]
+    },
+    "IV1": {
+      "what": "send an Invoice reminder (SMS, WhatsApp, e-mail)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "reads the Invoice's balance and writes no money column: one InvoiceReminder row, and the message log of each channel that sent; with no channel configured it answers 422 (observed: P2_OBSERVE_SET=invoices)",
+      "planModels": [
+        "InvoiceReminder"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "EmailTemplate"
+          ],
+          "when": "the FIRST e-mail attempt of a Company that has no template: ensureDefaultEmailTemplates (src/services/integration/email-template.service.ts) creates its three defaults, whether or not an e-mail can be sent. The observed request sends by SMS only"
+        }
+      ]
+    },
+    "IV2": {
+      "what": "cancel an Invoice (its balance to 0, its journal entry reversed)",
+      "class": "MONEY",
+      "evidenceRule": "money-model",
+      "reason": "in one transaction refuses while the Invoice has Payments, then writes status CANCELLED and balance 0 (MONEY) and reverses its journal entry (observed: P2_OBSERVE_SET=invoices)",
+      "planModels": [
+        "Invoice",
+        "JournalEntry",
+        "JournalLine"
+      ]
+    },
+    "IV3": {
+      "what": "delete an Invoice (always refused)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "deleteInvoice never deletes: 409 INVOICE_DELETE_NOT_ALLOWED and nothing written, so an Invoice's number is never free to be issued again (observed: P2_OBSERVE_SET=invoices)",
+      "planModels": []
     }
   },
   "routes": {}

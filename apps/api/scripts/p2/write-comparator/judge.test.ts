@@ -206,6 +206,19 @@ describe("the write comparator's judge", () => {
     expect(nulled.differences.some((d) => d.rule.startsWith("R6"))).toBe(true);
   });
 
+  it("R5: with an empty declared set (a route that only refuses, #222) no change passes, and any change fails by name", () => {
+    const nothing = (side: "mongo" | "postgres", extra?: Record<string, number>) => {
+      const o = arm(side, { status: 409, facility: null, audit: null, extra });
+      return { ...o, delta: { ...o.delta, declared: {} } };
+    };
+    const refusal = spec({ covers: [], requests: [{ expect: { status: 409 } }] });
+    const run = (o: { mongo: ArmObservation; postgres: ArmObservation }) => judgeScenario(refusal, o, idsFor(o), SHAPES, []);
+    expect(run({ mongo: nothing("mongo"), postgres: nothing("postgres") }).verdict).toBe("PASS");
+    const j = run({ mongo: nothing("mongo", { Facility: 1 }), postgres: nothing("postgres", { Facility: 1 }) });
+    expect(j.verdict).toBe("FAIL");
+    expect(j.delta.undeclaredChanged).toEqual(["Facility"]);
+  });
+
   it("R5: a change to a model outside the declared set fails by name", () => {
     const j = judge({ mongo: arm("mongo"), postgres: arm("postgres", { extra: { Company: 1 } }) });
     expect(j.differences.map((d) => d.where)).toEqual(["scope Company"]);

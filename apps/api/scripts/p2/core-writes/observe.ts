@@ -627,6 +627,26 @@ const SETTINGS_A_STEPS: Step[] = [
   { key: `POST ${S}/whatsapp/send-test`, as: "admin", url: () => `${S}/whatsapp/send-test`, body: () => ({ toPhone: "+252610000221", message: "observed" }) },
   { key: `POST ${S}/whatsapp/web/disconnect`, as: "admin", url: () => `${S}/whatsapp/web/disconnect` },
 ];
+
+/*
+ * #222 (P3 M02): INVOICES, observed in a run of their own (P2_OBSERVE_SET=invoices) and merged the way the cash-bank set
+ * is. The three invoice writes that move to NestJS, on each mount: a reminder by SMS, an Invoice cancelled, and a DELETE,
+ * which is refused by design (409 INVOICE_DELETE_NOT_ALLOWED) and must change nothing. Each mount takes two unpaid fixture
+ * Invoices of Hodan Towers or Waberi Heights (the manager's Buildings): one reminded and then cancelled, one the DELETE is
+ * refused on. Outbound calls are refused by this file, so no message can leave. The /financial router is also the
+ * cash-bank set's; its other invoice writes stay carved out (module.ts).
+ */
+const INVOICE_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step[] => {
+  const I = `${as === "admin" ? A : M}/financial/invoices`;
+  const tag = as === "admin" ? "A" : "M";
+  return [
+    { key: `POST ${I}/:invoiceId/send-reminder`, as, url: (c) => `${I}/${c[`inv${tag}1`]}/send-reminder`, body: () => ({ channels: ["sms"], attachPdf: false }),
+      expectRefusal: "the fixture Company has no SMS gateway: the one channel asked for fails, and the answer is 422" },
+    { key: `POST ${I}/:invoiceId/cancel`, as, url: (c) => `${I}/${c[`inv${tag}1`]}/cancel`, body: () => ({ reason: "M02 observed" }) },
+    { key: `DELETE ${I}/:invoiceId`, as, url: (c) => `${I}/${c[`inv${tag}2`]}`,
+      expectRefusal: "deleteInvoice never deletes: 409 INVOICE_DELETE_NOT_ALLOWED, an Invoice is cancelled instead" },
+  ];
+});
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
@@ -637,9 +657,10 @@ const TENANTS = SET === "tenants";
 const CASH_BANK = SET === "cash-bank";
 const CATALOGUE = SET === "global-catalogue";
 const STAFF = SET === "staff";
+const INVOICES = SET === "invoices";
 const SETTINGS_A = SET === "settings-a";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : CASH_BANK ? CASH_BANK_STEPS : STAFF ? STAFF_STEPS : OWNERSHIP ? OWNERSHIP_STEPS : SETTINGS_A ? SETTINGS_A_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : CASH_BANK ? CASH_BANK_ROUTERS : STAFF ? STAFF_ROUTERS : OWNERSHIP ? OWNERSHIP_ROUTERS : SETTINGS_A ? SETTINGS_A_ROUTERS : [];
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : CASH_BANK ? CASH_BANK_STEPS : STAFF ? STAFF_STEPS : OWNERSHIP ? OWNERSHIP_STEPS : SETTINGS_A ? SETTINGS_A_STEPS : INVOICES ? INVOICE_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : CASH_BANK ? CASH_BANK_ROUTERS : STAFF ? STAFF_ROUTERS : OWNERSHIP ? OWNERSHIP_ROUTERS : SETTINGS_A ? SETTINGS_A_ROUTERS : INVOICES ? CASH_BANK_ROUTERS : [];
 const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS, ...CASH_BANK_ROUTERS, ...STAFF_ROUTERS, ...OWNERSHIP_ROUTERS, ...SETTINGS_A_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
@@ -805,6 +826,14 @@ async function main() {
     c.enterpriseV1 = await idOf(db, "SubscriptionPlanVersion", { planId: c.enterprise, version: 1 });
   }
   if (STAFF) c.sahra = await idOf(db, "Employee", { fullName: "Sahra Mohamed Ali" });
+  if (INVOICES) {
+    // The fixture has three unpaid Invoices in his Buildings (INV-26-000063, 76, 88), and DELETE refuses any live one.
+    const live = { companyId: oid(c.company) as never, isDeleted: false, buildingId: { $in: [oid(c.hodan), oid(c.waberi)] } as never };
+    const unpaid = await db.collection("Invoice").find({ ...live, status: { $in: ["PENDING", "OVERDUE"] }, paidAmount: 0 }).sort({ invoiceNumber: 1 }).limit(2).toArray();
+    const paid = await db.collection("Invoice").find({ ...live, status: "PAID" }).sort({ invoiceNumber: 1 }).limit(2).toArray();
+    if (unpaid.length < 2 || paid.length < 2) die("the fixture has fewer than two unpaid or two paid Invoices in Hodan Towers and Waberi Heights");
+    [c.invA1, c.invM1, c.invA2, c.invM2] = [...unpaid, ...paid].map((i) => String(i._id));
+  }
 
   if (OWNERSHIP) {
     const unitsOf = async (buildingId: string) => (await db.collection("Unit").find({ buildingId: oid(buildingId), isDeleted: false }).sort({ _id: 1 }).toArray()).map((u) => String(u._id));
@@ -858,7 +887,7 @@ async function main() {
   const observations: Record<string, unknown> = {};
   // #214's staff set was observed at its pin (before #204 and #205 merged), where 6000 was free: its orders start at
   // 6001, as the catalogue's do. An order is unique within a set only; observations.json keys every step by its route.
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : CASH_BANK ? 7000 : STAFF ? 6000 : OWNERSHIP ? 8000 : SETTINGS_A ? 8000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : CASH_BANK ? 7000 : STAFF ? 6000 : OWNERSHIP ? 8000 : SETTINGS_A ? 8000 : INVOICES ? 8000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -909,6 +938,25 @@ async function main() {
     stepsWhoseOutcomeWasNotTheOneStated: unexpected,
     observations,
   };
+  if (INVOICES) {
+    // Merged under the six writes' own keys, as the other sets are; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { invoices?: unknown };
+    const ownKeys = new Set(INVOICE_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      invoices: {
+        $comment: "#222 (P3 M02): the invoice writes that move to NestJS (send-reminder, cancel, and DELETE, which always refuses), on both mounts, observed in a run of their own (P2_OBSERVE_SET=invoices) and merged here; their orders start at 8001.",
+        fixture: report.fixture,
+        controls: report.controls,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} invoice steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
   if (OWNERSHIP) {
     // Merged under the eight writes' own keys, as the other sets are; every other key is kept as it was.
     const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { ownership?: unknown };

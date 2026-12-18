@@ -448,6 +448,18 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
         `post /api/v1/${m}/financial/bank-deposits`,
         `delete /api/v1/${m}/financial/bank-deposits/:depositId`,
       ]),
+      // #222: pm's invoices - the reads, send-reminder, cancel and DELETE on both mounts, in the controller's order. The
+      // four other invoice writes stay on Express.
+      ...(["admin", "manager"] as const).flatMap((m) => [
+        `get /api/v1/${m}/financial/invoices/kpis`,
+        `get /api/v1/${m}/financial/invoices`,
+        `get /api/v1/${m}/financial/invoices/bulk-generate/preview`,
+        `get /api/v1/${m}/financial/invoices/:invoiceId/reminder-context`,
+        `post /api/v1/${m}/financial/invoices/:invoiceId/send-reminder`,
+        `post /api/v1/${m}/financial/invoices/:invoiceId/cancel`,
+        `get /api/v1/${m}/financial/invoices/:invoiceId`,
+        `delete /api/v1/${m}/financial/invoices/:invoiceId`,
+      ]),
     ].sort());
   });
 

@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-18T07:17:57.401Z",
+  "takenAt": "2026-12-18T11:07:27.874Z",
   "totals": {
-    "registrations": 797,
+    "registrations": 791,
     "byMethod": {
       "GET": 452,
-      "POST": 226,
+      "POST": 222,
       "PUT": 59,
-      "DELETE": 42,
+      "DELETE": 40,
       "PATCH": 18
     },
     "reads": 452,
-    "writes": 345,
+    "writes": 339,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1075,7 +1075,6 @@
     "DELETE /api/v1/admin/expenses/:expenseId",
     "DELETE /api/v1/admin/expenses/:expenseId/permanent",
     "DELETE /api/v1/admin/expenses/categories/:categoryId",
-    "DELETE /api/v1/admin/financial/invoices/:invoiceId",
     "DELETE /api/v1/admin/financial/payments/:paymentId",
     "DELETE /api/v1/admin/financial/utility-charges/:chargeId",
     "DELETE /api/v1/admin/hrm/advances/:advanceId",
@@ -1101,7 +1100,6 @@
     "DELETE /api/v1/manager/expenses/:expenseId",
     "DELETE /api/v1/manager/expenses/:expenseId/permanent",
     "DELETE /api/v1/manager/expenses/categories/:categoryId",
-    "DELETE /api/v1/manager/financial/invoices/:invoiceId",
     "DELETE /api/v1/manager/financial/payments/:paymentId",
     "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
     "DELETE /api/v1/manager/inventory/items/:itemId",
@@ -1165,9 +1163,7 @@
     "POST /api/v1/admin/expenses/:expenseId/cancel",
     "POST /api/v1/admin/expenses/categories",
     "POST /api/v1/admin/financial/invoices",
-    "POST /api/v1/admin/financial/invoices/:invoiceId/cancel",
     "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
-    "POST /api/v1/admin/financial/invoices/:invoiceId/send-reminder",
     "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
     "POST /api/v1/admin/financial/invoices/auto-generate",
     "POST /api/v1/admin/financial/invoices/bulk-generate",
@@ -1292,9 +1288,7 @@
     "POST /api/v1/manager/expenses/:expenseId/cancel",
     "POST /api/v1/manager/expenses/categories",
     "POST /api/v1/manager/financial/invoices",
-    "POST /api/v1/manager/financial/invoices/:invoiceId/cancel",
     "POST /api/v1/manager/financial/invoices/:invoiceId/pay-waafi",
-    "POST /api/v1/manager/financial/invoices/:invoiceId/send-reminder",
     "POST /api/v1/manager/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
     "POST /api/v1/manager/financial/invoices/auto-generate",
     "POST /api/v1/manager/financial/invoices/bulk-generate",
@@ -1677,6 +1671,46 @@
       "route": "DELETE /api/v1/admin/financial/bank-deposits/:depositId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/invoices",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "DELETE /api/v1/admin/financial/invoices/:invoiceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/invoices/:invoiceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/invoices/:invoiceId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/invoices/:invoiceId/reminder-context",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/financial/invoices/:invoiceId/send-reminder",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/invoices/bulk-generate/preview",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/financial/invoices/kpis",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/admin/financial/payment-methods",
@@ -2472,6 +2506,46 @@
       "route": "DELETE /api/v1/manager/financial/bank-deposits/:depositId",
       "servedBy": "nest",
       "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/invoices",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "DELETE /api/v1/manager/financial/invoices/:invoiceId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/invoices/:invoiceId",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/invoices/:invoiceId/cancel",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/manager/financial/invoices/:invoiceId/send-reminder",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/invoices/bulk-generate/preview",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/manager/financial/invoices/kpis",
+      "servedBy": "nest",
+      "counted": "reads"
     },
     {
       "route": "GET /api/v1/manager/financial/payment-methods",

@@ -1,0 +1,10 @@
+pin   4a57dc75b3da45011ead37f7535316d87fda65c4
+head  53bc3ff565ed943d2d623b26782d21ce0cd2b8e5
+main  0e49703e
+
+pin against head, MongoDB arm, run locally             43/43 files identical (pin-vs-head-mongo.txt is empty)
+  (run at a6b93300 and e7434904; only write-comparator/model-set.txt and this folder's as-run.sh changed after)
+head, MongoDB against PostgreSQL, CI run 50264764994    43/43 files identical
+head's MongoDB output, CI against local                 43/43 files identical
+main, MongoDB against PostgreSQL, CI run 50237110885      39/39 files identical
+main against head, each engine                          the 39 files identical; only 08-i1-invoice-edit/ (4 files) is added

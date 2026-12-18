@@ -163,7 +163,10 @@ vi.mock("@/lib/prisma", () => {
   return { default: db };
 });
 
-import { listInvoices } from "./InvoiceController";
+import { InvoicesController } from "./presentation/invoices.controller";
+import { ServiceInvoiceRegister } from "./infrastructure/service.invoice-register";
+
+const listInvoices = (req: Request, res: Response) => new InvoicesController(new ServiceInvoiceRegister()).listInvoices(req, res);
 
 type Body = { success: boolean; data: Array<{ id: string }>; pagination: { totalItems: number } };
 
