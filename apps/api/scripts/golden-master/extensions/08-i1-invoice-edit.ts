@@ -5,7 +5,8 @@
  *   1. the March Invoice with the lowest number that has rent, one rent period at most, no Payment and is not cancelled
  *      has its rent raised by 25.50 (PUT /financial/invoices/:invoiceId): totals, balance and status recomputed, its
  *      journal entry reversed and posted again;
- *   2. a Payment of 40 (POST /financial/payments), and an edit below the amount paid is refused (400);
+ *   2. a Payment of everything on it but its rent, and 40 more (POST /financial/payments): an edit that leaves the total
+ *      below the amount paid is refused (400);
  *   3. the rent is raised again, by 10, with the Payment on the Invoice: paidAmount stays, the balance grows;
  *   4. the rest is paid: PAID, balance 0; a further edit of its rent is refused (409);
  *   5. the Invoice, and the books after (every journal line among them).
@@ -38,7 +39,7 @@ export async function run(ctx: ExtensionContext): Promise<ExtensionOutput[]> {
       companyId: company.id,
       isDeleted: false,
       status: { in: ["PENDING", "OVERDUE"] },
-      rentAmount: { gt: 0 },
+      rentAmount: { gt: 40 },
       periodStartDate: { gte: new Date("2025-02-27T00:00:00.000Z"), lt: new Date("2025-04-01T00:00:00.000Z") },
       payments: { none: {} },
     },
@@ -59,13 +60,14 @@ export async function run(ctx: ExtensionContext): Promise<ExtensionOutput[]> {
   // 1. the rent raised
   const first = { rentAmount: cents(rent + 25.5), notes: "I1: rent corrected" };
   ok(record("raise the rent by 25.50", first, await edit(first)), "I1 first edit");
-  // 2. a Payment, then an edit below what is paid
-  ok(record("pay 40", { amount: 40 }, await pay(40, "2025-03-14T09:00:00.000Z")), "I1 first payment");
+  // 2. a Payment, then an edit below what is paid: the total keeps the utility charges, so they are paid with 40 of the rent
+  const part = cents(chosen.totalAmount - rent + 40);
+  ok(record("pay all but the rent, and 40 of the rent", { amount: part }, await pay(part, "2025-03-14T09:00:00.000Z")), "I1 first payment");
   const below = { includeSecurityDeposit: false, rentAmount: 1 };
-  refused(record("lower the rent to 1, under the 40 already paid", below, await edit(below)), 400, "an edit below the amount paid");
+  refused(record("lower the rent to 1, under the 40 of it already paid", below, await edit(below)), 400, "an edit below the amount paid");
   // 3. the rent raised with a Payment on the Invoice
   const second = { rentAmount: cents(rent + 35.5) };
-  ok(record("raise the rent by another 10, with 40 paid", second, await edit(second)), "I1 second edit");
+  ok(record("raise the rent by another 10, with that paid", second, await edit(second)), "I1 second edit");
   // 4. the rest paid, then an edit refused
   const rest = await balance();
   ok(record("pay the rest", { amount: rest }, await pay(rest, "2025-03-17T09:00:00.000Z")), "I1 second payment");
