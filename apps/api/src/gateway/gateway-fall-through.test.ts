@@ -105,7 +105,7 @@ const C = "665f0000000000000000c001";
 const BUILDING = "665f0000000000000000b001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
-const DESIGNATION = "665f0000000000000000e0f3";
+const ALLOWANCE = "665f0000000000000000e0f3";
 
 function fresh() {
   h.db = new FakePrisma({ schema: true });
@@ -360,6 +360,17 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "delete /api/v1/manager/tenants/:tenantId",
       "get /api/v1/manager/tenants/:tenantId/documents",
       "post /api/v1/manager/tenants/:tenantId/documents",
+      // #214: HRM's designations and staff (the admin mount's /hrm)
+      "get /api/v1/admin/hrm/designations",
+      "post /api/v1/admin/hrm/designations",
+      "get /api/v1/admin/hrm/designations/:designationId",
+      "put /api/v1/admin/hrm/designations/:designationId",
+      "delete /api/v1/admin/hrm/designations/:designationId",
+      "get /api/v1/admin/hrm/staff",
+      "post /api/v1/admin/hrm/staff",
+      "get /api/v1/admin/hrm/staff/:employeeId",
+      "put /api/v1/admin/hrm/staff/:employeeId",
+      "delete /api/v1/admin/hrm/staff/:employeeId",
       // #153: the company overrides and the bill (the global mount's /selling)
       "get /api/v1/global/selling/:companyId/overrides",
       "post /api/v1/global/selling/:companyId/overrides",
@@ -534,14 +545,16 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   // (facilities-rest-handover.test.ts). #105: every unit-type route is NestJS's too (unit-types-handover.test.ts).
   // #108: and every unit route, POST /units/bulk-assign-type among them (units-handover.test.ts), so the
   // fall-through write was the stock router's PATCH /units-of-measure/:unitId; #189 moved every reference-list route to
-  // NestJS (reference-lists-handover.test.ts), so it is HRM's DELETE /hrm/designations/:designationId, still an Express write.
-  it("a write: DELETE /admin/hrm/designations/:designationId answers identically and leaves identical rows", async () => {
-    const r = { method: "DELETE", path: `/api/v1/admin/hrm/designations/${DESIGNATION}`, headers: { "x-test-user": JSON.stringify(ADMIN) } };
+  // NestJS (reference-lists-handover.test.ts), so it was HRM's DELETE /hrm/designations/:designationId; #214 moved HRM's
+  // designations and staff to NestJS (hr-people-handover.test.ts), so it is HRM's DELETE /hrm/allowances/:allowanceId, an
+  // Express write that stays there (HRM's money: Phase 2 leaves it on Express).
+  it("a write: DELETE /admin/hrm/allowances/:allowanceId answers identically and leaves identical rows", async () => {
+    const r = { method: "DELETE", path: `/api/v1/admin/hrm/allowances/${ALLOWANCE}`, headers: { "x-test-user": JSON.stringify(ADMIN) } };
     const seeded = () => {
       fresh();
-      h.db.seed("designation", { id: DESIGNATION, companyId: C, name: "Caretaker", code: null, description: null, isActive: true, isDeleted: false });
+      h.db.seed("allowance", { id: ALLOWANCE, companyId: C, name: "Transport", code: null, type: "FIXED_AMOUNT", amount: 25, isTaxable: false, description: null, isActive: true, isDeleted: false });
     };
-    const rows = async () => ({ designations: await h.db.asGlobalClient.designation.findMany({}) });
+    const rows = async () => ({ allowances: await h.db.asGlobalClient.allowance.findMany({}) });
     seeded();
     const before = await send(arms.before, r);
     const rowsBefore = await rows();
@@ -550,7 +563,7 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     const rowsAfter = await rows();
     expect(comparable(after)).toEqual(comparable(before));
     expect(before.status).toBe(200);
-    expect(rowsBefore.designations[0]).toMatchObject({ isDeleted: true, isActive: false });
+    expect(rowsBefore.allowances[0]).toMatchObject({ isDeleted: true, isActive: false });
     expect(rowsAfter).toEqual(rowsBefore);
   });
 

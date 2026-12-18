@@ -1,0 +1,1220 @@
+{
+  "lane": "p2-core-writes",
+  "route": "POST /api/v1/admin/hrm/staff",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "utility": {
+      "email": "mohamed.owner@hamarhomes.test"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    }
+  },
+  "naturalKeys": {
+    "Designation": [
+      "companyId",
+      "name"
+    ],
+    "Employee": [
+      "companyId",
+      "fullName"
+    ],
+    "User": [
+      "email"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "create-without-a-login",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "every field but a login: one Employee, the code trimmed (normalizeOptionalCode)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Fartun Cashier",
+            "email": "p2-17.fartun@hamarhomes.test",
+            "phone": "+252610001701",
+            "employeeCode": " P2-17-S1 ",
+            "role": "MANAGER",
+            "joiningDate": "2026-11-15",
+            "dateOfBirth": "1992-04-30",
+            "gender": "FEMALE",
+            "address": "Hodan district",
+            "emergencyContactName": "Cawo Ali",
+            "emergencyContactPhone": "+252610001702",
+            "bankName": "Salaam Bank",
+            "bankAccountNumber": "0017001",
+            "bankAccountName": "Fartun Cashier",
+            "username": "fartun",
+            "twoFactorEnabled": false,
+            "isActive": true
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-a-blank-email-is-no-email",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "optionalEmployeeEmailSchema reads a blank email as null; the role defaults to MANAGER",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Guure Guard",
+            "email": "   ",
+            "employeeCode": "P2-17-S2"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-inactive-a-tenant-role",
+      "covers": [
+        "handler:2xx"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Hibaq Helper",
+            "employeeCode": "P2-17-S3",
+            "role": "TENANT",
+            "isActive": false,
+            "gender": null,
+            "designationId": null
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "create-a-name-over-two-hundred",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "#117 census: Employee.fullName carries no unique index on either engine, so 306 characters are stored, not refused (plan 03 section 4)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 NyeG9ucrhnXj4GaApmwBGu52QMdE3WglhjlI8STF4V7NSFXnx9o6vMVhZVp93A501RjS2S67oChwBCV0UTT7G0MEu2cf5mKGtx3FFqavg367j2KxkTz86v5Y3og8tyEW0MnCffkFTnkB71mFA8j4RtCzwAoxqmODT7IUJ4E0TPEkV7DXFGx5n54vobdf4zT6cRWKPYwoj2cbQDjErlq9M1xgS9h8Plc4eNVnAUfFOHXU4AKDCfCf9mJ4ZA8gHzob2LZAsKOQwJ4Pd62FkPo2kRn8bw0Ylz9YSAPiTlaWqeEP",
+            "employeeCode": "P2-17-S4"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-login-with-no-password",
+      "covers": [],
+      "why": "pins handler:password-required-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 No Password",
+            "email": "p2-17.nopass@hamarhomes.test",
+            "employeeCode": "P2-17-S5",
+            "loginEnabled": true
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-a-login-with-no-email",
+      "covers": [],
+      "why": "pins handler:login-email-required-400 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 No Email",
+            "employeeCode": "P2-17-S6",
+            "loginEnabled": true,
+            "password": "p2-17-staff-password"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-an-email-taken",
+      "covers": [],
+      "why": "the email (trimmed) is Hassan Abdi Warsame's, a live staff member of the Company (pins handler:email-taken-409, bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Second Hassan",
+            "email": " hassan.manager@hamarhomes.test ",
+            "employeeCode": "P2-17-S7"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-an-employee-code-taken",
+      "covers": [],
+      "why": "pins handler:code-taken-409 (bindings.ts)",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Second HH-001",
+            "employeeCode": "HH-001"
+          },
+          "expect": {
+            "status": 409
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-staff-seat",
+      "covers": [],
+      "why": "the Company's Enterprise Plan is set to two staff seats for this scenario on both arms (it holds ten staff logins): a MANAGER login is refused 403 BEFORE it is written (pins handler:no-staff-seat-403, bindings.ts)",
+      "setup": [
+        {
+          "model": "SubscriptionPlan",
+          "where": {
+            "name": "Enterprise"
+          },
+          "set": {
+            "maxStaffUsers": 2
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 No Seat",
+            "email": "p2-17.noseat@hamarhomes.test",
+            "employeeCode": "P2-17-S8",
+            "loginEnabled": true,
+            "password": "p2-17-staff-password",
+            "role": "MANAGER"
+          },
+          "expect": {
+            "status": 403,
+            "code": "PLAN_LIMIT_EXCEEDED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-failure-the-login-write-fails",
+      "covers": [],
+      "why": "the login is the FIRST of the two writes: a declared fault at User.create (both arms) and the catch answers 500 with the fault's message - and no Employee is written, so the Employee is not written before its login (pins handler:login-write-fails-first, bindings.ts; the second write failing after the first is the handover test's)",
+      "fault": "User.create",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Login Fails",
+            "email": "p2-17.loginfails@hamarhomes.test",
+            "employeeCode": "P2-17-S9",
+            "loginEnabled": true,
+            "password": "p2-17-staff-password"
+          },
+          "expect": {
+            "status": 500
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-fullName-missing",
+      "covers": [
+        "validation:fullName:missing"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "employeeCode": "P2-17-SX"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-fullName-too-short",
+      "covers": [
+        "validation:fullName:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "",
+            "employeeCode": "P2-17-SX"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-password-too-short",
+      "covers": [
+        "validation:password:too-short"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Short",
+            "employeeCode": "P2-17-SX",
+            "password": "seven77"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-not-an-email",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Bad Email",
+            "employeeCode": "P2-17-SX",
+            "email": "not-an-email"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-not-a-role",
+      "covers": [],
+      "why": "the schema's enum admits ADMIN, MANAGER, PROPERTY_OWNER and TENANT",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Bad Role",
+            "employeeCode": "P2-17-SX",
+            "role": "GLOBAL_ADMIN"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-body-not-an-object",
+      "covers": [
+        "validation:body:not-an-object"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-fullName-wrong-type",
+      "covers": [
+        "validation:fullName:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": 5,
+            "employeeCode": "P2-17-ST"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-phone-wrong-type",
+      "covers": [
+        "validation:phone:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "phone": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-employeeCode-wrong-type",
+      "covers": [
+        "validation:employeeCode:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-address-wrong-type",
+      "covers": [
+        "validation:address:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "address": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-emergencyContactName-wrong-type",
+      "covers": [
+        "validation:emergencyContactName:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "emergencyContactName": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-emergencyContactPhone-wrong-type",
+      "covers": [
+        "validation:emergencyContactPhone:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "emergencyContactPhone": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-bankName-wrong-type",
+      "covers": [
+        "validation:bankName:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "bankName": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-bankAccountNumber-wrong-type",
+      "covers": [
+        "validation:bankAccountNumber:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "bankAccountNumber": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-bankAccountName-wrong-type",
+      "covers": [
+        "validation:bankAccountName:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "bankAccountName": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-username-wrong-type",
+      "covers": [
+        "validation:username:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "username": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-password-wrong-type",
+      "covers": [
+        "validation:password:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "password": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-email-wrong-type",
+      "covers": [
+        "validation:email:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "email": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-wrong-type",
+      "covers": [
+        "validation:role:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "role": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-designationId-wrong-type",
+      "covers": [
+        "validation:designationId:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "designationId": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-gender-wrong-type",
+      "covers": [
+        "validation:gender:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "gender": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-joiningDate-wrong-type",
+      "covers": [
+        "validation:joiningDate:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "joiningDate": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-dateOfBirth-wrong-type",
+      "covers": [
+        "validation:dateOfBirth:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "dateOfBirth": {}
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-loginEnabled-wrong-type",
+      "covers": [
+        "validation:loginEnabled:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "loginEnabled": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-isActive-wrong-type",
+      "covers": [
+        "validation:isActive:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "isActive": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-twoFactorEnabled-wrong-type",
+      "covers": [
+        "validation:twoFactorEnabled:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Typed",
+            "employeeCode": "P2-17-ST",
+            "twoFactorEnabled": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          },
+          "token": "bad-signature"
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          },
+          "token": "expired"
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "ahmed@gmail.com"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-utility-admin",
+      "covers": [
+        "guard:role:UTILITY_ADMIN"
+      ],
+      "why": "the fixture holds no UTILITY_ADMIN; one owner's role is set to it for this scenario on both arms and restored after",
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "mohamed.owner@hamarhomes.test"
+          },
+          "set": {
+            "role": "UTILITY_ADMIN"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "utility",
+          "method": "POST",
+          "path": "/api/v1/admin/hrm/staff",
+          "body": {
+            "fullName": "P2-17 Refused",
+            "employeeCode": "P2-17-SR"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

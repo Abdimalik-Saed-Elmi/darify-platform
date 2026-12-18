@@ -159,6 +159,12 @@
     "User": {
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
       "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name); no application write can set it, and `name` itself is compared"
+    },
+    "Designation": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
+    },
+    "Employee": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one"
     }
   }
 }

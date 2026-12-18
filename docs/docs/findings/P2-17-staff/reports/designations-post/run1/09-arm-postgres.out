@@ -1,0 +1,33 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_stf_w214 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 61aa51e0554d30eb1c11244ad0304c37601ee770 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4992
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 211.323ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 27.329ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 34.151ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 34.461ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 105.697ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 409 22.552ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 400 20.092ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 400 18.838ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 400 21.002ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 400 20.880ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 400 15.014ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 400 18.818ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 400 17.641ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 401 1.265ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 401 2.991ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 401 2.745ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.967ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 401 0.658ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 401 9.075ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 7.187ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 500 3.872ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 10.338ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 17.030ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 18.930ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 8.616ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 16.935ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 19.058ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 19.418ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 403 16.835ms

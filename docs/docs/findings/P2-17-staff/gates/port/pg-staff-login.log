@@ -1,0 +1,13 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/w-stf/apps/api[39m
+
+ [32m✓[39m src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 87714[2mms[22m[39m
+   [33m[2m✓[22m[39m #214: a staff member's login, on a real PostgreSQL[2m > [22mthe staff login's 201 names only the selected fields, never the hash; the stored hash is the password's [33m 679[2mms[22m[39m
+   [33m[2m✓[22m[39m #214: a staff member's login, on a real PostgreSQL[2m > [22man edit that sets a new password answers the same safe fields; the stored hash is the new password's [33m 551[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 22:56:25
+[2m   Duration [22m 89.03s[2m (transform 758ms, setup 72ms, collect 236ms, tests 87.71s, environment 0ms, prepare 303ms)[22m
+
+JSON report written to C:/dev/w-stf/docs/docs/findings/P2-17-staff/gates/port/pg-staff-login.vitest.json

@@ -1,0 +1,23 @@
+diff --git a/apps/api/src/architecture/user-email-write-sites.ts b/apps/api/src/architecture/user-email-write-sites.ts
+index 477cd885..867fa595 100644
+--- a/apps/api/src/architecture/user-email-write-sites.ts
++++ b/apps/api/src/architecture/user-email-write-sites.ts
+@@ -85,17 +85,7 @@ function dataOf(arg: ts.ObjectLiteralExpression): ts.Expression[] {
+       if (key !== undefined && DATA_KEYS.has(key)) out.push(prop.initializer);
+       continue;
+     }
+-    if (ts.isShorthandPropertyAssignment(prop)) {
+-      if (DATA_KEYS.has(prop.name.text)) out.push(prop.name);
+-      continue;
+-    }
+-    if (ts.isSpreadAssignment(prop)) {
+-      const inner = peel(prop.expression);
+-      out.push(...(ts.isObjectLiteralExpression(inner) ? dataOf(inner) : [prop.expression]));
+-      continue;
+-    }
+-    // A method, an accessor or a computed key: the sweep cannot name it, so the argument is unreadable.
+-    out.push(arg);
++    continue; // PLANT: the pre-#214 sweep - every property that is not `key: value` is skipped.
+   }
+   return out;
+ }

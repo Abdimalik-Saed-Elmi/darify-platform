@@ -1,0 +1,6 @@
+scenarios-admin-hrm-designations-post.json: 27 scenarios, 29 requests
+scenarios-admin-hrm-designations-put.json: 27 scenarios, 35 requests
+scenarios-admin-hrm-designations-delete.json: 18 scenarios, 22 requests
+scenarios-admin-hrm-staff-post.json: 51 scenarios, 52 requests
+scenarios-admin-hrm-staff-put.json: 47 scenarios, 49 requests
+scenarios-admin-hrm-staff-delete.json: 18 scenarios, 19 requests

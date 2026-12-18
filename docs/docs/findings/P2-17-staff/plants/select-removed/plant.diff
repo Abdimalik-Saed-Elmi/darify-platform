@@ -1,0 +1,11 @@
+--- a/prisma-people.ts
++++ b/prisma-people.ts
+@@ -35,7 +35,7 @@
+   designationId: true,
+   designation: { select: { id: true, name: true, code: true } },
+   userId: true,
+-  user: { select: { id: true, email: true, isActive: true, lastLogin: true } },
++  user: true,
+ } as const;
+ 
+ /** A Company's designations (issue #214): DesignationController.ts's Prisma calls, unchanged. */

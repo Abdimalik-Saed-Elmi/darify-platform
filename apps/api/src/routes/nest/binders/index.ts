@@ -4,6 +4,7 @@ import type { NodeMiddleware } from "./chain";
 import { platformCatalogueBinder } from "./platform-catalogue";
 import { cashAndBankBinder } from "./cash-and-bank";
 import { tenantsBinder } from "./tenants";
+import { hrPeopleBinder } from "./hr-people";
 
 /**
  * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
@@ -61,4 +62,6 @@ export const APPENDED_BINDERS: readonly AreaBinder[] = [
   platformCatalogueBinder,
   // #205 (P3 M01): the Cash & Bank core.
   cashAndBankBinder,
+  // #214 (P2-17): HRM people (designations and staff).
+  hrPeopleBinder,
 ];
