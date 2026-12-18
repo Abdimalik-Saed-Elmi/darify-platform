@@ -123,10 +123,21 @@
     "CompanyWhatsAppSettings.businessAccountId": "(not a reference to a row)",
     "CompanyWhatsAppSettings.webClientId": "(not a reference to a row)",
     "OutboundMessage.relatedId": "(any row of the fixture, by its id)",
-    "OutboundMessage.providerMessageId": "(not a reference to a row)"
+    "OutboundMessage.providerMessageId": "(not a reference to a row)",
+    "CompanyPdfSettings.pdfTaxId": "(not a reference to a row)",
+    "UtilityCompanyPdfSettings.pdfTaxId": "(not a reference to a row)",
+    "ScheduledDemoMessage.createdById": "User",
+    "UtilityCompanySmsSettings.senderId": "(not a reference to a row)",
+    "UtilityCompanyWhatsAppSettings.phoneNumberId": "(not a reference to a row)",
+    "UtilityCompanyWhatsAppSettings.businessAccountId": "(not a reference to a row)",
+    "UtilityCompanyWhatsAppSettings.webClientId": "(not a reference to a row)"
   },
   "backfill": {
-    "Company.currentMembershipId": "CompanyMembership"
+    "Company.currentMembershipId": "CompanyMembership",
+    "User.utilityCompanyId": "UtilityCompany"
+  },
+  "renamed": {
+    "UtilityCompany.companyId": "parentCompanyId"
   },
   "rewriteEmbedded": {
     "JournalEntry.postingKey": "#205: embeds the Company id and its source's id (measured: 311 of 311 on sukaan_b23_test carry the Company id); rewritten to PostgreSQL ids, the m2-associations and maintenance-suppliers precedent",
@@ -136,6 +147,26 @@
     "LeaseTenant.companyId": {
       "viaField": "leaseId",
       "parentModel": "Lease",
+      "parentColumn": "companyId"
+    },
+    "UtilityCompanyIntegrationSettings.companyId": {
+      "viaField": "utilityCompanyId",
+      "parentModel": "UtilityCompany",
+      "parentColumn": "companyId"
+    },
+    "UtilityCompanySmsSettings.companyId": {
+      "viaField": "utilityCompanyId",
+      "parentModel": "UtilityCompany",
+      "parentColumn": "companyId"
+    },
+    "UtilityCompanyWhatsAppSettings.companyId": {
+      "viaField": "utilityCompanyId",
+      "parentModel": "UtilityCompany",
+      "parentColumn": "companyId"
+    },
+    "UtilityCompanyPdfSettings.companyId": {
+      "viaField": "utilityCompanyId",
+      "parentModel": "UtilityCompany",
       "parentColumn": "companyId"
     }
   }

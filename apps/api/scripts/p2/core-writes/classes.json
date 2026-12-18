@@ -1179,7 +1179,282 @@
       "planModels": [
         "OutboundMessage"
       ]
+    },
+    "SB1": {
+      "what": "switch maintenance alert Messages on or off",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes CompanySettings.maintenanceAlertsEnabled; the row is made first, with the column defaults, when there is none. None of the row's money-related settings is written (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "CompanySettings"
+      ]
+    },
+    "SB2": {
+      "what": "edit the Company's document (PDF) settings",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes CompanyPdfSettings, the row made from the Company's details first when there is none (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "CompanyPdfSettings"
+      ]
+    },
+    "SB3": {
+      "what": "schedule a demo e-mail and WhatsApp message (TEMPORARY)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one ScheduledDemoMessage; the background job sends it (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "ScheduledDemoMessage"
+      ]
+    },
+    "SB4": {
+      "what": "upload the Company's logo",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "stores the file, then writes a Document, Company.logo and an AuditLog row, no transaction (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "AuditLog",
+        "Company",
+        "Document"
+      ]
+    },
+    "SB5": {
+      "what": "choose the service provider a utility admin acts for",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes User.utilityCompanyId (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "User"
+      ]
+    },
+    "SB6": {
+      "what": "edit the service provider's rate, unit label and payment instructions",
+      "class": "TERM",
+      "evidenceRule": "column",
+      "reason": "writes UtilityCompany: the rate of a metered service or the fixed fee of a waste service, each ignored for the other kind; no money table (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "UtilityCompany"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
+    },
+    "SB7": {
+      "what": "edit the service provider's e-mail settings, or go back to the Company's",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "makes or saves the UtilityCompanyIntegrationSettings row, THEN verifies the key and stamps it: a refusal answers 400 with the row already saved. useCompanyDefaults REMOVES the row (a hard delete; the Company's own services only) (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "UtilityCompanyIntegrationSettings"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        },
+        {
+          "models": [
+            "CompanySettings"
+          ],
+          "when": "the Company has no CompanySettings row: getOrCreateCompanySettings makes it, with the column defaults"
+        }
+      ]
+    },
+    "SB8": {
+      "what": "send a test e-mail as the service provider",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "verifies the key, sends one e-mail and stamps the provider's own row (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "UtilityCompanyIntegrationSettings"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        },
+        {
+          "models": [
+            "CompanySettings"
+          ],
+          "when": "the Company has no CompanySettings row: getOrCreateCompanySettings makes it, with the column defaults"
+        }
+      ]
+    },
+    "SB9": {
+      "what": "edit the service provider's SMS credentials, or go back to the Company's",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "checks the credentials with the provider, then writes UtilityCompanySmsSettings, the password encrypted. useCompanyDefaults REMOVES the row (a hard delete; the Company's own services only) (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "UtilityCompanySmsSettings"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
+    },
+    "SB10": {
+      "what": "test the service provider's SMS credentials (POST, writes nothing)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "asks the provider for a token; writes nothing (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [],
+      "conditionalModels": [
+        {
+          "models": [
+            "UtilityCompanySmsSettings"
+          ],
+          "when": "never: the route writes nothing. Declared so the write comparator has a model set to compare (run.ts refuses an empty one): the UtilityCompanySmsSettings delta must be empty on both arms, and R5 refuses a change to any other model"
+        },
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
+    },
+    "SB11": {
+      "what": "send a test SMS as the service provider (POST, writes nothing)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "sends one SMS through the provider; writes no row (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [],
+      "conditionalModels": [
+        {
+          "models": [
+            "UtilityCompanySmsSettings"
+          ],
+          "when": "never: the route writes nothing. Declared so the write comparator has a model set to compare (run.ts refuses an empty one): the UtilityCompanySmsSettings delta must be empty on both arms, and R5 refuses a change to any other model"
+        },
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
+    },
+    "SB12": {
+      "what": "switch the service provider's WhatsApp messaging on or off, or go back to the Company's",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes UtilityCompanyWhatsAppSettings.enabled; refused with a 400 unless a phone is linked. useCompanyDefaults REMOVES the row (a hard delete; the Company's own services only) (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "UtilityCompanyWhatsAppSettings"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
+    },
+    "SB13": {
+      "what": "start linking the service provider's WhatsApp phone",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes UtilityCompanyWhatsAppSettings: initializing, then ready when the phone is linked (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "UtilityCompanyWhatsAppSettings"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
+    },
+    "SB14": {
+      "what": "unlink the service provider's WhatsApp phone",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes UtilityCompanyWhatsAppSettings: disconnected, not enabled, no phone; refused for the Company's own service with no row of its own (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "UtilityCompanyWhatsAppSettings"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
+    },
+    "SB15": {
+      "what": "send a test WhatsApp message as the service provider (POST, writes nothing)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "sends one message; writes nothing, not even an OutboundMessage (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [],
+      "conditionalModels": [
+        {
+          "models": [
+            "UtilityCompanyWhatsAppSettings"
+          ],
+          "when": "never: the route writes nothing. Declared so the write comparator has a model set to compare (run.ts refuses an empty one): the UtilityCompanyWhatsAppSettings delta must be empty on both arms, and R5 refuses a change to any other model"
+        },
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
+    },
+    "SB16": {
+      "what": "edit the service provider's document (PDF) settings",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes UtilityCompanyPdfSettings, the row made first when there is none; refused for the Company's own service (observed: P2_OBSERVE_SET=settings-b). #233 (P2-19)",
+      "planModels": [
+        "UtilityCompanyPdfSettings"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "resolveUtilityContext adds the provider to the user's list when it is missing, as every utility portal request does"
+        }
+      ]
     }
   },
-  "routes": {}
+  "routes": {
+    "PUT /api/v1/admin/settings/notifications": "SB1",
+    "PUT /api/v1/admin/settings/pdf": "SB2",
+    "POST /api/v1/admin/settings/job-demo": "SB3",
+    "POST /api/v1/admin/settings/company-profile/logo": "SB4",
+    "PUT /api/v1/utility/active-company": "SB5",
+    "PUT /api/v1/utility/settings": "SB6",
+    "PUT /api/v1/utility/settings/email": "SB7",
+    "POST /api/v1/utility/settings/email/test": "SB8",
+    "PUT /api/v1/utility/settings/sms": "SB9",
+    "POST /api/v1/utility/settings/sms/test": "SB10",
+    "POST /api/v1/utility/settings/sms/send-test": "SB11",
+    "PUT /api/v1/utility/settings/whatsapp": "SB12",
+    "POST /api/v1/utility/settings/whatsapp/web/connect": "SB13",
+    "POST /api/v1/utility/settings/whatsapp/web/disconnect": "SB14",
+    "POST /api/v1/utility/settings/whatsapp/send-test": "SB15",
+    "PUT /api/v1/utility/settings/pdf": "SB16"
+  }
 }

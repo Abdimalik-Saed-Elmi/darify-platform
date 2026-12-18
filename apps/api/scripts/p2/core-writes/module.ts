@@ -41,11 +41,18 @@ import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
 import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+import settingsNotificationsRoutes from "@/routes/admin/setting/notifications.Routes";
+import settingsPdfRoutes from "@/routes/admin/setting/pdf.Routes";
+import settingsJobDemoRoutes from "@/routes/admin/setting/job-demo.Routes";
+import companyProfileRoutes from "@/routes/admin/setting/company-profile.Routes";
+import utilityRoutes from "@/routes/utility";
+import utilitySettingsIntegrationRoutes from "@/routes/utility/settings-integration.Routes";
+import utilityPdfRoutes from "@/routes/utility/pdf.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
 
-export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global" } as const;
+export const MOUNTS = { admin: "/api/v1/admin", manager: "/api/v1/manager", global: "/api/v1/global", utility: "/api/v1/utility" } as const;
 
 /** The module's routers, by the file and export that build them (plan section 1.1). */
 export const MODULE_ROUTERS: Array<[string, unknown]> = [
@@ -127,6 +134,16 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // pin. Their writes are served by NestJS now (src/areas/platform/company-settings) and the router files are deleted;
   // observations.json keeps what each was observed to change (SA1-SA15, observe.ts set "settings-a"). The other settings
   // writes are on the neighbour net ("settings").
+  // #233 (P2-19, plan 03 slice 8): Company settings B - the notification, document (PDF) and job-demo settings routers of
+  // the admin mount, the logo upload on the company-profile router (its PUT is money-adjacent, carved out below), and the
+  // utility portal: the active provider and the settings on its own router, its e-mail, SMS, WhatsApp and PDF settings.
+  ["routes/admin/setting/notifications.Routes.ts#default", settingsNotificationsRoutes],
+  ["routes/admin/setting/pdf.Routes.ts#default", settingsPdfRoutes],
+  ["routes/admin/setting/job-demo.Routes.ts#default", settingsJobDemoRoutes],
+  ["routes/admin/setting/company-profile.Routes.ts#default", companyProfileRoutes],
+  ["routes/utility/index.ts#default", utilityRoutes],
+  ["routes/utility/settings-integration.Routes.ts#default", utilitySettingsIntegrationRoutes],
+  ["routes/utility/pdf.Routes.ts#default", utilityPdfRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";
@@ -245,7 +262,22 @@ const OWNER_M06_CARVED: Record<string, string> = Object.fromEntries(
     ];
   }),
 );
+/** #233 (P2-19): the writes beside the slice's own on the company-profile router and the utility portal's router. */
+const UTILITY_BILLS = "money, a later Phase 3 slice (#233: on the utility portal's router but not a setting; M12 utility bills";
+const U = MOUNTS.utility;
+const SETTINGS_B_CARVED: Record<string, string> = {
+  [`PUT ${MOUNTS.admin}/settings/company-profile`]: "money, a later Phase 3 slice (#233: company-profile writes the Company's currency and time zone; CompanyProfile.Routes.ts; M14 company settings)",
+  [`POST ${U}/bills/bulk`]: `${UTILITY_BILLS}: bills many Units)`,
+  [`POST ${U}/bills`]: `${UTILITY_BILLS}: bills a Unit)`,
+  [`PUT ${U}/bills/:billId`]: `${UTILITY_BILLS}: amends a bill)`,
+  [`POST ${U}/bills/:billId/send`]: `${UTILITY_BILLS}: sends a bill)`,
+  [`POST ${U}/bills/:billId/mark-paid`]: `${UTILITY_BILLS}: marks a bill paid)`,
+  [`POST ${U}/bills/:billId/send-reminder`]: `${UTILITY_BILLS}: reminds about a bill)`,
+  [`DELETE ${U}/bills/:billId`]: `${UTILITY_BILLS}: voids or deletes a bill)`,
+  [`POST ${U}/units/:unitId/send-pending-statement`]: `${UTILITY_BILLS}: sends a Unit's statement of unpaid bills)`,
+};
 export const CARVED_OUT: Record<string, string> = {
+  ...SETTINGS_B_CARVED,
   ...REF_CARVED,
   ...FINANCIAL_PM_CARVED,
   ...HRM_CARVED,
@@ -283,9 +315,9 @@ export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownersh
 /** #153, #204: the module's prefixes on the global mount, for the same neighbour net. */
 export const GLOBAL_MOUNT_SEGMENTS = ["selling", "plans", "promo-codes"];
 
-/** A path under one of the module's mount prefixes, on any mount. */
+/** A path under one of the module's mount prefixes, on any mount; the whole utility portal (#233), whose every write is a setting or a carved-out bill. */
 export const MODULE_PREFIX_RE = new RegExp(
-  `^((${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})|${MOUNTS.global}/(${GLOBAL_MOUNT_SEGMENTS.join("|")}))(/|$)`,
+  `^((${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})|${MOUNTS.global}/(${GLOBAL_MOUNT_SEGMENTS.join("|")})|${MOUNTS.utility})(/|$)`,
 );
 
 export function buildApp(): express.Express {
@@ -295,6 +327,7 @@ export function buildApp(): express.Express {
   app.use(MOUNTS.admin, adminRoutes);
   app.use(MOUNTS.manager, managerRoutes);
   app.use(MOUNTS.global, globalRoutes);
+  app.use(MOUNTS.utility, utilityRoutes);
   return app;
 }
 
@@ -302,7 +335,7 @@ export type ModuleWrite = {
   key: string;
   method: string;
   path: string;
-  mount: "admin" | "manager" | "global";
+  mount: "admin" | "manager" | "global" | "utility";
   router: string;
   handler: string;
   middleware: string[];
@@ -341,8 +374,8 @@ export function walkModule(app: express.Express): Walk {
       carvedOut.push({ key, reason: CARVED_OUT[key] });
       continue;
     }
-    const mount = r.path.startsWith(`${MOUNTS.admin}/`) ? "admin" : r.path.startsWith(`${MOUNTS.manager}/`) ? "manager" : r.path.startsWith(`${MOUNTS.global}/`) ? "global" : null;
-    if (!mount) throw new Error(`a module router is mounted outside admin, manager and global: ${key}`);
+    const mount = r.path.startsWith(`${MOUNTS.admin}/`) ? "admin" : r.path.startsWith(`${MOUNTS.manager}/`) ? "manager" : r.path.startsWith(`${MOUNTS.global}/`) ? "global" : r.path.startsWith(`${MOUNTS.utility}/`) ? "utility" : null;
+    if (!mount) throw new Error(`a module router is mounted outside admin, manager, global and utility: ${key}`);
     const stack = (r.route.stack ?? []) as unknown[];
     writes.push({
       key,
