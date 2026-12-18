@@ -1,0 +1,18 @@
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { dropScratchSchema, hexId, makeScratchSchema, race, record, type Raw } from "@/test-support/pg-race";
+vi.mock("@/lib/prisma", async (o) => { const mod = await o<typeof import("@/lib/prisma")>(); const { observeTransactions } = await import("@/test-support/pg-race"); return { ...mod, default: observeTransactions(mod.default as object) }; });
+const SCHEMA = `p202_m02_probe_${process.pid}`; let raw: Raw; let p: any;
+beforeAll(async () => { const m = await makeScratchSchema(SCHEMA); raw = m.raw; vi.stubEnv("SUKAAN_DB", "postgres"); vi.stubEnv("DATABASE_URL_POSTGRES", m.url); vi.resetModules(); p = (await import("@/lib/prisma")).default; }, 180000);
+afterAll(async () => { await p?.$disconnect(); await dropScratchSchema(raw, SCHEMA); });
+for (const level of ["RepeatableRead", "ReadCommitted"]) it(`on conflict do nothing at ${level}`, async () => {
+  const C = hexId(level.length * 4096 + 7);
+  const work = () => p.$transaction(async (tx: any) => {
+    const before = await tx.ledgerAccount.findFirst({ where: { uniqueKey: `${C}:k` } });
+    const made = await tx.ledgerAccount.createMany({ data: [{ companyId: C, kind: "REVENUE", name: "n", uniqueKey: `${C}:k`, isBuiltIn: true, isActive: true }], skipDuplicates: true });
+    const after = await tx.ledgerAccount.findFirst({ where: { uniqueKey: `${C}:k` }, select: { id: true } });
+    return { before: !!before, made: made.count, rowVisibleAfter: !!after, rootHas$transaction: typeof p.$transaction, txHas$transaction: typeof tx.$transaction };
+  }, { isolationLevel: level });
+  const out = await race(raw, SCHEMA, work, work);
+  record(`probe-on-conflict-${level}`, out);
+  expect(out.a.ok).toBe(true);
+}, 60000);

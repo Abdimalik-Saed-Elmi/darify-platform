@@ -1,0 +1,11 @@
+[4:52:39 AM] PUT /api/v1/admin/units/00000000000000000000a704/assignment 403 39.052ms
+[4:52:40 AM] PUT /api/v1/admin/units/00000000000000000000a704/assignment 200 96.508ms
+[4:52:43 AM] PUT /api/v1/admin/units/00000000000000000000a702/fee-settings 200 115.765ms
+[4:52:46 AM] POST /api/v1/admin/units/00000000000000000000a701/ownerships 400 20.479ms
+[4:52:51 AM] PUT /api/v1/admin/units/00000000000000000000a702/fee-settings 400 24.184ms
+[4:52:51 AM] PUT /api/v1/admin/units/00000000000000000000a702/fee-settings 200 117.055ms
+[4:52:54 AM] POST /api/v1/manager/owners/00000000000000000000d701/ownerships/bulk 403 33.662ms
+[4:52:57 AM] POST /api/v1/manager/units/00000000000000000000a701/ownerships 201 83.702ms
+[4:53:00 AM] POST /api/v1/manager/units/00000000000000000000a701/owners/bootstrap 201 314.820ms
+[4:53:03 AM] POST /api/v1/manager/owners/00000000000000000000d701/ownerships/bulk 200 443.453ms
+JSON report written to C:/dev/w-m05/docs/docs/findings/P3-M05-ownership/plants/review-gates/pm-gate-off-fee-settings.json

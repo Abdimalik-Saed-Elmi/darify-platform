@@ -10,8 +10,8 @@ const CORE = ["00-setup/changes.json", "01-invoice-generation/invoices.json", "0
 const C1 = step("06-c1-bank-deposit", ["deposits.json", "books-after.json"], "C1 bank deposit");
 
 describe("golden-master appended steps (./extensions)", () => {
-  it("holds the appended steps in merge order, the first being #205's C1, and the registry refuses none of them", () => {
-    expect(STEP_REGISTRY.map((s) => s.dir)).toEqual(["06-c1-bank-deposit", "07-i1-invoice-edit"]);
+  it("holds the appended steps in merge order, #205's C1, #207's O1/H1 then #222's I1, and the registry refuses none of them", () => {
+    expect(STEP_REGISTRY.map((s) => s.dir)).toEqual(["06-c1-bank-deposit", "07-o1-h1-ownership-handover", "08-i1-invoice-edit"]);
     expect(registryProblems(STEP_REGISTRY, new Set(CORE.map((f) => f.split("/")[0])))).toEqual([]);
   });
 

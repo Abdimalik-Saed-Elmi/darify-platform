@@ -1,0 +1,57 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m05 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 0dc3e859ad1e34cdb3b80ec5d552dabceb8bb2cf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4976
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError deleting ownership:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/clui4br6umx1kkbh9gahgakej 500 950.819ms
+[12:00:00 PM] GET /api/v1/admin/units/c6e93nxn36ojx1pf5590lw36k/ownerships 200 31.217ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/clui4br6umx1kkbh9gahgakej 404 23.415ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError deleting ownership:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/cybzbgkf4rn95objkubs2qx95 500 131.418ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/clui4br6umx1kkbh9gahgakej 404 21.748ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 401 0.637ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 401 3.638ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 401 3.000ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 4.974ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 401 1.163ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 401 15.651ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 7.607ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 500 3.044ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 9.287ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 12.834ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 15.386ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 9.854ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 18.728ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 14.553ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 19.038ms
+[12:00:00 PM] DELETE /api/v1/admin/ownerships/c4ndsw1n9jfvvoxjhggivygm4 403 14.963ms

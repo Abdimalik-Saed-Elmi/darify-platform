@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27815 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 4eb549574d6315410b4bf035e0bd047a3e9a0c1d clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4953
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e68 200 85.812ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e68 404 20.646ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e6e 200 71.338ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e7a 400 19.351ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5938cb73743928a01e8d 404 13.847ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 401 0.496ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 401 1.481ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 401 1.350ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.803ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 401 0.511ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 401 4.450ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 4.339ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 500 1.846ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 7.772ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 9.125ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 10.910ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 5.324ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 11.249ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 12.022ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 11.697ms
+[12:00:00 PM] DELETE /api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a 403 10.902ms

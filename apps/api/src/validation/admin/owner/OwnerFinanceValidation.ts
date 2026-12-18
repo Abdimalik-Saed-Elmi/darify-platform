@@ -88,6 +88,13 @@ export const unitFeeSettingsUpsertSchema = z.object({
     })
     .optional()
     .default([]),
+}).superRefine((v, ctx) => {
+  // Owner ruling 6 (batch 2, 17 December 2026): a percentage Service Fee above 100 answers 400 here, before anything is
+  // written - the rule PostgreSQL's CHECK unit_fee_settings_service_fee_value_agrees_with_service_fee_typ holds (a
+  // percentage 0..100, a fixed fee >= 0). MongoDB stored 150; PostgreSQL answered 500 at the pin.
+  if (v.serviceFeeType === "PERCENTAGE" && v.serviceFeeValue > 100) {
+    ctx.addIssue({ code: "custom", message: "A percentage Service Fee cannot be more than 100.", path: ["serviceFeeValue"] });
+  }
 });
 
 /** Owner money moves through a Cash & Bank Account: a Top-up lands in it, a Payout leaves it. */

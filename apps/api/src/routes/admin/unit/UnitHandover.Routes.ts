@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getUnitHistory, makeUnitHandoverHandler } from "@/controller/admin/unit/UnitHandoverController";
+import { getUnitHistory } from "@/controller/admin/unit/UnitHandoverController";
 import type { HandoverPorts } from "@/areas/core/unit-handover";
 import { salesHandoverSource } from "@/areas/sales/unit-handover-source";
 import { makePmHandover } from "@/areas/pm/unit-handover";
@@ -42,14 +42,13 @@ export function handoverModules(body: unknown): SwitchedModule[] {
 }
 // ----- end brief 9 SW -----
 
-export const unitHandoverRoutes = Router({ mergeParams: true });
-unitHandoverRoutes.post(
-  "/",
-  // ----- brief 9 SW -----
-  requireModulesFrom((req) => handoverModules(req.body)),
-  // ----- end brief 9 SW -----
-  makeUnitHandoverHandler(UNIT_HANDOVER_PORTS),
-);
+/** #207: the handover's Module switch, as this file's router ran it in front of the handler; the NestJS binder
+ * (src/routes/nest/binders/ownership.ts) puts it in front of the controller. */
+export const unitHandoverSwitch = () => requireModulesFrom((req) => handoverModules(req.body));
+
+// #207 (P3 M05): POST /units/:unitId/handover is served by NestJS (src/areas/core/ownership-writes, through
+// src/routes/nest/binders/ownership.ts, behind the same Module switch: requireModulesFrom(handoverModules)). The ports and
+// the Module rule stay here, read by the binder and the golden master.
 
 export const unitHistoryRoutes = Router({ mergeParams: true });
 unitHistoryRoutes.get("/", getUnitHistory);

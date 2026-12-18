@@ -1,0 +1,4 @@
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "scenario end-an-ownership must end with a request to PUT /api/v1/manager/ownerships/:ownershipId"
+}

@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-18T04:57:56.854Z",
+  "takenAt": "2026-12-18T05:50:44.288Z",
   "totals": {
-    "registrations": 821,
+    "registrations": 806,
     "byMethod": {
       "GET": 452,
-      "POST": 239,
-      "PUT": 69,
-      "DELETE": 43,
+      "POST": 232,
+      "PUT": 63,
+      "DELETE": 41,
       "PATCH": 18
     },
     "reads": 452,
-    "writes": 369,
+    "writes": 354,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1087,7 +1087,6 @@
     "DELETE /api/v1/admin/lease-tenants/:leaseTenantId",
     "DELETE /api/v1/admin/leases/:leaseId",
     "DELETE /api/v1/admin/owners/:ownerId",
-    "DELETE /api/v1/admin/ownerships/:ownershipId",
     "DELETE /api/v1/admin/pos/products/:productId",
     "DELETE /api/v1/admin/pos/sales/:saleId",
     "DELETE /api/v1/admin/rent-schedules/:scheduleId",
@@ -1108,7 +1107,6 @@
     "DELETE /api/v1/manager/lease-tenants/:leaseTenantId",
     "DELETE /api/v1/manager/leases/:leaseId",
     "DELETE /api/v1/manager/owners/:ownerId",
-    "DELETE /api/v1/manager/ownerships/:ownershipId",
     "DELETE /api/v1/manager/pos/products/:productId",
     "DELETE /api/v1/manager/pos/sales/:saleId",
     "DELETE /api/v1/manager/rent-schedules/:scheduleId",
@@ -1209,7 +1207,6 @@
     "POST /api/v1/admin/messages",
     "POST /api/v1/admin/owners",
     "POST /api/v1/admin/owners/:ownerId/deposit",
-    "POST /api/v1/admin/owners/:ownerId/ownerships/bulk",
     "POST /api/v1/admin/owners/:ownerId/payout",
     "POST /api/v1/admin/owners/:ownerId/top-up",
     "POST /api/v1/admin/owners/:ownerId/withdraw",
@@ -1261,10 +1258,7 @@
     "POST /api/v1/admin/supplier-accounts/bills/:billId/cancel",
     "POST /api/v1/admin/supplier-accounts/bills/:billId/payments",
     "POST /api/v1/admin/supplier-accounts/payments/:paymentId/cancel",
-    "POST /api/v1/admin/units/:unitId/handover",
     "POST /api/v1/admin/units/:unitId/leases",
-    "POST /api/v1/admin/units/:unitId/owners/bootstrap",
-    "POST /api/v1/admin/units/:unitId/ownerships",
     "POST /api/v1/admin/units/:unitId/reservations",
     "POST /api/v1/admin/units/:unitId/reservations/links",
     "POST /api/v1/admin/users",
@@ -1337,7 +1331,6 @@
     "POST /api/v1/manager/leases/swap-units",
     "POST /api/v1/manager/owners",
     "POST /api/v1/manager/owners/:ownerId/deposit",
-    "POST /api/v1/manager/owners/:ownerId/ownerships/bulk",
     "POST /api/v1/manager/owners/:ownerId/payout",
     "POST /api/v1/manager/owners/:ownerId/top-up",
     "POST /api/v1/manager/owners/:ownerId/withdraw",
@@ -1348,8 +1341,6 @@
     "POST /api/v1/manager/pos/sales",
     "POST /api/v1/manager/pos/sales/:saleId/void",
     "POST /api/v1/manager/units/:unitId/leases",
-    "POST /api/v1/manager/units/:unitId/owners/bootstrap",
-    "POST /api/v1/manager/units/:unitId/ownerships",
     "POST /api/v1/manager/users",
     "POST /api/v1/settings/password/confirm",
     "POST /api/v1/settings/password/request-otp",
@@ -1389,7 +1380,6 @@
     "PUT /api/v1/admin/module-access/users/:userId/:capability",
     "PUT /api/v1/admin/owners/:ownerId",
     "PUT /api/v1/admin/owners/:ownerId/units/:unitId/service-charge",
-    "PUT /api/v1/admin/ownerships/:ownershipId",
     "PUT /api/v1/admin/pos/products/:productId",
     "PUT /api/v1/admin/rent-schedules/:scheduleId",
     "PUT /api/v1/admin/settings/automation",
@@ -1402,8 +1392,6 @@
     "PUT /api/v1/admin/settings/sms",
     "PUT /api/v1/admin/settings/waafipay",
     "PUT /api/v1/admin/settings/whatsapp",
-    "PUT /api/v1/admin/units/:unitId/assignment",
-    "PUT /api/v1/admin/units/:unitId/fee-settings",
     "PUT /api/v1/admin/users/:userId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
@@ -1427,11 +1415,8 @@
     "PUT /api/v1/manager/leases/:leaseId/unit",
     "PUT /api/v1/manager/owners/:ownerId",
     "PUT /api/v1/manager/owners/:ownerId/units/:unitId/service-charge",
-    "PUT /api/v1/manager/ownerships/:ownershipId",
     "PUT /api/v1/manager/pos/products/:productId",
     "PUT /api/v1/manager/rent-schedules/:scheduleId",
-    "PUT /api/v1/manager/units/:unitId/assignment",
-    "PUT /api/v1/manager/units/:unitId/fee-settings",
     "PUT /api/v1/manager/users/:userId",
     "PUT /api/v1/utility/active-company",
     "PUT /api/v1/utility/bills/:billId",
@@ -1868,6 +1853,21 @@
       "counted": "reads"
     },
     {
+      "route": "POST /api/v1/admin/owners/:ownerId/ownerships/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/ownerships/:ownershipId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/admin/ownerships/:ownershipId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/admin/persons",
       "servedBy": "nest",
       "counted": "reads"
@@ -2101,6 +2101,31 @@
       "route": "GET /api/v1/admin/units/:unitId",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/units/:unitId/assignment",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/admin/units/:unitId/fee-settings",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/units/:unitId/handover",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/units/:unitId/owners/bootstrap",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/units/:unitId/ownerships",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "POST /api/v1/admin/units/bulk-assign-type",
@@ -2513,6 +2538,21 @@
       "counted": "reads"
     },
     {
+      "route": "POST /api/v1/manager/owners/:ownerId/ownerships/bulk",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/manager/ownerships/:ownershipId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/manager/ownerships/:ownershipId",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
       "route": "GET /api/v1/manager/pos/products/categories",
       "servedBy": "nest",
       "counted": "reads"
@@ -2646,6 +2686,26 @@
       "route": "GET /api/v1/manager/units/:unitId",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/manager/units/:unitId/assignment",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "PUT /api/v1/manager/units/:unitId/fee-settings",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/units/:unitId/owners/bootstrap",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/manager/units/:unitId/ownerships",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "POST /api/v1/manager/units/bulk-assign-type",

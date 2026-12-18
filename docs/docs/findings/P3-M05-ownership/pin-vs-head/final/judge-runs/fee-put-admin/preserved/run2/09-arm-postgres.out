@@ -1,0 +1,184 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m05 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 0dc3e859ad1e34cdb3b80ec5d552dabceb8bb2cf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4976
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/c0uxz25imbajwe13yxcvalwob/fee-settings 500 188.796ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/c0uxz25imbajwe13yxcvalwob/fee-settings 500 66.961ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/c305zbds7kgvwfulod0xt2lus/fee-settings 500 77.469ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/cb5tpzli13q1by2a7haiqvrsb/fee-settings 500 57.499ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/cu5de940fc4n7a42fpjq2546o/fee-settings 500 79.717ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/cnhfgijs1q5yho5y7j3wqcna8/fee-settings 500 66.422ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/cmr4lbyfx9knll9chx6bcyrlc/fee-settings 500 138.926ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/cq6b1dxjrkttewvlevi5g2jo4/fee-settings 500 73.806ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 21.047ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 19.520ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 20.731ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 20.353ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 17.402ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 16.730ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 19.134ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 404 19.162ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError saving unit fee settings:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\w-m05\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\w-m05\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 500 68.856ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 18.499ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 17.140ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 400 21.023ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 401 0.774ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 401 1.616ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 401 2.356ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.032ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 401 1.008ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 401 6.853ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 4.785ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 500 2.692ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 10.297ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 15.693ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 18.115ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 8.309ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 17.916ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 17.023ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 19.248ms
+[12:00:00 PM] PUT /api/v1/admin/units/cwtl043gv7qnas1d5fr0vp61d/fee-settings 403 16.401ms

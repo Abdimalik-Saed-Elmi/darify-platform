@@ -106,6 +106,12 @@ LeaseTenant
 # of this slice reads or writes it (core-writes HR6 observed the delete of a staff member with payroll lines touch none).
 Designation
 Employee
+# #207 (P3 M05): ownership, fee settings, assignment, handover - every Ownership write closes and opens the Unit's
+# Management Mandate (freezing its fee terms) and re-points the Unit's fee row; PUT /fee-settings writes that row. Loaded
+# Mandate before fee row (UnitFeeSettings points at it) so every load resets them on BOTH arms; the Mandate's unbacked id
+# columns are declared in opaque-ids.json.
+ManagementMandate
+UnitFeeSettings
 # #222 (P3 M02): invoices - a cancel writes Invoice and reverses its JournalEntry; a reminder writes InvoiceReminder and
 # reads the Lease and Tenant; the cancel's refusal counts FinancialPayment. UtilityCharge and RentSchedule hang from an
 # Invoice and DocumentNumberCounter numbers it: no bound write changes them, and the money checksum holds them still.

@@ -188,6 +188,9 @@ const POSTGRES_SUITES = {
   // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
   // database; its own schema.
   "src/lib/pg-money-guards.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #223: two requests both the first to need a Ledger Account, the books settings or a letting guard. Same scratch
+  // database; its own schema.
+  "src/services/books/books-first-use.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #205 (P3 M01): every Cash & Bank money 2xx and two Transfers into one Account at once. Same scratch database; its own schema.
   "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #222 (P3 M02): cancel, DELETE, numbering and a reminder on real rows, with their races. Same scratch database; its own schema.
@@ -195,6 +198,10 @@ const POSTGRES_SUITES = {
   // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real
   // rows. Same scratch database; its own schema.
   "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #207 (P3 M05): the ownership writes' money 2xx, and two changes of Owner racing on one Unit
+  // (one_active_mandate_per_unit). Same scratch database; each its own schema.
+  "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/services/ownership-creation.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

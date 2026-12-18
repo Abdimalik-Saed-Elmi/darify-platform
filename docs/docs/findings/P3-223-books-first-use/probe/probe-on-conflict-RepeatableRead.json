@@ -1,0 +1,61 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "before": false,
+      "made": 1,
+      "rowVisibleAfter": true,
+      "rootHas$transaction": "function",
+      "txHas$transaction": "undefined"
+    }
+  },
+  "b": {
+    "ok": false,
+    "error": {
+      "name": "PrismaClientKnownRequestError",
+      "code": "P2034",
+      "meta": {
+        "modelName": "LedgerAccount"
+      },
+      "message": "→ 11   const made = await tx.ledgerAccount.createMany( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+    },
+    "thrown": {
+      "name": "PrismaClientKnownRequestError",
+      "code": "P2034",
+      "meta": {
+        "modelName": "LedgerAccount"
+      },
+      "message": "→ 11   const made = await tx.ledgerAccount.createMany( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 1
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "LedgerAccount"
+        },
+        "message": "→ 11   const made = await tx.ledgerAccount.createMany( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock"
+}
