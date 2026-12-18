@@ -1,0 +1,62 @@
+[
+  {
+    "name": "control",
+    "file": "",
+    "exit": 0,
+    "cases": 15,
+    "red": "",
+    "want": "",
+    "head": "",
+    "planted": "",
+    "restored": "",
+    "ok": true
+  },
+  {
+    "name": "fix-out",
+    "file": "src/services/books/books.service.ts",
+    "exit": 1,
+    "cases": 15,
+    "red": "1,2,3,5,6,7,8,9,10",
+    "want": "1,2,3,5,6,7,8,9,10",
+    "head": "4882a29e20d98b18085f9d02f9998b0bab470b7f",
+    "planted": "90f0667cc95d5128a3b3965e2984ca6408c90c99",
+    "restored": "4882a29e20d98b18085f9d02f9998b0bab470b7f",
+    "ok": true
+  },
+  {
+    "name": "any-constraint-is-lost",
+    "file": "src/lib/lost-insert.ts",
+    "exit": 1,
+    "cases": 15,
+    "red": "U",
+    "want": "U",
+    "head": "89ef6b0e90f1f39dbbac775d0ddffad6e9ec600b",
+    "planted": "deae788d56d752472ad8c64a736c5e9982f7d794",
+    "restored": "89ef6b0e90f1f39dbbac775d0ddffad6e9ec600b",
+    "ok": true
+  },
+  {
+    "name": "wrong-constraint-named",
+    "file": "src/services/books/books.service.ts",
+    "exit": 1,
+    "cases": 15,
+    "red": "1,2,3,5,6,7,8,9,10",
+    "want": "1,2,3,5,6,7,8,9,10",
+    "head": "4882a29e20d98b18085f9d02f9998b0bab470b7f",
+    "planted": "aa2b7945109e793815ac2e6fab03830054e17936",
+    "restored": "4882a29e20d98b18085f9d02f9998b0bab470b7f",
+    "ok": true
+  },
+  {
+    "name": "thrown-outside-a-transaction-too",
+    "file": "src/lib/lost-insert.ts",
+    "exit": 1,
+    "cases": 15,
+    "red": "U",
+    "want": "U",
+    "head": "89ef6b0e90f1f39dbbac775d0ddffad6e9ec600b",
+    "planted": "cc5e40f956de2975e23f8c576bace853a81323d5",
+    "restored": "89ef6b0e90f1f39dbbac775d0ddffad6e9ec600b",
+    "ok": true
+  }
+]
