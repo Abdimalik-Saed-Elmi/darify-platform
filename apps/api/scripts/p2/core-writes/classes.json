@@ -988,12 +988,6 @@
     }
   },
   "routes": {
-    "DELETE /api/v1/admin/financial/invoices/:invoiceId": "IV3",
-    "DELETE /api/v1/manager/financial/invoices/:invoiceId": "IV3",
-    "POST /api/v1/admin/financial/invoices/:invoiceId/cancel": "IV2",
-    "POST /api/v1/manager/financial/invoices/:invoiceId/cancel": "IV2",
-    "POST /api/v1/admin/financial/invoices/:invoiceId/send-reminder": "IV1",
-    "POST /api/v1/manager/financial/invoices/:invoiceId/send-reminder": "IV1",
     "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
     "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
     "POST /api/v1/admin/units/:unitId/handover": "H1",

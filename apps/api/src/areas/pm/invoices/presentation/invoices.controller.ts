@@ -2,7 +2,7 @@ import { Controller, Delete, Get, Inject, Post, Req, Res } from "@nestjs/common"
 import type { Request, Response } from "express";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { applyManagerBuildingId, denyIfManagerBuildingDenied } from "@/utils/manager-scope";
+import { applyManagerBuildingId, denyIfManagerBuildingDenied } from "./manager-building-scope";
 import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
 import { bulkInvoicePreviewQuerySchema, invoiceListQuerySchema, invoiceSendReminderSchema } from "@/validation/admin/financial/FinancialValidation";
 import type { AuthRequest } from "@/types/authTypes";
