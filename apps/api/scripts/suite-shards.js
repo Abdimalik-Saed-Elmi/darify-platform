@@ -188,6 +188,9 @@ const POSTGRES_SUITES = {
   // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
   // database; its own schema.
   "src/lib/pg-money-guards.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #223: two requests both the first to need a Ledger Account, the books settings or a letting guard. Same scratch
+  // database; its own schema.
+  "src/services/books/books-first-use.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #205 (P3 M01): every Cash & Bank money 2xx and two Transfers into one Account at once. Same scratch database; its own schema.
   "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real

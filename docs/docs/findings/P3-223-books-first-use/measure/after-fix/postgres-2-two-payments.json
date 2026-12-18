@@ -1,0 +1,239 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "cmxsh8emt000wupj0xrfpuuul",
+          "amount": 100,
+          "billedAmount": 100,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 0,
+          "allocatedDeposit": 0,
+          "allocatedWater": 100,
+          "allocatedElectricity": 0,
+          "allocatedWaste": 0,
+          "receiptNumber": "FU-R-A",
+          "paymentMonth": "2026-03",
+          "paymentPeriod": null,
+          "paidAt": "2026-03-10T09:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-18T04:17:05.813Z",
+          "updatedAt": "2026-12-18T04:17:05.813Z",
+          "companyId": "cmxsh8c5o000fupj0cz2j9w96",
+          "invoiceId": "cmxsh8eg2000oupj0amgcdtwj",
+          "tenantId": "cmxsh8c67000iupj0yysym6h4",
+          "unitId": null,
+          "leaseId": null,
+          "accountId": "cmxsh8el0000qupj0m7pp5uz3",
+          "paymentMethodId": "cmxsh8c6f000kupj04ehotn21",
+          "recordedById": "cmxsh8c6o000mupj03s5n5j3s",
+          "tenant": {
+            "id": "cmxsh8c67000iupj0yysym6h4",
+            "displayName": "First Use Tenant",
+            "contactEmail": null,
+            "contactPhone": null
+          },
+          "unit": null,
+          "account": {
+            "id": "cmxsh8el0000qupj0m7pp5uz3",
+            "name": "Till A",
+            "type": "CASH"
+          },
+          "paymentMethod": {
+            "id": "cmxsh8c6f000kupj04ehotn21",
+            "name": "Cash"
+          },
+          "invoice": {
+            "id": "cmxsh8eg2000oupj0amgcdtwj",
+            "invoiceNumber": "FU-11",
+            "totalAmount": 100,
+            "balance": 0,
+            "status": "PAID",
+            "paidAmount": 100,
+            "rentAmount": 0,
+            "securityDepositAmount": null,
+            "includesSecurityDeposit": false,
+            "waterAmount": 100,
+            "electricityAmount": null,
+            "wasteAmount": null
+          },
+          "recordedBy": {
+            "id": "cmxsh8c6o000mupj03s5n5j3s",
+            "name": "First Use Admin",
+            "email": "first.use.admin.1980.9@example.test"
+          },
+          "ownerAccount": null
+        },
+        "message": "Payment recorded"
+      }
+    }
+  },
+  "b": {
+    "ok": true,
+    "value": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "cmxsh8ev4001gupj0v7x857fu",
+          "amount": 100,
+          "billedAmount": 100,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 0,
+          "allocatedDeposit": 0,
+          "allocatedWater": 100,
+          "allocatedElectricity": 0,
+          "allocatedWaste": 0,
+          "receiptNumber": "FU-R-B",
+          "paymentMonth": "2026-03",
+          "paymentPeriod": null,
+          "paidAt": "2026-03-10T09:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-18T04:17:06.112Z",
+          "updatedAt": "2026-12-18T04:17:06.112Z",
+          "companyId": "cmxsh8c5o000fupj0cz2j9w96",
+          "invoiceId": "cmxsh8elh000supj0llr16yqe",
+          "tenantId": "cmxsh8c67000iupj0yysym6h4",
+          "unitId": null,
+          "leaseId": null,
+          "accountId": "cmxsh8elq000uupj0cndxuidf",
+          "paymentMethodId": "cmxsh8c6f000kupj04ehotn21",
+          "recordedById": "cmxsh8c6o000mupj03s5n5j3s",
+          "tenant": {
+            "id": "cmxsh8c67000iupj0yysym6h4",
+            "displayName": "First Use Tenant",
+            "contactEmail": null,
+            "contactPhone": null
+          },
+          "unit": null,
+          "account": {
+            "id": "cmxsh8elq000uupj0cndxuidf",
+            "name": "Till B",
+            "type": "CASH"
+          },
+          "paymentMethod": {
+            "id": "cmxsh8c6f000kupj04ehotn21",
+            "name": "Cash"
+          },
+          "invoice": {
+            "id": "cmxsh8elh000supj0llr16yqe",
+            "invoiceNumber": "FU-13",
+            "totalAmount": 100,
+            "balance": 0,
+            "status": "PAID",
+            "paidAmount": 100,
+            "rentAmount": 0,
+            "securityDepositAmount": null,
+            "includesSecurityDeposit": false,
+            "waterAmount": 100,
+            "electricityAmount": null,
+            "wasteAmount": null
+          },
+          "recordedBy": {
+            "id": "cmxsh8c6o000mupj03s5n5j3s",
+            "name": "First Use Admin",
+            "email": "first.use.admin.1980.9@example.test"
+          },
+          "ownerAccount": null
+        },
+        "message": "Payment recorded"
+      }
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "Error",
+        "code": "P2034",
+        "message": "Write conflict: another request created the same row at the same moment"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "accounts": [
+      "RENT_INCOME",
+      "RENT_RECEIVABLE",
+      "UNCOLLECTED_OWNER_RENT",
+      "UTILITY_INCOME",
+      "cash:cmxsh8el0000qupj0m7pp5uz3",
+      "cash:cmxsh8elq000uupj0cndxuidf"
+    ],
+    "entries": [
+      {
+        "source": "INVOICE",
+        "of": "cmxsh8eg2000oupj0amgcdtwj",
+        "total": 100
+      },
+      {
+        "source": "INVOICE",
+        "of": "cmxsh8elh000supj0llr16yqe",
+        "total": 100
+      },
+      {
+        "source": "PAYMENT",
+        "of": "cmxsh8emt000wupj0xrfpuuul",
+        "total": 100
+      },
+      {
+        "source": "PAYMENT",
+        "of": "cmxsh8ev4001gupj0v7x857fu",
+        "total": 100
+      }
+    ],
+    "postingFailures": []
+  },
+  "payments": [
+    {
+      "id": "cmxsh8emt000wupj0xrfpuuul",
+      "amount": 100
+    },
+    {
+      "id": "cmxsh8ev4001gupj0v7x857fu",
+      "amount": 100
+    }
+  ],
+  "tills": [
+    100,
+    100
+  ]
+}

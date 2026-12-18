@@ -1,0 +1,57 @@
+{
+  "a": {
+    "ok": true
+  },
+  "b": {
+    "ok": true
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "Error",
+        "code": "P2034",
+        "message": "Write conflict: another request created the same row at the same moment"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "accounts": [
+      "RENT_RECEIVABLE",
+      "UTILITY_INCOME"
+    ],
+    "entries": [
+      {
+        "source": "INVOICE",
+        "of": "cmxsh8aq20003upj0jc6mhw44",
+        "total": 100
+      },
+      {
+        "source": "INVOICE",
+        "of": "cmxsh8ars0005upj0tbr7tfm5",
+        "total": 100
+      }
+    ],
+    "postingFailures": []
+  }
+}
