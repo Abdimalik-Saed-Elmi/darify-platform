@@ -1,0 +1,65 @@
+{
+  "a": {
+    "ok": true,
+    "value": 201
+  },
+  "b": {
+    "ok": true,
+    "value": 201
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "Invoice"
+        },
+        "message": "→ 103 return db.invoice.update( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "entries": [
+      "INVOICE 100 active",
+      "PAYMENT 40 active",
+      "PAYMENT 60 active"
+    ],
+    "invoices": [
+      {
+        "paidAmount": 100,
+        "balance": 0
+      }
+    ],
+    "payments": [
+      40,
+      60
+    ],
+    "tills": [
+      40,
+      60
+    ],
+    "postingFailures": []
+  }
+}
