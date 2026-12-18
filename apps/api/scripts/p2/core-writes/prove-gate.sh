@@ -7,8 +7,8 @@
 # Arms (each plant is applied, checked to have LANDED by its own grep, judged, then reverted and the
 # file checked back to its committed blob with git hash-object):
 #   clean          the committed tree                            -> exit 0 from root and from apps/api/src/routes
-#   plant-add      a POST added to the unit router (module)      -> exit 1, named in addedSincePinned
-#   plant-remove   the Ownership-under-Unit POST removed        -> exit 1, named in removedSincePinned
+#   plant-add      a POST added to the association router (module) -> exit 1, named in addedSincePinned
+#   plant-remove   the association POST / removed               -> exit 1, named in removedSincePinned
 #   plant-beside   a POST mounted under /buildings on a router
 #                  that is NOT a module router (admin index)     -> exit 1, named in neighboursAdded
 #   regenerate     --write while plant-add is in place           -> exit 1 (refuses: the route is unlisted)
@@ -33,8 +33,10 @@ GATE="$HERE/gate.mjs"
 # were aimed at the unit-type router. #105: every unit-type route is NestJS's too and UnitTypeCompany.Routes.ts is
 # deleted, so they were aimed at the unit router. #108: every unit route is NestJS's and UnitCompany.Routes.ts is
 # deleted, so they are aimed at the Ownership-under-Unit router (OwnershipUnderUnit.Routes.ts), a module router still
-# on Express with a write (POST /units/:unitId/ownerships, class MONEY, Phase 3).
-FAC="$API/src/routes/admin/unit/OwnershipUnderUnit.Routes.ts"
+# on Express with a write (POST /units/:unitId/ownerships, class MONEY, Phase 3). #207 (P3 M05): that POST is NestJS's
+# too (src/areas/core/ownership-writes), so they are aimed at the association router (Association.Routes.ts), a module
+# router still on Express with writes (POST /associations among them).
+FAC="$API/src/routes/admin/association/Association.Routes.ts"
 IDX="$API/src/routes/admin/index.ts"
 CLS="$HERE/classes.json"
 OBS="$HERE/observations.json"
@@ -69,20 +71,20 @@ done
 
 # ---- plant-add ----
 cp "$FAC" "$TMP/fac.bak"
-sed -i 's|^router.post("/", createOwnershipForUnit);|router.post("/", createOwnershipForUnit);\nrouter.post("/planted-unlisted-write", createOwnershipForUnit);|' "$FAC"
+sed -i 's|^router.post("/", createAssociationHandler);|router.post("/", createAssociationHandler);\nrouter.post("/planted-unlisted-write", createAssociationHandler);|' "$FAC"
 grep -q 'planted-unlisted-write' "$FAC" || { cp "$TMP/fac.bak" "$FAC"; echo "plant-add did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
-  rc=$(run_gate "$cwd"); arm plant-add "${cwd#$REPO}" 1 addedSincePinned "ownerships/planted-unlisted-write" "$rc"
+  rc=$(run_gate "$cwd"); arm plant-add "${cwd#$REPO}" 1 addedSincePinned "associations/planted-unlisted-write" "$rc"
 done
 rc=$(run_gate "$REPO" --write); arm regenerate-with-plant "" 1 verdict FAIL "$rc"
 committed "$INV" || { bad=1; echo "--write with a plant CHANGED inventory.json" >&2; }
 cp "$TMP/fac.bak" "$FAC"; committed "$FAC" || { echo "plant-add did not revert" >&2; exit 2; }
 
 # ---- plant-remove ----
-sed -i 's|^router.post("/", createOwnershipForUnit);|// planted removal|' "$FAC"
+sed -i 's|^router.post("/", createAssociationHandler);|// planted removal|' "$FAC"
 grep -q 'planted removal' "$FAC" || { cp "$TMP/fac.bak" "$FAC"; echo "plant-remove did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
-  rc=$(run_gate "$cwd"); arm plant-remove "${cwd#$REPO}" 1 removedSincePinned "POST /api/v1/admin/units/:unitId/ownerships" "$rc"
+  rc=$(run_gate "$cwd"); arm plant-remove "${cwd#$REPO}" 1 removedSincePinned "POST /api/v1/admin/associations\"" "$rc"
 done
 cp "$TMP/fac.bak" "$FAC"; committed "$FAC" || { echo "plant-remove did not revert" >&2; exit 2; }
 
