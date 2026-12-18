@@ -1,0 +1,64 @@
+{
+  "a": {
+    "ok": true,
+    "value": true
+  },
+  "b": {
+    "ok": true,
+    "value": false
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "BankDeposit"
+        },
+        "message": "→ 125   const claimed = await tx.bankDeposit.updateMany( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "balances": [
+    1000,
+    2000
+  ],
+  "reversals": [
+    {
+      "n": 2
+    }
+  ],
+  "journal": [
+    [
+      "TRANSFER",
+      750,
+      false
+    ],
+    [
+      "TRANSFER",
+      750,
+      true
+    ]
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "scenario refuse-a-deleted-designation sends DELETE /api/v1/admin/hrm/designations/:designationId: neither PUT /api/v1/admin/hrm/designations/:designationId nor an auxiliary request bindings.ts allows"
+}

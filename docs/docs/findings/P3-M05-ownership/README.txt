@@ -71,6 +71,22 @@ HEAD: branch p3/207-ownership. origin/main 70f88b6e (#206 tenants) merged before
   (Was: M01 (#209) and M25 touch STEP_REGISTRY, bindings.ts, APPENDED_BINDERS, translation-added.json and writesRunOfRecord
   too: whichever merges second rebases those lists.)
 
+  MERGE OF MAIN AFTER #217 (hr-people) AND #218 (the #211 fix) - the same lists again as unions, main's entries first:
+  APPENDED_BINDERS (hrPeople, then ownership last), bindings.ts, model-set.txt, translation-added, module.ts (HRM_CARVED,
+  OWNER_M06_CARVED; mount segments hrm and owners), observe.ts (STAFF, then OWNERSHIP), the gateway and pm-characterisation
+  lists; route-inventory, inventory and reach regenerated.
+
+WHAT THE PR'S CI CAUGHT:
+  e27d1577  the ObjectId sweep (ticket 54) refused a 24-hex strip in golden-master step 07's fee-row key; the key now names
+            no id on either engine (MongoDB output unchanged). The pin keeps the old line: its tag does not move.
+  core-writes/prove-gate.sh  "plant-add did not land": its plants aimed at POST /units/:unitId/ownerships, NestJS's now.
+            That POST was among the last seven rows of the gate, so inventory.json holds 0 listed writes (the rest are
+            carved out) and the remove, class and no-money plants had no row to redden. Aimed at the association router
+            they answered exit 1 without naming their own reason (removedSincePinned [], problems []), which the prover
+            refused. It now seeds that POST as a listed write, pins it as a clean baseline (seed-write, seed-clean) and
+            plants those three against it; a carved-out removal on the committed tree is a new arm. gate.mjs and
+            inventory.ts are unchanged.
+
 HEAD RUNS STOPPED BEFORE THE RUN OF RECORD (both stopped by their recorded PIDs, p202_m05 dropped):
   371e15a2  fee-put-admin run 1 PASS, run 2 FAIL: pm_unit_letting_guards is not in model-set.txt, so the lane's re-load
             never clears it; run 1's guards survived into run 2, and a MongoDB guard's _id IS its Unit's id, so run.ts

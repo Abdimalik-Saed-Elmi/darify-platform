@@ -852,6 +852,84 @@
         }
       ]
     },
+    "HR1": {
+      "what": "create a Designation (admin mount)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one Designation (a job title: name, code, description; no MONEY-verdict field, not in MONEY_MODELS) and nothing else - no AuditLog (plan 03 section 2, 'HRM': Designation and Employee have no money column; observed: P2_OBSERVE_SET=staff)",
+      "planModels": [
+        "Designation"
+      ]
+    },
+    "HR2": {
+      "what": "edit a Designation (admin mount)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the Designation's parsed fields and nothing else (plan 03 section 2, 'HRM': Designation and Employee have no money column; observed: P2_OBSERVE_SET=staff)",
+      "planModels": [
+        "Designation"
+      ]
+    },
+    "HR3": {
+      "what": "delete a Designation (admin mount; soft: isDeleted, isActive false)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "marks the Designation deleted; an Employee naming it keeps its designationId (plan 03 section 2, 'HRM': Designation and Employee have no money column; observed: P2_OBSERVE_SET=staff)",
+      "planModels": [
+        "Designation"
+      ]
+    },
+    "HR4": {
+      "what": "create a staff member (admin mount)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes one Employee (identity, contact, bank account NAME and NUMBER - no amount, no MONEY-verdict field, not in MONEY_MODELS); a staff login is security, not money (plan 03 section 2, 'HRM': Designation and Employee have no money column; observed: P2_OBSERVE_SET=staff)",
+      "planModels": [
+        "Employee"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "the body enables a login (loginEnabled true): the login is written FIRST - a User with a bcrypt hash of the password, role from the body (MANAGER when none) - and THEN the Employee naming it, two calls, no transaction (EmployeeController.ts syncEmployeeUser, ruling 3). Data-dependent: a body with no login writes no User; the observed request enabled one."
+        }
+      ]
+    },
+    "HR5": {
+      "what": "edit a staff member (admin mount)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "writes the Employee's defined fields; its login follows the edit - made, edited (name, email, role, isActive, a new hash with a password) or retired (plan 03 section 2, 'HRM': Designation and Employee have no money column; observed: P2_OBSERVE_SET=staff)",
+      "planModels": [
+        "Employee"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "the staff member has a login, or the body gives one (syncEmployeeUser): the User is written BEFORE the Employee, no transaction. The observed request edited the staff member the create step had just made, with its login."
+        }
+      ]
+    },
+    "HR6": {
+      "what": "delete a staff member (admin mount; soft: isDeleted, isActive false, loginEnabled false)",
+      "class": "NO",
+      "evidenceRule": "none",
+      "reason": "retires the staff member's login (if any) and marks the Employee deleted; NOT refused for a staff member with payroll lines, and no payroll row is written - the observed request deleted a FIXTURE staff member who has payroll lines (plan 03 section 2, 'HRM': Designation and Employee have no money column; observed: P2_OBSERVE_SET=staff)",
+      "planModels": [
+        "Employee"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "User"
+          ],
+          "when": "the staff member has a login (Employee.userId): it is retired (isActive false, isDeleted true) BEFORE the Employee is marked deleted."
+        }
+      ]
+    },
     "CB1": {
       "what": "open a Cash & Bank Account with its Opening Balance",
       "class": "TERM",

@@ -1,0 +1,2 @@
+seeded
+seed exit 0

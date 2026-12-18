@@ -1,0 +1,6 @@
+0ff4deb28af91efd0dd645fa4bb4f8623018a3bf scripts/p2/write-comparator/scenarios-admin-hrm-designations-delete.json
+576c328dd2352b56aaa0a01db663e20748b12d18 scripts/p2/write-comparator/scenarios-admin-hrm-designations-post.json
+95529154022f15534dcfa5a33dda099db6baeab7 scripts/p2/write-comparator/scenarios-admin-hrm-designations-put.json
+de3b9e175816c50f0ae9d36a141a259fae5ab055 scripts/p2/write-comparator/scenarios-admin-hrm-staff-delete.json
+91aa857c8c17e9a10943dd992e6123f906ca904d scripts/p2/write-comparator/scenarios-admin-hrm-staff-post.json
+0a91cdfcc34a520f10d6d61b09d8d10081edf4b6 scripts/p2/write-comparator/scenarios-admin-hrm-staff-put.json

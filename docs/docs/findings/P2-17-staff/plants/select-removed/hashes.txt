@@ -1,0 +1,10 @@
+The plant: EMPLOYEE_SELECT's nested login select (id, email, isActive, lastLogin) replaced by `user: true` (plant.diff), in
+apps/api/src/areas/hr/people/infrastructure/prisma-people.ts. git hash-object of that file:
+  before the plant (the file under test):  d4d15044af22141959695c4c03d8a26751753897
+  planted:                                 b40b36838f2dbe9d2f12c4f51a45ad978557c8a4
+  planted.exit 1; planted.vitest.json: success false, 0 passed, 3 failed - each `it` red on the login's keys
+    (companyId, createdAt, ... 15 keys, the password among them, against email, id, isActive, lastLogin).
+  restored:                                d4d15044af22141959695c4c03d8a26751753897 (= before the plant)
+The restore was made in two steps: `git checkout --` returned the file to the then-HEAD blob 061ea128 (which did not
+yet hold the uncommitted needsStaffSeat port method), and the method was re-applied; the result's hash equals the
+pre-plant hash above, byte for byte. The unplanted run: ../../gates/port/pg-staff-login.vitest.json (3 passed).

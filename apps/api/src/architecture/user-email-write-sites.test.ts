@@ -50,7 +50,7 @@ const ALLOWED: Record<string, string> = {
     "The service-provider company's own first admin, made with the company.",
   "src/controller/admin/branch/BranchUsers.Controller.ts | create":
     "A branch user.",
-  "src/controller/admin/hrm/EmployeeController.ts | create":
+  "src/areas/hr/people/infrastructure/prisma-people.ts | create":
     "An employee's login, when HRM is asked to make one. (The employee's own contact `email` is a different column on a different model.)",
   "src/areas/pm/tenants/infrastructure/tenant-handlers.ts | create":
     "A tenant's login, when one is asked for.",
@@ -67,9 +67,22 @@ const ALLOWED: Record<string, string> = {
   "src/prisma/demo-company.ts | create":
     "The demo company's people (four sites in this file). Not reachable from a request. The owner has ruled the demo should run, so this file stays.",
 
-  // ---- the one update, kept deliberately ----
+  // ---- an update the owner ruled on, kept deliberately ----
   "src/controller/global/user/UserController.ts | update":
-    "THE ONLY REMAINING UPDATE, and the owner kept it on purpose (23 November, 22:35, item 4): 'A client who typed their address wrong at setup is a real support call, and removing our own ability to fix it helps nobody.' GLOBAL_ADMIN only. It lower-cases what it writes, because this route is where the mixed-case rows came from. It is to be audited with a REQUIRED reason, and to notify both the old and the new address once platform e-mail exists.",
+    "The platform's own update, and the owner kept it on purpose (23 November, 22:35, item 4): 'A client who typed their address wrong at setup is a real support call, and removing our own ability to fix it helps nobody.' GLOBAL_ADMIN only. It lower-cases what it writes, because this route is where the mixed-case rows came from. It is to be audited with a REQUIRED reason, and to notify both the old and the new address once platform e-mail exists. (It was called 'the only remaining update' until #214 found a second one that had been hidden from this sweep - OPEN_WITH_THE_OWNER below.)",
+};
+
+/**
+ * Sites that write a login address and are NOT allowed: open with the owner. Each is preserved only because Phase 2
+ * preserves behaviour, and stays here until he rules. It is not on ALLOWED, and the test below keeps the two apart.
+ */
+const OPEN_WITH_THE_OWNER: Record<string, string> = {
+  // #214 (P2-17): NOT NEW - moved. EmployeeController.ts syncEmployeeUser has rewritten a staff login's address on every
+  // staff edit since before this sweep existed (`prisma.user.update({ where, data })`), and the sweep never saw it: it
+  // read only `key: value` properties of the call's argument, and that call passed `data` as a SHORTHAND property (the
+  // sweep reads shorthand now - PLANT 6). The port spells it `data: update`.
+  "src/areas/hr/people/infrastructure/prisma-people.ts | update":
+    "OPEN WITH THE OWNER, NOT ALLOWED (#214). A Company ADMIN editing a staff member who has a login writes the login's name, email (the staff member's, trimmed), role and isActive - so a Company ADMIN can move a login address, which the two company-facing user updates (CompanyUsers, UtilityCompanyUsers) stopped doing on 23 November. Preserved for parity with Express (EmployeeController.ts, syncEmployeeUser) pending his decision: refuse a changed address as CompanyUsers and UtilityCompanyUsers do, or keep it.",
 };
 
 /**
@@ -147,6 +160,29 @@ describe("the sweep can count: a planted site is always found", { timeout: 120_0
     }
   });
 
+  it("PLANT 6, THE SHAPE THAT HID A STAFF LOGIN'S ADDRESS (#214): shorthand `data`, `create`, `update`, and a spread argument", () => {
+    // EmployeeController.ts's `prisma.user.update({ where, data })`: the sweep read only `key: value` properties of the
+    // argument, so a shorthand `data` was never looked at and a real address write went uncounted.
+    const shorthand = sitesIn(
+      planted(
+        "export async function plant(db: any, where: any, data: any) {\n" +
+          "  await db.user.update({ where, data });\n" +
+          "}\n",
+      ),
+    );
+    expect(shorthand).toHaveLength(1);
+    expect(shorthand[0]!.certain).toBe(false);
+    expect(shorthand[0]!.reason).toContain("cannot read");
+    for (const [op, args] of [["create", "{ create, update, where }"], ["upsert", "{ where, update, create }"], ["update", "{ ...args }"]] as const) {
+      expect(
+        sitesIn(planted(`export async function p(db: any, where: any, create: any, update: any, args: any) { await db.user.${op}(${args}); }\n`)),
+        `${op}(${args})`,
+      ).toHaveLength(1);
+    }
+    // And its control: a shorthand `where` beside a readable `data` with no address is still not a site.
+    expect(sitesIn(planted("export async function p(db: any, where: any) { await db.user.update({ where, data: { name: 'x' } }); }\n"))).toHaveLength(0);
+  });
+
   it("THE CONTROL: a write with no address is not a site, or the list would be noise", () => {
     expect(
       sitesIn(
@@ -167,7 +203,7 @@ describe("the sweep can count: a planted site is always found", { timeout: 120_0
 describe("and the count itself", { timeout: 120_000 }, () => {
   it("every site that can write a login address is on the list, with a reason", () => {
     const sites = userEmailWriteSites(files);
-    const unlisted = sites.filter((s) => !(siteKey(s) in ALLOWED));
+    const unlisted = sites.filter((s) => !(siteKey(s) in ALLOWED) && !(siteKey(s) in OPEN_WITH_THE_OWNER));
     expect(
       unlisted,
       unlisted.length
@@ -181,7 +217,7 @@ describe("and the count itself", { timeout: 120_000 }, () => {
 
   it("the list may only shrink: nothing on it is already gone", () => {
     const live = new Set(userEmailWriteSites(files).map(siteKey));
-    const stale = Object.keys(ALLOWED).filter((k) => !live.has(k));
+    const stale = [...Object.keys(ALLOWED), ...Object.keys(OPEN_WITH_THE_OWNER)].filter((k) => !live.has(k));
     expect(
       stale,
       stale.length
@@ -189,6 +225,12 @@ describe("and the count itself", { timeout: 120_000 }, () => {
           "one place the check trusts, describing something that is not there:\n  " + stale.join("\n  ")
         : "",
     ).toEqual([]);
+  });
+
+  it("an open site is not an allowed one: no key is on both lists, and the open list is exactly what is waiting on the owner", () => {
+    expect(Object.keys(OPEN_WITH_THE_OWNER).filter((k) => k in ALLOWED)).toEqual([]);
+    // Shrinks when he rules (to ALLOWED if he keeps it, or off both lists when the write is gone). Never grows quietly.
+    expect(Object.keys(OPEN_WITH_THE_OWNER)).toEqual(["src/areas/hr/people/infrastructure/prisma-people.ts | update"]);
   });
 
   it("NEITHER ROUTE THE OWNER'S ITEM WAS ABOUT CAN WRITE ONE ANY MORE", () => {

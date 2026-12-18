@@ -101,6 +101,11 @@ PromoCode
 Tenant
 Lease
 LeaseTenant
+# #214 (P2-17): Designation and Employee - the six HRM people writes write them (the five fixture Employees are loaded, so an
+# edit or a delete addresses a real row on each arm; the fixture holds no Designation). Their payroll is NOT loaded: no write
+# of this slice reads or writes it (core-writes HR6 observed the delete of a staff member with payroll lines touch none).
+Designation
+Employee
 # #207 (P3 M05): ownership, fee settings, assignment, handover - every Ownership write closes and opens the Unit's
 # Management Mandate (freezing its fee terms) and re-points the Unit's fee row; PUT /fee-settings writes that row. Loaded
 # Mandate before fee row (UnitFeeSettings points at it) so every load resets them on BOTH arms; the Mandate's unbacked id

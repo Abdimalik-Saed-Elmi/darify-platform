@@ -1,12 +1,5 @@
 import { Router } from "express";
 import {
-  listDesignations,
-  getDesignationById,
-  createDesignation,
-  updateDesignation,
-  deleteDesignation,
-} from "@/controller/admin/hrm/DesignationController";
-import {
   listAllowances,
   getAllowanceById,
   createAllowance,
@@ -27,13 +20,6 @@ import {
   updateSalaryStructure,
   deleteSalaryStructure,
 } from "@/controller/admin/hrm/SalaryStructureController";
-import {
-  listEmployees,
-  getEmployeeById,
-  createEmployee,
-  updateEmployee,
-  deleteEmployee,
-} from "@/controller/admin/hrm/EmployeeController";
 import {
   listAdvances,
   getAdvanceById,
@@ -60,12 +46,7 @@ import {
 
 const hrmRoutes = Router();
 
-// Designations
-hrmRoutes.get("/designations", listDesignations);
-hrmRoutes.post("/designations", createDesignation);
-hrmRoutes.get("/designations/:designationId", getDesignationById);
-hrmRoutes.put("/designations/:designationId", updateDesignation);
-hrmRoutes.delete("/designations/:designationId", deleteDesignation);
+// Designations: #214 (P2-17) - on NestJS (src/areas/hr/people, bound by src/routes/nest/binders/hr-people.ts).
 
 // Allowances
 hrmRoutes.get("/allowances", listAllowances);
@@ -88,12 +69,7 @@ hrmRoutes.get("/salary-structures/:structureId", getSalaryStructureById);
 hrmRoutes.put("/salary-structures/:structureId", updateSalaryStructure);
 hrmRoutes.delete("/salary-structures/:structureId", deleteSalaryStructure);
 
-// Staff (employees)
-hrmRoutes.get("/staff", listEmployees);
-hrmRoutes.post("/staff", createEmployee);
-hrmRoutes.get("/staff/:employeeId", getEmployeeById);
-hrmRoutes.put("/staff/:employeeId", updateEmployee);
-hrmRoutes.delete("/staff/:employeeId", deleteEmployee);
+// Staff (employees): #214 (P2-17) - on NestJS (src/areas/hr/people, bound by src/routes/nest/binders/hr-people.ts).
 
 // Advances
 hrmRoutes.get("/advances", listAdvances);

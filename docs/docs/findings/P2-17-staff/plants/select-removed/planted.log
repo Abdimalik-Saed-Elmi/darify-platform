@@ -1,0 +1,122 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/w-stf/apps/api[39m
+
+ [31m❯[39m src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 67677[2mms[22m[39m
+[31m   [31m×[31m #214: a staff member's login, on a real PostgreSQL[2m > [22mthe staff login's 201 names only the selected fields, never the hash; the stored hash is the password's[39m[33m 629[2mms[22m[39m
+[31m     → expected [ 'companyId', 'createdAt', …(13) ] to deeply equal [ 'email', 'id', 'isActive', …(1) ][39m
+[31m   [31m×[31m #214: a staff member's login, on a real PostgreSQL[2m > [22man edit that sets a new password answers the same safe fields; the stored hash is the new password's[39m[33m 459[2mms[22m[39m
+[31m     → expected [ 'companyId', 'createdAt', …(13) ] to deeply equal [ 'email', 'id', 'isActive', …(1) ][39m
+[31m   [31m×[31m #214: a staff member's login, on a real PostgreSQL[2m > [22mthe reads name the same safe fields[39m[32m 16[2mms[22m[39m
+[31m     → expected [ 'companyId', 'createdAt', …(13) ] to deeply equal [ 'email', 'id', 'isActive', …(1) ][39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts[2m > [22m#214: a staff member's login, on a real PostgreSQL[2m > [22mthe staff login's 201 names only the selected fields, never the hash; the stored hash is the password's
+[31m[1mAssertionError[22m: expected [ 'companyId', 'createdAt', …(13) ] to deeply equal [ 'email', 'id', 'isActive', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "companyId",[39m
+[31m+   "createdAt",[39m
+[2m    "email",[22m
+[2m    "id",[22m
+[2m    "isActive",[22m
+[31m+   "isDeleted",[39m
+[2m    "lastLogin",[22m
+[31m+   "name",[39m
+[31m+   "password",[39m
+[31m+   "phone",[39m
+[31m+   "role",[39m
+[31m+   "twoFactorEnabled",[39m
+[31m+   "updatedAt",[39m
+[31m+   "utilityCompanyId",[39m
+[31m+   "utilityCompanyIds",[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts:[2m101:43[22m[39m
+    [90m 99| [39m    const data = out.body.data as Record<string, unknown> & { id: stri…
+    [90m100| [39m    [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(data)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([33mSELECTED[39m)[33m;[39m
+    [90m101| [39m    [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(data[33m.[39muser)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([33mUSER_KEYS[39m)[33m;[39m
+    [90m   | [39m                                          [31m^[39m
+    [90m102| [39m    [34mexpect[39m(data[33m.[39muser[33m.[39memail)[33m.[39m[34mtoBe[39m([32m"khadra@x.test"[39m)[33m;[39m
+    [90m103| [39m    expect(data.designation).toEqual({ id: D_GUARD, name: "Guard", cod…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts[2m > [22m#214: a staff member's login, on a real PostgreSQL[2m > [22man edit that sets a new password answers the same safe fields; the stored hash is the new password's
+[31m[1mAssertionError[22m: expected [ 'companyId', 'createdAt', …(13) ] to deeply equal [ 'email', 'id', 'isActive', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "companyId",[39m
+[31m+   "createdAt",[39m
+[2m    "email",[22m
+[2m    "id",[22m
+[2m    "isActive",[22m
+[31m+   "isDeleted",[39m
+[2m    "lastLogin",[22m
+[31m+   "name",[39m
+[31m+   "password",[39m
+[31m+   "phone",[39m
+[31m+   "role",[39m
+[31m+   "twoFactorEnabled",[39m
+[31m+   "updatedAt",[39m
+[31m+   "utilityCompanyId",[39m
+[31m+   "utilityCompanyIds",[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts:[2m127:43[22m[39m
+    [90m125| [39m    const data = out.body.data as Record<string, unknown> & { user: Re…
+    [90m126| [39m    [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(data)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([33mSELECTED[39m)[33m;[39m
+    [90m127| [39m    [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(data[33m.[39muser)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([33mUSER_KEYS[39m)[33m;[39m
+    [90m   | [39m                                          [31m^[39m
+    [90m128| [39m    [34mexpect[39m(out[33m.[39mtext)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m"password"[39m)[33m;[39m
+    [90m129| [39m    [34mexpect[39m(out[33m.[39mtext)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m"$2"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts[2m > [22m#214: a staff member's login, on a real PostgreSQL[2m > [22mthe reads name the same safe fields
+[31m[1mAssertionError[22m: expected [ 'companyId', 'createdAt', …(13) ] to deeply equal [ 'email', 'id', 'isActive', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "companyId",[39m
+[31m+   "createdAt",[39m
+[2m    "email",[22m
+[2m    "id",[22m
+[2m    "isActive",[22m
+[31m+   "isDeleted",[39m
+[2m    "lastLogin",[22m
+[31m+   "name",[39m
+[31m+   "password",[39m
+[31m+   "phone",[39m
+[31m+   "role",[39m
+[31m+   "twoFactorEnabled",[39m
+[31m+   "updatedAt",[39m
+[31m+   "utilityCompanyId",[39m
+[31m+   "utilityCompanyIds",[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts:[2m145:48[22m[39m
+    [90m143| [39m    [35mfor[39m ([35mconst[39m r [35mof[39m rows) {
+    [90m144| [39m      [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(r)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([33mSELECTED[39m)[33m;[39m
+    [90m145| [39m      [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(r[33m.[39muser [33m??[39m {})[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([33mUSER_KEYS[39m)[33m;[39m
+    [90m   | [39m                                               [31m^[39m
+    [90m146| [39m    }
+    [90m147| [39m    [34mexpect[39m(list[33m.[39mtext)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m"password"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m   Start at [22m 22:58:27
+[2m   Duration [22m 68.82s[2m (transform 596ms, setup 60ms, collect 212ms, tests 67.68s, environment 0ms, prepare 251ms)[22m
+
+JSON report written to C:/dev/w-stf/docs/docs/findings/P2-17-staff/plants/select-removed/planted.vitest.json

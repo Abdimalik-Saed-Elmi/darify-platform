@@ -446,7 +446,10 @@ export class CashAndBankController {
         return res.status(404).json({ success: false, error: "Transfer not found" });
       }
 
-      await this.books.undoTransfer(companyId, existing, (req as AuthRequest).user?.id);
+      // #211: a concurrent DELETE that retired it first leaves this one nothing to undo - the sequential answer.
+      if (!(await this.books.undoTransfer(companyId, existing, (req as AuthRequest).user?.id))) {
+        return res.status(404).json({ success: false, error: "Transfer not found" });
+      }
 
       return res.status(200).json({ success: true, message: "Transfer deleted" });
     } catch (error) {

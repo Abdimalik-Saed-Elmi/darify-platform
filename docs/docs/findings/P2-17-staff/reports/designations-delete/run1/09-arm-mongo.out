@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27828 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 114b3730ffd706cea08bc003f2f458b44e51919b clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4991
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 95.532ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6b2443f35faad81d94bd3ff8 200 32.166ms
+[12:00:00 PM] POST /api/v1/admin/hrm/designations 201 52.323ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6b2443f65faad81d94bd3ff9 200 56.479ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6b2443f65faad81d94bd3ff9 404 48.620ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 404 26.201ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 1.092ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 3.855ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 2.345ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.257ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 0.812ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 401 7.550ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 6.818ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 500 2.342ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 8.181ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 12.067ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 24.276ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 11.145ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 15.997ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 14.881ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 16.547ms
+[12:00:00 PM] DELETE /api/v1/admin/hrm/designations/6afd5936cb73743928a01e2e 403 14.214ms

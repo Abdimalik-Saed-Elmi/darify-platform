@@ -55,16 +55,47 @@ function userModelCall(call: ts.CallExpression): string | undefined {
  * The `data:` expression(s) of a Prisma argument. `upsert` has `create` and `update`; `createMany`
  * has `data` as an array. Anything whose argument is not an object literal is returned as the
  * argument itself, so the caller treats it as unreadable rather than as absent.
+ *
+ * #214 (P2-17, Fable's review): THIS FUNCTION USED TO SKIP EVERY PROPERTY THAT WAS NOT `key: value`, and
+ * a real site hid behind it for as long as the sweep has existed - EmployeeController.ts's
+ * `prisma.user.update({ where, data })` rewrote a staff login's address on every staff edit, and the
+ * shorthand `data` was simply not looked at. Now anything that is not a plain `key: value` and could
+ * be (or could carry) the data is handed back for the caller to read, which for an identifier, a
+ * spread or a method means "cannot read" - a SITE:
+ *   - shorthand `{ data }`, `{ create }`, `{ update }`  -> the identifier (unreadable);
+ *   - a spread `{ ...args }`                            -> its object literal's own properties if it is
+ *                                                          one, else the expression (unreadable);
+ *   - a method or accessor, or a computed key            -> the whole argument (unreadable).
+ * Shorthand `{ where }` and the like are still not data. Planted: PLANT 6 in the test.
  */
+const DATA_KEYS = new Set(["data", "create", "update"]);
+
 function dataExpressions(call: ts.CallExpression): ts.Expression[] {
   const arg = call.arguments[0];
   if (!arg) return [];
   if (!ts.isObjectLiteralExpression(arg)) return [arg];
+  return dataOf(arg);
+}
+
+function dataOf(arg: ts.ObjectLiteralExpression): ts.Expression[] {
   const out: ts.Expression[] = [];
   for (const prop of arg.properties) {
-    if (!ts.isPropertyAssignment(prop) || !prop.name) continue;
-    const key = ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : undefined;
-    if (key === "data" || key === "create" || key === "update") out.push(prop.initializer);
+    if (ts.isPropertyAssignment(prop) && !ts.isComputedPropertyName(prop.name)) {
+      const key = ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : undefined;
+      if (key !== undefined && DATA_KEYS.has(key)) out.push(prop.initializer);
+      continue;
+    }
+    if (ts.isShorthandPropertyAssignment(prop)) {
+      if (DATA_KEYS.has(prop.name.text)) out.push(prop.name);
+      continue;
+    }
+    if (ts.isSpreadAssignment(prop)) {
+      const inner = peel(prop.expression);
+      out.push(...(ts.isObjectLiteralExpression(inner) ? dataOf(inner) : [prop.expression]));
+      continue;
+    }
+    // A method, an accessor or a computed key: the sweep cannot name it, so the argument is unreadable.
+    out.push(arg);
   }
   return out;
 }

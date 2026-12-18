@@ -39,18 +39,18 @@
     }
   },
   "totals": {
-    "entries": 100,
-    "vitest": 46,
+    "entries": 101,
+    "vitest": 47,
     "harness": 50,
     "outsideApi": 4,
     "direct": 14,
-    "mount": 67,
+    "mount": 68,
     "http": 18,
     "path": 1,
     "mountNamingModuleRoutes": 51,
-    "mountNamingNoModuleRoute": 16,
-    "walksRoutes": 38,
-    "mountNamingNoneAndWalkingNone": 7,
+    "mountNamingNoModuleRoute": 17,
+    "walksRoutes": 39,
+    "mountNamingNoneAndWalkingNone": 8,
     "namingOnlySegments": 10,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
@@ -2128,10 +2128,11 @@
       "hitPaths": [
         "/api/v1/admin/buildings",
         "/api/v1/admin/units/:unitId/ownerships",
-        "/api/v1/manager/buildings"
+        "/api/v1/manager/buildings",
+        "/api/v1/manager/units/:unitId/ownerships"
       ],
       "moduleSegments": [],
-      "walksRoutes": false,
+      "walksRoutes": true,
       "ownLanes": [],
       "ownLanesFrom": "none",
       "ownModuleLanes": []
@@ -3472,6 +3473,22 @@
       ],
       "moduleSegments": [],
       "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/gateway/hr-people-handover.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",
       "ownModuleLanes": []

@@ -1,0 +1,1412 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/w-stf/apps/api[39m
+
+[90mstdout[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[09:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+
+[90mstderr[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[09:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+
+[90mstdout[2m | src/gateway/gateway-fall-through.test.ts
+[22m[39m[09:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+
+[90mstderr[2m | src/gateway/gateway-fall-through.test.ts
+[22m[39m[09:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+
+[9:00:00 AM] GET /api/v1/admin/hrm/designations 200 64.694ms
+[9:00:00 AM] GET /api/v1/no-such-route?x=1 404 5.919ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations?includeInactive=true 200 4.070ms
+[9:00:00 AM] GET /api/v1/no-such-route?x=1 404 2.294ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations/665f00000000000000006002 200 4.248ms
+[9:00:00 AM] GET /api/v1/admin/buildings 401 1.642ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations/665f00000000000000006004 404 3.239ms
+[9:00:00 AM] GET /api/v1/admin/buildings 401 0.866ms
+[9:00:00 AM] GET /api/v1/admin/buildings 401 2.983ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations/665f00000000000000006005 404 3.657ms
+[9:00:00 AM] GET /api/v1/admin/buildings 401 0.822ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.718ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff?includeInactive=true 200 4.007ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff/665f00000000000000007001 200 3.647ms
+[90mstderr[2m | src/gateway/gateway-fall-through.test.ts[2m > [22m[2mP2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte[2m > [22m[2mCORS: a whitelisted preflight, and a blocked origin answered by the legacy error middleware
+[22m[39m[09:00:00] ⚠ ⚠️  CORS blocked origin: https://not-allowed.example
+File Upload Error: Error: Not allowed by CORS
+    at origin [90m(C:\dev\w-stf\apps\api\[39msrc\legacy-express-app.ts:97:18[90m)[39m
+    at C:\dev\w-stf\node_modules\[4m.pnpm[24m\cors@2.8.6\node_modules\[4mcors[24m\lib\index.js:219:13
+    at optionsCallback (C:\dev\w-stf\node_modules\[4m.pnpm[24m\cors@2.8.6\node_modules\[4mcors[24m\lib\index.js:199:9)
+    at corsMiddleware (C:\dev\w-stf\node_modules\[4m.pnpm[24m\cors@2.8.6\node_modules\[4mcors[24m\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\layer.js:95:5)
+    at trim_prefix (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:328:13)
+    at C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:286:9
+    at Function.process_params (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:346:12)
+    at next (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:280:10)
+    at internalNext (file:///C:/dev/w-stf/node_modules/[4m.pnpm[24m/helmet@7.2.0/node_modules/[4mhelmet[24m/index.mjs:533:6)
+
+[90mstderr[2m | src/gateway/gateway-fall-through.test.ts[2m > [22m[2mP2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte[2m > [22m[2mCORS: a whitelisted preflight, and a blocked origin answered by the legacy error middleware
+[22m[39m[09:00:00] ⚠ ⚠️  CORS blocked origin: https://not-allowed.example
+File Upload Error: Error: Not allowed by CORS
+    at origin [90m(C:\dev\w-stf\apps\api\[39msrc\legacy-express-app.ts:97:18[90m)[39m
+    at C:\dev\w-stf\node_modules\[4m.pnpm[24m\cors@2.8.6\node_modules\[4mcors[24m\lib\index.js:219:13
+    at optionsCallback (C:\dev\w-stf\node_modules\[4m.pnpm[24m\cors@2.8.6\node_modules\[4mcors[24m\lib\index.js:199:9)
+    at corsMiddleware (C:\dev\w-stf\node_modules\[4m.pnpm[24m\cors@2.8.6\node_modules\[4mcors[24m\lib\index.js:204:7)
+    at Layer.handle [as handle_request] (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\layer.js:95:5)
+    at trim_prefix (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:328:13)
+    at C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:286:9
+    at Function.process_params (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:346:12)
+    at next (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:280:10)
+    at internalNext (file:///C:/dev/w-stf/node_modules/[4m.pnpm[24m/helmet@7.2.0/node_modules/[4mhelmet[24m/index.mjs:533:6)
+
+[9:00:00 AM] GET /api/v1/admin/buildings 403 1.336ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff/665f00000000000000007004 404 4.838ms
+[9:00:00 AM] GET /api/v1/admin/buildings 403 0.796ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff/665f00000000000000007005 404 3.596ms
+[9:00:00 AM] GET /api/v1/admin/buildings 200 14.781ms
+[9:00:00 AM] GET /api/v1/admin/buildings 200 2.802ms
+[9:00:00 AM] GET /health 200 1.379ms
+[9:00:00 AM] GET /health 200 0.823ms
+[9:00:00 AM] POST /api/v1/webhooks/waafipay/callback 200 59.722ms
+[9:00:00 AM] POST /api/v1/webhooks/waafipay/callback 200 1.435ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 201 112.042ms
+[9:00:00 AM] POST /api/v1/webhooks/waafipay/callback 200 1.391ms
+[9:00:00 AM] POST /api/v1/webhooks/waafipay/callback 200 1.330ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 201 4.093ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 201 3.983ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 409 5.636ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 400 4.984ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006002 200 6.204ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006001 200 4.599ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006002 409 3.325ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006004 404 4.158ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006002 400 3.606ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/%E0%A4%A 500 7.309ms
+[90mstderr[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[09:00:00] ✗ Unhandled error: Failed to decode param '%E0%A4%A'
+
+[9:00:00 AM] DELETE /api/v1/admin/hrm/designations/665f00000000000000006001 200 57.829ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/designations/665f00000000000000006005 404 3.020ms
+[9:00:00 AM] POST /api/v1/webhooks/waafipay/callback 200 164.783ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 201 238.266ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 201 3.892ms
+[9:00:00 AM] POST /api/v1/webhooks/waafipay/callback 200 171.505ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 201 229.985ms
+[9:00:00 AM] POST /api/v1/no-such-form 404 55.883ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 403 4.423ms
+[9:00:00 AM] POST /api/v1/no-such-form 404 15.846ms
+[90mstdout[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating employee:[0m
+[31mError: fake-prisma: employee.create failed
+    at createDoc (C:\dev\w-stf\apps\api\src\test-support\fake-prisma.ts:684:36)
+    at Object.create (C:\dev\w-stf\apps\api\src\test-support\fake-prisma.ts:767:31)
+    at HrPeopleController.createStaffMember (C:\dev\w-stf\apps\api\src\areas\hr\people\presentation\people.controller.ts:298:23)
+    at C:\dev\w-stf\node_modules\.pnpm\@nestjs+core@11.2.12_@nestjs+common@11.2.12_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+platfo_mfhra7xoxfzeu3gkfx3tgsx3a4\node_modules\@nestjs\core\router\router-execution-context.js:92:62
+    at C:\dev\w-stf\node_modules\.pnpm\@nestjs+core@11.2.12_@nestjs+common@11.2.12_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+platfo_mfhra7xoxfzeu3gkfx3tgsx3a4\node_modules\@nestjs\core\router\router-proxy.js:9:17[0m
+
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 500 203.378ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 400 22.188ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 400 5.562ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 409 3.735ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 409 12.181ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 400 3.536ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007002 200 171.134ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007001 200 4.505ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007001 200 192.480ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007001 200 3.990ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007002 200 4.040ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007002 400 2.893ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007001 409 2.982ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007004 404 3.459ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/%E0%A4%A 500 4.052ms
+[90mstderr[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[09:00:00] ✗ Unhandled error: Failed to decode param '%E0%A4%A'
+
+[9:00:00 AM] DELETE /api/v1/admin/hrm/staff/665f00000000000000007001 200 3.441ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/staff/665f00000000000000007002 200 2.664ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/staff/665f00000000000000007005 404 3.147ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 401 0.858ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 403 2.811ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff/%E0%A4%A 500 4.521ms
+[90mstderr[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[09:00:00] ✗ Unhandled error: Failed to decode param '%E0%A4%A'
+
+[9:00:00 AM] GET /api/v1/admin/hrm/allowances 200 6.668ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations 404 7.384ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations?includeInactive=true 404 4.119ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations/665f00000000000000006002 404 2.839ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations/665f00000000000000006004 404 3.495ms
+[9:00:00 AM] GET /api/v1/admin/hrm/designations/665f00000000000000006005 404 2.606ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 404 2.675ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff?includeInactive=true 404 2.700ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff/665f00000000000000007001 404 2.630ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff/665f00000000000000007004 404 2.740ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff/665f00000000000000007005 404 2.916ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 404 3.067ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 404 36.094ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 404 3.005ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 404 3.030ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 404 2.827ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006002 404 27.047ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006001 404 16.615ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006002 404 4.554ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006004 404 3.933ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/665f00000000000000006002 404 2.984ms
+[90mstderr[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[09:00:00] ✗ Unhandled error: Failed to decode param '/api/v1/admin/hrm/designations/%E0%A4%A'
+
+[9:00:00 AM] PUT /api/v1/admin/hrm/designations/%E0%A4%A 500 4.653ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/designations/665f00000000000000006001 404 2.758ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/designations/665f00000000000000006005 404 3.059ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 3.678ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 3.852ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 3.428ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 2.814ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 3.275ms
+[9:00:00 AM] POST /api/v1/webhooks/waafipay/callback 500 300.018ms
+[90mstderr[2m | src/gateway/gateway-fall-through.test.ts[2m > [22m[2mP2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte[2m > [22m[2mthe 50 MB limit: a 5 MB signed JSON body passes whole; a 51 MB body is refused identically
+[22m[39mFile Upload Error: PayloadTooLargeError: request entity too large
+    at readStream (C:\dev\w-stf\node_modules\[4m.pnpm[24m\raw-body@2.5.3\node_modules\[4mraw-body[24m\index.js:163:17)
+    at getRawBody (C:\dev\w-stf\node_modules\[4m.pnpm[24m\raw-body@2.5.3\node_modules\[4mraw-body[24m\index.js:116:12)
+    at read (C:\dev\w-stf\node_modules\[4m.pnpm[24m\body-parser@1.20.9\node_modules\[4mbody-parser[24m\lib\read.js:80:3)
+    at jsonParser (C:\dev\w-stf\node_modules\[4m.pnpm[24m\body-parser@1.20.9\node_modules\[4mbody-parser[24m\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\layer.js:95:5)
+    at trim_prefix (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:328:13)
+    at C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:286:9
+    at Function.process_params (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:346:12)
+    at next (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:280:10)
+    at file:///C:/dev/w-stf/node_modules/[4m.pnpm[24m/express-rate-limit@7.5.1_express@4.22.3/node_modules/[4mexpress-rate-limit[24m/dist/index.mjs:678:9 {
+  expected: [33m53477415[39m,
+  length: [33m53477415[39m,
+  limit: [33m52428800[39m,
+  type: [32m'entity.too.large'[39m
+}
+
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 3.218ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 2.804ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 4.445ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 3.014ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 404 3.963ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007002 404 3.576ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007001 404 3.625ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007001 404 3.513ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007001 404 3.148ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007002 404 6.720ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007002 404 8.182ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007001 404 3.290ms
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/665f00000000000000007004 404 3.528ms
+[90mstderr[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[09:00:00] ✗ Unhandled error: Failed to decode param '/api/v1/admin/hrm/staff/%E0%A4%A'
+
+[9:00:00 AM] PUT /api/v1/admin/hrm/staff/%E0%A4%A 500 3.577ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/staff/665f00000000000000007001 404 2.642ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/staff/665f00000000000000007002 404 3.135ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/staff/665f00000000000000007005 404 3.147ms
+[9:00:00 AM] POST /api/v1/admin/hrm/staff 401 1.002ms
+[9:00:00 AM] POST /api/v1/admin/hrm/designations 403 4.117ms
+[90mstderr[2m | src/gateway/hr-people-handover.test.ts
+[22m[39m[09:00:00] ✗ Unhandled error: Failed to decode param '/api/v1/admin/hrm/staff/%E0%A4%A'
+
+[9:00:00 AM] GET /api/v1/admin/hrm/staff/%E0%A4%A 500 4.032ms
+[9:00:00 AM] GET /api/v1/admin/hrm/allowances 200 2.959ms
+[9:00:00 AM] POST /api/v1/webhooks/waafipay/callback 500 197.384ms
+[90mstderr[2m | src/gateway/gateway-fall-through.test.ts[2m > [22m[2mP2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte[2m > [22m[2mthe 50 MB limit: a 5 MB signed JSON body passes whole; a 51 MB body is refused identically
+[22m[39mFile Upload Error: PayloadTooLargeError: request entity too large
+    at readStream (C:\dev\w-stf\node_modules\[4m.pnpm[24m\raw-body@2.5.3\node_modules\[4mraw-body[24m\index.js:163:17)
+    at getRawBody (C:\dev\w-stf\node_modules\[4m.pnpm[24m\raw-body@2.5.3\node_modules\[4mraw-body[24m\index.js:116:12)
+    at read (C:\dev\w-stf\node_modules\[4m.pnpm[24m\body-parser@1.20.9\node_modules\[4mbody-parser[24m\lib\read.js:80:3)
+    at jsonParser (C:\dev\w-stf\node_modules\[4m.pnpm[24m\body-parser@1.20.9\node_modules\[4mbody-parser[24m\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\layer.js:95:5)
+    at trim_prefix (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:328:13)
+    at C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:286:9
+    at Function.process_params (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:346:12)
+    at next (C:\dev\w-stf\node_modules\[4m.pnpm[24m\express@4.22.3\node_modules\[4mexpress[24m\lib\router\index.js:280:10)
+    at file:///C:/dev/w-stf/node_modules/[4m.pnpm[24m/express-rate-limit@7.5.1_express@4.22.3/node_modules/[4mexpress-rate-limit[24m/dist/index.mjs:678:9 {
+  expected: [33m53477415[39m,
+  length: [33m53477415[39m,
+  limit: [33m52428800[39m,
+  type: [32m'entity.too.large'[39m
+}
+
+[9:00:00 AM] POST /api/v1/admin/settings/company-profile/logo 200 29.689ms
+[9:00:00 AM] POST /api/v1/admin/settings/company-profile/logo 200 76.968ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/allowances/665f0000000000000000e0f3 200 2.014ms
+[9:00:00 AM] DELETE /api/v1/admin/hrm/allowances/665f0000000000000000e0f3 200 2.063ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.722ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.625ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.649ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.534ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.729ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.471ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.589ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.506ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.573ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.630ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.610ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.503ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.574ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.515ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.694ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.522ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.614ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.551ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.748ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.524ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.947ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.518ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.564ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.625ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.659ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.587ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.768ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.520ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.590ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.466ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.612ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.601ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.587ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.470ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.579ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.518ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.574ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.583ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.674ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.478ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.718ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.643ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.605ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.481ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.583ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.567ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 1.035ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.583ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 1.123ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.492ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.552ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.471ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.543ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.499ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.751ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.515ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.610ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.459ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.634ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.556ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.800ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.501ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.625ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.496ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.565ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.491ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.959ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.578ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.778ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.478ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.652ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.531ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.664ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.501ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.611ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.590ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.692ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.606ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.785ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.498ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.598ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.682ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.581ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.473ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.773ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.535ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.697ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.694ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.503ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 2.279ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.584ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.620ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.146ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.551ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.547ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.960ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.535ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.749ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.075ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.833ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.241ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.607ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.700ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.589ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.610ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.543ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 14.177ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.648ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.608ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.653ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 6.200ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.561ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.673ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.215ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.580ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.647ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.245ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.491ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.600ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.543ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 5.769ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.561ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.850ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.622ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.678ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.461ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 1.217ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 1.104ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 5.547ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.657ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.520ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.060ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.651ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.947ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.533ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.636ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.550ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 4.641ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.533ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.454ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.587ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.500ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 4.742ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.638ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.126ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.538ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 1.044ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.603ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 5.188ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.640ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.480ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.817ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.470ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 10.278ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.808ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.942ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.494ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.588ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.065ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.551ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.648ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.065ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.572ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.630ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.470ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.175ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.658ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.484ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.543ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.767ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.482ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.916ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.588ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.525ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.829ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 1.292ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.512ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 4.115ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.689ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.530ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.623ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.178ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.495ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.568ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.732ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.525ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.652ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.589ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.547ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.368ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.687ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.566ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.622ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.781ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.708ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.546ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.910ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.455ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.535ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.091ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.597ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.549ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.894ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 1.678ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.108ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.677ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.571ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.607ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.516ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 9.797ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.817ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.608ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.652ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.707ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.699ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 8.012ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.510ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.633ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.743ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.747ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.556ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.898ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.471ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.696ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.295ms
+[9:00:00 AM] GET /api/v1/no-such-route 404 0.519ms
+[9:00:00 AM] GET /api/v1/no-such-route 429 0.625ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.841ms
+[9:00:00 AM] GET /api/v1/no-such-route 429 0.419ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.827ms
+ [32m✓[39m src/gateway/gateway-fall-through.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 37849[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte[2m > [22mthe 50 MB limit: a 5 MB signed JSON body passes whole; a 51 MB body is refused identically [33m 2100[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte[2m > [22mthe rate limiter: both arms refuse the same request number with the same 429 [33m 944[2mms[22m[39m
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 4.004ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.446ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.019ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.974ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 2.946ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.400ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 200 3.072ms
+[9:00:00 AM] GET /api/v1/admin/hrm/staff 429 0.744ms
+ [32m✓[39m src/gateway/hr-people-handover.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 37639[2mms[22m[39m
+   [33m[2m✓[22m[39m #214: every designation and staff route through the gateway answers its Express recording, byte for byte[2m > [22mthe scenarios answer what they are named for (so a recording of the wrong thing cannot pass) [33m 478[2mms[22m[39m
+   [33m[2m✓[22m[39m #214: the rate limiter counts Nest-routed and legacy requests in one window[2m > [22mafter the scenarios, list reads meet the 429 at the request number the recording met it [33m 619[2mms[22m[39m
+[90mstdout[2m | src/routes/admin/pm-routes-characterisation.test.ts
+[22m[39m[09:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts
+[22m[39m[09:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+
+[90mstderr[2m | src/gateway/gateway-read-sweep.test.ts
+[22m[39m[09:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+
+[90mstderr[2m | src/routes/admin/pm-routes-characterisation.test.ts[2m > [22m[2mPM's admin routes answer exactly as on the base commit, for a Company with no Entitlement rows[2m > [22m[2mevery PM route: same status and same body as recorded at 9fad621
+[22m[39mpostWaafiPaySettingsTest Error: Merchant UID and API user ID are required
+    at resolveCredentialsForTest [90m(C:\dev\w-stf\apps\api\[39msrc\controller\admin\setting\WaafiIntegrarion.ts:141:11[90m)[39m
+    at postWaafiPaySettingsTest [90m(C:\dev\w-stf\apps\api\[39msrc\controller\admin\setting\WaafiIntegrarion.ts:337:25[90m)[39m
+
+[90mstdout[2m | src/routes/admin/pm-routes-characterisation.test.ts[2m > [22m[2mPM's admin routes answer exactly as on the base commit, for a Company with no Entitlement rows[2m > [22m[2mevery PM route: same status and same body as recorded at 9fad621
+[22m[39m[pm characterisation] 343 PM routes; statuses {"200":127,"400":75,"403":62,"404":76,"500":1,"503":2}
+
+[90mstderr[2m | src/routes/admin/pm-routes-characterisation.test.ts[2m > [22m[2mPM's admin routes answer exactly as on the base commit, for a Company with no Entitlement rows[2m > [22m[2m...and the same again with Entitlement rows for assoc (suspended) and sales (active) in the store
+[22m[39mpostWaafiPaySettingsTest Error: Merchant UID and API user ID are required
+    at resolveCredentialsForTest [90m(C:\dev\w-stf\apps\api\[39msrc\controller\admin\setting\WaafiIntegrarion.ts:141:11[90m)[39m
+    at postWaafiPaySettingsTest [90m(C:\dev\w-stf\apps\api\[39msrc\controller\admin\setting\WaafiIntegrarion.ts:337:25[90m)[39m
+
+ [32m✓[39m src/routes/admin/pm-routes-characterisation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 9016[2mms[22m[39m
+   [33m[2m✓[22m[39m PM's admin routes answer exactly as on the base commit, for a Company with no Entitlement rows[2m > [22mevery PM route: same status and same body as recorded at 9fad621 [33m 1858[2mms[22m[39m
+   [33m[2m✓[22m[39m PM's admin routes answer exactly as on the base commit, for a Company with no Entitlement rows[2m > [22m...and the same again with Entitlement rows for assoc (suspended) and sales (active) in the store [33m 1239[2mms[22m[39m
+[9:00:00 AM] GET /health 200 7.442ms
+[9:00:00 AM] GET /health 200 1.551ms
+[9:00:00 AM] GET /api/v1/webhooks/hormuud/dlr 400 1.849ms
+[9:00:00 AM] GET /api/v1/webhooks/hormuud/dlr 400 0.764ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[90m[09:00:00][0m [43m[30m[1m WARN [0m ⚠️ [33mWaafiPay webhook: company not resolved[0m
+[90m{
+  "token": false
+}[0m
+
+[9:00:00 AM] GET /api/v1/webhooks/waafipay/callback 403 4.584ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[90m[09:00:00][0m [43m[30m[1m WARN [0m ⚠️ [33mWaafiPay webhook: company not resolved[0m
+[90m{
+  "token": false
+}[0m
+
+[9:00:00 AM] GET /api/v1/webhooks/waafipay/callback 403 1.776ms
+[9:00:00 AM] GET /api/v1/webhooks/waafipay/platform 401 5.243ms
+[9:00:00 AM] GET /api/v1/webhooks/waafipay/platform 401 1.219ms
+[9:00:00 AM] GET /api/v1/auth/invitation/665f00000000000000000fff 404 3.987ms
+[9:00:00 AM] GET /api/v1/auth/invitation/665f00000000000000000fff 404 1.511ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34m[RESERVATION_LINK] refused a view: NOT_FOUND[0m
+
+[9:00:00 AM] GET /api/v1/auth/reservation-link/665f00000000000000000fff 404 3.068ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[90m[09:00:00][0m [44m[37m[1m INFO [0m 📘 [34m[RESERVATION_LINK] refused a view: NOT_FOUND[0m
+
+[9:00:00 AM] GET /api/v1/auth/reservation-link/665f00000000000000000fff 404 2.006ms
+[9:00:00 AM] GET /api/v1/auth/profile 200 8.318ms
+[9:00:00 AM] GET /api/v1/auth/profile 200 2.240ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39mAuth check request: { hasUser: [33mfalse[39m, hasCookie: [33mfalse[39m, authHeader: [32m'absent'[39m }
+User not authenticated
+
+[9:00:00 AM] GET /api/v1/auth/check 200 1.872ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39mAuth check request: { hasUser: [33mfalse[39m, hasCookie: [33mfalse[39m, authHeader: [32m'absent'[39m }
+User not authenticated
+
+[9:00:00 AM] GET /api/v1/auth/check 200 1.584ms
+[9:00:00 AM] GET /api/v1/global/company/timezones 200 262.010ms
+[9:00:00 AM] GET /api/v1/global/company/timezones 200 220.832ms
+[9:00:00 AM] GET /api/v1/global/company/get 200 3.451ms
+[9:00:00 AM] GET /api/v1/global/company/get 200 1.817ms
+[9:00:00 AM] GET /api/v1/global/company/get-by-id/665f00000000000000000fff 404 1.245ms
+[9:00:00 AM] GET /api/v1/global/company/get-by-id/665f00000000000000000fff 404 0.967ms
+[9:00:00 AM] GET /api/v1/global/company/report/665f00000000000000000fff 404 2.351ms
+[9:00:00 AM] GET /api/v1/global/company/report/665f00000000000000000fff 404 1.124ms
+[9:00:00 AM] GET /api/v1/global/company/analytics/665f00000000000000000fff 501 1.006ms
+[9:00:00 AM] GET /api/v1/global/company/analytics/665f00000000000000000fff 501 0.785ms
+[9:00:00 AM] GET /api/v1/global/company/analytics 501 0.985ms
+[9:00:00 AM] GET /api/v1/global/company/analytics 501 1.238ms
+[9:00:00 AM] GET /api/v1/global/company/branches/665f00000000000000000fff 404 1.648ms
+[9:00:00 AM] GET /api/v1/global/company/branches/665f00000000000000000fff 404 1.062ms
+[9:00:00 AM] GET /api/v1/global/user/get 200 1.300ms
+[9:00:00 AM] GET /api/v1/global/user/get 200 1.267ms
+[9:00:00 AM] GET /api/v1/global/user/get-by-id/665f00000000000000000fff 404 1.318ms
+[9:00:00 AM] GET /api/v1/global/user/get-by-id/665f00000000000000000fff 404 1.127ms
+[9:00:00 AM] GET /api/v1/global/dashboard/overview 200 7.060ms
+[9:00:00 AM] GET /api/v1/global/dashboard/overview 200 3.030ms
+[9:00:00 AM] GET /api/v1/global/dashboard/platform 200 5.270ms
+[9:00:00 AM] GET /api/v1/global/dashboard/platform 200 1.563ms
+[9:00:00 AM] GET /api/v1/global/settings/system 200 1.185ms
+[9:00:00 AM] GET /api/v1/global/settings/system 200 0.821ms
+[9:00:00 AM] GET /api/v1/global/settings/health 200 2.034ms
+[9:00:00 AM] GET /api/v1/global/settings/health 200 0.798ms
+[9:00:00 AM] GET /api/v1/global/settings/export 200 0.914ms
+[9:00:00 AM] GET /api/v1/global/settings/export 200 0.758ms
+[9:00:00 AM] GET /api/v1/global/settings/integrations/email 200 1.748ms
+[9:00:00 AM] GET /api/v1/global/settings/integrations/email 200 1.187ms
+[9:00:00 AM] GET /api/v1/global/settings/integrations/sms 200 1.653ms
+[9:00:00 AM] GET /api/v1/global/settings/integrations/sms 200 1.006ms
+[9:00:00 AM] GET /api/v1/global/settings/integrations/whatsapp 200 2.317ms
+[9:00:00 AM] GET /api/v1/global/settings/integrations/whatsapp 200 1.107ms
+[9:00:00 AM] GET /api/v1/global/settings/integrations/waafipay 200 2.717ms
+[9:00:00 AM] GET /api/v1/global/settings/integrations/waafipay 200 1.154ms
+[9:00:00 AM] GET /api/v1/global/settings/email-templates 200 4.982ms
+[9:00:00 AM] GET /api/v1/global/settings/email-templates 200 1.378ms
+[9:00:00 AM] GET /api/v1/global/settings/email-templates/665f00000000000000000fff 404 1.394ms
+[9:00:00 AM] GET /api/v1/global/settings/email-templates/665f00000000000000000fff 404 0.818ms
+[9:00:00 AM] GET /api/v1/global/audit-logs 200 4.716ms
+[9:00:00 AM] GET /api/v1/global/audit-logs 200 1.177ms
+[9:00:00 AM] GET /api/v1/global/audit-logs/stats 200 1.669ms
+[9:00:00 AM] GET /api/v1/global/audit-logs/stats 200 1.033ms
+[9:00:00 AM] GET /api/v1/global/audit-logs/entity/665f00000000000000000fff/665f00000000000000000fff 200 1.225ms
+[9:00:00 AM] GET /api/v1/global/audit-logs/entity/665f00000000000000000fff/665f00000000000000000fff 200 0.956ms
+[9:00:00 AM] GET /api/v1/global/audit-logs/user/665f00000000000000000fff 200 1.331ms
+[9:00:00 AM] GET /api/v1/global/audit-logs/user/665f00000000000000000fff 200 1.111ms
+[9:00:00 AM] GET /api/v1/global/audit-logs/665f00000000000000000fff 404 1.667ms
+[9:00:00 AM] GET /api/v1/global/audit-logs/665f00000000000000000fff 404 0.838ms
+[9:00:00 AM] GET /api/v1/global/alarms 200 2.387ms
+[9:00:00 AM] GET /api/v1/global/alarms 200 1.084ms
+[9:00:00 AM] GET /api/v1/global/notifications/messages 200 0.822ms
+[9:00:00 AM] GET /api/v1/global/notifications/messages 200 0.848ms
+[9:00:00 AM] GET /api/v1/global/notifications/messages/665f00000000000000000fff 200 0.902ms
+[9:00:00 AM] GET /api/v1/global/notifications/messages/665f00000000000000000fff 200 0.698ms
+[9:00:00 AM] GET /api/v1/global/reports/platform-summary 200 1.624ms
+[9:00:00 AM] GET /api/v1/global/reports/platform-summary 200 1.827ms
+[9:00:00 AM] GET /api/v1/global/reports/companies-financials 200 3.484ms
+[9:00:00 AM] GET /api/v1/global/reports/companies-financials 200 1.562ms
+[9:00:00 AM] GET /api/v1/global/companies/billing 200 3.017ms
+[9:00:00 AM] GET /api/v1/global/companies/billing 200 1.677ms
+[9:00:00 AM] GET /api/v1/global/companies/billing/settings 200 1.424ms
+[9:00:00 AM] GET /api/v1/global/companies/billing/settings 200 1.332ms
+[9:00:00 AM] GET /api/v1/global/companies/665f00000000000000000fff/memberships 200 1.452ms
+[9:00:00 AM] GET /api/v1/global/companies/665f00000000000000000fff/memberships 200 1.046ms
+[9:00:00 AM] GET /api/v1/global/payments 200 2.645ms
+[9:00:00 AM] GET /api/v1/global/payments 200 1.083ms
+[9:00:00 AM] GET /api/v1/global/payments/export 200 1.522ms
+[9:00:00 AM] GET /api/v1/global/payments/export 200 0.957ms
+[9:00:00 AM] GET /api/v1/global/payments/665f00000000000000000fff 404 1.132ms
+[9:00:00 AM] GET /api/v1/global/payments/665f00000000000000000fff 404 0.838ms
+[9:00:00 AM] GET /api/v1/global/entitlements/companies/665f0000000000000000c001 200 1.814ms
+[9:00:00 AM] GET /api/v1/global/entitlements/companies/665f0000000000000000c001 200 1.118ms
+[9:00:00 AM] GET /api/v1/admin/dashboard 200 5.313ms
+[9:00:00 AM] GET /api/v1/admin/dashboard 200 2.323ms
+[9:00:00 AM] GET /api/v1/admin/users 200 1.835ms
+[9:00:00 AM] GET /api/v1/admin/users 200 1.236ms
+[9:00:00 AM] GET /api/v1/admin/users/665f00000000000000000fff 404 1.281ms
+[9:00:00 AM] GET /api/v1/admin/users/665f00000000000000000fff 404 0.803ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/leases 200 2.245ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/leases 200 1.599ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/reservations 200 6.001ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/reservations 200 1.741ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/reservations/links 200 1.846ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/reservations/links 200 5.923ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/ownerships 200 1.713ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/ownerships 200 1.166ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/history 200 2.997ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/history 200 1.208ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/assignment 200 8.948ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/assignment 200 4.389ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/fee-settings 200 2.840ms
+[9:00:00 AM] GET /api/v1/admin/units/665f0000000000000000d001/fee-settings 200 1.020ms
+[9:00:00 AM] GET /api/v1/admin/unit-assignments 200 7.144ms
+[9:00:00 AM] GET /api/v1/admin/unit-assignments 200 2.472ms
+[9:00:00 AM] GET /api/v1/admin/owners 200 3.822ms
+[9:00:00 AM] GET /api/v1/admin/owners 200 5.797ms
+[9:00:00 AM] GET /api/v1/admin/owners/665f0000000000000000a0b1/ledger 200 5.418ms
+[9:00:00 AM] GET /api/v1/admin/owners/665f0000000000000000a0b1/ledger 200 2.215ms
+[9:00:00 AM] GET /api/v1/admin/owners/665f0000000000000000a0b1/summary 200 4.370ms
+[9:00:00 AM] GET /api/v1/admin/owners/665f0000000000000000a0b1/summary 200 1.509ms
+[9:00:00 AM] GET /api/v1/admin/owners/665f0000000000000000a0b1/units 200 4.975ms
+[9:00:00 AM] GET /api/v1/admin/owners/665f0000000000000000a0b1/units 200 1.293ms
+[9:00:00 AM] GET /api/v1/admin/owners/665f0000000000000000a0b1 200 2.143ms
+[9:00:00 AM] GET /api/v1/admin/owners/665f0000000000000000a0b1 200 1.668ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/owners/665f00000000000000000fff/statement 403 1.742ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/owners/665f00000000000000000fff/statement 403 1.056ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/statement 403 0.827ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/statement 403 0.764ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/reconciliations 403 0.801ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/reconciliations 403 0.707ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/reconciliations/unresolved 403 0.855ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/reconciliations/unresolved 403 0.695ms
+[9:00:00 AM] GET /api/v1/admin/tenants/665f0000000000000000e001/leases 200 1.993ms
+[9:00:00 AM] GET /api/v1/admin/tenants/665f0000000000000000e001/leases 200 1.089ms
+[9:00:00 AM] GET /api/v1/admin/leases/665f0000000000000000f001/lease-tenants 200 1.660ms
+[9:00:00 AM] GET /api/v1/admin/leases/665f0000000000000000f001/lease-tenants 200 0.975ms
+[9:00:00 AM] GET /api/v1/admin/leases/665f0000000000000000f001/schedules 200 3.336ms
+[9:00:00 AM] GET /api/v1/admin/leases/665f0000000000000000f001/schedules 200 1.743ms
+[9:00:00 AM] GET /api/v1/admin/leases/665f0000000000000000f001/documents 200 1.593ms
+[9:00:00 AM] GET /api/v1/admin/leases/665f0000000000000000f001/documents 200 0.884ms
+[9:00:00 AM] GET /api/v1/admin/leases 200 3.119ms
+[9:00:00 AM] GET /api/v1/admin/leases 200 1.931ms
+[9:00:00 AM] GET /api/v1/admin/leases/665f0000000000000000f001 200 2.661ms
+[9:00:00 AM] GET /api/v1/admin/leases/665f0000000000000000f001 200 1.348ms
+[9:00:00 AM] GET /api/v1/admin/reservations 200 1.831ms
+[9:00:00 AM] GET /api/v1/admin/reservations 200 1.415ms
+[9:00:00 AM] GET /api/v1/admin/reservations/665f00000000000000000fff 404 3.701ms
+[9:00:00 AM] GET /api/v1/admin/reservations/665f00000000000000000fff 404 1.040ms
+[9:00:00 AM] GET /api/v1/admin/sms/messages 200 3.427ms
+[9:00:00 AM] GET /api/v1/admin/sms/messages 200 1.270ms
+[9:00:00 AM] GET /api/v1/admin/sms/batches 200 1.739ms
+[9:00:00 AM] GET /api/v1/admin/sms/batches 200 1.007ms
+[9:00:00 AM] GET /api/v1/admin/sms/analytics 200 2.261ms
+[9:00:00 AM] GET /api/v1/admin/sms/analytics 200 1.297ms
+[9:00:00 AM] GET /api/v1/admin/sms/recipients 200 2.250ms
+[9:00:00 AM] GET /api/v1/admin/sms/recipients 200 1.537ms
+[9:00:00 AM] GET /api/v1/admin/messages 200 2.417ms
+[9:00:00 AM] GET /api/v1/admin/messages 200 1.067ms
+[9:00:00 AM] GET /api/v1/admin/messages/665f00000000000000000fff 404 1.841ms
+[9:00:00 AM] GET /api/v1/admin/messages/665f00000000000000000fff 404 0.962ms
+[9:00:00 AM] GET /api/v1/admin/communication/alerts 200 2.163ms
+[9:00:00 AM] GET /api/v1/admin/communication/alerts 200 1.217ms
+[9:00:00 AM] GET /api/v1/admin/communication/monitor 200 1.433ms
+[9:00:00 AM] GET /api/v1/admin/communication/monitor 200 0.998ms
+[9:00:00 AM] GET /api/v1/admin/associations 403 1.039ms
+[9:00:00 AM] GET /api/v1/admin/associations 403 0.802ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/building-attachments 403 0.865ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/building-attachments 403 0.937ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff 403 0.827ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff 403 0.722ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/period-owners 403 0.941ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/period-owners 403 0.976ms
+[9:00:00 AM] GET /api/v1/admin/buildings/665f0000000000000000b001/businesses 200 2.969ms
+[9:00:00 AM] GET /api/v1/admin/buildings/665f0000000000000000b001/businesses 200 1.588ms
+[9:00:00 AM] GET /api/v1/admin/buildings 200 3.386ms
+[9:00:00 AM] GET /api/v1/admin/buildings 200 2.129ms
+[9:00:00 AM] GET /api/v1/admin/buildings/665f0000000000000000b001/report 200 8.959ms
+[9:00:00 AM] GET /api/v1/admin/buildings/665f0000000000000000b001/report 200 10.243ms
+[9:00:00 AM] GET /api/v1/admin/buildings/665f0000000000000000b001/location 200 2.358ms
+[9:00:00 AM] GET /api/v1/admin/buildings/665f0000000000000000b001/location 200 1.000ms
+[9:00:00 AM] GET /api/v1/admin/buildings/665f0000000000000000b001 200 1.486ms
+[9:00:00 AM] GET /api/v1/admin/buildings/665f0000000000000000b001 200 1.367ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/users 200 1.690ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/users 200 1.115ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/users/665f00000000000000000fff 404 1.214ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/users/665f00000000000000000fff 404 0.780ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/reports 200 5.187ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/reports 200 3.448ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/reports/summary 200 6.137ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/reports/summary 200 3.637ms
+[9:00:00 AM] GET /api/v1/admin/branches 200 1.580ms
+[9:00:00 AM] GET /api/v1/admin/branches 200 1.569ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/report 200 4.975ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001/report 200 4.845ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001 200 1.198ms
+[9:00:00 AM] GET /api/v1/admin/branches/665f0000000000000000b001 200 1.059ms
+[9:00:00 AM] GET /api/v1/admin/settings/company-profile 200 5.539ms
+[9:00:00 AM] GET /api/v1/admin/settings/company-profile 200 0.838ms
+[9:00:00 AM] GET /api/v1/admin/settings/company-profile/timezones 200 220.752ms
+[9:00:00 AM] GET /api/v1/admin/settings/company-profile/timezones 200 284.302ms
+[9:00:00 AM] GET /api/v1/admin/settings/notifications 200 1.474ms
+[9:00:00 AM] GET /api/v1/admin/settings/notifications 200 0.786ms
+[9:00:00 AM] GET /api/v1/admin/settings/email 200 1.983ms
+[9:00:00 AM] GET /api/v1/admin/settings/email 200 0.960ms
+[9:00:00 AM] GET /api/v1/admin/settings/email-templates 200 6.270ms
+[9:00:00 AM] GET /api/v1/admin/settings/email-templates 200 2.237ms
+[9:00:00 AM] GET /api/v1/admin/settings/email-templates/665f00000000000000000fff 404 1.242ms
+[9:00:00 AM] GET /api/v1/admin/settings/email-templates/665f00000000000000000fff 404 0.631ms
+[9:00:00 AM] GET /api/v1/admin/settings/automation 200 1.592ms
+[9:00:00 AM] GET /api/v1/admin/settings/automation 200 0.984ms
+[9:00:00 AM] GET /api/v1/admin/settings/lease-terms 200 1.859ms
+[9:00:00 AM] GET /api/v1/admin/settings/lease-terms 200 0.895ms
+[9:00:00 AM] GET /api/v1/admin/settings/sms 200 1.083ms
+[9:00:00 AM] GET /api/v1/admin/settings/sms 200 0.656ms
+[9:00:00 AM] GET /api/v1/admin/settings/whatsapp 200 1.266ms
+[9:00:00 AM] GET /api/v1/admin/settings/whatsapp 200 0.829ms
+[9:00:00 AM] GET /api/v1/admin/settings/pdf 200 2.411ms
+[9:00:00 AM] GET /api/v1/admin/settings/pdf 200 1.009ms
+[9:00:00 AM] GET /api/v1/admin/settings/pdf/context 200 1.457ms
+[9:00:00 AM] GET /api/v1/admin/settings/pdf/context 200 0.957ms
+[9:00:00 AM] GET /api/v1/admin/settings/waafipay 200 1.391ms
+[9:00:00 AM] GET /api/v1/admin/settings/waafipay 200 0.771ms
+[9:00:00 AM] GET /api/v1/admin/settings/job-demo 200 1.776ms
+[9:00:00 AM] GET /api/v1/admin/settings/job-demo 200 0.938ms
+[9:00:00 AM] GET /api/v1/admin/expenses/categories 200 3.888ms
+[9:00:00 AM] GET /api/v1/admin/expenses/categories 200 1.811ms
+[9:00:00 AM] GET /api/v1/admin/expenses/categories/665f00000000000000000fff 404 1.231ms
+[9:00:00 AM] GET /api/v1/admin/expenses/categories/665f00000000000000000fff 404 0.918ms
+[9:00:00 AM] GET /api/v1/admin/expenses/summary-by-category 200 1.548ms
+[9:00:00 AM] GET /api/v1/admin/expenses/summary-by-category 200 0.927ms
+[9:00:00 AM] GET /api/v1/admin/expenses 200 1.552ms
+[9:00:00 AM] GET /api/v1/admin/expenses 200 0.786ms
+[9:00:00 AM] GET /api/v1/admin/expenses/665f00000000000000000fff 404 1.343ms
+[9:00:00 AM] GET /api/v1/admin/expenses/665f00000000000000000fff 404 0.720ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/low-stock 200 1.266ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/low-stock 200 0.931ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/export 200 1.196ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/export 200 0.623ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items 200 4.212ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items 200 0.963ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/665f00000000000000000fff/usages 404 1.456ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/665f00000000000000000fff/usages 404 0.909ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/665f00000000000000000fff/history 404 1.510ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/665f00000000000000000fff/history 404 1.033ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/665f00000000000000000fff/batches 404 1.275ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/665f00000000000000000fff/batches 404 0.925ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/665f00000000000000000fff 404 2.005ms
+[9:00:00 AM] GET /api/v1/admin/inventory/items/665f00000000000000000fff 404 1.439ms
+[9:00:00 AM] GET /api/v1/admin/pos/products 200 1.676ms
+[9:00:00 AM] GET /api/v1/admin/pos/products 200 1.417ms
+[9:00:00 AM] GET /api/v1/admin/pos/products/665f00000000000000000fff/batches 404 1.398ms
+[9:00:00 AM] GET /api/v1/admin/pos/products/665f00000000000000000fff/batches 404 0.947ms
+[9:00:00 AM] GET /api/v1/admin/pos/products/665f00000000000000000fff/history 404 1.366ms
+[9:00:00 AM] GET /api/v1/admin/pos/products/665f00000000000000000fff/history 404 0.958ms
+[9:00:00 AM] GET /api/v1/admin/pos/products/665f00000000000000000fff 404 2.229ms
+[9:00:00 AM] GET /api/v1/admin/pos/products/665f00000000000000000fff 404 0.818ms
+[9:00:00 AM] GET /api/v1/admin/pos/catalog 200 1.325ms
+[9:00:00 AM] GET /api/v1/admin/pos/catalog 200 0.803ms
+[9:00:00 AM] GET /api/v1/admin/pos/tenant-units/665f0000000000000000e001 200 1.792ms
+[9:00:00 AM] GET /api/v1/admin/pos/tenant-units/665f0000000000000000e001 200 1.101ms
+[9:00:00 AM] GET /api/v1/admin/pos/sales 200 1.676ms
+[9:00:00 AM] GET /api/v1/admin/pos/sales 200 0.956ms
+[9:00:00 AM] GET /api/v1/admin/pos/sales/665f00000000000000000fff 404 1.213ms
+[9:00:00 AM] GET /api/v1/admin/pos/sales/665f00000000000000000fff 404 3.015ms
+[9:00:00 AM] GET /api/v1/admin/pos/ledger 200 1.659ms
+[9:00:00 AM] GET /api/v1/admin/pos/ledger 200 1.111ms
+[9:00:00 AM] GET /api/v1/admin/pos/ledger/665f0000000000000000e001 200 2.258ms
+[9:00:00 AM] GET /api/v1/admin/pos/ledger/665f0000000000000000e001 200 1.004ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-payments 200 2.666ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-payments 200 1.299ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/kpis 200 1.907ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/kpis 200 1.095ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/bulk-generate/preview 400 2.932ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/bulk-generate/preview 400 1.436ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices 200 3.756ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices 200 1.527ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/665f00000000000000001001 200 1.733ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/665f00000000000000001001 200 1.339ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching invoice reminder context:[0m
+[31mTypeError: Cannot read properties of undefined (reading 'toLocaleDateString')
+    at formatDate (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:114:12)
+    at formatPeriodLabel (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:175:13)
+    at buildReminderVars (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:202:18)
+    at getInvoiceReminderContext (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:319:16)
+    at getInvoiceReminderContextHandler (C:\dev\w-stf\apps\api\src\controller\admin\financial\InvoiceController.ts:1161:21)[0m
+
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/665f00000000000000001001/reminder-context 500 26.723ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching invoice reminder context:[0m
+[31mTypeError: Cannot read properties of undefined (reading 'toLocaleDateString')
+    at formatDate (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:114:12)
+    at formatPeriodLabel (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:175:13)
+    at buildReminderVars (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:202:18)
+    at getInvoiceReminderContext (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:319:16)
+    at getInvoiceReminderContextHandler (C:\dev\w-stf\apps\api\src\controller\admin\financial\InvoiceController.ts:1161:21)[0m
+
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/665f00000000000000001001/reminder-context 500 3.371ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/665f00000000000000001001/waafi-status/665f00000000000000000fff 404 2.200ms
+[9:00:00 AM] GET /api/v1/admin/financial/invoices/665f00000000000000001001/waafi-status/665f00000000000000000fff 404 1.123ms
+[9:00:00 AM] GET /api/v1/admin/financial/waafipay/availability 200 1.366ms
+[9:00:00 AM] GET /api/v1/admin/financial/waafipay/availability 200 1.050ms
+[9:00:00 AM] GET /api/v1/admin/financial/payments 200 5.544ms
+[9:00:00 AM] GET /api/v1/admin/financial/payments 200 1.169ms
+[9:00:00 AM] GET /api/v1/admin/financial/payments/665f00000000000000000fff 404 1.526ms
+[9:00:00 AM] GET /api/v1/admin/financial/payments/665f00000000000000000fff 404 1.032ms
+[9:00:00 AM] GET /api/v1/admin/financial/payments/665f00000000000000000fff/receipt-context 404 1.939ms
+[9:00:00 AM] GET /api/v1/admin/financial/payments/665f00000000000000000fff/receipt-context 404 1.185ms
+[9:00:00 AM] GET /api/v1/admin/financial/tenants/665f0000000000000000e001/payment-context 200 7.133ms
+[9:00:00 AM] GET /api/v1/admin/financial/tenants/665f0000000000000000e001/payment-context 200 2.467ms
+[9:00:00 AM] GET /api/v1/admin/financial/utility-charges/units 200 4.027ms
+[9:00:00 AM] GET /api/v1/admin/financial/utility-charges/units 200 1.230ms
+[9:00:00 AM] GET /api/v1/admin/financial/utility-charges/report 400 3.141ms
+[9:00:00 AM] GET /api/v1/admin/financial/utility-charges/report 400 1.758ms
+[9:00:00 AM] GET /api/v1/admin/financial/utility-charges 200 2.319ms
+[9:00:00 AM] GET /api/v1/admin/financial/utility-charges 200 1.279ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/kpis 200 4.418ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/kpis 200 1.372ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/draft 400 2.797ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/draft 400 1.924ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/generate/preview 400 1.655ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/generate/preview 400 1.247ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices 200 1.847ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices 200 1.128ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/665f00000000000000000fff 404 1.782ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/665f00000000000000000fff 404 0.998ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/665f00000000000000000fff/message-context 404 2.410ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoices/665f00000000000000000fff/message-context 404 1.269ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoice-payments 200 3.770ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoice-payments 200 1.026ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoice-payments/665f00000000000000000fff 404 1.321ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoice-payments/665f00000000000000000fff 404 0.898ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoice-payments/665f00000000000000000fff/message-context 404 1.918ms
+[9:00:00 AM] GET /api/v1/admin/financial/owner-invoice-payments/665f00000000000000000fff/message-context 404 1.163ms
+[9:00:00 AM] GET /api/v1/admin/hrm/allowances 200 1.294ms
+[9:00:00 AM] GET /api/v1/admin/hrm/allowances 200 0.818ms
+[9:00:00 AM] GET /api/v1/admin/hrm/allowances/665f00000000000000000fff 404 1.134ms
+[9:00:00 AM] GET /api/v1/admin/hrm/allowances/665f00000000000000000fff 404 1.004ms
+[9:00:00 AM] GET /api/v1/admin/hrm/deductions 200 1.226ms
+[9:00:00 AM] GET /api/v1/admin/hrm/deductions 200 0.878ms
+[9:00:00 AM] GET /api/v1/admin/hrm/deductions/665f00000000000000000fff 404 1.728ms
+[9:00:00 AM] GET /api/v1/admin/hrm/deductions/665f00000000000000000fff 404 0.917ms
+[9:00:00 AM] GET /api/v1/admin/hrm/salary-structures 200 1.049ms
+[9:00:00 AM] GET /api/v1/admin/hrm/salary-structures 200 1.097ms
+[9:00:00 AM] GET /api/v1/admin/hrm/salary-structures/665f00000000000000000fff 404 1.212ms
+[9:00:00 AM] GET /api/v1/admin/hrm/salary-structures/665f00000000000000000fff 404 0.808ms
+[9:00:00 AM] GET /api/v1/admin/hrm/advances 200 1.290ms
+[9:00:00 AM] GET /api/v1/admin/hrm/advances 200 0.842ms
+[9:00:00 AM] GET /api/v1/admin/hrm/advances/665f00000000000000000fff 404 10.639ms
+[9:00:00 AM] GET /api/v1/admin/hrm/advances/665f00000000000000000fff 404 0.920ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payrolls 200 1.151ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payrolls 200 0.815ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payrolls/665f00000000000000000fff 404 1.475ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payrolls/665f00000000000000000fff 404 0.852ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payrolls/665f00000000000000000fff/lines/665f00000000000000000fff 404 1.526ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payrolls/665f00000000000000000fff/lines/665f00000000000000000fff 404 1.072ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payslips 200 1.368ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payslips 200 1.105ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payslips/665f00000000000000000fff 404 1.399ms
+[9:00:00 AM] GET /api/v1/admin/hrm/payslips/665f00000000000000000fff 404 0.996ms
+[9:00:00 AM] GET /api/v1/admin/accounting/settings 200 3.593ms
+[9:00:00 AM] GET /api/v1/admin/accounting/settings 200 1.493ms
+[9:00:00 AM] GET /api/v1/admin/accounting/system-start/preview 400 2.437ms
+[9:00:00 AM] GET /api/v1/admin/accounting/system-start/preview 400 1.683ms
+[9:00:00 AM] GET /api/v1/admin/accounting/system-start/change-preview 400 1.692ms
+[9:00:00 AM] GET /api/v1/admin/accounting/system-start/change-preview 400 0.973ms
+[9:00:00 AM] GET /api/v1/admin/accounting/chart 200 11.465ms
+[9:00:00 AM] GET /api/v1/admin/accounting/chart 200 7.348ms
+[9:00:00 AM] GET /api/v1/admin/accounting/tenant-balances 200 4.466ms
+[9:00:00 AM] GET /api/v1/admin/accounting/tenant-balances 200 1.302ms
+[9:00:00 AM] GET /api/v1/admin/accounting/tenant-receivable 200 3.756ms
+[9:00:00 AM] GET /api/v1/admin/accounting/tenant-receivable 200 1.552ms
+[9:00:00 AM] GET /api/v1/admin/accounting/split-problems 200 1.737ms
+[9:00:00 AM] GET /api/v1/admin/accounting/split-problems 200 0.964ms
+[9:00:00 AM] GET /api/v1/admin/accounting/ledger-accounts 200 4.696ms
+[9:00:00 AM] GET /api/v1/admin/accounting/ledger-accounts 200 12.168ms
+[9:00:00 AM] GET /api/v1/admin/accounting/ledger-accounts/665f00000000000000000fff/history 404 2.273ms
+[9:00:00 AM] GET /api/v1/admin/accounting/ledger-accounts/665f00000000000000000fff/history 404 1.107ms
+[9:00:00 AM] GET /api/v1/admin/accounting/journal-entries/665f00000000000000000fff 404 1.558ms
+[9:00:00 AM] GET /api/v1/admin/accounting/journal-entries/665f00000000000000000fff 404 0.857ms
+[9:00:00 AM] GET /api/v1/admin/accounting/manual-journals 200 1.841ms
+[9:00:00 AM] GET /api/v1/admin/accounting/manual-journals 200 1.392ms
+[9:00:00 AM] GET /api/v1/admin/accounting/opening-balances 200 5.854ms
+[9:00:00 AM] GET /api/v1/admin/accounting/opening-balances 200 5.748ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/balance-sheet 200 7.045ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/balance-sheet 200 4.714ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/profit-and-loss 200 6.483ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/profit-and-loss 200 3.937ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/expenses 200 5.042ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/expenses 200 4.115ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/trial-balance 200 3.797ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/trial-balance 200 2.518ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/health-check 200 7.432ms
+[9:00:00 AM] GET /api/v1/admin/accounting/reports/health-check 200 2.129ms
+[9:00:00 AM] GET /api/v1/admin/assoc/associations/665f00000000000000000fff/budgets 403 1.039ms
+[9:00:00 AM] GET /api/v1/admin/assoc/associations/665f00000000000000000fff/budgets 403 0.865ms
+[9:00:00 AM] GET /api/v1/admin/assoc/associations/665f00000000000000000fff/levies 403 0.980ms
+[9:00:00 AM] GET /api/v1/admin/assoc/associations/665f00000000000000000fff/levies 403 0.883ms
+[9:00:00 AM] GET /api/v1/admin/assoc/associations/665f00000000000000000fff/levy-exclusions 403 0.837ms
+[9:00:00 AM] GET /api/v1/admin/assoc/associations/665f00000000000000000fff/levy-exclusions 403 1.206ms
+[9:00:00 AM] GET /api/v1/admin/assoc/associations/665f00000000000000000fff/levies/665f00000000000000000fff/notice 403 0.990ms
+[9:00:00 AM] GET /api/v1/admin/assoc/associations/665f00000000000000000fff/levies/665f00000000000000000fff/notice 403 0.771ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/levy-payments 403 0.803ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/levy-payments 403 0.735ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/levy-payments/665f00000000000000000fff/receipt 403 0.769ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/levy-payments/665f00000000000000000fff/receipt 403 0.684ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/arrears 403 0.850ms
+[9:00:00 AM] GET /api/v1/admin/associations/665f00000000000000000fff/arrears 403 0.646ms
+[9:00:00 AM] GET /api/v1/admin/utility-companies 200 2.085ms
+[9:00:00 AM] GET /api/v1/admin/utility-companies 200 1.015ms
+[9:00:00 AM] GET /api/v1/admin/utility-companies/assignable-users 200 1.673ms
+[9:00:00 AM] GET /api/v1/admin/utility-companies/assignable-users 200 1.114ms
+[9:00:00 AM] GET /api/v1/admin/utility-companies/665f00000000000000000fff 404 1.308ms
+[9:00:00 AM] GET /api/v1/admin/utility-companies/665f00000000000000000fff 404 0.777ms
+[9:00:00 AM] GET /api/v1/admin/utility-companies/665f00000000000000000fff/users 404 1.650ms
+[9:00:00 AM] GET /api/v1/admin/utility-companies/665f00000000000000000fff/users 404 0.859ms
+[9:00:00 AM] GET /api/v1/admin/bulk-utility-bills/context 200 1.466ms
+[9:00:00 AM] GET /api/v1/admin/bulk-utility-bills/context 200 0.965ms
+[9:00:00 AM] GET /api/v1/admin/bulk-utility-bills 200 4.595ms
+[9:00:00 AM] GET /api/v1/admin/bulk-utility-bills 200 3.524ms
+[9:00:00 AM] GET /api/v1/admin/bulk-utility-bills/665f00000000000000000fff 404 1.872ms
+[9:00:00 AM] GET /api/v1/admin/bulk-utility-bills/665f00000000000000000fff 404 0.903ms
+[9:00:00 AM] GET /api/v1/admin/supplier-accounts 200 2.656ms
+[9:00:00 AM] GET /api/v1/admin/supplier-accounts 200 1.124ms
+[9:00:00 AM] GET /api/v1/admin/supplier-accounts/665f00000000000000000fff 404 2.623ms
+[9:00:00 AM] GET /api/v1/admin/supplier-accounts/665f00000000000000000fff 404 1.353ms
+[9:00:00 AM] GET /api/v1/admin/audit-logs 200 1.495ms
+[9:00:00 AM] GET /api/v1/admin/audit-logs 200 0.788ms
+[9:00:00 AM] GET /api/v1/admin/audit-logs/stats 200 1.417ms
+[9:00:00 AM] GET /api/v1/admin/audit-logs/stats 200 0.806ms
+[9:00:00 AM] GET /api/v1/admin/alarms 200 1.897ms
+[9:00:00 AM] GET /api/v1/admin/alarms 200 1.719ms
+[9:00:00 AM] GET /api/v1/admin/reports/dashboard-financials 200 9.031ms
+[9:00:00 AM] GET /api/v1/admin/reports/dashboard-financials 200 4.004ms
+[9:00:00 AM] GET /api/v1/admin/reports/maintenance-summary 200 3.608ms
+[9:00:00 AM] GET /api/v1/admin/reports/maintenance-summary 200 1.231ms
+[9:00:00 AM] GET /api/v1/admin/reports/rent-collection 200 4.563ms
+[9:00:00 AM] GET /api/v1/admin/reports/rent-collection 200 2.228ms
+[9:00:00 AM] GET /api/v1/admin/reports/expenses 200 2.205ms
+[9:00:00 AM] GET /api/v1/admin/reports/expenses 200 1.532ms
+[9:00:00 AM] GET /api/v1/admin/reports/occupancy-vacancy 200 3.276ms
+[9:00:00 AM] GET /api/v1/admin/reports/occupancy-vacancy 200 1.392ms
+[9:00:00 AM] GET /api/v1/admin/reports/maintenance-costs 200 2.837ms
+[9:00:00 AM] GET /api/v1/admin/reports/maintenance-costs 200 2.038ms
+[9:00:00 AM] GET /api/v1/admin/reports/tenant-history 400 2.311ms
+[9:00:00 AM] GET /api/v1/admin/reports/tenant-history 400 1.130ms
+[9:00:00 AM] GET /api/v1/admin/reports/tenant-statement 400 1.354ms
+[9:00:00 AM] GET /api/v1/admin/reports/tenant-statement 400 0.929ms
+[9:00:00 AM] GET /api/v1/admin/reports/account-statement 400 1.297ms
+[9:00:00 AM] GET /api/v1/admin/reports/account-statement 400 0.988ms
+[9:00:00 AM] GET /api/v1/admin/reports/monthly-income 200 3.565ms
+[9:00:00 AM] GET /api/v1/admin/reports/monthly-income 200 5.176ms
+[9:00:00 AM] GET /api/v1/admin/reports/overdue 200 2.106ms
+[9:00:00 AM] GET /api/v1/admin/reports/overdue 200 1.732ms
+[9:00:00 AM] GET /api/v1/admin/reports/outstanding 200 2.160ms
+[9:00:00 AM] GET /api/v1/admin/reports/outstanding 200 1.343ms
+[9:00:00 AM] GET /api/v1/admin/reports/occupancy 200 5.024ms
+[9:00:00 AM] GET /api/v1/admin/reports/occupancy 200 2.875ms
+[9:00:00 AM] GET /api/v1/admin/reports/lease-analytics 200 4.083ms
+[9:00:00 AM] GET /api/v1/admin/reports/lease-analytics 200 1.636ms
+[9:00:00 AM] GET /api/v1/admin/reports/expense-analysis 200 3.436ms
+[9:00:00 AM] GET /api/v1/admin/reports/expense-analysis 200 1.425ms
+[9:00:00 AM] GET /api/v1/admin/reports/building-performance 200 2.533ms
+[9:00:00 AM] GET /api/v1/admin/reports/building-performance 200 1.582ms
+[9:00:00 AM] GET /api/v1/admin/reports/stock-valuation 200 3.125ms
+[9:00:00 AM] GET /api/v1/admin/reports/stock-valuation 200 1.459ms
+[9:00:00 AM] GET /api/v1/admin/reports/utility-profit 200 6.949ms
+[9:00:00 AM] GET /api/v1/admin/reports/utility-profit 200 6.049ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/sms-delivery 200 4.817ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/sms-delivery 200 1.971ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/sms-failed 200 3.674ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/sms-failed 200 2.264ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/sms-by-building 200 1.832ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/sms-by-building 200 1.104ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/rent-reminder-effectiveness 200 3.387ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/rent-reminder-effectiveness 200 1.151ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/sms-export 200 1.347ms
+[9:00:00 AM] GET /api/v1/admin/reports/communication/sms-export 200 0.799ms
+[9:00:00 AM] GET /api/v1/admin/automation/jobs 200 1.343ms
+[9:00:00 AM] GET /api/v1/admin/automation/jobs 200 0.831ms
+[9:00:00 AM] GET /api/v1/admin/sales/listings 403 0.872ms
+[9:00:00 AM] GET /api/v1/admin/sales/listings 403 0.773ms
+[9:00:00 AM] GET /api/v1/admin/sales/listings/665f00000000000000000fff 403 1.765ms
+[9:00:00 AM] GET /api/v1/admin/sales/listings/665f00000000000000000fff 403 0.762ms
+[9:00:00 AM] GET /api/v1/admin/sales/deals 403 1.025ms
+[9:00:00 AM] GET /api/v1/admin/sales/deals 403 0.978ms
+[9:00:00 AM] GET /api/v1/admin/sales/deals/665f00000000000000000fff 403 0.805ms
+[9:00:00 AM] GET /api/v1/admin/sales/deals/665f00000000000000000fff 403 0.696ms
+[9:00:00 AM] GET /api/v1/admin/sales/title/deals/665f00000000000000000fff/double-sale 403 1.126ms
+[9:00:00 AM] GET /api/v1/admin/sales/title/deals/665f00000000000000000fff/double-sale 403 0.671ms
+[9:00:00 AM] GET /api/v1/admin/sales/title/holds 403 0.854ms
+[9:00:00 AM] GET /api/v1/admin/sales/title/holds 403 0.890ms
+[9:00:00 AM] GET /api/v1/admin/sales/title/holds/665f00000000000000000fff 403 0.826ms
+[9:00:00 AM] GET /api/v1/admin/sales/title/holds/665f00000000000000000fff 403 0.978ms
+[9:00:00 AM] GET /api/v1/admin/sales/title/holds/665f00000000000000000fff/print 403 0.922ms
+[9:00:00 AM] GET /api/v1/admin/sales/title/holds/665f00000000000000000fff/print 403 0.780ms
+[9:00:00 AM] GET /api/v1/admin/module-access 200 3.248ms
+ [32m✓[39m src/architecture/entitlement-change-append-only.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 5721[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 9 SW: EntitlementChange is append-only (ADR-043)[2m > [22mno file in src or scripts, tests included, updates, upserts or deletes it, or touches its collection raw [33m 2613[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 9 SW: EntitlementChange is append-only (ADR-043)[2m > [22mthe one writer only creates it (the rule is not vacuous) [33m 3100[2mms[22m[39m
+[9:00:00 AM] GET /api/v1/admin/module-access 200 1.155ms
+[9:00:00 AM] GET /api/v1/manager/dashboard 200 3.893ms
+[9:00:00 AM] GET /api/v1/manager/dashboard 200 2.167ms
+[9:00:00 AM] GET /api/v1/manager/communication 200 2.386ms
+[9:00:00 AM] GET /api/v1/manager/communication 200 1.323ms
+[9:00:00 AM] GET /api/v1/manager/financials 200 4.945ms
+[9:00:00 AM] GET /api/v1/manager/financials 200 2.844ms
+[9:00:00 AM] GET /api/v1/manager/users 200 1.377ms
+[9:00:00 AM] GET /api/v1/manager/users 200 1.049ms
+[9:00:00 AM] GET /api/v1/manager/users/665f00000000000000000fff 404 1.221ms
+[9:00:00 AM] GET /api/v1/manager/users/665f00000000000000000fff 404 0.919ms
+[9:00:00 AM] GET /api/v1/manager/units/665f0000000000000000d001/leases 200 1.035ms
+[9:00:00 AM] GET /api/v1/manager/units/665f0000000000000000d001/leases 200 0.903ms
+[9:00:00 AM] GET /api/v1/manager/units/665f0000000000000000d001/ownerships 200 1.022ms
+[9:00:00 AM] GET /api/v1/manager/units/665f0000000000000000d001/ownerships 200 0.936ms
+[9:00:00 AM] GET /api/v1/manager/units/665f0000000000000000d001/assignment 200 4.972ms
+[9:00:00 AM] GET /api/v1/manager/units/665f0000000000000000d001/assignment 200 2.118ms
+[9:00:00 AM] GET /api/v1/manager/units/665f0000000000000000d001/fee-settings 200 1.177ms
+[9:00:00 AM] GET /api/v1/manager/units/665f0000000000000000d001/fee-settings 200 1.017ms
+[9:00:00 AM] GET /api/v1/manager/unit-assignments 200 3.786ms
+[9:00:00 AM] GET /api/v1/manager/unit-assignments 200 2.486ms
+[9:00:00 AM] GET /api/v1/manager/owners 200 1.404ms
+[9:00:00 AM] GET /api/v1/manager/owners 200 1.526ms
+[9:00:00 AM] GET /api/v1/manager/owners/665f0000000000000000a0b1/ledger 200 2.234ms
+[9:00:00 AM] GET /api/v1/manager/owners/665f0000000000000000a0b1/ledger 200 1.930ms
+[9:00:00 AM] GET /api/v1/manager/owners/665f0000000000000000a0b1/summary 200 1.941ms
+[9:00:00 AM] GET /api/v1/manager/owners/665f0000000000000000a0b1/summary 200 1.208ms
+[9:00:00 AM] GET /api/v1/manager/owners/665f0000000000000000a0b1/units 200 4.345ms
+[9:00:00 AM] GET /api/v1/manager/owners/665f0000000000000000a0b1/units 200 1.275ms
+[9:00:00 AM] GET /api/v1/manager/owners/665f0000000000000000a0b1 200 1.431ms
+[9:00:00 AM] GET /api/v1/manager/owners/665f0000000000000000a0b1 200 1.368ms
+[9:00:00 AM] GET /api/v1/manager/tenants/665f0000000000000000e001/leases 200 1.815ms
+[9:00:00 AM] GET /api/v1/manager/tenants/665f0000000000000000e001/leases 200 1.216ms
+[9:00:00 AM] GET /api/v1/manager/leases/665f0000000000000000f001/lease-tenants 200 1.115ms
+[9:00:00 AM] GET /api/v1/manager/leases/665f0000000000000000f001/lease-tenants 200 1.200ms
+[9:00:00 AM] GET /api/v1/manager/leases/665f0000000000000000f001/schedules 200 2.004ms
+[9:00:00 AM] GET /api/v1/manager/leases/665f0000000000000000f001/schedules 200 1.704ms
+[9:00:00 AM] GET /api/v1/manager/leases/665f0000000000000000f001/documents 200 1.146ms
+[9:00:00 AM] GET /api/v1/manager/leases/665f0000000000000000f001/documents 200 1.052ms
+[9:00:00 AM] GET /api/v1/manager/leases 200 1.331ms
+[9:00:00 AM] GET /api/v1/manager/leases 200 1.153ms
+[9:00:00 AM] GET /api/v1/manager/leases/665f0000000000000000f001 200 1.307ms
+[9:00:00 AM] GET /api/v1/manager/leases/665f0000000000000000f001 200 5.817ms
+[9:00:00 AM] GET /api/v1/manager/sms/messages 200 1.188ms
+[9:00:00 AM] GET /api/v1/manager/sms/messages 200 1.079ms
+[9:00:00 AM] GET /api/v1/manager/sms/batches 200 1.142ms
+[9:00:00 AM] GET /api/v1/manager/sms/batches 200 0.865ms
+[9:00:00 AM] GET /api/v1/manager/sms/analytics 200 1.164ms
+[9:00:00 AM] GET /api/v1/manager/sms/analytics 200 1.019ms
+[9:00:00 AM] GET /api/v1/manager/sms/recipients 200 1.233ms
+[9:00:00 AM] GET /api/v1/manager/sms/recipients 200 7.333ms
+[9:00:00 AM] GET /api/v1/manager/buildings 200 1.456ms
+[9:00:00 AM] GET /api/v1/manager/buildings 200 1.912ms
+[9:00:00 AM] GET /api/v1/manager/buildings/665f0000000000000000b001/report 200 3.204ms
+[9:00:00 AM] GET /api/v1/manager/buildings/665f0000000000000000b001/report 200 4.099ms
+[9:00:00 AM] GET /api/v1/manager/buildings/665f0000000000000000b001/location 200 0.991ms
+[9:00:00 AM] GET /api/v1/manager/buildings/665f0000000000000000b001/location 200 0.989ms
+[9:00:00 AM] GET /api/v1/manager/buildings/665f0000000000000000b001 200 1.546ms
+[9:00:00 AM] GET /api/v1/manager/buildings/665f0000000000000000b001 200 1.350ms
+[9:00:00 AM] GET /api/v1/manager/expenses/categories 200 2.791ms
+[9:00:00 AM] GET /api/v1/manager/expenses/categories 200 1.380ms
+[9:00:00 AM] GET /api/v1/manager/expenses/categories/665f00000000000000000fff 404 0.892ms
+[9:00:00 AM] GET /api/v1/manager/expenses/categories/665f00000000000000000fff 404 0.753ms
+[9:00:00 AM] GET /api/v1/manager/expenses/summary-by-category 200 1.047ms
+[9:00:00 AM] GET /api/v1/manager/expenses/summary-by-category 200 0.888ms
+[9:00:00 AM] GET /api/v1/manager/expenses 200 1.858ms
+[9:00:00 AM] GET /api/v1/manager/expenses 200 0.916ms
+[9:00:00 AM] GET /api/v1/manager/expenses/665f00000000000000000fff 404 1.013ms
+[9:00:00 AM] GET /api/v1/manager/expenses/665f00000000000000000fff 404 0.958ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/low-stock 200 0.900ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/low-stock 200 0.987ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/export 200 0.745ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/export 200 1.618ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items 200 1.180ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items 200 0.912ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/665f00000000000000000fff/usages 404 0.956ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/665f00000000000000000fff/usages 404 0.780ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/665f00000000000000000fff/history 404 0.847ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/665f00000000000000000fff/history 404 0.816ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/665f00000000000000000fff/batches 404 0.963ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/665f00000000000000000fff/batches 404 0.820ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/665f00000000000000000fff 404 1.407ms
+[9:00:00 AM] GET /api/v1/manager/inventory/items/665f00000000000000000fff 404 0.788ms
+[9:00:00 AM] GET /api/v1/manager/pos/tenant-units/665f0000000000000000e001 200 1.647ms
+[9:00:00 AM] GET /api/v1/manager/pos/tenant-units/665f0000000000000000e001 200 1.769ms
+[9:00:00 AM] GET /api/v1/manager/pos/ledger/665f0000000000000000e001 200 1.429ms
+[9:00:00 AM] GET /api/v1/manager/pos/ledger/665f0000000000000000e001 200 1.677ms
+[9:00:00 AM] GET /api/v1/manager/pos/ledger 200 1.331ms
+[9:00:00 AM] GET /api/v1/manager/pos/ledger 200 1.001ms
+[9:00:00 AM] GET /api/v1/manager/pos/products 200 1.230ms
+[9:00:00 AM] GET /api/v1/manager/pos/products 200 1.050ms
+[9:00:00 AM] GET /api/v1/manager/pos/products/665f00000000000000000fff/batches 404 1.062ms
+[9:00:00 AM] GET /api/v1/manager/pos/products/665f00000000000000000fff/batches 404 0.832ms
+[9:00:00 AM] GET /api/v1/manager/pos/products/665f00000000000000000fff/history 404 17.005ms
+[9:00:00 AM] GET /api/v1/manager/pos/products/665f00000000000000000fff/history 404 0.845ms
+[9:00:00 AM] GET /api/v1/manager/pos/products/665f00000000000000000fff 404 1.136ms
+[9:00:00 AM] GET /api/v1/manager/pos/products/665f00000000000000000fff 404 0.910ms
+[9:00:00 AM] GET /api/v1/manager/pos/catalog 200 0.909ms
+[9:00:00 AM] GET /api/v1/manager/pos/catalog 200 0.768ms
+[9:00:00 AM] GET /api/v1/manager/pos/sales 200 1.133ms
+[9:00:00 AM] GET /api/v1/manager/pos/sales 200 0.958ms
+[9:00:00 AM] GET /api/v1/manager/pos/sales/665f00000000000000000fff 404 1.037ms
+[9:00:00 AM] GET /api/v1/manager/pos/sales/665f00000000000000000fff 404 1.050ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-payments 200 1.382ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-payments 200 1.147ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/kpis 200 1.143ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/kpis 200 0.840ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/bulk-generate/preview 400 1.171ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/bulk-generate/preview 400 0.983ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices 200 1.089ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices 200 0.951ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/665f00000000000000001001 200 1.254ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/665f00000000000000001001 200 1.074ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching invoice reminder context:[0m
+[31mTypeError: Cannot read properties of undefined (reading 'toLocaleDateString')
+    at formatDate (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:114:12)
+    at formatPeriodLabel (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:175:13)
+    at buildReminderVars (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:202:18)
+    at getInvoiceReminderContext (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:319:16)
+    at getInvoiceReminderContextHandler (C:\dev\w-stf\apps\api\src\controller\admin\financial\InvoiceController.ts:1161:21)[0m
+
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/665f00000000000000001001/reminder-context 500 3.299ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[90m[09:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching invoice reminder context:[0m
+[31mTypeError: Cannot read properties of undefined (reading 'toLocaleDateString')
+    at formatDate (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:114:12)
+    at formatPeriodLabel (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:175:13)
+    at buildReminderVars (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:202:18)
+    at getInvoiceReminderContext (C:\dev\w-stf\apps\api\src\services\financial\invoice-reminder.service.ts:319:16)
+    at getInvoiceReminderContextHandler (C:\dev\w-stf\apps\api\src\controller\admin\financial\InvoiceController.ts:1161:21)[0m
+
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/665f00000000000000001001/reminder-context 500 3.174ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/665f00000000000000001001/waafi-status/665f00000000000000000fff 404 1.095ms
+[9:00:00 AM] GET /api/v1/manager/financial/invoices/665f00000000000000001001/waafi-status/665f00000000000000000fff 404 0.884ms
+[9:00:00 AM] GET /api/v1/manager/financial/waafipay/availability 200 1.163ms
+[9:00:00 AM] GET /api/v1/manager/financial/waafipay/availability 200 0.780ms
+[9:00:00 AM] GET /api/v1/manager/financial/payments 200 1.472ms
+[9:00:00 AM] GET /api/v1/manager/financial/payments 200 1.132ms
+[9:00:00 AM] GET /api/v1/manager/financial/payments/665f00000000000000000fff 404 0.985ms
+[9:00:00 AM] GET /api/v1/manager/financial/payments/665f00000000000000000fff 404 0.783ms
+[9:00:00 AM] GET /api/v1/manager/financial/payments/665f00000000000000000fff/receipt-context 404 0.985ms
+[9:00:00 AM] GET /api/v1/manager/financial/payments/665f00000000000000000fff/receipt-context 404 0.863ms
+[9:00:00 AM] GET /api/v1/manager/financial/tenants/665f0000000000000000e001/payment-context 200 4.085ms
+[9:00:00 AM] GET /api/v1/manager/financial/tenants/665f0000000000000000e001/payment-context 200 5.824ms
+[9:00:00 AM] GET /api/v1/manager/financial/utility-charges/units 200 19.854ms
+[9:00:00 AM] GET /api/v1/manager/financial/utility-charges/units 200 1.506ms
+[9:00:00 AM] GET /api/v1/manager/financial/utility-charges/report 400 1.208ms
+[9:00:00 AM] GET /api/v1/manager/financial/utility-charges/report 400 0.943ms
+[9:00:00 AM] GET /api/v1/manager/financial/utility-charges 200 1.246ms
+[9:00:00 AM] GET /api/v1/manager/financial/utility-charges 200 0.980ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/kpis 200 1.019ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/kpis 200 0.917ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/draft 400 1.212ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/draft 400 0.965ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/generate/preview 400 1.351ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/generate/preview 400 1.016ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices 200 1.249ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices 200 1.863ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/665f00000000000000000fff 404 1.864ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/665f00000000000000000fff 404 9.648ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/665f00000000000000000fff/message-context 404 1.018ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoices/665f00000000000000000fff/message-context 404 0.932ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoice-payments 200 1.229ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoice-payments 200 0.988ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoice-payments/665f00000000000000000fff 404 1.567ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoice-payments/665f00000000000000000fff 404 1.091ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoice-payments/665f00000000000000000fff/message-context 404 1.036ms
+[9:00:00 AM] GET /api/v1/manager/financial/owner-invoice-payments/665f00000000000000000fff/message-context 404 0.871ms
+[9:00:00 AM] GET /api/v1/manager/reports/dashboard-financials 200 3.855ms
+[9:00:00 AM] GET /api/v1/manager/reports/dashboard-financials 200 3.452ms
+[9:00:00 AM] GET /api/v1/manager/reports/maintenance-summary 200 1.321ms
+[9:00:00 AM] GET /api/v1/manager/reports/maintenance-summary 200 1.001ms
+[9:00:00 AM] GET /api/v1/manager/reports/rent-collection 200 2.374ms
+[9:00:00 AM] GET /api/v1/manager/reports/rent-collection 200 1.867ms
+[9:00:00 AM] GET /api/v1/manager/reports/expenses 200 1.200ms
+[9:00:00 AM] GET /api/v1/manager/reports/expenses 200 1.073ms
+[9:00:00 AM] GET /api/v1/manager/reports/occupancy-vacancy 200 9.031ms
+[9:00:00 AM] GET /api/v1/manager/reports/occupancy-vacancy 200 12.783ms
+[9:00:00 AM] GET /api/v1/manager/reports/maintenance-costs 200 1.473ms
+[9:00:00 AM] GET /api/v1/manager/reports/maintenance-costs 200 2.263ms
+[9:00:00 AM] GET /api/v1/manager/reports/tenant-history 400 1.262ms
+[9:00:00 AM] GET /api/v1/manager/reports/tenant-history 400 0.846ms
+[9:00:00 AM] GET /api/v1/manager/reports/tenant-statement 400 1.164ms
+[9:00:00 AM] GET /api/v1/manager/reports/tenant-statement 400 0.939ms
+[9:00:00 AM] GET /api/v1/manager/reports/account-statement 400 1.006ms
+[9:00:00 AM] GET /api/v1/manager/reports/account-statement 400 0.950ms
+[9:00:00 AM] GET /api/v1/manager/reports/monthly-income 200 2.669ms
+[9:00:00 AM] GET /api/v1/manager/reports/monthly-income 200 2.429ms
+[9:00:00 AM] GET /api/v1/manager/reports/overdue 200 1.296ms
+[9:00:00 AM] GET /api/v1/manager/reports/overdue 200 1.234ms
+[9:00:00 AM] GET /api/v1/manager/reports/outstanding 200 1.289ms
+[9:00:00 AM] GET /api/v1/manager/reports/outstanding 200 0.999ms
+[9:00:00 AM] GET /api/v1/manager/reports/occupancy 200 2.069ms
+[9:00:00 AM] GET /api/v1/manager/reports/occupancy 200 2.710ms
+[9:00:00 AM] GET /api/v1/manager/reports/lease-analytics 200 1.226ms
+[9:00:00 AM] GET /api/v1/manager/reports/lease-analytics 200 1.142ms
+[9:00:00 AM] GET /api/v1/manager/reports/expense-analysis 200 1.373ms
+[9:00:00 AM] GET /api/v1/manager/reports/expense-analysis 200 1.166ms
+[9:00:00 AM] GET /api/v1/manager/reports/building-performance 200 2.103ms
+[9:00:00 AM] GET /api/v1/manager/reports/building-performance 200 1.678ms
+[9:00:00 AM] GET /api/v1/manager/reports/stock-valuation 200 1.183ms
+[9:00:00 AM] GET /api/v1/manager/reports/stock-valuation 200 1.024ms
+[9:00:00 AM] GET /api/v1/manager/reports/utility-profit 200 5.304ms
+[9:00:00 AM] GET /api/v1/manager/reports/utility-profit 200 5.964ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/sms-delivery 200 1.649ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/sms-delivery 200 1.490ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/sms-failed 200 1.274ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/sms-failed 200 1.053ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/sms-by-building 200 1.475ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/sms-by-building 200 1.184ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/rent-reminder-effectiveness 200 1.262ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/rent-reminder-effectiveness 200 0.883ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/sms-export 200 0.875ms
+[9:00:00 AM] GET /api/v1/manager/reports/communication/sms-export 200 0.681ms
+[9:00:00 AM] GET /api/v1/tenant/dashboard 200 1.926ms
+[9:00:00 AM] GET /api/v1/tenant/dashboard 200 1.287ms
+[9:00:00 AM] GET /api/v1/tenant/leases 200 1.278ms
+[9:00:00 AM] GET /api/v1/tenant/leases 200 0.875ms
+[9:00:00 AM] GET /api/v1/tenant/leases/665f0000000000000000f001 200 1.764ms
+[9:00:00 AM] GET /api/v1/tenant/leases/665f0000000000000000f001 200 1.020ms
+[9:00:00 AM] GET /api/v1/tenant/leases/665f0000000000000000f001/schedules 200 1.873ms
+[9:00:00 AM] GET /api/v1/tenant/leases/665f0000000000000000f001/schedules 200 1.591ms
+[9:00:00 AM] GET /api/v1/tenant/leases/665f0000000000000000f001/payments 200 1.263ms
+[9:00:00 AM] GET /api/v1/tenant/leases/665f0000000000000000f001/payments 200 0.978ms
+[9:00:00 AM] GET /api/v1/tenant/maintenance-requests 200 1.232ms
+[9:00:00 AM] GET /api/v1/tenant/maintenance-requests 200 0.847ms
+[9:00:00 AM] GET /api/v1/tenant/utility-bills 200 1.117ms
+[9:00:00 AM] GET /api/v1/tenant/utility-bills 200 0.775ms
+[9:00:00 AM] GET /api/v1/tenant/utility-bills/665f00000000000000000fff 404 1.074ms
+[9:00:00 AM] GET /api/v1/tenant/utility-bills/665f00000000000000000fff 404 0.782ms
+[9:00:00 AM] GET /api/v1/tenant/invoices 200 2.474ms
+[9:00:00 AM] GET /api/v1/tenant/invoices 200 0.951ms
+[9:00:00 AM] GET /api/v1/tenant/payments 200 1.437ms
+[9:00:00 AM] GET /api/v1/tenant/payments 200 0.820ms
+[9:00:00 AM] GET /api/v1/tenant/invoices/665f00000000000000001001 200 1.886ms
+[9:00:00 AM] GET /api/v1/tenant/invoices/665f00000000000000001001 200 1.058ms
+[9:00:00 AM] GET /api/v1/tenant/invoices/665f00000000000000001001/waafi-status/665f00000000000000000fff 404 1.085ms
+[9:00:00 AM] GET /api/v1/tenant/invoices/665f00000000000000001001/waafi-status/665f00000000000000000fff 404 0.842ms
+[9:00:00 AM] GET /api/v1/property-owner/dashboard 200 3.232ms
+[9:00:00 AM] GET /api/v1/property-owner/dashboard 200 1.964ms
+[9:00:00 AM] GET /api/v1/property-owner/financials 200 2.702ms
+[9:00:00 AM] GET /api/v1/property-owner/financials 200 1.530ms
+[9:00:00 AM] GET /api/v1/property-owner/units 200 1.362ms
+[9:00:00 AM] GET /api/v1/property-owner/units 200 1.341ms
+[9:00:00 AM] GET /api/v1/property-owner/units/665f0000000000000000d001 200 9.674ms
+[9:00:00 AM] GET /api/v1/property-owner/units/665f0000000000000000d001 200 0.993ms
+[9:00:00 AM] GET /api/v1/property-owner/maintenance-requests 200 2.109ms
+[9:00:00 AM] GET /api/v1/property-owner/maintenance-requests 200 0.843ms
+[9:00:00 AM] GET /api/v1/property-owner/maintenance-requests/665f00000000000000000fff 404 1.207ms
+[9:00:00 AM] GET /api/v1/property-owner/maintenance-requests/665f00000000000000000fff 404 0.904ms
+[9:00:00 AM] GET /api/v1/property-owner/owner-invoices 200 1.437ms
+[9:00:00 AM] GET /api/v1/property-owner/owner-invoices 200 0.928ms
+[9:00:00 AM] GET /api/v1/property-owner/owner-invoices/665f00000000000000000fff 404 1.268ms
+[9:00:00 AM] GET /api/v1/property-owner/owner-invoices/665f00000000000000000fff 404 0.755ms
+[9:00:00 AM] GET /api/v1/property-owner/owner-invoice-payments 200 21.640ms
+[9:00:00 AM] GET /api/v1/property-owner/owner-invoice-payments 200 0.751ms
+[9:00:00 AM] GET /api/v1/property-owner/owner-invoice-payments/665f00000000000000000fff 404 0.864ms
+[9:00:00 AM] GET /api/v1/property-owner/owner-invoice-payments/665f00000000000000000fff 404 0.667ms
+[9:00:00 AM] GET /api/v1/property-owner/pdf-context 200 1.130ms
+[9:00:00 AM] GET /api/v1/property-owner/pdf-context 200 0.848ms
+[9:00:00 AM] GET /api/v1/utility/my-companies 200 1.476ms
+[9:00:00 AM] GET /api/v1/utility/my-companies 200 0.830ms
+[9:00:00 AM] GET /api/v1/utility/dashboard 403 1.699ms
+[9:00:00 AM] GET /api/v1/utility/dashboard 403 1.285ms
+[9:00:00 AM] GET /api/v1/utility/settings 403 1.014ms
+[9:00:00 AM] GET /api/v1/utility/settings 403 0.649ms
+[9:00:00 AM] GET /api/v1/utility/settings/email 403 1.356ms
+[9:00:00 AM] GET /api/v1/utility/settings/email 403 0.621ms
+[9:00:00 AM] GET /api/v1/utility/settings/sms 403 2.532ms
+[9:00:00 AM] GET /api/v1/utility/settings/sms 403 0.755ms
+[9:00:00 AM] GET /api/v1/utility/settings/whatsapp 403 1.050ms
+[9:00:00 AM] GET /api/v1/utility/settings/whatsapp 403 0.614ms
+[9:00:00 AM] GET /api/v1/utility/settings/pdf 403 1.026ms
+[9:00:00 AM] GET /api/v1/utility/settings/pdf 403 0.756ms
+[9:00:00 AM] GET /api/v1/utility/settings/pdf/context 403 0.948ms
+[9:00:00 AM] GET /api/v1/utility/settings/pdf/context 403 0.781ms
+[9:00:00 AM] GET /api/v1/utility/property/buildings 403 1.118ms
+[9:00:00 AM] GET /api/v1/utility/property/buildings 403 0.718ms
+[9:00:00 AM] GET /api/v1/utility/occupied-units 403 1.066ms
+[9:00:00 AM] GET /api/v1/utility/occupied-units 403 0.698ms
+[9:00:00 AM] GET /api/v1/utility/units/665f0000000000000000d001/pending-bills 403 1.176ms
+[9:00:00 AM] GET /api/v1/utility/units/665f0000000000000000d001/pending-bills 403 0.866ms
+[9:00:00 AM] GET /api/v1/utility/units/665f0000000000000000d001/statement-reminder-context 403 1.251ms
+[9:00:00 AM] GET /api/v1/utility/units/665f0000000000000000d001/statement-reminder-context 403 0.952ms
+[9:00:00 AM] GET /api/v1/utility/units/665f0000000000000000d001/billing-context 403 1.263ms
+[9:00:00 AM] GET /api/v1/utility/units/665f0000000000000000d001/billing-context 403 0.864ms
+[9:00:00 AM] GET /api/v1/utility/bills 403 1.230ms
+[9:00:00 AM] GET /api/v1/utility/bills 403 0.789ms
+[9:00:00 AM] GET /api/v1/utility/bills/665f00000000000000000fff 403 1.317ms
+[9:00:00 AM] GET /api/v1/utility/bills/665f00000000000000000fff 403 0.793ms
+[9:00:00 AM] GET /api/v1/utility/bills/665f00000000000000000fff/send-context 403 1.352ms
+[9:00:00 AM] GET /api/v1/utility/bills/665f00000000000000000fff/send-context 403 1.310ms
+[9:00:00 AM] GET /api/v1/utility/bills/665f00000000000000000fff/reminder-context 403 1.166ms
+[9:00:00 AM] GET /api/v1/utility/bills/665f00000000000000000fff/reminder-context 403 0.806ms
+[90mstdout[2m | src/gateway/gateway-read-sweep.test.ts[2m > [22m[2mP2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22m[2mevery GET registration: same status, headers and body bytes on both arms
+[22m[39m[gateway sweep] 377 GET registrations; statuses {"200":248,"400":17,"401":1,"403":40,"404":67,"500":2,"501":2}; differing 0
+
+ [32m✓[39m src/gateway/gateway-read-sweep.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 18805[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-03 gateway shell: every read route answers byte-identically through the gateway[2m > [22mevery GET registration: same status, headers and body bytes on both arms [33m 6120[2mms[22m[39m
+ [32m✓[39m src/architecture/detached-promises.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 59333[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mpasses on today's repository [33m 11868[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on `void f()` in a money service [33m 4222[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on a bare call of an async function that is not awaited: declared in the file, or imported by name [33m 13981[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on a promise left with only a `.catch`, on an unawaited Prisma write, and on an async listener [33m 11625[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on one more of a kind that is already listed (the count is the limit) [33m 3707[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mpasses what is awaited, returned, or collected [33m 3595[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on a stale entry: the listed site is gone [33m 3149[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mfails on an entry with no basis, and on an entry listed twice [33m 3629[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 19: a detached promise is on the shrink-only list, or the build fails[2m > [22mlists exactly the 40 sites in 30 entries; two write money: the books catch-up, and the cron tick that is not running [33m 3542[2mms[22m[39m
+ [32m✓[39m src/architecture/user-email-write-sites.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 13440[2mms[22m[39m
+   [33m[2m✓[22m[39m and the count itself[2m > [22mevery site that can write a login address is on the list, with a reason [33m 5269[2mms[22m[39m
+   [33m[2m✓[22m[39m and the count itself[2m > [22mthe list may only shrink: nothing on it is already gone [33m 4121[2mms[22m[39m
+   [33m[2m✓[22m[39m and the count itself[2m > [22mNEITHER ROUTE THE OWNER'S ITEM WAS ABOUT CAN WRITE ONE ANY MORE [33m 3986[2mms[22m[39m
+ [32m✓[39m src/architecture/layer-rule.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 13151[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22mholds on the real files [33m 2151[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: domain imports NestJS [33m 1450[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: domain imports Express [33m 1223[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: domain imports http [33m 1492[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: application imports Prisma [33m 1462[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: application imports infrastructure [33m 1373[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: presentation imports infrastructure [33m 1306[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: presentation imports @prisma/client [33m 1394[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-057 dependency rule in layered NestJS modules[2m > [22ma plant reddens it: presentation reaches the Prisma client through a util [33m 1290[2mms[22m[39m
+ [32m✓[39m src/architecture/composition-root.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 10959[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 9 GU: the composition root wires, and is never a hop (F-2, A8)[2m > [22mpasses on today's repository [33m 10910[2mms[22m[39m
+ [32m✓[39m src/architecture/occupancy-boundary.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 4082[2mms[22m[39m
+   [33m[2m✓[22m[39m ADR-005: no Module other than pm reads occupancy through core (brief 8 F)[2m > [22mpasses on today's repository [33m 4019[2mms[22m[39m
+ [32m✓[39m src/architecture/unit-building-assertion.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 8543[2mms[22m[39m
+   [33m[2m✓[22m[39m R10-R13: a Unit's Building is never asserted present outside unit-place.ts (ADR-028)[2m > [22mno file in src, tests included, uses building!, buildingId! or a NonNullable Building cast [33m 4158[2mms[22m[39m
+   [33m[2m✓[22m[39m R10-R13: a Unit's Building is never asserted present outside unit-place.ts (ADR-028)[2m > [22mthe helper the rule points at exists (the rule is not vacuous) [33m 4378[2mms[22m[39m
+ [32m✓[39m src/architecture/architecture-negative.test.ts [2m([22m[2m71 tests[22m[2m)[22m[33m 3757[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 8 F: sales cannot read pm, and pm cannot read sales (ADR-041(c)), on the real models and files[2m > [22mcode: the real listing service importing pm's tenancy reader fails, sales -> pm [33m 2219[2mms[22m[39m
+ [32m✓[39m src/architecture/brief9-gu-kernel.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1003[2mms[22m[39m
+   [33m[2m✓[22m[39m J-3: no dynamic Prisma delegate in a kernel file[2m > [22mpasses on today's repository [33m 799[2mms[22m[39m
+ [32m✓[39m src/architecture/money-writers.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1676[2mms[22m[39m
+   [33m[2m✓[22m[39m control 1: the association's money has one writer, and now it is enforced[2m > [22mFAILS the same way for every one of the association's money models, not just the levy [33m 302[2mms[22m[39m
+ [32m✓[39m src/architecture/brief11-s5-kernel.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1137[2mms[22m[39m
+   [33m[2m✓[22m[39m D2 (ARCH-REVIEW-S5): J-3 widened to the reviewer's rewrites of d3b[2m > [22mstill passes: a record read by key, a bound record, Reflect.get on a non-Prisma use, and the same code in a pm file [33m 719[2mms[22m[39m
+ [32m✓[39m src/architecture/unmapped-files.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 578[2mms[22m[39m
+ [32m✓[39m src/services/hrm/advance-recovery-reaches-books.b23.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 343[2mms[22m[39m
+ [32m✓[39m src/services/hrm/advance-cancel-reaches-books.b23.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 209[2mms[22m[39m
+[90mstdout[2m | src/architecture/architecture.test.ts[2m > [22m[2mcode dependencies between areas[2m > [22m[2mchecks most production files; the rest are composition roots or not yet mapped
+[22m[39m[architecture] files: 818, mapped: 653 {"assoc":32,"billing":32,"books":56,"core":111,"hr":15,"platform":122,"pm":139,"sales":32,"shop":15,"stock":25,"utility":32,"kernel":42}, unmapped: 165 (composition roots: 97, not yet mapped: 68)
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary line paid (was event-postings.service.ts:193)[2m > [22m[2mends PAID with the paid date and account, in the same transaction as its Journal Entry
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary line paid (was event-postings.service.ts:193)[2m > [22m[2ma failed posting leaves the line PROCESSED and the cash untouched
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary advances recovered in payroll (was event-postings.service.ts:247)[2m > [22m[2mevery outstanding lump-sum advance ends REPAID with 0 remaining; others are untouched; one entry for the sum
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary advances recovered in payroll (was event-postings.service.ts:247)[2m > [22m[2mevery outstanding lump-sum advance ends REPAID with 0 remaining; others are untouched; one entry for the sum
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary advances recovered in payroll (was event-postings.service.ts:247)[2m > [22m[2ma failed posting leaves every advance as it was
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary advances recovered in payroll (was event-postings.service.ts:247)[2m > [22m[2ma failed posting leaves every advance as it was
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary advance cancelled (was event-postings.service.ts:333)[2m > [22m[2mends CANCELLED and deleted, the unrecovered paid part back in cash, in one transaction with its entry
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary advance cancelled (was event-postings.service.ts:333)[2m > [22m[2mends CANCELLED and deleted, the unrecovered paid part back in cash, in one transaction with its entry
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary advance cancelled (was event-postings.service.ts:333)[2m > [22m[2ma failed posting leaves the advance APPROVED and the cash where it was
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+[90mstderr[2m | src/services/hrm/payroll-money.service.test.ts[2m > [22m[2msalary advance cancelled (was event-postings.service.ts:333)[2m > [22m[2ma failed posting leaves the advance APPROVED and the cash where it was
+[22m[39m[21:08:32] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu
+
+ [32m✓[39m src/services/hrm/payroll-money.service.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 138[2mms[22m[39m
+ [32m✓[39m src/architecture/architecture.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 682[2mms[22m[39m
+   [33m[2m✓[22m[39m brief 8 B: assoc code on disk reads only core and platform[2m > [22mevery model they touch and every file they import is assoc, core, platform, books or kernel (integration: ADR-041(c), ADR-009 levies post through books; the kernel split: every area reads the kernel) [33m 551[2mms[22m[39m
+ [32m✓[39m scripts/postgres-boot/ported-claims.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/controller/admin/hrm/payroll-not-deletable.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/areas/platform/access/pm-write-gate.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/architecture/brief17-p21-slice7.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m24 passed[39m[22m[90m (24)[39m
+[2m      Tests [22m [1m[32m276 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (277)[39m
+[2m   Start at [22m 00:06:47
+[2m   Duration [22m 108.73s[2m (transform 22.58s, setup 709ms, collect 69.90s, tests 228.28s, environment 13ms, prepare 10.00s)[22m
+
+JSON report written to C:/dev/w-stf/docs/docs/findings/P2-17-staff/gates/port-after-main/targeted.vitest.json

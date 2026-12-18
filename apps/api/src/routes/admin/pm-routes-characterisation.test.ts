@@ -88,6 +88,7 @@ import {
   TENANT_IMPORT_ROUTES,
   TENANTS_ROUTES,
 } from "@/areas/pm/tenants/presentation/tenants.routes";
+import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "@/areas/hr/people/presentation/people.routes";
 import {
   INVENTORY_CATEGORIES_ROUTES,
   INVENTORY_CATEGORY_BY_ID_ROUTES,
@@ -262,6 +263,12 @@ const HANDED_OVER_TO_NEST = [
   `POST ${relative(TENANT_CREATE_USER_ROUTES.admin)}`,
   ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(TENANT_BY_ID_ROUTES.admin)}`),
   ...(["GET", "POST"] as const).map((v) => `${v} ${relative(TENANT_DOCUMENTS_ROUTES.admin)}`),
+  /* #214: HRM's designations and staff left too - every route of /hrm/designations and /hrm/staff (hr-people-handover.test.ts).
+     Their neighbours (allowances, deductions, salary structures, advances, payrolls, payslips) stay (money). */
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(DESIGNATIONS_ROUTE)}`),
+  ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(DESIGNATION_BY_ID_ROUTE)}`),
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(STAFF_ROUTE)}`),
+  ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(STAFF_BY_ID_ROUTE)}`),
   /* #207 (P3 M05): the seven ownership writes of the admin mount left too - POST /units/:unitId/ownerships, PUT and DELETE
      /ownerships/:ownershipId, PUT /units/:unitId/assignment and /fee-settings, the owner bootstrap and the bulk assignment
      (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts; the write comparator). The handover is not pm's (NOT_PM). */
