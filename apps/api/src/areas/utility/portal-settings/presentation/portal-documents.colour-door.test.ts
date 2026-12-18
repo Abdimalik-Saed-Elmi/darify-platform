@@ -10,7 +10,7 @@ import type { Response } from "express";
  * UtilityCompanyPdfSettings, which paint a service provider's bills. It carried a word-for-word copy
  * of the admin handler's loose shape check and measured nothing.
  *
- * The cases mirror src/controller/admin/setting/pdf-colour-door.test.ts, and EVERY "PLANTED" CASE
+ * The cases mirror src/areas/platform/company-settings/presentation/document-settings.colour-door.test.ts, and EVERY "PLANTED" CASE
  * WAS RUN AGAINST THE HANDLER AS IT STOOD BEFORE THAT CHANGE AND WAS RED.
  */
 const h = vi.hoisted(() => ({
@@ -21,13 +21,14 @@ vi.mock("@/lib/prisma", () => ({
   default: new Proxy({}, { get: (_t, p) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[p] }),
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
-// Who is asking is not what this file is about: the context is the service provider seeded below.
-vi.mock("@/controller/utility/utility.helpers", () => ({
-  resolveUtilityContext: async () => ({ utilityCompanyId: h.utilityCompanyId }),
-}));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { putUtilityPdfSettings } from "./UtilityPdfSettingsController";
+import type { PortalProvidersPort } from "../application/portal-settings";
+import { PrismaPortalDocuments } from "../infrastructure/prisma-portal-settings";
+import { PortalDocumentsController } from "./portal-documents.controller";
+
+// Who is asking is not what this file is about: the context is the service provider seeded below.
+const providers = { context: async () => ({ ok: true, ctx: { utilityCompanyId: h.utilityCompanyId } }) } as unknown as PortalProvidersPort;
 
 const HEX_COLOUR_SENTENCE = "A color must be written as # and six characters, for example #1A2B3C.";
 
@@ -38,8 +39,8 @@ function put(body: Record<string, unknown>) {
     status(c: number) { status = c; return res; },
     json(b: unknown) { payload = b; return res; },
   };
-  const req = { user: { id: "u1" }, body, params: {}, query: {} };
-  return Promise.resolve(putUtilityPdfSettings(req as never, res as unknown as Response)).then(() => ({
+  const req = { user: { id: "u1" }, body, headers: {}, params: {}, query: {} };
+  return new PortalDocumentsController(providers, new PrismaPortalDocuments()).update(req as never, res as unknown as Response).then(() => ({
     status,
     body: payload as { success: boolean; error?: string; data?: { settings: Record<string, unknown>; effective: { brandColor: string; accentColor: string } } },
   }));

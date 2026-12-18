@@ -31,7 +31,8 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { updatePdfSettings } from "./PdfSettingsController";
+import { PrismaDocumentSettings } from "../infrastructure/prisma-company-settings-b";
+import { DocumentSettingsController } from "./document-settings.controller";
 
 const HEX_COLOUR_SENTENCE = "A color must be written as # and six characters, for example #1A2B3C.";
 let companyId: string;
@@ -44,7 +45,7 @@ function put(body: Record<string, unknown>) {
     json(b: unknown) { payload = b; return res; },
   };
   const req = { user: { id: "u1", companyId }, body, params: {}, query: {} };
-  return Promise.resolve(updatePdfSettings(req as unknown as Request, res as unknown as Response)).then(() => ({
+  return new DocumentSettingsController(new PrismaDocumentSettings()).update(req as unknown as Request, res as unknown as Response).then(() => ({
     status,
     body: payload as { success: boolean; error?: string; data?: { settings: Record<string, unknown>; effective: { brandColor: string; accentColor: string } } },
   }));

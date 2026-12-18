@@ -9,30 +9,6 @@ export type UtilityIntegrationContext = {
   isOwnCompanyUtility: boolean;
 };
 
-export type UtilityIntegrationMeta = {
-  useCompanyDefaults: boolean;
-  isOwnCompanyUtility: boolean;
-  isPersisted: boolean;
-  parentCompanyId: string;
-  parentCompanyName: string;
-  inheritedFrom: string | null;
-};
-
-export function utilityIntegrationMeta(
-  ctx: UtilityIntegrationContext,
-  isPersisted: boolean,
-): UtilityIntegrationMeta {
-  const isInternal = ctx.isOwnCompanyUtility;
-  return {
-    useCompanyDefaults: isInternal ? !isPersisted : false,
-    isOwnCompanyUtility: isInternal,
-    isPersisted,
-    parentCompanyId: ctx.parentCompanyId,
-    parentCompanyName: ctx.parentCompanyName,
-    inheritedFrom: !isInternal || isPersisted ? null : ctx.parentCompanyName,
-  };
-}
-
 export async function getUtilityIntegrationContext(
   utilityCompanyId: string,
 ): Promise<UtilityIntegrationContext | null> {
@@ -120,11 +96,11 @@ export async function resolveWhatsAppScopeForUtility(
   isOwnCompanyUtility = false,
 ): Promise<WhatsAppWebScope> {
   if (!isOwnCompanyUtility) {
-    return { type: "utility", utilityCompanyId };
+    return { type: "utility", utilityCompanyId, parentCompanyId };
   }
   const hasOverride = await hasUtilityWhatsAppOverride(utilityCompanyId);
   if (hasOverride) {
-    return { type: "utility", utilityCompanyId };
+    return { type: "utility", utilityCompanyId, parentCompanyId };
   }
   return { type: "company", companyId: parentCompanyId };
 }

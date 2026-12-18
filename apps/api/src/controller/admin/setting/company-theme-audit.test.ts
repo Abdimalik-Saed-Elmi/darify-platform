@@ -212,8 +212,8 @@ const COLOUR_SITES: Readonly<Record<string, string>> = {
     "READ - the company context the dashboard is served with (login and GET /auth/profile), through COMPANY_AUTH_SELECT and formatCompanyForClient. This is the one place the dashboard reads its own theme from.",
   "src/validation/global/CompanyValidation.ts":
     "A VALIDATOR, NOT A WRITER - the schema both platform routes parse with. It used to carry its own regex, which took three-digit hex and never lower-cased, so platform staff could register a client with #fff: it stored, the client's dashboard painted the default for ever, and their settings screen told THEM their colours 'are not written as a color'. That was queue item X. Since the owner's ruling of 19 November 2026, 06:30, section 4, both fields are colourField from src/areas/platform/company-colours.ts - the same door as the company's own setting: six digits, stored lower-cased, measured for contrast.",
-  "src/controller/admin/setting/PdfSettingsController.ts":
-    "NEITHER READS NOR SELECTS THEM: on this list only for the comment that records why. It used to fall back to these two when no PDF colour was set, and that went on 19 November 2026 because a document colour is painted on an invoice, including the amount-due line, while the dashboard pair is refused only on the screen. It then still SELECTED the two columns into a company object nothing read - harmless, and an invitation, since the next person wanting a brand colour here would have found the pair already in scope. The select is gone too.",
+  "src/areas/platform/company-settings/infrastructure/prisma-company-settings-b.ts":
+    "READ - the Company's profile answered after it uploads its logo (POST /admin/settings/company-profile/logo, on NestJS since #233): the same columns as GET /admin/settings/company-profile. The document settings in the same file do NOT ask for the two: their select is COMPANY_SELECT_FOR_PDF, held below.",
   "src/utils/pdf-settings.ts":
     "NEITHER READS NOR SELECTS THEM, and this was the dangerous half: on this list only for the two comments that record it. Both the form pre-fill and the resolved document context used to fall through to the dashboard pair, and the resolver is the one that paints the amount-due line; both now go to the baseline, the shared company select no longer asks for the columns at all, and the resolver has its own red test because the three pre-fill cases could not catch it. Kept named so a change to the pair's meaning is still known to reach what a company sends out.",
   "src/prisma/demo-company.ts":
@@ -272,20 +272,16 @@ describe("the company's two colours have one writer each, and no third", () => {
    * A reviewer predicted it; harness/plant.mjs put the line back and confirmed it: exit 1, a hole,
    * with the edit verified on disk.
    *
-   * The shared select is asserted BY VALUE, which no comment can satisfy. The controller's own
-   * duplicate is a source check, and THAT FILE IS CRLF, so the text is normalised before it is read -
-   * for the same reason the plant tool matches newlines agnostically.
+   * The shared select is asserted BY VALUE, which no comment can satisfy. The document form had a duplicate
+   * select of its own on Express; since #233 (NestJS) it uses the shared one, and that is a source check.
    */
   it("neither pdf select asks for the two columns", () => {
     for (const column of ["primaryColor", "secondaryColor"]) {
       expect(Object.keys(COMPANY_SELECT_FOR_PDF), `COMPANY_SELECT_FOR_PDF still asks for ${column}`).not.toContain(column);
     }
-    const controller = fs
-      .readFileSync(path.join(root, "src/controller/admin/setting/PdfSettingsController.ts"), "utf8")
-      .replace(/\r\n/g, "\n")
-      .replace(/^\s*\/\/.*$/gm, "");
-    expect(controller, "PdfSettingsController's own select asks for the dashboard pair again").not.toMatch(/primaryColor:\s*true/);
-    expect(controller).not.toMatch(/secondaryColor:\s*true/);
+    const adapter = fs.readFileSync(path.join(root, "src/areas/platform/company-settings/infrastructure/prisma-company-settings-b.ts"), "utf8").replace(/\r\n/g, "\n");
+    const documents = adapter.slice(adapter.indexOf("class PrismaDocumentSettings"), adapter.indexOf("class PrismaDemoMessages"));
+    expect(documents.match(/select: [\w{]+/g), "the document form asks for columns of its own again").toEqual(["select: COMPANY_SELECT_FOR_PDF"]);
   });
 });
 

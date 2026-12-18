@@ -5,11 +5,7 @@ import { smsSettingsPutSchema, smsSettingsSendTestSchema, smsSettingsTestSchema 
 import { dlrSecretToStore, dlrWebhookUrl, dlrWebhookUrlWithoutSecret, type SmsSettingsRow } from "../domain/company-settings";
 import { CREDENTIAL_CIPHER, SMS_PROVIDER, SMS_SETTINGS, type CredentialCipherPort, type SmsProviderPort, type SmsSettingsPort } from "../application/company-settings";
 import { SMS_SETTINGS_ROUTE, SMS_SETTINGS_SEND_TEST_ROUTE, SMS_SETTINGS_TEST_ROUTE } from "./company-settings.routes";
-
-/** The API's public address, for the delivery-report URL given to the SMS provider. */
-function publicWebhookBase(): string {
-  return process.env.API_PUBLIC_URL?.replace(/\/$/, "") || process.env.APP_URL?.replace(/\/$/, "") || "";
-}
+import { publicWebhookBase } from "./public-webhook-base";
 
 /**
  * A COMPANY'S SMS SETTINGS ON NESTJS (issue #221, P2-18), which SmsSettingsController.ts served on Express: each handler

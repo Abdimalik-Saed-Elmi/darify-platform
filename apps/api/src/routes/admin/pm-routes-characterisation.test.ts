@@ -89,7 +89,7 @@ import {
   TENANTS_ROUTES,
 } from "@/areas/pm/tenants/presentation/tenants.routes";
 import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "@/areas/hr/people/presentation/people.routes";
-import * as SETTINGS_A from "@/areas/platform/company-settings/presentation/company-settings.routes";
+import * as SETTINGS from "@/areas/platform/company-settings/presentation/company-settings.routes";
 import {
   INVENTORY_CATEGORIES_ROUTES,
   INVENTORY_CATEGORY_BY_ID_ROUTES,
@@ -283,20 +283,26 @@ const HANDED_OVER_TO_NEST = [
   `POST ${relative(OWNER_BULK_OWNERSHIPS_ROUTES.admin)}`,
   /* #221: the e-mail, e-mail template, SMS and WhatsApp settings left too (company-settings-a-handover.test.ts). The
      other /settings routers stay. */
-  ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS_A.EMAIL_SETTINGS_ROUTE)}`),
-  `POST ${relative(SETTINGS_A.EMAIL_SETTINGS_TEST_ROUTE)}`,
-  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(SETTINGS_A.EMAIL_TEMPLATES_ROUTE)}`),
-  `POST ${relative(SETTINGS_A.EMAIL_TEMPLATE_PREVIEW_ROUTE)}`,
-  ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(SETTINGS_A.EMAIL_TEMPLATE_BY_ID_ROUTE)}`),
-  `POST ${relative(SETTINGS_A.EMAIL_TEMPLATE_ACTIVATE_ROUTE)}`,
-  `POST ${relative(SETTINGS_A.EMAIL_TEMPLATE_RESTORE_ROUTE)}`,
-  ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS_A.SMS_SETTINGS_ROUTE)}`),
-  `POST ${relative(SETTINGS_A.SMS_SETTINGS_TEST_ROUTE)}`,
-  `POST ${relative(SETTINGS_A.SMS_SETTINGS_SEND_TEST_ROUTE)}`,
-  ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS_A.WHATSAPP_SETTINGS_ROUTE)}`),
-  `POST ${relative(SETTINGS_A.WHATSAPP_CONNECT_ROUTE)}`,
-  `POST ${relative(SETTINGS_A.WHATSAPP_DISCONNECT_ROUTE)}`,
-  `POST ${relative(SETTINGS_A.WHATSAPP_SEND_TEST_ROUTE)}`,
+  ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS.EMAIL_SETTINGS_ROUTE)}`),
+  `POST ${relative(SETTINGS.EMAIL_SETTINGS_TEST_ROUTE)}`,
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(SETTINGS.EMAIL_TEMPLATES_ROUTE)}`),
+  `POST ${relative(SETTINGS.EMAIL_TEMPLATE_PREVIEW_ROUTE)}`,
+  ...(["GET", "PUT", "DELETE"] as const).map((v) => `${v} ${relative(SETTINGS.EMAIL_TEMPLATE_BY_ID_ROUTE)}`),
+  `POST ${relative(SETTINGS.EMAIL_TEMPLATE_ACTIVATE_ROUTE)}`,
+  `POST ${relative(SETTINGS.EMAIL_TEMPLATE_RESTORE_ROUTE)}`,
+  ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS.SMS_SETTINGS_ROUTE)}`),
+  `POST ${relative(SETTINGS.SMS_SETTINGS_TEST_ROUTE)}`,
+  `POST ${relative(SETTINGS.SMS_SETTINGS_SEND_TEST_ROUTE)}`,
+  ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS.WHATSAPP_SETTINGS_ROUTE)}`),
+  `POST ${relative(SETTINGS.WHATSAPP_CONNECT_ROUTE)}`,
+  `POST ${relative(SETTINGS.WHATSAPP_DISCONNECT_ROUTE)}`,
+  `POST ${relative(SETTINGS.WHATSAPP_SEND_TEST_ROUTE)}`,
+  /* #233: the alert, document, job-demo and logo settings left too (company-settings-b-handover.test.ts). */
+  ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS.ALERT_SETTINGS_ROUTE)}`),
+  ...(["GET", "PUT"] as const).map((v) => `${v} ${relative(SETTINGS.DOCUMENT_SETTINGS_ROUTE)}`),
+  `GET ${relative(SETTINGS.DOCUMENT_CONTEXT_ROUTE)}`,
+  ...(["GET", "POST"] as const).map((v) => `${v} ${relative(SETTINGS.JOB_DEMO_ROUTE)}`),
+  `POST ${relative(SETTINGS.COMPANY_LOGO_ROUTE)}`,
 ];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };

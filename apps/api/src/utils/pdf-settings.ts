@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import { withAddedCompanyIdFrom } from "@/lib/added-company-id";
 import { decodeStoredUrl } from "@/lib/sanitize";
 import { withCacheBust } from "@/utils/cache-bust-url";
+import { DEFAULT_PDF_LOGO_HEIGHT, DEFAULT_PDF_LOGO_WIDTH, clampPdfLogoPx } from "@/areas/platform/document-look";
 
 /**
  * Default PDF settings used when a company has not yet customized its
@@ -9,19 +10,6 @@ import { withCacheBust } from "@/utils/cache-bust-url";
  */
 const DEFAULT_PDF_BRAND_COLOR = "#2563eb";
 const DEFAULT_PDF_ACCENT_COLOR = "#7c3aed";
-export const DEFAULT_PDF_LOGO_WIDTH = 56;
-export const DEFAULT_PDF_LOGO_HEIGHT = 56;
-export const MIN_PDF_LOGO_PX = 24;
-export const MAX_PDF_LOGO_PX = 180;
-
-export function clampPdfLogoPx(
-  value: unknown,
-  fallback: number = DEFAULT_PDF_LOGO_HEIGHT,
-): number {
-  const n = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(MAX_PDF_LOGO_PX, Math.max(MIN_PDF_LOGO_PX, Math.round(n)));
-}
 
 /**
  * Exported for one reason: so that a test can assert WHAT THIS DOES NOT ASK FOR.

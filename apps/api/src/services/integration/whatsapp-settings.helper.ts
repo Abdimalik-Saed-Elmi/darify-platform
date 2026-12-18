@@ -1,3 +1,4 @@
+import { withAddedCompanyId } from "@/lib/added-company-id";
 import prisma from "@/lib/prisma";
 import { getOrCreatePlatformIntegrationSettings } from "@/utils/platform-integration-settings";
 import {
@@ -31,8 +32,8 @@ export type WhatsAppSettingsPayload = {
   lastVerifiedAt?: string | null;
 };
 
-export function utilityScope(utilityCompanyId: string): WhatsAppWebScope {
-  return { type: "utility", utilityCompanyId };
+export function utilityScope(utilityCompanyId: string, parentCompanyId: string): WhatsAppWebScope {
+  return { type: "utility", utilityCompanyId, parentCompanyId };
 }
 
 export function buildWhatsAppHooks(scope: WhatsAppWebScope): WhatsAppWebHooks {
@@ -69,16 +70,20 @@ export function buildWhatsAppHooks(scope: WhatsAppWebScope): WhatsAppWebHooks {
       if (scope.type === "utility") {
         await prisma.utilityCompanyWhatsAppSettings.upsert({
           where: { utilityCompanyId: scope.utilityCompanyId },
-          create: {
-            utilityCompanyId: scope.utilityCompanyId,
-            connectionMode: "web",
-            enabled: true,
-            webStatus: "ready",
-            linkedPhone: phone,
-            linkedPushName: pushName ?? null,
-            webClientId: sessionKey,
-            lastConnectedAt: new Date(),
-          },
+          // ADR-054: on PostgreSQL the row names its Company, the Utility Company's parent.
+          create: withAddedCompanyId(
+            {
+              utilityCompanyId: scope.utilityCompanyId,
+              connectionMode: "web",
+              enabled: true,
+              webStatus: "ready",
+              linkedPhone: phone,
+              linkedPushName: pushName ?? null,
+              webClientId: sessionKey,
+              lastConnectedAt: new Date(),
+            },
+            scope.parentCompanyId,
+          ),
           update: {
             connectionMode: "web",
             enabled: true,
@@ -216,13 +221,17 @@ async function markWhatsAppInitializing(
   if (scope.type === "utility") {
     await prisma.utilityCompanyWhatsAppSettings.upsert({
       where: { utilityCompanyId: scope.utilityCompanyId },
-      create: {
-        utilityCompanyId: scope.utilityCompanyId,
-        connectionMode: "web",
-        enabled: false,
-        webStatus: "initializing",
-        webClientId: sessionKey,
-      },
+      // ADR-054: on PostgreSQL the row names its Company, the Utility Company's parent.
+      create: withAddedCompanyId(
+        {
+          utilityCompanyId: scope.utilityCompanyId,
+          connectionMode: "web",
+          enabled: false,
+          webStatus: "initializing",
+          webClientId: sessionKey,
+        },
+        scope.parentCompanyId,
+      ),
       update: {
         connectionMode: "web",
         webStatus: "initializing",

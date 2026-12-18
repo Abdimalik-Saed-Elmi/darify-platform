@@ -269,11 +269,11 @@ const SCENARIOS: Scenario[] = [
   admin("whatsapp send-test 200, logged SENT", "POST", `${S}/whatsapp/send-test`, { toPhone: PHONE, message: "Hello" }, { whatsapp: "ready", session: "ready" }),
   admin("whatsapp send-test 400, logged FAILED", "POST", `${S}/whatsapp/send-test`, { toPhone: PHONE, message: "REFUSED" }, { whatsapp: "ready", session: "ready" }),
   admin("whatsapp send-test 400, no linked phone, nothing logged", "POST", `${S}/whatsapp/send-test`, { toPhone: PHONE, message: "Hello" }),
-  // ---- the edges and the neighbours that stay on Express
+  // ---- the edges, and a neighbour (on Express until #233)
   { name: "preflight OPTIONS on the e-mail settings, allowed Origin", actor: null, method: "OPTIONS", path: `${S}/email`, headers: { origin: ORIGIN, "access-control-request-method": "PUT" } },
   { name: "sms get 401, no token", actor: null, method: "GET", path: `${S}/sms` },
   { name: "template delete 403, a manager", actor: "manager", method: "DELETE", path: `${TPL}/${T_OWN}` },
-  admin("neighbour: GET /settings/notifications stays on Express", "GET", `${S}/notifications`),
+  admin("neighbour: GET /settings/notifications", "GET", `${S}/notifications`),
 ];
 
 function request(s: Scenario): RawRequest {
@@ -566,11 +566,11 @@ describe("#221: every e-mail, template, SMS and WhatsApp settings route through 
     expect(rowsAfter("whatsapp send-test 400, logged FAILED").outboundMessage).toMatchObject([{ channel: "WHATSAPP", status: "FAILED", error: "The fake WhatsApp session refused this message" }]);
     expect(status("whatsapp send-test 400, no linked phone, nothing logged")).toBe(400);
     expect(rowsAfter("whatsapp send-test 400, no linked phone, nothing logged").outboundMessage).toHaveLength(0);
-    // the edges and the neighbour still on Express
+    // the edges and the neighbour
     expect(status("preflight OPTIONS on the e-mail settings, allowed Origin")).toBe(204);
     expect(status("sms get 401, no token")).toBe(401);
     expect(status("template delete 403, a manager")).toBe(403);
-    expect(status("neighbour: GET /settings/notifications stays on Express")).toBe(200);
+    expect(status("neighbour: GET /settings/notifications")).toBe(200);
   });
 });
 

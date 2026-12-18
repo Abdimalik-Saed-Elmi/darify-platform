@@ -654,6 +654,10 @@
     "src/gateway/company-settings-a-handover.test.ts": {
       "decision": "move",
       "reason": "Issue #221's proof for Company settings A - the fifteen no-money writes and the five reads of the e-mail, e-mail template, SMS and WhatsApp settings on the admin mount's /settings - now served by NestJS: the shape of hr-people-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/company-settings-a.json, recorded from the Express routes at the pinned ref (tag p2-pin/settings-a/2026-12-18) and never re-recorded after the deletion; secret fields are masked by rule. It carries what the write comparator cannot (every read, the writes whose stored credential has a random IV or whose secret is made, the WhatsApp rows that name the Company inside a string, the failed recovery after a failed connect). Its neighbours still on Express are the other /settings routers."
+    },
+    "src/gateway/company-settings-b-handover.test.ts": {
+      "decision": "move",
+      "reason": "Issue #233's proof for Company settings B and the utility portal's settings - sixteen writes and eleven reads on the admin mount's /settings (notifications, document look, job demo, logo) and on the utility mount (the provider list, the active provider and every /settings route) - now served by NestJS: the shape of company-settings-a-handover.test.ts. It reaches the module surface only through createLegacyExpressApp (each arm's fallback). Its reference is src/gateway/__recordings__/company-settings-b.json, recorded from the Express routes at the pinned ref (tag p2-pin/settings-b/2026-12-18) and never re-recorded after the deletion; secret fields are masked by rule. It carries what the write comparator cannot: every read, a stored credential or made secret, the logo's stored file, the WhatsApp rows that name the provider inside a string, and every request that names a provider by id. Its neighbours still on Express are the money settings routers and the portal's bills, Units and dashboard."
     }
   }
 }

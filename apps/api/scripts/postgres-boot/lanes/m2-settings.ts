@@ -7,15 +7,23 @@
  */
 import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
-import { requireWritableCompany } from "@/middlewares/company-access";
-import { checkRole } from "@/middlewares/roles";
 import { authorize } from "@/middlewares/auth";
 import { exportSystemConfig, getSystemHealth, getSystemSettings } from "@/controller/global/settings/SettingsController";
 import integrationSettingsRoutes from "@/routes/global/integrationSettingsRoutes";
 import emailTemplatesRoutes from "@/routes/global/email-templates.Routes";
-import { getUtilitySettings } from "@/controller/utility/UtilityPortalController";
-import utilitySettingsIntegrationRoutes from "@/routes/utility/settings-integration.Routes";
-import utilityPdfRoutes from "@/routes/utility/pdf.Routes";
+
+/**
+ * #233: the six utility/settings reads are served by NestJS (src/areas/utility/portal-settings, through
+ * src/routes/nest/ported-routes.ts); their Express routers (settings-integration.Routes.ts, pdf.Routes.ts) are deleted.
+ */
+export const ported = [
+  "GET /api/v1/utility/settings",
+  "GET /api/v1/utility/settings/email",
+  "GET /api/v1/utility/settings/sms",
+  "GET /api/v1/utility/settings/whatsapp",
+  "GET /api/v1/utility/settings/pdf",
+  "GET /api/v1/utility/settings/pdf/context",
+] as const;
 
 export function mount(app: Express): void {
   // ---- routes/global/index.ts: authenticate (harness), authorize(GLOBAL_ADMIN), then the mounts
@@ -33,13 +41,5 @@ export function mount(app: Express): void {
   global.use("/settings/email-templates", emailTemplatesRoutes);
   app.use("/api/v1/global", global);
 
-  // ---- routes/utility/index.ts:41-52, in that file's own order -------------------------------
-  const utility = Router();
-  utility.use(requireWritableCompany);
-  utility.use(checkRole([UserRole.UTILITY_ADMIN]));
-  utility.get("/settings", getUtilitySettings);
-  utility.use("/settings", utilitySettingsIntegrationRoutes);
-  utility.use("/settings/pdf", utilityPdfRoutes);
-  app.use("/api/v1/utility", utility);
-  return;
+  // #233: routes/utility/index.ts's /settings reads are served by NestJS; see `ported`.
 }

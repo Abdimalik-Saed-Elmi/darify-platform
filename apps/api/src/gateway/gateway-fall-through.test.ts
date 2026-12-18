@@ -549,9 +549,9 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   }, 120_000);
 
   // Re-aimed by #107 (B2/B3): the building cover upload is NestJS's now (building-pictures-handover.test.ts); again by
-  // #108 (C2/C3): the unit cover upload is NestJS's too (units-handover.test.ts). The fall-through multipart write is
-  // the company logo, POST /admin/settings/company-profile/logo, still Express's, behind the same multer
-  // (companyDocumentsUpload) and content check.
+  // #108 (C2/C3): the unit cover upload is NestJS's too (units-handover.test.ts); again by #233: the Company's own logo is
+  // NestJS's (company-settings-b-handover.test.ts). The fall-through multipart write is the logo platform staff upload, POST
+  // /global/company/upload/:id/logo, still Express's, behind the same multer (companyDocumentsUpload) and content check.
   it("multipart: an uploaded image reaches storage byte-identical on both arms", async () => {
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.createHash("sha512").update("gateway").digest(), Buffer.alloc(300 * 1024, 7)]);
     const boundary = "----gateway-fall-through-boundary";
@@ -563,8 +563,8 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     h.stored = [];
     const a = await identical({
       method: "POST",
-      path: "/api/v1/admin/settings/company-profile/logo",
-      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify(ADMIN) },
+      path: `/api/v1/global/company/upload/${C}/logo`,
+      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) },
       body: multipart,
     });
     expect(a.status).toBe(200);
