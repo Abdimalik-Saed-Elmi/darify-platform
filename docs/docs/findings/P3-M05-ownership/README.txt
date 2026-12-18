@@ -97,6 +97,19 @@ HEAD RUNS STOPPED BEFORE THE RUN OF RECORD (both stopped by their recorded PIDs,
   psql -tA prints its command tag ("DELETE n", "UPDATE n") after RETURNING rows (measured), so every PostgreSQL row count
   as-run.sh wrote was one too many - the pin dry runs' pg-refs-translated.txt included; fixed at 0dc3e859.
 
+WHAT THE COMPARATOR COMPARES, AND WHAT IT DOES NOT (read this before (a) and (b) below):
+  - SEVEN OF THE FIFTEEN LANES COMPARE REFUSALS ONLY: POST /ownerships, the bootstrap and the bulk on both mounts, and the
+    handover. No scenario of theirs writes a row, so their equal money checksums mean that nothing was written on either
+    arm. They say nothing about a successful write.
+  - The assignment PUT (both mounts) compares only the CLEAR path. Assigning an Owner is not sent.
+  - PUT and DELETE /ownerships/:ownershipId and the fee-settings PUT (both mounts), and the assignment's clear, compare
+    the rows written before a declared fault at AuditLog.create (the answer is 500). The 2xx answer and the AuditLog row
+    are not compared.
+  - THE 2xx WRITES ARE PROVED BY THE GOLDEN MASTER'S STEP 07 (07-o1-h1-ownership-handover), on both engines: an Ownership
+    ended, one deleted, an assignment, a confirmed bulk, a bootstrap, fee terms and the handover, each answered 2xx, then
+    every Ownership, Mandate and fee row and the books compared. It calls the handlers as the demo admin. The guards, the
+    manager mount and the audit rows are the real-PostgreSQL test's, (e).
+
 PROOF AT HEAD:
   (a) comparator pin vs head, RUNS=2: pin-vs-head/final/ (verdicts.json; cmp of the two reports per lane).
   (b) per-table money checksum, each table seen red once: pin-vs-head/final/*/preserved/run*/money-checksum.json and
@@ -104,9 +117,12 @@ PROOF AT HEAD:
   (c) ruled scenarios judged by ruled-writes.ts: pin-vs-head/final/ruled-writes.json and its planted refusals.
   (d) golden master: CI's golden-master job on the PR (both engines, judged compare; owner decision 16 Dec), plus
       golden-master-pin/ here.
-  (e) real PostgreSQL: src/areas/core/ownership-writes/ownership-writes.postgres.test.ts (every money 2xx) and
+  (e) real PostgreSQL: src/areas/core/ownership-writes/ownership-writes.postgres.test.ts (every money 2xx; over HTTP through
+      the binder's real chains: the pm write gate, owner-not-property-owner-400, owner-occupied-400, manager-building-403,
+      and a manager 2xx with its audit rows for POST /ownerships, the bootstrap and the bulk) and
       src/services/ownership-creation.race.postgres.test.ts (races).
   (f) one plant per money rule: plants/plants.jsonl (each landed, red, and reverted to the committed blob).
+      plants/review-gates/plants.jsonl: each pm write gate and the bulk's manager Building check taken out in turn.
   gates/: core-writes gate, reach (write and check), tsc (app, backfills, lanes), control characters.
 
 IMPORT FINDING (for the import, not this route): the lane's PostgreSQL load leaves ids held as plain text untranslated -
@@ -126,11 +142,16 @@ RESULTS AT HEAD (pin 6bb5e48d, tag p3-pin/ownership/2026-12-17; head of the comp
       PASS - identical 943, owner-ruled 101, unexplained 0; the four judge plants red again. judge-runs/ carries
       those committed runs and this slice's fee-put-admin. writesRunOfRecord points here.
       Re-judged again at 67367ccf, the merge of #217 and #218: PASS both runs, the same counts, the four judge plants red.
-  (d) golden-master-pin/ 35/35 identical; at head: the PR's CI golden-master job.
-  (e) real-PostgreSQL tests 10/10 at head; targeted vitest 313 passed, 0 failed.
+  (d) at the pin 35/35 files identical (golden-master-pin/); at head 39/39 (CI run 50220308847 at 109cf3e5: main's M01 step
+      06 is in the head's set).
+  (e) real-PostgreSQL tests 10/10 at 7ed66f6c; targeted vitest 313 passed, 0 failed. The review added 8 cases over HTTP:
+      ownership-writes.postgres.test.ts is 16/16 at 9c9e74c1.
   (f) plants at 0dc3e859 (plants/plants.jsonl), each landed, red and reverted to the committed blob:
       mandate-follows-ownership (6 tests red), one-active-mandate-409 (2), fee-terms-frozen-on-close (5),
       fee-terms-written-to-open-mandate (1), ruling-6-percentage-above-100 (2), handover-on-the-transfer-day (1).
+      Review plants at 9c9e74c1 (plants/review-gates/plants.jsonl), each red in 1 test of 16, the one named for it (200 where the
+      403 belongs), and reverted to the committed blob: pm-gate-off-assignment, pm-gate-off-fee-settings,
+      manager-building-check-off-bulk.
   OMITTED FROM THE COMMITTED RUN: the money checksum's per-table line dumps (*-lines/) and the run databases (db-*):
   the dumps hold the fixture's personal data (a real e-mail address) and this repository is public. The checksums
   themselves (money-checksum.json) are committed; the dumps are recomputable by re-running as-run.sh.

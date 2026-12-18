@@ -1,0 +1,12 @@
+[4:55:04 AM] PUT /api/v1/admin/units/00000000000000000000a704/assignment 403 64.685ms
+[4:55:05 AM] PUT /api/v1/admin/units/00000000000000000000a704/assignment 200 90.731ms
+[4:55:10 AM] PUT /api/v1/admin/units/00000000000000000000a702/fee-settings 403 18.106ms
+[4:55:11 AM] PUT /api/v1/admin/units/00000000000000000000a702/fee-settings 200 307.886ms
+[4:55:16 AM] POST /api/v1/admin/units/00000000000000000000a701/ownerships 400 15.506ms
+[4:55:20 AM] PUT /api/v1/admin/units/00000000000000000000a702/fee-settings 400 29.343ms
+[4:55:20 AM] PUT /api/v1/admin/units/00000000000000000000a702/fee-settings 200 78.047ms
+[4:55:25 AM] POST /api/v1/manager/owners/00000000000000000000d701/ownerships/bulk 200 320.237ms
+[4:55:28 AM] POST /api/v1/manager/units/00000000000000000000a701/ownerships 201 100.061ms
+[4:55:33 AM] POST /api/v1/manager/units/00000000000000000000a701/owners/bootstrap 201 282.510ms
+[4:55:37 AM] POST /api/v1/manager/owners/00000000000000000000d701/ownerships/bulk 200 292.007ms
+JSON report written to C:/dev/w-m05/docs/docs/findings/P3-M05-ownership/plants/review-gates/manager-building-check-off-bulk.json
