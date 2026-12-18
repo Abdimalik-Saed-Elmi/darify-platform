@@ -191,6 +191,7 @@ const POSTGRES_SUITES = {
   // #223: two requests both the first to need a Ledger Account, the books settings or a letting guard. Same scratch
   // database; its own schema.
   "src/services/books/books-first-use.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/services/books/same-source-posting.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #205 (P3 M01): every Cash & Bank money 2xx and two Transfers into one Account at once. Same scratch database; its own schema.
   "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #222 (P3 M02): cancel, DELETE, numbering and a reminder on real rows, with their races. Same scratch database; its own schema.
