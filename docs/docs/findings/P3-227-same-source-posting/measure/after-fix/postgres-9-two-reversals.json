@@ -1,0 +1,55 @@
+{
+  "a": {
+    "ok": true,
+    "value": "REVERSED"
+  },
+  "b": {
+    "ok": true,
+    "value": "NOTHING_TO_REVERSE"
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "RepeatableRead"
+      },
+      {
+        "isolationLevel": "RepeatableRead"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "Error",
+        "code": "P2034",
+        "message": "Write conflict: another request created the same row at the same moment"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "entries": [
+      "INVOICE 100 reversal",
+      "INVOICE 100 reversed"
+    ],
+    "invoices": [
+      {
+        "paidAmount": 0,
+        "balance": 100
+      }
+    ],
+    "payments": [],
+    "tills": [],
+    "postingFailures": []
+  }
+}
