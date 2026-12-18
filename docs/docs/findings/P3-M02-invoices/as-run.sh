@@ -192,9 +192,9 @@ one_route() { # slug route [ruled-file]
 RED=1
 for M in admin manager; do
   I="/api/v1/$M/financial/invoices"
+  one_route "remind-$M" "POST $I/:invoiceId/send-reminder"
   one_route "cancel-$M" "POST $I/:invoiceId/cancel"
   one_route "delete-$M" "DELETE $I/:invoiceId"
-  one_route "remind-$M" "POST $I/:invoiceId/send-reminder"
 done
 if [ -z "${ONLY:-}" ] || case " $ONLY " in *" $RED_SLUG "*) true ;; *) false ;; esac; then printf '{"checksumSeenRed":%s}\n' "$(b "$RED")" >> "$VERDICTS"; [ "$RED" -eq 0 ] || ALL=1; fi
 cat "$VERDICTS"

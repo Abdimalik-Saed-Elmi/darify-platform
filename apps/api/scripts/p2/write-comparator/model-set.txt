@@ -116,9 +116,11 @@ UnitFeeSettings
 # reads the Lease and Tenant; the cancel's refusal counts FinancialPayment. UtilityCharge and RentSchedule hang from an
 # Invoice and DocumentNumberCounter numbers it: no bound write changes them, and the money checksum holds them still.
 # UtilityCharge.utilityCompanyId is declared outside the fixture (opaque-ids.json). Loaded so every load resets them on BOTH arms.
+# EmailTemplate: the fixture holds none; a Company's first e-mail attempt creates its three defaults.
 Invoice
 FinancialPayment
 UtilityCharge
 RentSchedule
 InvoiceReminder
 DocumentNumberCounter
+EmailTemplate
