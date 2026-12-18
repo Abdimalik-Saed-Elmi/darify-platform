@@ -1,0 +1,86 @@
+[
+  {
+    "name": "control",
+    "file": "",
+    "exit": 0,
+    "cases": 7,
+    "red": "",
+    "want": "",
+    "head": "",
+    "planted": "",
+    "restored": "",
+    "ok": true
+  },
+  {
+    "name": "fix-out",
+    "file": "src/lib/lost-insert.ts",
+    "exit": 1,
+    "cases": 7,
+    "red": "1,2,3,4,7",
+    "want": "1,2,3,4,7",
+    "head": "602673e2fe6aae5852dbfc347b0f0593ed35c042",
+    "planted": "9fbea3ee5606c71eae1d8ddc24ccce9a74b8bd97",
+    "restored": "602673e2fe6aae5852dbfc347b0f0593ed35c042",
+    "ok": true
+  },
+  {
+    "name": "fix-out-ledger-account",
+    "file": "src/services/books/books.service.ts",
+    "exit": 1,
+    "cases": 7,
+    "red": "1,2,7",
+    "want": "1,2,7",
+    "head": "1b705e2b68821b5ecb15caf3beeae0d5a9334ed8",
+    "planted": "b8e16d636f5fadfb6d839e33b3453e3d19b895be",
+    "restored": "1b705e2b68821b5ecb15caf3beeae0d5a9334ed8",
+    "ok": true
+  },
+  {
+    "name": "fix-out-books-settings",
+    "file": "src/services/books/books.service.ts",
+    "exit": 1,
+    "cases": 7,
+    "red": "3",
+    "want": "3",
+    "head": "1b705e2b68821b5ecb15caf3beeae0d5a9334ed8",
+    "planted": "af623f298ea4141830bf16c3c4b45ed5c761f70b",
+    "restored": "1b705e2b68821b5ecb15caf3beeae0d5a9334ed8",
+    "ok": true
+  },
+  {
+    "name": "fix-out-letting-guard",
+    "file": "src/areas/pm/reservation/unit-letting-guard.ts",
+    "exit": 1,
+    "cases": 7,
+    "red": "4",
+    "want": "4",
+    "head": "fc459ce66084cbb35edd0cdabaab3975cc16d894",
+    "planted": "c150379e1a0fa4bdb5655e57afcc248549fae85b",
+    "restored": "fc459ce66084cbb35edd0cdabaab3975cc16d894",
+    "ok": true
+  },
+  {
+    "name": "thrown-outside-a-transaction-too",
+    "file": "src/lib/lost-insert.ts",
+    "exit": 1,
+    "cases": 7,
+    "red": "5",
+    "want": "5",
+    "head": "602673e2fe6aae5852dbfc347b0f0593ed35c042",
+    "planted": "9c907b900de298264a37672bb727a40b9bc47657",
+    "restored": "602673e2fe6aae5852dbfc347b0f0593ed35c042",
+    "ok": true
+  },
+  {
+    "name": "every-unique-violation-retried",
+    "file": "src/services/financial/cash-and-bank-rules.ts",
+    "exit": 1,
+    "cases": 7,
+    "red": "6",
+    "want": "6",
+    "head": "3f28e25851296923bd65e7e4aec4d25cab71574e",
+    "planted": "71ea8a979adb6588c8e6202d9042f3b1a1288df7",
+    "restored": "3f28e25851296923bd65e7e4aec4d25cab71574e",
+    "ok": true
+  }
+]

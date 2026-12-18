@@ -1,0 +1,2 @@
+{"slug":"fee-put-admin","route":"PUT /api/v1/admin/units/:unitId/fee-settings","measurementOnly":true,"preserved":{"run1":"FAIL exit=1","moneyChecksumEqual":true},"ruled":{"run1":"FAIL exit=1"}}
+{"checksumSeenRed":true}

@@ -1,0 +1,2 @@
+p3-ruled-writes run 1: FAIL - identical 943, owner-ruled 100, unexplained 1 (stale 0, changed 0, no ruling 0, identical in a ruled file 0, duplicate 0)
+p3-ruled-writes run 2: FAIL - identical 943, owner-ruled 100, unexplained 1 (stale 0, changed 0, no ruling 0, identical in a ruled file 0, duplicate 0)

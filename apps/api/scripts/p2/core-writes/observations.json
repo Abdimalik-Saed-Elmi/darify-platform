@@ -8713,6 +8713,918 @@
       ],
       "outboundCallsRefused": []
     },
+    "PUT /api/v1/admin/units/:unitId/assignment": {
+      "order": 8001,
+      "as": "admin",
+      "request": {
+        "ownerId": "<owner4>",
+        "startDate": "2026-11-01T00:00:00.000Z"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "isActive",
+            "isDeleted",
+            "occupancyType",
+            "ownerId",
+            "ownerShare",
+            "personId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/units/:unitId/fee-settings": {
+      "order": 8002,
+      "as": "admin",
+      "request": {
+        "serviceFeeType": "PERCENTAGE",
+        "serviceFeeValue": 7.5,
+        "additionalFees": [
+          {
+            "name": "Cleaning",
+            "type": "FIXED",
+            "value": 12.25
+          }
+        ]
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "additionalFees",
+            "serviceFeeValue",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitLettingGuard",
+          "collection": "pm_unit_letting_guards",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "version"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/units/:unitId/owners/bootstrap": {
+      "order": 8003,
+      "as": "admin",
+      "request": {
+        "name": "M05 Observed Owner a",
+        "email": "m05.observed.a@hamarhomes.test",
+        "password": "Observed-pass-1",
+        "startDate": "2026-11-15T00:00:00.000Z"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "isActive",
+            "isDeleted",
+            "occupancyType",
+            "ownerId",
+            "ownerShare",
+            "personId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "User",
+          "collection": "User",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "email",
+            "isActive",
+            "isDeleted",
+            "name",
+            "password",
+            "phone",
+            "role",
+            "twoFactorEnabled",
+            "updatedAt",
+            "utilityCompanyIds"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "email",
+            "emailNeedsReview",
+            "isCompanySelf",
+            "isDeleted",
+            "kind",
+            "name",
+            "origin",
+            "phone",
+            "updatedAt",
+            "userId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/owners/:ownerId/ownerships/bulk": {
+      "order": 8004,
+      "as": "admin",
+      "request": {
+        "unitIds": [
+          "<unitBakaraFirst>"
+        ],
+        "startDate": "2026-11-20T00:00:00.000Z",
+        "confirmReassign": true
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "isActive",
+            "isDeleted",
+            "occupancyType",
+            "ownerId",
+            "ownerShare",
+            "personId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/units/:unitId/assignment": {
+      "order": 8005,
+      "as": "manager",
+      "request": {
+        "ownerId": "<owner2>",
+        "startDate": "2026-11-01T00:00:00.000Z"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "isActive",
+            "isDeleted",
+            "occupancyType",
+            "ownerId",
+            "ownerShare",
+            "personId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/manager/units/:unitId/fee-settings": {
+      "order": 8006,
+      "as": "manager",
+      "request": {
+        "serviceFeeType": "PERCENTAGE",
+        "serviceFeeValue": 7.5,
+        "additionalFees": [
+          {
+            "name": "Cleaning",
+            "type": "FIXED",
+            "value": 12.25
+          }
+        ]
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "additionalFees",
+            "companyId",
+            "createdAt",
+            "isDeleted",
+            "mandateId",
+            "serviceFeeType",
+            "serviceFeeValue",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/units/:unitId/owners/bootstrap": {
+      "order": 8007,
+      "as": "manager",
+      "request": {
+        "name": "M05 Observed Owner m",
+        "email": "m05.observed.m@hamarhomes.test",
+        "password": "Observed-pass-1",
+        "startDate": "2026-11-15T00:00:00.000Z"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "isActive",
+            "isDeleted",
+            "occupancyType",
+            "ownerId",
+            "ownerShare",
+            "personId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "User",
+          "collection": "User",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "email",
+            "isActive",
+            "isDeleted",
+            "name",
+            "password",
+            "phone",
+            "role",
+            "twoFactorEnabled",
+            "updatedAt",
+            "utilityCompanyIds"
+          ]
+        },
+        {
+          "model": "Person",
+          "collection": "core_persons",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "email",
+            "emailNeedsReview",
+            "isCompanySelf",
+            "isDeleted",
+            "kind",
+            "name",
+            "origin",
+            "phone",
+            "updatedAt",
+            "userId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/manager/owners/:ownerId/ownerships/bulk": {
+      "order": 8008,
+      "as": "manager",
+      "request": {
+        "unitIds": [
+          "<unitWaberiFirst>"
+        ],
+        "startDate": "2026-11-20T00:00:00.000Z",
+        "confirmReassign": true
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Ownership",
+          "collection": "Ownership",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "endDate",
+            "isActive",
+            "isDeleted",
+            "occupancyType",
+            "ownerId",
+            "ownerShare",
+            "personId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "UnitFeeSettings",
+          "collection": "UnitFeeSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "mandateId"
+          ]
+        },
+        {
+          "model": "UnitEvent",
+          "collection": "core_unit_events",
+          "inserted": 2,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "module",
+            "occurredOn",
+            "origin",
+            "personIds",
+            "sourceDeleted",
+            "sourceKind",
+            "sourceRef",
+            "summary",
+            "type",
+            "unitId"
+          ]
+        },
+        {
+          "model": "ManagementMandate",
+          "collection": "pm_management_mandates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "closedFeeTerms",
+            "companyId",
+            "createdAt",
+            "endDate",
+            "feesAreAssumed",
+            "isActive",
+            "isDeleted",
+            "origin",
+            "ownershipId",
+            "periodApportionment",
+            "representativeOwnerUserId",
+            "representativePersonId",
+            "startDate",
+            "unitId",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
     "POST /api/v1/admin/financial/invoices/:invoiceId/send-reminder": {
       "order": 8001,
       "as": "admin",
@@ -9202,6 +10114,21 @@
         "inserted": 1
       }
     ]
+  },
+  "ownership": {
+    "$comment": "#207 (P3 M05): the assignment, fee-settings, bootstrap and bulk-assignment writes, on both mounts, observed in a run of their own (P2_OBSERVE_SET=ownership) and merged here; their orders start at 8001. The ownership writes and the handover were observed at P2-01.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      }
+    }
   },
   "invoices": {
     "$comment": "#222 (P3 M02): the invoice writes that move to NestJS (send-reminder, cancel, and DELETE, which always refuses), on both mounts, observed in a run of their own (P2_OBSERVE_SET=invoices) and merged here; their orders start at 8001.",

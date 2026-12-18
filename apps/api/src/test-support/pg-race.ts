@@ -301,3 +301,6 @@ export function record(id: string, data: unknown): void {
 
 /** A 24-hex id from a number (the app's ids are ObjectId-shaped on both engines). */
 export const hexId = (n: number) => n.toString(16).padStart(24, "0");
+
+/** How many of a side's transactions have thrown so far in the race being run (the MongoDB twin of "B waits on a lock"). */
+export const sideErrors = (who: "A" | "B"): number => logs[who].errors.length;

@@ -1,0 +1,236 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "6b24b1edf62b2e0269036d85",
+          "amount": 100,
+          "billedAmount": 100,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 0,
+          "allocatedDeposit": 0,
+          "allocatedWater": 100,
+          "allocatedElectricity": 0,
+          "allocatedWaste": 0,
+          "receiptNumber": "FU-R-A",
+          "paymentMonth": "2026-03",
+          "paymentPeriod": null,
+          "paidAt": "2026-03-10T09:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-18T04:09:17.769Z",
+          "updatedAt": "2026-12-18T04:09:17.769Z",
+          "companyId": "6b24b1eaf62b2e0269036d7c",
+          "invoiceId": "6b24b1edf62b2e0269036d81",
+          "tenantId": "6b24b1eaf62b2e0269036d7e",
+          "unitId": null,
+          "leaseId": null,
+          "accountId": "6b24b1edf62b2e0269036d82",
+          "paymentMethodId": "6b24b1eaf62b2e0269036d7f",
+          "recordedById": "6b24b1eaf62b2e0269036d80",
+          "tenant": {
+            "id": "6b24b1eaf62b2e0269036d7e",
+            "displayName": "First Use Tenant",
+            "contactEmail": null,
+            "contactPhone": null
+          },
+          "unit": null,
+          "account": {
+            "id": "6b24b1edf62b2e0269036d82",
+            "name": "Till A",
+            "type": "CASH"
+          },
+          "paymentMethod": {
+            "id": "6b24b1eaf62b2e0269036d7f",
+            "name": "Cash"
+          },
+          "invoice": {
+            "id": "6b24b1edf62b2e0269036d81",
+            "invoiceNumber": "FU-11",
+            "totalAmount": 100,
+            "balance": 0,
+            "status": "PAID",
+            "paidAmount": 100,
+            "rentAmount": 0,
+            "securityDepositAmount": null,
+            "includesSecurityDeposit": false,
+            "waterAmount": 100,
+            "electricityAmount": null,
+            "wasteAmount": null
+          },
+          "recordedBy": {
+            "id": "6b24b1eaf62b2e0269036d80",
+            "name": "First Use Admin",
+            "email": "first.use.admin.15700.9@example.test"
+          },
+          "ownerAccount": null
+        },
+        "message": "Payment recorded"
+      }
+    }
+  },
+  "b": {
+    "ok": true,
+    "value": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "6b24b1eef62b2e0269036d95",
+          "amount": 100,
+          "billedAmount": 100,
+          "discountType": "NONE",
+          "discountValue": null,
+          "allocatedRent": 0,
+          "allocatedDeposit": 0,
+          "allocatedWater": 100,
+          "allocatedElectricity": 0,
+          "allocatedWaste": 0,
+          "receiptNumber": "FU-R-B",
+          "paymentMonth": "2026-03",
+          "paymentPeriod": null,
+          "paidAt": "2026-03-10T09:00:00.000Z",
+          "status": "PAID",
+          "notes": null,
+          "gatewayReference": null,
+          "fromSecurityDeposit": false,
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "isDeleted": false,
+          "createdAt": "2026-12-18T04:09:18.078Z",
+          "updatedAt": "2026-12-18T04:09:18.078Z",
+          "companyId": "6b24b1eaf62b2e0269036d7c",
+          "invoiceId": "6b24b1edf62b2e0269036d83",
+          "tenantId": "6b24b1eaf62b2e0269036d7e",
+          "unitId": null,
+          "leaseId": null,
+          "accountId": "6b24b1edf62b2e0269036d84",
+          "paymentMethodId": "6b24b1eaf62b2e0269036d7f",
+          "recordedById": "6b24b1eaf62b2e0269036d80",
+          "tenant": {
+            "id": "6b24b1eaf62b2e0269036d7e",
+            "displayName": "First Use Tenant",
+            "contactEmail": null,
+            "contactPhone": null
+          },
+          "unit": null,
+          "account": {
+            "id": "6b24b1edf62b2e0269036d84",
+            "name": "Till B",
+            "type": "CASH"
+          },
+          "paymentMethod": {
+            "id": "6b24b1eaf62b2e0269036d7f",
+            "name": "Cash"
+          },
+          "invoice": {
+            "id": "6b24b1edf62b2e0269036d83",
+            "invoiceNumber": "FU-13",
+            "totalAmount": 100,
+            "balance": 0,
+            "status": "PAID",
+            "paidAmount": 100,
+            "rentAmount": 0,
+            "securityDepositAmount": null,
+            "includesSecurityDeposit": false,
+            "waterAmount": 100,
+            "electricityAmount": null,
+            "wasteAmount": null
+          },
+          "recordedBy": {
+            "id": "6b24b1eaf62b2e0269036d80",
+            "name": "First Use Admin",
+            "email": "first.use.admin.15700.9@example.test"
+          },
+          "ownerAccount": null
+        },
+        "message": "Payment recorded"
+      }
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      null
+    ],
+    "B": [
+      null,
+      null
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "LedgerAccount"
+        },
+        "message": "→ 205     return await db.ledgerAccount.create( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "after": {
+    "accounts": [
+      "RENT_INCOME",
+      "RENT_RECEIVABLE",
+      "UNCOLLECTED_OWNER_RENT",
+      "UTILITY_INCOME",
+      "cash:6b24b1edf62b2e0269036d82",
+      "cash:6b24b1edf62b2e0269036d84"
+    ],
+    "entries": [
+      {
+        "source": "INVOICE",
+        "of": "6b24b1edf62b2e0269036d81",
+        "total": 100
+      },
+      {
+        "source": "INVOICE",
+        "of": "6b24b1edf62b2e0269036d83",
+        "total": 100
+      },
+      {
+        "source": "PAYMENT",
+        "of": "6b24b1edf62b2e0269036d85",
+        "total": 100
+      },
+      {
+        "source": "PAYMENT",
+        "of": "6b24b1eef62b2e0269036d95",
+        "total": 100
+      }
+    ],
+    "postingFailures": []
+  },
+  "payments": [
+    {
+      "id": "6b24b1edf62b2e0269036d85",
+      "amount": 100
+    },
+    {
+      "id": "6b24b1eef62b2e0269036d95",
+      "amount": 100
+    }
+  ],
+  "tills": [
+    100,
+    100
+  ]
+}

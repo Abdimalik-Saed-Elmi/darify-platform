@@ -1,0 +1,24 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m05 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 0dc3e859ad1e34cdb3b80ec5d552dabceb8bb2cf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4976
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 400 136.790ms
+[12:00:00 PM] POST /api/v1/manager/units/cpnkwwroy9ut4gsm6durg3nn0/owners/bootstrap 400 34.141ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 401 1.759ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 401 3.575ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 401 3.819ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.634ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 401 1.246ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 401 8.963ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 9.060ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 500 4.481ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 9.904ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 16.743ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 16.550ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 19.258ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 7.865ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 14.334ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 18.876ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 18.514ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 403 17.801ms
+[12:00:00 PM] POST /api/v1/manager/units/c8ks9z3ar1g1wmixxwt595zwu/owners/bootstrap 404 24.826ms

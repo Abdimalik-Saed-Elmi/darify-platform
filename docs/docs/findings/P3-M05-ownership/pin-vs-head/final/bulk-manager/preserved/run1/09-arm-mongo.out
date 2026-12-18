@@ -1,0 +1,23 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27824 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 6bb5e48dd46892abb1d82a5b76626d90d4937230 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4975
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 404 106.924ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 401 2.421ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 401 4.054ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 401 3.615ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.795ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 401 1.034ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 401 7.940ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 6.658ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 500 3.106ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 18.088ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 32.547ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 18.316ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 15.855ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 7.412ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 18.633ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 17.707ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 28.084ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 403 16.011ms
+[12:00:00 PM] POST /api/v1/manager/owners/6afd5935cb73743928a01de7/ownerships/bulk 404 20.628ms

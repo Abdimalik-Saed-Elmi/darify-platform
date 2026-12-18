@@ -1,0 +1,41 @@
+{
+  "a": {
+    "ok": true
+  },
+  "b": {
+    "ok": true
+  },
+  "attempts": {
+    "A": 1,
+    "B": 2
+  },
+  "options": {
+    "A": [
+      null
+    ],
+    "B": [
+      null,
+      null
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": [
+      {
+        "name": "PrismaClientKnownRequestError",
+        "code": "P2034",
+        "meta": {
+          "modelName": "UnitLettingGuard"
+        },
+        "message": "→ 57   await db.unitLettingGuard.create( | Transaction failed due to a write conflict or a deadlock. Please retry your transaction"
+      }
+    ]
+  },
+  "releasedBecause": "B waits on a lock",
+  "guards": [
+    {
+      "id": "6b24b6cdc33346db6165dcbc",
+      "version": 2
+    }
+  ]
+}
