@@ -1,0 +1,43 @@
+{
+  "a": {
+    "ok": true,
+    "value": {
+      "before": false,
+      "made": 1,
+      "rowVisibleAfter": true,
+      "rootHas$transaction": "function",
+      "txHas$transaction": "undefined"
+    }
+  },
+  "b": {
+    "ok": true,
+    "value": {
+      "before": false,
+      "made": 0,
+      "rowVisibleAfter": true,
+      "rootHas$transaction": "function",
+      "txHas$transaction": "undefined"
+    }
+  },
+  "attempts": {
+    "A": 1,
+    "B": 1
+  },
+  "options": {
+    "A": [
+      {
+        "isolationLevel": "ReadCommitted"
+      }
+    ],
+    "B": [
+      {
+        "isolationLevel": "ReadCommitted"
+      }
+    ]
+  },
+  "errors": {
+    "A": [],
+    "B": []
+  },
+  "releasedBecause": "B waits on a lock"
+}
