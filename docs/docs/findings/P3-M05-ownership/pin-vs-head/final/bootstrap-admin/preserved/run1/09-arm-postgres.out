@@ -1,0 +1,37 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_m05 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 0dc3e859ad1e34cdb3b80ec5d552dabceb8bb2cf clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4976
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 108.065ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 404 26.265ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 25.923ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 18.855ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 17.101ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 21.094ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 17.221ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 16.870ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 22.331ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 17.665ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 16.700ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 16.014ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 14.506ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 18.097ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 14.338ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 15.786ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 400 15.161ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 401 0.800ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 401 1.858ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 401 1.619ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.801ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 401 0.673ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 401 8.623ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 5.278ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 500 4.663ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 9.130ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 16.401ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 15.893ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 7.967ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 15.992ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 14.782ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 16.202ms
+[12:00:00 PM] POST /api/v1/admin/units/csufeiihx3t74r88mfkntqx6s/owners/bootstrap 403 16.715ms

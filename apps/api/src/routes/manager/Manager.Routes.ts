@@ -13,9 +13,7 @@ import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinanc
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
 import { managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
-import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
-import ownerBootstrapRoutes from "@/routes/admin/owner/OwnerBootstrap.Routes";
 import unitAssignmentListRoutes from "@/routes/admin/owner/UnitAssignment.Routes";
 import {
   assignmentRouter as unitAssignmentRoutes,
@@ -57,11 +55,12 @@ router.use("/users", companyUsersRoutes);
 
 router.use("/units/:unitId/leases", leaseUnderUnitRoutes);
 router.use("/units/:unitId/ownerships", ownershipUnderUnitRoutes);
-router.use("/units/:unitId/owners/bootstrap", ownerBootstrapRoutes);
+// #207 (P3 M05): /units/:unitId/owners/bootstrap and /ownerships are served by NestJS, every route of them; so are POST
+// /units/:unitId/ownerships, PUT /units/:unitId/assignment, PUT /units/:unitId/fee-settings and POST
+// /owners/:ownerId/ownerships/bulk (src/routes/nest/binders/ownership.ts) - their reads stay here.
 router.use("/units/:unitId/assignment", unitAssignmentRoutes);
 router.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
 router.use("/unit-assignments", unitAssignmentListRoutes);
-router.use("/ownerships", ownershipByIdRoutes);
 router.use("/owners", ownerRoutes);
 
 router.use("/tenants/:tenantId/leases", leaseUnderTenantRoutes);

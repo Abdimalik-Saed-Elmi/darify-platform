@@ -181,6 +181,18 @@ describe("brief 20 G: the fee-settings write and the Property Management role", 
     expect(unitFeeSettingsUpsertSchema.safeParse({ additionalFees: [{ name: "Cleaning", type: "FIXED", value: 40 }, { name: "Security", type: "FIXED", value: 40 }] }).success).toBe(true);
   });
 
+  // Owner ruling 6 (batch 2, 17 December 2026, #207): the request refuses what PostgreSQL's CHECK refuses, as a 400.
+  it("refuses a percentage Service Fee above 100, and only a percentage", () => {
+    for (const v of [100.01, 150, "150"]) {
+      const out = unitFeeSettingsUpsertSchema.safeParse({ serviceFeeType: "PERCENTAGE", serviceFeeValue: v });
+      expect(out.success).toBe(false);
+      expect(out.error?.issues[0]).toMatchObject({ path: ["serviceFeeValue"], message: "A percentage Service Fee cannot be more than 100." });
+    }
+    expect(unitFeeSettingsUpsertSchema.safeParse({ serviceFeeValue: 101 }).success).toBe(false); // the type defaults to PERCENTAGE
+    expect(unitFeeSettingsUpsertSchema.safeParse({ serviceFeeType: "PERCENTAGE", serviceFeeValue: 100 }).success).toBe(true);
+    expect(unitFeeSettingsUpsertSchema.safeParse({ serviceFeeType: "FIXED", serviceFeeValue: 150 }).success).toBe(true);
+  });
+
   // Ledger re-check F6: the day the guard judges is today in the Company's zone.
   it("judges today in the Company's zone: a role beginning today (local) is in, one beginning later is not, one that has ended is not", async () => {
     const db = world();

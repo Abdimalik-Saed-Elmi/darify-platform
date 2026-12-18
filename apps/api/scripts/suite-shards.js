@@ -196,6 +196,10 @@ const POSTGRES_SUITES = {
   // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real
   // rows. Same scratch database; its own schema.
   "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #207 (P3 M05): the ownership writes' money 2xx, and two changes of Owner racing on one Unit
+  // (one_active_mandate_per_unit). Same scratch database; each its own schema.
+  "src/areas/core/ownership-writes/ownership-writes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/services/ownership-creation.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

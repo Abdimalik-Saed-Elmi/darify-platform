@@ -1,0 +1,24 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27824 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 6bb5e48dd46892abb1d82a5b76626d90d4937230 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4975
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 400 64.992ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ea4/owners/bootstrap 400 28.732ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 401 1.572ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 401 2.137ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 401 3.621ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.370ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 401 1.005ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 401 5.904ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 6.596ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 500 4.303ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 8.061ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 14.407ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 20.995ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 15.541ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 6.750ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 26.802ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 15.698ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 13.800ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 403 16.832ms
+[12:00:00 PM] POST /api/v1/manager/units/6afd5938cb73743928a01ed6/owners/bootstrap 404 16.433ms

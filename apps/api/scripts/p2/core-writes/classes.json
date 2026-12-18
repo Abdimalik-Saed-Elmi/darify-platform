@@ -272,6 +272,16 @@
       "planModels": [
         "Ownership",
         "Unit"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "RentalProfile",
+            "Unit",
+            "UnitFeeSettings"
+          ],
+          "when": "#207 (P3 M05, dry run at 20ee38d3): when the Ownership change moves the Unit's Mandate (the fee row is re-pointed to the open Mandate) and its occupancy (reconcileOwnershipOccupancy re-derives the Unit's occupancy cache and its RentalProfile) - the representative requests observed at P2-01 met neither state"
+        }
       ]
     },
     "O3": {
@@ -283,6 +293,53 @@
         "Ownership"
       ]
     },
+    "O4": {
+      "what": "assign, reassign or clear a Unit's Owner (the unit assignment screen)",
+      "class": "MONEY",
+      "evidenceRule": "mandate-observer",
+      "reason": "upsertUnitAssignment opens an Ownership through createOwnershipRecord (as O1: the observers close and open the Management Mandate, closedFeeTerms, and re-point UnitFeeSettings), ends it (clear: as O2), or moves its dates (same owner: as O2) (observed: P2_OBSERVE_SET=ownership); Phase 3, #207",
+      "planModels": [
+        "Ownership"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "RentalProfile",
+            "Unit",
+            "UnitFeeSettings"
+          ],
+          "when": "#207 (P3 M05, dry run at 20ee38d3): when the clear or a new Owner moves the Unit's Mandate (the fee row is re-pointed to the open Mandate, seen at assign-put-manager) and its occupancy (the occupancy cache and the RentalProfile re-derived after the transaction) - the representative requests observed at P2-01 met neither state"
+        }
+      ]
+    },
+    "O5": {
+      "what": "set a Unit's fee terms (Service Fee and additional fees) on its open Mandate",
+      "class": "MONEY",
+      "evidenceRule": "money-model",
+      "reason": "saveUnitFeeSettings writes UnitFeeSettings (serviceFeeValue, additionalFees: what the Owner Invoice charges), a MONEY_MODELS model (money-writers.ts), in the money runner withCashAndBankTransaction after the Unit's letting guard is claimed (observed: P2_OBSERVE_SET=ownership); Phase 3, #207",
+      "planModels": [
+        "UnitFeeSettings"
+      ]
+    },
+    "O6": {
+      "what": "make an owner login and give it the Unit (owner bootstrap)",
+      "class": "MONEY",
+      "evidenceRule": "mandate-observer",
+      "reason": "one transaction writes the User (role PROPERTY_OWNER), its Person, and an Ownership through createOwnershipRecord (as O1: the Mandate closes and opens, the fee row is re-pointed), then two AuditLogs (observed: P2_OBSERVE_SET=ownership); Phase 3, #207",
+      "planModels": [
+        "User",
+        "Ownership"
+      ]
+    },
+    "O7": {
+      "what": "assign many Units to one Owner (bulk)",
+      "class": "MONEY",
+      "evidenceRule": "mandate-observer",
+      "reason": "one transaction opens an Ownership per Unit through createOwnershipRecord (as O1, per Unit) (observed: P2_OBSERVE_SET=ownership); Phase 3, #207",
+      "planModels": [
+        "Ownership"
+      ]
+    },
     "H1": {
       "what": "hand a sold unit over (sale -> pm/assoc/none)",
       "class": "MONEY",
@@ -290,6 +347,17 @@
       "reason": "the pm port reads invoices and rent-bearing leases to refuse a transfer that would move rent between owners (areas/pm/unit-handover.ts:88-110) and transfers Ownership (ownership.service.ts:180-267); Phase 3",
       "planModels": [
         "Ownership"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "ManagementMandate",
+            "Ownership",
+            "UnitEvent",
+            "UnitFeeSettings"
+          ],
+          "when": "#207 (P3 M05): a closed sale of the Unit (a Deal), on a Company holding the Real Estate Module, to a buyer whose Person holds an owner login - transferOwnership closes the seller's Ownership and opens the buyer's, the ManagementMandate follows, the fee row is re-pointed and both are recorded as UnitEvents. This fixture holds no Deal (0 sales_deals), so the comparator compares the handover's refusals only; the 2xx is held by the real-PG test (src/areas/core/ownership-writes/ownership-writes.postgres.test.ts) and golden-master step 07 (H1)"
+        }
       ]
     },
     "MR1": {
@@ -960,13 +1028,5 @@
       ]
     }
   },
-  "routes": {
-    "DELETE /api/v1/admin/ownerships/:ownershipId": "O3",
-    "DELETE /api/v1/manager/ownerships/:ownershipId": "O3",
-    "POST /api/v1/admin/units/:unitId/handover": "H1",
-    "POST /api/v1/admin/units/:unitId/ownerships": "O1",
-    "POST /api/v1/manager/units/:unitId/ownerships": "O1",
-    "PUT /api/v1/admin/ownerships/:ownershipId": "O2",
-    "PUT /api/v1/manager/ownerships/:ownershipId": "O2"
-  }
+  "routes": {}
 }

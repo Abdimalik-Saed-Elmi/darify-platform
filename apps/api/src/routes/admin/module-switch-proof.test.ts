@@ -101,7 +101,17 @@ beforeAll(async () => {
     { module: "sales", file: "src/routes/admin/sales/Title.Routes.ts", router: await imp("@/routes/admin/sales/Title.Routes") },
   ];
   const handover = await import("@/routes/admin/unit/UnitHandover.Routes");
-  handoverRouter = handover.unitHandoverRoutes;
+  // #207 (P3 M05): POST /units/:unitId/handover is NestJS's (src/routes/nest/binders/ownership.ts). Its Express router is
+  // gone; the handover is mounted here as the binder chains it - behind the admin mount's guards, the SAME Module switch
+  // (UnitHandover.Routes.ts unitHandoverSwitch), then the NestJS controller built as its module builds it - so what this file proves of the
+  // switch is still proved of the route that serves it.
+  const { ownershipWriteHandlers } = await import("@/areas/core/ownership-writes/ownership-writes.module");
+  const { OwnershipWritesController } = await import("@/areas/core/ownership-writes/presentation/ownership-writes.controller");
+  const nestHandover = new OwnershipWritesController(ownershipWriteHandlers(handover.UNIT_HANDOVER_PORTS));
+  const handoverAsBound = express.Router({ mergeParams: true });
+  handoverAsBound.post("/", handover.unitHandoverSwitch(), (req, res) => nestHandover.handover(req as never, res as never));
+  (adminRoutes as unknown as express.Router).use("/units/:unitId/handover", handoverAsBound);
+  handoverRouter = handoverAsBound;
   historyRouter = handover.unitHistoryRoutes;
   moduleAccessRouter = await imp("@/routes/admin/module-access/ModuleAccess.Routes");
 
