@@ -111,7 +111,7 @@ for (const mount of ["admin", "manager"]) {
       { name: "cancel-an-invoice", covers: ["handler:2xx"], why: "CANCELLED with balance 0 and its journal entry reversed, read back one by one, in both lists and in the KPIs; a scenario ends with the route itself, so it is then refused for want of a reason",
         requests: [c(mine, { reason: "  M02 wrong tenant " }, { status: 200 }), get(mine), list("?tab=cancelled"), list("?limit=100"), kpis(), c(mine, {}, { status: 400, code: "REASON_REQUIRED" })] },
       // On its own: it writes updatedAt again, so the first cancel's answers would name an instant no row holds any more (R4).
-      { name: "cancel-a-cancelled-invoice", covers: [], why: "cancelled again answers 200 and reverses nothing more", requests: [c(mine, { reason: "again" }, { status: 200 })] },
+      { name: "cancel-a-cancelled-invoice", covers: [], why: "cancelled again answers 200 and reverses nothing more; the first cancel's own updatedAt is set to one instant on both arms", setup: [{ ...INVOICE(mine), set: { updatedAt: "2026-11-30T00:00:00.000Z" } }], requests: [c(mine, { reason: "again" }, { status: 200 })] },
     ];
     if (A) {
       sc.push(
