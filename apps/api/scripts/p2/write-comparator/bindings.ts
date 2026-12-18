@@ -67,6 +67,10 @@ import {
   updatePromoCodeSchema,
 } from "@/validation/global/subscription/SubscriptionValidation";
 import { tenantBulkImportSchema, tenantCreateSchema, tenantCreateUserSchema, tenantUpdateSchema } from "@/validation/admin/tenant/TenantValidation";
+import { emailSettingsPutSchema, emailSettingsTestSchema } from "@/validation/admin/setting/EmailSettingsValidation";
+import { createEmailTemplateSchema, previewEmailTemplateSchema, updateEmailTemplateSchema } from "@/validation/admin/setting/EmailTemplateValidation";
+import { smsSettingsPutSchema, smsSettingsSendTestSchema, smsSettingsTestSchema } from "@/validation/admin/setting/SmsSettingsValidation";
+import { whatsAppSettingsSendTestSchema, whatsAppWebEnabledSchema } from "@/validation/admin/setting/WhatsAppSettingsValidation";
 import { designationCreateSchema, designationUpdateSchema, employeeCreateSchema, employeeUpdateSchema } from "@/validation/admin/hrm/HrmValidation";
 import { ownershipCreateSchema, ownershipUpdateSchema } from "@/validation/admin/unit/OwnershipValidation";
 import { ownerBulkAssignSchema, unitAssignmentUpsertSchema, unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
@@ -134,8 +138,160 @@ export const BINDINGS: Record<string, Binding> = {
   ...tenantBindings(),
   ...staffBindings(),
   ...ownershipBindings(),
+  ...settingsABindings(),
   ...invoiceBindings(),
 };
+
+/*
+ * #221 (P2-18): COMPANY SETTINGS A - THE E-MAIL, E-MAIL TEMPLATE, SMS AND WHATSAPP SETTINGS' FIFTEEN WRITES, admin mount
+ * only, behind the mount's own chain (no pm gate). Both arms run with scripts/p2/fake-providers (fake-providers.cjs): no
+ * provider is called and no credential is real.
+ *
+ * WHAT THIS COMPARATOR CANNOT COMPARE, each excluded by name and held by src/gateway/company-settings-a-handover.test.ts
+ * and on real PostgreSQL by src/areas/platform/company-settings/infrastructure/prisma-company-settings.postgres.test.ts:
+ *   - a write that ENCRYPTS a credential (PUT /email with a key, every PUT /sms): AES-GCM under a random IV, and a first
+ *     PUT /sms makes a random webhook secret - never the same bytes on two arms. PUT /email's other writes run here on a
+ *     stored credential a setup edit puts in (one fixed IV, encrypted under the harness's fake key);
+ *   - every write of a CompanyWhatsAppSettings row: webClientId is "company_<the Company's id>", and the frozen judge
+ *     names an id inside a string only as a colon-separated segment (R3). The fixture holds no such row, so the refusals
+ *     and the unlink of nothing run here.
+ */
+function settingsABindings(): Record<string, Binding> {
+  const ADMIN = { roles: ["ADMIN"], file: "src/routes/admin/index.ts", text: "adminRoutes.use(authorize(UserRole.ADMIN));" };
+  const noTag = (what: string, pinnedBy: string): Exclusion => ({ reason: `no tag kind for ${what} in run.ts tagMet (frozen)`, pinnedBy });
+  const handover = (what: string): Exclusion => ({ reason: `${what}; held by src/gateway/company-settings-a-handover.test.ts` });
+  const noDelta = (pinnedBy: string): Exclusion => ({ reason: "run.ts tagMet's 2xx kind needs a row delta, and this route writes NOTHING (observed, core-writes set settings-a)", pinnedBy });
+  const ENCRYPTS = "it encrypts a credential under a random IV, never the same bytes on two arms";
+  const CLIENT_ID = "the CompanyWhatsAppSettings row holds webClientId company_<the Company's id>, an id the frozen judge cannot name inside a string";
+  const LOGOUT = { "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED" };
+  const S = "/api/v1/admin/settings";
+  const at = (controller: string) => `${controller} at the pinned ref; the NestJS controllers of src/areas/platform/company-settings at HEAD`;
+  const E = at("EmailSettingsController.ts"), T = at("EmailTemplateController.ts"), M = at("SmsSettingsController.ts"), W = at("WhatsAppSettingsController.ts");
+  const out: Record<string, Binding> = {};
+  const bind = (route: string, file: string, zod: z.ZodTypeAny | null, branches: Record<string, string>, exclusions: Record<string, Exclusion>, auxiliary: Record<string, string> = LOGOUT) => {
+    out[route] = {
+      route,
+      scenarios: `scripts/p2/write-comparator/${file}`,
+      admits: ADMIN,
+      zod,
+      handlerBranches: branches,
+      exclusions: { "guard:authenticate:CONFIG_ERROR": BINDINGS_CONFIG_ERROR, ...exclusions },
+      auxiliary,
+    };
+  };
+  const arrayIsEmpty = (pinnedBy: string): Exclusion => ({
+    reason: "every field of the schema is optional and sanitizeAll turns an array body into an object: it parses as an EMPTY body on both arms (Express behaviour, kept), so the 400 the tag reads is not the parse's",
+    pinnedBy,
+  });
+
+  bind(`PUT ${S}/email`, "scenarios-admin-settings-email-put.json", emailSettingsPutSchema, {
+    "handler:2xx": `updateSettings saves the row, verifies the key and stamps emailLastVerifiedAt (${E})`,
+    "handler:saved-before-verified-400": "the provider refuses the stored key: 400 with its message, and the fields sent are ALREADY saved",
+    "handler:no-key-400": "no key stored and none sent: 400 'Resend API key is required', and the fields sent are ALREADY saved",
+    "handler:2xx-new-key": "a key in the body is stored encrypted",
+  }, {
+    "validation:body:not-an-object": arrayIsEmpty("an-array-body-is-read-as-an-empty-body"),
+    "handler:saved-before-verified-400": noTag("a handler 400 that leaves a write", "save-then-the-key-is-refused"),
+    "handler:no-key-400": noTag("a handler 400 that leaves a write", "save-then-no-key"),
+    "handler:2xx-new-key": handover(ENCRYPTS),
+  });
+  bind(`POST ${S}/email/test`, "scenarios-admin-settings-email-test.json", emailSettingsTestSchema, {
+    "handler:2xx": `testEmail verifies the key, sends and stamps emailLastVerifiedAt (${E})`,
+    "handler:incomplete-400": "no key or no from address: 400 'Complete Resend settings ...', nothing sent",
+    "handler:provider-refuses-400": "the provider refuses the key or the e-mail: 400 with its message, nothing written",
+  }, {
+    "handler:incomplete-400": noTag("a handler 400", "refuse-incomplete-settings"),
+    "handler:provider-refuses-400": noTag("a handler 400", "refuse-when-the-provider-refuses"),
+  });
+
+  const makeTemplate = { ...LOGOUT, [`POST ${S}/email-templates`]: "creates the template the scenario then addresses" };
+  bind(`POST ${S}/email-templates`, "scenarios-admin-settings-email-templates-post.json", createEmailTemplateSchema, {
+    "handler:2xx": `createTemplate answers 201 after it writes one EmailTemplate, switching the active one of its type off first when activate is sent (${T})`,
+    "handler:defaults-made-first": "a Company with no template gets the three defaults first (ensureDefaultEmailTemplates)",
+  }, {
+    "handler:defaults-made-first": handover("the fixture Company has its templates, and no route deletes a default"),
+  });
+  bind(`POST ${S}/email-templates/preview`, "scenarios-admin-settings-email-templates-preview.json", previewEmailTemplateSchema, {
+    "handler:2xx": `previewTemplate renders the text with sample values and writes nothing (${T})`,
+  }, { "handler:2xx": noDelta("preview-with-sample-values") });
+  bind(`PUT ${S}/email-templates/:id`, "scenarios-admin-settings-email-templates-put.json", null, {
+    "handler:2xx": `updateTemplate answers 200 after it writes the fields sent (${T})`,
+    "handler:nothing-sent-400": "updateEmailTemplateSchema's refine: no field sent is a 400 with an EMPTY fieldErrors (the schema is a refined object, so its tags are these scenarios')",
+    "handler:wrong-type-400": "a field that is not text: 400 naming it",
+    "handler:not-found-404": "no template of the Company has the id: 404 (read AFTER the zod parse)",
+  }, {
+    "handler:nothing-sent-400": noTag("a handler 400", "refuse-nothing-sent"),
+    "handler:wrong-type-400": noTag("a refined schema's 400", "refuse-fields-of-the-wrong-type"),
+    "handler:not-found-404": noTag("a handler 404", "refuse-not-a-template"),
+  }, makeTemplate);
+  bind(`POST ${S}/email-templates/:id/activate`, "scenarios-admin-settings-email-templates-activate.json", null, {
+    "handler:2xx": `activateTemplate switches the other active template of the type off and this one on, one transaction (${T})`,
+    "handler:not-found-404": "no template of the Company has the id: 404",
+  }, { "handler:not-found-404": noTag("a handler 404", "refuse-not-a-template") }, makeTemplate);
+  bind(`POST ${S}/email-templates/:id/restore-default`, "scenarios-admin-settings-email-templates-restore.json", null, {
+    "handler:2xx": `restoreTemplate rewrites a default's name, subject and body (${T})`,
+    "handler:not-found-404": "no template of the Company has the id: 404",
+    "handler:not-a-default-400": "the Company's own template: 400 'Only default templates can be restored'",
+  }, {
+    "handler:not-found-404": noTag("a handler 404", "refuse-not-a-template"),
+    "handler:not-a-default-400": noTag("a handler 400", "refuse-a-template-of-its-own"),
+  }, makeTemplate);
+  bind(`DELETE ${S}/email-templates/:id`, "scenarios-admin-settings-email-templates-delete.json", null, {
+    "handler:2xx": `removeTemplate REMOVES the row (a hard delete, Express behaviour kept) (${T})`,
+    "handler:not-found-404": "no template of the Company has the id: 404",
+    "handler:a-default-400": "a default template: 400 'Default templates cannot be deleted'",
+    "handler:the-active-400": "the active template of its type: 400 'Activate another template before deleting the active one'",
+  }, {
+    "handler:not-found-404": noTag("a handler 404", "refuse-not-a-template"),
+    "handler:a-default-400": noTag("a handler 400", "refuse-a-default"),
+    "handler:the-active-400": noTag("a handler 400", "refuse-the-active-one"),
+  }, makeTemplate);
+
+  bind(`PUT ${S}/sms`, "scenarios-admin-settings-sms-put.json", smsSettingsPutSchema, {
+    "handler:2xx": `putSmsSettings checks the credentials with the provider, then writes the row, the password encrypted (${M})`,
+    "handler:provider-refuses-500": "the provider refuses the credentials: 500 with its message (Express behaviour, kept), nothing written",
+  }, {
+    "validation:body:not-an-object": { reason: "an array body parses as an EMPTY edit, which re-checks the STORED credential: on the fixture that is one the harness key cannot decrypt, a 500 the judge never reads as identical (R1); held by src/gateway/company-settings-a-handover.test.ts" },
+    "handler:2xx": handover(ENCRYPTS),
+    "handler:provider-refuses-500": handover("R1: the judge never reads an undeclared 5xx on both arms as identical"),
+  });
+  bind(`POST ${S}/sms/test`, "scenarios-admin-settings-sms-test.json", smsSettingsTestSchema, {
+    "handler:2xx": `postSmsSettingsTest asks the provider for a token and writes nothing (${M})`,
+    "handler:provider-refuses-400": "the provider refuses the credentials: 400 with its message",
+  }, {
+    "validation:body:not-an-object": { reason: "an array body parses as an EMPTY body, which tests the STORED credential; held by src/gateway/company-settings-a-handover.test.ts" },
+    "handler:2xx": noDelta("test-the-credentials-sent"),
+    "handler:provider-refuses-400": noTag("a handler 400", "refuse-when-the-provider-refuses"),
+  });
+  bind(`POST ${S}/sms/send-test`, "scenarios-admin-settings-sms-send-test.json", smsSettingsSendTestSchema, {
+    "handler:2xx": `postSmsSettingsSendTest sends one SMS from the stored sender id and writes nothing (${M})`,
+    "handler:invalid-phone-400": "a phone with fewer than eight digits: 400 'Invalid phone number'",
+    "handler:provider-refuses-400": "the provider refuses the message: 400 with its message",
+  }, {
+    "handler:2xx": noDelta("send-with-the-credentials-sent"),
+    "handler:invalid-phone-400": noTag("a handler 400", "refuse-an-invalid-phone"),
+    "handler:provider-refuses-400": noTag("a handler 400", "refuse-when-the-provider-refuses"),
+  });
+
+  bind(`PUT ${S}/whatsapp`, "scenarios-admin-settings-whatsapp-put.json", whatsAppWebEnabledSchema, {
+    "handler:2xx": `putWhatsAppSettings writes enabled on a linked phone's row (${W})`,
+    "handler:not-linked-400": "no linked phone: 400 'Link WhatsApp Web with the QR code before enabling messaging.'",
+  }, { "handler:2xx": handover(CLIENT_ID), "handler:not-linked-400": noTag("a handler 400", "refuse-not-linked") });
+  bind(`POST ${S}/whatsapp/web/connect`, "scenarios-admin-settings-whatsapp-connect.json", null, {
+    "handler:2xx": `postWhatsAppWebConnect marks the row initializing and starts the session (${W})`,
+    "handler:session-fails-400": "the session does not start: 400 with its message, the row left initializing",
+  }, { "handler:2xx": handover(CLIENT_ID), "handler:session-fails-400": handover(CLIENT_ID) });
+  bind(`POST ${S}/whatsapp/web/disconnect`, "scenarios-admin-settings-whatsapp-disconnect.json", null, {
+    "handler:2xx": `postWhatsAppWebDisconnect ends the session and writes the row disconnected (${W})`,
+    "handler:nothing-linked-200": "no row: 200 all the same, nothing written",
+  }, { "handler:2xx": handover(CLIENT_ID), "handler:nothing-linked-200": noTag("a 2xx that writes nothing", "unlink-nothing") });
+  bind(`POST ${S}/whatsapp/send-test`, "scenarios-admin-settings-whatsapp-send-test.json", whatsAppSettingsSendTestSchema, {
+    "handler:2xx": `postWhatsAppSettingsSendTest sends one message, then logs it in OutboundMessage, SENT (${W})`,
+    "handler:send-fails-400": "the send fails: 400 with its message, and the message logged FAILED",
+    "handler:not-linked-400": "no linked phone: 400 'WhatsApp Web is not connected. Link your device first.', nothing logged",
+  }, { "handler:2xx": handover(CLIENT_ID), "handler:send-fails-400": handover(CLIENT_ID), "handler:not-linked-400": noTag("a handler 400", "refuse-not-linked") });
+  return out;
+}
 
 /*
  * #204 (P3 M25, platform billing A - the catalogue): THE PLANS' TEN WRITES AND THE PROMO CODES' FOUR on the GLOBAL

@@ -9625,6 +9625,347 @@
       ],
       "outboundCallsRefused": []
     },
+    "PUT /api/v1/admin/settings/email": {
+      "order": 8001,
+      "as": "admin",
+      "request": {
+        "fromEmail": "observed@settings-a.test",
+        "fromName": "P2-18 Observed",
+        "apiKey": "<masked>"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "CompanySettings",
+          "collection": "CompanySettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "emailAddress",
+            "emailLastVerifiedAt",
+            "fromName",
+            "resendApiKeyEncrypted",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/email/test": {
+      "order": 8002,
+      "as": "admin",
+      "request": {
+        "to": "nobody@settings-a.test",
+        "message": "observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "CompanySettings",
+          "collection": "CompanySettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "emailLastVerifiedAt",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/email-templates": {
+      "order": 8003,
+      "as": "admin",
+      "request": {
+        "name": "P2-18 Observed Template",
+        "type": "OTHER",
+        "subject": "Observed {{companyName}}",
+        "htmlBody": "<p>observed</p>",
+        "activate": true
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "EmailTemplate",
+          "collection": "email_templates",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "htmlBody",
+            "isActive",
+            "isDefault",
+            "name",
+            "subject",
+            "type",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/email-templates/preview": {
+      "order": 8004,
+      "as": "admin",
+      "request": {
+        "type": "OTHER",
+        "subject": "Observed {{companyName}}",
+        "htmlBody": "<p>observed</p>"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/settings/email-templates/:id": {
+      "order": 8005,
+      "as": "admin",
+      "request": {
+        "subject": "Observed, edited"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "EmailTemplate",
+          "collection": "email_templates",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "subject",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/email-templates/:id/activate": {
+      "order": 8006,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "EmailTemplate",
+          "collection": "email_templates",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 2,
+          "fieldsWritten": [
+            "isActive",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/email-templates/:id/restore-default": {
+      "order": 8007,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "EmailTemplate",
+          "collection": "email_templates",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "DELETE /api/v1/admin/settings/email-templates/:id": {
+      "order": 8008,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "EmailTemplate",
+          "collection": "email_templates",
+          "inserted": 0,
+          "deleted": 1,
+          "modified": 0,
+          "fieldsWritten": []
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/settings/sms": {
+      "order": 8009,
+      "as": "admin",
+      "request": {
+        "username": "p2-18-observed",
+        "apiPassword": "<masked>",
+        "senderId": "OBSERVED"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "CompanySmsSettings",
+          "collection": "CompanySmsSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "apiPasswordEncrypted",
+            "lastVerifiedAt",
+            "senderId",
+            "updatedAt",
+            "username"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/sms/test": {
+      "order": 8010,
+      "as": "admin",
+      "request": {},
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/sms/send-test": {
+      "order": 8011,
+      "as": "admin",
+      "request": {
+        "toPhone": "+252610000221",
+        "message": "observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/whatsapp/web/connect": {
+      "order": 8012,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "CompanyWhatsAppSettings",
+          "collection": "CompanyWhatsAppSettings",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "connectionMode",
+            "createdAt",
+            "enabled",
+            "lastConnectedAt",
+            "linkedPhone",
+            "linkedPushName",
+            "updatedAt",
+            "webClientId",
+            "webStatus"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/settings/whatsapp": {
+      "order": 8013,
+      "as": "admin",
+      "request": {
+        "enabled": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "CompanyWhatsAppSettings",
+          "collection": "CompanyWhatsAppSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "enabled",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/whatsapp/send-test": {
+      "order": 8014,
+      "as": "admin",
+      "request": {
+        "toPhone": "+252610000221",
+        "message": "observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "OutboundMessage",
+          "collection": "OutboundMessage",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "body",
+            "channel",
+            "companyId",
+            "createdAt",
+            "error",
+            "providerMessageId",
+            "relatedId",
+            "relatedType",
+            "sentById",
+            "status",
+            "subject",
+            "to",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/whatsapp/web/disconnect": {
+      "order": 8015,
+      "as": "admin",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "CompanyWhatsAppSettings",
+          "collection": "CompanyWhatsAppSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "lastConnectedAt",
+            "linkedPhone",
+            "linkedPushName",
+            "updatedAt",
+            "webStatus"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
     "POST /api/v1/admin/financial/invoices/:invoiceId/send-reminder": {
       "order": 8001,
       "as": "admin",
@@ -10129,6 +10470,92 @@
         "changed": []
       }
     }
+  },
+  "settingsA": {
+    "$comment": "#221 (P2-18): the e-mail, e-mail template, SMS and WhatsApp settings writes, observed in a run of their own (P2_OBSERVE_SET=settings-a) against fake providers and merged here; their orders start at 8001. controls: the two reads that write, each on a work copy without the rows it makes. Secrets are masked by fake-providers.cjs maskSecrets.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      },
+      "getEmailWithNoCompanySettings": {
+        "status": 200,
+        "changed": [
+          {
+            "model": "CompanySettings",
+            "collection": "CompanySettings",
+            "inserted": 1,
+            "deleted": 0,
+            "modified": 0,
+            "fieldsWritten": [
+              "autoInvoiceDayOfMonth",
+              "autoInvoiceEnabled",
+              "autoInvoiceHour",
+              "automationEnabled",
+              "billingPeriodStandard",
+              "companyId",
+              "createdAt",
+              "emailChannelEnabled",
+              "generalNotificationsEnabled",
+              "invoiceDueDay",
+              "leaseExpiryReminderDays",
+              "maintenanceAlertsEnabled",
+              "maintenanceIdleHours",
+              "minimumLeaseLength",
+              "realtimePushEnabled",
+              "rentReminderDays",
+              "smsChannelEnabled",
+              "smtpPort",
+              "smtpUseTls",
+              "updatedAt"
+            ]
+          }
+        ]
+      },
+      "companySettingsColumnsMade": {
+        "maintenanceAlertsEnabled": true,
+        "generalNotificationsEnabled": true,
+        "automationEnabled": true,
+        "rentReminderDays": [
+          7,
+          3,
+          1
+        ],
+        "leaseExpiryReminderDays": [
+          60,
+          30,
+          7
+        ],
+        "maintenanceIdleHours": 48,
+        "emailChannelEnabled": false,
+        "smsChannelEnabled": false,
+        "realtimePushEnabled": true,
+        "autoInvoiceEnabled": false,
+        "autoInvoiceDayOfMonth": 1,
+        "autoInvoiceHour": 2,
+        "billingPeriodStandard": "LEASE_MONTHS",
+        "invoiceDueDay": 5,
+        "minimumLeaseLength": 1,
+        "smtpPort": 587,
+        "smtpUseTls": true
+      },
+      "getEmailTemplates": {
+        "status": 200,
+        "changed": []
+      }
+    },
+    "preparation": [
+      {
+        "step": "the CompanySettings row put back, and the default templates the read made removed",
+        "templatesInTheFixture": 3
+      }
+    ]
   },
   "invoices": {
     "$comment": "#222 (P3 M02): the invoice writes that move to NestJS (send-reminder, cancel, and DELETE, which always refuses), on both mounts, observed in a run of their own (P2_OBSERVE_SET=invoices) and merged here; their orders start at 8001.",

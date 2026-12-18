@@ -4,7 +4,7 @@
  * Management write gate Financial.Routes.ts mounted on /invoices, in front of exactly these paths.
  *
  * Still on Express, on purpose: POST /invoices, PUT /invoices/:invoiceId, /invoices/bulk-generate and
- * /invoices/auto-generate (held for an owner ruling, issue #222), and the WaafiPay routes (M04).
+ * /invoices/auto-generate (on Express until after go-live, issue #222), and the WaafiPay routes (M04).
  */
 const of = <T extends string>(path: T) => ({ admin: `api/v1/admin/financial/invoices${path}`, manager: `api/v1/manager/financial/invoices${path}` }) as const;
 

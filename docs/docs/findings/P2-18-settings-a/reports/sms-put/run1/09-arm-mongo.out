@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git ecc5593b091225c89c2ea1054a918a2c0f2811a5 clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 50.456ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 18.501ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 13.701ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 12.185ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 11.892ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 12.019ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 0.915ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 1.689ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 2.272ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.542ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 0.747ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 5.095ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 4.695ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 500 3.348ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 11.944ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 11.242ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 21.114ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 7.710ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 12.669ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 19.875ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 12.928ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 13.988ms

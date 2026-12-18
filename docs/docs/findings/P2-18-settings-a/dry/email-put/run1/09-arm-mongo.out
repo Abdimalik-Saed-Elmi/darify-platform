@@ -1,0 +1,30 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] PUT /api/v1/admin/settings/email 200 637.824ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 200 287.842ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 200 82.702ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 435.843ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 57.176ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 200 74.936ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 24.273ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 12.362ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 15.090ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 400 92.411ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 1.152ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 3.448ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 2.061ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 18.280ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 1.421ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 401 8.597ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 4.392ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 500 3.794ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 8.631ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 11.480ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 16.195ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 6.178ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 11.759ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 11.466ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 14.457ms
+[12:00:00 PM] PUT /api/v1/admin/settings/email 403 10.872ms

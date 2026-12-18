@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 636.904ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 74.368ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 201 142.619ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 38.387ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 15.474ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 11.810ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 15.085ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 11.557ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 12.512ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 13.041ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 11.797ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 13.569ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 11.577ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 28.109ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 14.191ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 400 14.986ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 0.649ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 1.394ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 1.382ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.948ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 0.628ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 401 6.613ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 5.262ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 500 1.636ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 6.419ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 11.489ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 10.819ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 5.125ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 12.151ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 13.005ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 10.729ms
+[12:00:00 PM] POST /api/v1/admin/settings/email-templates 403 11.165ms

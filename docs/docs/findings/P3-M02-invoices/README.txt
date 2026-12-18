@@ -1,7 +1,7 @@
 #222, P3 money slice M02 (plan phase-3/02-remaining-money.md section 3): invoices on NestJS.
 cancel, DELETE and send-reminder, each on the admin and the manager mount: 6 write registrations; and the five GETs of
 the same router on each mount (list, one invoice, KPIs, bulk preview, reminder context).
-NOT MOVED: POST, PUT, bulk-generate and auto-generate (8 registrations): still on Express, ported in the next PR (M02b).
+NOT MOVED: POST, PUT, bulk-generate and auto-generate (8 registrations): they stay on Express until after go-live.
 
 PIN   4a57dc75b3da45011ead37f7535316d87fda65c4  (p3/222-invoices-pin, Express)
 HEAD  53bc3ff565ed943d2d623b26782d21ce0cd2b8e5  (p3/222-invoices, NestJS)

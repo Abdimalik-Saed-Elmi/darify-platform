@@ -6,6 +6,7 @@ import { cashAndBankBinder } from "./cash-and-bank";
 import { ownershipBinder } from "./ownership";
 import { tenantsBinder } from "./tenants";
 import { hrPeopleBinder } from "./hr-people";
+import { companySettingsBinder } from "./company-settings";
 import { invoicesBinder } from "./invoices";
 
 /**
@@ -68,6 +69,8 @@ export const APPENDED_BINDERS: readonly AreaBinder[] = [
   hrPeopleBinder,
   // #207 (P3 M05): ownership, fee settings, assignment and handover.
   ownershipBinder,
+  // #221 (P2-18): Company settings A (e-mail, e-mail templates, SMS, WhatsApp).
+  companySettingsBinder,
   // #222 (P3 M02): pm's invoices (reads, cancel, send-reminder, DELETE).
   invoicesBinder,
 ];

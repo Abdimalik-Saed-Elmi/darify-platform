@@ -1,0 +1,28 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 400 308.541ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 400 50.692ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 400 30.145ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 400 61.739ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 400 17.970ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 400 20.081ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 400 59.770ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 400 23.659ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 401 2.531ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 401 4.225ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 401 2.565ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 4.095ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 401 1.430ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 401 5.926ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 6.241ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 500 81.106ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 11.636ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 14.694ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 22.245ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 13.704ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 23.513ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 31.594ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 36.209ms
+[12:00:00 PM] POST /api/v1/admin/settings/whatsapp/send-test 403 23.933ms

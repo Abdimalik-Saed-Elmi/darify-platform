@@ -374,7 +374,7 @@ describe("#222: the routes left Express - nothing is live twice", () => {
     const routes = stack.filter((l) => l.route).map((l) => `${Object.keys(l.route!.methods).join(",")} ${l.route!.path}`);
     for (const I of [A, M]) {
       expect(routes).toEqual(expect.arrayContaining([`get ${I}`, `get ${I}/kpis`, `get ${I}/bulk-generate/preview`, `get ${I}/:invoiceId`, `delete ${I}/:invoiceId`, `get ${I}/:invoiceId/reminder-context`, `post ${I}/:invoiceId/send-reminder`, `post ${I}/:invoiceId/cancel`]));
-      // The four writes held on Express (issue #222) were NOT taken.
+      // The four writes that stay on Express until after go-live (issue #222) were NOT taken.
       for (const r of [`post ${I}`, `put ${I}/:invoiceId`, `post ${I}/bulk-generate`, `post ${I}/auto-generate`]) expect(routes).not.toContain(r);
     }
   });

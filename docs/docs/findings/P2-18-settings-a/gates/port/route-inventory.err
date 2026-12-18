@@ -1,0 +1,46 @@
+[07:17:37] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+(node:14544) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+m2-route-inventory: 797 registrations - POST 226, GET 452, PUT 59, DELETE 42, PATCH 18
+  READS: 452 across 100 group(s). WRITES EXCLUDED: 345.
+  report: scripts/m2/route-inventory.json
+     28  admin/financial
+     28  manager/financial
+     23  admin/reports
+     23  manager/reports
+     17  admin/accounting
+     17  admin/hrm
+     14  admin/sales
+     14  admin/settings
+     12  admin/associations
+     11  admin/branches
+     11  admin/pos
+     11  manager/pos
+      9  admin/buildings
+      9  admin/inventory
+      9  admin/units
+      9  global/settings
+      9  manager/inventory
+      8  manager/buildings
+      7  global/company
+      6  manager/units
+      6  utility/settings
+      5  admin/expenses
+      5  admin/leases
+      5  admin/owners
+      5  global/audit-logs
+      5  manager/expenses
+      5  manager/leases
+      5  manager/owners
+      4  admin/assoc
+      4  admin/sms
+      4  admin/tenants
+      4  admin/utility-companies
+      4  global/plans
+      4  manager/sms
+      4  manager/tenants
+      4  tenant/leases
+      4  utility/bills
+      3  admin/bulk-utility-bills
+      3  admin/maintenance-requests
+      3  global/companies

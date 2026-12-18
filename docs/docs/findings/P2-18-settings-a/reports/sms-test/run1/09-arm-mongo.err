@@ -1,0 +1,4 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+postSmsSettingsTest Error: Hormuud auth failed: invalid_grant
+    at fetchHormuudToken (C:\dev\w-seta-pin\apps\api\src\services\sms\hormuud.client.ts:76:11)
+    at async postSmsSettingsTest (C:\dev\w-seta-pin\apps\api\src\controller\admin\setting\SmsSettingsController.ts:257:25)

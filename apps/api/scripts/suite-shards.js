@@ -184,6 +184,9 @@ const POSTGRES_SUITES = {
   // #214 (P2-17): a staff member's login, written and answered through the real client on PostgreSQL: the answer names
   // only the selected fields, never the hash. Same scratch database; its own schema.
   "src/areas/hr/people/infrastructure/prisma-people.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #221 (P2-18): the settings writes the write comparator cannot compare (a random IV or secret), through the real client
+  // on PostgreSQL, with the providers faked. Same scratch database; its own schema.
+  "src/areas/platform/company-settings/infrastructure/prisma-company-settings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/utility/utility-bill-reminder.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
   // database; its own schema.

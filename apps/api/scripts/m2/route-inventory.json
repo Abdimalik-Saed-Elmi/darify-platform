@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-18T06:19:21.456Z",
+  "takenAt": "2026-12-18T11:07:27.874Z",
   "totals": {
-    "registrations": 806,
+    "registrations": 791,
     "byMethod": {
       "GET": 452,
-      "POST": 232,
-      "PUT": 63,
-      "DELETE": 41,
+      "POST": 222,
+      "PUT": 59,
+      "DELETE": 40,
       "PATCH": 18
     },
     "reads": 452,
-    "writes": 354,
+    "writes": 339,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1090,7 +1090,6 @@
     "DELETE /api/v1/admin/pos/products/:productId",
     "DELETE /api/v1/admin/pos/sales/:saleId",
     "DELETE /api/v1/admin/rent-schedules/:scheduleId",
-    "DELETE /api/v1/admin/settings/email-templates/:id",
     "DELETE /api/v1/admin/users/:userId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
     "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
@@ -1240,18 +1239,8 @@
     "POST /api/v1/admin/sales/title/deals/:dealId/double-sale",
     "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
     "POST /api/v1/admin/settings/company-profile/logo",
-    "POST /api/v1/admin/settings/email-templates",
-    "POST /api/v1/admin/settings/email-templates/:id/activate",
-    "POST /api/v1/admin/settings/email-templates/:id/restore-default",
-    "POST /api/v1/admin/settings/email-templates/preview",
-    "POST /api/v1/admin/settings/email/test",
     "POST /api/v1/admin/settings/job-demo",
-    "POST /api/v1/admin/settings/sms/send-test",
-    "POST /api/v1/admin/settings/sms/test",
     "POST /api/v1/admin/settings/waafipay/test",
-    "POST /api/v1/admin/settings/whatsapp/send-test",
-    "POST /api/v1/admin/settings/whatsapp/web/connect",
-    "POST /api/v1/admin/settings/whatsapp/web/disconnect",
     "POST /api/v1/admin/sms/bulk",
     "POST /api/v1/admin/supplier-accounts/:supplierId/bills",
     "POST /api/v1/admin/supplier-accounts/:supplierId/payouts",
@@ -1384,14 +1373,10 @@
     "PUT /api/v1/admin/rent-schedules/:scheduleId",
     "PUT /api/v1/admin/settings/automation",
     "PUT /api/v1/admin/settings/company-profile",
-    "PUT /api/v1/admin/settings/email",
-    "PUT /api/v1/admin/settings/email-templates/:id",
     "PUT /api/v1/admin/settings/lease-terms",
     "PUT /api/v1/admin/settings/notifications",
     "PUT /api/v1/admin/settings/pdf",
-    "PUT /api/v1/admin/settings/sms",
     "PUT /api/v1/admin/settings/waafipay",
-    "PUT /api/v1/admin/settings/whatsapp",
     "PUT /api/v1/admin/users/:userId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId",
     "PUT /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
@@ -1986,6 +1971,106 @@
       "route": "GET /api/v1/admin/sales/units/:unitId/inventory-items",
       "servedBy": "nest",
       "counted": "reads"
+    },
+    {
+      "route": "GET /api/v1/admin/settings/email",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/settings/email",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/settings/email-templates",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/email-templates",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "DELETE /api/v1/admin/settings/email-templates/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/settings/email-templates/:id",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/settings/email-templates/:id",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/email-templates/:id/activate",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/email-templates/:id/restore-default",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/email-templates/preview",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/email/test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/settings/sms",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/settings/sms",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/sms/send-test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/sms/test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "GET /api/v1/admin/settings/whatsapp",
+      "servedBy": "nest",
+      "counted": "reads"
+    },
+    {
+      "route": "PUT /api/v1/admin/settings/whatsapp",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/whatsapp/send-test",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/whatsapp/web/connect",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
+    },
+    {
+      "route": "POST /api/v1/admin/settings/whatsapp/web/disconnect",
+      "servedBy": "nest",
+      "counted": "not in writesExcluded (Express walk only)"
     },
     {
       "route": "GET /api/v1/admin/suppliers",

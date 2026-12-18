@@ -1,0 +1,26 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git f56bd651b52b8fcd144e9a5879f18c3469258018 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 74.389ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 36.266ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 14.093ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 20.313ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 16.466ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 400 14.074ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 0.991ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 1.711ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 2.135ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.494ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 0.817ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 401 5.908ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 6.845ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 500 3.834ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 13.355ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 9.917ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 12.856ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 6.074ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 17.085ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 17.124ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 15.034ms
+[12:00:00 PM] PUT /api/v1/admin/settings/sms 403 14.758ms
