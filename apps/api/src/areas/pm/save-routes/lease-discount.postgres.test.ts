@@ -70,6 +70,8 @@ async function databaseRefuses(app: SaveRouteApp) {
   expect(types.map((r) => `${r.t} ${r.n}`)).toEqual(["company_override NO", "financial_payment NO", "promo_code NO", "unit_fee_settings NO"]);
 }
 
+const FOREIGN_ADMIN = "another Company's admin";
+const FOREIGN_MANAGER = "another Company's manager";
 const NEW = { startDate: "2026-12-01", endDate: "2027-02-28", rentAmount: 300, tenants: [{ tenantId: TENANT }] };
 const CREATED = { lease: "+1", lease_tenant: "+1", rent_schedule: "+3", unit: "~1", pm_rental_profiles: "~1", pm_unit_letting_guards: "~1", core_unit_events: "+1" };
 const create = (sent: Record<string, unknown>, row: Record<string, unknown>, refuses: SaveRouteCase["refuses"] = []): SaveRouteCase => ({
@@ -84,6 +86,7 @@ const create = (sent: Record<string, unknown>, row: Record<string, unknown>, ref
     // The discount is stored only: the rent schedules hold the full rent.
     expect(changes.rent_schedule.added.map((r) => r.expected_amount)).toEqual([300, 300, 300]);
   },
+  strangers: { [FOREIGN_ADMIN]: [404, "Unit not found"], [FOREIGN_MANAGER]: [404, "Unit not found"] },
   refuses,
 });
 const edit = (leaseId: string, body: Record<string, unknown>, row: Record<string, unknown>, more: Partial<SaveRouteCase> = {}): SaveRouteCase => ({
@@ -99,18 +102,22 @@ const edit = (leaseId: string, body: Record<string, unknown>, row: Record<string
 });
 const badNew = (why: string, sent: Record<string, unknown>, error: string) => ({ why, body: { ...NEW, ...sent }, status: 400, error });
 const badEdit = (why: string, leaseId: string, body: Record<string, unknown>, error: string) => ({ why, params: { leaseId }, body, status: 400, error });
-const TYPE = '"discountType":["Discount type must be NONE, FIXED or PERCENTAGE"]';
-const OVER = '"discountAmount":["A percentage discount cannot be more than 100"]';
-const NO_TYPE = '"discountAmount":["A discount amount needs a discount type';
+const amount = (message: string) => JSON.stringify({ discountAmount: [message] });
+const TYPE = JSON.stringify({ discountType: ["Discount type must be NONE, FIXED or PERCENTAGE"] });
+const OVER = amount("A percentage discount cannot be more than 100");
+const NO_TYPE = amount("A discount amount needs a discount type: FIXED or PERCENTAGE");
+const NEGATIVE = amount("Discount cannot be negative");
+const NO_PERCENTAGE = amount("Enter the discount percentage");
+const NO_AMOUNT = amount("Enter the discount amount");
 
 const cases: SaveRouteCase[] = [
   create({ discountType: "PERCENTAGE", discountAmount: 100 }, { discount_type: "PERCENTAGE", discount_amount: 100 }, [
     badNew("a type that does not exist", { discountType: "SPECIAL", discountAmount: 5 }, TYPE),
     badNew("more than 100 percent", { discountType: "PERCENTAGE", discountAmount: 100.5 }, OVER),
-    badNew("a percentage of nothing", { discountType: "PERCENTAGE" }, "discountAmount"),
-    badNew("a negative percentage", { discountType: "PERCENTAGE", discountAmount: -1 }, "cannot be negative"),
-    badNew("a fixed discount with no amount", { discountType: "FIXED" }, "discountAmount"),
-    badNew("a negative fixed discount", { discountType: "FIXED", discountAmount: -1 }, "cannot be negative"),
+    badNew("a percentage of nothing", { discountType: "PERCENTAGE" }, NO_PERCENTAGE),
+    badNew("a negative percentage", { discountType: "PERCENTAGE", discountAmount: -1 }, NEGATIVE),
+    badNew("a fixed discount with no amount", { discountType: "FIXED" }, NO_AMOUNT),
+    badNew("a negative fixed discount", { discountType: "FIXED", discountAmount: -1 }, NEGATIVE),
     badNew("an amount with NONE", { discountType: "NONE", discountAmount: 50 }, NO_TYPE),
     badNew("an amount with no type", { discountAmount: 50 }, NO_TYPE),
   ]),
@@ -122,33 +129,29 @@ const cases: SaveRouteCase[] = [
       badEdit("a type that does not exist", LEASE.fixed50, { discountType: "SPECIAL" }, TYPE),
       badEdit("150 made a percentage", LEASE.fixed150, { discountType: "PERCENTAGE" }, OVER),
       badEdit("150 on a percentage", LEASE.percent10, { discountAmount: 150 }, OVER),
-      badEdit("a percentage emptied", LEASE.percent10, { discountAmount: null }, "discountAmount"),
+      badEdit("a percentage emptied", LEASE.percent10, { discountAmount: null }, NO_PERCENTAGE),
       badEdit("an amount on a lease with no type", LEASE.plain, { discountAmount: 50 }, NO_TYPE),
       badEdit("an amount on a lease with NONE", LEASE.none, { discountAmount: 50 }, NO_TYPE),
-      badEdit("a type with no amount", LEASE.plain, { discountType: "FIXED" }, "discountAmount"),
+      badEdit("a type with no amount", LEASE.plain, { discountType: "FIXED" }, NO_AMOUNT),
       badEdit("NONE with an amount", LEASE.fixed50, { discountType: "NONE", discountAmount: 50 }, NO_TYPE),
-      badEdit("a negative amount", LEASE.fixed50, { discountAmount: -1 }, "cannot be negative"),
+      badEdit("a negative amount", LEASE.fixed50, { discountAmount: -1 }, NEGATIVE),
     ],
   }),
   edit(LEASE.fixed50, { discountAmount: 500 }, { discount_type: "FIXED", discount_amount: 500 }),
   edit(LEASE.fixed50, { discountType: "NONE" }, { discount_type: "NONE", discount_amount: null }),
   edit(LEASE.percent10, { discountType: null }, { discount_type: null, discount_amount: null }),
-  edit(LEASE.percent10, { notes: "Called" }, { notes: "Called", discount_type: "PERCENTAGE", discount_amount: 10 }, {
-    async saved({ changes, app }) {
-      expect(changes.lease.changed[0].after).toMatchObject({ notes: "Called", discount_type: "PERCENTAGE", discount_amount: 10 });
-      await databaseRefuses(app);
-    },
-  }),
+  edit(LEASE.percent10, { notes: "Called" }, { notes: "Called", discount_type: "PERCENTAGE", discount_amount: 10 }),
 ];
 
 proveSaveRoutes({
   name: "lease_discount",
   group: /^(POST \/api\/v1\/(admin|manager)\/units\/:unitId\/leases|PUT \/api\/v1\/(admin|manager)\/leases\/:leaseId)$/,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: "another Company's admin", actor: D_ADMIN, status: 404 }] },
-    manager: { actor: MANAGER, strangers: [{ who: "another Company's manager", actor: D_MANAGER, status: 404 }] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Lease not found" }] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Lease not found" }] },
   },
   seed,
   cases,
+  also: [{ title: "the database refuses a wrong discount written past the application", run: databaseRefuses }],
   named: {},
 });

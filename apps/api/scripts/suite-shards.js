@@ -230,6 +230,8 @@ const POSTGRES_SUITES = {
   "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // Lease discount checks: what the two lease saves and migrations 0002 and 0007 take and refuse. Same scratch database; its own schema.
   "src/areas/pm/save-routes/lease-discount.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes that take, split, cancel or refund a payment, and the payment settings and callbacks. Likewise.
+  "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

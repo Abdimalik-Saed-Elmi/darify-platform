@@ -15,9 +15,9 @@ export const leaseDiscountTypeField = z.preprocess(
   (v) => (typeof v === "string" ? v.trim() || null : v),
   z.enum(LEASE_DISCOUNT_TYPES, { error: TYPE_MESSAGE }).nullable().optional(),
 );
+/** Any number: how much is allowed is leaseDiscountFault's to say. */
 export const leaseDiscountAmountField = z.coerce
   .number("Discount must be a number")
-  .min(0, "Discount cannot be negative")
   .optional()
   .nullable();
 
