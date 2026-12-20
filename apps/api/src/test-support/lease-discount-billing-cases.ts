@@ -65,7 +65,8 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
   const letUnit = async (more: Record<string, unknown> = {}, owned = false) => {
     const unit = (await db().unit.create({ data: { companyId: ids.company, buildingId: ids.building, unitNumber: String(++unitNumber), floorNumber: 1 } })).id;
     if (owned) {
-      await db().ownership.create({ data: { companyId: ids.company, unitId: unit, ownerId: ids.owner, startDate: new Date("2026-01-01T00:00:00.000Z"), isActive: true, ownerShare: 10_000 } });
+      const { createOwnershipRecord } = await import("@/services/ownership-creation.service");
+      await db().$transaction((tx) => createOwnershipRecord({ companyId: ids.company, unitId: unit, ownerId: ids.owner, startDate: new Date("2026-01-01T00:00:00.000Z"), isActive: true }, tx));
       const { createFeeSettingsUnderMandate } = await import("@/areas/pm/mandate/mandate.service");
       await createFeeSettingsUnderMandate(db() as never, { companyId: ids.company, unitId: unit, serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [] });
     }
