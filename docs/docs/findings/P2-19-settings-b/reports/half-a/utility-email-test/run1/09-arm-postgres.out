@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 018cadd019fdfe25fb5e5cbbff949a7b4b2ab009 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 200 157.632ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 200 134.161ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 200 31.395ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 22.058ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 111.607ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 24.978ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 21.657ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 31.808ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 23.929ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 25.722ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 25.188ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 23.530ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 27.050ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 27.754ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 28.829ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 33.175ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 0.893ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 2.559ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 2.803ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.449ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 0.550ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 8.216ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 6.436ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 500 2.454ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 7.068ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 13.883ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 28.241ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 14.758ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 5.606ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 18.803ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 15.381ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 20.625ms

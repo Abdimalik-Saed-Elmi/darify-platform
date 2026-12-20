@@ -251,6 +251,11 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/settings/email",
       "/api/v1/admin/settings/email-templates",
       "/api/v1/admin/settings/email-templates/:id",
+      // #233: the four admin reads of company settings B, and the utility portal's seven below (company-settings-b-handover.test.ts).
+      "/api/v1/admin/settings/job-demo",
+      "/api/v1/admin/settings/notifications",
+      "/api/v1/admin/settings/pdf",
+      "/api/v1/admin/settings/pdf/context",
       "/api/v1/admin/settings/sms",
       "/api/v1/admin/settings/whatsapp",
       "/api/v1/admin/suppliers",
@@ -304,6 +309,13 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/manager/units",
       "/api/v1/manager/units-of-measure",
       "/api/v1/manager/units/:unitId",
+      "/api/v1/utility/my-companies",
+      "/api/v1/utility/settings",
+      "/api/v1/utility/settings/email",
+      "/api/v1/utility/settings/pdf",
+      "/api/v1/utility/settings/pdf/context",
+      "/api/v1/utility/settings/sms",
+      "/api/v1/utility/settings/whatsapp",
     ]);
   });
 
@@ -332,8 +344,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads;
     // #189: and the ten reference-list reads; #194: and the five sales title-chain and inventory-item reads; #203: and the
     // six tenant reads; #204: and the six platform-catalogue reads; #205: and the eight Cash & Bank reads; #214: and the
-    // four HRM people reads; #221: and the five company-settings reads; #222: and the ten invoice reads.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4 - 5 - 10);
+    // four HRM people reads; #221: and the five company-settings reads; #222: and the ten invoice reads;
+    // #233: and eleven more settings reads, seven of them the utility portal's.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4 - 5 - 10 - 11);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

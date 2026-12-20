@@ -10209,6 +10209,454 @@
       "whyNoSuccess": "deleteInvoice never deletes: 409 INVOICE_DELETE_NOT_ALLOWED, an Invoice is cancelled instead",
       "changed": [],
       "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/settings/notifications": {
+      "order": 9001,
+      "as": "admin",
+      "request": {
+        "maintenanceAlertsEnabled": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "CompanySettings",
+          "collection": "CompanySettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "maintenanceAlertsEnabled",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/admin/settings/pdf": {
+      "order": 9002,
+      "as": "admin",
+      "request": {
+        "pdfSubtitle": "Observed",
+        "pdfBankDetails": "Observed bank details"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "CompanyPdfSettings",
+          "collection": "CompanyPdfSettings",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "pdfAccentColor",
+            "pdfBankDetails",
+            "pdfBrandColor",
+            "pdfLogoHeight",
+            "pdfLogoWidth",
+            "pdfShowBankDetails",
+            "pdfShowFooterContact",
+            "pdfShowLogo",
+            "pdfShowPaidStamp",
+            "pdfShowQrCode",
+            "pdfShowSubtitle",
+            "pdfShowTaxId",
+            "pdfShowWebsite",
+            "pdfSubtitle",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/job-demo": {
+      "order": 9003,
+      "as": "admin",
+      "request": {
+        "scheduledAt": "2030-01-01T09:00:00.000Z",
+        "message": "P2-19 observed",
+        "emailTo": "nobody@settings-b.test",
+        "whatsappTo": "+252610000233"
+      },
+      "status": 201,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "ScheduledDemoMessage",
+          "collection": "ScheduledDemoMessage",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "createdById",
+            "emailTo",
+            "message",
+            "scheduledAt",
+            "status",
+            "updatedAt",
+            "whatsappTo"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/admin/settings/company-profile/logo": {
+      "order": 9004,
+      "as": "admin",
+      "request": "multipart: one 1x1 PNG in field `file`",
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "AuditLog",
+          "collection": "AuditLog",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "action",
+            "companyId",
+            "createdAt",
+            "description",
+            "entityId",
+            "entityType",
+            "ipAddress",
+            "isDeleted",
+            "metadata",
+            "newData",
+            "oldData",
+            "timestamp",
+            "updatedAt",
+            "userAgent",
+            "userEmail",
+            "userId",
+            "userName",
+            "userRole"
+          ]
+        },
+        {
+          "model": "Company",
+          "collection": "Company",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "logo",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Document",
+          "collection": "Document",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "description",
+            "fileName",
+            "fileSize",
+            "fileType",
+            "isDeleted",
+            "isRequired",
+            "name",
+            "status",
+            "type",
+            "updatedAt",
+            "uploadedAt",
+            "uploadedById",
+            "url"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/utility/settings": {
+      "order": 9005,
+      "as": "utilityWaste",
+      "request": {
+        "fixedAmount": 7.5,
+        "ratePerUnit": 9,
+        "paymentInstructions": "Observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UtilityCompany",
+          "collection": "UtilityCompany",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "fixedAmount",
+            "paymentInstructions",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/utility/settings/email": {
+      "order": 9006,
+      "as": "utility",
+      "request": {
+        "fromEmail": "observed@settings-b.test",
+        "fromName": "P2-19 Observed",
+        "apiKey": "<masked>"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UtilityCompanyIntegrationSettings",
+          "collection": "UtilityCompanyIntegrationSettings",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "emailAddress",
+            "emailLastVerifiedAt",
+            "fromName",
+            "resendApiKeyEncrypted",
+            "smtpPort",
+            "smtpUseTls",
+            "updatedAt",
+            "utilityCompanyId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/utility/settings/email/test": {
+      "order": 9007,
+      "as": "utility",
+      "request": {
+        "to": "nobody@settings-b.test",
+        "message": "observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UtilityCompanyIntegrationSettings",
+          "collection": "UtilityCompanyIntegrationSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "emailLastVerifiedAt",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/utility/settings/sms": {
+      "order": 9008,
+      "as": "utility",
+      "request": {
+        "username": "p2-19-observed",
+        "apiPassword": "<masked>",
+        "senderId": "OBSERVED"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UtilityCompanySmsSettings",
+          "collection": "UtilityCompanySmsSettings",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "apiPasswordEncrypted",
+            "createdAt",
+            "dlrWebhookSecret",
+            "lastVerifiedAt",
+            "senderId",
+            "updatedAt",
+            "username",
+            "utilityCompanyId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/utility/settings/sms/test": {
+      "order": 9009,
+      "as": "utility",
+      "request": {},
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/utility/settings/sms/send-test": {
+      "order": 9010,
+      "as": "utility",
+      "request": {
+        "toPhone": "+252610000233",
+        "message": "observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/utility/settings/whatsapp/web/connect": {
+      "order": 9011,
+      "as": "utility",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UtilityCompanyWhatsAppSettings",
+          "collection": "UtilityCompanyWhatsAppSettings",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "connectionMode",
+            "createdAt",
+            "enabled",
+            "lastConnectedAt",
+            "linkedPhone",
+            "linkedPushName",
+            "updatedAt",
+            "utilityCompanyId",
+            "webClientId",
+            "webStatus"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/utility/settings/whatsapp": {
+      "order": 9012,
+      "as": "utility",
+      "request": {
+        "enabled": false
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UtilityCompanyWhatsAppSettings",
+          "collection": "UtilityCompanyWhatsAppSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "enabled",
+            "updatedAt"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/utility/settings/whatsapp/send-test": {
+      "order": 9013,
+      "as": "utility",
+      "request": {
+        "toPhone": "+252610000233",
+        "message": "observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [],
+      "outboundCallsRefused": []
+    },
+    "POST /api/v1/utility/settings/whatsapp/web/disconnect": {
+      "order": 9014,
+      "as": "utility",
+      "request": null,
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UtilityCompanyWhatsAppSettings",
+          "collection": "UtilityCompanyWhatsAppSettings",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "lastConnectedAt",
+            "linkedPhone",
+            "linkedPushName",
+            "updatedAt",
+            "webStatus"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/utility/settings/pdf": {
+      "order": 9015,
+      "as": "utility",
+      "request": {
+        "pdfSubtitle": "Observed"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "UtilityCompanyPdfSettings",
+          "collection": "UtilityCompanyPdfSettings",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "createdAt",
+            "pdfAccentColor",
+            "pdfBrandColor",
+            "pdfLogoHeight",
+            "pdfLogoWidth",
+            "pdfShowBankDetails",
+            "pdfShowFooterContact",
+            "pdfShowLogo",
+            "pdfShowPaidStamp",
+            "pdfShowQrCode",
+            "pdfShowSubtitle",
+            "pdfShowTaxId",
+            "pdfShowWebsite",
+            "pdfSubtitle",
+            "updatedAt",
+            "utilityCompanyId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
+    },
+    "PUT /api/v1/utility/active-company": {
+      "order": 9016,
+      "as": "utilityWaste",
+      "request": {
+        "utilityCompanyId": "665f000000000000002330a3"
+      },
+      "status": 200,
+      "outcome": "succeeded",
+      "changed": [
+        {
+          "model": "User",
+          "collection": "User",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "updatedAt",
+            "utilityCompanyId"
+          ]
+        }
+      ],
+      "outboundCallsRefused": []
     }
   },
   "businessDoors": {
@@ -10571,5 +11019,155 @@
         "changed": []
       }
     }
+  },
+  "settingsB": {
+    "$comment": "#233 (P2-19): the notification, document, job-demo and logo settings writes of the admin mount and the utility portal's twelve, observed in a run of their own (P2_OBSERVE_SET=settings-b) against fake providers and merged here; their orders start at 9001. `utility` is the outside provider with no settings row, `utilityWaste` the one with all of them. controls: the three saves that remove a row, and the reads that write. Secrets are masked by fake-providers.cjs maskSecrets.",
+    "fixture": {
+      "source": "sukaan_b23_test (127.0.0.1:27017, read only), copied by scripts/m2/copy-source-collections.mjs to this run's own mongod",
+      "collections": 85,
+      "documents": 3923
+    },
+    "controls": {
+      "idle": [],
+      "getAdminFacilities": {
+        "status": 404,
+        "changed": []
+      },
+      "emailUseCompanyDefaults": {
+        "status": 200,
+        "changed": [
+          {
+            "model": "UtilityCompanyIntegrationSettings",
+            "collection": "UtilityCompanyIntegrationSettings",
+            "inserted": 0,
+            "deleted": 1,
+            "modified": 0,
+            "fieldsWritten": []
+          }
+        ]
+      },
+      "smsUseCompanyDefaults": {
+        "status": 200,
+        "changed": [
+          {
+            "model": "UtilityCompanySmsSettings",
+            "collection": "UtilityCompanySmsSettings",
+            "inserted": 0,
+            "deleted": 1,
+            "modified": 0,
+            "fieldsWritten": []
+          }
+        ]
+      },
+      "whatsappUseCompanyDefaults": {
+        "status": 200,
+        "changed": [
+          {
+            "model": "UtilityCompanyWhatsAppSettings",
+            "collection": "UtilityCompanyWhatsAppSettings",
+            "inserted": 0,
+            "deleted": 1,
+            "modified": 0,
+            "fieldsWritten": []
+          }
+        ]
+      },
+      "getNotificationsWithNoCompanySettings": {
+        "status": 200,
+        "changed": [
+          {
+            "model": "CompanySettings",
+            "collection": "CompanySettings",
+            "inserted": 1,
+            "deleted": 0,
+            "modified": 0,
+            "fieldsWritten": [
+              "autoInvoiceDayOfMonth",
+              "autoInvoiceEnabled",
+              "autoInvoiceHour",
+              "automationEnabled",
+              "billingPeriodStandard",
+              "companyId",
+              "createdAt",
+              "emailChannelEnabled",
+              "generalNotificationsEnabled",
+              "invoiceDueDay",
+              "leaseExpiryReminderDays",
+              "maintenanceAlertsEnabled",
+              "maintenanceIdleHours",
+              "minimumLeaseLength",
+              "realtimePushEnabled",
+              "rentReminderDays",
+              "smsChannelEnabled",
+              "smtpPort",
+              "smtpUseTls",
+              "updatedAt"
+            ]
+          }
+        ]
+      },
+      "getUtilityEmailWithNoCompanySettings": {
+        "status": 200,
+        "changed": [
+          {
+            "model": "CompanySettings",
+            "collection": "CompanySettings",
+            "inserted": 1,
+            "deleted": 0,
+            "modified": 0,
+            "fieldsWritten": [
+              "autoInvoiceDayOfMonth",
+              "autoInvoiceEnabled",
+              "autoInvoiceHour",
+              "automationEnabled",
+              "billingPeriodStandard",
+              "companyId",
+              "createdAt",
+              "emailChannelEnabled",
+              "generalNotificationsEnabled",
+              "invoiceDueDay",
+              "leaseExpiryReminderDays",
+              "maintenanceAlertsEnabled",
+              "maintenanceIdleHours",
+              "minimumLeaseLength",
+              "realtimePushEnabled",
+              "rentReminderDays",
+              "smsChannelEnabled",
+              "smtpPort",
+              "smtpUseTls",
+              "updatedAt"
+            ]
+          }
+        ]
+      },
+      "getUtilitySettingsWithTheProviderNotInTheList": {
+        "status": 200,
+        "changed": [
+          {
+            "model": "User",
+            "collection": "User",
+            "inserted": 0,
+            "deleted": 0,
+            "modified": 1,
+            "fieldsWritten": [
+              "updatedAt",
+              "utilityCompanyIds"
+            ]
+          }
+        ]
+      },
+      "getUtilitySettings": {
+        "status": 200,
+        "changed": []
+      }
+    },
+    "preparation": [
+      {
+        "step": "the utility portal's service providers, users and settings rows put into the work copy (utility-portal-seed.cjs)",
+        "utilityCompanies": 4,
+        "utilityAdmins": 4,
+        "settingsRows": 7
+      }
+    ]
   }
 }

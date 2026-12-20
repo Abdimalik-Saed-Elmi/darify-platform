@@ -1,0 +1,24 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 3387c1304d1bb39dfd44cfb9eee9bab08d210e48 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] PUT /api/v1/utility/active-company 400 110.668ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 400 14.765ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 400 27.619ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 30.362ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 0.885ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 2.596ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 2.103ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.455ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 1.636ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 401 7.669ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 5.389ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 500 2.007ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 7.314ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 11.237ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 11.920ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 13.201ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 8.704ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 12.647ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 13.053ms
+[12:00:00 PM] PUT /api/v1/utility/active-company 403 11.632ms

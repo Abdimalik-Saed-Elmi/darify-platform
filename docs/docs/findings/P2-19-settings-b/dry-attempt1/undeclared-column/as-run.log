@@ -1,0 +1,11 @@
+started mongod as PID 8640
+mongod PRIMARY of p202 on 27826
+source copied: 70 collection(s)
+seeded {"utilityCompanies":4,"utilityAdmins":4,"settingsRows":7}
+p202_setb created from empty, baseline applied
+raw DDL applied
+FIXTURE FAILED: these id columns are backed by no relation and are not declared in OPAQUE_ID_COLUMNS, so this loader will not guess what they point at: CompanyPdfSettings.pdfTaxId
+P2-02-LANE-CANNOT-ANSWER: fixture load initial failed (exit 2)
+run-lane.sh /c/dev/setb-dbp-notifications-put (PUT /api/v1/admin/settings/notifications) exit 2
+stopped mongod (PID 8640)
+p202_setb dropped

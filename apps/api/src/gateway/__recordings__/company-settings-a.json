@@ -17683,7 +17683,7 @@
       "sent": []
     },
     {
-      "name": "neighbour: GET /settings/notifications stays on Express",
+      "name": "neighbour: GET /settings/notifications",
       "request": {
         "method": "GET",
         "path": "/api/v1/admin/settings/notifications"

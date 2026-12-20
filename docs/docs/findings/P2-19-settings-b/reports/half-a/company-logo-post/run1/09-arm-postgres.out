@@ -1,0 +1,23 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 018cadd019fdfe25fb5e5cbbff949a7b4b2ab009 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 400 480.636ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 400 27.475ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 400 24.181ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 401 0.534ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 401 2.785ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 401 2.327ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 4.097ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 401 1.052ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 401 8.271ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 5.413ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 500 3.108ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 13.815ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 9.336ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 22.639ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 14.826ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 5.928ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 14.696ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 19.513ms
+[12:00:00 PM] POST /api/v1/admin/settings/company-profile/logo 403 19.359ms

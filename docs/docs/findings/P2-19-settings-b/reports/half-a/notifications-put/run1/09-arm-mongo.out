@@ -1,0 +1,24 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 4a7e8850a3a8e2a253c37968945e3dd9ede770fd clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 200 451.698ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 200 81.537ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 200 78.418ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 400 22.895ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 0.758ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 3.268ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 4.094ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 51.965ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 1.037ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 5.612ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 6.116ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 500 21.577ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 6.892ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 10.109ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 14.344ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 16.207ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 6.441ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 12.993ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 12.673ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 27.224ms

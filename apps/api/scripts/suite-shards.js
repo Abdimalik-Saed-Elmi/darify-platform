@@ -187,6 +187,8 @@ const POSTGRES_SUITES = {
   // #221 (P2-18): the settings writes the write comparator cannot compare (a random IV or secret), through the real client
   // on PostgreSQL, with the providers faked. Same scratch database; its own schema.
   "src/areas/platform/company-settings/infrastructure/prisma-company-settings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // #233 (P2-19): company settings B and the utility portal's settings, the same way: the writes the comparator cannot compare.
+  "src/areas/utility/portal-settings/infrastructure/prisma-portal-settings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/utility/utility-bill-reminder.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // P3 F1: the six money guards of migration 0005 and the Finding D recognisers on real rows. Same scratch
   // database; its own schema.

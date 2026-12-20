@@ -1,0 +1,24 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 018cadd019fdfe25fb5e5cbbff949a7b4b2ab009 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 200 473.383ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 200 152.119ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 200 20.969ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 400 22.974ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 0.647ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 2.947ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 3.932ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.209ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 0.986ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 401 8.671ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 6.811ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 500 4.456ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 7.184ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 13.092ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 15.164ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 13.090ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 6.438ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 15.326ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 12.513ms
+[12:00:00 PM] PUT /api/v1/admin/settings/notifications 403 18.842ms
