@@ -552,8 +552,8 @@ export const DECLARATION: Declaration = {
         SALES_LISTING: "Listing",
         SALES_BUILDING_ATTACHMENT: "SalesBuildingAttachment",
         PROCESS: NO_ROW, // a word for what went wrong
-        WaafiPayTransaction: NO_ROW, // the attempt's referenceId (settle with WaafiPay), not a row id
         SYSTEM_FEE: NO_ROW, // a real id, and neither schema has a table of system fees
+        WaafiPayTransaction: NO_ROW, // the attempt's referenceId (settle with WaafiPay), not a row id
         CUSTOMER: NEVER_WRITTEN,
         BOOKING: NEVER_WRITTEN,
         FLIGHT: NEVER_WRITTEN,
