@@ -837,6 +837,8 @@ const twice = (title: string, [table, rows]: [string, number], first: number, se
       const [status, says] = how === "both at once" ? together!.second : second;
       expect([answers[0].status, answers[1].status, said(answers[1])]).toEqual([first, status, typeof says === "string" ? says : expect.stringMatching(says)]);
       expect(changes[table]?.added).toHaveLength(rows);
+      const lists = answers.map((a) => a.body?.data?.created);
+      if (lists.every(Array.isArray)) expect(lists.flat().map((one) => one.id).sort()).toEqual(changes[table].added.map((row) => row.id).sort());
     },
   }));
 
@@ -887,7 +889,8 @@ const also = [
   ...twice("the automatic run", ["invoice", 1], 201, [201, MADE_NONE], sender(ADMIN, "POST", "/financial/invoices/auto-generate"), { lock: "document_number_counter", second: [201, MADE_NONE] }),
   ...twice("the bulk run", ["invoice", 1], 201, [201, MADE_NONE], sender(ADMIN, "POST", "/financial/invoices/bulk-generate", { ...DECEMBER_RUN, selections: [{ ...DECEMBER_RUN.selections[0], utilities: [] }] }), { lock: "document_number_counter", second: [201, MADE_NONE] }),
   ...twice("an Owner Invoice by hand", ["owner_invoice", 1], 201, [409, /^Nimco already has owner invoice OSC-2026-\d{4} for 2026-12$/], sender(MANAGER, "POST", "/financial/owner-invoices", OWNER_DECEMBER), { lock: "owner_invoice", second: [409, "Nimco already has an owner invoice for 2026-12"] }),
-  ...twice("the Owner Invoices of a month", ["owner_invoice", 3], 201, [201, /"created":\[\]/], sender(ADMIN, "POST", "/financial/owner-invoices/generate", { month: "2026-12" }), { lock: "owner_invoice", second: [201, /"created":\[\]/] }),
+  // At once the two runs may share the Owners between them: each Owner Invoice is named by one answer only.
+  ...twice("the Owner Invoices of a month", ["owner_invoice", 3], 201, [201, /"created":\[\]/], sender(ADMIN, "POST", "/financial/owner-invoices/generate", { month: "2026-12" }), { lock: "owner_invoice", second: [201, /"created":\[/] }),
   ...twice("an Owner Invoice cancelled", ["journal_entry", 1], 200, [409, "Owner invoice is already cancelled"], sender(ADMIN, "POST", () => `/financial/owner-invoices/${made.ownerInvoice}/cancel`, REASON)),
 
   ...twice("a category of one name", ["expense_category", 1], 201, [400, "A category with this name already exists for your company"], sender(ADMIN, "POST", "/expenses/categories", { name: "Painting" }), { lock: "expense_category", second: [400, "A category with this name already exists for your company"] }),
