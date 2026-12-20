@@ -84,7 +84,7 @@ afterEach(() => {
 });
 
 function send(server: tls.Server, subject: string) {
-  const env = { SMTP_HOST: "127.0.0.1", SMTP_PORT: String(portOf(server)), SMTP_SECURE: "true", EMAIL_USER: "u", EMAIL_PASS: "p", SMTP_CA_FILE: process.env.SMTP_CA_FILE };
+  const env = { SMTP_HOST: "127.0.0.1", SMTP_PORT: String(portOf(server)), SMTP_SECURE: "true", EMAIL_USER: "u", EMAIL_PASS: "p", SMTP_CA_FILE: process.env.SMTP_CA_FILE } as unknown as NodeJS.ProcessEnv;
   const transport = createMailTransport(10_000, env);
   return transport.sendMail({ from: "office@example.test", to: "someone@example.test", subject, text: "hello" });
 }
