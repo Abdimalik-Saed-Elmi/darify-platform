@@ -184,14 +184,29 @@ async function activeLeaseForUnit(companyId: string, unitId: string) {
   return { lease, tenantId: primary.tenantId };
 }
 
-/** Add waiting charges to an Invoice (inside a transaction) and refresh its totals. */
-async function addChargesToExistingInvoice(
+/** A Utility Charge that no Invoice carries. */
+const unbilledCharge = () => ({ AND: [nullOrUnset("invoiceId", "UtilityCharge")], isDeleted: false }) satisfies Prisma.UtilityChargeWhereInput;
+/** One that waits to be billed. A zero charge (no usage) only records the Meter Reading; it is never billed. */
+const waitingCharge = () => ({ ...unbilledCharge(), amount: { gt: 0 } }) satisfies Prisma.UtilityChargeWhereInput;
+
+/**
+ * Add the waiting charges `where` finds to an Invoice, inside the money transaction, and refresh its totals.
+ * The charges and the Invoice are read here, in the transaction that writes them: a charge another request
+ * has billed is no longer waiting, and two requests adding to one Invoice conflict and one is re-run. An
+ * Invoice cancelled or deleted meanwhile takes none; the charges keep waiting. Returns how many were added.
+ */
+async function addWaitingChargesToInvoice(
   db: Prisma.TransactionClient,
   invoiceId: string,
-  charges: Array<{ id: string; type: UtilityType; amount: number }>,
-) {
-  if (charges.length === 0) return;
+  where: Prisma.UtilityChargeWhereInput,
+): Promise<number> {
   const invoice = await db.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
+  if (invoice.status === "CANCELLED" || invoice.isDeleted) return 0;
+  const charges = await db.utilityCharge.findMany({
+    where: { ...where, ...waitingCharge(), companyId: invoice.companyId },
+    select: { id: true, type: true, amount: true },
+  });
+  if (charges.length === 0) return 0;
   const next = addChargesToInvoice(invoice, charges);
   await db.invoice.update({
     where: { id: invoiceId },
@@ -206,6 +221,7 @@ async function addChargesToExistingInvoice(
   });
   // Re-post the Invoice's Journal Entry with its new Utility Income (same transaction).
   await syncInvoiceBooks(db, { companyId: invoice.companyId, invoiceId });
+  return charges.length;
 }
 
 /** Bill every waiting charge of a lease (up to `upTo`) on one utility-only Invoice. */
@@ -214,35 +230,32 @@ export async function invoicePendingUtilityCharges(input: {
   leaseId: string;
   upTo?: Date;
 }): Promise<{ invoiceId: string; invoiceNumber: string } | null> {
-  const pending = await prisma.utilityCharge.findMany({
-    where: {
-      companyId: input.companyId,
-      leaseId: input.leaseId,
-      AND: [nullOrUnset("invoiceId", "UtilityCharge")],
-      isDeleted: false,
-      // A zero charge (no usage) only records the Meter Reading; it is never billed.
-      amount: { gt: 0 },
-      ...(input.upTo ? { periodEnd: { lte: input.upTo } } : {}),
-    },
-    orderBy: { periodEnd: "asc" },
-  });
-  if (pending.length === 0) return null;
-
   const lease = await prisma.lease.findUniqueOrThrow({
     where: { id: input.leaseId },
     select: { unitId: true, unit: { select: { buildingId: true } } },
   });
-  const amounts = addChargesToInvoice(
-    { waterAmount: null, electricityAmount: null, wasteAmount: null, totalAmount: 0, paidAmount: 0 },
-    pending,
-  );
   const dueDate = new Date();
-  const periodStart = new Date(Math.min(...pending.map((c) => c.periodStart.getTime())));
-  const periodEnd = new Date(Math.max(...pending.map((c) => c.periodEnd.getTime())));
 
   // M3: the number comes from the Company's counter inside the transaction; the
-  // retrying runner re-runs the whole invoice on a write conflict.
+  // retrying runner re-runs the whole invoice on a write conflict. The waiting charges are read here too,
+  // so a charge another request has just billed is not billed again.
   const invoice = await withCashAndBankTransaction(async (tx) => {
+    const pending = await tx.utilityCharge.findMany({
+      where: {
+        companyId: input.companyId,
+        leaseId: input.leaseId,
+        ...waitingCharge(),
+        ...(input.upTo ? { periodEnd: { lte: input.upTo } } : {}),
+      },
+      orderBy: { periodEnd: "asc" },
+    });
+    if (pending.length === 0) return null;
+    const amounts = addChargesToInvoice(
+      { waterAmount: null, electricityAmount: null, wasteAmount: null, totalAmount: 0, paidAmount: 0 },
+      pending,
+    );
+    const periodStart = new Date(Math.min(...pending.map((c) => c.periodStart.getTime())));
+    const periodEnd = new Date(Math.max(...pending.map((c) => c.periodEnd.getTime())));
     const invoiceNumber = await generateInvoiceNumber(input.companyId, tx);
     const created = await tx.invoice.create({
       data: {
@@ -272,7 +285,7 @@ export async function invoicePendingUtilityCharges(input: {
     await syncInvoiceBooks(tx, { companyId: input.companyId, invoiceId: created.id });
     return created;
   });
-  return { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber };
+  return invoice && { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber };
 }
 
 /**
@@ -314,20 +327,9 @@ export async function attachPendingUtilityCharges(
             ? { lt: invoice.periodStartDate }
             : { lte: invoice.periodEndDate },
       };
-  const pending = await prisma.utilityCharge.findMany({
-    where: {
-      companyId: invoice.companyId,
-      leaseId: invoice.leaseId,
-      AND: [nullOrUnset("invoiceId", "UtilityCharge")],
-      isDeleted: false,
-      // A zero charge (no usage) only records the Meter Reading; it is never billed.
-      amount: { gt: 0 },
-      ...periodFilter,
-    },
-    select: { id: true, type: true, amount: true },
-  });
-  if (pending.length === 0) return;
-  await prisma.$transaction((tx) => addChargesToExistingInvoice(tx, invoice.id, pending));
+  const leaseId = invoice.leaseId;
+  const added = await withCashAndBankTransaction((tx) => addWaitingChargesToInvoice(tx, invoice.id, { leaseId, ...periodFilter }));
+  if (added === 0) return;
   await recomputeInvoiceBalances(invoice.id);
 }
 
@@ -505,20 +507,23 @@ export async function recordUtilityCharge(input: Parameters<typeof prepareUtilit
     });
   }
 
-  const invoices = await prisma.invoice.findMany({
-    where: { companyId: input.companyId, leaseId: lease.id, isDeleted: false, AND: [notTrue("isUtilityOnly", "Invoice")] },
-    select: { id: true, periodStartDate: true, periodEndDate: true, paidAmount: true, status: true },
-  });
-  const placement = placeUtilityCharge({
-    leaseRent: lease.rentAmount,
-    chargePeriodEnd: input.periodEnd,
-    invoices,
+  // Placed and added in one money transaction: the Invoice chosen is still unpaid and still live when the
+  // charge lands on it, and a charge another request has already billed is left where it is.
+  const placement = await withCashAndBankTransaction(async (tx) => {
+    const invoices = await tx.invoice.findMany({
+      where: { companyId: input.companyId, leaseId: lease.id, isDeleted: false, AND: [notTrue("isUtilityOnly", "Invoice")] },
+      select: { id: true, periodStartDate: true, periodEndDate: true, paidAmount: true, status: true },
+    });
+    const place = placeUtilityCharge({
+      leaseRent: lease.rentAmount,
+      chargePeriodEnd: input.periodEnd,
+      invoices,
+    });
+    if (place.kind === "ATTACH") await addWaitingChargesToInvoice(tx, place.invoiceId, { id: charge.id });
+    return place;
   });
 
   if (placement.kind === "ATTACH") {
-    await prisma.$transaction((tx) =>
-      addChargesToExistingInvoice(tx, placement.invoiceId, [charge]),
-    );
     await recomputeInvoiceBalances(placement.invoiceId);
   } else if (placement.kind === "UTILITY_ONLY") {
     await invoicePendingUtilityCharges({
@@ -534,17 +539,18 @@ export async function recordUtilityCharge(input: Parameters<typeof prepareUtilit
   });
 }
 
-/** Remove a charge that has not been billed yet. */
+/**
+ * Remove a charge that has not been billed yet. The write itself decides, in the money transaction: a request
+ * that bills the charge at the same moment conflicts with it, and the one re-run sees what the other did.
+ */
 export async function deletePendingUtilityCharge(companyId: string, chargeId: string) {
-  const charge = await prisma.utilityCharge.findFirst({
-    where: { id: chargeId, companyId, isDeleted: false },
-    select: { id: true, invoiceId: true },
-  });
-  if (!charge) throw new UtilityChargeError("Service bill not found", 404);
-  if (charge.invoiceId) {
+  await withCashAndBankTransaction(async (tx) => {
+    const removed = await tx.utilityCharge.updateMany({ where: { id: chargeId, companyId, ...unbilledCharge() }, data: { isDeleted: true } });
+    if (removed.count > 0) return;
+    const held = await tx.utilityCharge.findFirst({ where: { id: chargeId, companyId, isDeleted: false }, select: { id: true } });
+    if (!held) throw new UtilityChargeError("Service bill not found", 404);
     throw new UtilityChargeError("This charge is already on an invoice; edit or cancel the invoice instead");
-  }
-  await prisma.utilityCharge.update({ where: { id: chargeId }, data: { isDeleted: true } });
+  });
 }
 
 /**

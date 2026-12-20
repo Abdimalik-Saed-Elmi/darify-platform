@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 
 /**
@@ -9,8 +10,10 @@ export async function isSecurityDepositCovered(
   companyId: string,
   leaseId: string,
   excludeInvoiceId?: string,
+  /** The transaction that will bill the deposit, when there is one. */
+  db: Pick<Prisma.TransactionClient, "invoice"> = prisma,
 ): Promise<boolean> {
-  const existing = await prisma.invoice.findFirst({
+  const existing = await db.invoice.findFirst({
     where: {
       companyId,
       leaseId,

@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { uniqueViolationNamesField } from "@/lib/unique-violation";
-import { highestSequence, nextDocumentNumber } from "@/services/books/document-numbering";
+import { ensureDocumentNumberCounter, highestSequence, nextDocumentNumber } from "@/services/books/document-numbering";
 
 // The counter and its floor-on-first-use live in books (brief 8 lift): document-numbering.ts.
 export { ensureDocumentNumberCounter } from "@/services/books/document-numbering";
@@ -136,6 +136,19 @@ export async function generateInvoiceNumber(companyId: string, db: Db = prisma a
     format: (seq) => formatInvoiceNumber(year2, seq),
     isTaken: async (invoiceNumber) => !!(await db.invoice.findFirst({ where: { companyId, invoiceNumber }, select: { id: true } })),
   });
+}
+
+/**
+ * Make an edit that moves an Invoice onto a rent period conflict with every request that issues an Invoice of
+ * the Company at the same moment, as two creates do through the number they both take: the counter's row is
+ * written and its number is not used. Call it in the edit's transaction, before the period check.
+ */
+export async function claimInvoiceNumbering(companyId: string, tx: Db): Promise<void> {
+  const year2 = String(new Date().getFullYear()).slice(-2);
+  const id = await ensureDocumentNumberCounter(companyId, INVOICE_NUMBER_KIND, year2, () => invoiceNumberFloor(companyId, year2));
+  const claimed = await tx.documentNumberCounter.updateMany({ where: { id }, data: { updatedAt: new Date() } });
+  // The counter was created after this transaction's snapshot: a write conflict, so the runner re-runs it.
+  if (claimed.count !== 1) throw Object.assign(new Error("Write conflict: the number counter was created outside this transaction"), { code: "P2034" });
 }
 
 /**

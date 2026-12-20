@@ -2,9 +2,11 @@ import { startOfDay } from "date-fns";
 import { notTrue } from "@/utils/mongo-filters";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { violatesExclusionConstraint } from "@/lib/unique-violation";
 import {
   computeInvoiceStatus,
 } from "./account-ledger.service";
+import { withCashAndBankTransaction } from "./cash-and-bank-posting.service";
 import { billingMonthBounds } from "./billing-period-match";
 import {
   findCoveringInvoice,
@@ -27,11 +29,13 @@ export async function loadRentCoverageInvoices(input: {
   unitId?: string;
   leaseId?: string | null;
   excludeInvoiceId?: string;
+  /** The transaction that will write the Invoice: a check that decides a write reads where the write happens. */
+  db?: Pick<Prisma.TransactionClient, "invoice">;
 }): Promise<RentCoverageInvoice[]> {
   const entityFilter: Prisma.InvoiceWhereInput = input.leaseId
     ? { leaseId: input.leaseId }
     : { tenantId: input.tenantId, unitId: input.unitId };
-  return prisma.invoice.findMany({
+  return (input.db ?? prisma).invoice.findMany({
     where: {
       companyId: input.companyId,
       isDeleted: false,
@@ -71,6 +75,8 @@ export async function findExistingInvoiceForPeriod(input: {
   excludeInvoiceId?: string;
   /** Already-loaded coverage invoices (skips the query). */
   invoices?: RentCoverageInvoice[];
+  /** The transaction that will write the Invoice. */
+  db?: Pick<Prisma.TransactionClient, "invoice">;
 }): Promise<ExistingPeriodInvoice | null> {
   const invoices = input.invoices ?? (await loadRentCoverageInvoices(input));
   const hit = findCoveringInvoice(
@@ -79,6 +85,15 @@ export async function findExistingInvoiceForPeriod(input: {
   );
   return hit ? { id: hit.id, invoiceNumber: hit.invoiceNumber } : null;
 }
+
+/** The PostgreSQL constraint behind the rule (prisma/migrations-postgres/0006_one_invoice_per_rent_period.sql). */
+export const RENT_PERIOD_CONSTRAINT = "invoice_lease_rent_period_live_excl";
+
+/**
+ * The database refused an Invoice because another live Invoice of the lease bills rent for one of its days.
+ * The check in the writing transaction answers first; this is what is left when two writers pass it together.
+ */
+export const isRentPeriodTaken = (err: unknown): boolean => violatesExclusionConstraint(err, RENT_PERIOD_CONSTRAINT);
 
 /**
  * Refresh an Invoice's paidAmount / balance / status from its counted Payments
@@ -111,7 +126,8 @@ export async function recomputeInvoiceTotals(db: Prisma.TransactionClient, invoi
  * Journal Entry in line with its charges, and refresh its Rent Schedule period.
  */
 export async function recomputeInvoiceBalances(invoiceId: string) {
-  const updated = await recomputeInvoiceTotals(prisma, invoiceId);
+  // Read and written in one money transaction: a Payment, an edit or a cancel landing in between re-runs it.
+  const updated = await withCashAndBankTransaction((tx) => recomputeInvoiceTotals(tx, invoiceId));
   if (!updated) return null;
   const { syncInvoiceBooksNow } = await import("@/services/financial/rent-postings.service");
   await syncInvoiceBooksNow(updated.companyId, updated.id);

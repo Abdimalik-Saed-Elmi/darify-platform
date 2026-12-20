@@ -19,7 +19,8 @@
  * LEDGER_TOTALS_PG_URL names (CI's gate job sets it; scripts/suite-shards.js registers each file in
  * POSTGRES_SUITES under it). It holds every type, table and index of migrations-postgres/0001 WITHOUT foreign keys
  * (rows are seeded by hand), and the constraints of 0002-0004 that are not foreign keys: the partial unique
- * indexes and CHECKs, the "C" collations and the folded companion columns. Any later migration's indexes too.
+ * indexes and CHECKs, the "C" collations and the folded companion columns. Any later migration's indexes too
+ * (and the extension 0006 needs).
  *
  * MEASUREMENT. With F2_MEASURE_OUT set to a directory, each race writes `<id>.json` there: what each side
  * returned or threw, its attempts, the errors its transactions threw, and the rows that decide whether the money
@@ -89,6 +90,9 @@ export async function makeScratchSchema(schema: string): Promise<{ raw: Raw; url
   await admin.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
   await admin.$disconnect();
   const raw = new pg.PrismaClient({ datasources: { db: { url } } });
+  // Migration 0006's extension. It belongs to the database, not to this schema (dropping the schema must not drop it
+  // under another file's), and files make their schemas at the same moment: one at a time, under a lock.
+  await raw.$executeRawUnsafe(`DO $$ BEGIN PERFORM pg_advisory_xact_lock(hashtext('sukaan-btree-gist')); CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public; END $$`);
   for (const statement of scratchDdl()) await raw.$executeRawUnsafe(statement);
   return { raw, url };
 }
