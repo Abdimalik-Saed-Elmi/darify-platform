@@ -424,6 +424,8 @@ export function buildPlan(input: PlanInput): Plan {
     });
   }
 
+  // Two checks on the same columns of a table are one rule, asked once.
+  const rules = new Map<string, { kind: Column; holds: Expr[] }>();
   for (const check of ddl.checks) {
     if (!isCopied(check.table)) continue;
     const used = [...new Set([...check.body.matchAll(/"(\w+)"/g)].map((m) => m[1]))].map(
@@ -436,9 +438,15 @@ export function buildPlan(input: PlanInput): Plan {
     };
     const kind = used.map(([, c]) => c!).find((c) => c.field.type in enums)!;
     const value = used.map(([, c]) => c!).find((c) => c !== kind)!;
-    ask("rule", kind.model, `${kind.model}.${value.field.name}`, {
+    const label = `${kind.model}.${value.field.name}`;
+    const rule = rules.get(label) ?? { kind, holds: [] };
+    rule.holds.push(conditions(check.body, field));
+    rules.set(label, rule);
+  }
+  for (const [label, { kind, holds }] of rules) {
+    ask("rule", kind.model, label, {
       $and: [
-        { $not: [conditions(check.body, field)] },
+        { $not: [{ $and: holds }] },
         // A type outside the list, or an empty one, is counted under its own heading.
         {
           $or: [

@@ -443,6 +443,11 @@
       "reason": "The save routes of expenses and their categories, invoices, owner invoices and the books, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
       "whyNotACall": "It calls expense, invoice, owner invoice and accounting saves only, none of them a buildings/core route; no path in it names a Building or a Unit."
     },
+    "src/areas/pm/save-routes/lease-discount.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The discount of a lease on its two save routes, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls POST /units/:unitId/leases and PUT /leases/:leaseId only, neither of them a buildings/core route; /units/:unitId is the parent in the path."
+    },
     "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": {
       "decision": "stays",
       "reason": "The save routes of leases, rent schedules, reservations and owner logins, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",

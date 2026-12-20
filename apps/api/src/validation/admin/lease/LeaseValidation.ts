@@ -4,6 +4,7 @@ import {
   PaymentFrequency,
   LeaseTenantRole,
 } from "@prisma/client";
+import { leaseDiscountAmountField, leaseDiscountFault, leaseDiscountTypeField } from "./lease-discount";
 
 const optionalTrimmed = z
   .union([z.string(), z.null(), z.undefined()])
@@ -64,8 +65,8 @@ export const leaseCreateSchema = z
     autoRenew: z.boolean().optional(),
     leasePeriodMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
     numberOfMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
-    discountType: optionalTrimmed,
-    discountAmount: z.coerce.number().min(0).optional().nullable(),
+    discountType: leaseDiscountTypeField,
+    discountAmount: leaseDiscountAmountField,
     /** TENANT (default) or OWNER (owner-occupied). */
     occupantType: z.enum(["TENANT", "OWNER"]).optional(),
     /** When unit is unassigned: assign owner during lease create. */
@@ -100,6 +101,9 @@ export const leaseCreateSchema = z
         path: ["rentAmount"],
       });
     }
+    // An edit is judged with the stored lease (leaseDiscountAfterEdit), so only the new lease is judged here.
+    const discount = leaseDiscountFault(data);
+    if (discount) ctx.addIssue({ code: z.ZodIssueCode.custom, message: discount.message, path: [discount.field] });
   });
 
 export const leaseUpdateSchema = z
@@ -122,8 +126,8 @@ export const leaseUpdateSchema = z
     autoRenew: z.boolean().optional(),
     leasePeriodMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
     numberOfMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
-    discountType: optionalTrimmed,
-    discountAmount: z.coerce.number().min(0).optional().nullable(),
+    discountType: leaseDiscountTypeField,
+    discountAmount: leaseDiscountAmountField,
     occupantType: z.enum(["TENANT", "OWNER"]).optional(),
     ownerId: z.string().trim().min(1).optional(),
     occupancyType: z.enum(["OWNER_OCCUPIED", "RENTAL"]).optional(),
