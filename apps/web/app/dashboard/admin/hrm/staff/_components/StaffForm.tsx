@@ -203,6 +203,9 @@ export function StaffForm({ mode, employeeId }: Props) {
       }),
   });
 
+  // A staff member's e-mail is their sign-in address from the day they have a login; the API refuses another one.
+  const signInEmail = mode === "edit" ? employee?.user?.email : undefined;
+
   const pageTitle = mode === "edit" ? "Edit staff member" : "Register new staff";
   const pageSubtitle =
     mode === "edit"
@@ -282,9 +285,11 @@ export function StaffForm({ mode, employeeId }: Props) {
                   htmlFor="email"
                   required={loginEnabled}
                   hint={
-                    loginEnabled
-                      ? "Required — staff sign in with this email"
-                      : "Optional — only needed if this staff member gets login access"
+                    signInEmail
+                      ? `Staff sign in with ${signInEmail}, so the email cannot be changed here`
+                      : loginEnabled
+                        ? "Required — staff sign in with this email"
+                        : "Optional — only needed if this staff member gets login access"
                   }
                 >
                   <Input
@@ -293,7 +298,8 @@ export function StaffForm({ mode, employeeId }: Props) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter email address"
-                    className={baseInput}
+                    className={cn(baseInput, signInEmail && "bg-slate-50 text-slate-500")}
+                    readOnly={!!signInEmail}
                     required={loginEnabled}
                   />
                 </Field>
