@@ -381,7 +381,7 @@ export function CreateInvoiceForm() {
   const [charges, setCharges] = useState<Set<ChargeKey>>(new Set());
   const [rentAmount, setRentAmount] = useState("");
   /** The rent follows the lease for the chosen period until it is typed. */
-  const rentTouched = useRef(false);
+  const [rentTouched, setRentTouched] = useState(false);
   const [meters, setMeters] = useState<Record<MeterType, MeterDraft>>(emptyMeters);
 
   // Details
@@ -476,10 +476,13 @@ export function CreateInvoiceForm() {
   });
   const rentQuote = rentQuotes?.find((a) => a.leaseId === apartment?.leaseId) ?? null;
   const quotedRent = rentQuote?.periodRentAmount;
-  useEffect(() => {
-    if (quotedRent == null || rentTouched.current) return;
+  // Taken in once for each quote, while rendering (React's "adjusting state when a prop changes").
+  const quoteKey = `${quotedRent}|${periodStart}|${rentPeriod}`;
+  const [quoteTaken, setQuoteTaken] = useState("");
+  if (quotedRent != null && !rentTouched && quoteTaken !== quoteKey) {
+    setQuoteTaken(quoteKey);
     setRentAmount(quotedRent > 0 ? String(quotedRent) : "");
-  }, [quotedRent, periodStart, rentPeriod]);
+  }
 
   const securityDeposit = apartment?.securityDeposit ?? 0;
   const depositAvailable = !!apartment?.securityDepositAvailable && securityDeposit > 0;
@@ -573,7 +576,7 @@ export function CreateInvoiceForm() {
     setLeaseDefaultRentPeriod(defaultPeriod);
     setRentPeriod(defaultPeriod);
     const periodAmt = apartment.periodRentAmount ?? apartment.rentAmount;
-    rentTouched.current = false;
+    setRentTouched(false);
     setRentAmount(periodAmt > 0 ? String(periodAmt) : "");
     setCharges(new Set(periodAmt > 0 ? (["RENT"] as ChargeKey[]) : []));
     dueDateTouched.current = false;
@@ -653,7 +656,7 @@ export function CreateInvoiceForm() {
 
   const onRentPeriodChange = (v: string) => {
     setRentPeriod(v);
-    rentTouched.current = false;
+    setRentTouched(false);
   };
 
   // ---- Billing Periods: rent = the invoice period, utilities default to the month before ----
@@ -724,7 +727,7 @@ export function CreateInvoiceForm() {
           period: shortPeriod(rentPeriodValue),
           amount: rentNum > 0 ? rentNum : null,
           problem:
-            loadingRent && !rentTouched.current
+            loadingRent && !rentTouched
               ? "Working out the rent of this period"
               : rentNum > 0
                 ? undefined
@@ -1157,7 +1160,7 @@ export function CreateInvoiceForm() {
                       <MoneyField
                         value={rentAmount}
                         onChange={(v) => {
-                          rentTouched.current = true;
+                          setRentTouched(true);
                           setRentAmount(v);
                           setSubmitError(null);
                         }}

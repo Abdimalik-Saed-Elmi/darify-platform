@@ -185,6 +185,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/services/jobs/owner-invoice-overdue.job.ts",
     "src/utils/occupancy.ts",
     "src/utils/lease-period.ts",
+    "src/utils/lease-rent.ts",
     "src/utils/tenant-*.ts",
     "src/utils/staff-assignment.ts",
     "src/utils/manager-scope.ts",
