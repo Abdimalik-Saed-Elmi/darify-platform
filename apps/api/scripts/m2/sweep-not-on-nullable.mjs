@@ -200,7 +200,7 @@ const HAND = {
   "src/areas/assoc/levy-run.service.ts:265": { model: "assocUnit", field: "effectiveFrom", why: "onDay(\"effectiveFrom\", ...) spread into assocUnit.findMany and participationQuota.findMany; effectiveFrom is required on both" },
   "src/controller/admin/lease/LeaseController.ts:120": { model: "lease", field: "startDate", why: "the `startDate: { ...gte, ...lte }` literal of the lease list where" },
   "src/controller/admin/lease/LeaseController.ts:128": { model: "lease", field: "endDate", why: "the `endDate: { ...gte, ...lte }` literal of the lease list where" },
-  "src/controller/utility/UtilityPortalController.ts:191": { model: "utilityBill", field: "billingPeriodStart", why: "utilityBillPeriodWhere, used on utilityBill" },
+  "src/controller/utility/UtilityPortalController.ts:129": { model: "utilityBill", field: "billingPeriodStart", why: "utilityBillPeriodWhere, used on utilityBill" },
   "src/services/ai/QueryExecutor.service.ts:3": { klass: "type-annotation", why: "type DateRange = { gte: Date; lt: Date }" },
   "src/services/ai/QueryExecutor.service.ts:23": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },
   "src/services/ai/QueryExecutor.service.ts:25": { klass: "closed-range-helper", why: "DateRange always carries gte beside lt" },

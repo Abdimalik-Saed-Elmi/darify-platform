@@ -1,0 +1,35 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 3387c1304d1bb39dfd44cfb9eee9bab08d210e48 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 201 67.650ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 201 29.448ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 22.464ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.437ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 21.703ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 13.964ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.680ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 11.954ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 14.524ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 14.344ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 11.918ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.320ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 16.602ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 11.646ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 11.424ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 0.531ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 1.440ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 2.331ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.744ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 1.029ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 8.033ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 10.211ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 500 3.739ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 16.462ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 18.583ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 18.493ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 14.926ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 8.026ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 20.015ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 16.287ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 11.155ms

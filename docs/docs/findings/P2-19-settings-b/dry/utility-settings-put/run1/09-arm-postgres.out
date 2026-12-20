@@ -1,0 +1,25 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 3387c1304d1bb39dfd44cfb9eee9bab08d210e48 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] PUT /api/v1/utility/settings 400 102.128ms
+[12:00:00 PM] PUT /api/v1/utility/settings 400 24.715ms
+[12:00:00 PM] PUT /api/v1/utility/settings 400 31.386ms
+[12:00:00 PM] PUT /api/v1/utility/settings 400 30.556ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 31.383ms
+[12:00:00 PM] PUT /api/v1/utility/settings 401 1.127ms
+[12:00:00 PM] PUT /api/v1/utility/settings 401 2.156ms
+[12:00:00 PM] PUT /api/v1/utility/settings 401 1.882ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.354ms
+[12:00:00 PM] PUT /api/v1/utility/settings 401 3.534ms
+[12:00:00 PM] PUT /api/v1/utility/settings 401 6.523ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 5.327ms
+[12:00:00 PM] PUT /api/v1/utility/settings 500 2.104ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 7.820ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 17.011ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 16.376ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 20.857ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 8.606ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 11.198ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 20.167ms
+[12:00:00 PM] PUT /api/v1/utility/settings 403 18.985ms

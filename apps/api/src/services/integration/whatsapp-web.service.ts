@@ -19,7 +19,8 @@ export type WhatsAppWebStatus =
 
 export type WhatsAppWebScope =
   | { type: "company"; companyId: string }
-  | { type: "utility"; utilityCompanyId: string }
+  /** `parentCompanyId` is the Company the provider serves: its settings row names it on PostgreSQL (ADR-054). */
+  | { type: "utility"; utilityCompanyId: string; parentCompanyId: string }
   | { type: "platform" };
 
 export type WhatsAppWebLiveState = {

@@ -1,0 +1,7 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+postUtilitySmsSettingsSendTest HormuudApiError: Invalid Sender ID.
+    at sendHormuudSms (C:\dev\w-setb-pin\apps\api\src\services\sms\hormuud.client.ts:239:17)
+    at async postUtilitySmsSettingsSendTest (C:\dev\w-setb-pin\apps\api\src\controller\utility\setting\UtilitySmsSettingsController.ts:409:5) {
+  providerResponse: { ResponseCode: '203', ResponseMessage: 'Invalid Sender ID' },
+  httpStatus: 200
+}

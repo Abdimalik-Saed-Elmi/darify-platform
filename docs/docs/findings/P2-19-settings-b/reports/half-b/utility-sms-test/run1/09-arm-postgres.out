@@ -1,0 +1,27 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb2 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 018cadd019fdfe25fb5e5cbbff949a7b4b2ab009 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4984
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 200 342.398ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 200 42.835ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 200 43.223ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 400 95.915ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 400 34.409ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 400 37.329ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 400 36.236ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 1.318ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 4.838ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 3.630ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.390ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 1.444ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 9.085ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 8.428ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 500 2.916ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 9.445ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 16.817ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 19.925ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 19.159ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 9.279ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 17.755ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 18.457ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 18.839ms

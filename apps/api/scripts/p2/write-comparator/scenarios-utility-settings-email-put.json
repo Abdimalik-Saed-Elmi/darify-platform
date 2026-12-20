@@ -1,0 +1,803 @@
+{
+  "lane": "p2-core-writes",
+  "route": "PUT /api/v1/utility/settings/email",
+  "actors": {
+    "admin": {
+      "email": "ahmed@gmail.com"
+    },
+    "manager": {
+      "email": "hassan.manager@hamarhomes.test"
+    },
+    "owner": {
+      "email": "fadumo.owner@hamarhomes.test"
+    },
+    "tenant": {
+      "email": "hodan.tenant@hamarhomes.test"
+    },
+    "global": {
+      "email": "global@gmail.com"
+    },
+    "managerB": {
+      "email": "sahra.manager@hamarhomes.test"
+    },
+    "portalExt": {
+      "email": "portal.ext@settings-b.test"
+    },
+    "portalBare": {
+      "email": "portal.bare@settings-b.test"
+    },
+    "portalOwn": {
+      "email": "portal.own@settings-b.test"
+    },
+    "portalPlain": {
+      "email": "portal.plain@settings-b.test"
+    }
+  },
+  "naturalKeys": {
+    "CompanySettings": [
+      "companyId"
+    ],
+    "CompanyPdfSettings": [
+      "companyId"
+    ],
+    "ScheduledDemoMessage": [
+      "companyId",
+      "message"
+    ],
+    "Company": [
+      "name"
+    ],
+    "Document": [
+      "companyId",
+      "fileName",
+      "type"
+    ],
+    "AuditLog": [
+      "entityType",
+      "entityId",
+      "action"
+    ],
+    "User": [
+      "email"
+    ],
+    "UtilityCompany": [
+      "name"
+    ],
+    "UtilityCompanyIntegrationSettings": [
+      "utilityCompanyId"
+    ],
+    "UtilityCompanySmsSettings": [
+      "utilityCompanyId"
+    ],
+    "UtilityCompanyWhatsAppSettings": [
+      "utilityCompanyId"
+    ],
+    "UtilityCompanyPdfSettings": [
+      "utilityCompanyId"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "edit-and-verify-the-stored-key",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "UtilityCompanyIntegrationSettings",
+          "where": {
+            "smtpHost": "ext.settings-b.test"
+          },
+          "set": {
+            "fromName": "Before",
+            "emailAddress": "before@settings-b.test",
+            "resendApiKeyEncrypted": "BwcHBwcHBwcHBwcHBwcHB7h66JbwkT6pRAZCp7W2J3axAknrss+xx65XtS5n7PJsSvqmCZipvFPuptQ=",
+            "emailLastVerifiedAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "2026-11-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Nadiif & Sons",
+            "fromEmail": "after@settings-b.test"
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "edit-by-the-legacy-field",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "UtilityCompanyIntegrationSettings",
+          "where": {
+            "smtpHost": "ext.settings-b.test"
+          },
+          "set": {
+            "fromName": "Before",
+            "emailAddress": "before@settings-b.test",
+            "resendApiKeyEncrypted": "BwcHBwcHBwcHBwcHBwcHB7h66JbwkT6pRAZCp7W2J3axAknrss+xx65XtS5n7PJsSvqmCZipvFPuptQ=",
+            "emailLastVerifiedAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "2026-11-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "emailAddress": "legacy@settings-b.test",
+            "fromName": ""
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear-the-from-address",
+      "covers": [
+        "handler:2xx"
+      ],
+      "setup": [
+        {
+          "model": "UtilityCompanyIntegrationSettings",
+          "where": {
+            "smtpHost": "ext.settings-b.test"
+          },
+          "set": {
+            "fromName": "Before",
+            "emailAddress": "before@settings-b.test",
+            "resendApiKeyEncrypted": "BwcHBwcHBwcHBwcHBwcHB7h66JbwkT6pRAZCp7W2J3axAknrss+xx65XtS5n7PJsSvqmCZipvFPuptQ=",
+            "emailLastVerifiedAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "2026-11-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "why": "no address, so nothing is verified: 200, configured false",
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromEmail": ""
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "save-then-the-key-is-refused",
+      "covers": [],
+      "setup": [
+        {
+          "model": "UtilityCompanyIntegrationSettings",
+          "where": {
+            "smtpHost": "ext.settings-b.test"
+          },
+          "set": {
+            "fromName": "Before",
+            "emailAddress": "before@settings-b.test",
+            "resendApiKeyEncrypted": "BwcHBwcHBwcHBwcHBwcHB/JdawZI5iaEzsNuzS/nBH2xAknrss+xx453gB5azelYROaAOJmyl375otlr",
+            "emailLastVerifiedAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "2026-11-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "why": "the row is saved BEFORE the key is verified: 400, and the new name stays",
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Saved Anyway"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "an-array-body-is-read-as-an-empty-body",
+      "covers": [],
+      "setup": [
+        {
+          "model": "UtilityCompanyIntegrationSettings",
+          "where": {
+            "smtpHost": "ext.settings-b.test"
+          },
+          "set": {
+            "fromName": "Before",
+            "emailAddress": "before@settings-b.test",
+            "resendApiKeyEncrypted": "BwcHBwcHBwcHBwcHBwcHB7h66JbwkT6pRAZCp7W2J3axAknrss+xx65XtS5n7PJsSvqmCZipvFPuptQ=",
+            "emailLastVerifiedAt": "2026-11-01T00:00:00.000Z",
+            "updatedAt": "2026-11-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": [
+            "x"
+          ],
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "make-the-row-then-no-key",
+      "covers": [],
+      "why": "the row is MADE, then 400 'Resend API key is required ...'",
+      "requests": [
+        {
+          "actor": "portalBare",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Made Anyway"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "use-the-company-settings",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "REMOVES the provider's own row (a hard delete, Express behaviour kept): the delta is one deleted row, its content compared",
+      "requests": [
+        {
+          "actor": "portalOwn",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "useCompanyDefaults": true
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-the-company-settings-for-an-outside-provider",
+      "covers": [],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "useCompanyDefaults": true
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-fromEmail-wrong-type",
+      "covers": [
+        "validation:fromEmail:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromEmail": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-fromName-wrong-type",
+      "covers": [
+        "validation:fromName:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-apiKey-wrong-type",
+      "covers": [
+        "validation:apiKey:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "apiKey": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-emailAddress-wrong-type",
+      "covers": [
+        "validation:emailAddress:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "emailAddress": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-useCompanyDefaults-wrong-type",
+      "covers": [
+        "validation:useCompanyDefaults:wrong-type"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "useCompanyDefaults": 5
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-an-inactive-provider",
+      "covers": [],
+      "why": "the provider is switched off: 403 'Service provider is inactive'",
+      "setup": [
+        {
+          "model": "UtilityCompany",
+          "where": {
+            "name": "P2-19 Nadiif Waste"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "x"
+          },
+          "expect": {
+            "status": 403
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-no-token",
+      "covers": [
+        "guard:authenticate:NO_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": null,
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "NO_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-invalid-token",
+      "covers": [
+        "guard:authenticate:INVALID_TOKEN"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "token": "bad-signature",
+          "expect": {
+            "status": 401,
+            "code": "INVALID_TOKEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-expired-token",
+      "covers": [
+        "guard:authenticate:TOKEN_EXPIRED"
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "token": "expired",
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-revoked-token",
+      "covers": [
+        "guard:authenticate:TOKEN_REVOKED"
+      ],
+      "why": "POST /auth/logout blacklists the bearer token (in memory: the arms run without Redis); the same token is then refused",
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "expect": {
+            "status": 200,
+            "code": "LOGOUT_SUCCESS"
+          }
+        },
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "TOKEN_REVOKED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-deleted",
+      "covers": [
+        "guard:authenticate:USER_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "portal.ext@settings-b.test"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 401,
+            "code": "USER_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-user-inactive",
+      "covers": [
+        "guard:authenticate:USER_INACTIVE"
+      ],
+      "setup": [
+        {
+          "model": "User",
+          "where": {
+            "email": "portal.ext@settings-b.test"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "USER_INACTIVE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-authenticate-fails",
+      "covers": [
+        "guard:authenticate:AUTH_ERROR"
+      ],
+      "why": "the user lookup throws (a declared fault at User.findUnique, both arms): authenticate's catch-all answers 500 AUTH_ERROR, and nothing is written",
+      "fault": "User.findUnique",
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 500,
+            "code": "AUTH_ERROR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-disabled",
+      "covers": [
+        "guard:writable-company:COMPANY_DISABLED"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isActive": false
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_DISABLED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-company-deleted",
+      "covers": [
+        "guard:writable-company:COMPANY_NOT_FOUND"
+      ],
+      "setup": [
+        {
+          "model": "Company",
+          "where": {
+            "name": "Hamar Homes"
+          },
+          "set": {
+            "isDeleted": true
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "COMPANY_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-membership-expired",
+      "covers": [
+        "guard:writable-company:MEMBERSHIP_EXPIRED"
+      ],
+      "why": "the harness clock is frozen at 2026-12-01T12:00:00Z on both arms (freeze-clock.cjs); an endDate in 2020 is expired against it",
+      "setup": [
+        {
+          "model": "CompanyMembership",
+          "where": {
+            "status": "ACTIVE"
+          },
+          "set": {
+            "endDate": "2020-01-01T00:00:00.000Z"
+          }
+        }
+      ],
+      "requests": [
+        {
+          "actor": "portalExt",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "COMPANY_READ_ONLY",
+            "reason": "MEMBERSHIP_EXPIRED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-admin",
+      "covers": [
+        "guard:role:ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-global-admin",
+      "covers": [
+        "guard:role:GLOBAL_ADMIN"
+      ],
+      "requests": [
+        {
+          "actor": "global",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-manager",
+      "covers": [
+        "guard:role:MANAGER"
+      ],
+      "requests": [
+        {
+          "actor": "manager",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-property-owner",
+      "covers": [
+        "guard:role:PROPERTY_OWNER"
+      ],
+      "requests": [
+        {
+          "actor": "owner",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-role-tenant",
+      "covers": [
+        "guard:role:TENANT"
+      ],
+      "requests": [
+        {
+          "actor": "tenant",
+          "method": "PUT",
+          "path": "/api/v1/utility/settings/email",
+          "body": {
+            "fromName": "Refused"
+          },
+          "expect": {
+            "status": 403,
+            "code": "INSUFFICIENT_PERMISSIONS"
+          }
+        }
+      ]
+    }
+  ]
+}

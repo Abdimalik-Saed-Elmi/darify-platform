@@ -1,0 +1,26 @@
+PASS switch-messaging-off  200/200 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":["UtilityCompanyWhatsAppSettings:665f000000000000002330c3"]}}
+PASS switch-messaging-on  200/200 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":["UtilityCompanyWhatsAppSettings:665f000000000000002330c3"]}}
+PASS use-the-company-settings  200/200 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":["UtilityCompanyWhatsAppSettings:665f000000000000002330c6"],"modified":[]}}
+PASS refuse-the-company-settings-for-an-outside-provider  400/400 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-not-linked  400/400 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-enabled-missing  400/400 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-body-not-an-object  400/400 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-enabled-wrong-type  400/400 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-useCompanyDefaults-wrong-type  400/400 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-an-inactive-provider  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-admin  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-global-admin  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"User":{"inserted":[],"deleted":[],"modified":[]},"UtilityCompanyWhatsAppSettings":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (25 scenario(s), 0 failed, coverage missing: none) -> exit 0

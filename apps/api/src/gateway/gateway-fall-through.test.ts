@@ -405,6 +405,34 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
       "post /api/v1/admin/settings/whatsapp/web/connect",
       "post /api/v1/admin/settings/whatsapp/web/disconnect",
       "post /api/v1/admin/settings/whatsapp/send-test",
+      // #233: Company settings B - notifications, document look, job demo and the logo; the utility portal's providers and settings
+      "get /api/v1/admin/settings/notifications",
+      "put /api/v1/admin/settings/notifications",
+      "get /api/v1/admin/settings/pdf",
+      "put /api/v1/admin/settings/pdf",
+      "get /api/v1/admin/settings/pdf/context",
+      "get /api/v1/admin/settings/job-demo",
+      "post /api/v1/admin/settings/job-demo",
+      "post /api/v1/admin/settings/company-profile/logo",
+      "get /api/v1/utility/my-companies",
+      "put /api/v1/utility/active-company",
+      "get /api/v1/utility/settings",
+      "put /api/v1/utility/settings",
+      "get /api/v1/utility/settings/email",
+      "put /api/v1/utility/settings/email",
+      "post /api/v1/utility/settings/email/test",
+      "get /api/v1/utility/settings/sms",
+      "put /api/v1/utility/settings/sms",
+      "post /api/v1/utility/settings/sms/test",
+      "post /api/v1/utility/settings/sms/send-test",
+      "get /api/v1/utility/settings/whatsapp",
+      "put /api/v1/utility/settings/whatsapp",
+      "post /api/v1/utility/settings/whatsapp/web/connect",
+      "post /api/v1/utility/settings/whatsapp/web/disconnect",
+      "post /api/v1/utility/settings/whatsapp/send-test",
+      "get /api/v1/utility/settings/pdf",
+      "put /api/v1/utility/settings/pdf",
+      "get /api/v1/utility/settings/pdf/context",
       // #153: the company overrides and the bill (the global mount's /selling)
       "get /api/v1/global/selling/:companyId/overrides",
       "post /api/v1/global/selling/:companyId/overrides",
@@ -561,9 +589,9 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
   }, 120_000);
 
   // Re-aimed by #107 (B2/B3): the building cover upload is NestJS's now (building-pictures-handover.test.ts); again by
-  // #108 (C2/C3): the unit cover upload is NestJS's too (units-handover.test.ts). The fall-through multipart write is
-  // the company logo, POST /admin/settings/company-profile/logo, still Express's, behind the same multer
-  // (companyDocumentsUpload) and content check.
+  // #108 (C2/C3): the unit cover upload is NestJS's too (units-handover.test.ts); again by #233: the Company's own logo is
+  // NestJS's (company-settings-b-handover.test.ts). The fall-through multipart write is the logo platform staff upload, POST
+  // /global/company/upload/:id/logo, still Express's, behind the same multer (companyDocumentsUpload) and content check.
   it("multipart: an uploaded image reaches storage byte-identical on both arms", async () => {
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.createHash("sha512").update("gateway").digest(), Buffer.alloc(300 * 1024, 7)]);
     const boundary = "----gateway-fall-through-boundary";
@@ -575,8 +603,8 @@ describe("P2-03 gateway shell: every fall-through answer is the legacy app's own
     h.stored = [];
     const a = await identical({
       method: "POST",
-      path: "/api/v1/admin/settings/company-profile/logo",
-      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify(ADMIN) },
+      path: `/api/v1/global/company/upload/${C}/logo`,
+      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify({ ...ADMIN, role: "GLOBAL_ADMIN" }) },
       body: multipart,
     });
     expect(a.status).toBe(200);

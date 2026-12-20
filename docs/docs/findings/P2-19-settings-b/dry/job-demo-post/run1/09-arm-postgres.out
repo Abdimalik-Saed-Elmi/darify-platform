@@ -1,0 +1,35 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 3387c1304d1bb39dfd44cfb9eee9bab08d210e48 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4982
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 201 90.002ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 201 26.972ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 22.437ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 15.958ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 20.585ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.839ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 13.167ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.521ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.383ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 14.170ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.614ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.976ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 15.668ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.659ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 400 12.933ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 0.489ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 2.467ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 2.364ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.498ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 0.992ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 401 8.197ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 12.557ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 500 4.058ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 21.281ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 16.441ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 19.297ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 16.044ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 8.379ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 17.625ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 18.148ms
+[12:00:00 PM] POST /api/v1/admin/settings/job-demo 403 19.742ms
