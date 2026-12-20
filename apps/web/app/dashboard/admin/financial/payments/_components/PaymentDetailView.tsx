@@ -717,6 +717,10 @@ export function PaymentDetailView({ payment, autoPrint = false }: Props) {
                   </span>{" "}
                   to the customer&apos;s wallet and cancel this payment record.
                 </p>
+                <p>
+                  WaafiPay can only return the whole payment. To give back a
+                  part, hand it over in cash and record that.
+                </p>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-left">
                   <p>
                     <span className="font-medium text-slate-700">Tenant:</span>{" "}

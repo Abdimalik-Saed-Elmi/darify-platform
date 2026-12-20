@@ -3124,19 +3124,22 @@ enum WaafiPayTransactionStatus {
 
 /// Tracks in-flight and completed WaafiPay invoice payments.
 model WaafiPayTransaction {
-  id             String                    @id @default(auto()) @map("_id") @db.ObjectId
-  referenceId    String                    @unique
-  amount         Float
-  currency       String                    @default("USD")
-  phone          String
-  status         WaafiPayTransactionStatus @default(PENDING)
-  responseCode   String?
-  responseMsg    String?
-  waafiRequestId String?
-  rawResponse    Json?
-  completedAt    DateTime?
-  createdAt      DateTime                  @default(now())
-  updatedAt      DateTime                  @updatedAt
+  id              String                    @id @default(auto()) @map("_id") @db.ObjectId
+  referenceId     String                    @unique
+  amount          Float
+  currency        String                    @default("USD")
+  phone           String
+  status          WaafiPayTransactionStatus @default(PENDING)
+  responseCode    String?
+  responseMsg     String?
+  waafiRequestId  String?
+  rawResponse     Json?
+  completedAt     DateTime?
+  /// When a refund was sent to WaafiPay, or is about to be: taken by one conditional write, so a payment is never
+  /// reversed twice. Null again only when the reversal certainly failed.
+  refundClaimedAt DateTime?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
 
   companyId          String  @db.ObjectId
   company            Company @relation(fields: [companyId], references: [id])

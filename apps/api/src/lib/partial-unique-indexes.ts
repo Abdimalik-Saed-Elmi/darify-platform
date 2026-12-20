@@ -72,6 +72,16 @@ export const PARTIAL_UNIQUE_INDEXES: PartialUniqueIndex[] = [
     extraFilter: { state: "HELD" },
   },
   // ----- end brief 14 D -----
+  {
+    // PostgreSQL's is in prisma/migrations-postgres/0008. The second of two requests that both found no attempt in
+    // flight is answered 409 PAYMENT_IN_PROGRESS (initiateInvoiceWaafiPayment).
+    collection: "waafipay_transactions",
+    name: "one_waafi_attempt_per_invoice",
+    // companyId adds nothing to the rule (an Invoice has one Company); { invoiceId: 1 } is already a plain index's key.
+    key: { companyId: 1, invoiceId: 1 },
+    reason: "one WaafiPay attempt in flight per Invoice, claimed before WaafiPay is called",
+    extraFilter: { status: { $in: ["PENDING", "PROCESSING"] } },
+  },
 ];
 
 /** The M14 index's name: the target of the P2002 that answers a concurrent second charge. */

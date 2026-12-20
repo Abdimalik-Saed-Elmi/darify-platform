@@ -312,6 +312,7 @@ export const cancelTenantWaafiPayment = async (
     }
 
     const result = await cancelWaafiPayTransaction({
+      tenantId: tenant.id,
       companyId: tenant.companyId,
       invoiceId: req.params.invoiceId,
       referenceId: req.params.referenceId,

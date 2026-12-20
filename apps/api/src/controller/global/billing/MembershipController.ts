@@ -8,8 +8,8 @@ import prisma from "@/lib/prisma";
 import {
   createMembershipPeriod,
   extendMembershipPeriod,
+  completePlatformPayment,
   getCompanyPaymentStatus,
-  handleSubscriptionPaymentCompleted,
   refreshMembershipStatuses, currentOrLatestMembership } from "@/services/membership.service";
 import { createPlatformPayment } from "@/services/platform-payment.service";
 import { applyPromoDiscount } from "@/services/promo-code.service";
@@ -358,18 +358,12 @@ export const createSubscriptionPaymentIntent = async (req: Request, res: Respons
 
 export const markSubscriptionPaymentPaid = async (req: Request, res: Response) => {
   try {
-    const paymentId = req.params.paymentId;
-    const payment = await prisma.platformPayment.update({
-      where: { id: paymentId },
-      data: {
-        status: PlatformPaymentStatus.PAID,
-        completedAt: new Date(),
-      },
-    });
+    const paid = await completePlatformPayment({ paymentId: req.params.paymentId, companyId: req.params.id });
+    if (!paid) {
+      return res.status(404).json({ success: false, error: "Payment not found" });
+    }
 
-    const membership = await handleSubscriptionPaymentCompleted(payment.id);
-
-    return res.status(200).json({ success: true, data: { payment, membership } });
+    return res.status(200).json({ success: true, data: { payment: paid.payment, membership: paid.membership } });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Failed to mark payment paid";
     return res.status(400).json({ success: false, error: msg });

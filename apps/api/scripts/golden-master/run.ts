@@ -168,7 +168,7 @@ async function main() {
   console.log(`  output   ${OUT}`);
   if (pg) {
     await recreateAndMigrate(url, `${OUT}.raw-ddl.json`);
-    console.log(`  database re-created and migrated: 0001 baseline, 0002-0006 raw DDL (${((realNow() - t0) / 1000).toFixed(1)}s)`);
+    console.log(`  database re-created and migrated: 0001 baseline, the raw DDL after it (${((realNow() - t0) / 1000).toFixed(1)}s)`);
   } else {
     await ensureReplicaSet((m) => console.log(m));
     await dropDatabase(url);

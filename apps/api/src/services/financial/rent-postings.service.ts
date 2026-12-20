@@ -617,10 +617,15 @@ export async function refundPaymentInBooks(
       select: { ownerId: true, type: true, amount: true },
     }),
   );
-  await tx.financialPayment.update({
-    where: { id: payment.id },
+  // Refunded once: the condition is in the write, so of two refunds that both read it as paid, one records it.
+  const marked = await tx.financialPayment.updateMany({
+    where: { id: payment.id, status: { not: "REFUNDED" } },
     data: { status: "REFUNDED", notes: input.notes },
   });
+  if (marked.count === 0) {
+    const invoice = payment.invoiceId ? await tx.invoice.findUnique({ where: { id: payment.invoiceId } }) : null;
+    return { invoice, alreadyRefunded: true };
+  }
   await postCashAndBank(tx, {
     companyId,
     entries: planPaymentReversalEntries({ accountId: payment.accountId, amount: input.refundAmount }),

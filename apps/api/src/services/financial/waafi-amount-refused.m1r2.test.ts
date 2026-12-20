@@ -25,7 +25,6 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined }));
 vi.mock("@/services/waafipay-webhook.service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/waafipay-webhook.service")>()),
-  // The legacy callback is authenticated by its query-string token only.
   resolveCompanyWaafiSettings: async (input: { token?: string }) =>
     input.token === "legacy-token" ? { companyId: C, webhookSecret: "legacy-token", webhookSigningSecretEncrypted: null } : null,
 }));
@@ -76,8 +75,8 @@ const txRow = () => h.db.all("waafiPayTransaction").find((t) => t.referenceId ==
 const refusals = () => h.db.all("postingFailure").filter((r) => r.operation === "WAAFI_APPROVAL_REFUSED");
 const balance = () => h.db.all("account").find((a) => a.id === ACC)!.balance;
 
-/** POST /api/v1/webhooks/waafipay?token=… with the legacy (unsigned, amount-less) body. */
-function legacyCallback(body: object) {
+/** POST /api/v1/webhooks/waafipay?token=… with the old callback's body: no signature, no amount. */
+function unsignedCallback(body: object) {
   let status = 200;
   const res = {
     status(c: number) {
@@ -126,26 +125,19 @@ describe("M1-r2: the signed webhook's amount refusal is terminal", () => {
 });
 
 describe("M1-r2: no other path can finalize a refused transaction", () => {
-  it("THE BYPASS: the unsigned legacy ?token= callback says 2001; no payment, still AMOUNT_REFUSED, and a second refusal row", async () => {
+  it("the callback without a signature is refused, approved or declined, and changes nothing", async () => {
     await refuseForAmount();
-    const code = await legacyCallback(approved("REF1"));
-    expect(code).toBe(200);
+    const before = { ...txRow() };
+    for (const body of [approved("REF1"), declined("REF1")]) expect(await unsignedCallback(body)).toBe(403);
     expect(payments()).toHaveLength(0);
     expect(balance()).toBe(0);
-    expect(txRow().status).toBe("AMOUNT_REFUSED");
-    expect(refusals().map((r) => r.errorName)).toEqual(["AMOUNT_MISMATCH", "LATE_APPROVAL_UNVERIFIED"]);
-  });
-
-  it("a legacy callback that says declined does not turn it into FAILED or CANCELLED", async () => {
-    await refuseForAmount();
-    await legacyCallback(declined("REF1"));
-    expect(txRow().status).toBe("AMOUNT_REFUSED");
+    expect(txRow()).toEqual(before);
     expect(refusals()).toHaveLength(1);
   });
 
   it("a poll finds an approved provider answer stored on it, and records nothing", async () => {
     await refuseForAmount();
-    // The stored answer says approved (as a legacy callback would have left it).
+    // The stored answer says approved (as the old unsigned callback left it).
     txRow().rawResponse = approved("REF1");
     const polled = await getWaafiPayTransactionStatus("REF1");
     expect(polled?.status).toBe("AMOUNT_REFUSED");
@@ -197,11 +189,10 @@ describe("M1-r2: no other path can finalize a refused transaction", () => {
 });
 
 describe("M1-r2 controls: ordinary in-flight transactions are untouched", () => {
-  it("the legacy callback still finalizes an ordinary PROCESSING transaction", async () => {
-    await legacyCallback(approved("REF1"));
-    expect(payments()).toHaveLength(1);
-    expect(txRow().status).toBe("COMPLETED");
-    expect(refusals()).toHaveLength(0);
+  it("the callback without a signature does not finalize an ordinary PROCESSING transaction", async () => {
+    expect(await unsignedCallback(approved("REF1"))).toBe(403);
+    expect(payments()).toHaveLength(0);
+    expect(txRow().status).toBe("PROCESSING");
   });
 
   it("the signed webhook with the right amount still records the payment", async () => {

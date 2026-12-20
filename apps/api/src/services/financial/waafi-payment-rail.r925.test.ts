@@ -57,7 +57,6 @@ import {
   resetPaymentRailHandlersForTests,
 } from "@/services/books/ports/payment-rail-port";
 import { rentInvoicePaymentRail } from "./waafi-payment-rail";
-import { WaafiPayInvoiceError } from "./waafi-invoice-payment.service";
 
 const C = "000000000000000000000c01";
 const INV = "000000000000000000000101";
@@ -104,8 +103,8 @@ function answer() {
   return { out, res: res as unknown as Response };
 }
 
-/** POST /api/v1/webhooks/waafipay?token=… with the legacy (unsigned, amount-less) body. */
-async function legacyCallback(body: object): Promise<number> {
+/** POST /api/v1/webhooks/waafipay?token=… with the old callback's body: no signature, no amount. */
+async function unsignedCallback(body: object): Promise<number> {
   const { out, res } = answer();
   const req = { method: "POST", query: { token: "legacy-token" }, body, headers: { "user-agent": "legacy" } };
   await waafiPayCallbackWebhook(req as unknown as Request, res);
@@ -150,24 +149,16 @@ describe("R9-25: the port itself", () => {
     expect(paymentRailKindOf({ referenceId: "REF1" })).toBe("RENT_INVOICE");
     expect(paymentRailKindOf()).toBe("RENT_INVOICE");
   });
-
-  it("pm's handler keeps the controller's old test of an expected refusal: a WaafiPayInvoiceError that is not NOT_FOUND", () => {
-    expect(rentInvoicePaymentRail.isExpectedRefusal(new WaafiPayInvoiceError("Linked invoice not found", "INVOICE_NOT_FOUND", 404))).toBe(true);
-    expect(rentInvoicePaymentRail.isExpectedRefusal(new WaafiPayInvoiceError("Payment transaction not found", "NOT_FOUND", 404))).toBe(false);
-    expect(rentInvoicePaymentRail.isExpectedRefusal(new Error("anything else"))).toBe(false);
-    expect(rentInvoicePaymentRail.isExpectedRefusal(null)).toBe(false);
-  });
 });
 
 describe("R9-25: with the app's registration, the webhook records the Payment as before", () => {
   beforeEach(() => registerBooksModulePorts());
 
-  it("the legacy callback's approval of an in-flight transaction: 200, one Payment for the transaction's amount, the money in the account", async () => {
-    expect(await legacyCallback(approved("REF1"))).toBe(200);
-    expect(payments()).toHaveLength(1);
-    expect(payments()[0]).toMatchObject({ amount: 100, invoiceId: INV, tenantId: TEN, companyId: C });
-    expect(txRow()).toMatchObject({ status: "COMPLETED", financialPaymentId: payments()[0].id });
-    expect(balance()).toBe(100);
+  it("a callback without a signature: 403, no Payment, the transaction untouched", async () => {
+    expect(await unsignedCallback(approved("REF1"))).toBe(403);
+    expect(payments()).toHaveLength(0);
+    expect(txRow()).toMatchObject({ status: "PROCESSING", rawResponse: null });
+    expect(balance()).toBe(0);
   });
 
   it("the signed webhook for the right amount: 200, one Payment, the event recorded as processed; delivered again, nothing more", async () => {
@@ -186,42 +177,17 @@ describe("R9-25: with the app's registration, the webhook records the Payment as
     expect(txRow().status).toBe("AMOUNT_REFUSED");
     expect(refusals()).toHaveLength(1);
     expect(balance()).toBe(0);
-    // And it stays refused: the legacy callback cannot record it afterwards.
-    expect(await legacyCallback(approved("REF1"))).toBe(200);
-    expect(payments()).toHaveLength(0);
-    expect(txRow().status).toBe("AMOUNT_REFUSED");
-  });
-
-  it("a callback for a reference the rail does not know is acknowledged and nothing is written, as before", async () => {
-    expect(await legacyCallback(approved("NO-SUCH-REF"))).toBe(200);
-    expect(payments()).toHaveLength(0);
-    expect(txRow()).toMatchObject({ status: "PROCESSING", rawResponse: null });
   });
 });
 
 describe("R9-25: a webhook that arrives before the modules are registered fails loudly and drops nothing", () => {
-  it("the legacy callback: 500, an error logged, no Payment, the transaction untouched; delivered again after registration, it is recorded", async () => {
-    expect(await legacyCallback(approved("REF1"))).toBe(500);
-    expect(payments()).toHaveLength(0);
-    expect(txRow()).toMatchObject({ status: "PROCESSING", rawResponse: null });
-    expect(txRow().financialPaymentId ?? null).toBeNull();
-    expect(balance()).toBe(0);
-    expect(h.errors).toHaveLength(1);
-    expect(String((h.errors[0][1] as Error).message)).toMatch(/no payment-rail handler registered for RENT_INVOICE/);
-
-    registerBooksModulePorts();
-    expect(await legacyCallback(approved("REF1"))).toBe(200);
-    expect(payments()).toHaveLength(1);
-    expect(txRow().status).toBe("COMPLETED");
-    expect(balance()).toBe(100);
-  });
-
   it("the signed webhook: 500, no Payment, the event NOT recorded as processed; the same event delivered again after registration is recorded", async () => {
     expect(await signedWebhook(100, "evt-9")).toBe(500);
     expect(payments()).toHaveLength(0);
     expect(txRow()).toMatchObject({ status: "PROCESSING", rawResponse: null });
     expect(processedEvents()).toHaveLength(0);
     expect(h.errors).toHaveLength(1);
+    expect(String((h.errors[0][1] as Error).message)).toMatch(/no payment-rail handler registered for RENT_INVOICE/);
 
     registerBooksModulePorts();
     expect(await signedWebhook(100, "evt-9")).toBe(200);

@@ -55,6 +55,8 @@ const DDL_FILES = [
   path.join(MIGRATIONS_DIR, "0005_money_guards_partial_unique.sql"),
   // One live Invoice per lease and rent period: an exclusion constraint on the days each Invoice bills rent for.
   path.join(MIGRATIONS_DIR, "0006_one_invoice_per_rent_period.sql"),
+  // One WaafiPay attempt in flight per Invoice, and the claim of the one refund. (0007 is on another branch.)
+  path.join(MIGRATIONS_DIR, "0008_waafipay_once.sql"),
 ];
 const DDL = DDL_FILES[0]; // kept for the report field of the same name
 const EXCEPTIONS = path.join(__dirname, "raw-ddl-exceptions.json");

@@ -3535,6 +3535,9 @@ model WaafiPayTransaction {
   waafiRequestId     String?                   @map("waafi_request_id")
   rawResponse        Json?                     @map("raw_response")
   completedAt        DateTime?                 @map("completed_at")
+  /// When a refund was sent to WaafiPay, or is about to be: taken by one conditional write, so a payment is never
+  /// reversed twice. Null again only when the reversal certainly failed.
+  refundClaimedAt    DateTime?                 @map("refund_claimed_at")
   createdAt          DateTime                  @default(now()) @map("created_at")
   updatedAt          DateTime                  @updatedAt @map("updated_at")
   companyId          String                    @map("company_id")
