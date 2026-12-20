@@ -44,7 +44,7 @@ import {
   leaseTerminateSchema,
   leaseUpdateSchema,
 } from "@/validation/admin/lease/LeaseValidation";
-import { leaseDiscountAfterEdit, leaseDiscountFault } from "@/validation/admin/lease/lease-discount";
+import { leaseDiscountAfterEdit, leaseDiscountFault, leaseDiscountTermFault } from "@/validation/admin/lease/lease-discount";
 import {
   assertLeaseInCompany,
   assertLeaseUpdateAllowed,
@@ -512,7 +512,15 @@ export const updateLease = async (req: Request, res: Response) => {
 
     // The lease's discount as it will be after this edit, judged whole: a type or an amount may come alone.
     const discount = leaseDiscountAfterEdit(existing, body);
-    const discountFault = discount && leaseDiscountFault(discount);
+    const term = {
+      startDate: body.startDate ?? existing.startDate,
+      endDate: body.endDate === undefined ? existing.endDate : body.endDate,
+      numberOfMonths: body.numberOfMonths === undefined ? existing.numberOfMonths : body.numberOfMonths,
+      leasePeriodMonths: body.leasePeriodMonths === undefined ? existing.leasePeriodMonths : body.leasePeriodMonths,
+    };
+    const termSent = [body.startDate, body.endDate, body.numberOfMonths, body.leasePeriodMonths].some((v) => v !== undefined);
+    const discountFault =
+      (discount && leaseDiscountFault(discount)) || ((discount || termSent) && leaseDiscountTermFault(discount ?? existing, term)) || null;
     if (discountFault) {
       return res.status(400).json({ success: false, error: { [discountFault.field]: [discountFault.message] } });
     }
@@ -723,6 +731,10 @@ export const updateLease = async (req: Request, res: Response) => {
       body.rentAmount !== undefined ||
       body.billingPeriodMonths !== undefined ||
       body.paymentFrequency !== undefined;
+    // The form sends every field it holds: only another discount, or another term under one, moves the discounted rent.
+    const worth = (d: { discountType?: string | null; discountAmount?: number | null }) => (d.discountAmount ? `${d.discountType} ${d.discountAmount}` : "");
+    const discountChanged = !!discount && worth(discount) !== worth(existing);
+    const discountedTermSent = termSent && !!worth(discount ?? existing);
 
     const updated = await withCashAndBankTransaction(
       async (tx) => {
@@ -772,8 +784,8 @@ export const updateLease = async (req: Request, res: Response) => {
           row.terminationReason,
         );
 
-        if (rentOrBillingChanged || occupancyRentChanged) {
-          await syncUnpaidScheduleAmountsFromLease(leaseId, companyId, tx);
+        if (rentOrBillingChanged || occupancyRentChanged || discountChanged || discountedTermSent) {
+          await syncUnpaidScheduleAmountsFromLease(leaseId, companyId, tx, discountChanged);
         }
 
         // One call: assert the books are open for the date the user typed, move the cash, post the

@@ -53,8 +53,8 @@ import {
   BILLING_PERIOD_STANDARD,
   billingPeriodContaining,
   resolveBillingPeriodMonths,
-  resolveLeasePeriodRent,
 } from "@/utils/lease-period";
+import { leaseRentForPeriod, withRentDiscountNote, type RentedLease } from "@/utils/lease-rent";
 
 export type ArrearsPeriod = {
   periodStart: string;
@@ -348,8 +348,8 @@ export async function getBulkInvoicePreview(
       lease.paymentFrequency,
     );
 
-    // Always use live lease rent × billing months — never stale schedule amounts.
-    const currentRentAmount = resolveLeasePeriodRent(lease);
+    // Always use the live lease rent of the period, after its discount — never stale schedule amounts.
+    const currentRentAmount = leaseRentForPeriod(lease, pStart).rent;
 
     // Due on the Company's Invoice Due Day of the invoice month (never before the lease starts).
     const dueDate = invoiceDueDate({ invoiceMonth: pStart, dueDay, leaseStart });
@@ -377,7 +377,7 @@ export async function getBulkInvoicePreview(
       if (schedEnd.getTime() >= pStart.getTime()) continue;
       if (!isUnpaidSchedule(sched.status)) continue;
 
-      const balance = Math.max(0, currentRentAmount - sched.paidAmount);
+      const balance = Math.max(0, leaseRentForPeriod(lease, sched.periodStartDate).rent - sched.paidAmount);
       if (balance <= 0) continue;
 
       if (findCoveringInvoice(coverage, { periodStart: schedStart, periodEnd: schedEnd })) continue;
@@ -419,7 +419,7 @@ export async function getBulkInvoicePreview(
             arrears.push({
               periodStart: format(bStart, "yyyy-MM-dd"),
               periodEnd: format(bEnd, "yyyy-MM-dd"),
-              amount: currentRentAmount,
+              amount: leaseRentForPeriod(lease, bounds.periodStart).rent,
               dueDate: format(
                 invoiceDueDate({ invoiceMonth: bStart, dueDay, leaseStart }),
                 "yyyy-MM-dd",
@@ -555,15 +555,12 @@ export async function getBulkInvoicePreview(
   };
 }
 
-type InvoiceLease = {
+type InvoiceLease = RentedLease & {
   id: string;
   unitId: string;
   paymentFrequency: string;
   securityDeposit: number | null;
   billingDay: number | null;
-  startDate: Date;
-  rentAmount: number | null;
-  billingPeriodMonths?: number | null;
 };
 
 /**
@@ -687,7 +684,7 @@ async function createLeaseInvoice(input: {
           dueDate: input.dueDate,
           periodStartDate: period.periodStart,
           periodEndDate: period.periodEnd,
-          notes: input.notes ?? "Bulk-generated invoice",
+          notes: withRentDiscountNote(input.notes ?? "Bulk-generated invoice", input.lease, rent?.periods ?? []),
         },
       });
       for (const charge of prepared) {
@@ -806,7 +803,7 @@ export async function bulkGenerateInvoices(
         periodStart: pStart,
         periodEnd: pEnd,
         dueDate,
-        amount: resolveLeasePeriodRent(lease),
+        amount: leaseRentForPeriod(lease, pStart).rent,
         kind: "CURRENT",
       });
     }

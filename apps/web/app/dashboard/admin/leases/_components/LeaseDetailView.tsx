@@ -34,7 +34,7 @@ import type { CompanyDocumentItem } from "@/app/dashboard/global/(pages)/compani
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatLeaseLabel } from "@/lib/lease-display";
-import { leaseContractValue } from "@/lib/lease-discount";
+import { leaseContractValue, rentAfterDiscount } from "@/lib/lease-discount";
 import {
   tenantDisplayEmail,
   tenantDisplayName,
@@ -576,6 +576,18 @@ export function LeaseDetailView({ data }: Props) {
                   }
                   value={String(lease.discountAmount ?? 0)}
                   emphasis="negative"
+                />
+              )}
+              {(lease.discountAmount ?? 0) > 0 && (
+                <InfoRow
+                  label="Monthly rent after discount"
+                  value={formatCurrency(rentAfterDiscount({ ...lease, months }, 1), currency)}
+                />
+              )}
+              {(lease.discountAmount ?? 0) > 0 && billingMonths > 1 && (
+                <InfoRow
+                  label="Period rent after discount"
+                  value={formatCurrency(rentAfterDiscount({ ...lease, months }, billingMonths), currency)}
                 />
               )}
               <InfoRow

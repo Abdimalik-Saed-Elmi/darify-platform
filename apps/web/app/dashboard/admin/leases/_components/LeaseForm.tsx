@@ -35,7 +35,7 @@ import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { invalidateLeaseRelatedCaches } from "@/lib/admin-query-invalidation";
 import { formatLeaseLabelFromLease } from "@/lib/lease-display";
-import { apiFieldErrors, leaseContractValue, leaseDiscountProblem } from "@/lib/lease-discount";
+import { apiFieldErrors, leaseContractValue, leaseDiscountProblem, rentAfterDiscount } from "@/lib/lease-discount";
 import { tenantDisplayEmail, tenantDisplayName, tenantDisplayPhone } from "@/lib/tenant-display";
 import { cn } from "@/lib/utils";
 
@@ -463,17 +463,14 @@ export function LeaseForm(props: Props) {
   const monthsNum = Number(numberOfMonths) || 0;
   const periodRent = periodRentAmount(rentNum, billingPeriodMonths);
   const depositNum = Number(securityDeposit) || 0;
-  const outstandingPreview = periodRent + depositNum;
   const subtotal = rentNum * monthsNum;
   const discountNum = Number(discountAmount) || 0;
+  const discounted = { rentAmount: rentNum, months: monthsNum, discountType, discountAmount: discountNum };
+  const chargedMonthly = rentAfterDiscount(discounted, 1);
+  const chargedPeriod = rentAfterDiscount(discounted, billingPeriodMonths);
+  const outstandingPreview = chargedPeriod + depositNum;
 
-  const grandTotal = leaseContractValue({
-    rentAmount: rentNum,
-    months: monthsNum,
-    discountType,
-    discountAmount: discountNum,
-    securityDeposit: depositNum,
-  });
+  const grandTotal = leaseContractValue({ ...discounted, securityDeposit: depositNum });
   const durationLabel = calcLeaseDurationMonths(startDate, endDate || null);
 
   const backHref = isEdit
@@ -1109,7 +1106,41 @@ export function LeaseForm(props: Props) {
                 {errors.discountAmount && <p className="text-xs text-red-600">{errors.discountAmount}</p>}
               </Field>
             )}
+            {discountType !== "NONE" && (
+              <Field
+                label="Rent per month after discount"
+                hint={
+                  discountType === "FIXED"
+                    ? monthsNum > 0
+                      ? `Spread over ${monthsNum} months; none after that`
+                      : "Enter an end date: a fixed discount is spread over the months of the lease"
+                    : "Taken off every rent invoice"
+                }
+              >
+                <Input
+                  value={formatCurrency(chargedMonthly)}
+                  readOnly
+                  disabled
+                  className={cn(baseInput, "bg-slate-50 font-medium")}
+                />
+              </Field>
+            )}
+            {discountType !== "NONE" && billingPeriodMonths > 1 && (
+              <Field label="Period rent after discount" hint="The rent on each invoice">
+                <Input
+                  value={formatCurrency(chargedPeriod)}
+                  readOnly
+                  disabled
+                  className={cn(baseInput, "bg-slate-50 font-medium")}
+                />
+              </Field>
+            )}
           </div>
+          {isEdit && discountType !== "NONE" && (
+            <p className="mt-4 rounded-md bg-slate-100 px-3 py-2 text-xs text-slate-700">
+              A change of discount counts for invoices not made yet. Invoices already made stay as they are.
+            </p>
+          )}
           {!isEdit && (
             <p className="mt-4 rounded-md bg-slate-100 px-3 py-2 text-xs text-slate-700">
               Saving this lease creates the contract and rent schedule only. Record payments later
@@ -1154,7 +1185,7 @@ export function LeaseForm(props: Props) {
               {formatCurrency(outstandingPreview)}
             </p>
             <p className="mt-1 text-sm text-slate-600">
-              Period rent {formatCurrency(periodRent)}
+              Period rent {formatCurrency(chargedPeriod)}
               {depositNum > 0
                 ? ` + security deposit ${formatCurrency(depositNum)}`
                 : ""}
