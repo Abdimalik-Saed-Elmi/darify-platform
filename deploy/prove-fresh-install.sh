@@ -370,6 +370,7 @@ must_find_all() { # <part> <what it printed>
   n="$(sed -n 's/^checked: //p' <<<"$2")"
   [ -n "$n" ] && [ "$n" -gt 0 ] || fail "the $1 checks did not finish: $2"
   [ "$(grep -c '^may: ' <<<"$2")" = "$n" ] || { echo "$2"; fail "a $1 check found nothing where the right is granted"; }
+  echo "where granted, all $n $1 checks found their right"
 }
 sudo useradd --create-home granted
 echo "granted ALL=(ALL:ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/granted >/dev/null
