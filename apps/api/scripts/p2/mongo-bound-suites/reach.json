@@ -39,18 +39,18 @@
     }
   },
   "totals": {
-    "entries": 102,
-    "vitest": 48,
+    "entries": 103,
+    "vitest": 49,
     "harness": 50,
     "outsideApi": 4,
     "direct": 14,
-    "mount": 69,
+    "mount": 70,
     "http": 18,
     "path": 1,
     "mountNamingModuleRoutes": 51,
-    "mountNamingNoModuleRoute": 18,
+    "mountNamingNoModuleRoute": 19,
     "walksRoutes": 39,
-    "mountNamingNoneAndWalkingNone": 9,
+    "mountNamingNoneAndWalkingNone": 10,
     "namingOnlySegments": 11,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
@@ -89,14 +89,13 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 11,
+      "otherMounts": 10,
       "otherRouters": [
         "getPropertyOwnerUnitById",
         "getUnitBillingContext",
         "getUnitPendingBills",
         "getUnitStatementReminderContextHandler",
         "leaseUnderUnitRoutes",
-        "listMyUtilityCompanies",
         "listOccupiedUnitsForBilling",
         "listPropertyOwnerUnits",
         "ownerRoutes",
@@ -110,16 +109,13 @@
       "mountsModule": false,
       "moduleRouters": [],
       "loadsModuleRouterFiles": [],
-      "otherMounts": 8,
+      "otherMounts": 5,
       "otherRouters": [
         "emailTemplatesRoutes",
         "exportSystemConfig",
         "getSystemHealth",
         "getSystemSettings",
-        "getUtilitySettings",
-        "integrationSettingsRoutes",
-        "utilityPdfRoutes",
-        "utilitySettingsIntegrationRoutes"
+        "integrationSettingsRoutes"
       ],
       "kind": "none"
     },
@@ -3371,6 +3367,22 @@
     },
     {
       "file": "src/gateway/company-settings-a-handover.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/gateway/company-settings-b-handover.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [

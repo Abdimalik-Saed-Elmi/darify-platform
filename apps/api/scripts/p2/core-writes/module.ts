@@ -41,13 +41,8 @@ import productRoutes from "@/routes/admin/pos/Product.Routes";
 import salesTitleRoutes from "@/routes/admin/sales/Title.Routes";
 import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
-import settingsNotificationsRoutes from "@/routes/admin/setting/notifications.Routes";
-import settingsPdfRoutes from "@/routes/admin/setting/pdf.Routes";
-import settingsJobDemoRoutes from "@/routes/admin/setting/job-demo.Routes";
 import companyProfileRoutes from "@/routes/admin/setting/company-profile.Routes";
 import utilityRoutes from "@/routes/utility";
-import utilitySettingsIntegrationRoutes from "@/routes/utility/settings-integration.Routes";
-import utilityPdfRoutes from "@/routes/utility/pdf.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { walkRouteLayers, type WalkedRegistration } from "../../ab-comparator/route-table";
@@ -134,16 +129,13 @@ export const MODULE_ROUTERS: Array<[string, unknown]> = [
   // pin. Their writes are served by NestJS now (src/areas/platform/company-settings) and the router files are deleted;
   // observations.json keeps what each was observed to change (SA1-SA15, observe.ts set "settings-a"). The other settings
   // writes are on the neighbour net ("settings").
-  // #233 (P2-19, plan 03 slice 8): Company settings B - the notification, document (PDF) and job-demo settings routers of
-  // the admin mount, the logo upload on the company-profile router (its PUT is money-adjacent, carved out below), and the
-  // utility portal: the active provider and the settings on its own router, its e-mail, SMS, WhatsApp and PDF settings.
-  ["routes/admin/setting/notifications.Routes.ts#default", settingsNotificationsRoutes],
-  ["routes/admin/setting/pdf.Routes.ts#default", settingsPdfRoutes],
-  ["routes/admin/setting/job-demo.Routes.ts#default", settingsJobDemoRoutes],
+  // #233 (P2-19, plan 03 slice 8): the notification, document (PDF) and job-demo settings routers of the admin mount and the
+  // utility portal's settings routers were walked here at the pin. Their writes, the logo upload and the portal's active
+  // provider are served by NestJS now (src/areas/platform/company-settings, src/areas/utility/portal-settings);
+  // observations.json keeps what each was observed to change (SB1-SB16, observe.ts set "settings-b"). The two routers below
+  // keep money writes, carved out.
   ["routes/admin/setting/company-profile.Routes.ts#default", companyProfileRoutes],
   ["routes/utility/index.ts#default", utilityRoutes],
-  ["routes/utility/settings-integration.Routes.ts#default", utilitySettingsIntegrationRoutes],
-  ["routes/utility/pdf.Routes.ts#default", utilityPdfRoutes],
 ];
 
 const DOOR_MONEY = "money, stays on Express until Phase 3 (docs/docs/findings/P2-12-business-doors/classification.md";

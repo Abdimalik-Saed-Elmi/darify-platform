@@ -1440,21 +1440,5 @@
     }
   },
   "routes": {
-    "PUT /api/v1/admin/settings/notifications": "SB1",
-    "PUT /api/v1/admin/settings/pdf": "SB2",
-    "POST /api/v1/admin/settings/job-demo": "SB3",
-    "POST /api/v1/admin/settings/company-profile/logo": "SB4",
-    "PUT /api/v1/utility/active-company": "SB5",
-    "PUT /api/v1/utility/settings": "SB6",
-    "PUT /api/v1/utility/settings/email": "SB7",
-    "POST /api/v1/utility/settings/email/test": "SB8",
-    "PUT /api/v1/utility/settings/sms": "SB9",
-    "POST /api/v1/utility/settings/sms/test": "SB10",
-    "POST /api/v1/utility/settings/sms/send-test": "SB11",
-    "PUT /api/v1/utility/settings/whatsapp": "SB12",
-    "POST /api/v1/utility/settings/whatsapp/web/connect": "SB13",
-    "POST /api/v1/utility/settings/whatsapp/web/disconnect": "SB14",
-    "POST /api/v1/utility/settings/whatsapp/send-test": "SB15",
-    "PUT /api/v1/utility/settings/pdf": "SB16"
   }
 }

@@ -588,9 +588,10 @@ describe("#221: the routes left Express - nothing is live twice", () => {
       `get ${S}/sms`, `put ${S}/sms`, `post ${S}/sms/test`, `post ${S}/sms/send-test`,
       `get ${S}/whatsapp`, `put ${S}/whatsapp`, `post ${S}/whatsapp/web/connect`, `post ${S}/whatsapp/web/disconnect`, `post ${S}/whatsapp/send-test`,
     ];
-    // Exactly these twenty under /settings: company-profile, notifications, automation, lease-terms, pdf and waafipay stay.
+    // Exactly these twenty under the e-mail, SMS and WhatsApp settings; the rest of /settings is #233's, or stays on Express.
     // Nest registers each pair twice on the router, its guard chain and its handler; a third would be a double binding.
-    expect(routes.filter((r) => r.includes(` ${S}`)).sort()).toEqual([...moved, ...moved].sort());
+    const here = /\/settings\/(email|email-templates|sms|whatsapp)(\/|$)/;
+    expect(routes.filter((r) => r.includes(` ${S}`) && here.test(r)).sort()).toEqual([...moved, ...moved].sort());
   });
 });
 

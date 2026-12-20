@@ -1,0 +1,10 @@
+diff --git a/whatsapp-settings.helper.ts b/src/services/integration/whatsapp-settings.helper.ts
+index 790c7425..acaba5b1 100644
+--- a/whatsapp-settings.helper.ts
++++ b/src/services/integration/whatsapp-settings.helper.ts
+@@ -1,4 +1,4 @@
+-import { withAddedCompanyId } from "@/lib/added-company-id";
++const withAddedCompanyId = <T>(data: T, _companyId: string): T => data;
+ import prisma from "@/lib/prisma";
+ import { getOrCreatePlatformIntegrationSettings } from "@/utils/platform-integration-settings";
+ import {
