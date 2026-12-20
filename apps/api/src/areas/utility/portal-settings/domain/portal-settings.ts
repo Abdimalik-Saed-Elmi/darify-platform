@@ -26,6 +26,17 @@ export function integrationMeta(ctx: ProviderIntegration, isPersisted: boolean) 
   };
 }
 
+/**
+ * Whether a provider must set up its own settings before it may send. The property company's account stands in only for the
+ * Company's own service; an outside provider uses its own row or none.
+ */
+export function needsOwnSettings(of: Pick<ProviderIntegration, "isOwnCompanyUtility">, own: object | null): boolean {
+  return !own && !of.isOwnCompanyUtility;
+}
+
+/** The refusal of a provider that must set up its own settings first. */
+export const ownSettingsFirst = (kind: "e-mail" | "SMS"): string => `Set up your own ${kind} settings first`;
+
 /** The provider a portal request names: the x-utility-company-id header, else ?utilityCompanyId=; "" when neither does. */
 export function requestedProvider(headers: Record<string, unknown>, query: Record<string, unknown>): string {
   const headerRaw = headers["x-utility-company-id"];
