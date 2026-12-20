@@ -8,6 +8,8 @@
 # CI runs it twice for each part: as a throwaway user who was given every one of these rights, where every check must
 # say "may", so each check is shown able to fail; and as the service's user, where none may. Nothing it tries is left
 # changed: a move is moved back, a link removed, and the write test opens a file for adding without adding anything.
+# That every file and folder it names is there is checked by root before (prove-fresh-install.sh): this user may not
+# be able to see them, which is the point.
 set -uo pipefail
 checked=0
 may() { echo "may: $*"; }
@@ -35,7 +37,6 @@ file_rights() {
   for file in /etc/systemd/system/sukaan-api.service /etc/systemd/system/sukaan-backup.service /etc/sudoers.d/sukaan \
     /etc/sukaan/api.env /opt/sukaan-source/deploy/release.sh /opt/sukaan-source/deploy/common.sh \
     /opt/sukaan-source/.git/config /etc/crontab; do
-    [ -e "$file" ] || { echo "missing: $file" >&2; exit 2; }
     dir="$(dirname "$file")"
     try
     # Opening for adding, and adding nothing: the file is not changed even when it may be.
@@ -51,7 +52,6 @@ file_rights() {
   # changed by it either unless it is listed itself. find's own exit code is the verdict that the search was whole.
   for root in /etc /opt/sukaan-source /usr/lib/systemd /run/systemd/system /var/spool/cron /usr/bin /usr/sbin /usr/local \
     /usr/lib/node_modules; do
-    [ -e "$root" ] || { echo "missing: $root" >&2; exit 2; }
     try
     local found
     found="$(find "$root" \( -writable -o -user "$(id -un)" \) ! -type l -print -o -type d \( ! -readable -o ! -executable \) -prune 2>&1)" ||

@@ -381,6 +381,7 @@ places=(/etc/systemd/system /etc/systemd/system/sukaan-api.service /etc/systemd/
   /etc/sudoers.d /etc/sudoers.d/sukaan /etc/sukaan /etc/sukaan/api.env /opt /opt/sukaan-source /opt/sukaan-source/deploy
   /opt/sukaan-source/deploy/release.sh /opt/sukaan-source/deploy/common.sh /opt/sukaan-source/.git /opt/sukaan-source/.git/config
   /etc /etc/crontab /usr/lib/systemd /run/systemd/system /var/spool/cron /usr/bin /usr/sbin /usr/local /usr/lib/node_modules)
+for place in "${places[@]}"; do [ -e "$place" ] || { echo "missing: $place"; exit 0; }; done
 for place in "${places[@]}"; do setfacl -m u:granted:rwx "$place"; done
 runuser -u granted -- env -i HOME=/home/granted PATH=/usr/local/bin:/usr/bin:/bin bash "$1" files || true
 for place in "${places[@]}"; do setfacl -x u:granted "$place"; done
