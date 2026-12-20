@@ -1,0 +1,8 @@
+# The web server in front, with HTTPS certificates it gets and renews by itself. Copy to /etc/caddy/Caddyfile and put
+# your two addresses in. It passes on WebSockets, large uploads and who the visitor is without being told.
+app.example.com {
+	reverse_proxy 127.0.0.1:3000
+}
+api.example.com {
+	reverse_proxy 127.0.0.1:4000
+}

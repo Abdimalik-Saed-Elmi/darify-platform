@@ -17,8 +17,8 @@ running="$(readlink -f "$CURRENT")"
 known=0
 api "$target" scripts/install/migrate.js --status || known=$?
 if [ "$known" != 0 ]; then
-  newest="$(find "$SUKAAN_HOME/backups" -name '*.dump' 2>/dev/null | sort | tail -1)"
-  stop "the version before cannot use the database as it is now. The newest backup is ${newest:-missing}. See \"Going back\" in deploy/README.md"
+  newest="$(newest_update_backup)"
+  stop "the version before cannot use the database as it is now. The backup made just before the change is ${newest:-missing}. See \"Going back\" in deploy/README.md"
 fi
 
 point "$CURRENT" "$target"

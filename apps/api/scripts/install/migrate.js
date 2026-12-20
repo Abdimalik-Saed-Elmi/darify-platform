@@ -14,8 +14,8 @@
  * BEGIN; and COMMIT; lines (they are left out here), and nothing that cannot run in a transaction, such as CREATE INDEX
  * CONCURRENTLY.
  *
- * Exit code: 0 nothing is missing (any more); 1 stopped; 3 the database is newer than this release; 10 (--status only)
- * files are missing.
+ * Exit code: 0 nothing is missing (any more); 1 stopped; 3 the database is newer than this release; with --status also
+ * 10 files are missing, and 11 files are missing and the database is empty, so there is nothing to back up.
  */
 const crypto = require("crypto");
 const fs = require("fs");
@@ -113,10 +113,11 @@ async function migrate({ folder, url, statusOnly = false, log = console.log }) {
   const migrations = readMigrations(folder);
   const db = connect(url);
   try {
-    let pending = pendingOf(migrations, await readState(db));
+    const state = await readState(db);
+    let pending = pendingOf(migrations, state);
     if (statusOnly) {
       log(pending.length ? `Missing: ${pending.map((m) => m.name).join(", ")}` : `Up to date: ${migrations.length} migrations applied.`);
-      return pending.length ? 10 : 0;
+      return pending.length ? (state.applied.length ? 10 : 11) : 0;
     }
     const count = pending.length;
     while (pending.length) {

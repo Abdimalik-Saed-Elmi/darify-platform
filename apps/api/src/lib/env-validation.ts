@@ -22,6 +22,8 @@ export function isPostgresUrl(value: string): boolean {
   }
 }
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 /**
  * Environment variable validation schema
  */
@@ -35,13 +37,13 @@ const envSchema: EnvVar[] = [
   },
   {
     name: 'SUKAAN_DB',
-    required: false,
-    description: 'Which database this server uses: postgres, or mongo (the default when it is not set)',
-    validate: (value) => ['postgres', 'mongo'].includes(value.toLowerCase()),
-    errorMessage: 'SUKAAN_DB must be postgres or mongo'
+    required: isProduction,
+    description: 'Which database this server uses: postgres. Only outside production also mongo (the default when it is not set)',
+    validate: (value) => (isProduction ? ['postgres'] : ['postgres', 'mongo']).includes(value.toLowerCase()),
+    errorMessage: isProduction ? 'SUKAAN_DB must be postgres: production does not run on MongoDB' : 'SUKAAN_DB must be postgres or mongo'
   },
   // Only the address of the database in use is asked for: a PostgreSQL server needs no MongoDB address.
-  usePostgres
+  usePostgres || isProduction
     ? {
         name: 'DATABASE_URL_POSTGRES',
         required: true,

@@ -215,7 +215,9 @@ export async function createStartingData() {
 if (require.main === module) {
   createStartingData()
     .catch((e) => {
-      console.error('❌ The starting data was not completed:', e);
+      // A database error's own message can name the host, the user and the database, so only its code is shown.
+      const code = e?.errorCode ?? e?.code ?? e?.name ?? 'no code';
+      console.error(`FAILED (${code}). The starting data is not complete. Run it again: what is there is kept.`);
       process.exitCode = 1;
     })
     .finally(() => prisma.$disconnect());
