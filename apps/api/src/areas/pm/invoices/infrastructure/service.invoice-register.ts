@@ -275,6 +275,14 @@ export class ServiceInvoiceRegister implements InvoiceRegister {
     });
   }
 
+  async placeOf(companyId: string, invoiceId: string): Promise<{ buildingId: string | null | undefined } | null> {
+    const row = await prisma.invoice.findFirst({
+      where: { id: invoiceId, companyId, isDeleted: false },
+      select: { buildingId: true, unit: { select: { buildingId: true } } },
+    });
+    return row && { buildingId: row.buildingId ?? row.unit?.buildingId };
+  }
+
   async cancel(companyId: string, invoiceId: string, reason: string, byUserId: string | undefined): Promise<Row> {
     // Cancelling reverses its Journal Entry; refused while it still has Payments.
     return withCashAndBankTransaction(async (tx) => {

@@ -221,6 +221,51 @@ export async function denyIfManagerLeaseDenied(
   return denyIfManagerBuildingDenied(req, res, lease?.unit.buildingId);
 }
 
+/**
+ * SECURITY #124: the Building of an Invoice a manager names by id, else its Unit's. An id that is no live
+ * Invoice of the Company is not refused here: the handler answers its own 404.
+ */
+export async function denyIfManagerInvoiceDenied(
+  req: Request,
+  res: Response,
+  companyId: string,
+  invoiceId: string,
+): Promise<boolean> {
+  if (!req.managerScope) return false;
+  const invoice = await prisma.invoice.findFirst({
+    where: { id: invoiceId, companyId, isDeleted: false },
+    select: { buildingId: true, unit: { select: { buildingId: true } } },
+  });
+  if (!invoice) return false;
+  return denyIfManagerBuildingDenied(req, res, invoice.buildingId ?? invoice.unit?.buildingId);
+}
+
+/**
+ * SECURITY #124: the Building of a Payment is its Invoice's; a Payment with no Invoice uses its Unit's, and one
+ * with neither is refused. An id that is no live Payment of the Company is left to the handler, as above.
+ */
+export async function denyIfManagerPaymentDenied(
+  req: Request,
+  res: Response,
+  companyId: string,
+  paymentId: string,
+): Promise<boolean> {
+  if (!req.managerScope) return false;
+  const payment = await prisma.financialPayment.findFirst({
+    where: { id: paymentId, companyId, isDeleted: false },
+    select: {
+      unit: { select: { buildingId: true } },
+      invoice: { select: { buildingId: true, unit: { select: { buildingId: true } } } },
+    },
+  });
+  if (!payment) return false;
+  return denyIfManagerBuildingDenied(
+    req,
+    res,
+    payment.invoice?.buildingId ?? payment.invoice?.unit?.buildingId ?? payment.unit?.buildingId,
+  );
+}
+
 export function managerLeaseUnitWhere(
   req: Request,
 ): Prisma.LeaseWhereInput | undefined {
@@ -274,13 +319,15 @@ export async function denyIfManagerTenantDenied(
   req: Request,
   res: Response,
   tenantId: string | null | undefined,
+  /** The caller's transaction, when it is inside one. */
+  db: Pick<Prisma.TransactionClient, "tenant"> = prisma,
 ): Promise<boolean> {
   if (!req.managerScope) return false;
   if (!tenantId) {
     return denyIfManagerBuildingDenied(req, res, null);
   }
   const scoped = managerTenantVisibleWhere(req);
-  const visible = await prisma.tenant.findFirst({
+  const visible = await db.tenant.findFirst({
     where: {
       id: tenantId,
       isDeleted: false,

@@ -353,6 +353,14 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     });
   });
 
+  it("manager POST /units/:unitId/owners/bootstrap: 403 BUILDING_ACCESS_DENIED for a Unit outside his Buildings, and no row written (#208)", async () => {
+    await seedManager();
+    const before = await everyRow();
+    const out = await http(MGR, "POST", `/manager/units/${ELSEWHERE}/owners/bootstrap`, { name: "Sahra Ali Duale", email: "sahra.owner@hamarhomes.test", password: "O1-bootstrap-pass", startDate: "2026-12-01" });
+    expect(out).toEqual({ statusCode: 403, body: { success: false, error: "Building not in your assignments", code: "BUILDING_ACCESS_DENIED" } });
+    expect(await everyRow()).toEqual(before);
+  });
+
   it("manager POST /units/:unitId/owners/bootstrap: 201, one audit row for the login (no password in it) and one for the Ownership", async () => {
     await seedManager();
     const email = "sahra.owner@hamarhomes.test";

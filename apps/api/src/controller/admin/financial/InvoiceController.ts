@@ -10,6 +10,7 @@ import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {
   denyIfManagerBuildingDenied,
+  denyIfManagerTenantDenied,
   denyIfManagerLeaseDenied,
 } from "@/utils/manager-scope";
 import {
@@ -144,6 +145,7 @@ export const createInvoice = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: "Unit not found" });
     }
     if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
+    if (await denyIfManagerTenantDenied(req, res, body.tenantId)) return;
 
     let leaseSecurityDeposit: number | null = null;
     if (body.leaseId) {
@@ -411,6 +413,7 @@ async function editInvoice(
     if (!tenant) {
       return refuse(400, "Tenant not found");
     }
+    if (body.tenantId !== existing.tenantId && (await denyIfManagerTenantDenied(req, res, body.tenantId, tx))) throw new InvoiceRefused(403, null);
   }
 
   let nextBuildingId = existing.buildingId;

@@ -31,6 +31,13 @@ const both = (r: { admin: string; manager: string }) => [r.admin, r.manager];
 export class InvoicesController {
   constructor(@Inject(INVOICE_REGISTER) private readonly invoices: InvoiceRegister) {}
 
+  /** #124: answers the 403 for a manager whose Buildings do not hold the Invoice; no such Invoice is left to the 404. */
+  private async refusedByBuilding(req: Request, res: Response, companyId: string): Promise<boolean> {
+    if (!req.managerScope) return false;
+    const place = await this.invoices.placeOf(companyId, req.params.invoiceId);
+    return !!place && denyIfManagerBuildingDenied(req, res, place.buildingId);
+  }
+
   @Get(both(INVOICE_KPIS_ROUTES))
   async getInvoiceKpis(@Req() req: Request, @Res() res: Response): Promise<unknown> {
     try {
@@ -111,6 +118,8 @@ export class InvoicesController {
       const companyId = getCompanyIdOrRespond(req, res);
       if (!companyId) return;
 
+      if (await this.refusedByBuilding(req, res, companyId)) return;
+
       const context = await this.invoices.reminderContext(companyId, req.params.invoiceId);
       if (!context) {
         return res.status(404).json({ success: false, error: "Invoice not found" });
@@ -132,6 +141,8 @@ export class InvoicesController {
       if (!parsed.success) {
         return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
       }
+
+      if (await this.refusedByBuilding(req, res, companyId)) return;
 
       const { channels, toPhone, toEmail, attachPdf, pdf, messages } = parsed.data;
       const { results, reminderId } = await this.invoices.sendReminder({

@@ -50,6 +50,8 @@ export interface InvoiceRegister {
   /** The live Invoice with its counted split; `buildingId` is the Invoice's, or its Unit's. */
   detail(companyId: string, invoiceId: string): Promise<{ buildingId: string | null | undefined; data: unknown } | null>;
   live(companyId: string, invoiceId: string): Promise<{ id: string; buildingId: string | null; invoiceNumber: string } | null>;
+  /** #124: the live Invoice's Building, or its Unit's; null when there is no such Invoice. */
+  placeOf(companyId: string, invoiceId: string): Promise<{ buildingId: string | null | undefined } | null>;
   /** One transaction: refused while it has Payments, then CANCELLED with balance 0 and its Journal Entry reversed. */
   cancel(companyId: string, invoiceId: string, reason: string, byUserId: string | undefined): Promise<Row>;
   reminderContext(companyId: string, invoiceId: string): Promise<unknown>;

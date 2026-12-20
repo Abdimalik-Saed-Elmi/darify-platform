@@ -14,6 +14,9 @@ import {
   denyIfManagerUnitDenied,
   managerBuildingIdFilter,
   denyIfManagerTenantDenied,
+  denyIfManagerLeaseDenied,
+  denyIfManagerPaymentDenied,
+  managerLeaseUnitWhere,
 } from "@/utils/manager-scope";
 import { isReceiptNumberTaken, resolveReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
@@ -509,6 +512,9 @@ export const createPayment = async (req: Request, res: Response) => {
     if (body.unitId && (await denyIfManagerUnitDenied(req, res, body.unitId))) {
       return;
     }
+    // SECURITY #124: the body may name a Tenant and a Lease that are not the Invoice's own.
+    if (body.tenantId !== invoice?.tenantId && (await denyIfManagerTenantDenied(req, res, body.tenantId))) return;
+    if (body.leaseId && body.leaseId !== invoice?.leaseId && (await denyIfManagerLeaseDenied(req, res, body.leaseId))) return;
 
     const typedReceiptNumber = body.receiptNumber?.trim();
 
@@ -635,6 +641,20 @@ function managerBuildingOutOfScope(
 }
 
 /**
+ * SECURITY #124: which of these Leases lie outside the manager's Buildings. A Payment names its Lease in the body,
+ * beside its Invoice's. Empty for an administrator.
+ */
+async function leasesOutsideManagerBuildings(req: Request, leaseIds: string[]): Promise<Set<string>> {
+  if (!req.managerScope || leaseIds.length === 0) return new Set();
+  const inScope = await prisma.lease.findMany({
+    where: { id: { in: leaseIds }, companyId: req.managerScope.companyId, isDeleted: false, ...managerLeaseUnitWhere(req) },
+    select: { id: true },
+  });
+  const allowed = new Set(inScope.map((l) => l.id));
+  return new Set(leaseIds.filter((id) => !allowed.has(id)));
+}
+
+/**
  * POST /api/v1/admin/financial/payments/bulk
  * Pre-validates all rows; if any fail validation, nothing is created.
  * Then records payments sequentially (ledger + invoice recompute + owner ledger).
@@ -690,6 +710,9 @@ export const createBulkPayments = async (req: Request, res: Response) => {
     ]);
 
     const invoiceMap = new Map(invoices.map((i) => [i.id, i]));
+    const foreignLeases = await leasesOutsideManagerBuildings(req, [
+      ...new Set(items.flatMap((p) => (p.leaseId && p.leaseId !== invoiceMap.get(p.invoiceId)?.leaseId ? [p.leaseId] : []))),
+    ]);
     const tenantSet = new Set(tenants.map((t) => t.id));
     const accountSet = new Set(accounts.map((a) => a.id));
     const methodSet = new Set(methods.map((m) => m.id));
@@ -721,6 +744,14 @@ export const createBulkPayments = async (req: Request, res: Response) => {
         continue;
       }
       if (managerBuildingOutOfScope(req, invoice.buildingId)) {
+        validationErrors.push({
+          index,
+          invoiceId: body.invoiceId,
+          error: "Building not in your assignments",
+        });
+        continue;
+      }
+      if (body.leaseId && foreignLeases.has(body.leaseId)) {
         validationErrors.push({
           index,
           invoiceId: body.invoiceId,
@@ -1054,6 +1085,8 @@ export const getPaymentReceiptContextHandler = async (
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
 
+    if (await denyIfManagerPaymentDenied(req, res, companyId, req.params.paymentId)) return;
+
     const context = await getPaymentReceiptContext(
       companyId,
       req.params.paymentId,
@@ -1089,6 +1122,8 @@ export const sendPaymentReceiptHandler = async (
     }
 
     const userId = (req as { user?: { id?: string } }).user?.id;
+
+    if (await denyIfManagerPaymentDenied(req, res, companyId, req.params.paymentId)) return;
 
     const { results } = await sendPaymentReceipt({
       companyId,
@@ -1138,6 +1173,8 @@ export const refundWaafiPayment = async (req: Request, res: Response) => {
         error: parsed.error.flatten().fieldErrors,
       });
     }
+
+    if (await denyIfManagerPaymentDenied(req, res, companyId, req.params.paymentId)) return;
 
     const result = await refundWaafiPayPayment({
       companyId,
