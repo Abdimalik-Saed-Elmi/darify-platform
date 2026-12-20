@@ -59,7 +59,7 @@ a firewall page of its own, open the same three there (22, 80, 443) and nothing 
 
 ### 3. The programs
 
-    sudo apt install --yes git curl tar rsync postgresql-16 caddy
+    sudo apt install --yes git curl tar postgresql-16 caddy
     curl -fsSL https://deb.nodesource.com/setup_22.x -o node-setup.sh
     sudo bash node-setup.sh
     sudo apt install --yes nodejs
@@ -159,11 +159,13 @@ and renews them by itself. Wait a minute and open `https://app.YOURDOMAIN` in a 
 `sudo journalctl -u caddy -n 30`. "NXDOMAIN": the `A` records are not there yet. "timeout": port 80 or 443 is closed, in
 step 2 or at your provider.
 
-Last, on your own computer, not on the server:
+Last, from your own computer, not from the server, look at every port as the world sees it. Install `nmap` there
+(nmap.org; on Ubuntu `sudo apt install nmap`), then:
 
-    curl --max-time 5 http://SERVER-ADDRESS:4000/health
+    nmap -Pn -p- SERVER-ADDRESS
 
-**See** a time-out. An answer means the firewall of step 2 is off.
+It takes a few minutes. **See** `open` on exactly three lines: `22/tcp`, `80/tcp` and `443/tcp`. Any other `open` line
+means the firewall of step 2 is off, or your provider's firewall lets more in: close it there.
 
 ### 10. The plans and the first administrator
 
@@ -220,26 +222,29 @@ call carries nothing about you.
 
 ### A copy on another machine
 
-The other machine needs SSH, `rsync` and a user, here `keeper`. On the server:
+The other machine needs SSH and a user of its own for the backups, here `keeper`. The server's key there can only add
+backups: it cannot run a command, read, delete or write over anything. On the server:
 
-    sudo -u sukaan ssh-keygen -t ed25519 -N "" -f /home/sukaan/.ssh/id_ed25519
-    sudo cat /home/sukaan/.ssh/id_ed25519.pub
+    sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/backup.js --key-line
 
-Copy the line that starts with `ssh-ed25519`. On the other machine, signed in as `keeper`:
+**See** one long line that starts with `restrict,command=` and ends with `sukaan backups`. Copy all of it, as one line.
+On the other machine (Ubuntu), make the user and open its file of keys:
 
-    mkdir -p ~/.ssh ~/sukaan-backups
-    chmod 700 ~/.ssh ~/sukaan-backups
-    nano ~/.ssh/authorized_keys
+    sudo adduser --disabled-password --gecos "" keeper
+    sudo -u keeper mkdir -m 700 /home/keeper/.ssh
+    sudo -u keeper nano /home/keeper/.ssh/authorized_keys
 
-Paste the line there and save. Back on the server, answer `yes` once:
+Paste the line there, save and close. Back on the server, answer `yes` once:
 
-    sudo -u sukaan ssh keeper@OTHER-MACHINE hostname
+    sudo -u sukaan ssh keeper@OTHER-MACHINE list
 
-**See** the other machine's name, without a question for a password. Then in `sudo nano /etc/sukaan/api.env`:
+**See** no question for a password and no error: the list of backups there, empty the first time. Then in
+`sudo nano /etc/sukaan/api.env`:
 
-    BACKUP_COPY_TO=keeper@OTHER-MACHINE:sukaan-backups
+    BACKUP_COPY_TO=keeper@OTHER-MACHINE
 
-Each night copies what is not there yet. Nothing there is ever deleted or written over, so clean that machine yourself.
+Each night adds what is not there yet, into `/home/keeper/sukaan-backups`. Nothing there is ever deleted or written
+over, so clean that machine yourself, as an administrator of it.
 
 ### Switch it on and try it
 
@@ -282,16 +287,20 @@ Put `sukaan_restored` at the end of `DATABASE_URL_POSTGRES` and run the command 
 
 ## Codes at sign-in
 
+Two choices are the owner's: whether a code is asked at sign-in, and of whom; and how it is sent.
+
 `LOGIN_ENV` in `api.env`: empty asks only people who switched it on for themselves; `test` also platform administrators;
 `production` everybody. The code comes by e-mail, or by WhatsApp when the Company has that connected and the person has a
 phone number.
 
-**A code that cannot be sent is not asked for.** Nobody is locked out, but that person signs in with the password alone.
-So the server says it when it starts, and `release.sh` at its end. Who sends the code:
+A code is asked only of a person it can be sent to; the others sign in with their password. The server names them when
+it starts, and `release.sh` at its end. Who sends the code:
 
 - **To platform administrators:** the Resend account of step 11, or a mailbox of your own. For the mailbox, make one new
   secret and put it in both files. In `api.env`: `EMAIL_SEND=http://127.0.0.1:3000` and `NOTIFICATION_API_KEY=THE-SECRET`.
   In `web.env`: the same `NOTIFICATION_API_KEY`, `SMTP_HOST`, `SMTP_PORT` (587 or 465), `EMAIL_USER` and `EMAIL_PASS`.
+  Mail checks the mail server's certificate. If that server's certificate is signed by an authority of its own, not a
+  public one, put that authority's file in `/etc/sukaan` and its name in `SMTP_CA_FILE`.
 - **To a Company's people:** only that Company's own Resend or WhatsApp. Until it has one, they are not asked.
 
 First set up the e-mail. Then, staying signed in, set `LOGIN_ENV` and:
@@ -309,15 +318,15 @@ window. If no code arrives, use the way back below.
 - **One person switched it on for themselves and cannot receive it.** Their administrator switches it off on the Users
   screen. For a platform administrator, on the server:
 
-      sudo -u postgres psql sukaan -c "UPDATE \"user\" SET two_factor_enabled = false WHERE email = 'THEIR-EMAIL'"
+      sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --code-off THEIR-EMAIL
 
 - **The only platform administrator's password is lost.** Close that login and make a new one, with another e-mail:
 
-      sudo -u postgres psql sukaan -c "UPDATE \"user\" SET is_deleted = true, is_active = false WHERE email = 'THEIR-EMAIL'"
+      sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --close THEIR-EMAIL
       sudo -u sukaan /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js
 
-**See** `UPDATE 1`. `UPDATE 0` means no login has that e-mail: write it in small letters. `sukaan` after `psql` is the
-database's name, the last word of `DATABASE_URL_POSTGRES`.
+**See** `Written to the audit log.`: each of these is recorded there, as made from the server. "No login has the e-mail"
+means what it says: check the spelling.
 
 ## An update
 
@@ -331,8 +340,8 @@ undoes the file at the first error, and refuses a database with tables it did no
 When an update changed `deploy/systemd` or `deploy/sudoers`, do step 7, or the `sudoers` line of step 4, again.
 
 Changed a setting? Restart: `sudo systemctl restart sukaan-api sukaan-web`. A setting whose name starts with
-`NEXT_PUBLIC_` is written into the web app when it is built: `sudo rm /opt/sukaan/current/.built` and release the same
-version again. The site is down while it builds.
+`NEXT_PUBLIC_` is written into the web app when it is built: release the same version again, with the second line of an
+update. It builds a new folder while the running version goes on running.
 
 Each version is a folder of about 3 GB in `/opt/sukaan/releases`. Delete old ones by hand, but never the two that
 `sudo ls -l /opt/sukaan` shows behind `current` and `previous`.
@@ -370,18 +379,40 @@ On **that** machine (Ubuntu 24.04), with this server's address as that machine s
     sudo -u postgres createdb --owner=sukaan --encoding=UTF8 --template=template0 sukaan
     sudo -u postgres psql -c "ALTER SYSTEM SET listen_addresses = '*'"
     echo "hostssl all sukaan THIS-SERVER-ADDRESS/32 scram-sha-256" | sudo tee -a /etc/postgresql/16/main/pg_hba.conf
+    sudo -u postgres psql -tAc "SELECT count(*) FROM pg_hba_file_rules WHERE error IS NOT NULL"
+
+The line with `tee -a` adds one line at the end of the file and shows it; typed twice, it adds the same rule again, which does no harm. **See**
+`0` after the last line. **If not:** a word in CAPITALS was left in: `sudo nano /etc/postgresql/16/main/pg_hba.conf`,
+mend the last line, and ask again. Then the database's own certificate, for its address, and the firewall:
+
+    cd /etc/postgresql/16/main
+    sudo openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=DATABASE-ADDRESS" -addext "subjectAltName=IP:DATABASE-ADDRESS" -keyout sukaan-server.key -out sukaan-server.crt
+    sudo chown postgres: sukaan-server.key sukaan-server.crt
+    sudo chmod 600 sukaan-server.key
+    sudo -u postgres psql -c "ALTER SYSTEM SET ssl_cert_file = '/etc/postgresql/16/main/sukaan-server.crt'" -c "ALTER SYSTEM SET ssl_key_file = '/etc/postgresql/16/main/sukaan-server.key'"
     sudo systemctl restart postgresql
+    sudo cat sukaan-server.crt
     sudo ufw allow OpenSSH
     sudo ufw allow from THIS-SERVER-ADDRESS to any port 5432 proto tcp
     sudo ufw enable
 
-Only this server can reach it, and only encrypted. In `api.env` end the address with `?sslmode=require`:
+`DATABASE-ADDRESS` is that machine's address as this server reaches it; when it has a name, use
+`subjectAltName=DNS:THE-NAME` and the name below. Copy what `sudo cat` showed, from `-----BEGIN` to `CERTIFICATE-----`.
+On **this** server:
 
-    DATABASE_URL_POSTGRES=postgresql://sukaan:DATABASE-PASSWORD@DATABASE-ADDRESS:5432/sukaan?sslmode=require
+    sudo nano /etc/sukaan/database.crt
+    sudo chown root:sukaan /etc/sukaan/database.crt
+    sudo chmod 640 /etc/sukaan/database.crt
 
-In step 3 install `postgresql-client-16` in place of `postgresql-16`. The `psql` commands of
-[The way back in](#the-way-back-in) are typed on the database's machine. A provider's managed database works too, if it
-is version 16, lets this user create databases, and lets only this server in.
+Paste it into the first, and save. Only this server can reach the database, only encrypted, and only after it has
+checked that certificate. In `api.env`:
+
+    DATABASE_URL_POSTGRES=postgresql://sukaan:DATABASE-PASSWORD@DATABASE-ADDRESS:5432/sukaan?sslmode=require&sslcert=/etc/sukaan/database.crt&sslaccept=strict
+
+An address on another machine without the last three settings is refused. In step 3 install `postgresql-client-16` in
+place of `postgresql-16`. A provider's managed database works too, if it
+is version 16, lets this user create databases, and lets only this server in: its page offers the certificate of its
+authority, which goes in `/etc/sukaan/database.crt` in the same way.
 
 ## Settings
 
@@ -398,12 +429,13 @@ A missing or wrong setting stops the release or the API, with the setting's name
 | `API_PUBLIC_URL` | The API's address; needed for mobile money and SMS reports, which call it |
 | `SMS_CREDENTIALS_KEY` | Secret that hides the e-mail, SMS, WhatsApp and mobile money passwords saved in the app. Keep a copy: without it they must all be entered again |
 | `DO_SPACES_ENDPOINT`, `_REGION`, `_BUCKET`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY` | Where uploaded files are kept (S3-type storage). Without them uploads fail |
-| `BACKUP_PING_URL`, `BACKUP_COPY_TO` | [Backups](#backups): who is told when one is missing, and where the copy goes |
+| `BACKUP_PING_URL`, `BACKUP_COPY_TO` | [Backups](#backups): who is told when one is missing, and where the copy goes (`user@machine`) |
 | `LOGIN_ENV`, `EMAIL_SEND`, `NOTIFICATION_API_KEY` | [Codes at sign-in](#codes-at-sign-in) |
 | `REDIS_URL` | Counts sign-in attempts in Redis. Without it they are counted in memory, which is enough for one server |
 | `ADMIN_URL`, `CORS_ORIGIN` | Other web addresses that may use the API |
 | `ENABLED_MODULES` | Modules open on this server: `assoc`, `sales`. Empty keeps both closed |
 | `GEMINI_API_KEY` | The assistant. Without it the assistant does not answer |
+| `SMTP_CA_FILE` | Mail checks the mail server's certificate. Only for a Company's mail server whose certificate an authority of its own signed: that authority's file |
 
 | `web.env` | What it is for |
 | --- | --- |
@@ -412,6 +444,7 @@ A missing or wrong setting stops the release or the API, with the setting's name
 | `NEXT_PUBLIC_API_URL` | Needed. The API's address, as the browser reaches it |
 | `NEXT_PUBLIC_APP_URL` | The web app's own address, for links in documents |
 | `NOTIFICATION_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `EMAIL_USER`, `EMAIL_PASS` | The mailbox that sends [codes at sign-in](#codes-at-sign-in) |
+| `SMTP_CA_FILE` | Mail checks the mail server's certificate. Only for a mailbox whose certificate an authority of its own signed: that authority's file |
 | `NEXT_PUBLIC_MAP_TILE_URL` | Another map provider |
 
 E-mail, SMS, WhatsApp and mobile money accounts are entered in the app's settings screens, not here. WhatsApp messages

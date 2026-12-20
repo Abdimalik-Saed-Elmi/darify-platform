@@ -7,6 +7,7 @@
  *                                                                      BACKUP_PING_URL; sukaan-backup.timer runs this
  *   node scripts/install/backup.js --test <file.dump>                  restores to a scratch database, compares, drops it
  *   node scripts/install/backup.js --restore <file.dump> --into <name> restores to a NEW database, compares, keeps it
+ *   node scripts/install/backup.js --key-line                          the line for the other machine (THE COPY, below)
  *
  * The .json beside a dump holds the row count of every table and the total of every number column (money included),
  * read in the same snapshot as the dump itself, so both describe one moment while people keep working. A restore
@@ -146,13 +147,87 @@ function removeOld(folder) {
   return 0;
 }
 
-/** Only finished backups, and nothing there is ever written over or deleted. */
-async function copyTo(target, folder) {
+/*
+ * THE COPY ON ANOTHER MACHINE. The key the copy goes with may only add backups there, never run a command, read, delete
+ * or write over one: its line in that machine's authorized_keys (printed by --key-line) carries RECEIVER as the only
+ * command it can run, whatever it asks for. RECEIVER needs nothing but a POSIX shell and coreutils, and keeps the files
+ * in the folder sukaan-backups of that user's home.
+ *
+ *   list              the names that are there
+ *   put <name> <sha>  a new file from stdin; kept only when whole (its sha256) and when no file has that name
+ *
+ * A file arrives under a temporary name and is hard-linked to its own, which fails when that name is taken.
+ */
+const RECEIVER = [
+  "umask 077; set -f; set -- $SSH_ORIGINAL_COMMAND; d=sukaan-backups; mkdir -p $d || exit 1;",
+  "case $#:$1 in",
+  "1:list) ls -1 $d;;",
+  "3:put) case $2 in *[!A-Za-z0-9._-]*|.*|*/*) echo refused >&2; exit 2;; *-[0-9]*Z.dump|*-[0-9]*Z.json) ;; *) echo refused >&2; exit 2;; esac;",
+  "case $3 in *[!0-9a-f]*) echo refused >&2; exit 2;; esac;",
+  "if [ -e $d/$2 ]; then echo $2 is there already, and is kept >&2; exit 3; fi;",
+  "t=$(mktemp $d/.arriving.XXXXXX) || exit 1;",
+  "cat > $t && [ $(sha256sum < $t | cut -c1-64) = $3 ] && ln $t $d/$2; s=$?; rm -f $t; exit $s;;",
+  "*) echo This key may only add backups. >&2; exit 2;;",
+  "esac",
+].join(" ");
+
+/** The line for the other machine's authorized_keys: this user's key, able to run RECEIVER and nothing else. */
+function keyLine() {
+  const key = path.join(require("os").userInfo().homedir, ".ssh", "id_ed25519");
+  if (!fs.existsSync(`${key}.pub`)) {
+    fs.mkdirSync(path.dirname(key), { recursive: true, mode: 0o700 });
+    const made = require("child_process").spawnSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-C", "sukaan backups", "-f", key], { stdio: "inherit" });
+    if (made.status !== 0) throw new Stop("ssh-keygen could not make the key.");
+  }
+  const pub = fs.readFileSync(`${key}.pub`, "utf8").trim();
+  console.log(`restrict,command="${RECEIVER}" ${pub}`);
+  return 0;
+}
+
+/** Runs ssh to the other machine and gives what it printed; a file, when given, goes to its stdin. */
+function remote(target, args, file) {
   const { PATH, HOME } = process.env;
-  const ssh = "ssh -o BatchMode=yes -o ConnectTimeout=30";
-  const args = ["--archive", "--ignore-existing", "--timeout=600", "--rsh", ssh, "--include=*.dump", "--include=*.json", "--exclude=*"];
-  await program("rsync", [...args, `${folder}/`, target], { PATH, HOME });
-  console.log("Copied to BACKUP_COPY_TO.");
+  return new Promise((resolve, reject) => {
+    const child = spawn("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=30", "-o", "ServerAliveInterval=30", "--", target, ...args], {
+      env: { PATH, HOME },
+      stdio: [file ? "pipe" : "ignore", "pipe", "inherit"],
+    });
+    let out = "";
+    child.stdout.on("data", (b) => (out += b));
+    if (file) {
+      fs.createReadStream(file).on("error", (e) => child.stdin.destroy(e)).pipe(child.stdin);
+      child.stdin.on("error", () => undefined); // a refusal closes it early; the exit code says why
+    }
+    child.on("error", (e) => reject(new Stop(e.code === "ENOENT" ? "ssh is not installed." : e.message)));
+    child.on("exit", (code) => resolve({ code, out }));
+  });
+}
+
+const sha256Of = (file) =>
+  new Promise((resolve, reject) => {
+    const hash = require("crypto").createHash("sha256");
+    fs.createReadStream(file).on("data", (b) => hash.update(b)).on("error", reject).on("end", () => resolve(hash.digest("hex")));
+  });
+
+/** Every finished backup the other machine does not have yet: the dump first, so a summary there means its dump is. */
+async function copyTo(target, folder) {
+  if (!/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+$/.test(target)) {
+    throw new Stop("BACKUP_COPY_TO must be user@machine, such as keeper@backups.example.com, with nothing after it.");
+  }
+  const listed = await remote(target, ["list"]);
+  if (listed.code !== 0) throw new Stop(`The machine in BACKUP_COPY_TO did not answer (ssh exit ${listed.code}).`);
+  const there = new Set(listed.out.split("\n").filter(Boolean));
+  const names = fs.readdirSync(folder);
+  const finished = names.filter((n) => n.endsWith(".dump") && names.includes(summaryFile(n))).sort();
+  let sent = 0;
+  for (const name of finished.flatMap((n) => [n, summaryFile(n)])) {
+    if (there.has(name)) continue;
+    const file = path.join(folder, name);
+    const put = await remote(target, ["put", name, await sha256Of(file)], file);
+    if (put.code !== 0) throw new Stop(`${name} could not be copied to BACKUP_COPY_TO (exit ${put.code}).`);
+    sent += 1;
+  }
+  console.log(`Copied to BACKUP_COPY_TO: ${sent} new files.`);
 }
 
 async function ping(address) {
@@ -220,6 +295,7 @@ async function restore(url, dump, name, keep) {
 
 if (require.main === module) {
   run(async () => {
+    if (process.argv[2] === "--key-line" && process.argv.length === 3) return keyLine();
     const args = {};
     for (let i = 2; i < process.argv.length; i += 2) {
       const key = process.argv[i];
@@ -239,4 +315,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { differences, removable };
+module.exports = { differences, removable, RECEIVER };

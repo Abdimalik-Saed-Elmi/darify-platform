@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { createMailTransport } from "@/lib/mail-transport";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -113,31 +114,7 @@ interface EmailItem {
   data: PassengerEmailData;
 }
 
-const SMTP_PORT = parseInt(process.env.SMTP_PORT || "587", 10);
-const SMTP_SECURE_ENV = process.env.SMTP_SECURE;
-// Use SSL/TLS only for port 465 by default; use STARTTLS (secure=false) for 587
-const USE_SSL = SMTP_SECURE_ENV ? SMTP_SECURE_ENV === "true" : SMTP_PORT === 465;
-
-function createTransporter() {
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || "smtp.zoho.com",
-    port: SMTP_PORT,
-    secure: USE_SSL, // true for 465, false for 587 (STARTTLS)
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-    // For STARTTLS on 587, require TLS upgrade; for 465 SSL, this is ignored
-    requireTLS: !USE_SSL,
-    tls: {
-      rejectUnauthorized: false,
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 10000,
-  } as any);
-  return transporter;
-}
+const createTransporter = () => createMailTransport(10000);
 
 function formatDate(dateString: string): string {
   if (!dateString || dateString.trim() === '') {

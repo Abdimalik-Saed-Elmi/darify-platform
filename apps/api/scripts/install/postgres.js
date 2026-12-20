@@ -30,6 +30,14 @@ function databaseUrl() {
   if ((url.searchParams.get("schema") ?? "public") !== "public") {
     throw new Stop("DATABASE_URL_POSTGRES names a schema; the install commands only use the schema public.");
   }
+  // A database on another machine is reached only with its certificate checked against the file that names it.
+  const here = ["127.0.0.1", "localhost", "[::1]", ""].includes(url.hostname) || url.searchParams.has("host");
+  const checked = url.searchParams.get("sslmode") === "require" && url.searchParams.get("sslaccept") === "strict" && url.searchParams.get("sslcert");
+  if (!here && !checked) {
+    throw new Stop(
+      "DATABASE_URL_POSTGRES points at another machine, so it must end in ?sslmode=require&sslcert=<the database's certificate>&sslaccept=strict (deploy/README.md, \"The database on another machine\").",
+    );
+  }
   return url;
 }
 
@@ -69,6 +77,11 @@ function libpqEnv(url) {
     PGDATABASE: databaseName(url),
   };
   if (url.searchParams.get("sslmode")) env.PGSSLMODE = url.searchParams.get("sslmode");
+  // The same check as the API's own client (Prisma's sslaccept=strict and sslcert), in libpq's words.
+  if (url.searchParams.get("sslaccept") === "strict") {
+    env.PGSSLMODE = "verify-full";
+    env.PGSSLROOTCERT = url.searchParams.get("sslcert") || "system";
+  }
   return env;
 }
 

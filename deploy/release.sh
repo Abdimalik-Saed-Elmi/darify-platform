@@ -6,7 +6,7 @@
 # The folder it stands in is the copy of the program that root fetched: this command, which runs as the service's user,
 # reads it and cannot change it.
 #
-# It builds a new folder releases/<commit> beside the running one, checks the settings, brings the database up to date
+# It builds a new folder releases/<commit>-<its NEXT_PUBLIC_ settings> beside the running one, checks the settings, brings the database up to date
 # (after a backup, if there is anything to change), then switches to the new folder, restarts and checks that both
 # answer. Until the switch the running version is untouched. See deploy/README.md.
 source "$(dirname "$(readlink -f "$0")")/common.sh"
@@ -32,10 +32,16 @@ exec 9>"$SUKAAN_HOME/.release-lock"
 flock -n 9 || stop "another release or rollback is running"
 
 commit="$(source_git rev-parse --verify --quiet "$1^{commit}")" || stop "there is no version called $1 in $SOURCE"
-release="$SUKAAN_HOME/releases/$commit"
+# NEXT_PUBLIC_ settings are written into the web app when it is built, so they are part of the folder's name: a changed
+# one is a new folder beside the running one, which runs until the switch.
+public="$(env -i "$(command -v node)" --env-file="$WEB_ENV" -p 'const k = Object.keys(process.env).filter((n) => n.startsWith("NEXT_PUBLIC_")).sort();
+  require("crypto").createHash("sha256").update(JSON.stringify(k.map((n) => [n, process.env[n]]))).digest("hex").slice(0, 8)')"
+release="$SUKAAN_HOME/releases/$commit-$public"
 running="$(readlink -e "$CURRENT" || true)" # empty on the first install, and when the folder it names is gone
 
 if [ ! -e "$release/.built" ]; then
+  # A folder is only ever built afresh when nothing runs from it.
+  [ "$release" != "$running" ] || stop "$release is the running version and has lost its mark .built; it is left as it is. Put the mark back: touch $release/.built"
   say "building $commit"
   rm -rf "$release"
   mkdir -p "$release"
@@ -88,13 +94,25 @@ case "$missing" in
   0) ;;
   11) api "$release" scripts/install/migrate.js ;; # an empty database: nothing to keep
   10)
-    # What the database holds decides this, never whether $CURRENT is there.
+    # What the database holds decides this, never whether $CURRENT is there. Only one answer of the version before
+    # skips the backup: exit 3, "the database is newer than this release", which is an update that stopped half way.
+    # A second backup would hold that half changed database, which the version before cannot use. Any other failure
+    # to read the database stops here, before anything is changed.
+    half_way=""
+    if [ -n "$running" ] && [ -n "$(newest_update_backup)" ]; then
+      known=0
+      api "$running" scripts/install/migrate.js --status >/dev/null 2>&1 || known=$?
+      case "$known" in
+        0 | 10 | 11) ;;
+        3) half_way=yes ;;
+        *) stop "the running version could not read the database (exit $known), so this command changed nothing. Run this command again; if it says the same, the API's log says why: sudo journalctl -u sukaan-api -n 50" ;;
+      esac
+    fi
     # Nothing may be written between the backup and the new tables, or going back would lose it.
     say "stopping the services for the database step"
     trap database_step_stopped EXIT
     services stop
-    if [ -n "$running" ] && [ -n "$(newest_update_backup)" ] && ! api "$running" scripts/install/migrate.js --status >/dev/null 2>&1; then
-      # A second backup would hold the half changed database, which the version before cannot use.
+    if [ -n "$half_way" ]; then
       say "going on with an update that stopped half way; its backup is $(newest_update_backup)"
     else
       api "$release" scripts/install/backup.js --before-update "$UPDATE_BACKUPS"
