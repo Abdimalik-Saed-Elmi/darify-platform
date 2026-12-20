@@ -1,3 +1,4 @@
+import fs from 'fs';
 import dotenv from 'dotenv';
 import logger from './logger';
 import { usePostgres } from './db-provider';
@@ -130,6 +131,20 @@ const envSchema: EnvVar[] = [
     name: 'SMTP_HOST',
     required: false,
     description: 'Legacy SMTP host (company email uses Resend)',
+  },
+  {
+    name: 'SMTP_CA_FILE',
+    required: false,
+    description: 'A file with the authority of a mail server that is not signed by a public one',
+    validate: (value) => {
+      try {
+        fs.accessSync(value, fs.constants.R_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    errorMessage: 'SMTP_CA_FILE names a file that cannot be read',
   },
   {
     name: 'EMAIL_USER',
