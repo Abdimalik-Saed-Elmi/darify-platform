@@ -242,11 +242,11 @@ export function LeaseDetailView({ data }: Props) {
     .reduce((s, p) => s + p.amount, 0);
 
   const months = lease.numberOfMonths ?? lease.leasePeriodMonths ?? monthsBetweenFallback(lease.startDate, lease.endDate);
-  const totalValue = leaseContractValue({ ...lease, months });
   const billingMonths = resolveBillingPeriodMonths(
     lease.billingPeriodMonths,
     lease.paymentFrequency,
   );
+  const totalValue = leaseContractValue({ ...lease, months, periodMonths: billingMonths });
   const periodRent = periodRentAmount(lease.rentAmount, billingMonths);
   const duration = calcLeaseDurationMonths(lease.startDate, lease.endDate);
   const freqLabel = billingPeriodLabel(billingMonths);

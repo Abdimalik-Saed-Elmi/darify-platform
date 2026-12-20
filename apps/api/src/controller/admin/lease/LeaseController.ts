@@ -731,10 +731,9 @@ export const updateLease = async (req: Request, res: Response) => {
       body.rentAmount !== undefined ||
       body.billingPeriodMonths !== undefined ||
       body.paymentFrequency !== undefined;
-    // The form sends every field it holds: only another discount, or another term under one, moves the discounted rent.
-    const worth = (d: { discountType?: string | null; discountAmount?: number | null }) => (d.discountAmount ? `${d.discountType} ${d.discountAmount}` : "");
-    const discountChanged = !!discount && worth(discount) !== worth(existing);
-    const discountedTermSent = termSent && !!worth(discount ?? existing);
+    // Rent, billing, discount or term sent: the schedules of periods not yet invoiced are priced again from the saved
+    // lease, inside the same transaction, so two edits at once leave them matching whichever was saved last.
+    const rentTermsSent = !!discount || termSent;
 
     const updated = await withCashAndBankTransaction(
       async (tx) => {
@@ -784,8 +783,8 @@ export const updateLease = async (req: Request, res: Response) => {
           row.terminationReason,
         );
 
-        if (rentOrBillingChanged || occupancyRentChanged || discountChanged || discountedTermSent) {
-          await syncUnpaidScheduleAmountsFromLease(leaseId, companyId, tx, discountChanged);
+        if (rentOrBillingChanged || occupancyRentChanged || rentTermsSent) {
+          await syncUnpaidScheduleAmountsFromLease(leaseId, companyId, tx);
         }
 
         // One call: assert the books are open for the date the user typed, move the cash, post the

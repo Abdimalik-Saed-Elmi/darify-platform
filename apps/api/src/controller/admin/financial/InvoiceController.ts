@@ -60,7 +60,8 @@ import {
   type StoredRentPeriod,
 } from "@/services/financial/rent-periods";
 import { paymentFrequencyMonths } from "@/utils/lease-period";
-import { withRentDiscountNote, type RentedLease } from "@/utils/lease-rent";
+import type { RentedLease } from "@/utils/lease-rent";
+import { rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
 
 const invoiceInclude = {
   tenant: {
@@ -150,7 +151,7 @@ export const createInvoice = async (req: Request, res: Response) => {
     if (await denyIfManagerTenantDenied(req, res, body.tenantId)) return;
 
     let leaseSecurityDeposit: number | null = null;
-    let rentedLease: RentedLease | null = null;
+    let rentedLease: (RentedLease & { id: string }) | null = null;
     if (body.leaseId) {
       const lease = await prisma.lease.findFirst({
         where: {
@@ -304,10 +305,11 @@ export const createInvoice = async (req: Request, res: Response) => {
           periodEndDate: invoicePeriod.end,
           notes:
             rentedLease && amounts.rentAmount > 0
-              ? withRentDiscountNote(
+              ? await rentDiscountNoteNow(
                   body.notes,
                   rentedLease,
                   [{ periodStart: body.periodStartDate, amount: amounts.rentAmount }],
+                  tx,
                   paymentFrequencyMonths(body.rentPeriod) ?? undefined,
                 )
               : body.notes,

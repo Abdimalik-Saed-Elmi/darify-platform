@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { leaseTermRent, rentAfterDiscount } from "../../../web/lib/lease-discount";
 import { periodRentAmount, resolveLeasePeriodRent } from "./lease-period";
-import { leaseRentForPeriod, leaseTermMonths, withRentDiscountNote, type RentedLease } from "./lease-rent";
+import { discountOnInvoice, leaseRentForPeriod, leaseTermMonths, withRentDiscountNote, type DiscountHistory, type RentedLease } from "./lease-rent";
 
 const day = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const month = (n: number, dayOfMonth = 1) => new Date(Date.UTC(2027, n, dayOfMonth));
@@ -19,6 +19,56 @@ describe("the rent of a lease after its discount", () => {
     expect(rents(l, 3)).toEqual([1350, 1350, 1350, 1350]);
     expect(leaseRentForPeriod(l, month(30)).rent, "a percentage has no last month").toBe(450);
     expect(leaseRentForPeriod(lease({ discountType: "PERCENTAGE", discountAmount: 100 }), month(0)).rent).toBe(0);
+    expect(rents(lease({ rentAmount: 333.33, discountType: "PERCENTAGE", discountAmount: 10 })), "each period rounded on its own").toEqual(Array(12).fill(300));
+  });
+
+  /** Invoices the months `from` to `to` (0-based) one by one, as the automatic run does; `atFull` months without a discount. */
+  const invoiceMonths = (l: RentedLease, from: number, to: number, history: Array<DiscountHistory[number]>, atFull = false) => {
+    const charged: number[] = [];
+    for (let i = from; i < to; i++) {
+      const rent = atFull ? { rent: 500, discount: 0 } : leaseRentForPeriod(l, month(i), undefined, history);
+      history.push({ periods: [{ periodStart: month(i), periodEnd: new Date(month(i + 1).getTime() - 86_400_000) }], discount: rent.discount });
+      charged.push(rent.rent);
+    }
+    return charged;
+  };
+
+  it("keeps the shares it has been giving as the months are invoiced one by one", () => {
+    const history: Array<DiscountHistory[number]> = [];
+    expect(invoiceMonths(lease({ discountType: "FIXED", discountAmount: 100 }), 0, 13, history)).toEqual([...Array(11).fill(491.67), 491.63, 500]);
+  });
+
+  it("spreads a fixed discount added halfway over the months not yet invoiced", () => {
+    const history: Array<DiscountHistory[number]> = [];
+    const before = invoiceMonths(lease(), 0, 6, history, true);
+    const after = invoiceMonths(lease({ discountType: "FIXED", discountAmount: 100 }), 6, 12, history);
+    expect(after).toEqual([...Array(5).fill(483.34), 483.3]);
+    expect(total([...before, ...after])).toBe(5900);
+  });
+
+  it("spreads what is left of a fixed discount over a term made longer", () => {
+    const history: Array<DiscountHistory[number]> = [];
+    const first = invoiceMonths(lease({ discountType: "FIXED", discountAmount: 100 }), 0, 6, history);
+    expect(total(first)).toBe(2950.02); // 49.98 given
+    const rest = invoiceMonths(lease({ numberOfMonths: 24, discountType: "FIXED", discountAmount: 100 }), 6, 24, history);
+    expect(total([...first, ...rest])).toBe(11900);
+    expect(rest.every((r) => r < 500 && r > 497)).toBe(true);
+  });
+
+  it("gives no more once the discount is used up, and never charges above the full rent", () => {
+    const history: Array<DiscountHistory[number]> = [{ periods: [{ periodStart: month(0), periodEnd: day("2027-01-31") }], discount: 150 }];
+    expect(leaseRentForPeriod(lease({ discountType: "FIXED", discountAmount: 100 }), month(1), undefined, history).rent).toBe(500);
+    const lowered: Array<DiscountHistory[number]> = [];
+    invoiceMonths(lease({ discountType: "FIXED", discountAmount: 100 }), 0, 6, lowered);
+    const rest = invoiceMonths(lease({ discountType: "FIXED", discountAmount: 50 }), 6, 12, lowered);
+    expect(total(rest), "the 2 cents left").toBe(2999.98);
+    expect(Math.min(...rest)).toBeGreaterThanOrEqual(499.98);
+  });
+
+  it("reads the lease discount an Invoice carries from its notes", () => {
+    expect(discountOnInvoice("Counter\nFull rent 1500.00, lease discount 24.99, rent charged 1475.01.")).toBe(24.99);
+    expect(discountOnInvoice("Full rent 500.00, lease discount (10%) 50.00, rent charged 450.00.")).toBe(50);
+    for (const none of [null, undefined, "", "Agreed rent", "lease discount maybe"]) expect(discountOnInvoice(none)).toBe(0);
   });
 
   it("spreads a fixed amount over the months, the last one taking the rounding", () => {
@@ -105,7 +155,7 @@ describe("the invoices of the whole term and the lease form", () => {
             for (const discountAmount of amounts) {
               const l = lease({ rentAmount, numberOfMonths: months, discountType, discountAmount });
               const invoiced = rents(l, every, months);
-              const form = { rentAmount, months, discountType, discountAmount };
+              const form = { rentAmount, months, periodMonths: every, discountType, discountAmount };
               const what = `${rentAmount} x ${months}, every ${every}, ${discountType} ${discountAmount}: ${invoiced}`;
               expect(total(invoiced), what).toBe(leaseTermRent(form));
               for (const r of invoiced) expect(r >= 0 && r <= Math.round(rentAmount * every * 100) / 100, what).toBe(true);

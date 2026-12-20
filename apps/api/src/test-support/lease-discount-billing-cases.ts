@@ -198,12 +198,75 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     expect((await schedules(home.lease))[2]).toMatchObject({ expectedAmount: 450, paidAmount: 450, status: "PAID" });
   });
 
-  it("a fixed discount given halfway: the months left take their own shares", async () => {
+  it("a fixed discount given halfway is spread over the months not yet invoiced: the term still comes to 5,900", async () => {
     const home = await letUnit();
     for (let month = 1; month <= 6; month++) await auto(month);
-    await editLease(home.lease, FIXED);
+    expect((await editLease(home.lease, FIXED)).status).toBe(200);
+    expect((await expected(home.lease)).slice(6), "the schedules of the months left").toEqual([...Array(5).fill(483.34), 483.3]);
     for (let month = 7; month <= 12; month++) await auto(month);
-    expect(await rents(home.lease)).toEqual([...Array(6).fill(500), ...Array(5).fill(491.67), 491.63]);
+    const billed = await rents(home.lease);
+    expect(billed).toEqual([...Array(6).fill(500), ...Array(5).fill(483.34), 483.3]);
+    expect(total(billed)).toBe(5900);
+  });
+
+  it("a term made longer spreads what is left of a fixed discount over the months not yet invoiced", async () => {
+    const home = await letUnit(FIXED);
+    for (let month = 1; month <= 6; month++) await auto(month);
+    expect(total(await rents(home.lease))).toBe(2950.02); // 49.98 given
+    expect((await editLease(home.lease, { numberOfMonths: 24, endDate: "2028-12-31" })).status).toBe(200);
+    for (let month = 7; month <= 24; month++) await auto(month);
+    const billed = await rents(home.lease);
+    expect(billed).toHaveLength(24);
+    expect(total(billed)).toBe(11900);
+    expect(billed.every((r) => r! <= 500)).toBe(true);
+  });
+
+  it("a percentage is rounded on each period's own rent", async () => {
+    const home = await letUnit({ rentAmount: 333.33, ...PERCENT });
+    expect(await expected(home.lease)).toEqual(Array(12).fill(300));
+    await auto(1);
+    expect(await rents(home.lease)).toEqual([300]);
+  });
+
+  it("a weekly lease with a fixed discount: each week of the term takes its share", async () => {
+    const home = await letUnit({ paymentFrequency: "WEEKLY", billingPeriodMonths: null, rentAmount: 100, endDate: "2027-01-31", numberOfMonths: 1, discountType: "FIXED", discountAmount: 25 });
+    const weeks = await schedules(home.lease);
+    expect(weeks.map((w) => w.expectedAmount)).toEqual([95, 95, 95, 95, 95]);
+  });
+
+  it("a schedule on an Invoice is never rewritten: not by a save of the form, an edit or a schedule made again", async () => {
+    const home = await letUnit(PERCENT);
+    await auto(1);
+    expect((await editLease(home.lease, { rentAmount: 600 })).status).toBe(200);
+    expect((await expected(home.lease)).slice(0, 3), "January follows its Invoice").toEqual([450, 540, 540]);
+    expect((await editLease(home.lease, { discountType: "NONE" })).status).toBe(200);
+    const { regenerateSchedulesForLease } = await import("@/services/rent-schedule.service");
+    for (const scope of ["unpaid", "future", "all"] as const) {
+      await regenerateSchedulesForLease(home.lease, ids.company, scope);
+      expect(await expected(home.lease), scope).toEqual([450, ...Array(11).fill(600)]);
+    }
+    expect((await schedules(home.lease))[0]).toMatchObject({ expectedAmount: 450, paidAmount: 0 });
+  });
+
+  it("a discount of the whole rent removed: its schedules are owed again", async () => {
+    const home = await letUnit({ discountType: "PERCENTAGE", discountAmount: 100 });
+    expect((await schedules(home.lease)).map((s) => [s.expectedAmount, s.status])).toEqual(Array(12).fill([0, "PAID"]));
+    expect((await editLease(home.lease, { discountType: "NONE" })).status).toBe(200);
+    expect((await schedules(home.lease)).map((s) => [s.expectedAmount, s.status])).toEqual(Array(12).fill([500, "PENDING"]));
+  });
+
+  it("a discount of the whole rent still bills the utilities: the automatic run on its own Invoice, the bulk run without a rent line", async () => {
+    const home = await letUnit({ discountType: "PERCENTAGE", discountAmount: 100, securityDeposit: 300 });
+    await db().utilityCharge.create({
+      data: { companyId: ids.company, unitId: home.unit, leaseId: home.lease, tenantId: ids.tenant, type: "WATER", periodStart: first(1), periodEnd: last(1), amount: 12.5 },
+    });
+    expect((await auto(2)).body.data.createdCount, "no rent Invoice").toBe(0);
+    const [water] = await db().invoice.findMany({ where: { leaseId: home.lease } });
+    expect(water).toMatchObject({ isUtilityOnly: true, rentAmount: 0, totalAmount: 12.5 });
+    expect((await bulk(2, { leaseId: home.lease, includeBackRent: true, includeSecurityDeposit: true })).status).toBe(201);
+    const deposit = (await db().invoice.findMany({ where: { leaseId: home.lease, id: { not: water.id } } }))[0];
+    expect(deposit).toMatchObject({ rentAmount: 0, securityDepositAmount: 300, totalAmount: 300 });
+    expect(deposit.rentPeriods ?? null).toBeNull();
   });
 
   it("a schedule written at the full rent follows the Invoice once the discounted rent is paid", async () => {
@@ -266,9 +329,9 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     await auto(1);
     expect((await invoices(home.lease))[0]).toMatchObject({ rentAmount: 333.33, totalAmount: 333.33, notes: "Auto-generated from lease rent" });
     expect((await invoices(quarterly.lease))[0]).toMatchObject({ rentAmount: 999.99, notes: "Auto-generated from lease rent" });
-    // A rent change still moves every unpaid period, an invoiced one too.
+    // A rent change moves every period not yet invoiced; an invoiced one follows its Invoice.
     await editLease(home.lease, { rentAmount: 400 });
-    expect(await expected(home.lease)).toEqual(Array(12).fill(400));
+    expect(await expected(home.lease)).toEqual([333.33, ...Array(11).fill(400)]);
   });
 
   it("refuses a fixed discount with no months to spread it over, and another type without its own amount", async () => {

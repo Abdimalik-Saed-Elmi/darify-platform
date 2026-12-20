@@ -54,7 +54,8 @@ import {
   billingPeriodContaining,
   resolveBillingPeriodMonths,
 } from "@/utils/lease-period";
-import { leaseRentForPeriod, withRentDiscountNote, type RentedLease } from "@/utils/lease-rent";
+import type { RentedLease } from "@/utils/lease-rent";
+import { leaseRentNow, rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
 
 export type ArrearsPeriod = {
   periodStart: string;
@@ -349,7 +350,7 @@ export async function getBulkInvoicePreview(
     );
 
     // Always use the live lease rent of the period, after its discount — never stale schedule amounts.
-    const currentRentAmount = leaseRentForPeriod(lease, pStart).rent;
+    const currentRentAmount = (await leaseRentNow(lease, pStart)).rent;
 
     // Due on the Company's Invoice Due Day of the invoice month (never before the lease starts).
     const dueDate = invoiceDueDate({ invoiceMonth: pStart, dueDay, leaseStart });
@@ -377,7 +378,7 @@ export async function getBulkInvoicePreview(
       if (schedEnd.getTime() >= pStart.getTime()) continue;
       if (!isUnpaidSchedule(sched.status)) continue;
 
-      const balance = Math.max(0, leaseRentForPeriod(lease, sched.periodStartDate).rent - sched.paidAmount);
+      const balance = Math.max(0, (await leaseRentNow(lease, sched.periodStartDate)).rent - sched.paidAmount);
       if (balance <= 0) continue;
 
       if (findCoveringInvoice(coverage, { periodStart: schedStart, periodEnd: schedEnd })) continue;
@@ -414,12 +415,14 @@ export async function getBulkInvoicePreview(
             dayKey(s.periodEndDate) === dayKey(bEnd),
         );
 
-        if (!hasSchedule) {
+        const owed = hasSchedule ? 0 : (await leaseRentNow(lease, bounds.periodStart)).rent;
+        // A period whose whole rent the discount takes owes nothing.
+        if (!hasSchedule && !(owed === 0 && (lease.discountAmount ?? 0) > 0)) {
           if (!findCoveringInvoice(coverage, { periodStart: bStart, periodEnd: bEnd })) {
             arrears.push({
               periodStart: format(bStart, "yyyy-MM-dd"),
               periodEnd: format(bEnd, "yyyy-MM-dd"),
-              amount: leaseRentForPeriod(lease, bounds.periodStart).rent,
+              amount: owed,
               dueDate: format(
                 invoiceDueDate({ invoiceMonth: bStart, dueDay, leaseStart }),
                 "yyyy-MM-dd",
@@ -684,7 +687,7 @@ async function createLeaseInvoice(input: {
           dueDate: input.dueDate,
           periodStartDate: period.periodStart,
           periodEndDate: period.periodEnd,
-          notes: withRentDiscountNote(input.notes ?? "Bulk-generated invoice", input.lease, rent?.periods ?? []),
+          notes: await rentDiscountNoteNow(input.notes ?? "Bulk-generated invoice", input.lease, rent?.periods ?? [], tx),
         },
       });
       for (const charge of prepared) {
@@ -797,13 +800,14 @@ export async function bulkGenerateInvoices(
       }
     }
     const wantsRent = sel.includeRent !== false && !row.currentPeriod.alreadyInvoiced;
-    if (wantsRent) {
-      // Always bill the current period from the live lease rent (preview is advisory).
+    // Always bill the current period from the live lease rent (preview is advisory); a discount of all of it leaves no line.
+    const currentRent = wantsRent ? (await leaseRentNow(lease, pStart)).rent : 0;
+    if (currentRent > 0) {
       rentPeriods.push({
         periodStart: pStart,
         periodEnd: pEnd,
         dueDate,
-        amount: leaseRentForPeriod(lease, pStart).rent,
+        amount: currentRent,
         kind: "CURRENT",
       });
     }

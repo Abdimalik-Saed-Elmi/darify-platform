@@ -2,10 +2,10 @@
  * THE RENT OF A LEASE FOR ONE BILLING PERIOD, AFTER ITS DISCOUNT. Every rent the system invoices, schedules or
  * suggests comes from `leaseRentForPeriod`; nothing else takes a discount off.
  *
- *  - PERCENTAGE comes off each period's rent, rounded to the cent.
- *  - FIXED is one amount for the whole lease, spread evenly over its months. After the last of them there is none.
- *  - The invoices of the whole term add up to the total on the lease form, to the cent: the last period of the term
- *    takes the rounding.
+ *  - PERCENTAGE comes off each period's rent, each period rounded to the cent on its own.
+ *  - FIXED is one amount for the whole lease. What is not yet given is spread over the periods of the term not yet
+ *    invoiced; the last of them takes the rounding. After the term there is none. What an Invoice already carries is
+ *    given, so a discount added, changed or stretched halfway still adds up to the amount on the lease form.
  *  - The rent never goes below 0 or above the full rent. The Security Deposit and utilities are not rent.
  *
  * A lease without a discount gives `resolveLeasePeriodRent`, untouched.
@@ -54,67 +54,104 @@ export function leaseTermMonths(lease: LeaseTerm): number | null {
   return months > 0 ? months : null;
 }
 
-/** What a fixed discount has taken off by the end of month `months` of the term (a week ends inside one). */
-function fixedDiscountBy(months: number, term: number, total: number, monthlyRent: number): number {
-  if (months <= 0) return 0;
-  if (months >= term) return total;
-  // The months left can take no more than their rent, so what they cannot take comes off before them.
-  return Math.max(Math.floor(months * Math.floor(total / term)), total - Math.floor((term - months) * monthlyRent));
+/**
+ * The lease's rent Invoices, as a fixed discount needs them: the rent periods each covers, and the lease discount on it
+ * (`discountOnInvoice` of its notes; a rent typed by hand without that line carries none).
+ */
+export type DiscountHistory = ReadonlyArray<{ periods: ReadonlyArray<{ periodStart: Date; periodEnd: Date }>; discount: number }>;
+
+/** The lease discount an Invoice carries: the amount of the line `withRentDiscountNote` wrote, or 0. */
+export function discountOnInvoice(notes: string | null | undefined): number {
+  let cents = 0;
+  for (const m of (notes ?? "").matchAll(/lease discount(?: \([^)]*\))? (\d+(?:\.\d+)?), rent charged/g)) cents += toCents(Number(m[1]));
+  return cents / 100;
 }
 
-function fixedDiscount(lease: RentedLease, start: Date, months: number | null): number {
+/** A lease's term cut into slots: months, or weeks for a weekly lease; each slot's full rent in cents. */
+function slotsOf(lease: RentedLease) {
+  const start = dayOf(lease.startDate);
+  const weekly = resolveBillingPeriodMonths(lease.billingPeriodMonths, lease.paymentFrequency) == null && String(lease.paymentFrequency) === "WEEKLY";
   const term = leaseTermMonths(lease);
-  if (!term) return 0; // refused when the lease is saved; nothing to spread it over
-  const leaseStart = dayOf(lease.startDate);
-  let from = calendarMonths(leaseStart, start);
-  let to = from + (months ?? 1);
-  let monthlyRent = toCents(Number(lease.rentAmount));
-  if (months == null && String(lease.paymentFrequency) === "WEEKLY") {
-    // Weeks share the discount by their days.
-    const position = (day: Date) => {
-      const monthLength = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 0)).getUTCDate();
-      return calendarMonths(leaseStart, day) + (day.getUTCDate() - leaseStart.getUTCDate()) / monthLength;
-    };
-    from = position(start);
-    to = position(new Date(start.getTime() + 7 * DAY));
-    monthlyRent *= 4;
+  const days = (d: Date) => Math.round((dayOf(d).getTime() - start.getTime()) / DAY);
+  // A week is known by the first lease day in it; a month by the calendar month it starts in.
+  const slot = (d: Date) => (weekly ? Math.ceil(days(d) / 7) : calendarMonths(start, dayOf(d)));
+  const termEnd = term ? new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + term, start.getUTCDate())) : null;
+  return {
+    weekly,
+    slot,
+    count: term && termEnd ? (weekly ? Math.ceil(days(termEnd) / 7) : term) : 0,
+    rent: toCents(Number(lease.rentAmount) || 0),
+    /** The slots a period from `from` to `to` (its last day) covers. */
+    span: (from: Date, to: Date) => {
+      const first = slot(from);
+      const after = weekly ? Math.ceil((days(to) + 1) / 7) : calendarMonths(start, new Date(dayOf(to).getTime() + DAY));
+      return [first, Math.max(first + 1, after)] as const;
+    },
+  };
+}
+
+/** The fixed discount, in cents, on the period covering slots [from, to). */
+function fixedDiscount(lease: RentedLease, from: number, to: number, history: DiscountHistory): number {
+  const slots = slotsOf(lease);
+  if (!slots.count) return 0; // refused when the lease is saved; nothing to spread it over
+  const total = Math.min(toCents(lease.discountAmount ?? 0), slots.count * slots.rent);
+  const invoiced = new Set<number>();
+  let given = 0;
+  let latest: { slot: number; perSlot: number } | null = null;
+  for (const inv of history) {
+    const cents = toCents(inv.discount);
+    given += cents;
+    let covered = 0;
+    let last = -Infinity;
+    for (const p of inv.periods) {
+      const [a, b] = slots.span(p.periodStart, p.periodEnd);
+      for (let i = a; i < b; i++) invoiced.add(i);
+      covered += b - a;
+      last = Math.max(last, b - 1);
+    }
+    if (cents > 0 && covered > 0 && (!latest || last > latest.slot)) latest = { slot: last, perSlot: Math.floor(cents / covered) };
   }
-  const total = Math.min(toCents(lease.discountAmount ?? 0), term * monthlyRent);
-  return fixedDiscountBy(to, term, total, monthlyRent) - fixedDiscountBy(from, term, total, monthlyRent);
-}
-
-function rentAfterPercentage(lease: RentedLease, start: Date, months: number | null): number {
-  const monthly = Number(lease.rentAmount);
-  const kept = (100 - (lease.discountAmount ?? 0)) / 100;
-  const usual = toCents(monthly * (months ?? 1) * kept);
-  const term = leaseTermMonths(lease);
-  if (!term || months == null) return usual;
-  // Periods of the term, the first being the one the lease starts in. The last one takes the rounding.
-  const from = calendarMonths(dayOf(lease.startDate), start);
-  const index = Math.max(0, Math.ceil(from / months));
-  const periods = index + Math.ceil((term - from) / months);
-  if (index >= periods) return usual;
-  const total = toCents(monthly * months * periods * kept);
-  const chargedBy = (n: number) => (n === periods ? total : Math.min(n * usual, total));
-  return chargedBy(index + 1) - chargedBy(index);
+  const open: number[] = [];
+  for (let i = 0; i < slots.count; i++) if (!invoiced.has(i)) open.push(i);
+  const n = open.length;
+  const left = Math.max(0, total - given);
+  if (!n || !left) return 0;
+  // The share the last Invoices gave, while the rest still comes out right; else an even spread of what is left.
+  const keep = latest && latest.perSlot * n <= left && left < latest.perSlot * n + slots.count;
+  const share = keep ? latest!.perSlot : Math.floor(left / n);
+  const shares = open.map((_, j) => (j === n - 1 ? left - share * (n - 1) : share));
+  // No slot takes more than its rent: what the last cannot take comes off the ones before it.
+  for (let j = n - 1; j > 0; j--) {
+    if (shares[j] > slots.rent) {
+      shares[j - 1] += shares[j] - slots.rent;
+      shares[j] = slots.rent;
+    }
+  }
+  let cents = 0;
+  open.forEach((slot, j) => {
+    if (slot >= from && slot < to) cents += Math.min(shares[j], slots.rent);
+  });
+  return cents;
 }
 
 /**
  * The rent to charge for the period starting on `periodStart`. `billingMonths` is the length of that period in months
  * when it is not the lease's own (an invoice made by hand for another length).
  */
-export function leaseRentForPeriod(lease: RentedLease, periodStart: Date, billingMonths?: number): LeaseRent {
+export function leaseRentForPeriod(lease: RentedLease, periodStart: Date, billingMonths?: number, history: DiscountHistory = []): LeaseRent {
   const fullRent = billingMonths ? periodRentAmount(Math.max(0, Number(lease.rentAmount) || 0), billingMonths) : resolveLeasePeriodRent(lease);
   const none = { fullRent, discount: 0, rent: fullRent };
   if (!(fullRent > 0) || !((lease.discountAmount ?? 0) > 0)) return none;
 
-  const months = billingMonths ?? resolveBillingPeriodMonths(lease.billingPeriodMonths, lease.paymentFrequency);
-  const start = dayOf(periodStart);
   const full = toCents(fullRent);
   let rent: number;
-  if (lease.discountType === "PERCENTAGE") rent = rentAfterPercentage(lease, start, months);
-  else if (lease.discountType === "FIXED") rent = full - fixedDiscount(lease, start, months);
-  else return none;
+  if (lease.discountType === "PERCENTAGE") rent = toCents((fullRent * (100 - (lease.discountAmount ?? 0))) / 100);
+  else if (lease.discountType === "FIXED") {
+    const slots = slotsOf(lease);
+    const months = billingMonths ?? resolveBillingPeriodMonths(lease.billingPeriodMonths, lease.paymentFrequency);
+    const from = slots.slot(periodStart);
+    rent = full - fixedDiscount(lease, from, from + (slots.weekly ? 1 : (months ?? 1)), history);
+  } else return none;
 
   rent = Math.min(full, Math.max(0, rent));
   if (rent === full) return none;
@@ -130,8 +167,9 @@ export function withRentDiscountNote(
   lease: RentedLease,
   periods: ReadonlyArray<{ periodStart: Date; amount: number }>,
   billingMonths?: number,
+  history: DiscountHistory = [],
 ): string | undefined {
-  const pricedAt = (months?: number) => periods.map((p) => ({ amount: p.amount, ...leaseRentForPeriod(lease, p.periodStart, months) }));
+  const pricedAt = (months?: number) => periods.map((p) => ({ amount: p.amount, ...leaseRentForPeriod(lease, p.periodStart, months, history) }));
   const isCharged = (priced: ReturnType<typeof pricedAt>) => priced.every((r) => toCents(r.amount) === toCents(r.rent));
   const own = pricedAt();
   const rents = isCharged(own) ? own : pricedAt(billingMonths);

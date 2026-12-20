@@ -465,7 +465,7 @@ export function LeaseForm(props: Props) {
   const depositNum = Number(securityDeposit) || 0;
   const subtotal = rentNum * monthsNum;
   const discountNum = Number(discountAmount) || 0;
-  const discounted = { rentAmount: rentNum, months: monthsNum, discountType, discountAmount: discountNum };
+  const discounted = { rentAmount: rentNum, months: monthsNum, periodMonths: billingPeriodMonths, discountType, discountAmount: discountNum };
   const chargedMonthly = rentAfterDiscount(discounted, 1);
   const chargedPeriod = rentAfterDiscount(discounted, billingPeriodMonths);
   const outstandingPreview = chargedPeriod + depositNum;

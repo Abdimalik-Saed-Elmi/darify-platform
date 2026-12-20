@@ -73,7 +73,7 @@ import {
   billingPeriodContaining,
   resolveBillingPeriodMonths,
 } from "@/utils/lease-period";
-import { leaseRentForPeriod } from "@/utils/lease-rent";
+import { leaseRentNow } from "@/services/financial/lease-discount-history";
 import { computeOutstandingBulk } from "@/services/report/outstanding.service";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import {
@@ -1304,7 +1304,7 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
         .filter((id): id is string => !!id),
     );
 
-    const apartments = validLeaseTenants.map((lt) => {
+    const apartments = await Promise.all(validLeaseTenants.map(async (lt) => {
       const securityDeposit = lt.lease.securityDeposit ?? 0;
       const monthlyRent = lt.lease.rentAmount;
       const months = resolveBillingPeriodMonths(
@@ -1314,7 +1314,7 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
       const suggestions = suggestedInvoicePeriod(lt.lease, billingStandard, settings.invoiceDueDay);
       // The rent to invoice for the period asked about, else for the lease's open one, after the lease's discount.
       const periodStart = asked.periodStart ?? suggestions?.suggestedPeriodStart;
-      const rent = leaseRentForPeriod(lt.lease, periodStart ? new Date(periodStart) : new Date(), asked.rentMonths);
+      const rent = await leaseRentNow(lt.lease, periodStart ? new Date(periodStart) : new Date(), prisma, asked.rentMonths);
       return {
         leaseId: lt.lease.id,
         unitId: lt.lease.unit.id,
@@ -1332,7 +1332,7 @@ export const getTenantPaymentContext = async (req: Request, res: Response) => {
         invoiceDueDay: normalizeInvoiceDueDay(settings.invoiceDueDay),
         ...(suggestions ?? {}),
       };
-    });
+    }));
 
     // Prefer lease outstanding (due period rent + unpaid deposit)
     let leaseOutstandingTotal = outstandingBalance;

@@ -142,6 +142,21 @@ async function twoRunsAtOnce(app: SaveRouteApp) {
   expect(invoiced((await app.rows()).invoice).map((i) => [i.lease, i.rent])).toEqual([[PERCENT10, 450], [PLAIN, 500]]);
 }
 
+/**
+ * Two edits of one lease at once, one taking its discount off and one saving the form as it was: both wait to write the
+ * lease, and the schedules match whichever was saved last.
+ */
+async function twoEditsAtOnce(app: SaveRouteApp) {
+  const edit = (body: Record<string, unknown>) => () => app.request(ADMIN, "PUT", `/admin/leases/${PERCENT10}`, body);
+  const race = await app.atOnce("lease", [edit({ discountType: "NONE" }), edit({ discountType: "PERCENTAGE", discountAmount: 10, rentAmount: 500 })]);
+  expect(race.waited, "both were waiting to write the lease").toBe(2);
+  expect(race.answers.map((a) => a.status)).toEqual([200, 200]);
+  const after = await app.rows();
+  const [lease] = after.lease.filter((l) => l.id === PERCENT10);
+  const rent = lease.discount_type === "PERCENTAGE" ? 450 : 500;
+  expect(amounts(after.rent_schedule.filter((s) => s.lease_id === PERCENT10)), `the lease ended ${lease.discount_type}`).toEqual([rent, rent, rent]);
+}
+
 /** What the invoice form is given: the rent of the period it asks about. */
 async function formIsGivenTheDiscountedRent(app: SaveRouteApp) {
   for (const [actor, mount] of [[ADMIN, "admin"], [MANAGER, "manager"]] as const) {
@@ -166,6 +181,7 @@ proveSaveRoutes({
     { title: "the automatic run and the bulk run charge the discounted rent, and a later change of discount leaves their Invoices alone", run: runs },
     { title: "two automatic runs at once bill the month once, at the discounted rent", run: twoRunsAtOnce },
     { title: "the invoice form is given the discounted rent of the period it asks about", run: formIsGivenTheDiscountedRent },
+    { title: "two edits of a lease at once leave its schedules matching the one saved last", run: twoEditsAtOnce },
   ],
   named: {},
 });

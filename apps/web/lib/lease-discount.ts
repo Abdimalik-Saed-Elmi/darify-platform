@@ -7,15 +7,20 @@ type DiscountedRent = {
   rentAmount: number;
   /** The months of the whole lease. */
   months: number;
+  /** The months of one billing period (1 when not given): a percentage is rounded on each period's rent. */
+  periodMonths?: number | null;
   discountType?: string | null;
   discountAmount?: number | null;
 };
 
 /** The rent of the whole lease after its discount: what its rent invoices add up to. */
-export function leaseTermRent({ rentAmount, months, discountType, discountAmount }: DiscountedRent): number {
+export function leaseTermRent({ rentAmount, months, periodMonths, discountType, discountAmount }: DiscountedRent): number {
   const subtotal = rentAmount * months;
   const amount = discountAmount ?? 0;
-  if (discountType === "PERCENTAGE") return Math.max(0, toCents((subtotal * (100 - amount)) / 100)) / 100;
+  if (discountType === "PERCENTAGE") {
+    const every = periodMonths && periodMonths > 0 && months % periodMonths === 0 ? periodMonths : 1;
+    return (Math.max(0, toCents((rentAmount * every * (100 - amount)) / 100)) * (months / every)) / 100;
+  }
   if (discountType === "FIXED") return Math.max(0, toCents(subtotal) - toCents(amount)) / 100;
   return subtotal;
 }

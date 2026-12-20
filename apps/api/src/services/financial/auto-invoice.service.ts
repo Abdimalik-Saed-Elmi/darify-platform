@@ -15,7 +15,7 @@ import {
   billingPeriodContaining,
   resolveBillingPeriodMonths,
 } from '@/utils/lease-period';
-import { leaseRentForPeriod, withRentDiscountNote } from '@/utils/lease-rent';
+import { invoiceUtilitiesOfRentFreePeriod, leaseRentNow, rentDiscountNoteNow } from '@/services/financial/lease-discount-history';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { invoiceDueDate } from '@/services/financial/invoice-dates';
 import {
@@ -100,8 +100,11 @@ export async function autoGenerateInvoicesForCompany(
     });
     if (!bounds) continue;
 
-    const periodRent = leaseRentForPeriod(lease, bounds.periodStart).rent;
-    if (!(periodRent > 0)) continue;
+    const periodRent = (await leaseRentNow(lease, bounds.periodStart)).rent;
+    if (!(periodRent > 0)) {
+      await invoiceUtilitiesOfRentFreePeriod(companyId, lease, bounds, utilitiesPeriod);
+      continue;
+    }
 
     // Due on the Company's Invoice Due Day of the invoice month, never before the lease starts.
     const dueDate = invoiceDueDate({
@@ -144,7 +147,7 @@ export async function autoGenerateInvoicesForCompany(
           dueDate,
           periodStartDate: bounds.periodStart,
           periodEndDate: bounds.periodEnd,
-          notes: withRentDiscountNote('Auto-generated from lease rent', lease, [{ periodStart: bounds.periodStart, amount: periodRent }]),
+          notes: await rentDiscountNoteNow('Auto-generated from lease rent', lease, [{ periodStart: bounds.periodStart, amount: periodRent }], tx),
         },
       });
     }).catch((err: unknown) => {
