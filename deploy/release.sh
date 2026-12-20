@@ -15,6 +15,8 @@ SOURCE="$(dirname "$HERE")"
 source_git() { git -c safe.directory="$SOURCE" -C "$SOURCE" "$@"; } # git asks for this when the folder is another user's
 [ $# = 1 ] || stop "say which version: deploy/release.sh <commit, tag or branch>"
 
+theirs="$(find "$SOURCE" -writable ! -type l -print -quit)"
+[ -z "$theirs" ] || stop "$theirs can be changed by the user $(id -un); only root may: sudo chown -R root: $SOURCE; sudo chmod -R go-w $SOURCE"
 for program in git node pnpm curl tar pg_dump pg_restore sudo systemctl; do
   command -v "$program" >/dev/null || stop "$program is not installed"
 done

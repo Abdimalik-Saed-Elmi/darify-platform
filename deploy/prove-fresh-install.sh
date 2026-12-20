@@ -39,8 +39,9 @@ sudo -u postgres psql -tAc 'SHOW server_version' | grep -q '^16\.' || fail "not 
 if (exec 3<>/dev/tcp/127.0.0.1/27017) 2>/dev/null; then fail "something answers on MongoDB's port"; fi
 
 say "the guide's steps: programs, user, database, settings, services, web server"
-# GitHub's machine lets everybody write in these folders; a new Ubuntu server does not.
-sudo chmod 755 /opt /usr/local/bin
+# GitHub's machine lets everybody write in these folders and in what is made in them; a new Ubuntu server does not.
+sudo setfacl --remove-all --remove-default /opt /home /usr/local/bin
+sudo chmod 755 /opt /home /usr/local/bin
 (sudo apt-get update && sudo apt-get install --yes caddy) >/tmp/caddy.log 2>&1 & caddy_installed=$!
 db_password="$(random)"; jwt="$(random)"; auth="$(random)"; credentials_key="$(random)"; mail_key="$(random)"; mail_password="$(random)"
 admin_email="first.admin@example.test"; admin_password="Aa1!$(random)"
@@ -91,6 +92,9 @@ both_answer() {
 restart() { sudo systemctl restart sukaan-api sukaan-web; both_answer; }
 
 say "the first release; a wrong database password stops it before anything runs"
+sudo chmod o+w /opt/sukaan-source/deploy/common.sh
+refused "can be changed by the user" release origin/$branch
+sudo chmod o-w /opt/sukaan-source/deploy/common.sh
 refused "refused the user name or the password" release origin/$branch
 as test ! -e /opt/sukaan/current || fail "it switched although the database refused"
 api_settings "$(database_at "$db_password" sukaan)"
@@ -206,7 +210,6 @@ say "the nightly backup, started by its own timer: old ones removed, copied to a
 sudo useradd --create-home keeper
 sudo systemctl start ssh
 sudo -u sukaan ssh-keygen -q -t ed25519 -N "" -f /home/sukaan/.ssh/id_ed25519
-sudo chmod 600 /home/sukaan/.ssh/id_ed25519
 sudo install -d -o keeper -g keeper -m 700 /home/keeper/.ssh
 sudo cat /home/sukaan/.ssh/id_ed25519.pub | sudo -u keeper tee /home/keeper/.ssh/authorized_keys >/dev/null
 ssh-keyscan 127.0.0.1 2>/dev/null | sudo -u sukaan tee /home/sukaan/.ssh/known_hosts >/dev/null
