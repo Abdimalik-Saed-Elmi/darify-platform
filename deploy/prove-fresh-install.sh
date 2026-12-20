@@ -142,9 +142,9 @@ as sh -c 'cd /opt/sukaan/current/apps/api && PLATFORM_ADMIN_EMAIL="$1" PLATFORM_
 say "Property Management from the server: refused for a Company that is not there, and nothing to do twice"
 refused "No Company has the e-mail" run scripts/install/property-management.js nobody@example.test
 run scripts/install/property-management.js office@example.test | grep -q "is on for Example Homes already" || fail "it did not see that Property Management is on"
-sudo -u postgres psql -v ON_ERROR_STOP=1 -qd sukaan -c "UPDATE entitlement SET status = 'suspended' WHERE capability = 'pm'"
+sudo -u postgres psql -v ON_ERROR_STOP=1 -qd sukaan -c "UPDATE platform_entitlements SET status = 'suspended' WHERE capability = 'pm'"
 run scripts/install/property-management.js Office@Example.Test
-[ "$(sudo -u postgres psql -tAd sukaan -c "SELECT status FROM entitlement WHERE capability = 'pm'")" = active ] || fail "Property Management was not switched on"
+[ "$(sudo -u postgres psql -tAd sukaan -c "SELECT status FROM platform_entitlements WHERE capability = 'pm'")" = active ] || fail "Property Management was not switched on"
 
 say "signing in through the web app, and through the web server in front with HTTPS"
 jar="$(mktemp)"
@@ -311,6 +311,7 @@ if curl -sf -o /dev/null http://127.0.0.1:4000/health; then fail "the version be
 refused "go back with the backup $dump" release origin/$branch
 [ "$(update_backups)" = "$dump" ] || fail "the half changed database was backed up too"
 if [ "$(systemctl is-active sukaan-api)" = active ]; then fail "the services were not left stopped"; fi
+sudo systemctl reset-failed sukaan-api # these starts failed on purpose; the count at the end is of the others
 
 say "mended, the same command finishes it"
 as sh -c 'echo "CREATE TABLE \"release_test_two\" (\"id\" text PRIMARY KEY);" > "$1"' sh "$next/$migrations/$broken"
