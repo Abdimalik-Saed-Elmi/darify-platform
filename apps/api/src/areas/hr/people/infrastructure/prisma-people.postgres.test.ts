@@ -242,4 +242,32 @@ describe.skipIf(!PG_URL)("#214: a staff member's login, on a real PostgreSQL", {
     const retry = await call(controller.createStaffMember.bind(controller) as never, { body: { ...body, designationId: D_GUARD } });
     expect({ status: retry.status, body: retry.body }, retry.text).toEqual(TAKEN_ANSWER);
   });
+
+  it("the login address does not move on an edit: another or a cleared one is a 409 with nothing written; the stored one passes", async () => {
+    const created = await call(controller.createStaffMember.bind(controller) as never, {
+      body: { fullName: "Sagal Address", email: "sagal@x.test", loginEnabled: true, password: PASSWORD },
+    });
+    expect(created.status, created.text).toBe(201);
+    const { id, userId } = created.body.data as { id: string; userId: string };
+    const edit = (body: Record<string, unknown>) => call(controller.updateStaffMember.bind(controller) as never, { params: { employeeId: id }, body });
+    const rows = async () => ({
+      user: (await one<{ j: unknown }>(`SELECT to_jsonb(u) AS j FROM "user" u WHERE id = $1`, userId)).j,
+      employee: (await one<{ j: unknown }>(`SELECT to_jsonb(e) AS j FROM employee e WHERE id = $1`, id)).j,
+    });
+
+    const before = await rows();
+    for (const email of ["elsewhere@x.test", null]) {
+      const out = await edit({ email, fullName: "Sagal Renamed", role: "ADMIN", password: NEW_PASSWORD });
+      expect(out.status, out.text).toBe(409);
+      expect(out.body.code).toBe("EMAIL_IS_LOGIN_IDENTITY");
+      expect(await rows()).toEqual(before);
+    }
+
+    // An older staff member: their own e-mail is not the login's.
+    await raw.$executeRawUnsafe(`UPDATE employee SET email = 'sagal.old@x.test' WHERE id = $1`, id);
+    const out = await edit({ email: "sagal.old@x.test", fullName: "Sagal Renamed", role: "ADMIN" });
+    expect(out.status, out.text).toBe(200);
+    expect(await one(`SELECT email, name, role::text AS role FROM "user" WHERE id = $1`, userId)).toEqual({ email: "sagal@x.test", name: "Sagal Renamed", role: "ADMIN" });
+    expect(await one(`SELECT email FROM employee WHERE id = $1`, id)).toEqual({ email: "sagal.old@x.test" });
+  });
 });

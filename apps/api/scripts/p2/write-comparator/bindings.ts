@@ -2635,7 +2635,7 @@ function staffBindings(): Record<string, Binding> {
   });
   bind(`PUT ${H}/staff/:employeeId`, "scenarios-admin-hrm-staff-put.json", employeeUpdateSchema, {
     "handler:2xx": `updateEmployee answers 200 after it writes the defined fields (an employeeCode sent blank is cleared) (${EC})`,
-    "handler:login-edited": "a staff member with a login, no password sent: the login's name, email, role and isActive follow, no new hash",
+    "handler:login-edited": "a staff member with a login, no password sent: the login's name, role and isActive follow, no new hash; its email is never written",
     "handler:login-retired": "loginEnabled false on a staff member with a login: the login is retired (isActive false, isDeleted true) and unlinked",
     "handler:login-given": "loginEnabled with a password on one without a login: a new login (a random hash)",
     "handler:not-found-404": "no live staff member of the Company has the id: 404 (read AFTER the zod parse)",
