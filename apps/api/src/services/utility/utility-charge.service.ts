@@ -184,8 +184,10 @@ async function activeLeaseForUnit(companyId: string, unitId: string) {
   return { lease, tenantId: primary.tenantId };
 }
 
-/** A Utility Charge that no Invoice carries yet. A zero charge (no usage) only records the Meter Reading; it is never billed. */
-const waitingCharge = () => ({ AND: [nullOrUnset("invoiceId", "UtilityCharge")], isDeleted: false, amount: { gt: 0 } }) satisfies Prisma.UtilityChargeWhereInput;
+/** A Utility Charge that no Invoice carries. */
+const unbilledCharge = () => ({ AND: [nullOrUnset("invoiceId", "UtilityCharge")], isDeleted: false }) satisfies Prisma.UtilityChargeWhereInput;
+/** One that waits to be billed. A zero charge (no usage) only records the Meter Reading; it is never billed. */
+const waitingCharge = () => ({ ...unbilledCharge(), amount: { gt: 0 } }) satisfies Prisma.UtilityChargeWhereInput;
 
 /**
  * Add the waiting charges `where` finds to an Invoice, inside the money transaction, and refresh its totals.
@@ -537,17 +539,18 @@ export async function recordUtilityCharge(input: Parameters<typeof prepareUtilit
   });
 }
 
-/** Remove a charge that has not been billed yet. */
+/**
+ * Remove a charge that has not been billed yet. The write itself decides, in the money transaction: a request
+ * that bills the charge at the same moment conflicts with it, and the one re-run sees what the other did.
+ */
 export async function deletePendingUtilityCharge(companyId: string, chargeId: string) {
-  const charge = await prisma.utilityCharge.findFirst({
-    where: { id: chargeId, companyId, isDeleted: false },
-    select: { id: true, invoiceId: true },
-  });
-  if (!charge) throw new UtilityChargeError("Service bill not found", 404);
-  if (charge.invoiceId) {
+  await withCashAndBankTransaction(async (tx) => {
+    const removed = await tx.utilityCharge.updateMany({ where: { id: chargeId, companyId, ...unbilledCharge() }, data: { isDeleted: true } });
+    if (removed.count > 0) return;
+    const held = await tx.utilityCharge.findFirst({ where: { id: chargeId, companyId, isDeleted: false }, select: { id: true } });
+    if (!held) throw new UtilityChargeError("Service bill not found", 404);
     throw new UtilityChargeError("This charge is already on an invoice; edit or cancel the invoice instead");
-  }
-  await prisma.utilityCharge.update({ where: { id: chargeId }, data: { isDeleted: true } });
+  });
 }
 
 /**

@@ -97,7 +97,7 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
   beforeAll(async () => {
     (await import("@/routes/books-module-ports")).registerBooksModulePorts();
     // Loaded beforehand, so that a side of a race spends its time in the database.
-    await Promise.all([invoices(), payments(), import("@/areas/pm/invoices/presentation/invoices.controller"), import("@/areas/pm/invoices/infrastructure/service.invoice-register"), import("@/services/utility/utility-charge.service")]);
+    await Promise.all([invoices(), payments(), import("@/areas/pm/invoices/presentation/invoices.controller"), import("@/areas/pm/invoices/infrastructure/service.invoice-register"), import("@/services/utility/utility-charge.service"), import("@/controller/admin/financial/UtilityChargeController")]);
   }, 120_000);
   /** After the case's own assertions, so that a case that fails says what was left behind as well. */
   afterEach(() => {
@@ -339,6 +339,43 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
     expect(b).toEqual({ status: 400, body: { success: false, error: "Security deposit has already been invoiced for this lease (paid or still open)" } });
     expect(await live()).toHaveLength(1);
   });
+  const DEPOSIT_TAKEN = { status: 400, body: { success: false, error: "Security deposit has already been invoiced for this lease (paid or still open)" } };
+  const depositsBilled = async () => (await live()).filter((i) => i.includesSecurityDeposit).map((i) => i.securityDepositAmount);
+  const addDeposit = (id: string) => () => edit(id, { includeSecurityDeposit: true });
+  const onlyDeposit = () => create({ includeRent: false, rentAmount: undefined, includeSecurityDeposit: true });
+  it("the deposit added by an edit to two Invoices of one lease at once: one carries it", async () => {
+    here = await letUnit("103", 200);
+    const [one, two] = [await billed(), await billed(april)];
+    const { a, b } = await meet("deposit-edit-vs-edit", addDeposit(one), addDeposit(two));
+    expect(a.status).toBe(200);
+    expect(b).toEqual(DEPOSIT_TAKEN);
+    expect(await depositsBilled()).toEqual([200]);
+    expect((await invoice(two)).totalAmount).toBe(100);
+  });
+  it("the deposit added by an edit while a create bills it: the edit is refused", async () => {
+    here = await letUnit("103", 200);
+    const id = await billed();
+    const { a, b } = await meet("deposit-create-vs-edit", onlyDeposit, addDeposit(id));
+    expect(a.status).toBe(201);
+    expect(b).toEqual(DEPOSIT_TAKEN);
+    expect(await depositsBilled()).toEqual([200]);
+  });
+  it("the deposit billed by a create while an edit adds it: the create is refused", async () => {
+    here = await letUnit("103", 200);
+    const id = await billed();
+    const { a, b } = await meet("deposit-edit-vs-create", addDeposit(id), onlyDeposit);
+    expect(a.status).toBe(200);
+    expect(b).toEqual(DEPOSIT_TAKEN);
+    expect(await depositsBilled()).toEqual([200]);
+  });
+  it("control: one after the other, the deposit is added once; its own Invoice may be saved again and its amount raised", async () => {
+    here = await letUnit("103", 200);
+    const [one, two] = [await billed(), await billed(april)];
+    expect((await addDeposit(one)()).status).toBe(200);
+    expect(await addDeposit(two)()).toEqual(DEPOSIT_TAKEN);
+    expect((await edit(one, { includeSecurityDeposit: true, securityDepositAmount: 250 })).status).toBe(200);
+    expect(await depositsBilled()).toEqual([250]);
+  });
   it("control: one after the other, the second is refused; a cancelled Invoice frees its period; an Invoice may be saved on its own", async () => {
     const id = await billed();
     expect((await create()).status).toBe(409);
@@ -409,6 +446,45 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
     expect(a).not.toBeNull();
     expect(b).toBeNull();
     expect((await live()).filter((i) => i.isUtilityOnly)).toHaveLength(1);
+  });
+  const remove = (chargeId: string) => async () =>
+    call(((await import("@/controller/admin/financial/UtilityChargeController")) as unknown as Record<string, Handler>).deleteUtilityCharge, {}, { chargeId });
+  const ON_INVOICE = { status: 400, body: { success: false, error: "This charge is already on an invoice; edit or cancel the invoice instead" } };
+  const charge = (id: string) => db().utilityCharge.findUniqueOrThrow({ where: { id }, select: { isDeleted: true, invoiceId: true } });
+  it("a waiting charge removed as an Invoice takes it: the removal is refused, the Invoice bills a live charge", async () => {
+    const id = await metered();
+    const c = await waiting();
+    const { b } = await meet("attach-vs-delete", attach(id), remove(c.id));
+    expect(b).toEqual(ON_INVOICE);
+    expect(await charge(c.id)).toEqual({ isDeleted: false, invoiceId: id });
+    await carries(id, 130, [30]);
+  });
+  it("a waiting charge removed as it is billed on its own: the removal is refused, the Invoice bills a live charge", async () => {
+    await metered();
+    const c = await waiting();
+    const { invoicePendingUtilityCharges } = await import("@/services/utility/utility-charge.service");
+    const { a, b } = await meet("bill-vs-delete", () => invoicePendingUtilityCharges({ companyId: ids.company, leaseId: here.lease }), remove(c.id));
+    expect(b).toEqual(ON_INVOICE);
+    expect(await charge(c.id)).toEqual({ isDeleted: false, invoiceId: a!.invoiceId });
+    await carries(a!.invoiceId, 30, [30]);
+  });
+  it("a waiting charge added to an Invoice as it is removed: it stays removed and the Invoice does not bill it", async () => {
+    const id = await metered();
+    const c = await waiting();
+    const { a } = await meet("delete-vs-attach", remove(c.id), attach(id));
+    expect(a.status).toBe(200);
+    expect(await charge(c.id)).toEqual({ isDeleted: true, invoiceId: null });
+    await carries(id, 100, []);
+  });
+  it("control: a charge is removed once; a billed one is not", async () => {
+    const id = await metered();
+    const c = await waiting();
+    expect(await remove(c.id)()).toEqual({ status: 200, body: { success: true, message: "Service bill removed" } });
+    expect(await remove(c.id)()).toEqual({ status: 404, body: { success: false, error: "Service bill not found" } });
+    const again = await waiting();
+    await attach(id)();
+    expect(await remove(again.id)()).toEqual(ON_INVOICE);
+    await carries(id, 130, [30]);
   });
   it("a Utility Charge recorded as its Invoice is cancelled: the Invoice stays CANCELLED, the charge is billed on its own", async () => {
     const id = await metered();

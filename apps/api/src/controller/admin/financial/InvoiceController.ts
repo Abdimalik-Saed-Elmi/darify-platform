@@ -462,6 +462,8 @@ async function editInvoice(
     !existing.includesSecurityDeposit &&
     nextLeaseId
   ) {
+    // Billing the deposit anew conflicts with every other request that bills it, as a create does by its number.
+    await claimInvoiceNumbering(companyId, tx);
     const covered = await isSecurityDepositCovered(
       companyId,
       nextLeaseId,

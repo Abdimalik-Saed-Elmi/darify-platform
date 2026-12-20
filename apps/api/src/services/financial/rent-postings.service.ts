@@ -236,8 +236,8 @@ export async function syncInvoiceBooksNow(
 }
 
 /**
- * Refuse a Payment on an Invoice that is cancelled (or deleted), read in the Payment's own transaction: the
- * caller's earlier look at the Invoice may be older than the cancel. Every Payment path but the gateway's
+ * Refuse a Payment on an Invoice that is cancelled (or deleted), in the Payment's own transaction: the
+ * Invoice is read where the Payment is written. Every Payment path but the gateway's
  * passes here (recordPaymentInBooks). The words are the Payment screen's own.
  */
 export async function assertInvoiceStillPayable(tx: Db, companyId: string, invoiceId: string): Promise<void> {

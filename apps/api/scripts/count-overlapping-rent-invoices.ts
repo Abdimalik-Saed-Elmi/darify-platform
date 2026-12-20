@@ -17,7 +17,8 @@
  * Invoices on one lease: cancel the one that should not stand (an Invoice with a Payment: cancel its Payment
  * first), then run this again until it says 0. The output names no tenant and no amount.
  *
- * Exit codes: 0 no overlap; 1 at least one; 2 refused or failed, so there is no answer.
+ * Exit codes: 0 no overlap; 1 at least one; 2 could not run, so there is no answer. Reading no live Invoice at all
+ * (an empty database, or a name that does not exist) is 2: nothing was compared.
  *
  * THE RULE IS THE APPLICATION'S OWN (src/services/financial/rent-periods.ts: invoiceRentPeriods, rentPeriodsClash),
  * called, not copied: cancelled, deleted, utility-only and no-rent Invoices bill no period, every rent line of a
@@ -83,22 +84,25 @@ export async function countOverlappingRentInvoices(db: Db): Promise<OverlapCount
 
 const redact = (url: string) => url.replace(/\/\/[^@/]*@/, "//***@");
 
-async function main(): Promise<number> {
+/** The run: prints the answer and returns the exit code. */
+export async function run(url: string | undefined, confirmed: string | undefined): Promise<number> {
   const refuse = (why: string): number => {
     console.error(`count-overlapping-rent-invoices: REFUSED: ${why}`);
     return 2;
   };
-  const url = process.env.DATABASE_URL;
   if (!url) return refuse("DATABASE_URL is not set. Set it for this command; .env is not read.");
   const name = /^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/.exec(url)?.[1];
   if (!name) return refuse(`DATABASE_URL is not a MongoDB address with a database name in it: ${redact(url)}`);
-  const confirmed = process.argv[process.argv.indexOf("--confirm-database") + 1];
-  if (!process.argv.includes("--confirm-database") || confirmed !== name) return refuse(`add --confirm-database ${name} if that is the database you mean.`);
+  if (confirmed !== name) return refuse(`add --confirm-database ${name} if that is the database you mean.`);
 
   const client = new MongoClient(url, { readPreference: "secondaryPreferred" });
   try {
     await client.connect();
     const found = await countOverlappingRentInvoices(client.db(name));
+    if (found.invoicesRead === 0) {
+      console.error(`count-overlapping-rent-invoices: COULD NOT RUN: ${name} holds no live invoice (empty, or no such database), so nothing was compared.`);
+      return 2;
+    }
     for (const p of found.pairs) console.log(`company ${p.companyId}  lease ${p.leaseId}  ${p.first} (${p.firstPeriod})  ${p.second} (${p.secondPeriod})`);
     console.log(`Read ${found.invoicesRead} live invoices in ${name} (${found.withoutLease} have no lease and are not compared).`);
     console.log(`Overlapping pairs: ${found.pairs.length}, on ${found.leases} lease(s).`);
@@ -109,7 +113,8 @@ async function main(): Promise<number> {
 }
 
 if (require.main === module) {
-  main().then(
+  const flag = process.argv.indexOf("--confirm-database");
+  run(process.env.DATABASE_URL, flag > 0 ? process.argv[flag + 1] : undefined).then(
     (code) => (process.exitCode = code),
     (err) => {
       console.error("count-overlapping-rent-invoices: FAILED, no answer:", err instanceof Error ? redact(err.message) : err);

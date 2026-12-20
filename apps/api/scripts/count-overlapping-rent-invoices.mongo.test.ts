@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { MongoClient, ObjectId, type Db } from "mongodb";
-import { countOverlappingRentInvoices } from "./count-overlapping-rent-invoices";
+import { countOverlappingRentInvoices, run } from "./count-overlapping-rent-invoices";
 
 const URL = process.env.TIER2_INDEX_TEST_URL;
 const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL);
@@ -65,5 +65,21 @@ describe.skipIf(!local)("count of overlapping live rent invoices, on a real mong
     await bill(null, "2025-03-01", "2025-03-31");
     await bill(null, "2025-03-01", "2025-03-31");
     expect(await countOverlappingRentInvoices(db)).toEqual({ invoicesRead: 6, withoutLease: 2, leases: 0, pairs: [] });
+  });
+
+  it("answers 0 or 1 only when it read Invoices: an empty or missing database, or a refusal, is 2", async () => {
+    const on = (name: string) => URL!.replace(/\/[^/?]*(\?|$)/, `/${name}$1`);
+    const name = db.databaseName;
+    expect(await run(on("count_overlapping_no_such_database"), "count_overlapping_no_such_database")).toBe(2);
+    expect(await run(on(name), name)).toBe(2); // emptied before this case
+    const lease = new ObjectId();
+    await bill(lease, "2025-03-01", "2025-03-31", { status: "CANCELLED" });
+    expect(await run(on(name), name)).toBe(2); // no live Invoice: nothing was compared
+    await bill(lease, "2025-03-01", "2025-03-31");
+    expect(await run(on(name), name)).toBe(0);
+    await bill(lease, "2025-03-01", "2025-03-31");
+    expect(await run(on(name), name)).toBe(1);
+    expect(await run(on(name), "another")).toBe(2);
+    expect(await run(undefined, name)).toBe(2);
   });
 });
