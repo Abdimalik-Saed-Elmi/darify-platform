@@ -225,6 +225,9 @@ const POSTGRES_SUITES = {
   "src/services/ownership-creation.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #210: the handover moves the Management Mandate and no money. Same scratch database; its own schema.
   "src/areas/core/ownership-writes/unit-handover.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of leases, rent schedules, reservations and owner logins still on Express, by real requests
+  // through the whole app. Same scratch database; its own schema.
+  "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
