@@ -28,6 +28,7 @@ import {
   computeInvoiceStatus,
 } from "@/services/financial/account-ledger.service";
 import {
+  isRentPeriodTaken,
   loadRentCoverageInvoices,
 } from "@/services/financial/invoice.service";
 import {
@@ -589,18 +590,6 @@ async function createLeaseInvoice(input: {
 }): Promise<{ created: boolean; invoiceNumber?: string; error?: string }> {
   const uPeriod = input.utilitiesPeriod;
 
-  const coverage = await loadRentCoverageInvoices({
-    companyId: input.companyId,
-    leaseId: input.lease.id,
-  });
-  const rentPeriods: RentPeriod[] = [];
-  for (const p of input.rentPeriods) {
-    if (findCoveringInvoice(coverage, p)) continue;
-    if (rentPeriods.some((kept) => rentPeriodsClash(kept, p))) continue;
-    rentPeriods.push(p);
-  }
-  const rent = mergeRentPeriods(rentPeriods);
-
   const prepared: PreparedUtilityCharge[] = [];
   try {
     for (const u of input.utilities ?? []) {
@@ -623,49 +612,54 @@ async function createLeaseInvoice(input: {
     throw err;
   }
 
-  let includeDeposit = false;
-  if (input.includeSecurityDeposit) {
-    const deposit = Number(input.lease.securityDeposit) || 0;
-    if (deposit > 0) {
-      const covered = await isSecurityDepositCovered(
-        input.companyId,
-        input.lease.id,
-      );
-      includeDeposit = !covered;
-    }
-  }
-
-  const amounts = resolveInvoiceAmounts({
-    includeRent: !!rent,
-    includeSecurityDeposit: includeDeposit,
-    rentAmountInput: rent?.rentAmount ?? 0,
-    leaseSecurityDeposit: input.lease.securityDeposit,
-  });
-  const totals = addChargesToInvoice(
-    { waterAmount: null, electricityAmount: null, wasteAmount: null, totalAmount: amounts.totalAmount, paidAmount: 0 },
-    prepared,
-  );
-
-  if (!(totals.totalAmount > 0)) {
-    return { created: false };
-  }
-  const isUtilityOnly = !amounts.rentAmount && !amounts.includesSecurityDeposit;
-  // Rent invoice: the span of its rent periods; utility-only: the utilities period.
-  const period = rent
-    ? { periodStart: rent.periodStart, periodEnd: rent.periodEnd }
-    : isUtilityOnly && prepared.length > 0
-      ? uPeriod
-      : input.fallbackPeriod;
-
-  const status = computeInvoiceStatus(totals.totalAmount, 0, input.dueDate);
-
   // M14: the number, the Invoice and its Utility Charges are one transaction, so a stop between
   // them leaves nothing, and a concurrent run's second charge for the same Unit, type and period is
   // refused by the partial unique index (answered as the overlap refusal). The retrying runner
-  // re-runs the whole invoice on a write conflict (M3), as invoicePendingUtilityCharges does.
-  let created: { id: string; invoiceNumber: string };
+  // re-runs the whole invoice on a write conflict (M3), as invoicePendingUtilityCharges does. Which rent
+  // periods and whether the deposit are still to be billed is read in it too, so a re-run leaves off what
+  // the other request has just billed.
+  let created: { id: string; invoiceNumber: string } | null;
   try {
     created = await withCashAndBankTransaction(async (tx) => {
+      const coverage = await loadRentCoverageInvoices({
+        companyId: input.companyId,
+        leaseId: input.lease.id,
+        db: tx,
+      });
+      const rentPeriods: RentPeriod[] = [];
+      for (const p of input.rentPeriods) {
+        if (findCoveringInvoice(coverage, p)) continue;
+        if (rentPeriods.some((kept) => rentPeriodsClash(kept, p))) continue;
+        rentPeriods.push(p);
+      }
+      const rent = mergeRentPeriods(rentPeriods);
+
+      const includeDeposit =
+        input.includeSecurityDeposit &&
+        (Number(input.lease.securityDeposit) || 0) > 0 &&
+        !(await isSecurityDepositCovered(input.companyId, input.lease.id, undefined, tx));
+
+      const amounts = resolveInvoiceAmounts({
+        includeRent: !!rent,
+        includeSecurityDeposit: includeDeposit,
+        rentAmountInput: rent?.rentAmount ?? 0,
+        leaseSecurityDeposit: input.lease.securityDeposit,
+      });
+      const totals = addChargesToInvoice(
+        { waterAmount: null, electricityAmount: null, wasteAmount: null, totalAmount: amounts.totalAmount, paidAmount: 0 },
+        prepared,
+      );
+      if (!(totals.totalAmount > 0)) return null;
+
+      const isUtilityOnly = !amounts.rentAmount && !amounts.includesSecurityDeposit;
+      // Rent invoice: the span of its rent periods; utility-only: the utilities period.
+      const period = rent
+        ? { periodStart: rent.periodStart, periodEnd: rent.periodEnd }
+        : isUtilityOnly && prepared.length > 0
+          ? uPeriod
+          : input.fallbackPeriod;
+      const status = computeInvoiceStatus(totals.totalAmount, 0, input.dueDate);
+
       const invoiceNumber = await generateInvoiceNumber(input.companyId, tx);
       const invoice = await tx.invoice.create({
         data: {
@@ -702,9 +696,11 @@ async function createLeaseInvoice(input: {
       return invoice;
     });
   } catch (err) {
+    if (isRentPeriodTaken(err)) return { created: false };
     if (!isUtilityChargePeriodTaken(err)) throw err;
     return { created: false, error: (await periodTakenRefusal(input.companyId, prepared)).message };
   }
+  if (!created) return { created: false };
   // Waiting charges of the same utilities period join it — once (the charges
   // just created are already on the invoice, so they are not waiting).
   await attachPendingUtilityCharges(created.id, { period: uPeriod });

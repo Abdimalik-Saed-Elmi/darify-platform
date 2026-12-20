@@ -230,7 +230,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
     // +7 inline isSet sites (ticket 59); +1 utilityBillPeriodWhere (ticket 79, the utility dashboard);
     // +1 activeInventoryItem (P2-12, #110).
-    expect(found.length).toBe(42);
+    // -1: the waiting Utility Charges are one filter (waitingCharge), read in the transaction that bills them.
+    expect(found.length).toBe(41);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {

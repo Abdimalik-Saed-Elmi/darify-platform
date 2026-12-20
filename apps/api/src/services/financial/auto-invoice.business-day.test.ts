@@ -33,8 +33,11 @@ vi.mock("@/lib/prisma", () => ({
     invoice: {
       create: async (args: { data: Record<string, unknown> }) => {
         db.created.push(args.data);
-        return { id: `inv-${db.created.length}` };
+        return { id: `inv-${db.created.length}`, invoiceNumber: args.data.invoiceNumber };
       },
+    },
+    async $transaction(work: (tx: unknown) => Promise<unknown>) {
+      return work(this);
     },
   },
 }));
@@ -45,7 +48,7 @@ vi.mock("@/services/financial/account-ledger.service", () => ({
   generateInvoiceNumber: async () => "INV-TEST",
   computeInvoiceStatus: () => "PENDING",
 }));
-vi.mock("@/services/financial/invoice.service", () => ({ findExistingInvoiceForPeriod: async () => null }));
+vi.mock("@/services/financial/invoice.service", () => ({ findExistingInvoiceForPeriod: async () => null, isRentPeriodTaken: () => false }));
 
 import { autoGenerateInvoicesForCompany } from "./auto-invoice.service";
 
