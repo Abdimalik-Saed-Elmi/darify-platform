@@ -68,6 +68,9 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     // P2-12 (#110): inventory-item.service.ts activeInventoryItem; measured CLEAN
     // (P2-12-business-doors/measure/run/isset-salesinventoryitem-effective-to.json).
     ["SalesInventoryItem", "effectiveTo"],
+    // The invoicing runs; measured CLEAN (P3-invoice-runs/isset-lease-end-date-invoice-lease-id.json).
+    ["Lease", "endDate"],
+    ["Invoice", "leaseId"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
@@ -225,13 +228,19 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         // P2-13 (#163): the costs read moved from controller/admin/maintenance/MaintenanceCostController.ts with
         // its PR #16 ruling - a cancelled Expense is not a cost. Same call, same count.
         'areas/pm/maintenance/infrastructure/prisma-maintenance.ts notCancelled("Expense")',
+        // The invoicing runs and the occupancy trend: a Lease with no end date, and an Invoice that names no Lease.
+        "services/financial/auto-invoice.service.ts nullOrUnset('endDate', 'Lease')",
+        'services/financial/bulk-invoice-generate.service.ts nullOrUnset("endDate", "Lease")',
+        'services/financial/invoice.service.ts nullOrUnset("leaseId", "Invoice")',
+        'services/report/occupancy.service.ts nullOrUnset("endDate", "Lease")',
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
     // +7 inline isSet sites (ticket 59); +1 utilityBillPeriodWhere (ticket 79, the utility dashboard);
     // +1 activeInventoryItem (P2-12, #110).
     // -1: the waiting Utility Charges are one filter (waitingCharge), read in the transaction that bills them.
-    expect(found.length).toBe(41);
+    // +4: an open-ended Lease in both invoicing runs and the occupancy trend, and an Invoice that names no Lease.
+    expect(found.length).toBe(45);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {

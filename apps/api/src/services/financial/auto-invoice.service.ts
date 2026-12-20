@@ -9,7 +9,7 @@ import {
   computeInvoiceStatus,
 } from '@/services/financial/account-ledger.service';
 import { withCashAndBankTransaction } from '@/services/financial/cash-and-bank-posting.service';
-import { findExistingInvoiceForPeriod, isRentPeriodTaken } from '@/services/financial/invoice.service';
+import { findExistingInvoiceForPeriod, INVOICE_RUN_ATTEMPTS, isRentPeriodTaken } from '@/services/financial/invoice.service';
 import {
   BILLING_PERIOD_STANDARD,
   billingPeriodContaining,
@@ -18,6 +18,7 @@ import {
 } from '@/utils/lease-period';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { invoiceDueDate } from '@/services/financial/invoice-dates';
+import { nullOrUnset } from '@/utils/mongo-filters';
 import {
   businessDateOf,
   resolveCompanyTimeZone,
@@ -70,7 +71,7 @@ export async function autoGenerateInvoicesForCompany(
       isArchived: false,
       status: LeaseStatus.ACTIVE,
       startDate: { lte: nowLocal },
-      OR: [{ endDate: null }, { endDate: { gte: nowLocal } }],
+      OR: [nullOrUnset('endDate', 'Lease'), { endDate: { gte: nowLocal } }],
     },
     include: {
       unit: { include: { building: { select: { id: true } } } },
@@ -113,6 +114,9 @@ export async function autoGenerateInvoicesForCompany(
 
     // The period check, the number and the Invoice are one money transaction: a concurrent run, or an Invoice
     // raised by hand for the same days, makes this one re-run and find the period taken. Only this lease is skipped.
+    // What makes them meet is the number: every Invoice of the Company takes it from one counter row. The second
+    // writer of that row is refused (MongoDB at once, PostgreSQL at REPEATABLE READ when the first commits), and its
+    // re-run reads the first's Invoice. An Invoice of the tenant and Unit that names no Lease counts too.
     const createdInvoice = await withCashAndBankTransaction(async (tx) => {
       const existing = await findExistingInvoiceForPeriod({
         companyId,
@@ -121,6 +125,7 @@ export async function autoGenerateInvoicesForCompany(
         leaseId: lease.id,
         periodStartDate: bounds.periodStart,
         periodEndDate: bounds.periodEnd,
+        orUnlinked: true,
         db: tx,
       });
       if (existing) return null;
@@ -147,7 +152,7 @@ export async function autoGenerateInvoicesForCompany(
           notes: 'Auto-generated from lease rent',
         },
       });
-    }).catch((err: unknown) => {
+    }, { maxAttempts: INVOICE_RUN_ATTEMPTS }).catch((err: unknown) => {
       if (isRentPeriodTaken(err)) return null;
       throw err;
     });

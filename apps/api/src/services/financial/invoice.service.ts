@@ -1,5 +1,5 @@
 import { startOfDay } from "date-fns";
-import { notTrue } from "@/utils/mongo-filters";
+import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { violatesExclusionConstraint } from "@/lib/unique-violation";
@@ -29,12 +29,19 @@ export async function loadRentCoverageInvoices(input: {
   unitId?: string;
   leaseId?: string | null;
   excludeInvoiceId?: string;
+  /** For the invoicing runs, with a leaseId: also the tenant + unit's invoices that name no Lease (made by hand). */
+  orUnlinked?: boolean;
   /** The transaction that will write the Invoice: a check that decides a write reads where the write happens. */
   db?: Pick<Prisma.TransactionClient, "invoice">;
 }): Promise<RentCoverageInvoice[]> {
-  const entityFilter: Prisma.InvoiceWhereInput = input.leaseId
-    ? { leaseId: input.leaseId }
-    : { tenantId: input.tenantId, unitId: input.unitId };
+  const ofTenantAndUnit = { tenantId: input.tenantId, unitId: input.unitId };
+  // Both ids are required: Prisma drops an undefined one, and the filter would then match other tenants' invoices.
+  const unlinkedToo = input.orUnlinked && !!input.tenantId && !!input.unitId;
+  const entityFilter: Prisma.InvoiceWhereInput = !input.leaseId
+    ? ofTenantAndUnit
+    : unlinkedToo
+      ? { OR: [{ leaseId: input.leaseId }, { ...ofTenantAndUnit, AND: [nullOrUnset("leaseId", "Invoice")] }] }
+      : { leaseId: input.leaseId };
   return (input.db ?? prisma).invoice.findMany({
     where: {
       companyId: input.companyId,
@@ -73,6 +80,8 @@ export async function findExistingInvoiceForPeriod(input: {
   periodEndDate: Date;
   /** When updating, ignore the invoice being edited. */
   excludeInvoiceId?: string;
+  /** As loadRentCoverageInvoices. */
+  orUnlinked?: boolean;
   /** Already-loaded coverage invoices (skips the query). */
   invoices?: RentCoverageInvoice[];
   /** The transaction that will write the Invoice. */
@@ -94,6 +103,13 @@ export const RENT_PERIOD_CONSTRAINT = "invoice_lease_rent_period_live_excl";
  * The check in the writing transaction answers first; this is what is left when two writers pass it together.
  */
 export const isRentPeriodTaken = (err: unknown): boolean => violatesExclusionConstraint(err, RENT_PERIOD_CONSTRAINT);
+
+/**
+ * How often an invoicing run re-runs one lease's transaction. Two runs of a Company take turns at its invoice number
+ * counter, lease after lease, and one attempt is lost each time the other commits first; a run that gave up would leave
+ * the rest of its leases unbilled.
+ */
+export const INVOICE_RUN_ATTEMPTS = 10;
 
 /**
  * Refresh an Invoice's paidAmount / balance / status from its counted Payments

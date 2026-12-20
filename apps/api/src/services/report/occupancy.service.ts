@@ -3,6 +3,7 @@ import { LeaseStatus } from "@prisma/client";
 import { occupancyUnitWhere } from "@/utils/occupancy";
 import prisma from "@/lib/prisma";
 import { enumerateMonths } from "@/utils/date-buckets";
+import { nullOrUnset } from "@/utils/mongo-filters";
 import type { DateRange, ReportScope } from "./types";
 import { NO_PLACE } from "@/utils/unit-place";
 import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
@@ -226,7 +227,7 @@ export async function getOccupancyTrend(
       where: {
         ...leaseWhereBase,
         startDate: { lte: m.end },
-        OR: [{ endDate: null }, { endDate: { gte: m.start } }],
+        OR: [nullOrUnset("endDate", "Lease"), { endDate: { gte: m.start } }],
       },
       distinct: ["unitId"],
       select: { unitId: true },

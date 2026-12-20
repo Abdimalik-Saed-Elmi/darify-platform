@@ -9,14 +9,14 @@
  *             before either has written. The client handed to the app must be `watchPeriodReads(client)`.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { afterEach, beforeAll, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 import { race, record, type Raw, type RaceOutcome } from "./pg-race";
 
 export type OverlapEngine = { name: "postgres" | "mongo"; prisma: PrismaClient; raw: Raw; schema: string };
 
 // ------------------------------------------------------------------ both look before either writes
-type Meeting = { nth: number; seen: Map<string, number>; arrived: Set<string>; open: () => void; opened: Promise<void> };
+type Meeting = { nth: Record<string, number>; seen: Map<string, number>; arrived: Set<string>; open: () => void; opened: Promise<void> };
 /** On globalThis: the mocked `@/lib/prisma` loads its own copy of this module after vi.resetModules(). */
 const shared = ((globalThis as { __invoiceOverlap?: { side: AsyncLocalStorage<string>; meeting: Meeting | null } }).__invoiceOverlap ??= { side: new AsyncLocalStorage<string>(), meeting: null });
 
@@ -25,7 +25,7 @@ async function arrive(): Promise<void> {
   const m = shared.meeting;
   if (!side || !m || m.arrived.has(side)) return;
   m.seen.set(side, (m.seen.get(side) ?? 0) + 1);
-  if (m.seen.get(side) !== m.nth) return;
+  if (m.seen.get(side) !== m.nth[side]) return;
   m.arrived.add(side);
   if (m.arrived.size === 2) m.open();
   await m.opened;
@@ -62,11 +62,12 @@ export function watchPeriodReads<T extends object>(client: T): T {
   return watched(client as Fields) as T;
 }
 
-/** Run both so that each has read the invoiced periods (its nth such read) before either writes. */
-async function together<T>(nth: number, a: () => Promise<T>, b: () => Promise<T>): Promise<[T, T]> {
+/** Run both so that each has read the invoiced periods (its nth such read; two numbers when the sides differ) before either writes. */
+async function together<T>(nth: number | [number, number], a: () => Promise<T>, b: () => Promise<T>): Promise<[T, T]> {
   let open!: () => void;
   const opened = new Promise<void>((r) => (open = r));
-  const m: Meeting = { nth, seen: new Map(), arrived: new Set(), open, opened };
+  const [A, B] = typeof nth === "number" ? [nth, nth] : nth;
+  const m: Meeting = { nth: { A, B }, seen: new Map(), arrived: new Set(), open, opened };
   shared.meeting = m;
   // A side that ends without reading must not leave the other waiting; then the two did not meet and the case fails.
   const run = (side: string, work: () => Promise<T>) => shared.side.run(side, work).finally(open);
@@ -399,6 +400,154 @@ export function invoiceOverlapCases(engine: () => OverlapEngine): void {
     await billed({ leaseId: undefined });
     expect((await create({ leaseId: undefined })).status).toBe(409);
     expect((await create({ leaseId: undefined, unitId: there.unit })).status).toBe(201);
+  });
+
+  // ---------------------------------------------------------------- the invoicing runs
+  describe("the invoicing runs", () => {
+    // The clock starts in March 2025 and runs on, so the automatic run and the bulk run bill the same month.
+    beforeEach(async () => {
+      vi.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true, now: new Date("2025-03-10T09:00:00Z") });
+      await (await import("@/services/financial/account-ledger.service")).generateInvoiceNumber(ids.company);
+      // One lease unless the case lets more, so that a run's reads can be counted.
+      await db().lease.update({ where: { id: there.lease }, data: { status: "TERMINATED" } });
+    });
+    afterEach(() => void vi.useRealTimers());
+
+    const run = async (selection: object = {}, leaseId = here.lease) => call((await invoices()).bulkInvoiceGenerate, { periodStart: "2025-03-01", periodEnd: "2025-03-31", selections: [{ leaseId, ...selection }] });
+    const preview = async () => (await (await import("@/services/financial/bulk-invoice-generate.service")).getBulkInvoicePreview(ids.company, day(3, 1), day(3, 31))).rows;
+    const made = (r: Answer) => r.body.data.createdCount as number;
+    const of = async (leaseId: string) => (await live()).filter((i) => i.leaseId === leaseId).map((i) => [i.periodStartDate.toISOString().slice(0, 10), i.rentAmount, i.securityDepositAmount]);
+    const MARCH = ["2025-03-01", 100, null];
+    /** A rent Invoice saved by hand, 2 to 30 March: not the run's own days. */
+    const byHand = (data: Record<string, unknown>) =>
+      db().invoice.create({
+        data: { companyId: ids.company, tenantId: ids.tenant, unitId: here.unit, buildingId: ids.building, invoiceNumber: `HAND-${process.pid}-${++n}`, totalAmount: 90, rentAmount: 90, balance: 90, dueDate: day(3, 5), periodStartDate: day(3, 2), periodEndDate: day(3, 30), ...data } as never,
+      });
+    /** The second run lost the number counter to the first, was run again, and then found the first's Invoice. (MongoDB does not wait, so it may lose more than once.) */
+    const lostOnce = (out: RaceOutcome<unknown, unknown>) => {
+      expect(out.errors.A).toEqual([]);
+      expect([...new Set(out.errors.B.map((e) => e.code))]).toEqual(["P2034"]);
+    };
+
+    const pairs: Array<[string, () => Promise<Answer>, () => Promise<Answer>]> = [
+      ["automatic with automatic", auto, auto],
+      ["bulk with bulk", run, run],
+      ["bulk with automatic", run, auto],
+      ["automatic with bulk", auto, run],
+    ];
+    for (const [name, a, b] of pairs) {
+      it(`${name} at once: the second waits for the first, then bills nothing`, async () => {
+        const { a: first, b: second, out } = await meet(`runs-${name.replace(/ /g, "-")}`, () => a(), () => b());
+        expect([made(first), made(second)]).toEqual([1, 0]);
+        expect(await of(here.lease)).toEqual([MARCH]);
+        await oneMarch();
+        lostOnce(out);
+      });
+    }
+    it("bulk with automatic, both having looked before either writes: one Invoice", async () => {
+      // The bulk run's preview reads once, then the read that decides; the automatic run has only the latter.
+      const answers = await together([2, 1], () => run(), auto);
+      expect(answers.map(made).sort()).toEqual([0, 1]);
+      await oneMarch();
+    });
+    it("two runs over many leases bill each once, and neither fails", async () => {
+      const leases = [here.lease];
+      for (let i = 0; i < 11; i++) leases.push((await letUnit(`2${i}`)).lease);
+      const answers = await Promise.all([auto(), auto()]);
+      expect(answers.map((r) => r.status)).toEqual([201, 201]);
+      expect(made(answers[0]) + made(answers[1])).toBe(12);
+      expect((await live()).map((i) => i.leaseId).sort()).toEqual([...leases].sort());
+    });
+    it("repeated, a run bills nothing; the next month is billed once", async () => {
+      expect([made(await auto()), made(await auto()), made(await run())]).toEqual([1, 0, 0]);
+      vi.setSystemTime(new Date("2025-04-10T09:00:00Z"));
+      expect([made(await auto()), made(await auto())]).toEqual([1, 0]);
+      expect(await of(here.lease)).toEqual([MARCH, ["2025-04-01", 100, null]]);
+    });
+
+    for (const [how, leaseId] of [["never written", undefined], ["null", null]] as const) {
+      it(`an Invoice of the tenant and Unit that names no Lease (${how}) bills its period: neither run bills it again`, async () => {
+        const hand = await byHand({ leaseId });
+        expect(await preview()).toMatchObject([{ leaseId: here.lease, currentPeriod: { alreadyInvoiced: true, existingInvoiceNumber: hand.invoiceNumber } }]);
+        expect([made(await auto()), made(await run())]).toEqual([0, 0]);
+        expect(await of(here.lease)).toEqual([]);
+      });
+    }
+    it("such an Invoice saved as a run bills the period: the run bills nothing; saved after the run's, it is refused 409", async () => {
+      const unlinked = () => create({ leaseId: undefined });
+      for (const each of [run, auto]) {
+        const { a, b, out } = await meet("unlinked-vs-run", unlinked, () => each());
+        expect([a.status, made(b)]).toEqual([201, 0]);
+        lostOnce(out);
+        expect(await live()).toHaveLength(1);
+        await db().invoice.updateMany({ where: { companyId: ids.company }, data: { status: "CANCELLED" } });
+      }
+      const { a, b } = await meet("run-vs-unlinked", () => run(), unlinked);
+      expect([made(a), b.status]).toEqual([1, 409]);
+      expect(await live()).toHaveLength(1);
+    });
+    const others: Array<[string, () => Promise<Record<string, unknown>>]> = [
+      ["on another Lease of the tenant and Unit", async () => ({ leaseId: (await db().lease.create({ data: { companyId: ids.company, unitId: here.unit, status: "TERMINATED", startDate: day(1, 1), endDate: day(2, 28), rentAmount: 100, currency: "USD" } as never })).id })],
+      ["of another tenant", async () => ({ tenantId: (await db().tenant.create({ data: { companyId: ids.company, displayName: "Another Tenant" } })).id })],
+      ["on another Unit", async () => ({ unitId: there.unit })],
+      ["for utilities only", async () => ({ isUtilityOnly: true })],
+      ["for a deposit only", async () => ({ rentAmount: 0 })],
+      ["that was cancelled", async () => ({ status: "CANCELLED" })],
+    ];
+    for (const [what, data] of others) {
+      it(`an Invoice ${what} does not bill the period: each run still bills it`, async () => {
+        await byHand(await data());
+        expect(made(await auto())).toBe(1);
+        expect(await of(here.lease)).toEqual([MARCH]);
+        await db().invoice.updateMany({ where: { companyId: ids.company, leaseId: here.lease }, data: { status: "CANCELLED" } });
+        expect(made(await run())).toBe(1);
+        expect(await of(here.lease)).toEqual([MARCH]);
+      });
+    }
+
+    for (const [what, selection, first] of [
+      ["with the rent", {}, ["2025-03-01", 100, 200]],
+      ["alone", { includeRent: false }, ["2025-03-01", 0, 200]],
+    ] as const) {
+      it(`the deposit selected ${what} in two bulk runs at once: one Invoice carries it`, async () => {
+        here = await letUnit("103", 200);
+        const deposit = () => run({ ...selection, includeSecurityDeposit: true });
+        const { a, b, out } = await meet(`runs-deposit-${what.replace(/ /g, "-")}`, deposit, deposit);
+        expect([made(a), made(b)]).toEqual([1, 0]);
+        expect(await of(here.lease)).toEqual([first]);
+        lostOnce(out);
+        expect(made(await deposit())).toBe(0);
+      });
+    }
+
+    it("a Lease with no end date is billed by both runs and counted as occupied, however that is stored; an ended one is not", async () => {
+      const p = db();
+      const withEnd = async (unitNumber: string, endDate: Date | null | undefined) => {
+        const unit = (await p.unit.create({ data: { companyId: ids.company, buildingId: ids.building, unitNumber, floorNumber: 1 } })).id;
+        const lease = (await p.lease.create({ data: { companyId: ids.company, unitId: unit, status: "ACTIVE", startDate: day(1, 1), endDate, rentAmount: 100, paymentFrequency: "MONTHLY", billingPeriodMonths: 1, currency: "USD" } })).id;
+        await p.leaseTenant.create({ data: { leaseId: lease, tenantId: ids.tenant, role: "PRIMARY", isActive: true, ...(engine().name === "postgres" ? { companyId: ids.company } : {}) } as never });
+        return lease;
+      };
+      const [never, later, ended] = [await withEnd("301", undefined), await withEnd("302", day(12, 31)), await withEnd("303", day(2, 28))];
+      const open = [here.lease, never, later];
+      expect((await preview()).map((r) => r.leaseId).sort()).toEqual([...open].sort());
+      expect(made(await run({}, never))).toBe(1);
+      expect(made(await auto())).toBe(2);
+      for (const lease of open) expect(await of(lease)).toEqual([MARCH]);
+      expect(await of(ended)).toEqual([]);
+      const { getOccupancyTrend } = await import("@/services/report/occupancy.service");
+      const { series } = await getOccupancyTrend({ companyId: ids.company } as never, { from: day(2, 1), to: day(3, 31) } as never);
+      // The terminated lease of the second Unit counts as it did; only the ended one leaves between the two months.
+      expect(series[0].occupiedUnits - series[1].occupiedUnits).toBe(1);
+    });
+
+    it("control: one run's Invoice, utility charges and Journal Entry", async () => {
+      await waiting();
+      expect(made(await auto())).toBe(1);
+      const [one] = await live();
+      expect(one).toMatchObject({ rentAmount: 100, waterAmount: 30, notes: "Auto-generated from lease rent" });
+      await carries(one.id, 130, [30]);
+    });
   });
 
   // ---------------------------------------------------------------- utility charges
