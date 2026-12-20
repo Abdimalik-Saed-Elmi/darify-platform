@@ -659,7 +659,7 @@ export const DECLARATION: Declaration = {
     "WaafiPayWebhookEvent.eventId": "the reference the provider holds",
     "PlatformWaafiPayTransaction.rawResponse": PROVIDER,
     "PlatformWaafiPayTransaction.referenceId": "the reference the provider holds",
-    "PlatformPayment.referenceId": "the reference the provider holds, or one typed by staff",
+    "PlatformPayment.referenceId": "the reference that was sent to the provider",
     "FinancialPayment.gatewayReference": "the reference the provider holds",
     "SmsMessage.providerResponse": PROVIDER,
     "SmsMessage.dlrPayload": PROVIDER,
