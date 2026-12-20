@@ -21,6 +21,11 @@
         "how": "The comparator itself. After a deletion each module lane's arm A is the committed recording of the pinned legacy app (owner ruling 6 Dec), replayed by scripts/p2/mongo-bound-suites/record-replay.mjs replay; arm B is main. A native replay arm in run.ts is the follow-up ticket named in the doc."
       }
     },
+    "scripts/install/journey.mjs": {
+      "decision": "move",
+      "reason": "Process-level: the first day on a fresh install (deploy/prove-fresh-install.sh in CI). It creates one Building and one Unit through the served API of the production build, at the address it is given. No code change: the served API is the gateway, so its calls reach whichever side serves the route.",
+      "size": "none"
+    },
     "scripts/golden-master/run.ts": {
       "decision": "split",
       "reason": "scenario.ts reaches two module handlers with different fates: OwnershipController's write (class MONEY, Phase 3) and the unit list and detail reads (Phase 2; NestJS since #108).",

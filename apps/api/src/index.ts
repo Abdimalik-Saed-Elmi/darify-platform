@@ -5,6 +5,7 @@ import { port } from "./lib/config";
 import prisma from "./lib/prisma";
 import logger from "./lib/logger";
 import { validateEnvironmentVariables } from "./lib/env-validation";
+import { connectDatabase } from "./lib/connect-database";
 import { initializeRedis } from "./lib/redis";
 import { Server as SocketIOServer } from "socket.io";
 import { createLegacyExpressApp } from "./legacy-express-app";
@@ -43,7 +44,7 @@ const PORT = port || 3000;
 async function startServer() {
   try {
     // Test database connection
-    await prisma.$connect();
+    await connectDatabase(prisma);
     logger.success("Database connected successfully");
 
     // P2-03: the server answers through the NestJS gateway. Nest routes nothing yet, so every request

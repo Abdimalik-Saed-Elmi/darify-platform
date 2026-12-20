@@ -72,6 +72,8 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/lib/sanitize.ts",
     "src/lib/config.ts",
     "src/lib/env-validation.ts",
+    "src/lib/connect-database.ts", // the server's first connection; the logger and db-provider only
+    "src/lib/password-rule.ts", // imports zod only
     "src/utils/money.ts",
     "src/utils/exact-sum.ts", // Ticket 92: correctly rounded float summation; pure, no model, no import - kernel as money.ts
     "src/utils/mongo-filters.ts",

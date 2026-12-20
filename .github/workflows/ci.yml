@@ -597,3 +597,28 @@ jobs:
         run: |
           docker logs --tail 80 gm-mongod 2>&1 || true
           docker rm -f gm-mongod || true
+
+  fresh-install:
+    # deploy/README.md, done on an empty machine: from nothing to a signed-in administrator and a first Invoice and
+    # payment, on PostgreSQL with no MongoDB anywhere, then a backup and its restore, an update and going back. It runs
+    # beside the gate job, so CI takes no longer. The verdict is the script's exit code.
+    name: Fresh install - an empty server to signed in, PostgreSQL only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the whole history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install, work a first day, back up, restore, update and go back
+        run: bash deploy/prove-fresh-install.sh
+
+      - name: The services' logs, when it failed
+        if: failure()
+        run: sudo journalctl -u sukaan-api -u sukaan-web --no-pager -n 200

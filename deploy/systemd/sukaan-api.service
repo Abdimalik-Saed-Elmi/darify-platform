@@ -1,0 +1,17 @@
+[Unit]
+Description=Sukaan API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=sukaan
+WorkingDirectory=/opt/sukaan/current/apps/api
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env node --env-file=/etc/sukaan/api.env dist/index.js
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
