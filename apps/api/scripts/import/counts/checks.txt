@@ -299,6 +299,8 @@ listMember | UtilityCompany | assignedBuildingIds -> Building
 listRepeat | PromoCode | companyIds
 listRepeat | User | utilityCompanyIds
 listRepeat | UtilityCompany | assignedBuildingIds
+loginCase | User | email
+loginTwins | User | email
 missing | the whole database | (all)
 notAnId | AuditLog | entityId
 nul | Account | accountNumber; bankName; code; description; name

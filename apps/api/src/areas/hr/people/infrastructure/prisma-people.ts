@@ -116,7 +116,8 @@ export class PrismaStaff implements StaffPort {
     const user = await prisma.user.create({
       data: {
         companyId: data.companyId,
-        email: data.email,
+        // As sign-in looks it up; the staff member's own e-mail stays as typed.
+        email: data.email.trim().toLowerCase(),
         name: data.name,
         password: hashed,
         role: data.role as UserRole,
