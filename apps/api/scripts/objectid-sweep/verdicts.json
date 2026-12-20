@@ -186,6 +186,12 @@
       "match": "const TOKEN = /(?<![0-9a-f])[0-9a-f]{24}(?![0-9a-f])/gi",
       "class": "mongo-driver-tool",
       "reason": "Not a validator: the data import finds the old ObjectIds that the MongoDB source holds inside text and JSON, to replace them with the new ids."
+    },
+    {
+      "file": "apps/api/scripts/import/load/none-left.ts",
+      "match": "regexp_matches(lower(v.value), '[0-9a-f]{24,}', 'g') AS m",
+      "class": "mongo-driver-tool",
+      "reason": "Not a validator: after the data import PostgreSQL itself is asked for any old ObjectId still held in a text, a list or JSON. It looks for the old form on purpose; the new ids are never matched."
     }
   ]
 }
