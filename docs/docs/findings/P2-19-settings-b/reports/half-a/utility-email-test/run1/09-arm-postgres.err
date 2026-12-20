@@ -1,0 +1,7 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+postUtilityEmailSettingsTest Error: The fake provider refused this e-mail
+    at throwIfResendError (C:\dev\w-setb\apps\api\src\services\integration\resend.service.ts:41:11)
+    at sendResendMessage (C:\dev\w-setb\apps\api\src\services\integration\resend.service.ts:95:5)
+    at async PortalEmailController.sendTest (C:\dev\w-setb\apps\api\src\areas\utility\portal-settings\presentation\portal-email.controller.ts:142:22)
+    at async C:\dev\w-setb\node_modules\.pnpm\@nestjs+core@11.2.12_@nestjs+common@11.2.12_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+platfo_mfhra7xoxfzeu3gkfx3tgsx3a4\node_modules\@nestjs\core\router\router-execution-context.js:92:62
+    at async C:\dev\w-setb\node_modules\.pnpm\@nestjs+core@11.2.12_@nestjs+common@11.2.12_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+platfo_mfhra7xoxfzeu3gkfx3tgsx3a4\node_modules\@nestjs\core\router\router-proxy.js:9:17

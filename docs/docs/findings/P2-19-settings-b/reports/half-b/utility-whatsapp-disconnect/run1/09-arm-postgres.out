@@ -1,0 +1,23 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb2 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 018cadd019fdfe25fb5e5cbbff949a7b4b2ab009 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4984
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 200 90.998ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 200 31.955ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 400 32.084ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 401 0.453ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 401 1.379ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 401 2.946ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.624ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 401 0.774ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 401 5.325ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 4.654ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 500 3.087ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 6.821ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 10.863ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 16.278ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 18.740ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 8.466ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 17.765ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 11.315ms
+[12:00:00 PM] POST /api/v1/utility/settings/whatsapp/web/disconnect 403 10.832ms

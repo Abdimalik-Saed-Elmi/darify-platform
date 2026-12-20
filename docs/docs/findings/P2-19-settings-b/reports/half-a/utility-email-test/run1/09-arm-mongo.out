@@ -1,0 +1,36 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 4a7e8850a3a8e2a253c37968945e3dd9ede770fd clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 200 96.435ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 200 96.829ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 200 50.671ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 26.384ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 37.679ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 19.271ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 20.340ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 31.732ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 22.871ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 22.989ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 24.964ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 22.927ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 21.652ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 31.979ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 31.406ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 400 29.646ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 1.081ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 2.799ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 2.867ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.238ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 0.573ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 401 9.798ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 5.941ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 500 2.466ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 6.244ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 16.339ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 22.895ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 14.078ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 8.794ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 19.273ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 16.656ms
+[12:00:00 PM] POST /api/v1/utility/settings/email/test 403 23.187ms
