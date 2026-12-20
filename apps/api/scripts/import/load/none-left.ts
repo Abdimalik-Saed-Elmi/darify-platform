@@ -19,11 +19,16 @@ export interface Found {
   ids: number;
 }
 export interface NoneLeftReport {
-  /** Old ids of imported rows. Any of these is a failure. */
+  /** Old ids of rows that were read, and of deleted records in a column that names one. Each is a failure. */
   left: Found[];
   /** Old ids the load carried on purpose, under a kind of free text, and listed as kept. */
   carried: Found[];
-  /** Written like an old id, and the id of no row that was read: a deleted record, or no id at all. */
+  /**
+   * Inside text: the old id of a record deleted for good, which history still names. The load listed
+   * it as `target-deleted`. No table holds the record, so the load leaves such text as it was.
+   */
+  deleted: Found[];
+  /** Written like an old id, and the id of no record the import knows. */
   unknown: Found[];
   /** The evidence columns, which were not searched: `table.column`. */
   notSearched: string[];
@@ -39,6 +44,8 @@ interface Place {
   /** SQL for the text to search. */
   value: string;
   carried: boolean;
+  /** An id column: the load gives it a new id even when the record was deleted. */
+  isId: boolean;
 }
 
 /** Every column that can hold text. Numbers, dates, yes/no and fixed lists of words cannot hold an id. */
@@ -77,15 +84,23 @@ function placesOf(
         return [`${table}.${column}`, isKept];
       }),
   );
+  const idColumns = new Set(
+    [...Object.values(d.idsByTarget).flat(), ...Object.keys(d.idsBySibling)].map((label) => {
+      const { table, column } = nameOf(postgres, label);
+      return `${table}.${column}`;
+    }),
+  );
   return (table, column) => {
+    const isId = idColumns.has(`${table}.${column}`);
     const value = `t."${column}"::text`;
     const isKept = carriedBy.get(`${table}.${column}`);
-    if (!isKept) return [{ table, column, value, carried: false }];
+    if (!isKept) return [{ table, column, value, carried: false, isId }];
     return [true, false].map((carried) => ({
       table,
       column,
       value: `CASE WHEN ${carried ? "" : "NOT "}${isKept} THEN ${value} END`,
       carried,
+      isId,
     }));
   };
 }
@@ -95,6 +110,7 @@ function placesOf(
  * with other hex digits beside it is found as well.
  */
 function searchSql(table: string, places: readonly Place[]): string {
+  const idPlaces = places.flatMap((p, i) => (p.isId ? [i] : []));
   return `
     WITH runs AS (
       SELECT t.ctid AS line, v.place, m[1] AS run
@@ -106,7 +122,9 @@ function searchSql(table: string, places: readonly Place[]): string {
       SELECT DISTINCT line, place, substr(run, at, 24) AS id, length(run) = 24 AS whole
         FROM runs CROSS JOIN LATERAL generate_series(1, length(run) - 23) AS at
     )
-    SELECT place, o.id IS NOT NULL AS known, count(DISTINCT line)::int AS rows, count(*)::int AS ids
+    SELECT place, CASE WHEN o.id IS NULL THEN 'unknown' WHEN o.deleted AND f.place <> ALL ('{${idPlaces.join(",")}}'::int[])
+                       THEN 'deleted' ELSE 'old' END AS kind,
+           count(DISTINCT line)::int AS rows, count(*)::int AS ids
       FROM found f LEFT JOIN pg_temp.old_id o ON o.id = f.id
      WHERE o.id IS NOT NULL OR f.whole
      GROUP BY 1, 2 ORDER BY 1, 2`;
@@ -142,13 +160,18 @@ export async function noneLeft(options: {
     // Every old id there is: of the rows that landed, and of those that were read and refused.
     const withOldId = all.filter((c) => c.column === "legacy_id").map((c) => c.table);
     await target.transaction(async (tx) => {
-      await tx.$executeRawUnsafe(`CREATE TEMPORARY TABLE old_id (id text COLLATE "C" PRIMARY KEY)`);
+      await tx.$executeRawUnsafe(
+        `CREATE TEMPORARY TABLE old_id (id text COLLATE "C" PRIMARY KEY, deleted boolean NOT NULL)`,
+      );
+      // Last, so that an id which a row has as well counts as that row's.
+      const named = `SELECT target_old_id FROM data_import.kept WHERE kind = 'target-deleted'`;
       for (const from of [
         `SELECT old_id FROM data_import.source_id`,
         ...withOldId.map((table) => `SELECT legacy_id FROM "${table}" WHERE legacy_id IS NOT NULL`),
+        named,
       ])
         await tx.$executeRawUnsafe(
-          `INSERT INTO pg_temp.old_id SELECT lower(id) FROM (${from}) AS f(id) ON CONFLICT DO NOTHING`,
+          `INSERT INTO pg_temp.old_id SELECT lower(id), ${from === named} FROM (${from}) AS f(id) ON CONFLICT DO NOTHING`,
         );
       await tx.$executeRawUnsafe(`ANALYZE pg_temp.old_id`);
     });
@@ -158,9 +181,9 @@ export async function noneLeft(options: {
     );
     const places = placesOf(declaration, postgres);
     const tables = [...new Set(searched.map((c) => c.table))];
-    const report = { left: [], carried: [], unknown: [] } as Pick<
+    const report = { left: [], carried: [], deleted: [], unknown: [] } as Pick<
       NoneLeftReport,
-      "left" | "carried" | "unknown"
+      "left" | "carried" | "deleted" | "unknown"
     >;
     const oldIds = await target.transaction(async (tx) => {
       await tx.$executeRawUnsafe(`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
@@ -170,20 +193,19 @@ export async function noneLeft(options: {
         const here = searched
           .filter((c) => c.table === table)
           .flatMap((c) => places(table, c.column));
-        for (const { place, known, rows, ids } of await tx.$queryRawUnsafe<
-          { place: number; known: boolean; rows: number; ids: number }[]
+        for (const { place, kind, rows, ids } of await tx.$queryRawUnsafe<
+          { place: number; kind: "old" | "deleted" | "unknown"; rows: number; ids: number }[]
         >(searchSql(table, here))) {
           const { column, carried } = here[place];
-          report[!known ? "unknown" : carried ? "carried" : "left"].push({
-            table,
-            column,
-            rows,
-            ids,
-          });
+          const found = { table, column, rows, ids };
+          if (kind === "unknown") report.unknown.push(found);
+          else if (carried) report.carried.push(found);
+          else if (kind === "deleted") report.deleted.push(found);
+          else report.left.push(found);
         }
       }
       const [{ n }] = await tx.$queryRawUnsafe<{ n: number }[]>(
-        `SELECT count(*)::int AS n FROM pg_temp.old_id`,
+        `SELECT count(*)::int AS n FROM pg_temp.old_id WHERE NOT deleted`,
       );
       return n;
     });

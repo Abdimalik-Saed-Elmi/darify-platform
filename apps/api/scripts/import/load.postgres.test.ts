@@ -579,8 +579,10 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
       expect(report.carried).toEqual([
         { table: "outbound_message", column: "related_id", rows: 1, ids: 1 },
       ]);
-      expect(names(report.unknown)).toContain("journal_entry.posting_key");
-      const reported = names([...report.left, ...report.carried, ...report.unknown]);
+      expect(report.deleted).toEqual([
+        { table: "journal_entry", column: "posting_key", rows: 3, ids: 3 },
+      ]);
+      const reported = names([...report.carried, ...report.deleted, ...report.unknown]);
       expect(reported.filter((name) => report.notSearched.includes(name))).toEqual([]);
       expect(report.notSearched).toHaveLength(Object.keys(input.declaration.evidence).length);
       const [{ n }] = await ask<{ n: number }>(
@@ -608,14 +610,18 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
       });
       const before = columns.map(({ column }) => ({ ...column }));
       const broken = await newTarget();
+      let loaded: Run;
       try {
         for (const { column } of columns)
           Object.assign(column, { link: undefined, idsInside: false });
-        expect((await load(broken, stage)).code).toBe(0);
+        loaded = await load(broken, stage);
       } finally {
         columns.forEach(({ column }, i) => Object.assign(column, before[i]));
       }
-      const all = new Set<string>();
+      // The load itself notices nothing.
+      expect(loaded.code).toBe(0);
+      // In a column that names a record, the old id of a deleted one is a failure too.
+      const all = new Set(loaded.kept.flatMap((k) => k.targetOldId ?? []));
       for (const model of plans.keys())
         for (const row of await inCopy(stage, model)) all.add(String(row._id));
       const expected: string[] = [];

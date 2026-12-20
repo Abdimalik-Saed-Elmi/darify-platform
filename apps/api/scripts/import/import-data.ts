@@ -117,9 +117,11 @@ function readableNoneLeft(report: NoneLeftReport): string {
     `${report.columns} columns of ${report.tables} tables searched for ${report.oldIds} old ids, in ${report.seconds} seconds`,
     "OLD IDS LEFT",
     ...lines(report.left),
-    "CARRIED ON PURPOSE, and listed by the load",
+    "CARRIED ON PURPOSE: the id of a message whose kind is not declared, listed by the load",
     ...lines(report.carried),
-    "LIKE AN OLD ID, but of no record that was read",
+    "INSIDE TEXT, the old id of a record deleted for good, which history still names",
+    ...lines(report.deleted),
+    "LIKE AN OLD ID, but of no record the import knows",
     ...lines(report.unknown),
     `NOT SEARCHED, declared as evidence: ${report.notSearched.join(", ")}`,
   ].join("\n");
