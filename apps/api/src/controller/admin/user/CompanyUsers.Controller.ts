@@ -15,6 +15,7 @@ import { getCompanyOtpChannelAvailability } from "@/services/otp-delivery.servic
 import { z } from "zod";
 import {
   denyIfManagerBuildingDenied,
+  denyIfManagerOwnerLogin,
   denyIfManagerTenantDenied,
   managerVisibleUsersWhere,
 } from "@/utils/manager-scope";
@@ -575,6 +576,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
     if (!user) {
       return res.status(404).json({ success: false, error: "User not found" });
     }
+    if (denyIfManagerOwnerLogin(req, res, user.role)) return;
 
     /*
      * ITEM 4 (the owner, 23 November 2026, 22:35): an administrator may not set a password for a user
@@ -931,6 +933,7 @@ export const toggleCompanyUserTwoFactor = async (
     const user = await prisma.user.findFirst({
       where: companyUsersWhere(req, companyId, { id: userId }),
       select: {
+        role: true,
         id: true,
         email: true,
         name: true,
@@ -942,6 +945,7 @@ export const toggleCompanyUserTwoFactor = async (
     if (!user) {
       return res.status(404).json({ success: false, error: "User not found" });
     }
+    if (denyIfManagerOwnerLogin(req, res, user.role)) return;
 
     if (parsed.data.enabled) {
       const channels = await getCompanyOtpChannelAvailability(companyId);
@@ -1039,12 +1043,13 @@ export const toggleCompanyUserStatus = async (req: Request, res: Response) => {
 
     const user = await prisma.user.findFirst({
       where: companyUsersWhere(req, companyId, { id: userId }),
-      select: { id: true, email: true, isActive: true },
+      select: { id: true, role: true, email: true, isActive: true },
     });
 
     if (!user) {
       return res.status(404).json({ success: false, error: "User not found" });
     }
+    if (denyIfManagerOwnerLogin(req, res, user.role)) return;
 
     const updated = await prisma.user.update({
       where: { id: userId },
@@ -1104,6 +1109,7 @@ export const deleteCompanyUser = async (req: Request, res: Response) => {
     if (!user) {
       return res.status(404).json({ success: false, error: "User not found" });
     }
+    if (denyIfManagerOwnerLogin(req, res, user.role)) return;
 
     await prisma.user.update({
       where: { id: userId },

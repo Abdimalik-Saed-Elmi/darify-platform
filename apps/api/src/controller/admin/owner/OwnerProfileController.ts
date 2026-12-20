@@ -11,6 +11,7 @@ import { usePostgres } from "@/lib/db-provider";
 import { pageAcrossMissingRelation } from "@/lib/missing-relation-sort";
 import {
   denyIfManagerBuildingDenied,
+  denyIfManagerOwnerDenied,
   managerBuildingIdFilter,
 } from "@/utils/manager-scope";
 import { deriveOccupancy, type Occupancy } from "@/utils/occupancy";
@@ -127,6 +128,7 @@ export const getOwnerSummary = async (req: Request, res: Response) => {
     if (!owner) {
       return res.status(404).json({ success: false, error: "Owner not found" });
     }
+    if (await denyIfManagerOwnerDenied(req, res, companyId, owner.id, { orNew: true })) return;
 
     const where = activeOwnershipWhere(req, res, companyId, owner.id);
     if (!where) return;

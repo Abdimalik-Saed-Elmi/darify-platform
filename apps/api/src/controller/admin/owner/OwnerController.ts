@@ -9,7 +9,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany } from "@/utils/building-access";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyUnlessAdministrator, denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
+import { denyUnlessAdministrator, denyIfManagerBuildingDenied, managerUnitIdsOutsidePm, denyIfManagerOwnerDenied, denyIfManagerOwnerLogin } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
 } from "@/services/ownership-creation.service";
@@ -195,7 +195,7 @@ export const getOwnerById = async (req: Request, res: Response) => {
         createdAt: true,
         updatedAt: true,
         ownerships: {
-          where: { isDeleted: false },
+          where: { isDeleted: false, ...(req.managerScope ? { unit: { buildingId: { in: req.managerScope.buildingIds } } } : {}) },
           // #159 (ruled, PR #58's "determinism wins"): startDate alone left ties in the database's own order,
           // which MongoDB and PostgreSQL do not share; the id makes the order total.
           orderBy: [{ startDate: "desc" }, { id: "asc" }],
@@ -217,6 +217,7 @@ export const getOwnerById = async (req: Request, res: Response) => {
     if (!owner) {
       return res.status(404).json({ success: false, error: "Owner not found" });
     }
+    if (await denyIfManagerOwnerDenied(req, res, companyId, ownerId, { orNew: true })) return;
 
     const { getOwnerBalance } = await import("@/services/owner-ledger.service");
     const balance = await getOwnerBalance(ownerId, companyId);
@@ -358,8 +359,11 @@ export const updateOwner = async (req: Request, res: Response) => {
     if (!existing) {
       return res.status(404).json({ success: false, error: "Owner not found" });
     }
+    if (await denyIfManagerOwnerDenied(req, res, companyId, ownerId, { orNew: true })) return;
 
     const body = parsed.data;
+    // The edit form sends isActive every time, so an unchanged one passes.
+    if (body.isActive !== undefined && body.isActive !== existing.isActive && denyIfManagerOwnerLogin(req, res, existing.role)) return;
 
     const updated = await prisma.user.update({
       where: { id: ownerId },

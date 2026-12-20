@@ -316,18 +316,36 @@ export function managerOwnershipWhere(req: Request): Prisma.OwnershipWhereInput 
   return { isDeleted: false, isActive: true, unit: { isDeleted: false, buildingId: { in: ids } } };
 }
 
-/** An Owner's money is shown to a manager only when the Owner has a Unit in one of his Buildings now. */
+/**
+ * A manager reaches an Owner only when the Owner has a Unit in one of his Buildings now. `orNew` also admits an Owner
+ * with no Ownership and no Owner Ledger entry anywhere, so that a manager can finish setting up one he has just created.
+ */
 export async function denyIfManagerOwnerDenied(
   req: Request,
   res: Response,
   companyId: string,
   ownerId: string,
+  opts: { orNew?: boolean } = {},
 ): Promise<boolean> {
   const inScope = managerOwnershipWhere(req);
   if (!inScope) return false;
   const ownership = await prisma.ownership.findFirst({ where: { ...inScope, companyId, ownerId }, select: { id: true } });
   if (ownership) return false;
+  if (opts.orNew) {
+    const where = { companyId, ownerId, isDeleted: false };
+    const [anyOwnership, anyEntry] = await Promise.all([
+      prisma.ownership.findFirst({ where, select: { id: true } }),
+      prisma.ownerLedgerTransaction.findFirst({ where, select: { id: true } }),
+    ]);
+    if (!anyOwnership && !anyEntry) return false;
+  }
   return denyIfManagerBuildingDenied(req, res, null);
+}
+
+/** An Owner's login (its role, password, status and deletion) is changed by an administrator, not by a manager. */
+export function denyIfManagerOwnerLogin(req: Request, res: Response, role: UserRole): boolean {
+  if (!req.managerScope || role !== UserRole.PROPERTY_OWNER) return false;
+  return denyUnlessAdministrator(req, res, "Only an admin can change or delete an owner's login");
 }
 
 export function managerLeaseUnitWhere(

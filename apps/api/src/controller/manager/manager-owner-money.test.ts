@@ -21,13 +21,16 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } }));
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
+vi.mock("@/lib/token-blacklist", () => ({ blacklistAllUserTokens: async () => undefined }));
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined, recomputeScheduleStatus: async () => undefined }));
 
 import { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { autoGenerateInvoices } from "@/controller/admin/financial/InvoiceController";
 import { cancelPayment, createBulkPayments, getPaymentById } from "@/controller/admin/financial/PaymentController";
-import { deleteOwner } from "@/controller/admin/owner/OwnerController";
+import { deleteOwner, getOwnerById, updateOwner } from "@/controller/admin/owner/OwnerController";
+import { getOwnerSummary } from "@/controller/admin/owner/OwnerProfileController";
+import { deleteCompanyUser, toggleCompanyUserStatus, toggleCompanyUserTwoFactor, updateCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";
 import { getOwnerLedger, listOwnerPayments, recordOwnerPayout, recordOwnerTopUp } from "@/controller/admin/owner/OwnerFinanceController";
 import { adminReportTenantHistory, adminReportTenantStatement } from "@/controller/admin/report/AdminReportController";
 import { autoGenerateInvoicesForCompany } from "@/services/financial/auto-invoice.service";
@@ -119,6 +122,7 @@ beforeEach(() => {
   PLACES.forEach((p, i) => {
     db.seed("building", { id: p.building, companyId: C, name: ["Dayax", "Waberi Heights", "Xamar Residence"][i], isActive: true, isDeleted: false });
     db.seed("unit", { id: p.unit, companyId: C, buildingId: p.building, unitNumber: `U${i + 1}`, floorNumber: 1, unitType: "Other", isDeleted: false });
+    db.seed("rentalProfile", { companyId: C, unitId: p.unit, isDeleted: false });
     db.seed("lease", { id: p.lease, companyId: C, unitId: p.unit, contractNumber: `LS-${i + 1}`, startDate: D("2025-01-01"), endDate: null, rentAmount: 300, securityDeposit: 0, status: "ACTIVE", occupantType: "TENANT", isArchived: false, isHistorical: false, isDeleted: false, paymentFrequency: "MONTHLY", billingPeriodMonths: 1 });
     db.seed("leaseTenant", { companyId: C, leaseId: p.lease, tenantId: p.tenant, role: "PRIMARY", isPrimary: true, isActive: true, isDeleted: false });
     // One Invoice and one Payment before the reports' range (2025-06 to 2025-07), one of each inside it.
@@ -180,6 +184,68 @@ describe("Owner Payouts, Owner Top-ups and deleting an Owner are for administrat
       expect(out.status, JSON.stringify(out.body)).toBe(ok);
       expect(everyRow()).not.toBe(before);
     });
+  });
+});
+
+describe("an Owner's login, through the Users pages", () => {
+  const LOGIN_REFUSAL = { success: false, error: "Only an admin can change or delete an owner's login", code: "INSUFFICIENT_PERMISSIONS" };
+  const ROUTES = [
+    ["delete", deleteCompanyUser, {}],
+    ["status", toggleCompanyUserStatus, { isActive: false }],
+    ["two-factor", toggleCompanyUserTwoFactor, { enabled: false }],
+    ["edit: password", updateCompanyUser, { password: "invented-password" }],
+    ["edit: role", updateCompanyUser, { role: "MANAGER", assignments: [DAYAX] }],
+  ] as const;
+  describe.each(ROUTES)("%s", (_n, handler, body) => {
+    it.each([["an Owner of his Building", NIMCO], ["an Owner with no Unit", LANDLESS]] as const)("a manager: 403 for %s, every table as it was", async (_o, userId) => {
+      const before = everyRow();
+      expect(await call(handler, "hassan", { params: { userId }, body })).toEqual({ status: 403, body: LOGIN_REFUSAL });
+      expect(everyRow()).toBe(before);
+    });
+    it("an administrator: done, except that nobody sets an Owner's password", async () => {
+      const out = await call(handler, "admin", { params: { userId: NIMCO }, body });
+      expect(out.status, JSON.stringify(out.body)).toBe("password" in body ? 403 : 200);
+      if ("password" in body) expect(out.body.code).toBe("PASSWORD_RESET_NOT_PERMITTED_FOR_ROLE");
+    });
+  });
+  it("a manager may still deactivate another manager of his Building", async () => {
+    h.db.seed("staffAssignment", { companyId: C, userId: USERS.idil.id, buildingId: DAYAX, role: "MANAGER", isActive: true, isDeleted: false });
+    const out = await call(toggleCompanyUserStatus, "hassan", { params: { userId: USERS.idil.id }, body: { isActive: false } });
+    expect(out.status, JSON.stringify(out.body)).toBe(200);
+  });
+});
+
+describe("an Owner's page and its edit form", () => {
+  const PAGES = [["page", getOwnerById, {}], ["summary", getOwnerSummary, {}], ["edit", updateOwner, { name: "Renamed", isActive: true }]] as const;
+  describe.each(PAGES)("%s", (_n, handler, body) => {
+    it.each([
+      ["khadar", "has nothing in his Building", NIMCO],
+      ["hassan", "owns in another Building", FADUMO],
+      ["hassan", "no longer owns in his Building", FORMER],
+    ] as const)("%s: 403 for an Owner who %s", async (who, _o, ownerId) => {
+      const before = everyRow();
+      expect(await call(handler, who, { params: { ownerId }, body })).toEqual({ status: 403, body: BUILDING_REFUSAL });
+      expect(everyRow()).toBe(before);
+    });
+    it.each([["hassan", NIMCO], ["idil", FADUMO], ["hassan", LANDLESS], ["admin", FADUMO], ["admin", FORMER]] as const)("%s: served for %s", async (who, ownerId) => {
+      const out = await call(handler, who, { params: { ownerId }, body });
+      expect(out.status, JSON.stringify(out.body)).toBe(200);
+    });
+    it("an Owner with no Unit but with ledger entries is not a new one: 403", async () => {
+      h.db.seed("ownerLedgerTransaction", { id: hex(0xf09), companyId: C, ownerId: LANDLESS, unitId: null, type: "OWNER_TOP_UP", amount: 5, runningBalance: 5, isDeleted: false, createdAt: D("2025-05-09") });
+      expect((await call(handler, "hassan", { params: { ownerId: LANDLESS }, body })).status).toBe(403);
+    });
+  });
+  it.each([["hassan", [dayax.unit]], ["idil", [dayax.unit, waberi.unit]], ["admin", [dayax.unit, waberi.unit]]] as const)("%s: the page lists the Units of his Buildings", async (who, units) => {
+    const out = await call(getOwnerById, who, { params: { ownerId: NIMCO } });
+    expect(out.body.data.ownerships.map((o: any) => o.unit.id).sort()).toEqual([...units].sort());
+  });
+  it("a manager cannot deactivate an Owner from the edit form; an administrator can", async () => {
+    const ask = (who: Who) => call(updateOwner, who, { params: { ownerId: NIMCO }, body: { name: "Renamed", isActive: false } });
+    const before = everyRow();
+    expect((await ask("hassan")).status).toBe(403);
+    expect(everyRow()).toBe(before);
+    expect((await ask("admin")).status).toBe(200);
   });
 });
 
