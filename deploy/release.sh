@@ -48,7 +48,12 @@ if [ ! -e "$release/.built" ]; then
     ln -s "$SUKAAN_HOME/shared/whatsapp-session" .wwebjs_auth
     cd ../web
     # NEXT_PUBLIC_ settings are written into the web app here, so changing one needs a new build.
-    NODE_ENV=production node --env-file="$WEB_ENV" node_modules/next/dist/bin/next build
+    # Through a child process: Next hands its own node options to its workers, and they refuse --env-file.
+    NODE_ENV=production node -e '
+      process.loadEnvFile(process.argv[1]);
+      const { status } = require("child_process").spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], { stdio: "inherit" });
+      process.exit(status ?? 1);
+    ' "$WEB_ENV"
   )
   touch "$release/.built"
 fi
