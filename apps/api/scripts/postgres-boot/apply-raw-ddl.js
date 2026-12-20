@@ -55,7 +55,9 @@ const DDL_FILES = [
   path.join(MIGRATIONS_DIR, "0005_money_guards_partial_unique.sql"),
   // One live Invoice per lease and rent period: an exclusion constraint on the days each Invoice bills rent for.
   path.join(MIGRATIONS_DIR, "0006_one_invoice_per_rent_period.sql"),
-  // One WaafiPay attempt in flight per Invoice, and the claim of the one refund. (0007 is on another branch.)
+  // A lease with no discount type holds no discount amount: the case the constraint of 0002 lets through.
+  path.join(MIGRATIONS_DIR, "0007_lease_discount_needs_a_type.sql"),
+  // One WaafiPay attempt in flight per Invoice, and the claim of the one refund.
   path.join(MIGRATIONS_DIR, "0008_waafipay_once.sql"),
 ];
 const DDL = DDL_FILES[0]; // kept for the report field of the same name

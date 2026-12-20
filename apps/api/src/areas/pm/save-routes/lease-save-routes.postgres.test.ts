@@ -148,7 +148,7 @@ const cases: SaveRouteCase[] = [
       expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: SCHEDULE.due2, expected_amount: 450, status: "OVERDUE" });
     },
     refuses: [
-      { why: "a negative rent", body: { rentAmount: -1 }, status: 400, error: "rentAmount" },
+      { why: "a negative rent", body: { rentAmount: -1 }, status: 400, error: '{"rentAmount":["Too small: expected number to be >=0"]}' },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
     ],
   },
@@ -182,7 +182,7 @@ const cases: SaveRouteCase[] = [
       expect(changes.lease.changed[0].after).toMatchObject({ id: LEASE.let, status: "TERMINATED", termination_reason: "Moving abroad", refund_amount: 325, refund_status: "REFUNDED" });
     },
     refuses: [
-      { why: "no reason", body: { terminationDate: "2026-12-08", moveOutDate: "2026-12-08" }, status: 400, error: "terminationReason" },
+      { why: "no reason", body: { terminationDate: "2026-12-08", moveOutDate: "2026-12-08" }, status: 400, error: '{"terminationReason":["Invalid input: expected string, received undefined"]}' },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
     ],
   },
@@ -200,8 +200,8 @@ const cases: SaveRouteCase[] = [
       expect(doc.url).toContain(app.stored[0].path);
     },
     refuses: [
-      { why: "no file", body: new Upload({ documentType: "OTHER" }), status: 400, error: "No document file" },
-      { why: "a file that is not what it says", body: new Upload({}, { field: "file", name: "lease.pdf", type: "application/pdf", bytes: Buffer.from("\x89PNG\r\n\x1a\n....", "latin1") }), status: 400, error: "INVALID_FILE_CONTENT" },
+      { why: "no file", body: new Upload({ documentType: "OTHER" }), status: 400, error: "No document file uploaded" },
+      { why: "a file that is not what it says", body: new Upload({}, { field: "file", name: "lease.pdf", type: "application/pdf", bytes: Buffer.from("\x89PNG\r\n\x1a\n....", "latin1") }), status: 400, error: "File content type (image/png) does not match declared type (application/pdf)" },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
     ],
   },
@@ -220,13 +220,14 @@ const cases: SaveRouteCase[] = [
       expect(changes.rent_schedule.added.map((r) => [r.lease_id, r.expected_amount])).toEqual(Array(3).fill([lease.id, 300]));
       expect(changes.unit.changed[0].after).toMatchObject({ id: UNIT.vacant, status: "OCCUPIED" });
     },
+    strangers: { [FOREIGN_ADMIN]: [404, "Unit not found"], [FOREIGN_MANAGER]: [404, "Unit not found"] },
     refuses: [
-      { why: "no rent and no tenant", body: { startDate: "2026-12-01" }, status: 400, error: "rentAmount" },
+      { why: "no rent and no tenant", body: { startDate: "2026-12-01" }, status: 400, error: '{"rentAmount":["Invalid input: expected number, received NaN"]}' },
       { why: "another Company's unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
-      { why: "another Company's tenant", body: { startDate: "2026-12-01", rentAmount: 300, tenants: [{ tenantId: TENANT.foreign }] }, status: 400, error: "not found or inactive" },
-      { why: "a unit that is let", params: { unitId: UNIT.let }, status: 400, error: "already" },
-      { why: "a unit held for someone else", params: { unitId: UNIT.held }, status: 400, error: "reserved for someone else" },
-      { why: "a tenant of another Building", body: { startDate: "2026-12-01", rentAmount: 300, tenants: [{ tenantId: TENANT.bakara }] }, status: 403, error: '"success":false', mounts: ["manager"] },
+      { why: "another Company's tenant", body: { startDate: "2026-12-01", rentAmount: 300, tenants: [{ tenantId: TENANT.foreign }] }, status: 400, error: "Tenant 000000000000000000002007 not found or inactive in this company" },
+      { why: "a unit that is let", params: { unitId: UNIT.let }, status: 400, error: "Unit already has an active lease" },
+      { why: "a unit held for someone else", params: { unitId: UNIT.held }, status: 400, error: "The unit is reserved for someone else from 2027-01-01 until 2027-01-15; it is not available to another person on those dates" },
+      { why: "a tenant of another Building", body: { startDate: "2026-12-01", rentAmount: 300, tenants: [{ tenantId: TENANT.bakara }] }, status: 403, error: "Tenant is not in your assigned buildings", mounts: ["manager"] },
     ],
   },
   {
@@ -240,7 +241,7 @@ const cases: SaveRouteCase[] = [
       expect(changes.unit.changed[0].after).toMatchObject({ id: UNIT.let2, status: "AVAILABLE" });
     },
     refuses: [
-      { why: "a lease with a payment", params: { leaseId: LEASE.let }, status: 400, error: "recorded payments" },
+      { why: "a lease with a payment", params: { leaseId: LEASE.let }, status: 400, error: "Cannot delete lease with recorded payments" },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
     ],
   },
@@ -252,7 +253,7 @@ const cases: SaveRouteCase[] = [
     audit: { action: "UPDATE", entity_type: "LEASE", entity_id: LEASE.ended, description: "Lease archived" },
     saved: ({ changes }) => expect(changes.lease.changed[0].after).toMatchObject({ id: LEASE.ended, is_archived: true, status: "TERMINATED" }),
     refuses: [
-      { why: "a lease still running", params: { leaseId: LEASE.let }, status: 400, error: "Only expired or terminated" },
+      { why: "a lease still running", params: { leaseId: LEASE.let }, status: 400, error: "Only expired or terminated leases can be archived" },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
     ],
   },
@@ -277,13 +278,13 @@ const cases: SaveRouteCase[] = [
     audit: { action: "CREATE", entity_type: "LEASE_TENANT" },
     saved: ({ changes }) => expect(changes.lease_tenant.added[0]).toMatchObject({ company_id: C, lease_id: LEASE.let, tenant_id: TENANT.free, role: "OCCUPANT", is_active: true }),
     refuses: [
-      { why: "no tenant", body: {}, status: 400, error: "tenantId" },
-      { why: "a role that does not exist", body: { tenantId: TENANT.free, role: "FRIEND" }, status: 400, error: "role" },
-      { why: "another Company's tenant", body: { tenantId: TENANT.foreign }, status: 400, error: "Tenant not found" },
+      { why: "no tenant", body: {}, status: 400, error: '{"tenantId":["Invalid input: expected string, received undefined"]}' },
+      { why: "a role that does not exist", body: { tenantId: TENANT.free, role: "FRIEND" }, status: 400, error: '{"role":["Invalid option: expected one of \\"PRIMARY\\"|\\"CO_TENANT\\"|\\"GUARANTOR\\"|\\"OCCUPANT\\""]}' },
+      { why: "another Company's tenant", body: { tenantId: TENANT.foreign }, status: 400, error: "Tenant not found in your company" },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
-      { why: "a tenant already on it", body: { tenantId: TENANT.bile }, status: 400, error: "already on this lease" },
-      { why: "a second main tenant", body: { tenantId: TENANT.free, role: "PRIMARY" }, status: 400, error: "already has a PRIMARY" },
-      { why: "a tenant of another Building", body: { tenantId: TENANT.bakara }, status: 403, error: '"success":false', mounts: ["manager"] },
+      { why: "a tenant already on it", body: { tenantId: TENANT.bile }, status: 400, error: "Tenant is already on this lease" },
+      { why: "a second main tenant", body: { tenantId: TENANT.free, role: "PRIMARY" }, status: 400, error: "Lease already has a PRIMARY tenant" },
+      { why: "a tenant of another Building", body: { tenantId: TENANT.bakara }, status: 403, error: "Tenant is not in your assigned buildings", mounts: ["manager"] },
     ],
   },
   {
@@ -294,10 +295,11 @@ const cases: SaveRouteCase[] = [
     writes: { lease_tenant: "~1", pm_unit_letting_guards: "~1" },
     audit: { action: "UPDATE", entity_type: "LEASE_TENANT", entity_id: CO_TENANT },
     saved: ({ changes }) => expect(changes.lease_tenant.changed[0].after).toMatchObject({ id: CO_TENANT, role: "GUARANTOR", tenant_id: TENANT.bile }),
+    strangers: { [FOREIGN_ADMIN]: [404, "Lease tenant not found"], [FOREIGN_MANAGER]: [404, "Lease tenant not found"] },
     refuses: [
-      { why: "a role that does not exist", body: { role: "FRIEND" }, status: 400, error: "role" },
+      { why: "a role that does not exist", body: { role: "FRIEND" }, status: 400, error: '{"role":["Invalid option: expected one of \\"PRIMARY\\"|\\"CO_TENANT\\"|\\"GUARANTOR\\"|\\"OCCUPANT\\""]}' },
       { why: "another Company's lease tenant", params: { leaseTenantId: primary(LEASE.foreign) }, status: 404, error: "Lease tenant not found" },
-      { why: "a second main tenant", body: { role: "PRIMARY" }, status: 400, error: "Another PRIMARY" },
+      { why: "a second main tenant", body: { role: "PRIMARY" }, status: 400, error: "Another PRIMARY tenant already exists on this lease" },
     ],
   },
   {
@@ -307,8 +309,9 @@ const cases: SaveRouteCase[] = [
     writes: { lease_tenant: "~1", pm_unit_letting_guards: "~1", core_unit_events: "+1" },
     audit: { action: "DELETE", entity_type: "LEASE_TENANT", entity_id: CO_TENANT },
     saved: ({ changes }) => expect(changes.lease_tenant.changed[0].after).toMatchObject({ id: CO_TENANT, is_deleted: true, is_active: false }),
+    strangers: { [FOREIGN_ADMIN]: [404, "Lease tenant not found"], [FOREIGN_MANAGER]: [404, "Lease tenant not found"] },
     refuses: [
-      { why: "the main tenant", params: { leaseTenantId: primary(LEASE.let) }, status: 400, error: "PRIMARY" },
+      { why: "the main tenant", params: { leaseTenantId: primary(LEASE.let) }, status: 400, error: "Cannot remove the PRIMARY tenant from the lease" },
       { why: "another Company's lease tenant", params: { leaseTenantId: primary(LEASE.foreign) }, status: 404, error: "Lease tenant not found" },
     ],
   },
@@ -321,7 +324,7 @@ const cases: SaveRouteCase[] = [
     audit: { action: "CREATE", entity_type: "RENT_SCHEDULE" },
     saved: ({ changes }) => expect(changes.rent_schedule.added[0]).toMatchObject({ company_id: C, lease_id: LEASE.let2, expected_amount: 400, paid_amount: 0, status: "PENDING", notes: "By hand" }),
     refuses: [
-      { why: "an amount of nothing", body: { periodStartDate: "2027-01-01", periodEndDate: "2027-01-31", dueDate: "2027-01-05", expectedAmount: 0 }, status: 400, error: "expectedAmount" },
+      { why: "an amount of nothing", body: { periodStartDate: "2027-01-01", periodEndDate: "2027-01-31", dueDate: "2027-01-05", expectedAmount: 0 }, status: 400, error: '{"expectedAmount":["Too small: expected number to be >0"]}' },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
     ],
   },
@@ -332,16 +335,16 @@ const cases: SaveRouteCase[] = [
     status: 200,
     writes: { rent_schedule: "+12 ~1" },
     audit: { action: "UPDATE", entity_type: "RENT_SCHEDULE", entity_id: LEASE.let2 },
-    strangers: { [FOREIGN_ADMIN]: 400, [FOREIGN_MANAGER]: 403 },
+    strangers: { [FOREIGN_ADMIN]: [400, "Lease not found"], [FOREIGN_MANAGER]: [403, "Building not in your assignments"] },
     saved({ changes }) {
       expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: SCHEDULE.due2, is_deleted: true });
       expect(changes.rent_schedule.added.every((r) => r.lease_id === LEASE.let2 && r.expected_amount === 400 && r.paid_amount === 0)).toBe(true);
     },
     refuses: [
-      { why: "a scope that does not exist", body: { scope: "some" }, status: 400, error: "scope" },
+      { why: "a scope that does not exist", body: { scope: "some" }, status: 400, error: '{"scope":["Invalid option: expected one of \\"unpaid\\"|\\"future\\"|\\"all\\""]}' },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 400, error: "Lease not found", mounts: ["admin"] },
-      { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 403, error: "BUILDING_ACCESS_DENIED", mounts: ["manager"] },
-      { why: "a lease that has ended", params: { leaseId: LEASE.ended }, status: 400, error: "ACTIVE" },
+      { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "a lease that has ended", params: { leaseId: LEASE.ended }, status: 400, error: "Schedules can only be regenerated for ACTIVE leases" },
     ],
   },
   {
@@ -352,10 +355,11 @@ const cases: SaveRouteCase[] = [
     writes: { rent_schedule: "~1" },
     audit: { action: "UPDATE", entity_type: "RENT_SCHEDULE", entity_id: SCHEDULE.due2 },
     saved: ({ changes }) => expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: SCHEDULE.due2, expected_amount: 380, status: "PENDING", notes: "Agreed" }),
+    strangers: { [FOREIGN_ADMIN]: [404, "Schedule not found"], [FOREIGN_MANAGER]: [404, "Schedule not found"] },
     refuses: [
-      { why: "a status that does not exist", body: { status: "LATE" }, status: 400, error: "status" },
+      { why: "a status that does not exist", body: { status: "LATE" }, status: 400, error: '{"status":["Invalid option: expected one of \\"PENDING\\"|\\"PAID\\"|\\"PARTIALLY_PAID\\"|\\"OVERDUE\\"|\\"WAIVED\\""]}' },
       { why: "another Company's schedule", params: { scheduleId: SCHEDULE.foreign }, status: 404, error: "Schedule not found" },
-      { why: "the amount of a paid period", params: { scheduleId: SCHEDULE.paid }, status: 400, error: "completed payments" },
+      { why: "the amount of a paid period", params: { scheduleId: SCHEDULE.paid }, status: 400, error: "Cannot change period amounts or dates when completed payments exist; adjust status or notes only" },
     ],
   },
   {
@@ -365,8 +369,9 @@ const cases: SaveRouteCase[] = [
     writes: { rent_schedule: "~1" },
     audit: { action: "DELETE", entity_type: "RENT_SCHEDULE", entity_id: SCHEDULE.due2 },
     saved: ({ changes }) => expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: SCHEDULE.due2, is_deleted: true }),
+    strangers: { [FOREIGN_ADMIN]: [404, "Schedule not found"], [FOREIGN_MANAGER]: [404, "Schedule not found"] },
     refuses: [
-      { why: "a paid period", params: { scheduleId: SCHEDULE.paid }, status: 400, error: "has been paid" },
+      { why: "a paid period", params: { scheduleId: SCHEDULE.paid }, status: 400, error: "Cannot delete a schedule period that has been paid through its invoice" },
       { why: "another Company's schedule", params: { scheduleId: SCHEDULE.foreign }, status: 404, error: "Schedule not found" },
     ],
   },
@@ -383,11 +388,11 @@ const cases: SaveRouteCase[] = [
       expect(Object.fromEntries(changes.unit.changed.map((u) => [u.after.id, u.after.status]))).toEqual({ [UNIT.let2]: "AVAILABLE", [UNIT.vacant]: "OCCUPIED" });
     },
     refuses: [
-      { why: "no unit", body: {}, status: 400, error: "unitId" },
+      { why: "no unit", body: {}, status: 400, error: '{"unitId":["Invalid input: expected string, received undefined"]}' },
       { why: "another Company's unit", body: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
       { why: "another Company's lease", params: { leaseId: LEASE.foreign }, status: 404, error: "Lease not found" },
-      { why: "a unit that is let", body: { unitId: UNIT.let }, status: 400, error: "active lease" },
-      { why: "a unit of another Building", body: { unitId: UNIT.bakara }, status: 403, error: '"success":false', mounts: ["manager"] },
+      { why: "a unit that is let", body: { unitId: UNIT.let }, status: 400, error: "Unit already has another active lease" },
+      { why: "a unit of another Building", body: { unitId: UNIT.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
     ],
   },
   {
@@ -397,11 +402,12 @@ const cases: SaveRouteCase[] = [
     writes: { lease: "~2", pm_unit_letting_guards: "~2", core_unit_events: "+2" },
     audit: { action: "UPDATE", entity_type: "LEASE", entity_id: LEASE.let, description: "Lease units swapped" },
     saved: ({ changes }) => expect(Object.fromEntries(changes.lease.changed.map((l) => [l.after.id, l.after.unit_id]))).toEqual({ [LEASE.let]: UNIT.let2, [LEASE.let2]: UNIT.let }),
+    strangers: { [FOREIGN_ADMIN]: [404, "One or both leases were not found"], [FOREIGN_MANAGER]: [404, "One or both leases were not found"] },
     refuses: [
-      { why: "one lease twice", body: { leaseIdA: LEASE.let, leaseIdB: LEASE.let }, status: 400, error: "two different leases" },
-      { why: "another Company's lease", body: { leaseIdA: LEASE.let, leaseIdB: LEASE.foreign }, status: 404, error: "not found" },
-      { why: "a lease that has ended", body: { leaseIdA: LEASE.let, leaseIdB: LEASE.ended }, status: 400, error: "must be active" },
-      { why: "a lease of another Building", body: { leaseIdA: LEASE.let, leaseIdB: LEASE.bakara }, status: 403, error: '"success":false', mounts: ["manager"] },
+      { why: "one lease twice", body: { leaseIdA: LEASE.let, leaseIdB: LEASE.let }, status: 400, error: '{"leaseIdB":["Select two different leases"]}' },
+      { why: "another Company's lease", body: { leaseIdA: LEASE.let, leaseIdB: LEASE.foreign }, status: 404, error: "One or both leases were not found" },
+      { why: "a lease that has ended", body: { leaseIdA: LEASE.let, leaseIdB: LEASE.ended }, status: 400, error: "Both leases must be active to swap units" },
+      { why: "a lease of another Building", body: { leaseIdA: LEASE.let, leaseIdB: LEASE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
     ],
   },
   {
@@ -419,11 +425,12 @@ const cases: SaveRouteCase[] = [
       expect(changes.core_persons.changed[0].after).toMatchObject({ id: personOf(TENANT.cali), user_id: user.id });
       expect(JSON.stringify([answer.body, changes.audit_log])).not.toMatch(/\$2[aby]\$|a-long-password/);
     },
+    strangers: { [FOREIGN_ADMIN]: [404, "No person with that id in this company."] },
     refuses: [
-      { why: "a short password", body: { email: "cali@example.test", password: "short" }, status: 400, error: "password" },
-      { why: "another Company's person", params: { personId: personOf(TENANT.foreign) }, status: 404, error: "PERSON_NOT_FOUND" },
-      { why: "a person who has a login", params: { personId: hexId(0x3999) }, status: 409, error: "PERSON_HAS_LOGIN" },
-      { why: "an email in use", body: { email: ADMIN.email, password: "a-long-password" }, status: 400, error: "EMAIL_TAKEN" },
+      { why: "a short password", body: { email: "cali@example.test", password: "short" }, status: 400, error: '{"password":["Password must be at least 8 characters"]}' },
+      { why: "another Company's person", params: { personId: personOf(TENANT.foreign) }, status: 404, error: "No person with that id in this company." },
+      { why: "a person who has a login", params: { personId: hexId(0x3999) }, status: 409, error: "Nimco already has a login, so a second one cannot be given yet." },
+      { why: "an email in use", body: { email: ADMIN.email, password: "a-long-password" }, status: 400, error: "Email already registered" },
     ],
   },
   {
@@ -440,12 +447,13 @@ const cases: SaveRouteCase[] = [
       expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "CREDIT", amount: 125.5 });
       expect(await booked(app, changes)).toEqual({ HOLDING_DEPOSIT_RECEIVED: ["2070 -125.5", "Cash & Bank 125.5"] });
     },
+    strangers: { [FOREIGN_ADMIN]: [404, "Unit not found"] },
     refuses: [
-      { why: "no deposit", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 0, moneyAccountId: CASH.bank }, status: 400, error: "deposit" },
+      { why: "no deposit", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 0, moneyAccountId: CASH.bank }, status: 400, error: "The holding deposit must be a whole, positive amount in minor units (cents)" },
       { why: "another Company's unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
-      { why: "another Company's person", body: { personId: personOf(TENANT.foreign), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, moneyAccountId: CASH.bank }, status: 400, error: "prospective tenant was not found" },
-      { why: "another Company's account", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, moneyAccountId: CASH.foreign }, status: 400, error: "ccount" },
-      { why: "a unit that is held", params: { unitId: UNIT.held }, status: 400, error: "reserv" },
+      { why: "another Company's person", body: { personId: personOf(TENANT.foreign), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, moneyAccountId: CASH.bank }, status: 400, error: "The prospective tenant was not found" },
+      { why: "another Company's account", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, moneyAccountId: CASH.foreign }, status: 400, error: "Cash & Bank Account not found or inactive" },
+      { why: "a unit that is held", params: { unitId: UNIT.held }, status: 400, error: "The unit is reserved for someone else from 2027-01-01 until 2027-01-15; it is not available to another person on those dates" },
     ],
   },
   {
@@ -462,10 +470,11 @@ const cases: SaveRouteCase[] = [
       expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "DEBIT", amount: 200 });
       expect(await booked(app, changes)).toEqual({ HOLDING_DEPOSIT_REFUND: ["2070 200", "Cash & Bank -200"] });
     },
+    strangers: { [FOREIGN_ADMIN]: [404, "Reservation not found"] },
     refuses: [
-      { why: "another Company's account", body: { refundAccountId: CASH.foreign }, status: 400, error: "ccount" },
+      { why: "another Company's account", body: { refundAccountId: CASH.foreign }, status: 400, error: "Cash & Bank Account not found" },
       { why: "a reservation that does not exist", params: { reservationId: hexId(0x9fff) }, status: 404, error: "Reservation not found" },
-      { why: "a date that is not one", body: { occurredAt: "soon" }, status: 400, error: "date" },
+      { why: "a date that is not one", body: { occurredAt: "soon" }, status: 400, error: "The date of the change is not a valid date" },
     ],
   },
   {
@@ -481,8 +490,9 @@ const cases: SaveRouteCase[] = [
       expect(changes.pm_reservations.changed[0].after).toMatchObject({ id: reservation, state: "FORFEITED", deposit_outcome: "FORFEITED" });
       expect(await booked(app, changes)).toEqual({ HOLDING_DEPOSIT_FORFEIT: ["2070 200", "2080 -200"] });
     },
+    strangers: { [FOREIGN_ADMIN]: [404, "Reservation not found"] },
     refuses: [
-      { why: "a date that is not one", body: { occurredAt: "soon" }, status: 400, error: "date" },
+      { why: "a date that is not one", body: { occurredAt: "soon" }, status: 400, error: "The date of the change is not a valid date" },
       { why: "a reservation that does not exist", params: { reservationId: hexId(0x9fff) }, status: 404, error: "Reservation not found" },
     ],
   },
@@ -506,11 +516,12 @@ const cases: SaveRouteCase[] = [
       expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "DEBIT", amount: 50 });
       expect(await booked(app, changes)).toEqual({ PAYMENT: ["2070 150", "RENT_RECEIVABLE -150"], HOLDING_DEPOSIT_REFUND: ["2070 50", "Cash & Bank -50"] });
     },
+    strangers: { [FOREIGN_ADMIN]: [404, "Reservation not found"] },
     refuses: [
-      { why: "no lease", body: {}, status: 400, error: "lease" },
-      { why: "another Company's lease", body: { leaseId: LEASE.foreign }, status: 400, error: "lease" },
-      { why: "another person's lease", body: { leaseId: LEASE.let }, status: 400, error: "lease" },
-      { why: "another Company's account", body: { leaseId: LEASE.held, refundAccountId: CASH.foreign }, status: 400, error: "ccount" },
+      { why: "no lease", body: {}, status: 400, error: "Choose the lease the reservation becomes" },
+      { why: "another Company's lease", body: { leaseId: LEASE.foreign }, status: 400, error: "The lease was not found" },
+      { why: "another person's lease", body: { leaseId: LEASE.let }, status: 400, error: "The lease is for another unit; a reservation converts only into a lease on the unit it holds" },
+      { why: "another Company's account", body: { leaseId: LEASE.held, refundAccountId: CASH.foreign }, status: 400, error: "Cash & Bank Account not found" },
     ],
   },
   {
@@ -530,10 +541,11 @@ const cases: SaveRouteCase[] = [
       expect(token).toBeTruthy();
       expect(JSON.stringify([answer.body, changes])).not.toContain(token);
     },
+    strangers: { [FOREIGN_ADMIN]: [404, "Unit not found"] },
     refuses: [
-      { why: "no channel", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100 }, status: 400, error: "SMS or WHATSAPP" },
+      { why: "no channel", body: { personId: personOf(TENANT.free), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100 }, status: 400, error: "Choose how the link is sent: SMS or WHATSAPP" },
       { why: "another Company's unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
-      { why: "another Company's person", body: { personId: personOf(TENANT.foreign), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, channel: "SMS" }, status: 400, error: "not found" },
+      { why: "another Company's person", body: { personId: personOf(TENANT.foreign), holdFrom: "2027-02-01", holdUntil: "2027-02-10", depositMinor: 100, channel: "SMS" }, status: 400, error: "The prospective tenant was not found" },
     ],
   },
   {
@@ -545,8 +557,9 @@ const cases: SaveRouteCase[] = [
     writes: { pm_reservation_links: "~1" },
     audit: { action: "UPDATE", entity_type: "RESERVATION_LINK", entity_id: LINK, user_id: ADMIN.id },
     saved: ({ changes }) => expect(changes.pm_reservation_links.changed[0].after).toMatchObject({ id: LINK, revoked_reason: "Sent by mistake" }),
+    strangers: { [FOREIGN_ADMIN]: [404, "Link not found"] },
     refuses: [
-      { why: "no reason", body: {}, status: 400, error: "reason" },
+      { why: "no reason", body: {}, status: 400, error: "Give the reason the link is withdrawn" },
       { why: "a link that does not exist", params: { linkId: hexId(0x9fff) }, status: 404, error: "Link not found" },
     ],
   },
@@ -556,8 +569,8 @@ proveSaveRoutes({
   name: "leases",
   group: /^\w+ \/api\/v1\/(admin|manager)\/((leases|lease-tenants|rent-schedules|reservations)(\/|$)|units\/:unitId\/(leases|reservations)(\/|$)|persons\/:personId\/owner-login$)/,
   mounts: {
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404 }] },
-    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404 }, { who: "a manager of another Building", actor: OTHER_MANAGER, status: 403 }] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Lease not found" }] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Lease not found" }, { who: "a manager of another Building", actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }] },
   },
   seed,
   cases,

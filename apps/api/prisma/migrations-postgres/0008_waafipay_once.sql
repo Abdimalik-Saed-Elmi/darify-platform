@@ -2,7 +2,7 @@
 -- 0008_waafipay_once.sql
 --
 -- WAAFIPAY CHARGES AN INVOICE ONCE AND REVERSES A PAYMENT ONCE. Hand-written, not generated. Applied with the other
--- raw DDL by scripts/postgres-boot/apply-raw-ddl.js. (0007 belongs to another branch; the two touch no common table.)
+-- raw DDL by scripts/postgres-boot/apply-raw-ddl.js.
 --
 -- one_waafi_attempt_per_invoice: at most one attempt in flight (PENDING or PROCESSING) per Invoice. Creating the
 -- attempt is the claim: the second of two requests is refused before WaafiPay is called. MongoDB has the same index by
