@@ -61,7 +61,7 @@ import { FakePrisma } from "@/test-support/fake-prisma";
 import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
 import { auditRowForResponse } from "@/lib/audit-redaction";
 
-/** The recording was made before audit images hid their secrets: the same rule is applied to its audit rows, and to nothing else. */
+/** The recording predates the audit redaction rule: the same rule is applied to its audit rows, and to nothing else. */
 const withHiddenSecrets = (rows: unknown) => {
   const recorded = rows as { auditLogs: object[] };
   return { ...recorded, auditLogs: recorded.auditLogs.map((row) => auditRowForResponse(row)) };

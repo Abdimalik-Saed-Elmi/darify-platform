@@ -31,7 +31,7 @@ import { createAuditLogger } from "./audit-logger";
 import { REDACTED_SECRET, SECRET_COLUMNS, auditRowForResponse, redactSecrets } from "./audit-redaction";
 import { REDACTED } from "./process-fault";
 
-/** A whole User row, as the handlers pass it. */
+/** A record with nested settings. */
 const user = () => ({
   id: "u1",
   name: "Hodan",
@@ -46,8 +46,8 @@ const CLEAN = {
   createdAt: new Date("2026-01-02T03:04:05.000Z"),
   company: { id: "c1", smsSettings: [{ username: "x", apiPasswordEncrypted: REDACTED_SECRET }] },
 };
-/** A row written before this change. */
-const oldRow = () => ({
+/** A row holding credential fields. */
+const rowWithSecrets = () => ({
   id: "64b000000000000000000001",
   action: "DELETE",
   oldData: user(),
@@ -58,9 +58,9 @@ const oldRow = () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   create.mockResolvedValue({ id: "a1" });
-  findMany.mockResolvedValue([oldRow()]);
-  findUnique.mockResolvedValue(oldRow());
-  update.mockResolvedValue(oldRow());
+  findMany.mockResolvedValue([rowWithSecrets()]);
+  findUnique.mockResolvedValue(rowWithSecrets());
+  update.mockResolvedValue(rowWithSecrets());
 });
 
 describe("redactSecrets", () => {
@@ -142,7 +142,7 @@ describe("writing", () => {
   });
 });
 
-describe("reading a row written before this change", () => {
+describe("reading a row that holds credential fields", () => {
   const id = "64b000000000000000000001";
   const answer = async (handler: (req: never, res: never) => Promise<unknown>) => {
     const res = { statusCode: 0, body: undefined as unknown, status(c: number) { this.statusCode = c; return this; }, json(b: unknown) { this.body = b; return this; } };
@@ -162,12 +162,12 @@ describe("reading a row written before this change", () => {
     expect(res.statusCode).toBe(200);
     expect(JSON.stringify(res.body)).not.toContain(HASH);
     const data = (res.body as { data: unknown }).data;
-    expect(Array.isArray(data) ? data[0] : data).toEqual({ ...oldRow(), oldData: CLEAN, metadata: { apiKey: REDACTED_SECRET, note: "kept" } });
+    expect(Array.isArray(data) ? data[0] : data).toEqual({ ...rowWithSecrets(), oldData: CLEAN, metadata: { apiKey: REDACTED_SECRET, note: "kept" } });
   });
 
   it("auditRowForResponse does not change the row it is given", () => {
-    const row = oldRow();
+    const row = rowWithSecrets();
     auditRowForResponse(row);
-    expect(row).toEqual(oldRow());
+    expect(row).toEqual(rowWithSecrets());
   });
 });

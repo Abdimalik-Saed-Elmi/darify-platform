@@ -1,9 +1,9 @@
 /**
  * Secret values never enter or leave the audit log.
  *
- * The audit images (`oldData`, `newData`) and `metadata` often hold a whole record as it was read. The value of
- * a secret field is replaced by `<redacted>`, by NAME, at any depth, when a row is written (audit-log-writer.ts, audit-logger.ts) and again when
- * a row is returned, because rows written earlier stay as they are.
+ * In the audit images (`oldData`, `newData`) and `metadata`, the value of a secret field is replaced by `<redacted>`, by
+ * NAME, at any depth. One rule for both directions: when a row is written (audit-log-writer.ts, audit-logger.ts) and when
+ * it is returned.
  *
  * The name stays, as in process-fault.ts, so a reader sees that something was there; an empty value stays empty.
  * Names are matched exactly, so a fact ABOUT a secret (`apiPasswordSet: true`, `updatedFields: ["password"]`) is kept.
