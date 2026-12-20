@@ -163,6 +163,9 @@ const IS_MONGO_SUITE = (f) => norm(f).endsWith(".mongo.test.ts");
  */
 const IS_POSTGRES_SUITE = (f) => norm(f).endsWith(".postgres.test.ts");
 const POSTGRES_SUITES = {
+  // Phase 5: the data import, end to end. It makes and drops its own databases (p202_import_*) beside this one, and
+  // reads TIER2_INDEX_TEST_URL for its MongoDB.
+  "scripts/import/load.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/books/ledger-totals.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #146: the unit-type rulings on real rows. The same scratch database as ticket 94 (CI's gate job sets the
   // variable); the file makes and drops its own schema in it.
