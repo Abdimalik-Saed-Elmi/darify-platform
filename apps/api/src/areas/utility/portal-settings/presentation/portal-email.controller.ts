@@ -5,7 +5,7 @@ import { CREDENTIAL_CIPHER, EMAIL_PROVIDER, type CredentialCipherPort, type Emai
 import { emailFieldsSent, publicEmailPayload } from "@/areas/platform/company-settings/domain/company-settings";
 import { emailSettingsPutSchema, emailSettingsTestSchema } from "@/validation/admin/setting/EmailSettingsValidation";
 import { PORTAL_EMAIL, PORTAL_PROVIDERS, type PortalEmailPort, type PortalEmailRow, type PortalEmailUpdate, type PortalProvidersPort } from "../application/portal-settings";
-import { integrationMeta } from "../domain/portal-settings";
+import { integrationMeta, needsOwnSettings, ownSettingsFirst } from "../domain/portal-settings";
 import { NO_REVERT, integrationOrRespond } from "./portal-request";
 import { PORTAL_EMAIL_ROUTE, PORTAL_EMAIL_TEST_ROUTE } from "./portal-settings.routes";
 
@@ -117,7 +117,10 @@ export class PortalEmailController {
     }
   }
 
-  /** POST /settings/email/test. Sent from the STORED address; a key sent is used only with a `fromEmail`. */
+  /**
+   * POST /settings/email/test. Sent from the STORED address; a key sent is used only with a `fromEmail`. An outside provider
+   * with no row of its own is refused before the provider is called.
+   */
   @Post(PORTAL_EMAIL_TEST_ROUTE)
   async sendTest(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {
@@ -131,6 +134,10 @@ export class PortalEmailController {
       }
 
       const own = await this.settings.find(of.utilityCompanyId);
+      if (needsOwnSettings(of, own)) {
+        res.status(400).json({ success: false, error: ownSettingsFirst("e-mail") });
+        return;
+      }
       const company = await this.settings.ofCompany(of.parentCompanyId);
       const body = parsed.data;
       const sender = this.senderFrom(own ?? company, body.fromEmail ? body.apiKey : undefined);

@@ -26,6 +26,9 @@ import jwt from "jsonwebtoken";
  * THE UTILITY MOUNT IS RATE-LIMITED (100 requests a window and address); /admin/settings/ is not. Each arm's utility
  * scenarios stay below it, and the last block runs each arm into it.
  *
+ * SOME SCENARIOS ANSWER DIFFERENTLY ON PURPOSE since a portal test message uses the provider's own settings: CHANGED names each
+ * one with its answer, and the recording stays as Express wrote it.
+ *
  * NO PROVIDER IS CALLED (scripts/p2/fake-providers) and SECRETS ARE MASKED BY RULE, though every one of them is made up.
  */
 type Fakes = {
@@ -484,6 +487,26 @@ const answerOf = (a: RawAnswer) => {
 const recordOf = (r: Run) => ({ request: r.request, answer: answerOf(r.answer), rows: maskSecrets(plain(r.delta)), sent: r.sent });
 type Recorded = { name: string } & ReturnType<typeof recordOf>;
 
+/**
+ * THE SCENARIOS THAT DIFFER FROM THE RECORDING ON PURPOSE: a portal test message uses the provider's own settings, the property
+ * company's only for its own service, and a webhook token is answered from the provider's own row only. `answer` replaces the recorded status and
+ * body whole; `data` replaces the named fields of the recorded body's data. The rows and the messages sent are still the
+ * recording's. An entry that names no scenario, or whose answer is the recorded one again, fails.
+ */
+const OWN_SMS_FIRST = { status: 400, body: { success: false, error: "Set up your own SMS settings first" } };
+const NO_TOKEN_IN_ADDRESS = { dlrWebhookUrlHint: "https://api.settings-b.test/api/v1/webhooks/hormuud/dlr?token=<set_secret_in_portal>" };
+const CHANGED: Record<string, { answer: { status: number; body: unknown } } | { data: Row }> = {
+  "utility sms test 200, the Company's credentials": { answer: OWN_SMS_FIRST },
+  "utility sms test 400, no credentials anywhere": { answer: OWN_SMS_FIRST },
+  "utility sms send-test 400, no credentials anywhere": { answer: OWN_SMS_FIRST },
+  "utility sms get 200, the Company's": { data: NO_TOKEN_IN_ADDRESS },
+  "utility sms put 200, back to the Company's: the row is REMOVED": { data: NO_TOKEN_IN_ADDRESS },
+  "utility whatsapp get 200, the Company's": { data: { webhookVerifyToken: null } },
+  "utility whatsapp put 200, back to the Company's: the row is REMOVED": { data: { webhookVerifyToken: null } },
+};
+/** The headers computed from the body bytes: a changed answer's body is not the recorded one, so these are not compared. */
+const headersBut = (headers: RawAnswer["headers"]) => headers.filter(([name]) => !/^(content-length|etag)$/i.test(name));
+
 /** Every route that left Express, with one scenario that answered 200 there: after the move the legacy app answers its 404. */
 const MOVED: Record<string, string> = {
   [`get ${S}/notifications`]: "notifications get 200, allowed Origin",
@@ -544,16 +567,31 @@ describe("#233: every settings route of slice 8 through the gateway answers its 
     }
   });
 
-  it.skipIf(RECORD)("every scenario: the gateway's answer, the rows it wrote and what it sent equal the recording", () => {
+  it.skipIf(RECORD)("every scenario not in CHANGED: the gateway's answer, the rows it wrote and what it sent equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
-    for (let i = 0; i < SCENARIOS.length; i++) expect({ name: SCENARIOS[i].name, ...recordOf(gatewayAnswers[i]) }).toEqual(recording.scenarios[i]);
+    for (let i = 0; i < SCENARIOS.length; i++) if (!CHANGED[SCENARIOS[i].name]) expect({ name: SCENARIOS[i].name, ...recordOf(gatewayAnswers[i]) }).toEqual(recording.scenarios[i]);
+  });
+
+  it.skipIf(RECORD)("every scenario in CHANGED: differs from the recording in exactly the way it names", () => {
+    const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
+    for (const [name, change] of Object.entries(CHANGED)) {
+      const was = recording.scenarios[at(name)];
+      const got = recordOf(gatewayAnswers[at(name)]);
+      const wasBody = JSON.parse(was.answer.body) as { data: Row };
+      const expected = "answer" in change ? change.answer : { status: was.answer.status, body: { ...wasBody, data: { ...wasBody.data, ...change.data } } };
+      expect({ status: got.answer.status, body: JSON.parse(got.answer.body) }, name).toEqual(expected);
+      expect(expected, `${name}: no longer differs from the recording`).not.toEqual({ status: was.answer.status, body: wasBody });
+      expect(headersBut(got.answer.headers), name).toEqual(headersBut(was.answer.headers));
+      expect({ rows: got.rows, sent: got.sent }, name).toEqual({ rows: was.rows, sent: was.sent });
+    }
   });
 
   it("every scenario answers the status it is named for, and a refusal writes nothing unless its name says so", () => {
     for (const s of SCENARIOS) {
       const named = s.name.match(/ (\d{3}),/)?.[1] ?? s.name.match(/ (\d{3})$/)?.[1];
-      if (named) expect(status(s.name), s.name).toBe(Number(named));
+      const changed = CHANGED[s.name];
+      if (named) expect(status(s.name), s.name).toBe(changed && "answer" in changed ? changed.answer.status : Number(named));
       const reads = s.method === "GET" && !/makes|added/.test(s.name);
       if (reads || (status(s.name) >= 400 && !/AFTER|the row made/.test(s.name) && !/connect 400/.test(s.name))) expect(wrote(s.name), s.name).toEqual({});
     }
@@ -632,7 +670,9 @@ describe("#233: every settings route of slice 8 through the gateway answers its 
 describe("#233: the routes left Express - nothing is live twice", () => {
   it.skipIf(RECORD)("the legacy app alone answers its 404 to every moved route; the gateway's router holds the Nest routes", () => {
     for (const [route, name] of Object.entries(MOVED)) {
-      expect(status(name), name).toBeLessThan(300);
+      const changed = CHANGED[name];
+      if (changed && "answer" in changed) expect(status(name), name).toBe(changed.answer.status);
+      else expect(status(name), name).toBeLessThan(300);
       // The portal's guards stay on the legacy mount for the bills, so a moved route there is refused or not found, never served.
       expect(legacyAnswers[at(name)].answer.status, route).toBe(404);
       expect(JSON.parse(legacyAnswers[at(name)].answer.body.toString("utf8")).error, route).toBe("Route not found");

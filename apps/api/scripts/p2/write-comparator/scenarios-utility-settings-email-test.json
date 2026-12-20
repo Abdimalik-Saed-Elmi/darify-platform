@@ -168,10 +168,10 @@
           }
         }
       ],
-      "why": "a provider with no row of its own sends with the Company's, and no row is stamped",
+      "why": "the Company's own service with no row of its own sends with the Company's, and no row is stamped",
       "requests": [
         {
-          "actor": "portalBare",
+          "actor": "portalPlain",
           "method": "POST",
           "path": "/api/v1/utility/settings/email/test",
           "body": {
