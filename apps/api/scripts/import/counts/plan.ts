@@ -32,6 +32,7 @@ export interface KindText {
 export const KINDS = {
   collection: { title: "Collections the import does not know", unit: "collections" },
   field: { title: "Fields the import does not know", unit: "fields" },
+  missing: { title: "Collections that are copied and are not there", unit: "collections" },
   closed: { title: "Rows in tables that must be empty", unit: "rows" },
   required: { title: "Required values that are empty", unit: "rows" },
   requiredDefault: {
@@ -49,6 +50,10 @@ export const KINDS = {
   owners: { title: "Units with more than one active owner", unit: "units" },
   reversal: { title: "Journal entries reversed more than once", unit: "entries" },
   reference: { title: "Links to a record that is not there", unit: "rows" },
+  ambiguous: {
+    title: "Links that may name one of several tables and are in none (cannot tell which table)",
+    unit: "rows",
+  },
   listMember: { title: "List items naming a record that is not there", unit: "list items" },
   listRepeat: { title: "The same item twice in one list", unit: "rows" },
   unknownKind: { title: "Links whose kind the import does not know", unit: "rows" },
@@ -61,6 +66,16 @@ export const KINDS = {
   carried: {
     title: "Messages whose link has a free-text kind (carried as it is)",
     unit: "rows",
+    forTheRecord: true,
+  },
+  notAnId: {
+    title: "Audit entries holding a word where others hold an id (carried as it is)",
+    unit: "rows",
+    forTheRecord: true,
+  },
+  knownMissing: {
+    title: "Collections named on the command line as not there",
+    unit: "collections",
     forTheRecord: true,
   },
   knownField: {
@@ -96,13 +111,17 @@ export type Job =
       unknown: { count: Count; rows: Doc[] };
     }
   | { do: "fields"; count: Count; collection: string; known: string[]; rows: Doc[] }
-  | { do: "collections"; count: Count; known: string[] };
+  | { do: "collections"; count: Count; known: string[] }
+  /** Which of these collections does the source not have? */
+  | { do: "missing"; count: Count; collections: string[] };
 
 export interface Plan {
   jobs: Job[];
   counts: Count[];
   /** The collections the import copies from the source. */
   collections: string[];
+  /** Every field, model and table name of the schemas: what an unknown name may be shown as. */
+  schemaNames: { fields: ReadonlySet<string>; collections: ReadonlySet<string> };
   /** What no count here covers, and why. */
   leftOut: { what: string; why: string }[];
 }
@@ -116,6 +135,8 @@ export interface PlanInput {
   ddl: Ddl;
   /** `Model.field` names the person running this says are handled; counted, never a decision. */
   knownFields?: readonly string[];
+  /** Copied collections the person running this says are rightly not there. */
+  knownMissing?: readonly string[];
 }
 
 /** An index entry over 2,704 bytes is refused; the rest is room for the other columns and headers. */
@@ -133,7 +154,7 @@ const DELETED_FOR_GOOD: readonly string[] = [
   "User",
   "Company",
 ];
-/** History columns with no foreign key. "Who did it" columns are added by `isHistory`. */
+/** History columns with no foreign key. "Who did it" columns are added by `kindOfLink`. */
 const HISTORY: readonly string[] = [
   "AuditLog.entityId",
   "AuditLog.userId",
@@ -208,15 +229,23 @@ const modelsOf = (target: SiblingTarget): string[] =>
     (t) => ![ID_INSIDE, NO_ROW, NEVER_WRITTEN].includes(t),
   );
 
-/** "Who did it": a column without a foreign key that names the user who acted. */
-export function isHistory(column: string, targets: readonly string[]): boolean {
-  if (!targets.some((t) => DELETED_FOR_GOOD.includes(t))) return false;
-  return HISTORY.includes(column) || (targets[0] === "User" && /By(User)?Id$/.test(column));
+/** What it means when an id in this column is in none of the tables it may name. */
+export function kindOfLink(column: string, targets: readonly string[]): Kind {
+  const deletable = targets.filter((t) => DELETED_FOR_GOOD.includes(t));
+  // A row that is never deleted may be the one that is gone, and nothing says which it was.
+  if (targets.length > 1 && deletable.length < targets.length) return "ambiguous";
+  if (!deletable.length) return "reference";
+  // Only the audit log outlives its company; any other row needs the company it belongs to.
+  if (targets.includes("Company") && column !== "AuditLog.entityId") return "reference";
+  // "Who did it": a column without a foreign key that names the user who acted.
+  const whoDidIt = targets[0] === "User" && /By(User)?Id$/.test(column);
+  return HISTORY.includes(column) || whoDidIt ? "history" : "reference";
 }
 
 export function buildPlan(input: PlanInput): Plan {
   const { declaration: d, postgres, prepared, live, enums, ddl } = input;
   const handled = input.knownFields ?? [];
+  const knownMissing = input.knownMissing ?? [];
   const jobs: Job[] = [];
   const leftOut: Plan["leftOut"] = [...ELSEWHERE];
 
@@ -227,6 +256,13 @@ export function buildPlan(input: PlanInput): Plan {
     kind,
     collection: collectionOf(model),
     label,
+  });
+
+  const whole = (kind: Kind): Count => ({
+    id: `${kind}:all`,
+    kind,
+    collection: "",
+    label: "the whole database",
   });
 
   // ---- which source field each PostgreSQL column of a copied table comes from ---------------------
@@ -529,14 +565,33 @@ export function buildPlan(input: PlanInput): Plan {
   const toId = (models: readonly string[]) =>
     models.map((m): [string, string] => [collectionOf(m), "_id"]);
 
+  /** The source has no such field, so there is nothing to count; the report says so. */
+  const notInSource = (label: string, target: string) => {
+    const why =
+      label in d.derived
+        ? "taken from the parent row, whose own link is counted"
+        : label in d.filled
+          ? "the source has no such field; a script fills it before the load"
+          : "the source has no such field; it starts empty or with its standard value";
+    leftOut.push({ what: `${label} -> ${target}`, why });
+  };
   for (const key of ddl.foreignKeys) {
     if (!isCopied(key.table)) continue;
     const label = declaredName(key.table, key.columns[0]);
-    const column = byColumn.get(label);
-    // Not in the source: filled by a script or taken from the parent row, whose own link is counted.
-    // Two columns together: the second is taken from the parent row, so the pair always agrees.
-    if (!column || key.columns.length > 1) continue;
     const target = tables.get(key.target)!.name;
+    if (key.columns.length > 1) {
+      const pair = key.columns.map((c) => declaredName(key.table, c).split(".")[1]).join("+");
+      leftOut.push({
+        what: `${label.split(".")[0]}.${pair} -> ${target}`,
+        why: "two columns that must agree; the second is taken from the parent row, so they do",
+      });
+      continue;
+    }
+    const column = byColumn.get(label);
+    if (!column) {
+      notInSource(label, target);
+      continue;
+    }
     const targetField = declaredName(key.target, key.targetColumns[0]).split(".")[1];
     const to: [string, string][] = [
       [collectionOf(target), targetField === "id" ? "_id" : targetField],
@@ -550,24 +605,57 @@ export function buildPlan(input: PlanInput): Plan {
   }
   for (const [target, columns] of Object.entries(d.idsByTarget))
     for (const label of columns) {
+      if (!d.tables.live.includes(label.split(".")[0])) continue;
       const column = byColumn.get(label);
-      if (!column) continue;
-      const kind = isHistory(label, [target]) ? "history" : "reference";
+      if (!column) {
+        notInSource(label, target);
+        continue;
+      }
       jobs.push({
         do: "query",
-        count: count(kind, column.model, `${label} -> ${target}`),
+        count: count(kindOfLink(label, [target]), column.model, `${label} -> ${target}`),
         collection: collectionOf(column.model),
         ...link(column, toId([target])),
       });
     }
 
   for (const [label, { by, to, unknownIsCarried }] of Object.entries(d.idsBySibling)) {
-    const column = byColumn.get(label);
-    if (!column) continue;
+    if (!d.tables.live.includes(label.split(".")[0])) continue;
+    const column = byColumn.get(label)!;
     const sibling = byColumn.get(`${column.model}.${by}`)!;
     const is = (value: string): Expr => ({ $eq: [sibling.path, value] });
     const named = (value: string) => `${label} where ${by} is ${value}`;
     const known = Object.keys(to);
+    for (const [special, why] of [
+      [NO_ROW, "names no row; carried as it is"],
+      [ID_INSIDE, "text with an id inside it; the load translates it"],
+    ]) {
+      const values = known.filter((value) => to[value] === special);
+      if (values.length) leftOut.push({ what: named(values.join(" or ")), why });
+    }
+    // The audit log also holds words here ("unknown"); those are carried as they are, and counted.
+    const holdsWords = label === "AuditLog.entityId";
+    if (holdsWords) {
+      const aWord = where({
+        $and: [
+          present(column.path),
+          { $in: [sibling.path, known.filter((value) => modelsOf(to[value]).length)] },
+          {
+            $eq: [
+              { $convert: { input: column.path, to: "objectId", onError: null, onNull: null } },
+              null,
+            ],
+          },
+        ],
+      });
+      jobs.push({
+        do: "query",
+        count: count("notAnId", column.model, label),
+        collection: collectionOf(column.model),
+        pipeline: [aWord, { $count: "n" }],
+        rows: [aWord, JUST_ID],
+      });
+    }
     jobs.push({
       do: "sibling",
       collection: collectionOf(column.model),
@@ -577,13 +665,14 @@ export function buildPlan(input: PlanInput): Plan {
         .filter(([, target]) => modelsOf(target).length)
         .map(([value, target]) => {
           const models = modelsOf(target);
-          const kind = isHistory(label, models) ? "history" : "reference";
-          // The audit log also holds words here ("unknown"); those are carried as they are.
-          const onlyIds = label === "AuditLog.entityId";
           return {
             value,
-            count: count(kind, column.model, `${named(value)} -> ${models.join(" or ")}`),
-            ...link(column, toId(models), [is(value)], onlyIds),
+            count: count(
+              kindOfLink(label, models),
+              column.model,
+              `${named(value)} -> ${models.join(" or ")}`,
+            ),
+            ...link(column, toId(models), [is(value)], holdsWords),
           };
         }),
       never: known
@@ -686,19 +775,31 @@ export function buildPlan(input: PlanInput): Plan {
     });
   jobs.push({
     do: "collections",
-    count: {
-      id: "collection:all",
-      kind: "collection",
-      collection: "",
-      label: "the whole database",
-    },
+    count: whole("collection"),
     known: [...postgres.models.keys()].map(collectionOf),
   });
+  const copied = d.tables.live.map(collectionOf);
+  jobs.push({
+    do: "missing",
+    count: whole("missing"),
+    collections: copied.filter((c) => !knownMissing.includes(c)),
+  });
+  if (knownMissing.length)
+    jobs.push({ do: "missing", count: whole("knownMissing"), collections: [...knownMissing] });
 
+  const schemaModels = [postgres, prepared].flatMap((schema) => [...schema.models.values()]);
   return {
     jobs,
     counts: jobs.flatMap(countsOf),
-    collections: d.tables.live.map(collectionOf),
+    collections: copied,
+    schemaNames: {
+      fields: new Set([
+        ...schemaModels.flatMap((m) => m.fields.map((f) => f.name)),
+        ...Object.values(live.models).flatMap((fields) => Object.keys(fields)),
+        ...handled.map((h) => h.split(".")[1]),
+      ]),
+      collections: new Set(schemaModels.flatMap((m) => [m.name, m.collection])),
+    },
     leftOut,
   };
 }

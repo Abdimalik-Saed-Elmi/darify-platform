@@ -38,9 +38,15 @@ export function planInput(): PlanInput {
   };
 }
 
-export function sourcePlan(knownFields: readonly string[]): { plan: Plan; schemaSha: string } {
+export function sourcePlan(
+  knownFields: readonly string[] = [],
+  knownMissing: readonly string[] = [],
+): { plan: Plan; schemaSha: string } {
   const input = planInput();
   if (knownFields.some((f) => !input.declaration.tables.live.includes(f.split(".")[0])))
     throw new CannotStart("--known-field does not name a collection that is copied");
-  return { plan: buildPlan({ ...input, knownFields }), schemaSha: input.live.sourceSha };
+  const plan = buildPlan({ ...input, knownFields, knownMissing });
+  if (knownMissing.some((name) => !plan.collections.includes(name)))
+    throw new CannotStart("--known-missing does not name a collection that is copied");
+  return { plan, schemaSha: input.live.sourceSha };
 }

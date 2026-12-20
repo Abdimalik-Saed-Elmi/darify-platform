@@ -3,7 +3,7 @@ import path from "path";
 import { describe, expect, it } from "vitest";
 import { condition, conditions, readDdl } from "./counts/ddl";
 import { planInput, sourcePlan } from "./counts/input";
-import { KINDS, buildPlan } from "./counts/plan";
+import { KINDS, buildPlan, kindOfLink, type Plan } from "./counts/plan";
 import { WriteRefused, assertReadOnly } from "./counts/read-only";
 import { readable } from "./counts/report";
 import { exitCodeOf, type Report, type Result } from "./counts/run";
@@ -12,11 +12,30 @@ const input = planInput();
 const { plan } = sourcePlan([]);
 const ids = plan.counts.map((c) => c.id);
 
+/** Every check, one line per kind and model, so that a check that goes missing shows in a diff. */
+function checkLines({ counts }: Plan): string[] {
+  const lines = new Map<string, string[]>();
+  for (const { kind, label } of counts) {
+    const [, model, rest] = /^(\w+)\.(.+)$/.exec(label) ?? ["", label, "(all)"];
+    const key = `${kind} | ${model}`;
+    lines.set(key, [...(lines.get(key) ?? []), rest]);
+  }
+  return [...lines].map(([key, rest]) => `${key} | ${rest.sort().join("; ")}`).sort();
+}
+
 describe("the plan of counts", () => {
+  it("is exactly the list in checks.txt", () => {
+    // A wanted change: run this once with IMPORT_WRITE_CHECKS=1 and read the diff.
+    const file = path.join(__dirname, "counts", "checks.txt");
+    if (process.env.IMPORT_WRITE_CHECKS) fs.writeFileSync(file, `${checkLines(plan).join("\n")}\n`);
+    const listed = fs.readFileSync(file, "utf8").trim().split(/\r?\n/);
+    expect(checkLines(plan)).toEqual(listed);
+  });
+
   it("asks each question once, and has at least one of every kind", () => {
     expect(new Set(ids).size).toBe(ids.length);
     const kinds = new Set<string>(plan.counts.map((c) => c.kind));
-    expect(Object.keys(KINDS).filter((k) => !kinds.has(k))).toEqual(["knownField"]);
+    expect(Object.keys(KINDS).filter((k) => !kinds.has(k))).toEqual(["knownMissing", "knownField"]);
   });
 
   it("covers every copied unique index and required column of the migrations", () => {
@@ -55,9 +74,40 @@ describe("the plan of counts", () => {
   });
 
   it("leaves nothing out without saying so", () => {
-    expect(plan.leftOut.map((l) => l.what)).toEqual([
-      "Rent invoices of one lease that bill the same days",
-    ]);
+    const out = plan.leftOut.map((l) => l.what);
+    expect(out).toContain("Rent invoices of one lease that bill the same days");
+    expect(out).toContain("AuditLog.entityId where entityType is PROCESS or SYSTEM_FEE");
+    const { ddl, declaration, postgres } = input;
+    const table = new Map([...postgres.models.values()].map((m) => [m.collection, m]));
+    const said = [...out, ...plan.counts.map((c) => c.label)];
+    const silent = ddl.foreignKeys
+      .filter((k) => declaration.tables.live.includes(table.get(k.table)!.name))
+      .map((k) => {
+        const model = table.get(k.table)!;
+        const field = (column: string) =>
+          model.fields.find((f) => f.attributes.includes(`@map("${column}")`) || f.name === column)!
+            .name;
+        return `${model.name}.${k.columns.map(field).join("+")} -> ${table.get(k.target)!.name}`;
+      })
+      .filter((link) => !said.includes(link));
+    expect(silent).toEqual([]);
+  });
+
+  it.each([
+    ["JournalEntry.sourceId", ["Invoice"], "history"],
+    ["JournalEntry.sourceId", ["Lease"], "reference"],
+    // The company of a row that is not the audit log must be there.
+    ["JournalEntry.sourceId", ["Company"], "reference"],
+    ["AuditLog.entityId", ["Company"], "history"],
+    ["AuditLog.companyId", ["Company"], "reference"],
+    ["AuditLog.entityId", ["Ownership", "User"], "ambiguous"],
+    ["AuditLog.entityId", ["Invoice", "OwnerInvoice"], "ambiguous"],
+    ["AuditLog.entityId", ["FinancialPayment", "OwnerInvoicePayment"], "ambiguous"],
+    ["AuditLog.entityId", ["Invoice", "Expense"], "history"],
+    ["Expense.cancelledById", ["User"], "history"],
+    ["JournalLine.ownerId", ["User"], "reference"],
+  ])("judges a lost id of %s in %j as %s", (column, targets, kind) => {
+    expect(kindOfLink(column, targets)).toBe(kind);
   });
 
   it("stops on a column type it has no check for", () => {
@@ -102,6 +152,10 @@ describe("the read-only guard", () => {
   it.each([
     { find: "Unit", filter: { $where: "sleep(1)" } },
     { find: "Unit", filter: { $expr: { $function: { body: "", args: [], lang: "js" } } } },
+    {
+      aggregate: "Unit",
+      pipeline: [{ $group: { _id: null, a: { $accumulator: { init: "", lang: "js" } } } }],
+    },
     { aggregate: "Unit", pipeline: [{ $match: {} }, { $out: "Copy" }] },
     { aggregate: "Unit", pipeline: [{ $merge: "Copy" }] },
     {

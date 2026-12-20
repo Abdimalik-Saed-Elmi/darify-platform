@@ -11,6 +11,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
+import net from "net";
 import { MongoClient, ObjectId, type Db, type Document } from "mongodb";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { main } from "./count-source";
@@ -24,6 +25,7 @@ const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\/\?/.test(URL);
 const HEALTHY = "import_counts_healthy_test";
 const FAULTY = "import_counts_faulty_test";
 const OTHER = "import_counts_other_test";
+const PARTLY = "import_counts_partly_test";
 const uriOf = (database: string) => URL!.replace("/?", `/${database}?`);
 
 /** In every planted value that could be personal or secret; it must never be printed. */
@@ -140,11 +142,15 @@ function healthy(): Rows {
 /** The rows this count must find. */
 function fault(rows: Rows, count: Count, job: Job): Document[] {
   const label = count.id.slice(count.id.indexOf(":") + 1);
-  if (count.kind === "field") return [plant(rows, label, { leftOverField: SECRET })];
+  if (count.kind === "missing") return [];
+  if (count.kind === "field")
+    // The first name is in a schema, so it may be shown; the last could be a person's.
+    return [plant(rows, label, { tokenHash: SECRET, leftOverField: SECRET, [SECRET]: 1 })];
   if (count.kind === "closed")
     return [put(rows, collectionOf(label), { _id: new ObjectId(), name: SECRET })];
   if (count.kind === "collection") {
-    put(rows, "LeftOverTable", { _id: new ObjectId(), name: SECRET });
+    for (const strange of ["ReservationLink", SECRET])
+      put(rows, strange, { _id: new ObjectId(), name: SECRET });
     return [];
   }
 
@@ -194,6 +200,7 @@ function fault(rows: Rows, count: Count, job: Job): Document[] {
     }
     case "reference":
     case "history":
+    case "ambiguous":
     case "unexpected":
     case "unknownKind":
     case "carried": {
@@ -209,6 +216,8 @@ function fault(rows: Rows, count: Count, job: Job): Document[] {
         }),
       ];
     }
+    case "notAnId":
+      return [plant(rows, model, { [name]: SECRET, entityType: "LEASE" })];
     case "listMember":
       return [plant(rows, model, { [name]: [new ObjectId()] })];
     case "listRepeat": {
@@ -218,6 +227,76 @@ function fault(rows: Rows, count: Count, job: Job): Document[] {
     }
     default:
       throw new Error(`no fault is written for ${count.kind}`);
+  }
+}
+
+/**
+ * Counts that rightly find more than their own rows, because a fault planted in the same column, or in
+ * the column beside it that names the table, is a fault here too. Each number was worked out by hand.
+ */
+const ALSO_FOUND: Record<string, number> = {
+  // Two of its own, NaN, and (where the value is required) the two rows without one.
+  "rule:FinancialPayment.discountValue": 3,
+  "rule:Lease.discountAmount": 3,
+  "rule:PromoCode.discountValue": 5,
+  "rule:UnitFeeSettings.serviceFeeValue": 5,
+  // A wrong type in a column that must be empty is also a value in it.
+  "unexpected:Notification.relatedEntityId": 2,
+  "unexpected:NotificationDelivery.notificationId": 2,
+  // An id of the wrong type, with a NUL character (text only) or too long (if indexed) finds nothing.
+  "reference:SupplierPayment.cashAndBankTransactionId -> AccountTransaction": 3,
+  "history:JournalEntry.sourceId where sourceType is EXPENSE -> Expense": 4,
+  "reference:AccountTransaction.referenceId where referenceType is OPENING_BALANCE -> Account": 2,
+  "reference:OwnerLedgerTransaction.referenceId where referenceType is FINANCIAL_PAYMENT -> FinancialPayment": 2,
+  "reference:OutboundMessage.relatedId where relatedType is MAINTENANCE_REQUEST -> MaintenanceRequest": 3,
+  "reference:StockBatch.itemId where itemKind is SUPPLY -> InventoryItem": 2,
+  "reference:StockAdjustment.itemId where itemKind is SUPPLY -> InventoryItem": 2,
+  "reference:StockBatchDraw.itemId where itemKind is SUPPLY -> InventoryItem": 2,
+  "reference:StockBatchDraw.sourceId where sourceType is SUPPLY_USAGE -> InventoryUsage": 2,
+  "notAnId:AuditLog.entityId": 4,
+  // The same faults, and an empty one where it is required (two rows), in the column that names the kind.
+  "unknownKind:JournalEntry.sourceId by sourceType": 5,
+  "unknownKind:AccountTransaction.referenceId by referenceType": 4,
+  "unknownKind:OwnerLedgerTransaction.referenceId by referenceType": 3,
+  "carried:OutboundMessage.relatedId by relatedType": 3,
+  "unknownKind:StockBatch.itemId by itemKind": 4,
+  "unknownKind:StockAdjustment.itemId by itemKind": 4,
+  "unknownKind:StockBatchDraw.itemId by itemKind": 4,
+  "unknownKind:StockBatchDraw.sourceId by sourceType": 6,
+  "unknownKind:AuditLog.entityId by entityType": 6,
+};
+
+/** What `found` must be, when each fault is planted as `fault` plants it. */
+function expectedFound(count: Count): number {
+  if (count.id in ALSO_FOUND) return ALSO_FOUND[count.id];
+  const label = count.id.slice(count.id.indexOf(":") + 1);
+  switch (count.kind) {
+    case "missing":
+      return 0;
+    case "required":
+    case "requiredDefault":
+    case "number":
+    case "rule":
+    case "collection":
+      return 2;
+    case "field":
+      return 3;
+    case "enum": {
+      // The unknown kind planted beside an id is outside the same list.
+      const asKind = Object.entries(d.idsBySibling).filter(
+        ([column, { by }]) => `${column.split(".")[0]}.${by}` === label,
+      );
+      return 1 + asKind.length;
+    }
+    case "reference":
+    case "history": {
+      // So does the wrong type planted in the same column: it names no row.
+      const [, model, column] = /^(\w+)\.(\w+)/.exec(label)!;
+      const typed = plan.counts.some((c) => c.id === `type:${model}.${column}`);
+      return typed && !label.includes(" where ") ? 2 : 1;
+    }
+    default:
+      return 1;
   }
 }
 
@@ -254,7 +333,8 @@ describe.skipIf(!local)("the counts of the source data on a real mongod", () => 
     await write(FAULTY, rows);
   });
   afterAll(async () => {
-    for (const database of [HEALTHY, FAULTY, OTHER]) await client.db(database).dropDatabase();
+    for (const database of [HEALTHY, FAULTY, OTHER, PARTLY])
+      await client.db(database).dropDatabase();
     await client.close();
     fs.rmSync(out, { recursive: true, force: true });
   });
@@ -311,8 +391,11 @@ describe.skipIf(!local)("the counts of the source data on a real mongod", () => 
 
   it("finds the rows planted for every single count, and no healthy row", async () => {
     const found = new Map<string, Set<string>>();
+    const hidden = new Map<string, string[]>();
     const report = await run(FAULTY, {
       onId: (count, id) => found.set(count.id, (found.get(count.id) ?? new Set()).add(id)),
+      onHiddenName: (count, name) =>
+        hidden.set(count.id, [...(hidden.get(count.id) ?? []), name].sort()),
     });
     const lost = report.results.filter((r) => r.status === "COULD NOT RUN");
     expect(lost.map((r) => `${r.id} ${r.why}`)).toEqual([]);
@@ -324,11 +407,25 @@ describe.skipIf(!local)("the counts of the source data on a real mongod", () => 
       [...rows].filter((row) => healthyIds.has(row)).map((row) => `${id} ${row}`),
     );
     expect(wrong).toEqual([]);
-    expect(report.results.filter((r) => !r.found).map((r) => r.id)).toEqual([]);
+    const otherwise = report.results.filter((r) => r.found !== expectedFound(r));
+    expect(otherwise.map((r) => `${r.id} ${r.found} not ${expectedFound(r)}`)).toEqual([]);
 
     const byId = new Map(report.results.map((r) => [r.id, r]));
-    expect(byId.get("collection:all")!.names).toEqual({ LeftOverTable: 1 });
-    expect(byId.get("field:Unit")!.names).toEqual({ leftOverField: 1 });
+    // Only a name that a schema holds is in the report; the rest are handed over apart.
+    expect(byId.get("collection:all")).toMatchObject({
+      names: { ReservationLink: 0 },
+      namesNotShown: 1,
+    });
+    expect(hidden.get("collection:all")).toEqual([SECRET]);
+    expect(byId.get("field:Unit")).toMatchObject({ names: { tokenHash: 1 }, namesNotShown: 2 });
+    expect(hidden.get("field:Unit")).toEqual([SECRET, "leftOverField"]);
+    for (const id of [
+      "ambiguous:AuditLog.entityId where entityType is OWNERSHIP -> Ownership or User",
+      "ambiguous:AuditLog.entityId where entityType is INVOICE -> Invoice or OwnerInvoice",
+      "reference:JournalEntry.sourceId where sourceType is OPENING_BALANCES -> Company",
+    ])
+      expect(byId.get(id)).toMatchObject({ status: "NEEDS A DECISION", found: 1 });
+    expect(byId.get("notAnId:AuditLog.entityId")).toMatchObject({ status: "OK", found: 4 });
     // What is already ruled on is reported and is never something to decide.
     expect(byId.get("history:AuditLog.userId -> User")!.status).toBe("OK");
     expect(byId.get("reference:Unit.companyId -> Company")!.status).toBe("NEEDS A DECISION");
@@ -409,8 +506,15 @@ describe.skipIf(!local)("the counts of the source data on a real mongod", () => 
     const typed = await type("faulty", ["--ids"], uriOf(FAULTY));
     expect(typed.code).toBe(1);
     expect(typed.files).toEqual(["ids.ndjson", "report.json", "report.txt"]);
-    for (const hidden of [SECRET, "634555777", "127.0.0.1", "mongodb://"])
-      expect(typed.all.includes(hidden), hidden).toBe(false);
+    const report = ["report.json", "report.txt"].map((f) =>
+      fs.readFileSync(path.join(out, "faulty", f), "utf8"),
+    );
+    for (const text of [typed.printed, ...report])
+      for (const hidden of [SECRET, "634555777", "leftOverField", "127.0.0.1", "mongodb://"])
+        expect(text.includes(hidden), hidden).toBe(false);
+    expect(typed.printed).toContain(
+      "Unit: 3 fields: tokenHash (1 row), 2 names not shown here (--ids writes them down)",
+    );
     expect(typed.printed).not.toMatch(/[0-9a-f]{24}/);
     expect(typed.printed).toContain(`Database:    ${FAULTY}`);
     expect(typed.printed).toContain("RESULT: NEEDS A DECISION (exit code 1)");
@@ -418,10 +522,12 @@ describe.skipIf(!local)("the counts of the source data on a real mongod", () => 
       .readFileSync(path.join(out, "faulty", "ids.ndjson"), "utf8")
       .trim()
       .split("\n");
-    const strange = lines.filter(
-      (line) => !/^([0-9a-f]{24}|\(not an ObjectId\))$/.test(JSON.parse(line).id),
+    const rows = lines.map((line) => JSON.parse(line));
+    const strange = rows.filter(
+      (row) => !("name" in row) && !/^([0-9a-f]{24}|\(not an ObjectId\))$/.test(row.id),
     );
     expect(strange).toEqual([]);
+    expect(rows).toContainEqual({ count: "field:Unit", name: "leftOverField", rows: 1 });
     // Short enough to read: one line for what is fine, whatever the number of checks.
     expect(typed.printed).toContain("Rows in tables that must be empty (40 checks)");
   });
@@ -437,7 +543,110 @@ describe.skipIf(!local)("the counts of the source data on a real mongod", () => 
     const { plan: withField } = sourcePlan(["Unit.leftOverField"]);
     const byId = new Map((await run(FAULTY, {}, withField)).results.map((r) => [r.id, r]));
     expect(byId.get("knownField:Unit.leftOverField")).toMatchObject({ status: "OK", found: 1 });
-    expect(byId.get("field:Unit")).toMatchObject({ status: "OK", found: 0 });
+    expect(byId.get("field:Unit")).toMatchObject({ found: 2, names: { tokenHash: 1 } });
+  });
+
+  it("never reads a collection that is not there as a clean zero", async () => {
+    const gone = ["PosSaleCounter", "UtilityCompanyPdfSettings"];
+    const rows = healthy();
+    for (const collection of gone) rows.delete(collection);
+    await write(PARTLY, rows);
+
+    const report = await run(PARTLY);
+    expect(report.exitCode).toBe(1);
+    const asked = report.results.filter((r) => !gone.includes(r.collection));
+    expect(asked.filter((r) => r.status !== "OK")).toMatchObject([
+      {
+        id: "missing:all",
+        status: "NEEDS A DECISION",
+        found: 2,
+        names: { [gone[0]]: 0, [gone[1]]: 0 },
+      },
+    ]);
+    const notAsked = report.results.filter((r) => gone.includes(r.collection));
+    expect(notAsked.length).toBeGreaterThan(20);
+    expect(notAsked.filter((r) => r.status !== "NO COLLECTION" || r.found !== null)).toEqual([]);
+    expect(report.rowsRead[gone[0]]).toBeNull();
+
+    const half = await type("half", [`--known-missing=${gone[0]}`], uriOf(PARTLY));
+    expect(half.code).toBe(1);
+    expect(half.printed).toContain(`the whole database: 1 collection: ${gone[1]}`);
+    const both = await type(
+      "both",
+      gone.map((g) => `--known-missing=${g}`),
+      uriOf(PARTLY),
+    );
+    expect(both.code).toBe(0);
+    expect(both.printed).toContain(`the whole database: 2 collections: ${gone.join(", ")}`);
+    expect(both.printed).toContain(`Not asked, no such collection: ${notAsked.length}.`);
+    expect(both.printed).toMatch(/PosSaleCounter +no such collection/);
+  });
+
+  it("ends when the server goes silent, with what is left shown as not run", async () => {
+    let silent = false;
+    const sockets: net.Socket[] = [];
+    const { hostname, port } = new globalThis.URL(URL!.replace("mongodb:", "http:"));
+    const proxy = net.createServer((near) => {
+      const far = net.connect(Number(port), hostname);
+      sockets.push(near, far);
+      for (const [from, to] of [
+        [near, far],
+        [far, near],
+      ]) {
+        from.on("data", (data) => void (silent || to.write(data)));
+        from.on("error", () => undefined);
+        from.on("close", () => to.destroy());
+      }
+    });
+    await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+    try {
+      let asked = 0;
+      const through = (proxy.address() as net.AddressInfo).port;
+      const started = Date.now();
+      const report = await run(HEALTHY, {
+        uri: uriOf(HEALTHY).replace(`:${port}/`, `:${through}/`),
+        timeLimitMs: 3000,
+        graceMs: 500,
+        serverSelectionMs: 1000,
+        onSent: (name) => {
+          if (name === "aggregate") silent = ++asked > 10;
+        },
+      });
+      expect(Date.now() - started).toBeLessThan(30_000);
+      expect(report.exitCode).toBe(2);
+      expect(report.results.some((r) => r.status === "OK")).toBe(true);
+      const last = report.results[report.results.length - 1];
+      expect(last).toMatchObject({ status: "COULD NOT RUN", found: null });
+      expect(last.why).toMatch(/NoAnswerInTime|MongoNetwork/);
+    } finally {
+      sockets.forEach((socket) => socket.destroy());
+      proxy.close();
+    }
+  });
+
+  it("refuses a report folder it cannot use before it asks anything", async () => {
+    // Nothing listens there: an answer about the folder proves that the folder came first.
+    const nowhere = "mongodb://127.0.0.1:1/some";
+    const used = path.join(out, "used");
+    fs.mkdirSync(used);
+    fs.writeFileSync(path.join(used, "report.txt"), "earlier");
+    const inRepository = path.join(__dirname, "not-here", "report");
+    const linked = path.join(out, "linked");
+    fs.symlinkSync(__dirname, linked, "junction");
+    for (const [folder, why] of [
+      [used, "already holds a report"],
+      [path.join(used, "report.txt"), "cannot be used"],
+      [inRepository, "inside a code repository"],
+      [path.join(linked, "report"), "inside a code repository"],
+    ]) {
+      const typed = await type("folder", [`--out=${folder}`], nowhere);
+      expect(typed.code).toBe(2);
+      expect(typed.printed).toContain(why);
+    }
+    fs.unlinkSync(linked);
+    expect(fs.readFileSync(path.join(used, "report.txt"), "utf8")).toBe("earlier");
+    expect(fs.existsSync(path.dirname(inRepository))).toBe(false);
+    expect(fs.existsSync(path.join(__dirname, "report"))).toBe(false);
   });
 
   it.each([
@@ -460,7 +669,12 @@ describe.skipIf(!local)("the counts of the source data on a real mongod", () => 
   });
 
   it("exits 2 on an option it does not know, and does not repeat it", async () => {
-    for (const option of [uriOf(HEALTHY), "--write", "--known-field=Nothing.here"]) {
+    for (const option of [
+      uriOf(HEALTHY),
+      "--write",
+      "--known-field=Nothing.here",
+      "--known-missing=Nothing",
+    ]) {
       const typed = await type("option", [option], uriOf(HEALTHY));
       expect(typed.code).toBe(2);
       expect(typed.files).toEqual([]);

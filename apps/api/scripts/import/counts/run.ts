@@ -8,14 +8,17 @@ import type { Document } from "mongodb";
 import { KINDS, countsOf, FIELD_NAMES, type Count, type Job, type Plan } from "./plan";
 import { CannotStart, ReadOnlySource, errorName, type ReadOptions } from "./read-only";
 
-export type Status = "OK" | "NEEDS A DECISION" | "COULD NOT RUN";
+/** "NO COLLECTION": not asked, because the source has no such collection. It is not a zero. */
+export type Status = "OK" | "NEEDS A DECISION" | "COULD NOT RUN" | "NO COLLECTION";
 
 export interface Result extends Count {
   status: Status;
-  /** Null when the count could not run: never zero. */
+  /** Null when there is no answer: never zero. */
   found: number | null;
-  /** Names and how many rows, for what the import does not know. Never a value from a row. */
+  /** Names that the schemas hold too, and how many rows have each. */
   names?: Record<string, number>;
+  /** How many more names there are. One may itself be data, such as a person's name. */
+  namesNotShown?: number;
   /** Why it could not run. */
   why?: string;
   /** For a value that must be unique: does the source database already enforce it? */
@@ -34,7 +37,7 @@ export interface Report {
   readsFrom: string;
   login: string;
   schemaSha: string;
-  /** Rows read, per collection; null when its pass did not finish. */
+  /** Rows read, per collection; null when its pass did not finish or it is not there. */
   rowsRead: Record<string, number | null>;
   /** Collections the import copies that the source does not have. */
   notThere: string[];
@@ -48,15 +51,12 @@ export interface RunOptions extends ReadOptions {
   progress?: (line: string) => void;
   /** Called with the `_id` of each row behind a count that is not zero. */
   onId?: (count: Count, id: string) => void;
+  /** Called with each unknown name that is not in the report. It may be personal data. */
+  onHiddenName?: (count: Count, name: string, rows: number) => void;
 }
 
 /** After one of these nothing else will answer, so the rest is not tried one by one. */
-const NO_CONNECTION = /Network|ServerSelection|Topology|PoolCleared|NotConnected/;
-/** A name is shown only when it looks like a name in a program. */
-const shownName = (name: unknown) =>
-  typeof name === "string" && /^[A-Za-z_][A-Za-z_-]{0,59}\d{0,2}$/.test(name)
-    ? name
-    : "(name not shown)";
+const NO_CONNECTION = /Network|ServerSelection|Topology|PoolCleared|NotConnected|NoAnswerInTime/;
 
 export function exitCodeOf(results: readonly Result[]): 0 | 1 | 2 {
   if (results.some((r) => r.status === "COULD NOT RUN")) return 2;
@@ -166,6 +166,19 @@ async function run(
     return indexes.get(collection)!.includes([...key].sort().join());
   };
 
+  /** Sorts unknown names into those to show and those only to count. */
+  const nameSorter = (count: Count, safe: ReadonlySet<string>) => {
+    const sorted = { names: {} as Record<string, number>, namesNotShown: 0 };
+    const add = (name: string, rows: number) => {
+      if (safe.has(name)) sorted.names[name] = rows;
+      else {
+        sorted.namesNotShown += 1;
+        options.onHiddenName?.(count, name, rows);
+      }
+    };
+    return { sorted, add };
+  };
+
   const ask = async (job: Job): Promise<void> => {
     if (job.do === "scan") {
       rowsRead[job.collection] = null;
@@ -207,29 +220,38 @@ async function run(
         await listIds(count, job.collection, rows);
       }
     } else if (job.do === "fields") {
-      const names: Record<string, number> = {};
-      for (const { _id, n } of await all(job.collection, [
+      const { sorted, add } = nameSorter(job.count, plan.schemaNames.fields);
+      const unknown = aggregate(job.collection, [
         { $project: { names: FIELD_NAMES } },
         { $unwind: "$names" },
         { $group: { _id: "$names", n: { $sum: 1 } } },
         { $match: { _id: { $nin: job.known } } },
-        // A field name is unlimited; a run-away list is cut, and still counted as found.
-        { $limit: 1000 },
-      ]))
-        names[shownName(_id)] = (names[shownName(_id)] ?? 0) + n;
-      answer(job.count, Object.keys(names).length, { names });
+      ]);
+      for await (const { _id, n } of source.rows(unknown)) add(_id, n);
+      answer(job.count, Object.keys(sorted.names).length + sorted.namesNotShown, sorted);
       await listIds(job.count, job.collection, job.rows);
+    } else if (job.do === "missing") {
+      const gone = job.collections.filter((c) => !there.has(c));
+      answer(job.count, gone.length, { names: Object.fromEntries(gone.map((c) => [c, 0])) });
     } else {
       const strange = [...there].filter(
         ([name, type]) =>
           !name.startsWith("system.") && (type !== "collection" || !job.known.includes(name)),
       );
-      const names = Object.fromEntries(strange.map(([name]) => [shownName(name), 1]));
-      answer(job.count, strange.length, { names });
+      const { sorted, add } = nameSorter(job.count, plan.schemaNames.collections);
+      for (const [name] of strange) add(name, 0);
+      answer(job.count, strange.length, sorted);
     }
   };
 
+  const copied = new Set(plan.collections);
   for (const [i, job] of plan.jobs.entries()) {
+    if ("collection" in job && copied.has(job.collection) && !there.has(job.collection)) {
+      if (job.do === "scan") rowsRead[job.collection] = null;
+      for (const count of countsOf(job))
+        results.set(count.id, { ...count, status: "NO COLLECTION", found: null });
+      continue;
+    }
     if (job.do === "scan")
       progress(`reading ${job.collection} (${i + 1} of ${plan.jobs.length} steps)`);
     else if (i % 50 === 0) progress(`step ${i + 1} of ${plan.jobs.length}`);

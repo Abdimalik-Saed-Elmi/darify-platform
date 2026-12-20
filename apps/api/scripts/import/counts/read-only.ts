@@ -38,6 +38,28 @@ export class WriteRefused extends Error {
   }
 }
 
+/** The server did not answer even after its own time limit: the connection is dead. */
+export class NoAnswerInTime extends Error {
+  constructor() {
+    super("no answer within the time limit");
+    this.name = "NoAnswerInTime";
+  }
+}
+
+async function within<T>(ms: number, work: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new NoAnswerInTime()), ms);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+/** Closing is a courtesy: on a dead connection it is not waited for. */
+const CLOSE_MS = 5000;
+
 /** The run cannot begin. The message is ours, so it is safe to print. */
 export class CannotStart extends Error {}
 
@@ -83,6 +105,8 @@ export interface ReadOptions {
   /** The server stops a query that runs longer than this. */
   timeLimitMs: number;
   serverSelectionMs?: number;
+  /** How much longer than `timeLimitMs` this side waits before it gives the connection up. */
+  graceMs?: number;
   /** For tests: every command the driver really sends. */
   onSent?: (name: string, command: Document) => void;
 }
@@ -93,8 +117,16 @@ export class ReadOnlySource {
   readonly #client: MongoClient;
   readonly #db: Db;
   readonly #timeLimitMs: number;
+  readonly #waitMs: number;
 
-  private constructor(client: MongoClient, database: string, kind: string, timeLimitMs: number) {
+  private constructor(
+    client: MongoClient,
+    database: string,
+    kind: string,
+    timeLimitMs: number,
+    waitMs: number,
+  ) {
+    this.#waitMs = waitMs;
     this.#client = client;
     this.#db = client.db(database);
     this.#timeLimitMs = timeLimitMs;
@@ -107,6 +139,8 @@ export class ReadOnlySource {
     const database = /^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/.exec(uri)?.[1];
     if (!database)
       throw new CannotStart("the address is not a MongoDB address with a database name in it");
+    const selectionMs = options.serverSelectionMs ?? 20_000;
+    const waitMs = options.timeLimitMs + (options.graceMs ?? 30_000);
     let client: MongoClient;
     try {
       client = new MongoClient(uri, {
@@ -115,8 +149,10 @@ export class ReadOnlySource {
         retryWrites: false,
         // A copy of the data does the work where there is one, not the server customers are using.
         readPreference: ReadPreference.SECONDARY_PREFERRED,
-        serverSelectionTimeoutMS: options.serverSelectionMs ?? 20_000,
-        connectTimeoutMS: options.serverSelectionMs ?? 20_000,
+        serverSelectionTimeoutMS: selectionMs,
+        connectTimeoutMS: selectionMs,
+        // The driver drops a silent connection; `within` ends the wait even if it does not.
+        socketTimeoutMS: waitMs,
         monitorCommands: Boolean(options.onSent),
       });
     } catch {
@@ -134,9 +170,10 @@ export class ReadOnlySource {
       decodeURIComponent(database),
       kind,
       options.timeLimitMs,
+      waitMs,
     );
     try {
-      await client.connect();
+      await within(selectionMs * 3, client.connect());
     } catch (error) {
       await source.close();
       throw new CannotStart(`the database could not be reached (${errorName(error)})`);
@@ -151,9 +188,10 @@ export class ReadOnlySource {
 
   /** For a command that answers with one document. */
   async one(command: Document): Promise<Document> {
-    return this.#db.command(this.#checked(command), {
+    const sent = this.#db.command(this.#checked(command), {
       readPreference: ReadPreference.SECONDARY_PREFERRED,
     });
+    return within(this.#waitMs, sent);
   }
 
   /** For a command that answers with rows: a page at a time, never all of them in memory. */
@@ -162,14 +200,18 @@ export class ReadOnlySource {
       readPreference: ReadPreference.SECONDARY_PREFERRED,
     });
     try {
-      for await (const row of cursor) yield row;
+      for (;;) {
+        const row = await within(this.#waitMs, cursor.next());
+        if (row === null) return;
+        yield row;
+      }
     } finally {
-      await cursor.close();
+      await within(CLOSE_MS, cursor.close()).catch(() => undefined);
     }
   }
 
   async close(): Promise<void> {
-    await this.#client.close();
+    await within(CLOSE_MS, this.#client.close(true)).catch(() => undefined);
   }
 }
 
