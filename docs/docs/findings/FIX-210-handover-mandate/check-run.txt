@@ -1,0 +1,29 @@
+### no Mandates in the database
+BEGIN
+What this ran against
+    database     | mandates_scanned | open_mandates |                                   reading                                   
+-----------------+------------------+---------------+-----------------------------------------------------------------------------
+ p202_f210_check |                0 |             0 | NOTHING CHECKED: no Mandates here. An empty list below is NOT an all-clear.
+
+Units whose open Mandate does not follow their Owner
+ list | company | building | unit | active_owners | mandate_is_with | unit_is_owned_by | mandate_owner_ended_on | mandate_id | unit_id 
+------+---------+----------+------+---------------+-----------------+------------------+------------------------+------------+---------
+
+ROLLBACK
+exit 0
+
+### one healthy Unit (301), one damaged (302), one with joint owners (303)
+BEGIN
+What this ran against
+    database     | mandates_scanned | open_mandates |                    reading                    
+-----------------+------------------+---------------+-----------------------------------------------
+ p202_f210_check |                3 |             3 | Checked. An empty list below is an all-clear.
+
+Units whose open Mandate does not follow their Owner
+              list               |   company   |   building   | unit | active_owners |       mandate_is_with       |                      unit_is_owned_by                       | mandate_owner_ended_on | mandate_id |  unit_id  
+---------------------------------+-------------+--------------+------+---------------+-----------------------------+-------------------------------------------------------------+------------------------+------------+-----------
+ TO CORRECT                      | Hamar Homes | Hodan Towers | 302  |             1 | nimco.owner@hamarhomes.test | khadija.owner@hamarhomes.test                               | 2026-11-30             | m2         | u-damaged
+ JOINT OWNERS (issue 228: leave) | Hamar Homes | Hodan Towers | 303  |             2 | nimco.owner@hamarhomes.test | fadumo.owner@hamarhomes.test, khadija.owner@hamarhomes.test | 2026-11-30             | m3         | u-joint
+
+ROLLBACK
+exit 0
