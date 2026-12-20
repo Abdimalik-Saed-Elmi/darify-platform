@@ -31,6 +31,10 @@ Any time you want a clean slate: `npm run demo:reset`, then `npm run demo:start`
 
 ## Logins
 
+These logins exist only in the demo data below. A new system has no ready-made login: its first platform
+administrator is made by hand, with `npm run db:admin` in `apps/api` on a developer's machine, or as
+`deploy/README.md` says on a server.
+
 Sign in at http://localhost:3000. **The password for every login is `12345678`.**
 
 | Role | Login | What it is for |

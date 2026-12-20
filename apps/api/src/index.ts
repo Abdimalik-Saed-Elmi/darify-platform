@@ -12,6 +12,7 @@ import { createLegacyExpressApp } from "./legacy-express-app";
 import { createGateway } from "./gateway/create-gateway";
 import { registerScannerSocketHandlers } from "./realtime/scanner";
 import { startAutomationScheduler } from "./services/jobs/scheduler";
+import { reportSignInCodeProblems } from "./services/otp-delivery.service";
 import { registerBooksModulePorts } from "./routes/books-module-ports";
 import { flushProcessFaults, installProcessFaultHandlers } from "./lib/process-fault";
 
@@ -46,6 +47,7 @@ async function startServer() {
     // Test database connection
     await connectDatabase(prisma);
     logger.success("Database connected successfully");
+    await reportSignInCodeProblems();
 
     // P2-03: the server answers through the NestJS gateway. Nest routes nothing yet, so every request
     // falls through to the legacy Express app below it, exactly as when the app was this handler itself.

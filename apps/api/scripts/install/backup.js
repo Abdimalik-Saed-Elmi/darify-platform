@@ -2,6 +2,9 @@
  * BACKUP, AND A RESTORE THAT PROVES ITSELF.
  *
  *   node scripts/install/backup.js --to <folder>                       writes <database>-<time>.dump and .json
+ *   node scripts/install/backup.js --before-update <folder>            the same, then removes old ones (the rule below)
+ *   node scripts/install/backup.js --nightly <folder>                  the same, then copies to BACKUP_COPY_TO and calls
+ *                                                                      BACKUP_PING_URL; sukaan-backup.timer runs this
  *   node scripts/install/backup.js --test <file.dump>                  restores to a scratch database, compares, drops it
  *   node scripts/install/backup.js --restore <file.dump> --into <name> restores to a NEW database, compares, keeps it
  *
@@ -9,6 +12,12 @@
  * read in the same snapshot as the dump itself, so both describe one moment while people keep working. A restore
  * passes only when the restored database gives exactly the same counts and totals, and its ledger is balanced if the
  * original was. A database that exists is never written over.
+ *
+ * NOTICED WHEN IT IS MISSING. BACKUP_PING_URL is an address of a watching service outside this server, which sends an
+ * e-mail when the call does not come in time. It is called last, so a failed backup, a failed copy, a stopped timer and
+ * a dead server all look the same to it: no call.
+ *
+ * WHAT IS REMOVED: backups older than 30 days, but never one of the newest 7, and only after a new one was finished.
  *
  * It needs pg_dump and pg_restore (the postgresql-client package, version 16 or the server's, whichever is newer), and
  * for the two restores a database user that may create databases.
@@ -20,14 +29,15 @@ const { Stop, openDatabase, databaseName, withDatabase, connect, libpqEnv, run }
 
 const quote = (name) => `"${name.replace(/"/g, '""')}"`;
 
-/** Runs a PostgreSQL client program without stopping this process, whose open transaction holds the snapshot. */
-function client(program, args, url) {
+/** Runs a program without stopping this process, whose open transaction may hold a snapshot. */
+function program(name, args, env) {
   return new Promise((resolve, reject) => {
-    const child = spawn(program, args, { env: libpqEnv(url), stdio: ["ignore", "inherit", "inherit"] });
-    child.on("error", (e) => reject(new Stop(e.code === "ENOENT" ? `${program} is not installed (package postgresql-client).` : e.message)));
-    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Stop(`${program} failed (exit ${code}).`))));
+    const child = spawn(name, args, { env, stdio: ["ignore", "inherit", "inherit"] });
+    child.on("error", (e) => reject(new Stop(e.code === "ENOENT" ? `${name} is not installed.` : e.message)));
+    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Stop(`${name} failed (exit ${code}).`))));
   });
 }
+const client = (name, args, url) => program(name, args, libpqEnv(url));
 
 /** Every table's row count and the exact total of each of its number columns; the ledger's two sides by name. */
 async function summarise(db) {
@@ -105,6 +115,66 @@ async function backup(url, folder) {
   return 0;
 }
 
+const KEEP_DAYS = 30;
+const KEEP_AT_LEAST = 7;
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Which files of a backup folder may go. Pure: the time is read from the name, and only names this file writes count. */
+function removable(names, now) {
+  const timeOf = (name, end) => {
+    const m = new RegExp(`-(\\d{4})(\\d\\d)(\\d\\d)T(\\d\\d)(\\d\\d)(\\d\\d)Z\\.${end}$`).exec(name);
+    return m ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) : null;
+  };
+  const finished = names
+    .map((name) => ({ name, time: timeOf(name, "dump") }))
+    .filter((f) => f.time !== null && names.includes(summaryFile(f.name)))
+    .sort((a, b) => b.time - a.time);
+  const old = finished.slice(KEEP_AT_LEAST).filter((f) => now - f.time > KEEP_DAYS * DAY);
+  // What a run that was cut off left behind: never a backup, and as large as one.
+  const broken = names.filter((name) => {
+    const time = timeOf(name, "dump\\.partial");
+    return time !== null && now - time > 2 * DAY;
+  });
+  return [...old.flatMap((f) => [f.name, summaryFile(f.name)]), ...broken];
+}
+
+function removeOld(folder) {
+  for (const name of removable(fs.readdirSync(folder), Date.now())) {
+    fs.rmSync(path.join(folder, name));
+    console.log(`Removed: ${name}`);
+  }
+  return 0;
+}
+
+/** Only finished backups, and nothing there is ever written over or deleted. */
+async function copyTo(target, folder) {
+  const { PATH, HOME } = process.env;
+  const ssh = "ssh -o BatchMode=yes -o ConnectTimeout=30";
+  const args = ["--archive", "--ignore-existing", "--timeout=600", "--rsh", ssh, "--include=*.dump", "--include=*.json", "--exclude=*"];
+  await program("rsync", [...args, `${folder}/`, target], { PATH, HOME });
+  console.log("Copied to BACKUP_COPY_TO.");
+}
+
+async function ping(address) {
+  for (let i = 1; ; i += 1) {
+    const ok = await fetch(address, { signal: AbortSignal.timeout(20_000) }).then((r) => r.ok, () => false);
+    if (ok) return console.log("Reported to BACKUP_PING_URL.");
+    if (i === 3) throw new Stop("The backup is made, but the address in BACKUP_PING_URL does not answer.");
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+  }
+}
+
+async function nightly(url, folder) {
+  const { BACKUP_COPY_TO, BACKUP_PING_URL } = process.env;
+  await backup(url, folder);
+  removeOld(folder);
+  if (BACKUP_COPY_TO) await copyTo(BACKUP_COPY_TO, folder);
+  else console.log("BACKUP_COPY_TO is empty: there is no copy on another machine.");
+  if (BACKUP_PING_URL) await ping(BACKUP_PING_URL);
+  else console.log("BACKUP_PING_URL is empty: nobody is told when a backup is missing.");
+  return 0;
+}
+
 async function restore(url, dump, name, keep) {
   if (!fs.existsSync(dump)) throw new Stop(`${dump} does not exist.`);
   if (!fs.existsSync(summaryFile(dump))) throw new Stop(`${summaryFile(dump)} is missing: without it the restore cannot be checked.`);
@@ -153,18 +223,20 @@ if (require.main === module) {
     const args = {};
     for (let i = 2; i < process.argv.length; i += 2) {
       const key = process.argv[i];
-      if (!["--to", "--test", "--restore", "--into"].includes(key) || !process.argv[i + 1]) {
-        throw new Stop("Use --to <folder>, --test <file.dump>, or --restore <file.dump> --into <new database name>.");
+      if (!["--to", "--before-update", "--nightly", "--test", "--restore", "--into"].includes(key) || !process.argv[i + 1]) {
+        throw new Stop("Use --to, --before-update or --nightly with a <folder>, --test <file.dump>, or --restore <file.dump> --into <new database name>.");
       }
       args[key.slice(2)] = process.argv[i + 1];
     }
     const url = await openDatabase();
     const given = Object.keys(args).sort().join(" ");
     if (given === "to") return backup(url, path.resolve(args.to));
+    if (given === "before-update") return (await backup(url, path.resolve(args[given]))) || removeOld(path.resolve(args[given]));
+    if (given === "nightly") return nightly(url, path.resolve(args.nightly));
     if (given === "test") return restore(url, path.resolve(args.test), `${databaseName(url)}_restore_test_${process.pid}`, false);
     if (given === "into restore") return restore(url, path.resolve(args.restore), args.into, true);
-    throw new Stop("Use one of: --to, --test, or --restore with --into.");
+    throw new Stop("Use one of: --to, --before-update, --nightly, --test, or --restore with --into.");
   });
 }
 
-module.exports = { differences };
+module.exports = { differences, removable };

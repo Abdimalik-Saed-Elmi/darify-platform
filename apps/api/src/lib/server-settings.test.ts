@@ -30,9 +30,9 @@ describe("the server's settings", () => {
     vi.unstubAllEnvs();
   });
 
-  it("a PostgreSQL server needs no MongoDB address, and a MongoDB one needs no PostgreSQL address", async () => {
+  it("a PostgreSQL server needs no MongoDB address, and outside production a MongoDB one needs no PostgreSQL address", async () => {
     expect((await check({})).stopped).toBe(false);
-    expect((await check({ SUKAAN_DB: "", DATABASE_URL_POSTGRES: "", DATABASE_URL: "mongodb://localhost:27017/x" })).stopped).toBe(false);
+    expect((await check({ NODE_ENV: "development", SUKAAN_DB: "", DATABASE_URL_POSTGRES: "", DATABASE_URL: "mongodb://localhost:27017/x" })).stopped).toBe(false);
   });
 
   it.each([
@@ -53,8 +53,16 @@ describe("the server's settings", () => {
     if (value) expect(r.said).not.toContain(value);
   });
 
+  it.each(["", "mongo", "Mongo"])("production refuses MongoDB (SUKAAN_DB=%j), also with a good MongoDB address there", async (SUKAAN_DB) => {
+    for (const DATABASE_URL_POSTGRES of ["", GOOD.DATABASE_URL_POSTGRES]) {
+      const r = await check({ SUKAAN_DB, DATABASE_URL_POSTGRES, DATABASE_URL: "mongodb://localhost:27017/x" });
+      expect(r.stopped).toBe(true);
+      expect(r.said).toContain("SUKAAN_DB");
+    }
+  });
+
   it("without SUKAAN_DB, the message for the missing MongoDB address says how to choose PostgreSQL", async () => {
-    const r = await check({ SUKAAN_DB: "" });
+    const r = await check({ NODE_ENV: "development", SUKAAN_DB: "" });
     expect(r.stopped).toBe(true);
     expect(r.said).toMatch(/DATABASE_URL\b[\s\S]*set SUKAAN_DB to postgres/);
   });

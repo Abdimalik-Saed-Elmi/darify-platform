@@ -1,0 +1,2 @@
+# /etc/sudoers.d/sukaan, owned by root. All that the service user may do as root: these three commands, word for word.
+sukaan ALL=(root) NOPASSWD: /usr/bin/systemctl stop sukaan-api sukaan-web, /usr/bin/systemctl start sukaan-api sukaan-web, /usr/bin/systemctl restart sukaan-api sukaan-web

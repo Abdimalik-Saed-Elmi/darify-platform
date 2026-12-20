@@ -484,6 +484,8 @@ export type SaveRouteCase = Ask & {
   route: string;
   /** Default: admin and manager, which share their handlers. */
   mounts?: Mount[];
+  /** Who sends the valid request, where it is not the mount's usual sender. */
+  actor?: Actor;
   /** The status of the valid request. */
   status: number;
   /** Every table the valid request changes but audit_log, as "+added ~changed -gone". */
@@ -517,7 +519,7 @@ export type SaveRouteGroup = {
 };
 
 export function proveSaveRoutes(g: SaveRouteGroup): void {
-  const runs = g.cases.flatMap((c) => (c.mounts ?? (["admin", "manager"] as const)).map((mount) => ({ c, mount, ...g.mounts[mount]! })));
+  const runs = g.cases.flatMap((c) => (c.mounts ?? (["admin", "manager"] as const)).map((mount) => ({ c, mount, ...g.mounts[mount]!, ...(c.actor && { actor: c.actor }) })));
   const [methodOf, pathOf] = [(c: SaveRouteCase) => c.route.split(" ")[0], (c: SaveRouteCase) => c.route.split(" ")[1]];
   const full = (c: SaveRouteCase, mount: Mount) => `${methodOf(c)} /api/v1/${mount}${pathOf(c)}`;
 
