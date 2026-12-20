@@ -171,6 +171,9 @@ const POSTGRES_SUITES = {
   // reads TIER2_INDEX_TEST_URL for its MongoDB.
   "scripts/import/load.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/books/ledger-totals.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The install: the database step (its own databases, p202_install_*), and the first platform administrator (its own schema).
+  "scripts/install/install-database.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/prisma/create-platform-admin.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #146: the unit-type rulings on real rows. The same scratch database as ticket 94 (CI's gate job sets the
   // variable); the file makes and drops its own schema in it.
   "src/areas/core/unit-type/unit-type-rulings.postgres.test.ts": "LEDGER_TOTALS_PG_URL",

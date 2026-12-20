@@ -71,5 +71,7 @@ export const KNOWN_DETACHED_PROMISES: readonly KnownDetachedPromise[] = [
   // ----- scripts run by hand -----
   { file: "src/prisma/backfill-is-own-company-utility.ts", kind: "CHAIN", what: "run", count: 1, basis: SCRIPT },
   { file: "src/prisma/purge-company-data.ts", kind: "CHAIN", what: "main", count: 1, basis: SCRIPT },
+  { file: "src/prisma/starting-data.ts", kind: "CHAIN", what: "createStartingData", count: 1, basis: SCRIPT },
+  { file: "src/prisma/create-platform-admin.ts", kind: "CHAIN", what: "main", count: 1, basis: SCRIPT },
   { file: "src/prisma/seed.ts", kind: "CHAIN", what: "main", count: 1, basis: SCRIPT },
 ];
