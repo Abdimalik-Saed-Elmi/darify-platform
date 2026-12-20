@@ -94,14 +94,22 @@ const diesAt = (key: string, nth: number, work: () => Promise<unknown>) =>
   });
 
 // ------------------------------------------------------------------ WaafiPay
-/** unclear: an answer without a state. silent: the request is taken and never answered. cut: the line drops. broken: a gateway's 502. */
-type Reply = "approved" | "declined" | "waiting" | "unclear" | "silent" | "cut" | "broken";
+/**
+ * unclear: an answer without a state. silent: the request is taken and never answered. cut: the line drops. broken: a
+ * gateway's 502. timedout: WaafiPay's own answer that the payer did not approve in time. held: kept until `letGo`, then
+ * the line drops.
+ */
+type Reply = "approved" | "declined" | "waiting" | "unclear" | "silent" | "cut" | "broken" | "timedout" | "held";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Asked = { service: string; params: Record<string, any> };
-const waafi = { url: "", asked: [] as Asked[], replies: {} as Record<string, Reply>, limits: [] as unknown[], impatient: false };
+const waafi = { url: "", asked: [] as Asked[], replies: {} as Record<string, Reply>, limits: [] as unknown[], impatient: false, letGo: () => undefined as void, held: Promise.resolve() };
+const holdNext = () => {
+  waafi.held = new Promise<void>((r) => (waafi.letGo = r));
+};
 const asked = (service: string) => waafi.asked.filter((a) => a.service === service);
 function answer(how: Reply, p: Asked["params"]) {
   const referenceId = p.transactionInfo?.referenceId;
+  if (how === "timedout") return { responseCode: "5309", errorCode: "E10309", responseMsg: "RCS_TIMEOUT", params: { state: "TIMEOUT", referenceId } };
   if (how === "declined") return { responseCode: "5310", errorCode: "E10205", responseMsg: "RCS_USER_REJECTED", params: { state: "DECLINED", referenceId } };
   const ok = { responseCode: "2001", errorCode: "0", responseMsg: "RCS_SUCCESS" };
   if (how === "waiting") return { ...ok, params: { state: "PENDING", referenceId } };
@@ -117,6 +125,11 @@ const HANDLERS = {
   refund: async () => (await import("@/controller/admin/financial/PaymentController")).refundWaafiPayment,
   callback: async () => (await import("@/controller/public/WaafiPayWebhookController")).waafiPayCallbackWebhook,
   tenantCancel: async () => (await import("@/controller/tenant/TenantInvoiceController")).cancelTenantWaafiPayment,
+  tenantPay: async () => (await import("@/controller/tenant/TenantInvoiceController")).payTenantInvoiceWaafi,
+  adminCancel: async () => (await import("@/controller/admin/financial/WaafiPayInvoiceController")).adminCancelWaafiPayment,
+  status: async () => (await import("@/controller/admin/financial/WaafiPayInvoiceController")).adminGetWaafiPaymentStatus,
+  settle: async () => (await import("@/controller/admin/financial/WaafiPayInvoiceController") as Record<string, unknown>).adminSettleWaafiPayment,
+  split: async () => (await import("@/controller/admin/accounting/AccountingController")).postFixPaymentSplit,
   platformPay: async () => (await import("@/controller/global/billing/PlatformWaafiPayController")).paySubscriptionWaafi,
   platformCallback: async () => (await import("@/controller/public/PlatformWaafiPayWebhookController")).platformWaafiPayWebhook,
   markPaid: async () => (await import("@/controller/global/billing/MembershipController")).markSubscriptionPaymentPaid,
@@ -134,7 +147,7 @@ const PATIENCE = 8_000;
 export function waafiOnceCases(engine: () => WaafiEngine): void {
   const db = () => engine().prisma;
   let n = 0;
-  let ids: { company: string; admin: string; unit: string; lease: string; tenant: string; tenantUser: string; otherUser: string; till: string };
+  let ids: { company: string; admin: string; manager: string; building: string; unit: string; lease: string; tenant: string; tenantUser: string; otherUser: string; till: string };
   let server: http.Server;
   let token = 0;
 
@@ -150,6 +163,7 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
         if (how === "silent") return;
         if (how === "cut") return void req.socket.destroy();
         if (how === "broken") return void res.writeHead(502).end("<h1>Bad gateway</h1>");
+        if (how === "held") return void waafi.held.then(() => req.socket.destroy());
         res.setHeader("content-type", "application/json");
         res.end(JSON.stringify(answer(how, serviceParams)));
       });
@@ -175,6 +189,7 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
   beforeEach(async () => {
     watched.hook = null;
     Object.assign(waafi, { asked: [], replies: {}, limits: [], impatient: false });
+    holdNext();
     const tag = `${process.pid}.${++n}`;
     const p = db();
     const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
@@ -183,6 +198,7 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
     const admin = await user("Once Admin", "ADMIN");
     const tenantUser = await user("Once Tenant", "TENANT");
     const otherUser = await user("Other Tenant", "TENANT");
+    const manager = await user("Once Manager", "MANAGER");
     const building = (await p.building.create({ data: { companyId: company, name: "Once Heights" } })).id;
     const tenant = (await p.tenant.create({ data: { companyId: company, displayName: "Once Tenant", userId: tenantUser } })).id;
     await p.tenant.create({ data: { companyId: company, displayName: "Other Tenant", userId: otherUser } });
@@ -205,7 +221,7 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
     const version = (await p.subscriptionPlanVersion.create({ data: { planId: plan, version: 1, monthlyPrice: 49.5, setupPrice: 0, pricePerExtraBuilding: 0, maxBuildings: 5, maxStaffUsers: 5, effectiveFrom: day(1, 1), reason: "first" } })).id;
     const held = (await p.companyMembership.create({ data: { companyId: company, planId: plan, planVersionId: version, startDate: day(1, 1), endDate: day(2, 1) } })).id;
     await p.company.update({ where: { id: company }, data: { currentPlanId: plan, currentMembershipId: held } });
-    ids = { company, admin, unit, lease, tenant, tenantUser, otherUser, till };
+    ids = { company, admin, manager, building, unit, lease, tenant, tenantUser, otherUser, till };
   }, 60_000);
 
   const aCompany = async (name: string) =>
@@ -251,8 +267,18 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
   const cashReturned = async () => (await db().accountTransaction.findMany({ where: { companyId: ids.company, accountId: ids.till, type: "DEBIT" }, select: { amount: true } })).map((r) => r.amount);
   const owes = async (invoiceId: string) => (await db().invoice.findUniqueOrThrow({ where: { id: invoiceId } })).balance;
   const alarms = async () => (await db().postingFailure.findMany({ where: { companyId: ids.company }, select: { operation: true, errorName: true } })).map((a) => `${a.operation} ${a.errorName}`);
-  /** Past the five minutes of today's rules, without waiting for them. */
-  const sixMinutesOn = (invoiceId: string) => db().waafiPayTransaction.updateMany({ where: { invoiceId }, data: { updatedAt: new Date(Date.now() - 6 * 60_000) } });
+  /** Past every limit (WAAFI_STALE_PROCESSING_MS), without waiting for it. */
+  const longAgo = (invoiceId: string) => {
+    const at = new Date(Date.now() - 20 * 60_000);
+    return db().waafiPayTransaction.updateMany({ where: { invoiceId }, data: { createdAt: at, updatedAt: at } });
+  };
+  const reconcile = async (invoiceId: string) => (await import("@/services/financial/waafi-invoice-payment.service")).reconcileInFlightWaafiTransactions(invoiceId);
+  const until = async (ready: () => boolean) => {
+    for (const end = Date.now() + PATIENCE; !ready(); ) {
+      if (Date.now() > end) throw new Error("waited too long");
+      await new Promise((r) => setTimeout(r, 10));
+    }
+  };
   const withinPatience = async (p: Promise<Answer>): Promise<Answer> => {
     let timer!: NodeJS.Timeout;
     const tooLong = new Promise<never>((_r, no) => (timer = setTimeout(() => no(new Error(`the request was still waiting after ${PATIENCE} ms`)), PATIENCE)));
@@ -269,6 +295,28 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
   let met = "";
   /** After a case's own checks, so that a case that fails says what was left behind first. */
   const metUncommitted = () => expect(met, "the second request met the first one's uncommitted write").toBe("B waits on a lock");
+
+  // Round 2: an outcome that is not known stands in the way of a new attempt on every screen, until WaafiPay's signed
+  // message or an administrator settles it.
+  const CHECKING = "We are checking this payment with WaafiPay. Do not pay again.";
+  const asTenant = () => ({ user: { id: ids.tenantUser, companyId: ids.company, role: "TENANT" } });
+  const asManager = () => ({ user: { id: ids.manager, companyId: ids.company, role: "MANAGER" }, managerScope: { companyId: ids.company, buildingIds: [ids.building] } });
+  const TAKEN = { outcome: "TAKEN", waafiTransactionId: "waafi-portal-77", reason: "Seen in WaafiPay's portal" };
+  const NOT_TAKEN = { outcome: "NOT_TAKEN", reason: "Not in WaafiPay's portal" };
+  const RETURNED = { outcome: "RETURNED", waafiTransactionId: "waafi-reversal-5", reason: "Reversal seen in WaafiPay's portal" };
+  const NOT_RETURNED = { outcome: "NOT_RETURNED", reason: "No reversal in WaafiPay's portal" };
+  const settle = (invoiceId: string, referenceId: string, body: object, who: object = {}) => call("settle", { ...who, params: { invoiceId, referenceId }, body });
+  const blockedEverywhere = async (invoiceId: string, referenceId: string) => {
+    const refused = { status: 409, body: { success: false, code: "OUTCOME_UNKNOWN", error: expect.stringMatching(/Do not pay again/), data: { referenceId } } };
+    expect(await call("pay", { params: { invoiceId }, body: { phone: PHONE } }), "the admin's screen").toMatchObject(refused);
+    expect(await call("pay", { ...asManager(), params: { invoiceId }, body: { phone: PHONE } }), "the manager's screen").toMatchObject(refused);
+    expect(await call("tenantPay", { ...asTenant(), params: { invoiceId }, body: { phone: PHONE } }), "the tenant's screen").toMatchObject(refused);
+    const noCancel = { status: 409, body: { success: false, code: "OUTCOME_UNKNOWN" } };
+    expect(await call("tenantCancel", { ...asTenant(), params: { invoiceId, referenceId } }), "the tenant's cancel").toMatchObject(noCancel);
+    expect(await call("adminCancel", { params: { invoiceId, referenceId } }), "the admin's cancel").toMatchObject(noCancel);
+    expect(await call("adminCancel", { ...asManager(), params: { invoiceId, referenceId } }), "the manager's cancel").toMatchObject(noCancel);
+    expect((await attempts(invoiceId)).map((t) => t.status)).toContain("PENDING");
+  };
 
   // ---------------------------------------------------------------- 1. one attempt per Invoice
   describe("one attempt per Invoice", () => {
@@ -306,17 +354,23 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       expect(asked("API_PURCHASE").map((a) => a.params.transactionInfo.amount)).toEqual([100, 280]);
       expect([await owes(invoiceId), await till()]).toEqual([0, 380]);
     });
-    it("a crash between the claim and the call: 409 until the five minutes are over, then a new attempt is charged once", async () => {
+    it("a crash between the claim and the call: past every limit it still stands in the way, with one alarm, until an administrator settles it", async () => {
       const invoiceId = await bill();
       // The third read of the settings is the one made to send the request: the claim is already there.
       await diesAt("companyWaafiPaySettings.findUnique", 3, () => pay(invoiceId));
       expect(asked("API_PURCHASE")).toEqual([]);
-      expect(await attempts(invoiceId)).toMatchObject([{ status: "PENDING" }]);
+      const [tx] = await attempts(invoiceId);
+      expect(tx).toMatchObject({ status: "PENDING" });
       expect(await pay(invoiceId)).toMatchObject({ status: 409, body: { code: "PAYMENT_IN_PROGRESS" } });
-      await sixMinutesOn(invoiceId);
+      expect(await alarms()).toEqual([]);
+      await longAgo(invoiceId);
+      await blockedEverywhere(invoiceId, tx.referenceId);
+      expect(await alarms()).toEqual(["WAAFI_APPROVED_NOT_RECORDED OUTCOME_UNKNOWN"]);
+      expect(asked("API_PURCHASE")).toEqual([]);
+      expect(await settle(invoiceId, tx.referenceId, NOT_TAKEN)).toMatchObject({ status: 200, body: { success: true, data: { status: "FAILED" } } });
       expect((await pay(invoiceId)).status).toBe(200);
       expect(asked("API_PURCHASE")).toHaveLength(1);
-      expect((await attempts(invoiceId)).map((t) => t.status)).toEqual(["CANCELLED", "COMPLETED"]);
+      expect((await attempts(invoiceId)).map((t) => t.status)).toEqual(["FAILED", "COMPLETED"]);
       expect(await till()).toBe(380);
     });
     it("WaafiPay's answer and its callback at once: one Payment", async () => {
@@ -329,29 +383,30 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       expect((await attempts(invoiceId)).map((t) => t.status)).toEqual(["COMPLETED"]);
     });
     for (const [how, why] of [["silent", "the time limit"], ["cut", "the line drops"], ["broken", "a server error"]] as const) {
-      it(`no answer (${why}): the attempt waits, a second is refused, and the late approval is recorded once`, async () => {
+      it(`no answer (${why}): the attempt waits, a second is refused as being checked, and the late approval is recorded once`, async () => {
         const invoiceId = await bill();
         waafi.replies.API_PURCHASE = how;
         waafi.impatient = true;
         expect(await withinPatience(pay(invoiceId))).toMatchObject({ status: 200, body: { success: true, data: { status: "PENDING" } } });
         const [tx] = await attempts(invoiceId);
         expect(tx).toMatchObject({ status: "PENDING", completedAt: null });
-        expect(await pay(invoiceId)).toMatchObject({ status: 409, body: { code: "PAYMENT_IN_PROGRESS" } });
+        expect(await pay(invoiceId)).toMatchObject({ status: 409, body: { code: "OUTCOME_UNKNOWN" } });
         expect(asked("API_PURCHASE")).toHaveLength(1);
         for (let i = 0; i < 2; i++) expect((await signed("authorization", tx.referenceId, "APPROVED")).body).toBe("OK");
         expect(await payments()).toEqual([{ amount: 380, status: "PAID" }]);
         expect(await till()).toBe(380);
       });
     }
-    it("a late approval after the five minutes is still recorded, once", async () => {
+    it("past every limit an unanswered attempt is not ended, the alarm is raised once, and the late approval is recorded once", async () => {
       const invoiceId = await bill();
       waafi.replies.API_PURCHASE = "silent";
       waafi.impatient = true;
       await withinPatience(pay(invoiceId));
-      await sixMinutesOn(invoiceId);
-      await (await import("@/services/financial/waafi-invoice-payment.service")).reconcileInFlightWaafiTransactions(invoiceId);
+      await longAgo(invoiceId);
+      for (let i = 0; i < 2; i++) await reconcile(invoiceId);
       const [tx] = await attempts(invoiceId);
-      expect(tx).toMatchObject({ status: "CANCELLED", responseCode: "5309" });
+      expect(tx).toMatchObject({ status: "PENDING", responseMsg: CHECKING, completedAt: null });
+      expect(await alarms()).toEqual(["WAAFI_APPROVED_NOT_RECORDED OUTCOME_UNKNOWN"]);
       for (let i = 0; i < 2; i++) await signed("authorization", tx.referenceId, "APPROVED");
       expect(await payments()).toEqual([{ amount: 380, status: "PAID" }]);
     });
@@ -442,7 +497,7 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       await signed("refund", referenceId, "DECLINED");
       expect((await refund(paymentId)).status).toBe(409);
       expect(await alarms()).toEqual([]);
-      await db().waafiPayTransaction.updateMany({ where: { invoiceId }, data: { refundClaimedAt: new Date(Date.now() - 6 * 60_000) } as never });
+      await db().waafiPayTransaction.updateMany({ where: { invoiceId }, data: { refundClaimedAt: new Date(Date.now() - 20 * 60_000) } as never });
       expect((await refund(paymentId)).status).toBe(409);
       expect(await alarms()).toEqual(["WAAFI_APPROVED_NOT_RECORDED REFUND_OUTCOME_UNKNOWN"]);
       expect(asked("API_REVERSAL")).toEqual([]);
@@ -565,7 +620,10 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
     await svc.initiatePlatformPurchase({ companyId: ids.company, amount: 1, phone: PHONE, referenceId: "plat_limit", description: "x" });
     expect(waafi.asked.map((a) => a.service)).toEqual(["API_PURCHASE", "API_REVERSAL", "API_GETSERVICES", "API_PURCHASE"]);
     expect(waafi.limits).toHaveLength(4);
-    for (const ms of waafi.limits) expect(ms).toSatisfy((x: unknown) => typeof x === "number" && x > 0 && x < svc.WAAFI_STALE_PROCESSING_MS);
+    for (const ms of waafi.limits) expect(ms).toSatisfy((x: unknown) => typeof x === "number" && x > 0 && x <= svc.WAAFI_TIME_LIMIT_MS.purchase);
+    // A purchase waits longer than WaafiPay gives the payer, and an attempt is judged unknown only after that wait.
+    expect(svc.WAAFI_TIME_LIMIT_MS.purchase).toBeGreaterThan(svc.WAAFI_APPROVAL_WINDOW_MS);
+    expect(svc.WAAFI_STALE_PROCESSING_MS).toBeGreaterThan(svc.WAAFI_TIME_LIMIT_MS.purchase);
   });
   it("a tenant cancels their own attempt, and not another tenant's", async () => {
     const invoiceId = await bill();
@@ -585,5 +643,264 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
     expect(await attempts(invoiceId)).toEqual(before);
     expect(await payments()).toEqual([]);
     expect(out).toMatchObject({ status: 403, body: "forbidden" });
+  });
+
+  // ================================================================ round 2
+  describe("an outcome that is not known is never ended in silence", () => {
+    for (const how of ["silent", "cut", "broken"] as const) {
+      it(`time runs out (${how}): the alarm at once, the payer is told to wait, and past every limit it still stands in the way`, async () => {
+        const invoiceId = await bill();
+        waafi.replies.API_PURCHASE = how;
+        waafi.impatient = true;
+        expect(await withinPatience(pay(invoiceId))).toMatchObject({ status: 200, body: { data: { status: "PENDING", responseMsg: CHECKING } } });
+        expect(await alarms()).toEqual(["WAAFI_APPROVED_NOT_RECORDED OUTCOME_UNKNOWN"]);
+        const [tx] = await attempts(invoiceId);
+        await longAgo(invoiceId);
+        for (let i = 0; i < 2; i++) await reconcile(invoiceId);
+        expect(await call("status", { params: { invoiceId, referenceId: tx.referenceId } })).toMatchObject({ status: 200, body: { data: { status: "PENDING", responseMsg: CHECKING } } });
+        await blockedEverywhere(invoiceId, tx.referenceId);
+        expect(asked("API_PURCHASE")).toHaveLength(1);
+        expect(await alarms()).toHaveLength(1);
+        for (let i = 0; i < 2; i++) expect((await signed("authorization", tx.referenceId, "APPROVED")).body).toBe("OK");
+        expect(await payments()).toEqual([{ amount: 380, status: "PAID" }]);
+        expect(await till()).toBe(380);
+      });
+    }
+    it("the payer ignores the prompt and WaafiPay says so: the attempt ends, with no alarm, and the next one goes out", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "timedout";
+      expect((await pay(invoiceId)).body.data.status).toBe("CANCELLED");
+      expect(await alarms()).toEqual([]);
+      waafi.replies.API_PURCHASE = "approved";
+      expect((await pay(invoiceId)).status).toBe(200);
+      expect((await attempts(invoiceId)).map((t) => t.status)).toEqual(["CANCELLED", "COMPLETED"]);
+    });
+    it("age is judged by the database's clock: a server whose clock runs 30 minutes fast ends nothing", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "waiting";
+      expect((await pay(invoiceId)).status).toBe(200);
+      vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 30 * 60_000 });
+      try {
+        await reconcile(invoiceId);
+        expect(await call("status", { params: { invoiceId, referenceId: (await attempts(invoiceId))[0].referenceId } })).toMatchObject({ body: { data: { status: "PROCESSING" } } });
+      } finally {
+        vi.useRealTimers();
+      }
+      expect((await attempts(invoiceId)).map((t) => [t.status, t.responseMsg === CHECKING])).toEqual([["PROCESSING", false]]);
+      expect(await alarms()).toEqual([]);
+    });
+  });
+
+  describe("settle with WaafiPay", () => {
+    const unknownAttempt = async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "silent";
+      waafi.impatient = true;
+      await withinPatience(pay(invoiceId));
+      Object.assign(waafi, { replies: {}, impatient: false });
+      return { invoiceId, referenceId: (await attempts(invoiceId))[0].referenceId };
+    };
+    const closed = async () => db().alarmSeen.count({ where: { companyId: ids.company } });
+    const settled = async () => (await db().auditLog.findMany({ where: { companyId: ids.company, action: "WAAFIPAY_SETTLED" }, select: { entityId: true, userId: true } })).map((a) => [a.entityId, a.userId]);
+    const unknownRefund = async () => {
+      const p = await paid();
+      waafi.replies.API_REVERSAL = "cut";
+      expect((await refund(p.paymentId)).body.code).toBe("REFUND_OUTCOME_UNKNOWN");
+      waafi.replies = {};
+      return p;
+    };
+    const refundedOnce = async (invoiceId: string) => {
+      expect(await payments()).toEqual([{ amount: 380, status: "REFUNDED" }]);
+      expect([await owes(invoiceId), await till(), await cashReturned()]).toEqual([380, 0, [380]]);
+    };
+
+    it("a manager cannot settle, the API refuses it, and nothing is written", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      expect(await settle(invoiceId, referenceId, TAKEN, asManager())).toMatchObject({ status: 403, body: { success: false } });
+      expect(await settle(invoiceId, referenceId, TAKEN, asTenant())).toMatchObject({ status: 403, body: { success: false } });
+      expect([await payments(), (await attempts(invoiceId))[0].status, await settled(), await closed()]).toEqual([[], "PENDING", [], 0]);
+    });
+    it("money taken needs WaafiPay's transaction number and a reason", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      expect(await settle(invoiceId, referenceId, { outcome: "TAKEN", reason: "Seen" })).toMatchObject({ status: 400 });
+      expect(await settle(invoiceId, referenceId, { outcome: "TAKEN", waafiTransactionId: "w-1" })).toMatchObject({ status: 400 });
+      expect(await payments()).toEqual([]);
+    });
+    it("money taken: recorded once, the alarm closed, an audit entry; WaafiPay's later word agrees, or raises a new alarm", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      expect(await settle(invoiceId, referenceId, TAKEN)).toMatchObject({ status: 200, body: { success: true, data: { status: "COMPLETED" } } });
+      expect(await payments()).toEqual([{ amount: 380, status: "PAID" }]);
+      expect([await owes(invoiceId), await till(), await closed(), await settled()]).toEqual([0, 380, 1, [[referenceId, ids.admin]]]);
+      expect(await settle(invoiceId, referenceId, TAKEN)).toMatchObject({ status: 409 });
+      await signed("authorization", referenceId, "APPROVED");
+      expect([await payments(), await alarms()]).toEqual([[{ amount: 380, status: "PAID" }], ["WAAFI_APPROVED_NOT_RECORDED OUTCOME_UNKNOWN"]]);
+      await signed("authorization", referenceId, "DECLINED");
+      expect(await payments()).toEqual([{ amount: 380, status: "PAID" }]);
+      expect(await alarms()).toEqual(["WAAFI_APPROVED_NOT_RECORDED OUTCOME_UNKNOWN", "WAAFI_APPROVED_NOT_RECORDED SETTLEMENT_CONTRADICTED"]);
+    });
+    it("no money taken: the attempt ends and the next is charged once; WaafiPay's later approval is still recorded, with an alarm", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      expect(await settle(invoiceId, referenceId, NOT_TAKEN)).toMatchObject({ status: 200, body: { data: { status: "FAILED" } } });
+      expect([await closed(), await settled()]).toEqual([1, [[referenceId, ids.admin]]]);
+      await signed("authorization", referenceId, "DECLINED");
+      expect(await alarms()).toEqual(["WAAFI_APPROVED_NOT_RECORDED OUTCOME_UNKNOWN"]);
+      expect((await pay(invoiceId)).status).toBe(200);
+      expect([asked("API_PURCHASE").length, await till()]).toEqual([2, 380]);
+      await signed("authorization", referenceId, "APPROVED");
+      expect(await payments()).toEqual([{ amount: 380, status: "PAID" }, { amount: 380, status: "PAID" }]);
+      expect(await alarms()).toContain("WAAFI_APPROVED_NOT_RECORDED SETTLEMENT_CONTRADICTED");
+    });
+    it("an attempt WaafiPay may still answer is not settled", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "waiting";
+      const { referenceId } = (await pay(invoiceId)).body.data;
+      expect(await settle(invoiceId, referenceId, TAKEN)).toMatchObject({ status: 409, body: { code: "NOT_UNKNOWN" } });
+      expect([await payments(), await settled()]).toEqual([[], []]);
+    });
+    it("two administrators at once, both money taken: one Payment", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      const out = await together("waafiPayTransaction.findUnique", () => settle(invoiceId, referenceId, TAKEN), () => settle(invoiceId, referenceId, TAKEN));
+      expect(out.map((o) => o.status).sort()).toEqual([200, 409]);
+      expect([await payments(), await till()]).toEqual([[{ amount: 380, status: "PAID" }], 380]);
+    });
+    it("two administrators at once, one says taken and one not: one of them stands, booked once at most", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      const out = await together("waafiPayTransaction.findUnique", () => settle(invoiceId, referenceId, TAKEN), () => settle(invoiceId, referenceId, NOT_TAKEN));
+      expect(out.map((o) => o.status).sort()).toEqual([200, 409]);
+      const takenWon = out[0].status === 200;
+      expect([await payments(), await till(), (await attempts(invoiceId))[0].status]).toEqual(takenWon ? [[{ amount: 380, status: "PAID" }], 380, "COMPLETED"] : [[], 0, "FAILED"]);
+    });
+    it("settling while WaafiPay's signed approval arrives: one Payment", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      const [a, b] = await meet("settle-vs-callback", () => settle(invoiceId, referenceId, TAKEN), () => signed("authorization", referenceId, "APPROVED"));
+      expect([[200, 409].includes(a.status), b.body]).toEqual([true, "OK"]);
+      expect([await payments(), await till()]).toEqual([[{ amount: 380, status: "PAID" }], 380]);
+    });
+    it("a refund that is not known, settled as returned: recorded once, without a second reversal, the alarm closed", async () => {
+      const { invoiceId, paymentId, referenceId } = await unknownRefund();
+      expect(await settle(invoiceId, referenceId, RETURNED)).toMatchObject({ status: 200, body: { data: { status: "REFUNDED" } } });
+      await refundedOnce(invoiceId);
+      expect([asked("API_REVERSAL").length, await closed(), await settled()]).toEqual([1, 1, [[referenceId, ids.admin]]]);
+      expect(await refund(paymentId)).toMatchObject({ status: 400, body: { code: "ALREADY_REFUNDED" } });
+      await signed("refund", referenceId, "APPROVED");
+      await refundedOnce(invoiceId);
+    });
+    it("a refund that is not known, settled as not returned: the claim is given back, and the refund is sent again once", async () => {
+      const { invoiceId, paymentId, referenceId } = await unknownRefund();
+      expect(await settle(invoiceId, referenceId, NOT_RETURNED)).toMatchObject({ status: 200, body: { data: { status: "COMPLETED" } } });
+      expect([await till(), await cashReturned(), await closed()]).toEqual([380, [], 1]);
+      expect((await refund(paymentId)).status).toBe(200);
+      expect(asked("API_REVERSAL")).toHaveLength(2);
+      await refundedOnce(invoiceId);
+    });
+    it("a refund still waiting for its answer is not settled", async () => {
+      const { invoiceId, referenceId } = await paid();
+      await db().waafiPayTransaction.updateMany({ where: { referenceId }, data: { refundClaimedAt: new Date() } as never });
+      expect(await settle(invoiceId, referenceId, RETURNED)).toMatchObject({ status: 409, body: { code: "NOT_UNKNOWN" } });
+      expect([await till(), await cashReturned()]).toEqual([380, []]);
+    });
+    it("two administrators settle a refund at once: the cash goes down once", async () => {
+      const { invoiceId, referenceId } = await unknownRefund();
+      const out = await together("waafiPayTransaction.findUnique", () => settle(invoiceId, referenceId, RETURNED), () => settle(invoiceId, referenceId, RETURNED));
+      expect(out.map((o) => o.status).sort()).toEqual([200, 409]);
+      await refundedOnce(invoiceId);
+    });
+    it("settling a refund while WaafiPay's own refund message arrives: the cash goes down once", async () => {
+      const { invoiceId, referenceId } = await unknownRefund();
+      const [a, b] = await meet("settle-refund-vs-callback", () => settle(invoiceId, referenceId, RETURNED), () => signed("refund", referenceId, "APPROVED"));
+      expect([[200, 409].includes(a.status), b.body]).toEqual([true, "OK"]);
+      await refundedOnce(invoiceId);
+    });
+  });
+
+  describe("refunds nobody had checked", () => {
+    /** What each Ledger Account holds, to the cent. */
+    const ledger = async () => {
+      const lines = await db().journalLine.findMany({ where: { companyId: ids.company }, select: { ledgerAccountId: true, debit: true, credit: true } });
+      const sum: Record<string, number> = {};
+      for (const l of lines) sum[l.ledgerAccountId] = (sum[l.ledgerAccountId] ?? 0) + Math.round(l.debit * 100) - Math.round(l.credit * 100);
+      return Object.fromEntries(Object.entries(sum).filter(([, v]) => v !== 0));
+    };
+    it("a DECLINED that arrives while the reversal waits for its answer is not lost", async () => {
+      const { invoiceId, paymentId, referenceId } = await paid();
+      waafi.replies.API_REVERSAL = "held";
+      const asking = refund(paymentId);
+      await until(() => asked("API_REVERSAL").length === 1);
+      expect((await signed("refund", referenceId, "DECLINED")).body).toBe("OK");
+      waafi.letGo();
+      expect(await asking).toMatchObject({ status: 502, body: { code: "REFUND_FAILED" } });
+      expect([await till(), await cashReturned(), await alarms()]).toEqual([380, [], []]);
+      waafi.replies.API_REVERSAL = "approved";
+      expect((await refund(paymentId)).status).toBe(200);
+      expect(asked("API_REVERSAL")).toHaveLength(2);
+      expect([await owes(invoiceId), await till(), await cashReturned()]).toEqual([380, 0, [380]]);
+    });
+    it("a refund of a split payment puts every figure back", async () => {
+      await db().lease.update({ where: { id: ids.lease }, data: { securityDeposit: 100 } });
+      const made = await call("createInvoice", {
+        body: { tenantId: ids.tenant, unitId: ids.unit, leaseId: ids.lease, includeRent: true, includeSecurityDeposit: true, rentAmount: 380, rentPeriod: "MONTHLY", dueDate: "2025-03-05", periodStartDate: "2025-03-01", periodEndDate: "2025-03-30", allowWaafiPay: true },
+      });
+      expect(made.status).toBe(201);
+      const invoiceId = made.body.data.id as string;
+      const before = await ledger();
+      const out = await pay(invoiceId, 200);
+      expect(out.body.data.status).toBe("COMPLETED");
+      const paymentId = out.body.data.financialPaymentId as string;
+      expect(await call("split", { params: { paymentId }, body: { RENT: 150, SECURITY_DEPOSIT: 50 } })).toMatchObject({ status: 200 });
+      expect(await db().financialPayment.findUniqueOrThrow({ where: { id: paymentId } })).toMatchObject({ allocatedRent: 150, allocatedDeposit: 50 });
+      expect((await refund(paymentId)).status).toBe(200);
+      expect(await payments()).toEqual([{ amount: 200, status: "REFUNDED" }]);
+      expect([await owes(invoiceId), await till(), await cashReturned()]).toEqual([480, 0, [200]]);
+      expect(await ledger()).toEqual(before);
+    });
+    it("a refund of a payment on a cancelled Invoice puts every figure back", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "waiting";
+      const { referenceId } = (await pay(invoiceId)).body.data;
+      const { ServiceInvoiceRegister } = await import("@/areas/pm/invoices/infrastructure/service.invoice-register");
+      await new ServiceInvoiceRegister().cancel(ids.company, invoiceId, "Raised by mistake", ids.admin);
+      const before = await ledger();
+      await signed("authorization", referenceId, "APPROVED");
+      const [payment] = await db().financialPayment.findMany({ where: { companyId: ids.company } });
+      expect(payment).toMatchObject({ amount: 380, status: "PAID", invoiceId });
+      expect(await alarms()).toEqual(["WAAFI_OVERPAYMENT OVERPAYMENT"]);
+      expect((await refund(payment.id)).status).toBe(200);
+      expect([await till(), await cashReturned()]).toEqual([0, [380]]);
+      expect(await db().invoice.findUniqueOrThrow({ where: { id: invoiceId } })).toMatchObject({ status: "CANCELLED", balance: 0 });
+      expect(await ledger()).toEqual(before);
+    });
+  });
+
+  describe("a platform payment is charged once", () => {
+    const platformPay = () => call("platformPay", { params: { id: ids.company }, body: { phone: PHONE } });
+    const added = async () => (await db().companyMembership.count({ where: { companyId: ids.company } })) - 1;
+    const tell = (referenceId: string) =>
+      call("platformCallback", { query: { token: PLATFORM_TOKEN }, body: { responseCode: "2001", params: { state: "APPROVED", txAmount: "49.50", currency: "USD", referenceId } } });
+    it("WaafiPay's approving answer pays it at once, and the callback after it adds nothing", async () => {
+      const out = await platformPay();
+      expect(out).toMatchObject({ status: 200, body: { success: true } });
+      const { paymentId, referenceId } = out.body.data;
+      const status = async () => (await db().platformPayment.findUniqueOrThrow({ where: { id: paymentId } })).status;
+      expect([await status(), await added()]).toEqual(["PAID", 1]);
+      expect((await db().platformWaafiPayTransaction.findUniqueOrThrow({ where: { referenceId } })).status).toBe("COMPLETED");
+      await tell(referenceId);
+      expect([await status(), await added()]).toEqual(["PAID", 1]);
+    });
+    it("two pay requests at once: WaafiPay is asked once, and the other is answered 409", async () => {
+      waafi.replies.API_PURCHASE = "waiting";
+      const out = await together("company.findFirst", platformPay, platformPay);
+      expect(asked("API_PURCHASE")).toHaveLength(1);
+      expect(out.map((o) => o.status).sort()).toEqual([200, 409]);
+      expect(out.find((o) => o.status === 409)!.body).toMatchObject({ success: false, code: "PAYMENT_IN_PROGRESS" });
+      expect(await db().platformPayment.count({ where: { companyId: ids.company } })).toBe(1);
+    });
+    it("a payment marked paid ends its attempt, so the next request goes out", async () => {
+      waafi.replies.API_PURCHASE = "waiting";
+      const { paymentId } = (await platformPay()).body.data;
+      expect((await call("markPaid", { params: { id: ids.company, paymentId } })).status).toBe(200);
+      waafi.replies.API_PURCHASE = "approved";
+      expect((await platformPay()).status).toBe(200);
+      expect(asked("API_PURCHASE")).toHaveLength(2);
+    });
   });
 }

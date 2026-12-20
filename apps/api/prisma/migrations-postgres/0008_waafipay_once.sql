@@ -10,6 +10,9 @@
 -- Rows already stored must satisfy it: an Invoice with two attempts in flight is refused here.
 --
 -- refund_claimed_at: set by one conditional write before a reversal is sent (schema.postgres.prisma has it too).
+--
+-- one_platform_waafi_attempt_per_company: the same rule for the platform's own subscription payments, per Company
+-- (PlatformWaafiPayController.paySubscriptionWaafi). MongoDB has the same index by the same name.
 -- =====================================================================================
 
 BEGIN;
@@ -17,5 +20,7 @@ BEGIN;
 ALTER TABLE "waafipay_transactions" ADD COLUMN "refund_claimed_at" TIMESTAMP(3);
 
 CREATE UNIQUE INDEX "one_waafi_attempt_per_invoice" ON "waafipay_transactions" ("company_id", "invoice_id") WHERE ("status" = 'PENDING') OR ("status" = 'PROCESSING');
+
+CREATE UNIQUE INDEX "one_platform_waafi_attempt_per_company" ON "platform_waafipay_transactions" ("company_id") WHERE ("status" = 'PENDING') OR ("status" = 'PROCESSING');
 
 COMMIT;

@@ -4,7 +4,7 @@
     "classes.json": "93335b0530421bf224d0d32c0de73817c8d74e336a0166b2b2ace3047709edc4",
     "observations.json": "ec119adda9697467920a1ed1ff1dc14becec8a5d553be13e52dc5fd39f8055f1",
     "docs/scripts/money-verdicts/verdicts.json": "9f5f2a95b84233ed4732708ac80084378dbcd1ac4f9f553c6fc50a2960f83833",
-    "apps/api/scripts/m2/route-inventory.json": "cabf705e997738a25132d3789e6e78c3c2ce48353e242c513cfc2cdbbf993db8"
+    "apps/api/scripts/m2/route-inventory.json": "0c4a2e032290a46aee13a41a253a614351fc9986059b7183e9df8ef58537f410"
   },
   "totals": {
     "registrations": 0,
@@ -24,8 +24,8 @@
   "routes": [],
   "agreesWithM2RouteInventory": {
     "file": "apps/api/scripts/m2/route-inventory.json (writesExcluded, under the module's mount prefixes)",
-    "writesThere": 171,
-    "writesInThisWalk": 173,
+    "writesThere": 173,
+    "writesInThisWalk": 175,
     "onlyInM2": [],
     "onlyInWalk": []
   },
@@ -156,6 +156,10 @@
     },
     {
       "key": "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
+      "reason": "money, a later Phase 3 slice (#205: on the /financial router but not Cash & Bank; M04 WaafiPay)"
+    },
+    {
+      "key": "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-settle/:referenceId",
       "reason": "money, a later Phase 3 slice (#205: on the /financial router but not Cash & Bank; M04 WaafiPay)"
     },
     {
@@ -368,6 +372,10 @@
     },
     {
       "key": "POST /api/v1/manager/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
+      "reason": "money, a later Phase 3 slice (#205: on the /financial router but not Cash & Bank; M04 WaafiPay)"
+    },
+    {
+      "key": "POST /api/v1/manager/financial/invoices/:invoiceId/waafi-settle/:referenceId",
       "reason": "money, a later Phase 3 slice (#205: on the /financial router but not Cash & Bank; M04 WaafiPay)"
     },
     {

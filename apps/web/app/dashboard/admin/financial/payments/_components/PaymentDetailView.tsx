@@ -40,6 +40,8 @@ import { StatusPill } from "@/components/ui/data-table-cells";
 import { apiFetch } from "@/lib/api-client";
 import { adminToast } from "@/lib/admin-toast";
 import { formatApiError } from "@/lib/format-api-error";
+import { waafiCheckingMessage } from "@/lib/waafipay-errors";
+import { WaafiSettleForm } from "../../../../_components/WaafiSettleForm";
 import { invalidateFinancialPaymentCaches } from "@/lib/admin-query-invalidation";
 import { cn } from "@/lib/utils";
 import { decodeHtmlEntities } from "@/lib/decode-html-entities";
@@ -170,6 +172,8 @@ export function PaymentDetailView({ payment, autoPrint = false }: Props) {
   const [refundResult, setRefundResult] = useState<{
     success: boolean;
     message: string;
+    /** Being checked with WaafiPay: an administrator can settle it. */
+    checking?: boolean;
   } | null>(null);
   const queryClient = useQueryClient();
   const { isLoading: pdfContextLoading } = useCompanyPdfContext();
@@ -225,7 +229,11 @@ export function PaymentDetailView({ payment, autoPrint = false }: Props) {
         body: JSON.stringify({}),
       });
       if (!res.success) {
-        throw new Error(formatApiError(res.error) || "Refund failed");
+        const plain = waafiCheckingMessage(res.code);
+        throw Object.assign(
+          new Error(plain ?? (formatApiError(res.error) || "Refund failed")),
+          { checking: !!plain },
+        );
       }
       return res;
     },
@@ -251,7 +259,11 @@ export function PaymentDetailView({ payment, autoPrint = false }: Props) {
       setRefundConfirmOpen(false);
       const message =
         error instanceof Error ? error.message : "Refund could not be processed";
-      setRefundResult({ success: false, message });
+      setRefundResult({
+        success: false,
+        message,
+        checking: (error as { checking?: boolean }).checking,
+      });
       setRefundResultOpen(true);
       adminToast({ title: "Refund failed", description: message, variant: "destructive" });
     },
@@ -784,6 +796,17 @@ export function PaymentDetailView({ payment, autoPrint = false }: Props) {
               {refundResult?.message}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {refundResult?.checking && payment.invoice?.id && waafiReference && (
+            <WaafiSettleForm
+              invoiceId={payment.invoice.id}
+              referenceId={waafiReference}
+              of="refund"
+              onSettled={() => {
+                setRefundResultOpen(false);
+                router.refresh();
+              }}
+            />
+          )}
           <AlertDialogFooter>
             <AlertDialogAction onClick={() => setRefundResultOpen(false)}>
               OK

@@ -20,6 +20,8 @@ import {
   resolveFailedWaafiStatus,
   truncateWaafiAmount,
   WaafiOutcomeUnknown,
+  databaseNow,
+  isWaafiStale,
   webhookAmountMatches,
   type WaafiPayResponse,
 } from "@/services/waafipay.service";
@@ -121,6 +123,48 @@ export const paySubscriptionWaafi = async (req: Request, res: Response) => {
       return res.status(500).json({ success: false, error: "Invalid reference ID generated" });
     }
 
+    /*
+     * ONE ATTEMPT IN FLIGHT PER COMPANY (round 2), as for Invoices: the attempt is claimed by one write the database
+     * holds to one per Company (one_platform_waafi_attempt_per_company), before WaafiPay is called. An attempt WaafiPay
+     * has not answered within every limit is ended here with the platform's alarm; its payment stays pending, so
+     * "mark paid" still books it once if the money was taken.
+     */
+    const inFlight = () =>
+      prisma.platformWaafiPayTransaction.findFirst({
+        where: { companyId: company.id, status: { in: [WaafiPayTransactionStatus.PENDING, WaafiPayTransactionStatus.PROCESSING] } },
+      });
+    const stale = await inFlight();
+    if (stale && isWaafiStale(stale.createdAt, await databaseNow())) {
+      const ended = await storeAnswer(stale.referenceId, { status: WaafiPayTransactionStatus.FAILED, responseMsg: "No answer from WaafiPay within every limit", completedAt: new Date() });
+      if (ended.count > 0) {
+        await createAuditLog({
+          action: PROCESS_FAULT_AUDIT_ACTION,
+          entityType: PROCESS_FAULT_AUDIT_ENTITY,
+          entityId: "PLATFORM_PAYMENT_OUTCOME_UNKNOWN",
+          description:
+            `WaafiPay never answered ${stale.referenceId} (${stale.amount} ${stale.currency}). Its payment stays pending: ` +
+            `look in WaafiPay's portal, and mark it paid if the money was taken.`,
+          metadata: { referenceId: stale.referenceId, paymentId: stale.paymentId },
+        });
+      }
+    }
+    const claimed = await prisma.platformWaafiPayTransaction
+      .create({ data: { referenceId, amount, phone: parsed.data.phone, companyId: company.id, status: WaafiPayTransactionStatus.PENDING } })
+      .then(() => true)
+      .catch((err: unknown) => {
+        if ((err as { code?: unknown } | null)?.code !== "P2002") throw err;
+        return false;
+      });
+    if (!claimed) {
+      const blocking = await inFlight();
+      return res.status(409).json({
+        success: false,
+        code: "PAYMENT_IN_PROGRESS",
+        error: "A payment is already in progress for this company. Wait for WaafiPay's answer before asking again.",
+        data: blocking ? { referenceId: blocking.referenceId, paymentId: blocking.paymentId, status: blocking.status } : undefined,
+      });
+    }
+
     const payment = await createPlatformPayment({
       companyId: company.id,
       type: PlatformPaymentType.SUBSCRIPTION,
@@ -130,17 +174,7 @@ export const paySubscriptionWaafi = async (req: Request, res: Response) => {
       referenceId,
       status: PlatformPaymentStatus.PENDING,
     });
-
-    await prisma.platformWaafiPayTransaction.create({
-      data: {
-        referenceId,
-        amount,
-        phone: parsed.data.phone,
-        companyId: company.id,
-        paymentId: payment.id,
-        status: WaafiPayTransactionStatus.PENDING,
-      },
-    });
+    await prisma.platformWaafiPayTransaction.update({ where: { referenceId }, data: { paymentId: payment.id } });
 
     let waafiResponse: WaafiPayResponse;
     try {
@@ -185,6 +219,10 @@ export const paySubscriptionWaafi = async (req: Request, res: Response) => {
       waafiRequestId: waafiResponse.params?.requestId,
       rawResponse: waafiResponse as object,
     });
+    // Round 2: WaafiPay approved this request, so it is paid now, by the one rule the callback uses (once only).
+    if (isPaymentSuccessful(waafiResponse)) {
+      await finalizePlatformWaafiPayment({ referenceId, waafiResponse, answerToOurRequest: true });
+    }
 
     return res.status(200).json({
       success: true,
@@ -203,6 +241,8 @@ export const paySubscriptionWaafi = async (req: Request, res: Response) => {
 export async function finalizePlatformWaafiPayment(input: {
   referenceId: string;
   waafiResponse: WaafiPayResponse | Record<string, unknown>;
+  /** WaafiPay's answer to the purchase request itself: it approves the amount that request asked for, if it names none. */
+  answerToOurRequest?: boolean;
 }) {
   const tx = await prisma.platformWaafiPayTransaction.findUnique({
     where: { referenceId: input.referenceId },
@@ -222,7 +262,8 @@ export async function finalizePlatformWaafiPayment(input: {
       currency: response.params?.currency ?? response.currency,
     };
     const asked = { amount: truncateWaafiAmount(tx.amount), currency: tx.currency };
-    if (!webhookAmountMatches(asked, reported)) {
+    const unnamed = reported.amount == null && reported.currency == null;
+    if (!(input.answerToOurRequest && unnamed) && !webhookAmountMatches(asked, reported)) {
       await storeAnswer(tx.referenceId, answer);
       await createAuditLog({
         action: PROCESS_FAULT_AUDIT_ACTION,

@@ -2,13 +2,14 @@ import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { waafiPayInvoiceSchema } from "@/validation/waafipay/WaafiPayValidation";
+import { waafiPayInvoiceSchema, waafiPaySettleSchema } from "@/validation/waafipay/WaafiPayValidation";
 import {
   WaafiPayInvoiceError,
   cancelWaafiPayTransaction,
   getWaafiPayTransactionStatus,
   initiateInvoiceWaafiPayment,
   isWaafiPayConfigured,
+  settleWaafiPayTransaction,
 } from "@/services/financial/waafi-invoice-payment.service";
 import { getUserFriendlyWaafiMessage } from "@/services/waafipay.service";
 import { denyIfManagerBuildingDenied, denyIfManagerInvoiceDenied } from "@/utils/manager-scope";
@@ -155,6 +156,42 @@ export const adminCancelWaafiPayment = async (req: Request, res: Response) => {
     }
     logger.error("adminCancelWaafiPayment", error);
     return res.status(500).json({ success: false, error: "Failed to cancel payment" });
+  }
+};
+
+/**
+ * POST /api/v1/admin/financial/invoices/:invoiceId/waafi-settle/:referenceId (round 2): settle with WaafiPay a payment or
+ * a refund whose outcome is not known. Administrators only: the router serves the manager's mount too, so the API
+ * refuses a manager here, whatever the web shows.
+ */
+export const adminSettleWaafiPayment = async (req: Request, res: Response) => {
+  try {
+    const user = (req as { user?: { id?: string; name?: string; email?: string; role?: string } }).user;
+    if (req.managerScope || user?.role !== "ADMIN" || !user.id) {
+      return res.status(403).json({ success: false, error: "Only an administrator can settle a payment with WaafiPay" });
+    }
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+
+    const parsed = waafiPaySettleSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: parsed.error.flatten().fieldErrors });
+    }
+
+    const result = await settleWaafiPayTransaction({
+      companyId,
+      invoiceId: req.params.invoiceId,
+      referenceId: req.params.referenceId,
+      ...parsed.data,
+      by: { id: user.id, name: user.name, email: user.email, role: user.role },
+    });
+    return res.status(200).json({ success: true, data: result });
+  } catch (error) {
+    if (error instanceof WaafiPayInvoiceError) {
+      return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
+    }
+    logger.error("adminSettleWaafiPayment", error);
+    return res.status(500).json({ success: false, error: "Failed to settle the payment" });
   }
 };
 

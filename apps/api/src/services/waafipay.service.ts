@@ -1,6 +1,7 @@
 import axios from "axios";
 import { WaafiPayEnvironment } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { usePostgres } from "@/lib/db-provider";
 import { decryptSmsSecret } from "@/utils/sms-credentials-crypto";
 import Logger from "@/utils/logger";
 
@@ -74,10 +75,19 @@ export function webhookAmountMatches(
 }
 
 /**
- * How long each call waits. The payer has five minutes on the phone, and an attempt is ended when nothing was
- * written on it for five (WAAFI_STALE_PROCESSING_MS), so a purchase stops waiting before that.
+ * How long WaafiPay gives the payer to approve on the phone. The real length is not known (WaafiPay is asked): this one
+ * setting is it, and the two limits below follow from it.
  */
-const WAAFI_TIME_LIMIT_MS = { purchase: 270_000, reversal: 120_000, verify: 30_000 } as const;
+export const WAAFI_APPROVAL_WINDOW_MS = 5 * 60_000;
+
+/**
+ * How long each call waits. A purchase waits longer than WaafiPay's own window, so that WaafiPay answers first, with
+ * the approval or its own "timed out". Running out of time is never "failed" (WaafiOutcomeUnknown).
+ */
+export const WAAFI_TIME_LIMIT_MS = { purchase: WAAFI_APPROVAL_WINDOW_MS + 60_000, reversal: 120_000, verify: 30_000 } as const;
+
+/** Room for the clocks of two servers to differ: one wrote the time, the database judges it. */
+const WAAFI_CLOCK_ROOM_MS = 2 * 60_000;
 
 /**
  * The request may have reached WaafiPay, and what came of it is not known: the time limit ran out, the line dropped,
@@ -427,8 +437,28 @@ export const verifyPayment = async (_referenceId: string): Promise<WaafiPayRespo
   );
 };
 
-/** WaafiPay transactions stuck in PROCESSING longer than this are auto-failed. */
-export const WAAFI_STALE_PROCESSING_MS = 5 * 60 * 1000;
+/**
+ * An attempt or a refund older than this with no answer from WaafiPay has an unknown outcome: the call that sent it has
+ * certainly stopped waiting. Longer than a purchase's wait, with room for two servers' clocks.
+ */
+export const WAAFI_STALE_PROCESSING_MS = WAAFI_TIME_LIMIT_MS.purchase + WAAFI_CLOCK_ROOM_MS;
+
+/**
+ * The database's clock. Age is judged by this one clock, so two servers whose clocks differ judge an attempt alike.
+ */
+export async function databaseNow(): Promise<Date> {
+  if (usePostgres) {
+    const sql = prisma as unknown as { $queryRawUnsafe: <T>(query: string) => Promise<T> };
+    const [row] = await sql.$queryRawUnsafe<Array<{ now: Date }>>("SELECT now() AS now");
+    return new Date(row.now);
+  }
+  const hello = (await prisma.$runCommandRaw({ hello: 1 })) as { localTime?: { $date: string | number } | string };
+  const at = hello.localTime;
+  return new Date(typeof at === "object" && at ? at.$date : (at ?? Date.now()));
+}
+
+/** Older than WAAFI_STALE_PROCESSING_MS by the database's clock (databaseNow). */
+export const isWaafiStale = (since: Date, now: Date): boolean => now.getTime() - since.getTime() > WAAFI_STALE_PROCESSING_MS;
 
 export const WAAFI_USER_ACTION_FAILURE_CODES = [
   "5306",

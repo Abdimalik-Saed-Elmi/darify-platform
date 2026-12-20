@@ -47,7 +47,7 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
   const names = async (collection: string) => (await db.collection(collection).indexes()).map((i) => i.name);
 
   for (const index of PARTIAL_UNIQUE_INDEXES) {
-    const field = Object.keys(index.key).find((k) => k !== "companyId")!;
+    const field = Object.keys(index.key).find((k) => k !== "companyId") ?? "companyId";
     // A document the index covers also meets its equality filters (M14: isDeleted false), and the first
     // value of an $in; a $type filter is met by the string value itself.
     const covered = Object.fromEntries(
@@ -102,6 +102,18 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
     const out = await applyPartialUniqueIndexes(run, T);
     expect(out.ok).toBe(false);
     expect(await names(first.collection)).not.toContain(first.name);
+  });
+
+  it("a plain, non-unique index on the same key (Prisma's @@index) stands beside the partial unique one, which still refuses", async () => {
+    const index = PARTIAL_UNIQUE_INDEXES.find((i) => i.name === "one_platform_waafi_attempt_per_company")!;
+    await db.collection(index.collection).createIndex(index.key, { name: "platform_waafipay_transactions_companyId_idx" });
+    const out = await applyPartialUniqueIndexes(run, T, { indexes: [index] });
+    expect(out.reports[0].state).toBe("CREATED");
+    expect(await names(index.collection)).toEqual(expect.arrayContaining(["platform_waafipay_transactions_companyId_idx", index.name]));
+    const doc = (status: string) => ({ companyId: C, status, createdAt: at("2026-12-10T00:00:00Z") });
+    await db.collection(index.collection).insertOne(doc("PENDING"));
+    await expect(db.collection(index.collection).insertOne(doc("PROCESSING"))).rejects.toThrow(/E11000/);
+    await expect(db.collection(index.collection).insertOne(doc("FAILED"))).resolves.toBeTruthy();
   });
 
   it("a non-partial unique on the same key (e.g. an @@unique pushed by db push) is a CONFLICT, not replaced", async () => {
@@ -205,7 +217,7 @@ describe.skipIf(!local)("partial unique indexes on a real mongod", () => {
 
     it("exits non-zero with a clear message when T is earlier than a duplicate, and creates nothing", async () => {
       const index = PARTIAL_UNIQUE_INDEXES[0];
-      const field = Object.keys(index.key).find((k) => k !== "companyId")!;
+      const field = Object.keys(index.key).find((k) => k !== "companyId") ?? "companyId";
       await db.collection(index.collection).insertMany([
         { companyId: C, [field]: "D", createdAt: at("2026-12-10T00:00:00Z") },
         { companyId: C, [field]: "D", createdAt: at("2026-12-10T00:00:01Z") },

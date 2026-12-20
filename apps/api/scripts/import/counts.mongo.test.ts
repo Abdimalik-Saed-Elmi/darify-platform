@@ -185,7 +185,7 @@ function fault(rows: Rows, count: Count, job: Job): Document[] {
     }
     case "duplicate": {
       const key = (job as Extract<Job, { do: "query" }>).key!;
-      const status: Record<string, string> = { UtilityBill: "SENT", WaafiPayTransaction: "PENDING" };
+      const status: Record<string, string> = { UtilityBill: "SENT", WaafiPayTransaction: "PENDING", PlatformWaafiPayTransaction: "PENDING" };
       const alive = model in status ? { status: status[model] } : {};
       const first = plant(rows, model, alive);
       const again = Object.fromEntries(key.map((k) => [k, first[k]]));
