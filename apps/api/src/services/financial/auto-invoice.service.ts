@@ -8,7 +8,8 @@ import {
   generateInvoiceNumber,
   computeInvoiceStatus,
 } from '@/services/financial/account-ledger.service';
-import { findExistingInvoiceForPeriod } from '@/services/financial/invoice.service';
+import { withCashAndBankTransaction } from '@/services/financial/cash-and-bank-posting.service';
+import { findExistingInvoiceForPeriod, isRentPeriodTaken } from '@/services/financial/invoice.service';
 import {
   BILLING_PERIOD_STANDARD,
   billingPeriodContaining,
@@ -99,20 +100,9 @@ export async function autoGenerateInvoicesForCompany(
     });
     if (!bounds) continue;
 
-    const existing = await findExistingInvoiceForPeriod({
-      companyId,
-      tenantId: primaryTenant.id,
-      unitId: lease.unitId,
-      leaseId: lease.id,
-      periodStartDate: bounds.periodStart,
-      periodEndDate: bounds.periodEnd,
-    });
-    if (existing) continue;
-
     const periodRent = resolveLeasePeriodRent(lease);
     if (!(periodRent > 0)) continue;
 
-    const invoiceNumber = await generateInvoiceNumber(companyId);
     // Due on the Company's Invoice Due Day of the invoice month, never before the lease starts.
     const dueDate = invoiceDueDate({
       invoiceMonth: bounds.periodStart,
@@ -121,31 +111,50 @@ export async function autoGenerateInvoicesForCompany(
     });
     const status = computeInvoiceStatus(periodRent, 0, dueDate);
 
-    const createdInvoice = await prisma.invoice.create({
-      data: {
+    // The period check, the number and the Invoice are one money transaction: a concurrent run, or an Invoice
+    // raised by hand for the same days, makes this one re-run and find the period taken. Only this lease is skipped.
+    const createdInvoice = await withCashAndBankTransaction(async (tx) => {
+      const existing = await findExistingInvoiceForPeriod({
         companyId,
         tenantId: primaryTenant.id,
         unitId: lease.unitId,
-        buildingId: unitBuildingId(lease.unit),
         leaseId: lease.id,
-        invoiceNumber,
-        totalAmount: periodRent,
-        rentAmount: periodRent,
-        securityDepositAmount: null,
-        includesSecurityDeposit: false,
-        paidAmount: 0,
-        balance: periodRent,
-        status: status as InvoiceStatus,
-        rentPeriod: lease.paymentFrequency,
-        dueDate,
         periodStartDate: bounds.periodStart,
         periodEndDate: bounds.periodEnd,
-        notes: 'Auto-generated from lease rent',
-      },
+        db: tx,
+      });
+      if (existing) return null;
+      const invoiceNumber = await generateInvoiceNumber(companyId, tx);
+      return tx.invoice.create({
+        data: {
+          companyId,
+          tenantId: primaryTenant.id,
+          unitId: lease.unitId,
+          buildingId: unitBuildingId(lease.unit),
+          leaseId: lease.id,
+          invoiceNumber,
+          totalAmount: periodRent,
+          rentAmount: periodRent,
+          securityDepositAmount: null,
+          includesSecurityDeposit: false,
+          paidAmount: 0,
+          balance: periodRent,
+          status: status as InvoiceStatus,
+          rentPeriod: lease.paymentFrequency,
+          dueDate,
+          periodStartDate: bounds.periodStart,
+          periodEndDate: bounds.periodEnd,
+          notes: 'Auto-generated from lease rent',
+        },
+      });
+    }).catch((err: unknown) => {
+      if (isRentPeriodTaken(err)) return null;
+      throw err;
     });
+    if (!createdInvoice) continue;
     await attachPendingUtilityCharges(createdInvoice.id, { utilitiesPeriod });
     await syncInvoiceBooksNow(companyId, createdInvoice.id);
-    created.push(invoiceNumber);
+    created.push(createdInvoice.invoiceNumber);
   }
 
   return { createdCount: created.length, invoiceNumbers: created };

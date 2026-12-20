@@ -1104,25 +1104,6 @@ export async function finalizeWaafiPayTransaction(
   ]);
 
   const paidAt = new Date();
-  const outstanding = invoice.balance;
-  const paymentStatus = resolvePaymentStatus(tx.amount, outstanding);
-  const overpaid = tx.amount > outstanding + WAAFI_OVERPAY_TOLERANCE;
-  if (overpaid) {
-    // M1: the money is already taken, so it is still recorded (the excess on
-    // rent, as before), but never silently: staff settle the excess (RC5, N1:
-    // outside the system, never by the in-system refund until Phase 1).
-    Logger.error(
-      `${WAAFI_OVERPAYMENT_TAG} ${referenceId}: ${tx.amount.toFixed(2)} taken for ${invoice.invoiceNumber}, which owes ${outstanding.toFixed(2)}; settle the excess outside the system`,
-    );
-  }
-  // Online payments take the default split (deposit → rent → utilities).
-  const allocation = await resolveNewPaymentAllocation({
-    companyId: tx.companyId,
-    invoice,
-    amount: tx.amount,
-    // The money has already been taken; never reject it here.
-    allowOverpayment: true,
-  });
   const completedFields = {
     status: WaafiPayTransactionStatus.COMPLETED,
     responseCode: responseCode || "2001",
@@ -1148,6 +1129,8 @@ export async function finalizeWaafiPayTransaction(
     invoiceAfter: Parameters<typeof afterPaymentCommitted>[0];
     /** Q4-4: the signed webhook refused it for its amount after the read above. */
     amountRefused?: true;
+    /** What the Invoice still owed when the money landed on it (0 once cancelled). */
+    outstanding: number;
   };
   let outcome: Outcome;
   try {
@@ -1158,7 +1141,7 @@ export async function finalizeWaafiPayTransaction(
       // conflict and the re-run reads AMOUNT_REFUSED here.
       const current = await db.waafiPayTransaction.findUnique({ where: { id: tx.id }, select: { status: true } });
       if (current?.status === WaafiPayTransactionStatus.AMOUNT_REFUSED) {
-        return { paymentId: "", created: false, invoiceAfter: null, amountRefused: true };
+        return { paymentId: "", created: false, invoiceAfter: null, amountRefused: true, outstanding: 0 };
       }
       const existing = await db.financialPayment.findFirst({
         where: { companyId: tx.companyId, gatewayReference: referenceId, isDeleted: false },
@@ -1169,8 +1152,23 @@ export async function finalizeWaafiPayTransaction(
           where: { id: tx.id },
           data: { status: WaafiPayTransactionStatus.COMPLETED, financialPaymentId: existing.id, completedAt: new Date() },
         });
-        return { paymentId: existing.id, created: false, invoiceAfter: null };
+        return { paymentId: existing.id, created: false, invoiceAfter: null, outstanding: 0 };
       }
+
+      // What is owed is read here, in the transaction that records the money: a cancel, an edit or another
+      // Payment may have landed since the read above, and what this takes beyond it is what staff must settle.
+      const owed = (await db.invoice.findFirst({ where: { id: invoice.id, companyId: tx.companyId } })) ?? invoice;
+      const outstanding = owed.status === "CANCELLED" ? 0 : owed.balance;
+      const paymentStatus = resolvePaymentStatus(tx.amount, outstanding);
+      // Online payments take the default split (deposit → rent → utilities).
+      const allocation = await resolveNewPaymentAllocation({
+        companyId: tx.companyId,
+        invoice: owed,
+        amount: tx.amount,
+        // The money has already been taken; never reject it here.
+        allowOverpayment: true,
+        db,
+      });
 
       // M2: the receipt number is taken in the Payment's transaction.
       const receiptNumber = await generateReceiptNumber(tx.companyId, db);
@@ -1182,7 +1180,7 @@ export async function finalizeWaafiPayTransaction(
           unitId: invoice.unitId,
           leaseId: invoice.leaseId,
           amount: tx.amount,
-          billedAmount: invoice.totalAmount,
+          billedAmount: owed.totalAmount,
           ...chargesToPaymentFields(allocation),
           paymentMethodId: paymentMethod.id,
           accountId,
@@ -1216,7 +1214,7 @@ export async function finalizeWaafiPayTransaction(
         where: { id: tx.id },
         data: { ...completedFields, financialPaymentId: created.id },
       });
-      return { paymentId: created.id, created: true, invoiceAfter: books.invoice };
+      return { paymentId: created.id, created: true, invoiceAfter: books.invoice, outstanding };
     });
   } catch (err) {
     if (!isUniqueViolation(err)) throw err;
@@ -1230,7 +1228,7 @@ export async function finalizeWaafiPayTransaction(
       where: { id: tx.id },
       data: { status: WaafiPayTransactionStatus.COMPLETED, financialPaymentId: winner.id, completedAt: new Date() },
     });
-    outcome = { paymentId: winner.id, created: false, invoiceAfter: null };
+    outcome = { paymentId: winner.id, created: false, invoiceAfter: null, outstanding: 0 };
   }
 
   if (outcome.amountRefused) {
@@ -1257,7 +1255,14 @@ export async function finalizeWaafiPayTransaction(
       alreadyCompleted: true,
     };
   }
-  if (overpaid) {
+  const { outstanding } = outcome;
+  if (tx.amount > outstanding + WAAFI_OVERPAY_TOLERANCE) {
+    // M1: the money is already taken, so it is still recorded (the excess on
+    // rent, as before), but never silently: staff settle the excess (RC5, N1:
+    // outside the system, never by the in-system refund until Phase 1).
+    Logger.error(
+      `${WAAFI_OVERPAYMENT_TAG} ${referenceId}: ${tx.amount.toFixed(2)} taken for ${invoice.invoiceNumber}, which owes ${outstanding.toFixed(2)}; settle the excess outside the system`,
+    );
     // Q4-5: only the finalize that created the payment writes the row, after
     // its commit, so a re-delivered or racing finalize adds none.
     await recordOverpayment(tx, { invoiceNumber: invoice.invoiceNumber, amount: tx.amount, outstanding });

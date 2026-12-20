@@ -55,10 +55,10 @@ vi.mock("@/lib/prisma", async () => {
             return (t.create as (a: Args) => Promise<unknown>)(args);
           };
         }
-        if (p === "findFirst" && global) {
+        if (p === "findFirst") {
           return async (args: Args) => {
             const out = await (t.findFirst as (a: Args) => Promise<unknown>)(args);
-            if (gate.holdFor > 0 && isOverlapCheck(args)) {
+            if (global && gate.holdFor > 0 && isOverlapCheck(args)) {
               gate.arrived++;
               if (gate.arrived >= gate.holdFor) gate.open?.();
               await gate.opened;
@@ -236,8 +236,8 @@ describe.skipIf(!local)("M14 on a real mongod: a bulk rent run bills a utility o
   });
 
   it("F1: two single invoice creates at once for the same Unit, type and period: one Invoice and one charge; the other is the 409 overlap refusal", async () => {
-    // Utility-only, so the rent-period check (findExistingInvoiceForPeriod, outside the
-    // transaction) cannot answer first: the race is on the charge alone.
+    // Utility-only, so the rent-period check (findExistingInvoiceForPeriod) cannot answer
+    // first: the race is on the charge alone.
     const body = { ...(await createBody()), includeRent: false, rentAmount: undefined };
     gate.holdFor = 2;
     const results = await Promise.all([call("createInvoice", body), call("createInvoice", body)]);

@@ -55,3 +55,15 @@ export function uniqueViolationIsIndex(err: unknown, mongoIndexName: string, fie
   const want = fields.map(columnOf).sort().join(",");
   return [...target].sort().join(",") === want;
 }
+
+/**
+ * True when PostgreSQL refused a write by ONE named exclusion constraint (SQLSTATE 23P01). Prisma 6.12 has no
+ * code for it: it comes as a PrismaClientUnknownRequestError with no `code` and no `meta`, whose message carries
+ * `PostgresError { code: "23P01", message: "conflicting key value violates exclusion constraint \"<name>\"", ... }`.
+ * MongoDB has no such constraint, so this is always false there.
+ */
+export function violatesExclusionConstraint(err: unknown, constraint: string): boolean {
+  if (!err || typeof err !== "object") return false;
+  const message = (err as { message?: unknown }).message;
+  return typeof message === "string" && message.includes('PostgresError { code: "23P01"') && message.includes(`exclusion constraint \\"${constraint}\\"`);
+}

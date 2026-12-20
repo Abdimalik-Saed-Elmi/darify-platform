@@ -1,4 +1,4 @@
-import { FinancialPaymentStatus } from "@prisma/client";
+import { FinancialPaymentStatus, type Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import {
@@ -34,12 +34,14 @@ export async function resolveNewPaymentAllocation(input: {
   requested?: Partial<ChargeAmounts>;
   /** Gateway payments already taken: excess goes to rent instead of being rejected. */
   allowOverpayment?: boolean;
+  /** The transaction the Payment is recorded in, when the split is made inside it. */
+  db?: Pick<Prisma.TransactionClient, "financialPayment">;
 }): Promise<ChargeAmounts> {
   if (!input.invoice) {
     return resolveAllocation({ amount: input.amount, charges: null, requested: input.requested });
   }
   const charges = invoiceChargeAmounts(input.invoice);
-  const prior = await prisma.financialPayment.findMany({
+  const prior = await (input.db ?? prisma).financialPayment.findMany({
     where: {
       companyId: input.companyId,
       invoiceId: input.invoice.id,

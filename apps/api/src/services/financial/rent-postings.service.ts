@@ -235,6 +235,18 @@ export async function syncInvoiceBooksNow(
   }
 }
 
+/**
+ * Refuse a Payment on an Invoice that is cancelled (or deleted), read in the Payment's own transaction: the
+ * caller's earlier look at the Invoice may be older than the cancel. Every Payment path but the gateway's
+ * passes here (recordPaymentInBooks). The words are the Payment screen's own.
+ */
+export async function assertInvoiceStillPayable(tx: Db, companyId: string, invoiceId: string): Promise<void> {
+  const invoice = await tx.invoice.findFirst({ where: { id: invoiceId, companyId }, select: { status: true, isDeleted: true } });
+  if (invoice && (invoice.status === "CANCELLED" || invoice.isDeleted)) {
+    throw new JournalRuleError("Cannot record payment on cancelled or fully paid invoice");
+  }
+}
+
 /** Refuse cancelling an Invoice that still has counted Payments (cancel them first). */
 export async function assertInvoiceCancellable(db: Db, companyId: string, invoiceId: string): Promise<void> {
   const active = await db.financialPayment.count({
@@ -317,6 +329,8 @@ export async function recordPaymentInBooks(
   const { companyId, payment, allocation } = input;
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "The payment date");
   if (payment.invoiceId) {
+    // Money a gateway has already taken is recorded whatever became of the Invoice; its caller raises the staff alarm.
+    if (!payment.gatewayReference) await assertInvoiceStillPayable(tx, companyId, payment.invoiceId);
     await assertNotOverpaid(tx, companyId, payment.invoiceId, { allowRentOver: !!payment.gatewayReference });
   }
 

@@ -1,4 +1,5 @@
 import type { Prisma, UtilityType } from "@prisma/client";
+import type { z } from "zod";
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
@@ -12,13 +13,16 @@ import {
   denyIfManagerLeaseDenied,
 } from "@/utils/manager-scope";
 import {
+  claimInvoiceNumbering,
   generateInvoiceNumber,
   computeInvoiceStatus,
 } from "@/services/financial/account-ledger.service";
 import { autoGenerateInvoicesForCompany } from "@/services/financial/auto-invoice.service";
 import {
   findExistingInvoiceForPeriod,
+  isRentPeriodTaken,
   syncRentScheduleFromInvoice,
+  type ExistingPeriodInvoice,
 } from "@/services/financial/invoice.service";
 import {
   isSecurityDepositCovered,
@@ -49,6 +53,7 @@ import { addChargesToInvoice } from "@/services/utility/utility-charge-rules";
 import { guardRentInvoiceUnit } from "@/services/rent-invoice-unit.service";
 import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import {
+  invoiceRentPeriods,
   parseRentPeriods,
   serializeRentPeriods,
   type StoredRentPeriod,
@@ -89,6 +94,25 @@ const invoiceInclude = {
     },
   },
 } satisfies Prisma.InvoiceInclude;
+
+/**
+ * A refusal decided inside an Invoice's transaction: thrown so the transaction writes nothing, then answered
+ * as it stands. `body` null: the answer was already sent (denyIfManagerBuildingDenied).
+ */
+class InvoiceRefused extends Error {
+  constructor(readonly status: number, readonly body: Record<string, unknown> | null) {
+    super(typeof body?.error === "string" ? body.error : "Refused");
+    this.name = "InvoiceRefused";
+  }
+}
+const refuse = (status: number, error: string, more: Record<string, unknown> = {}): never => {
+  throw new InvoiceRefused(status, { success: false, error, ...more });
+};
+const refusePeriodTaken = (taken: ExistingPeriodInvoice | null): never =>
+  taken
+    ? refuse(409, `An invoice for this billing period already exists (${taken.invoiceNumber}).`, { existingInvoiceId: taken.id, invoiceNumber: taken.invoiceNumber })
+    : refuse(409, "An invoice for this billing period already exists.");
+const DEPOSIT_ALREADY_INVOICED = "Security deposit has already been invoiced for this lease (paid or still open)";
 
 export const createInvoice = async (req: Request, res: Response) => {
   try {
@@ -155,8 +179,7 @@ export const createInvoice = async (req: Request, res: Response) => {
       if (covered) {
         return res.status(400).json({
           success: false,
-          error:
-            "Security deposit has already been invoiced for this lease (paid or still open)",
+          error: DEPOSIT_ALREADY_INVOICED,
         });
       }
     }
@@ -220,30 +243,30 @@ export const createInvoice = async (req: Request, res: Response) => {
       });
     }
 
-    // Only a rent invoice is unique per billing period.
-    const existingForPeriod = !body.includeRent ? null : await findExistingInvoiceForPeriod({
+    const status = computeInvoiceStatus(utilityAmounts.totalAmount, 0, body.dueDate);
+
+    // M14 (review F1): the number, the Invoice and its Utility Charges are one transaction, as in
+    // the bulk run. A concurrent charge for the same Unit, type and period meets the partial unique
+    // index; that is answered as the overlap refusal (409) and nothing is written.
+    // The rent period and the deposit are checked in it too: a request that raised the same Invoice at the
+    // same moment makes this one re-run, and the re-run finds its Invoice.
+    const period = {
       companyId,
       tenantId: body.tenantId,
       unitId: body.unitId,
       leaseId: body.leaseId,
       periodStartDate: body.periodStartDate,
       periodEndDate: body.periodEndDate,
-    });
-    if (existingForPeriod) {
-      return res.status(409).json({
-        success: false,
-        error: `An invoice for this billing period already exists (${existingForPeriod.invoiceNumber}).`,
-        existingInvoiceId: existingForPeriod.id,
-        invoiceNumber: existingForPeriod.invoiceNumber,
-      });
-    }
-
-    const status = computeInvoiceStatus(utilityAmounts.totalAmount, 0, body.dueDate);
-
-    // M14 (review F1): the number, the Invoice and its Utility Charges are one transaction, as in
-    // the bulk run. A concurrent charge for the same Unit, type and period meets the partial unique
-    // index; that is answered as the overlap refusal (409) and nothing is written.
+    };
     const created = await withCashAndBankTransaction(async (tx) => {
+      // Only a rent invoice is unique per billing period.
+      if (body.includeRent) {
+        const taken = await findExistingInvoiceForPeriod({ ...period, db: tx });
+        if (taken) refusePeriodTaken(taken);
+      }
+      if (body.includeSecurityDeposit && (await isSecurityDepositCovered(companyId, body.leaseId!, undefined, tx))) {
+        refuse(400, DEPOSIT_ALREADY_INVOICED);
+      }
       // Brief 20: rent invoiced by hand is judged on the Invoice's own days; a deposit-only or utility-only Invoice carries no owner rent.
       if (amounts.rentAmount > 0) {
         await guardRentInvoiceUnit(tx, { companyId, unitId: body.unitId, periodStartDate: body.periodStartDate, periodEndDate: body.periodEndDate, leaseId: body.leaseId });
@@ -284,6 +307,7 @@ export const createInvoice = async (req: Request, res: Response) => {
       }
       return invoice;
     }).catch(async (writeErr: unknown) => {
+      if (isRentPeriodTaken(writeErr)) return refusePeriodTaken(await findExistingInvoiceForPeriod(period));
       if (!isUtilityChargePeriodTaken(writeErr)) throw writeErr;
       return periodTakenRefusal(companyId, preparedCharges);
     });
@@ -304,6 +328,7 @@ export const createInvoice = async (req: Request, res: Response) => {
       message: "Invoice created",
     });
   } catch (error) {
+    if (error instanceof InvoiceRefused) return error.body ? res.status(error.status).json(error.body) : undefined;
     // Brief 20: the Unit is not in Property Management for the Invoice's days; refused by name, with its code (409), as a lease is.
     if (error instanceof UnitNotInPropertyManagementError) {
       return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
@@ -312,6 +337,366 @@ export const createInvoice = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, error: "Failed to create invoice" });
   }
 };
+
+/** What the last attempt of an edit asked for: what the database refused, when it refuses it. */
+type EditAttempt = {
+  period: Omit<Parameters<typeof findExistingInvoiceForPeriod>[0], "db" | "invoices"> | null;
+  utilityPeriods: Array<{ id: string; unitId: string; type: UtilityType; periodStart: Date; periodEnd: Date }>;
+};
+
+/**
+ * One attempt at an edit, inside its money transaction. The Invoice, what has been paid on it and every rule
+ * are read here: a Payment or a cancel that lands at the same moment re-runs the edit, which then computes
+ * from what it left. Refuses with InvoiceRefused, which writes nothing.
+ */
+async function editInvoice(
+  tx: Prisma.TransactionClient,
+  input: { req: Request; res: Response; companyId: string; invoiceId: string; body: z.infer<typeof invoiceUpdateSchema>; tried: EditAttempt },
+) {
+  const { req, res, companyId, invoiceId, body, tried } = input;
+  const existing = await tx.invoice.findFirst({
+    where: { id: invoiceId, companyId, isDeleted: false },
+    include: {
+      payments: {
+        where: { isDeleted: false, status: { not: "REFUNDED" } },
+        select: { id: true, amount: true },
+      },
+    },
+  });
+  if (!existing) {
+    return refuse(404, "Invoice not found");
+  }
+  if (denyIfManagerBuildingDenied(req, res, existing.buildingId)) throw new InvoiceRefused(403, null);
+
+  if (existing.status === "CANCELLED") {
+    return refuse(409, "Cancelled invoices cannot be edited");
+  }
+
+  const paidAmount = existing.payments.reduce((s, p) => s + p.amount, 0);
+  const hasPayments = paidAmount > 0 || existing.payments.length > 0;
+  const isFullyPaid = existing.status === "PAID" || paidAmount >= existing.totalAmount;
+
+  const structuralKeys = [
+    "tenantId",
+    "unitId",
+    "leaseId",
+    "rentAmount",
+    "totalAmount",
+    "includeRent",
+    "includeSecurityDeposit",
+    "rentPeriod",
+    "periodStartDate",
+    "periodEndDate",
+    "utilityPeriods",
+  ] as const;
+  const wantsStructural = structuralKeys.some((k) => body[k] !== undefined);
+
+  if (isFullyPaid && wantsStructural) {
+    return refuse(409, "Paid invoices can only update notes, due date, and Waafi Pay settings");
+  }
+
+  if (hasPayments && (body.tenantId || body.unitId || body.leaseId !== undefined)) {
+    return refuse(409, "Tenant, unit, and lease cannot be changed after payments are recorded");
+  }
+
+  const nextTenantId = body.tenantId ?? existing.tenantId;
+  const nextUnitId = body.unitId ?? existing.unitId;
+  const nextLeaseId =
+    body.leaseId !== undefined ? body.leaseId : existing.leaseId;
+
+  if (body.tenantId) {
+    const tenant = await tx.tenant.findFirst({
+      where: { id: body.tenantId, companyId, isDeleted: false },
+    });
+    if (!tenant) {
+      return refuse(400, "Tenant not found");
+    }
+  }
+
+  let nextBuildingId = existing.buildingId;
+  if (body.unitId) {
+    const unit = await tx.unit.findFirst({
+      where: { id: body.unitId, companyId, isDeleted: false },
+      include: { building: { select: { id: true } } },
+    });
+    if (!unit) {
+      return refuse(400, "Unit not found");
+    }
+    if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) throw new InvoiceRefused(403, null);
+    nextBuildingId = unit.buildingId;
+  }
+
+  let leaseSecurityDeposit: number | null = null;
+  if (nextLeaseId) {
+    const lease = await tx.lease.findFirst({
+      where: {
+        id: nextLeaseId,
+        companyId,
+        isDeleted: false,
+        unitId: nextUnitId,
+      },
+      select: { id: true, securityDeposit: true },
+    });
+    if (!lease) {
+      return refuse(400, "Lease not found");
+    }
+    leaseSecurityDeposit = lease.securityDeposit;
+  }
+
+  const includeRent =
+    body.includeRent ??
+    (existing.rentAmount != null
+      ? existing.rentAmount > 0
+      : !existing.includesSecurityDeposit ||
+        (existing.totalAmount ?? 0) >
+          (existing.securityDepositAmount ?? 0));
+  const includeSecurityDeposit =
+    body.includeSecurityDeposit ?? existing.includesSecurityDeposit;
+
+  if (includeSecurityDeposit && !nextLeaseId) {
+    return refuse(400, "A lease is required to invoice a security deposit");
+  }
+
+  if (
+    includeSecurityDeposit &&
+    !existing.includesSecurityDeposit &&
+    nextLeaseId
+  ) {
+    const covered = await isSecurityDepositCovered(
+      companyId,
+      nextLeaseId,
+      existing.id,
+      tx,
+    );
+    if (covered) {
+      return refuse(400, DEPOSIT_ALREADY_INVOICED);
+    }
+  }
+
+  const amountsTouched =
+    body.rentAmount !== undefined ||
+    body.totalAmount !== undefined ||
+    body.securityDepositAmount !== undefined ||
+    body.includeRent !== undefined ||
+    body.includeSecurityDeposit !== undefined;
+
+  let nextRentAmount = existing.rentAmount;
+  let nextDepositAmount = existing.securityDepositAmount;
+  let nextIncludesDeposit = existing.includesSecurityDeposit;
+  let nextTotal = existing.totalAmount;
+
+  if (amountsTouched || (wantsStructural && !isFullyPaid)) {
+    const rentAmountInput =
+      body.rentAmount ??
+      (body.includeRent !== undefined || body.includeSecurityDeposit !== undefined
+        ? body.totalAmount
+        : undefined) ??
+      invoiceChargeAmounts(existing).RENT;
+
+    // Explicit override from client, else keep invoice deposit, else lease default
+    const depositForResolve =
+      body.securityDepositAmount !== undefined
+        ? body.securityDepositAmount
+        : includeSecurityDeposit && existing.includesSecurityDeposit
+          ? (existing.securityDepositAmount ?? leaseSecurityDeposit)
+          : leaseSecurityDeposit;
+
+    const amounts = resolveInvoiceAmounts({
+      includeRent,
+      includeSecurityDeposit,
+      rentAmountInput: rentAmountInput ?? 0,
+      leaseSecurityDeposit: depositForResolve,
+    });
+
+    // Keep stored deposit when amounts change but deposit fields were not sent
+    if (
+      includeSecurityDeposit &&
+      existing.includesSecurityDeposit &&
+      existing.securityDepositAmount != null &&
+      body.includeSecurityDeposit === undefined &&
+      body.securityDepositAmount === undefined
+    ) {
+      amounts.securityDepositAmount = existing.securityDepositAmount;
+      amounts.totalAmount = amounts.rentAmount + amounts.securityDepositAmount;
+    }
+
+    // Utility Charges on the invoice are kept as they are.
+    const existingCharges = invoiceChargeAmounts(existing);
+    amounts.totalAmount +=
+      existingCharges.WATER + existingCharges.ELECTRICITY + existingCharges.WASTE;
+
+    if (!(amounts.totalAmount > 0)) {
+      return refuse(400, "Invoice total must be greater than 0");
+    }
+    if (amounts.totalAmount < paidAmount) {
+      return refuse(400, `Total cannot be less than amount already paid (${paidAmount})`);
+    }
+
+    nextRentAmount = amounts.rentAmount;
+    nextDepositAmount = amounts.includesSecurityDeposit
+      ? amounts.securityDepositAmount
+      : null;
+    nextIncludesDeposit = amounts.includesSecurityDeposit;
+    nextTotal = amounts.totalAmount;
+  }
+
+  const nextDueDate = body.dueDate ?? existing.dueDate;
+  const nextPeriodStart = body.periodStartDate ?? existing.periodStartDate;
+  const nextPeriodEnd = body.periodEndDate ?? existing.periodEndDate;
+
+  // Rent lines of an invoice carrying several rent periods (back rent + current).
+  const storedRentPeriods = parseRentPeriods(existing.rentPeriods);
+  let nextRentPeriods: StoredRentPeriod[] | undefined;
+  const rentLinesTouched =
+    nextRentAmount !== existing.rentAmount ||
+    body.periodStartDate !== undefined ||
+    body.periodEndDate !== undefined;
+  if (storedRentPeriods && rentLinesTouched) {
+    if (storedRentPeriods.length > 1) {
+      return refuse(409, "This invoice carries several rent periods (back rent); its rent and periods cannot be edited. Cancel it and generate it again.");
+    }
+    nextRentPeriods =
+      (nextRentAmount ?? 0) > 0
+        ? serializeRentPeriods([
+            {
+              ...storedRentPeriods[0],
+              periodStart: nextPeriodStart,
+              periodEnd: nextPeriodEnd,
+              amount: nextRentAmount ?? 0,
+            },
+          ])
+        : [];
+  }
+
+  const periodChanged =
+    body.periodStartDate !== undefined ||
+    body.periodEndDate !== undefined ||
+    body.tenantId !== undefined ||
+    body.unitId !== undefined ||
+    body.leaseId !== undefined;
+
+  // An Invoice that billed no rent and now does takes its period as a moved one does.
+  const billsRentAnew = !existing.isUtilityOnly && (nextRentAmount ?? 0) > 0 && invoiceRentPeriods(existing).length === 0;
+
+  if (periodChanged || billsRentAnew) {
+    // An edit takes no number, so nothing else would make it conflict with a create for the same period.
+    await claimInvoiceNumbering(companyId, tx);
+    tried.period = {
+      companyId,
+      tenantId: nextTenantId,
+      unitId: nextUnitId,
+      leaseId: nextLeaseId,
+      periodStartDate: nextPeriodStart,
+      periodEndDate: nextPeriodEnd,
+      excludeInvoiceId: existing.id,
+    };
+    const duplicate = await findExistingInvoiceForPeriod({ ...tried.period, db: tx });
+    if (duplicate) {
+      return refusePeriodTaken(duplicate);
+    }
+  }
+
+  // New Billing Periods for the Utility Charges already on this invoice.
+  const utilityPeriodUpdates = tried.utilityPeriods;
+  utilityPeriodUpdates.length = 0;
+  if (body.utilityPeriods?.length) {
+    const onInvoice = await tx.utilityCharge.findMany({
+      where: { invoiceId: existing.id, isDeleted: false },
+      select: { id: true, type: true, unitId: true, periodStart: true, periodEnd: true },
+    });
+    for (const p of body.utilityPeriods) {
+      const ofType = onInvoice.filter((c) => c.type === p.type);
+      if (ofType.length > 1) {
+        return refuse(400, `This invoice carries several ${p.type.toLowerCase()} charges; their periods cannot be changed together`);
+      }
+      const charge = ofType[0];
+      if (!charge) {
+        return refuse(400, `This invoice has no ${p.type.toLowerCase()} charge`);
+      }
+      if (
+        charge.periodStart.getTime() === p.periodStart.getTime() &&
+        charge.periodEnd.getTime() === p.periodEnd.getTime()
+      ) {
+        continue;
+      }
+      const overlapping = await tx.utilityCharge.findFirst({
+        where: {
+          companyId,
+          unitId: charge.unitId,
+          type: charge.type,
+          isDeleted: false,
+          id: { not: charge.id },
+          periodStart: { lte: p.periodEnd },
+          periodEnd: { gte: p.periodStart },
+        },
+        select: { id: true },
+      });
+      if (overlapping) {
+        return refuse(409, `This unit already has a ${p.type.toLowerCase()} charge for that period`);
+      }
+      utilityPeriodUpdates.push({ id: charge.id, unitId: charge.unitId, type: charge.type, periodStart: p.periodStart, periodEnd: p.periodEnd });
+    }
+  }
+
+  const nextBalance = Math.max(nextTotal - paidAmount, 0);
+  const nextStatus = computeInvoiceStatus(
+    nextTotal,
+    paidAmount,
+    nextDueDate,
+    false,
+  );
+
+  // M14 (review F2): the Invoice and its charges' new periods are one transaction. A concurrent
+  // charge holding the new period meets the partial unique index; that is answered as the overlap
+  // refusal (409) and the Invoice is left as it was.
+  // Brief 20 (ledger review F1): an edit that puts rent on a Unit or on days it was not on is judged
+  // as raising it is, on the Invoice's RESULTING Unit and days. Only when the Unit changes, the rent
+  // amount rises or a period date changes, and the resulting rent is above 0: a note, a due date or a tenant edit on
+  // an Invoice already issued is not refused.
+  const rentPlacementChanged =
+    (nextRentAmount ?? 0) > 0 &&
+    (nextUnitId !== existing.unitId ||
+      (nextRentAmount ?? 0) > invoiceChargeAmounts(existing).RENT ||
+      nextPeriodStart.getTime() !== existing.periodStartDate.getTime() ||
+      nextPeriodEnd.getTime() !== existing.periodEndDate.getTime());
+
+  if (rentPlacementChanged) {
+    await guardRentInvoiceUnit(tx, { companyId, unitId: nextUnitId, periodStartDate: nextPeriodStart, periodEndDate: nextPeriodEnd, leaseId: nextLeaseId });
+  }
+  const row = await tx.invoice.update({
+    where: { id: existing.id },
+    data: {
+      tenantId: nextTenantId,
+      unitId: nextUnitId,
+      buildingId: nextBuildingId,
+      leaseId: nextLeaseId,
+      totalAmount: nextTotal,
+      rentAmount: nextRentAmount,
+      securityDepositAmount: nextDepositAmount,
+      includesSecurityDeposit: nextIncludesDeposit,
+      paidAmount,
+      balance: nextBalance,
+      status: nextStatus,
+      ...(body.rentPeriod !== undefined ? { rentPeriod: body.rentPeriod } : {}),
+      dueDate: nextDueDate,
+      periodStartDate: nextPeriodStart,
+      periodEndDate: nextPeriodEnd,
+      ...(nextRentPeriods ? { rentPeriods: nextRentPeriods } : {}),
+      ...(body.notes !== undefined ? { notes: body.notes } : {}),
+      ...(body.allowWaafiPay !== undefined
+        ? { allowWaafiPay: body.allowWaafiPay }
+        : {}),
+    },
+    include: invoiceInclude,
+  });
+  for (const u of utilityPeriodUpdates) {
+    await tx.utilityCharge.update({
+      where: { id: u.id },
+      data: { periodStart: u.periodStart, periodEnd: u.periodEnd },
+    });
+  }
+  return { updated: row, existing, periodChanged };
+}
 
 export const updateInvoice = async (req: Request, res: Response) => {
   try {
@@ -334,390 +719,18 @@ export const updateInvoice = async (req: Request, res: Response) => {
       });
     }
 
-    const existing = await prisma.invoice.findFirst({
-      where: { id: req.params.invoiceId, companyId, isDeleted: false },
-      include: {
-        payments: {
-          where: { isDeleted: false, status: { not: "REFUNDED" } },
-          select: { id: true, amount: true },
-        },
-      },
-    });
-    if (!existing) {
-      return res.status(404).json({ success: false, error: "Invoice not found" });
-    }
-    if (denyIfManagerBuildingDenied(req, res, existing.buildingId)) return;
-
-    if (existing.status === "CANCELLED") {
-      return res.status(409).json({
-        success: false,
-        error: "Cancelled invoices cannot be edited",
-      });
-    }
-
-    const paidAmount = existing.payments.reduce((s, p) => s + p.amount, 0);
-    const hasPayments = paidAmount > 0 || existing.payments.length > 0;
-    const isFullyPaid = existing.status === "PAID" || paidAmount >= existing.totalAmount;
-
-    const structuralKeys = [
-      "tenantId",
-      "unitId",
-      "leaseId",
-      "rentAmount",
-      "totalAmount",
-      "includeRent",
-      "includeSecurityDeposit",
-      "rentPeriod",
-      "periodStartDate",
-      "periodEndDate",
-      "utilityPeriods",
-    ] as const;
-    const wantsStructural = structuralKeys.some((k) => body[k] !== undefined);
-
-    if (isFullyPaid && wantsStructural) {
-      return res.status(409).json({
-        success: false,
-        error:
-          "Paid invoices can only update notes, due date, and Waafi Pay settings",
-      });
-    }
-
-    if (hasPayments && (body.tenantId || body.unitId || body.leaseId !== undefined)) {
-      return res.status(409).json({
-        success: false,
-        error:
-          "Tenant, unit, and lease cannot be changed after payments are recorded",
-      });
-    }
-
-    const nextTenantId = body.tenantId ?? existing.tenantId;
-    const nextUnitId = body.unitId ?? existing.unitId;
-    const nextLeaseId =
-      body.leaseId !== undefined ? body.leaseId : existing.leaseId;
-
-    if (body.tenantId) {
-      const tenant = await prisma.tenant.findFirst({
-        where: { id: body.tenantId, companyId, isDeleted: false },
-      });
-      if (!tenant) {
-        return res.status(400).json({ success: false, error: "Tenant not found" });
-      }
-    }
-
-    let nextBuildingId = existing.buildingId;
-    if (body.unitId) {
-      const unit = await prisma.unit.findFirst({
-        where: { id: body.unitId, companyId, isDeleted: false },
-        include: { building: { select: { id: true } } },
-      });
-      if (!unit) {
-        return res.status(400).json({ success: false, error: "Unit not found" });
-      }
-      if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
-      nextBuildingId = unit.buildingId;
-    }
-
-    let leaseSecurityDeposit: number | null = null;
-    if (nextLeaseId) {
-      const lease = await prisma.lease.findFirst({
-        where: {
-          id: nextLeaseId,
-          companyId,
-          isDeleted: false,
-          unitId: nextUnitId,
-        },
-        select: { id: true, securityDeposit: true },
-      });
-      if (!lease) {
-        return res.status(400).json({ success: false, error: "Lease not found" });
-      }
-      leaseSecurityDeposit = lease.securityDeposit;
-    }
-
-    const includeRent =
-      body.includeRent ??
-      (existing.rentAmount != null
-        ? existing.rentAmount > 0
-        : !existing.includesSecurityDeposit ||
-          (existing.totalAmount ?? 0) >
-            (existing.securityDepositAmount ?? 0));
-    const includeSecurityDeposit =
-      body.includeSecurityDeposit ?? existing.includesSecurityDeposit;
-
-    if (includeSecurityDeposit && !nextLeaseId) {
-      return res.status(400).json({
-        success: false,
-        error: "A lease is required to invoice a security deposit",
-      });
-    }
-
-    if (
-      includeSecurityDeposit &&
-      !existing.includesSecurityDeposit &&
-      nextLeaseId
-    ) {
-      const covered = await isSecurityDepositCovered(
-        companyId,
-        nextLeaseId,
-        existing.id,
-      );
-      if (covered) {
-        return res.status(400).json({
-          success: false,
-          error:
-            "Security deposit has already been invoiced for this lease (paid or still open)",
-        });
-      }
-    }
-
-    const amountsTouched =
-      body.rentAmount !== undefined ||
-      body.totalAmount !== undefined ||
-      body.securityDepositAmount !== undefined ||
-      body.includeRent !== undefined ||
-      body.includeSecurityDeposit !== undefined;
-
-    let nextRentAmount = existing.rentAmount;
-    let nextDepositAmount = existing.securityDepositAmount;
-    let nextIncludesDeposit = existing.includesSecurityDeposit;
-    let nextTotal = existing.totalAmount;
-
-    if (amountsTouched || (wantsStructural && !isFullyPaid)) {
-      const rentAmountInput =
-        body.rentAmount ??
-        (body.includeRent !== undefined || body.includeSecurityDeposit !== undefined
-          ? body.totalAmount
-          : undefined) ??
-        invoiceChargeAmounts(existing).RENT;
-
-      // Explicit override from client, else keep invoice deposit, else lease default
-      const depositForResolve =
-        body.securityDepositAmount !== undefined
-          ? body.securityDepositAmount
-          : includeSecurityDeposit && existing.includesSecurityDeposit
-            ? (existing.securityDepositAmount ?? leaseSecurityDeposit)
-            : leaseSecurityDeposit;
-
-      const amounts = resolveInvoiceAmounts({
-        includeRent,
-        includeSecurityDeposit,
-        rentAmountInput: rentAmountInput ?? 0,
-        leaseSecurityDeposit: depositForResolve,
-      });
-
-      // Keep stored deposit when amounts change but deposit fields were not sent
-      if (
-        includeSecurityDeposit &&
-        existing.includesSecurityDeposit &&
-        existing.securityDepositAmount != null &&
-        body.includeSecurityDeposit === undefined &&
-        body.securityDepositAmount === undefined
-      ) {
-        amounts.securityDepositAmount = existing.securityDepositAmount;
-        amounts.totalAmount = amounts.rentAmount + amounts.securityDepositAmount;
-      }
-
-      // Utility Charges on the invoice are kept as they are.
-      const existingCharges = invoiceChargeAmounts(existing);
-      amounts.totalAmount +=
-        existingCharges.WATER + existingCharges.ELECTRICITY + existingCharges.WASTE;
-
-      if (!(amounts.totalAmount > 0)) {
-        return res.status(400).json({
-          success: false,
-          error: "Invoice total must be greater than 0",
-        });
-      }
-      if (amounts.totalAmount < paidAmount) {
-        return res.status(400).json({
-          success: false,
-          error: `Total cannot be less than amount already paid (${paidAmount})`,
-        });
-      }
-
-      nextRentAmount = amounts.rentAmount;
-      nextDepositAmount = amounts.includesSecurityDeposit
-        ? amounts.securityDepositAmount
-        : null;
-      nextIncludesDeposit = amounts.includesSecurityDeposit;
-      nextTotal = amounts.totalAmount;
-    }
-
-    const nextDueDate = body.dueDate ?? existing.dueDate;
-    const nextPeriodStart = body.periodStartDate ?? existing.periodStartDate;
-    const nextPeriodEnd = body.periodEndDate ?? existing.periodEndDate;
-
-    // Rent lines of an invoice carrying several rent periods (back rent + current).
-    const storedRentPeriods = parseRentPeriods(existing.rentPeriods);
-    let nextRentPeriods: StoredRentPeriod[] | undefined;
-    const rentLinesTouched =
-      nextRentAmount !== existing.rentAmount ||
-      body.periodStartDate !== undefined ||
-      body.periodEndDate !== undefined;
-    if (storedRentPeriods && rentLinesTouched) {
-      if (storedRentPeriods.length > 1) {
-        return res.status(409).json({
-          success: false,
-          error:
-            "This invoice carries several rent periods (back rent); its rent and periods cannot be edited. Cancel it and generate it again.",
-        });
-      }
-      nextRentPeriods =
-        (nextRentAmount ?? 0) > 0
-          ? serializeRentPeriods([
-              {
-                ...storedRentPeriods[0],
-                periodStart: nextPeriodStart,
-                periodEnd: nextPeriodEnd,
-                amount: nextRentAmount ?? 0,
-              },
-            ])
-          : [];
-    }
-
-    const periodChanged =
-      body.periodStartDate !== undefined ||
-      body.periodEndDate !== undefined ||
-      body.tenantId !== undefined ||
-      body.unitId !== undefined ||
-      body.leaseId !== undefined;
-
-    if (periodChanged) {
-      const duplicate = await findExistingInvoiceForPeriod({
-        companyId,
-        tenantId: nextTenantId,
-        unitId: nextUnitId,
-        leaseId: nextLeaseId,
-        periodStartDate: nextPeriodStart,
-        periodEndDate: nextPeriodEnd,
-        excludeInvoiceId: existing.id,
-      });
-      if (duplicate) {
-        return res.status(409).json({
-          success: false,
-          error: `An invoice for this billing period already exists (${duplicate.invoiceNumber}).`,
-          existingInvoiceId: duplicate.id,
-          invoiceNumber: duplicate.invoiceNumber,
-        });
-      }
-    }
-
-    // New Billing Periods for the Utility Charges already on this invoice.
-    const utilityPeriodUpdates: Array<{ id: string; unitId: string; type: UtilityType; periodStart: Date; periodEnd: Date }> = [];
-    if (body.utilityPeriods?.length) {
-      const onInvoice = await prisma.utilityCharge.findMany({
-        where: { invoiceId: existing.id, isDeleted: false },
-        select: { id: true, type: true, unitId: true, periodStart: true, periodEnd: true },
-      });
-      for (const p of body.utilityPeriods) {
-        const ofType = onInvoice.filter((c) => c.type === p.type);
-        if (ofType.length > 1) {
-          return res.status(400).json({
-            success: false,
-            error: `This invoice carries several ${p.type.toLowerCase()} charges; their periods cannot be changed together`,
-          });
-        }
-        const charge = ofType[0];
-        if (!charge) {
-          return res.status(400).json({
-            success: false,
-            error: `This invoice has no ${p.type.toLowerCase()} charge`,
-          });
-        }
-        if (
-          charge.periodStart.getTime() === p.periodStart.getTime() &&
-          charge.periodEnd.getTime() === p.periodEnd.getTime()
-        ) {
-          continue;
-        }
-        const overlapping = await prisma.utilityCharge.findFirst({
-          where: {
-            companyId,
-            unitId: charge.unitId,
-            type: charge.type,
-            isDeleted: false,
-            id: { not: charge.id },
-            periodStart: { lte: p.periodEnd },
-            periodEnd: { gte: p.periodStart },
-          },
-          select: { id: true },
-        });
-        if (overlapping) {
-          return res.status(409).json({
-            success: false,
-            error: `This unit already has a ${p.type.toLowerCase()} charge for that period`,
-          });
-        }
-        utilityPeriodUpdates.push({ id: charge.id, unitId: charge.unitId, type: charge.type, periodStart: p.periodStart, periodEnd: p.periodEnd });
-      }
-    }
-
-    const nextBalance = Math.max(nextTotal - paidAmount, 0);
-    const nextStatus = computeInvoiceStatus(
-      nextTotal,
-      paidAmount,
-      nextDueDate,
-      false,
-    );
-
-    // M14 (review F2): the Invoice and its charges' new periods are one transaction. A concurrent
-    // charge holding the new period meets the partial unique index; that is answered as the overlap
-    // refusal (409) and the Invoice is left as it was.
-    // Brief 20 (ledger review F1): an edit that puts rent on a Unit or on days it was not on is judged
-    // as raising it is, on the Invoice's RESULTING Unit and days. Only when the Unit changes, the rent
-    // amount rises or a period date changes, and the resulting rent is above 0: a note, a due date or a tenant edit on
-    // an Invoice already issued is not refused.
-    const rentPlacementChanged =
-      (nextRentAmount ?? 0) > 0 &&
-      (nextUnitId !== existing.unitId ||
-        (nextRentAmount ?? 0) > invoiceChargeAmounts(existing).RENT ||
-        nextPeriodStart.getTime() !== existing.periodStartDate.getTime() ||
-        nextPeriodEnd.getTime() !== existing.periodEndDate.getTime());
-
-    const updated = await withCashAndBankTransaction(async (tx) => {
-      if (rentPlacementChanged) {
-        await guardRentInvoiceUnit(tx, { companyId, unitId: nextUnitId, periodStartDate: nextPeriodStart, periodEndDate: nextPeriodEnd, leaseId: nextLeaseId });
-      }
-      const row = await tx.invoice.update({
-        where: { id: existing.id },
-        data: {
-          tenantId: nextTenantId,
-          unitId: nextUnitId,
-          buildingId: nextBuildingId,
-          leaseId: nextLeaseId,
-          totalAmount: nextTotal,
-          rentAmount: nextRentAmount,
-          securityDepositAmount: nextDepositAmount,
-          includesSecurityDeposit: nextIncludesDeposit,
-          paidAmount,
-          balance: nextBalance,
-          status: nextStatus,
-          ...(body.rentPeriod !== undefined ? { rentPeriod: body.rentPeriod } : {}),
-          dueDate: nextDueDate,
-          periodStartDate: nextPeriodStart,
-          periodEndDate: nextPeriodEnd,
-          ...(nextRentPeriods ? { rentPeriods: nextRentPeriods } : {}),
-          ...(body.notes !== undefined ? { notes: body.notes } : {}),
-          ...(body.allowWaafiPay !== undefined
-            ? { allowWaafiPay: body.allowWaafiPay }
-            : {}),
-        },
-        include: invoiceInclude,
-      });
-      for (const u of utilityPeriodUpdates) {
-        await tx.utilityCharge.update({
-          where: { id: u.id },
-          data: { periodStart: u.periodStart, periodEnd: u.periodEnd },
-        });
-      }
-      return row;
-    }).catch(async (writeErr: unknown) => {
+    const invoiceId = req.params.invoiceId;
+    const tried: EditAttempt = { period: null, utilityPeriods: [] };
+    const edit = await withCashAndBankTransaction((tx) => editInvoice(tx, { req, res, companyId, invoiceId, body, tried })).catch(async (writeErr: unknown) => {
+      if (isRentPeriodTaken(writeErr)) return refusePeriodTaken(tried.period && (await findExistingInvoiceForPeriod(tried.period)));
       if (!isUtilityChargePeriodTaken(writeErr)) throw writeErr;
-      return periodTakenRefusal(companyId, utilityPeriodUpdates);
+      return periodTakenRefusal(companyId, tried.utilityPeriods);
     });
-    if (updated instanceof UtilityChargeError) {
-      return res.status(updated.status).json({ success: false, error: updated.message });
+
+    if (edit instanceof UtilityChargeError) {
+      return res.status(edit.status).json({ success: false, error: edit.message });
     }
+    const { updated, existing, periodChanged } = edit;
 
     // Charges changed → its Journal Entry is reversed and re-posted.
     await syncInvoiceBooksNow(companyId, updated.id, { createdById: (req as { user?: { id: string } }).user?.id });
@@ -725,7 +738,7 @@ export const updateInvoice = async (req: Request, res: Response) => {
     // The periods it no longer covers are "not yet invoiced" again.
     if (periodChanged) await syncRentScheduleFromInvoice(existing);
 
-    const withPeriods = utilityPeriodUpdates.length
+    const withPeriods = tried.utilityPeriods.length
       ? ((await prisma.invoice.findFirst({ where: { id: updated.id }, include: invoiceInclude })) ?? updated)
       : updated;
 
@@ -735,6 +748,7 @@ export const updateInvoice = async (req: Request, res: Response) => {
       message: "Invoice updated",
     });
   } catch (error) {
+    if (error instanceof InvoiceRefused) return error.body ? res.status(error.status).json(error.body) : undefined;
     // Brief 20: the Unit is not in Property Management for the Invoice's days; refused by name, with its code (409), as a lease is.
     if (error instanceof UnitNotInPropertyManagementError) {
       return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });

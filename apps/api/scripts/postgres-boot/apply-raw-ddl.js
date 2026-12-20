@@ -53,6 +53,8 @@ const DDL_FILES = [
   // docs/plans/phase-3/02-remaining-money.md). After 0004 only because it was written after it;
   // it touches no column 0003 or 0004 does.
   path.join(MIGRATIONS_DIR, "0005_money_guards_partial_unique.sql"),
+  // One live Invoice per lease and rent period: an exclusion constraint on the days each Invoice bills rent for.
+  path.join(MIGRATIONS_DIR, "0006_one_invoice_per_rent_period.sql"),
 ];
 const DDL = DDL_FILES[0]; // kept for the report field of the same name
 const EXCEPTIONS = path.join(__dirname, "raw-ddl-exceptions.json");

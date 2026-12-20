@@ -199,6 +199,10 @@ const POSTGRES_SUITES = {
   "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #222 (P3 M02): cancel, DELETE, numbering and a reminder on real rows, with their races. Same scratch database; its own schema.
   "src/areas/pm/invoices/invoices.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // Overlapping-request hardening: two requests on one Invoice, one rent period or one Utility Charge, and migration
+  // 0006 against the clash rule. Same scratch database; each its own schema.
+  "src/controller/admin/financial/invoice-overlap.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/services/financial/rent-period-guard.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real
   // rows. Same scratch database; its own schema.
   "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
