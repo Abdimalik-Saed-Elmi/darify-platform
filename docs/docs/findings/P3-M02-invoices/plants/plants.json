@@ -1,0 +1,208 @@
+{
+  "tool": "m02-plants",
+  "suite": "src/areas/pm/invoices/invoices.postgres.test.ts",
+  "control": {
+    "exit": 0,
+    "report": {
+      "numFailedTests": 0,
+      "numPassedTests": 7,
+      "numTotalTests": 7,
+      "tests": [
+        {
+          "title": "1. cancel: CANCELLED with balance 0 and its journal entry reversed; no reason is refused first",
+          "status": "passed"
+        },
+        {
+          "title": "2. cancel is refused while the Invoice has a Payment, and nothing moves",
+          "status": "passed"
+        },
+        {
+          "title": "3. DELETE never deletes, and the number is not issued again",
+          "status": "passed"
+        },
+        {
+          "title": "4a. two cancels at once reverse the journal entry once",
+          "status": "passed"
+        },
+        {
+          "title": "4b. a cancel that waits on an uncommitted Payment is re-run and refused: the money stands",
+          "status": "passed"
+        },
+        {
+          "title": "4c. two Invoices numbered at once take two numbers",
+          "status": "passed"
+        },
+        {
+          "title": "5. send-reminder by SMS: 200 through the fake provider, one InvoiceReminder; a cancelled Invoice is refused",
+          "status": "passed"
+        }
+      ]
+    },
+    "ok": true
+  },
+  "plants": [
+    {
+      "plant": "cancel-keeps-the-balance",
+      "rule": "a cancelled Invoice owes nothing",
+      "file": "src/areas/pm/invoices/infrastructure/service.invoice-register.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "1. cancel",
+      "namedTests": [
+        {
+          "title": "1. cancel: CANCELLED with balance 0 and its journal entry reversed; no reason is refused first",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "cancel-leaves-the-entry",
+      "rule": "cancelling an Invoice reverses its journal entry",
+      "file": "src/areas/pm/invoices/infrastructure/service.invoice-register.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "1. cancel",
+      "namedTests": [
+        {
+          "title": "1. cancel: CANCELLED with balance 0 and its journal entry reversed; no reason is refused first",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "cancel-without-a-reason",
+      "rule": "a cancellation says why, before anything is written",
+      "file": "src/areas/pm/invoices/presentation/invoices.controller.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "1. cancel",
+      "namedTests": [
+        {
+          "title": "1. cancel: CANCELLED with balance 0 and its journal entry reversed; no reason is refused first",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "cancel-ignores-payments",
+      "rule": "an Invoice with Payments is not cancelled",
+      "file": "src/areas/pm/invoices/infrastructure/service.invoice-register.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "2. cancel",
+      "namedTests": [
+        {
+          "title": "2. cancel is refused while the Invoice has a Payment, and nothing moves",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "payments-counted-outside-the-transaction",
+      "rule": "the Payments are counted inside the cancel's own transaction, so a Payment it waited for refuses it",
+      "file": "src/areas/pm/invoices/infrastructure/service.invoice-register.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "4b.",
+      "namedTests": [
+        {
+          "title": "4b. a cancel that waits on an uncommitted Payment is re-run and refused: the money stands",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "money-transaction-isolation-lowered",
+      "rule": "a money transaction runs REPEATABLE READ, so the second of two cancels conflicts and is re-run",
+      "file": "src/services/financial/cash-and-bank-posting.service.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "4a.",
+      "namedTests": [
+        {
+          "title": "4a. two cancels at once reverse the journal entry once",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "delete-allowed",
+      "rule": "an Invoice is never deleted, so its number is never free",
+      "file": "src/areas/pm/invoices/presentation/invoices.controller.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "3. DELETE",
+      "namedTests": [
+        {
+          "title": "3. DELETE never deletes, and the number is not issued again",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "number-not-counted",
+      "rule": "each Invoice takes its own number from the counter",
+      "file": "src/services/books/document-numbering.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "4c.",
+      "namedTests": [
+        {
+          "title": "4c. two Invoices numbered at once take two numbers",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    },
+    {
+      "plant": "reminder-for-a-cancelled-invoice",
+      "rule": "no reminder asks for money on a cancelled Invoice",
+      "file": "src/services/financial/invoice-reminder.service.ts",
+      "anchorCount": 1,
+      "landed": true,
+      "restored": true,
+      "exit": 1,
+      "reddens": "5. send-reminder",
+      "namedTests": [
+        {
+          "title": "5. send-reminder by SMS: 200 through the fake provider, one InvoiceReminder; a cancelled Invoice is refused",
+          "status": "failed"
+        }
+      ],
+      "red": true,
+      "ok": true
+    }
+  ],
+  "allRedAndLanded": true
+}

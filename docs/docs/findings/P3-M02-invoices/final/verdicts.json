@@ -1,0 +1,7 @@
+{"slug":"remind-admin","route":"POST /api/v1/admin/financial/invoices/:invoiceId/send-reminder","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":null}
+{"slug":"cancel-admin","route":"POST /api/v1/admin/financial/invoices/:invoiceId/cancel","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":null}
+{"slug":"delete-admin","route":"DELETE /api/v1/admin/financial/invoices/:invoiceId","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":null}
+{"slug":"remind-manager","route":"POST /api/v1/manager/financial/invoices/:invoiceId/send-reminder","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":null}
+{"slug":"cancel-manager","route":"POST /api/v1/manager/financial/invoices/:invoiceId/cancel","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":null}
+{"slug":"delete-manager","route":"DELETE /api/v1/manager/financial/invoices/:invoiceId","preserved":{"run1":"PASS exit=0","run2":"PASS exit=0","cmpExit":0,"moneyChecksumEqual":{"run1":true,"run2":true}},"ruled":null}
+{"checksumSeenRed":true}

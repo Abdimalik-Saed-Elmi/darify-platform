@@ -1,0 +1,410 @@
+[
+  {
+    "request": {
+      "notes": "I1: rent corrected",
+      "rentAmount": 525.5
+    },
+    "response": {
+      "body": {
+        "data": {
+          "allowWaafiPay": true,
+          "balance": 596.1,
+          "buildingId": "Building#2",
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#1",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 65.6,
+          "id": "Invoice#95",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000095",
+          "isDeleted": false,
+          "isUtilityOnly": false,
+          "lease": {
+            "contractNumber": "HH-2024-007",
+            "id": "Lease#7",
+            "paymentFrequency": "MONTHLY"
+          },
+          "leaseId": "Lease#7",
+          "notes": "I1: rent corrected",
+          "paidAmount": 0,
+          "periodEndDate": "2025-03-31T00:00:00.000Z",
+          "periodStartDate": "2025-03-01T00:00:00.000Z",
+          "rentAmount": 525.5,
+          "rentPeriod": "MONTHLY",
+          "rentPeriods": [
+            {
+              "amount": 525.5,
+              "dueDate": "2025-03-05T00:00:00.000Z",
+              "kind": "CURRENT",
+              "periodEnd": "2025-03-31T00:00:00.000Z",
+              "periodStart": "2025-03-01T00:00:00.000Z"
+            }
+          ],
+          "securityDepositAmount": null,
+          "status": "OVERDUE",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Hawa Abdullahi Hussein",
+            "id": "Tenant#7"
+          },
+          "tenantId": "Tenant#7",
+          "totalAmount": 596.1,
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#18",
+            "unitNumber": "G02"
+          },
+          "unitId": "Unit#18",
+          "updatedAt": "t#2",
+          "utilityCharges": [
+            {
+              "amount": 65.6,
+              "currentReading": 645,
+              "periodEnd": "2025-02-28T00:00:00.000Z",
+              "periodStart": "2025-02-01T00:00:00.000Z",
+              "previousReading": 481,
+              "type": "ELECTRICITY",
+              "unitsUsed": 164
+            },
+            {
+              "amount": 5,
+              "currentReading": null,
+              "periodEnd": "2025-02-28T00:00:00.000Z",
+              "periodStart": "2025-02-01T00:00:00.000Z",
+              "previousReading": null,
+              "type": "WASTE",
+              "unitsUsed": null
+            }
+          ],
+          "wasteAmount": 5,
+          "waterAmount": null
+        },
+        "message": "Invoice updated",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "raise the rent by 25.50"
+  },
+  {
+    "request": {
+      "amount": 110.6
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 0,
+          "allocatedRent": 110.6,
+          "allocatedWaste": 0,
+          "allocatedWater": 0,
+          "amount": 110.6,
+          "billedAmount": 596.1,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#3",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#114",
+          "invoice": {
+            "balance": 485.5,
+            "electricityAmount": 65.6,
+            "id": "Invoice#95",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000095",
+            "paidAmount": 110.6,
+            "rentAmount": 525.5,
+            "securityDepositAmount": null,
+            "status": "PARTIALLY_PAID",
+            "totalAmount": 596.1,
+            "wasteAmount": 5,
+            "waterAmount": null
+          },
+          "invoiceId": "Invoice#95",
+          "isDeleted": false,
+          "leaseId": "Lease#7",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 110.6,
+            "feesTotal": 13.27,
+            "netAmount": 97.33,
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            }
+          },
+          "paidAt": "2025-03-14T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00113",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PARTIAL",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Hawa Abdullahi Hussein",
+            "id": "Tenant#7"
+          },
+          "tenantId": "Tenant#7",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#18",
+            "unitNumber": "G02"
+          },
+          "unitId": "Unit#18",
+          "updatedAt": "t#3"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "pay all but the rent, and 40 of the rent"
+  },
+  {
+    "request": {
+      "includeSecurityDeposit": false,
+      "rentAmount": 1
+    },
+    "response": {
+      "body": {
+        "error": "Total cannot be less than amount already paid (110.6)",
+        "success": false
+      },
+      "status": 400
+    },
+    "step": "lower the rent to 1, under the 40 of it already paid"
+  },
+  {
+    "request": {
+      "rentAmount": 535.5
+    },
+    "response": {
+      "body": {
+        "data": {
+          "allowWaafiPay": true,
+          "balance": 495.5,
+          "buildingId": "Building#2",
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#1",
+          "dueDate": "2025-03-05T00:00:00.000Z",
+          "electricityAmount": 65.6,
+          "id": "Invoice#95",
+          "includesSecurityDeposit": false,
+          "invoiceDate": "2025-03-18T09:00:00.000Z",
+          "invoiceNumber": "INV-25-000095",
+          "isDeleted": false,
+          "isUtilityOnly": false,
+          "lease": {
+            "contractNumber": "HH-2024-007",
+            "id": "Lease#7",
+            "paymentFrequency": "MONTHLY"
+          },
+          "leaseId": "Lease#7",
+          "notes": "I1: rent corrected",
+          "paidAmount": 110.6,
+          "periodEndDate": "2025-03-31T00:00:00.000Z",
+          "periodStartDate": "2025-03-01T00:00:00.000Z",
+          "rentAmount": 535.5,
+          "rentPeriod": "MONTHLY",
+          "rentPeriods": [
+            {
+              "amount": 535.5,
+              "dueDate": "2025-03-05T00:00:00.000Z",
+              "kind": "CURRENT",
+              "periodEnd": "2025-03-31T00:00:00.000Z",
+              "periodStart": "2025-03-01T00:00:00.000Z"
+            }
+          ],
+          "securityDepositAmount": null,
+          "status": "PARTIALLY_PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Hawa Abdullahi Hussein",
+            "id": "Tenant#7"
+          },
+          "tenantId": "Tenant#7",
+          "totalAmount": 606.1,
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#18",
+            "unitNumber": "G02"
+          },
+          "unitId": "Unit#18",
+          "updatedAt": "t#4",
+          "utilityCharges": [
+            {
+              "amount": 65.6,
+              "currentReading": 645,
+              "periodEnd": "2025-02-28T00:00:00.000Z",
+              "periodStart": "2025-02-01T00:00:00.000Z",
+              "previousReading": 481,
+              "type": "ELECTRICITY",
+              "unitsUsed": 164
+            },
+            {
+              "amount": 5,
+              "currentReading": null,
+              "periodEnd": "2025-02-28T00:00:00.000Z",
+              "periodStart": "2025-02-01T00:00:00.000Z",
+              "previousReading": null,
+              "type": "WASTE",
+              "unitsUsed": null
+            }
+          ],
+          "wasteAmount": 5,
+          "waterAmount": null
+        },
+        "message": "Invoice updated",
+        "success": true
+      },
+      "status": 200
+    },
+    "step": "raise the rent by another 10, with that paid"
+  },
+  {
+    "request": {
+      "amount": 495.5
+    },
+    "response": {
+      "body": {
+        "data": {
+          "account": {
+            "id": "Account#3",
+            "name": "Cash box",
+            "type": "CASH"
+          },
+          "accountId": "Account#3",
+          "allocatedDeposit": 0,
+          "allocatedElectricity": 65.6,
+          "allocatedRent": 424.9,
+          "allocatedWaste": 5,
+          "allocatedWater": 0,
+          "amount": 495.5,
+          "billedAmount": 606.1,
+          "cancelReason": null,
+          "cancelledAt": null,
+          "cancelledById": null,
+          "companyId": "books_repost_guards#1",
+          "createdAt": "t#5",
+          "discountType": "NONE",
+          "discountValue": null,
+          "fromSecurityDeposit": false,
+          "gatewayReference": null,
+          "id": "FinancialPayment#115",
+          "invoice": {
+            "balance": 0,
+            "electricityAmount": 65.6,
+            "id": "Invoice#95",
+            "includesSecurityDeposit": false,
+            "invoiceNumber": "INV-25-000095",
+            "paidAmount": 606.1,
+            "rentAmount": 535.5,
+            "securityDepositAmount": null,
+            "status": "PAID",
+            "totalAmount": 606.1,
+            "wasteAmount": 5,
+            "waterAmount": null
+          },
+          "invoiceId": "Invoice#95",
+          "isDeleted": false,
+          "leaseId": "Lease#7",
+          "notes": null,
+          "ownerAccount": {
+            "creditedAmount": 424.9,
+            "feesTotal": 50.99,
+            "netAmount": 373.91,
+            "owner": {
+              "email": "fadumo.owner@hamarhomes.test",
+              "id": "User#3",
+              "name": "Fadumo Ali Nur"
+            }
+          },
+          "paidAt": "2025-03-17T09:00:00.000Z",
+          "paymentMethod": {
+            "id": "PaymentMethod#1",
+            "name": "Cash"
+          },
+          "paymentMethodId": "PaymentMethod#1",
+          "paymentMonth": "2025-03",
+          "paymentPeriod": null,
+          "receiptNumber": "RCP-2025-00114",
+          "recordedBy": {
+            "email": "ahmed@gmail.com",
+            "id": "User#1",
+            "name": "Ahmed"
+          },
+          "recordedById": "User#1",
+          "status": "PAID",
+          "tenant": {
+            "contactEmail": null,
+            "contactPhone": "+252616666886",
+            "displayName": "Hawa Abdullahi Hussein",
+            "id": "Tenant#7"
+          },
+          "tenantId": "Tenant#7",
+          "unit": {
+            "building": {
+              "id": "Building#2",
+              "name": "Bakara Plaza"
+            },
+            "id": "Unit#18",
+            "unitNumber": "G02"
+          },
+          "unitId": "Unit#18",
+          "updatedAt": "t#5"
+        },
+        "message": "Payment recorded",
+        "success": true
+      },
+      "status": 201
+    },
+    "step": "pay the rest"
+  },
+  {
+    "request": {
+      "rentAmount": 500
+    },
+    "response": {
+      "body": {
+        "error": "Paid invoices can only update notes, due date, and Waafi Pay settings",
+        "success": false
+      },
+      "status": 409
+    },
+    "step": "edit the rent of the paid Invoice"
+  }
+]

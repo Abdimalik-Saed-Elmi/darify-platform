@@ -1,0 +1,34 @@
+PASS remind-with-no-channel-configured  422/422 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":["InvoiceReminder{invoiceId=\"Invoice:6afd596dcb73743928a027cd\",sentById=\"User:6afd5935cb73743928a01de5\"}"],"deleted":[],"modified":[]}}
+PASS remind-with-its-own-words  422/422 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":["InvoiceReminder{invoiceId=\"Invoice:6afd596fcb73743928a027f3\",sentById=\"User:6afd5935cb73743928a01de5\"}"],"deleted":[],"modified":[]}}
+PASS refuse-a-paid-invoice  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-a-cancelled-invoice  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-a-deleted-invoice  404/404 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-channels-empty  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-an-unknown-channel  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-a-bad-e-mail  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-body-not-an-object  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-channels-missing  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-toPhone-too-short  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-channels-wrong-type  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-toPhone-wrong-type  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-toEmail-wrong-type  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-attachPdf-wrong-type  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-pdf-wrong-type  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-messages-wrong-type  400/400 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-no-token  401/401 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-invalid-token  401/401 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-expired-token  401/401 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-revoked-token  200/200 identical; 401/401 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-deleted  401/401 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-user-inactive  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-authenticate-fails  500/500 declared-fault-5xx  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-disabled  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-company-deleted  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-membership-expired  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-global-admin  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-manager  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-property-owner  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-tenant  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-role-utility-admin  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+PASS refuse-pm-suspended  403/403 identical  delta {"EmailTemplate":{"inserted":[],"deleted":[],"modified":[]},"InvoiceReminder":{"inserted":[],"deleted":[],"modified":[]}}
+p2-write-comparator: PASS (33 scenario(s), 0 failed, coverage missing: none) -> exit 0

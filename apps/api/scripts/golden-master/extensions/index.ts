@@ -71,6 +71,7 @@ export type ExtensionStep = StepRegistration & {
 export const STEP_LOADERS: Readonly<Record<string, ExtensionStep["load"]>> = {
   "06-c1-bank-deposit": () => import("./06-c1-bank-deposit"),
   "07-o1-h1-ownership-handover": () => import("./07-o1-h1-ownership-handover"),
+  "08-i1-invoice-edit": () => import("./08-i1-invoice-edit"),
 };
 
 /** The steps in registry order, each with its loader (one missing is refused by the scenario through loaderProblems). */

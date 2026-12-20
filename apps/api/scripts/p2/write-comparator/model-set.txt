@@ -119,3 +119,14 @@ EmailTemplate
 CompanySmsSettings
 CompanyWhatsAppSettings
 OutboundMessage
+# #222 (P3 M02): invoices - a cancel writes Invoice and reverses its JournalEntry; a reminder writes InvoiceReminder and
+# reads the Lease and Tenant; the cancel's refusal counts FinancialPayment. UtilityCharge and RentSchedule hang from an
+# Invoice and DocumentNumberCounter numbers it: no bound write changes them, and the money checksum holds them still.
+# UtilityCharge.utilityCompanyId is declared outside the fixture (opaque-ids.json). Loaded so every load resets them on BOTH arms.
+# A reminder by e-mail may create a Company's default EmailTemplates (#221's, above).
+Invoice
+FinancialPayment
+UtilityCharge
+RentSchedule
+InvoiceReminder
+DocumentNumberCounter

@@ -1,18 +1,10 @@
 import { Router } from "express";
 import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
 import {
-  getInvoiceKpis,
-  listInvoices,
-  getInvoiceById,
   createInvoice,
   updateInvoice,
-  cancelInvoice,
-  deleteInvoice,
   autoGenerateInvoices,
-  bulkInvoiceGeneratePreview,
   bulkInvoiceGenerate,
-  getInvoiceReminderContextHandler,
-  sendInvoiceReminderHandler,
 } from "@/controller/admin/financial/InvoiceController";
 import {
   adminGetWaafiPaymentStatus,
@@ -118,25 +110,12 @@ financialRoutes.use("/owner-invoice-payments", requirePmForWrites("/financial/ow
 // #205 (P3 M01): /accounts, /payment-methods and /bank-deposits are NestJS's (src/areas/books/cash-and-bank),
 // served by the gateway ahead of this router on both mounts; their Express registrations are deleted.
 
-// Invoices
-financialRoutes.get("/invoices/kpis", getInvoiceKpis);
-financialRoutes.get("/invoices/bulk-generate/preview", bulkInvoiceGeneratePreview);
+// Invoices. #222 (P3 M02): the reads, cancel, send-reminder and DELETE are NestJS's (src/areas/pm/invoices), served by
+// the gateway ahead of this router on both mounts. The four writes below stay here until the owner rules on #222.
 financialRoutes.post("/invoices/bulk-generate", bulkInvoiceGenerate);
 financialRoutes.post("/invoices/auto-generate", autoGenerateInvoices);
-financialRoutes.get("/invoices", listInvoices);
 financialRoutes.post("/invoices", createInvoice);
-financialRoutes.get("/invoices/:invoiceId", getInvoiceById);
 financialRoutes.put("/invoices/:invoiceId", updateInvoice);
-financialRoutes.get(
-  "/invoices/:invoiceId/reminder-context",
-  getInvoiceReminderContextHandler,
-);
-financialRoutes.post(
-  "/invoices/:invoiceId/send-reminder",
-  sendInvoiceReminderHandler,
-);
-financialRoutes.post("/invoices/:invoiceId/cancel", cancelInvoice);
-financialRoutes.delete("/invoices/:invoiceId", deleteInvoice);
 financialRoutes.post("/invoices/:invoiceId/pay-waafi", adminPayInvoiceWaafi);
 financialRoutes.get(
   "/invoices/:invoiceId/waafi-status/:referenceId",

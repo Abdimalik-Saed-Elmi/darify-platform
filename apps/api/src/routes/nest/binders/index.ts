@@ -7,6 +7,7 @@ import { ownershipBinder } from "./ownership";
 import { tenantsBinder } from "./tenants";
 import { hrPeopleBinder } from "./hr-people";
 import { companySettingsBinder } from "./company-settings";
+import { invoicesBinder } from "./invoices";
 
 /**
  * ONE BINDER FILE PER AREA (Phase 3 F3, plan 02 §1 Finding F).
@@ -70,4 +71,6 @@ export const APPENDED_BINDERS: readonly AreaBinder[] = [
   ownershipBinder,
   // #221 (P2-18): Company settings A (e-mail, e-mail templates, SMS, WhatsApp).
   companySettingsBinder,
+  // #222 (P3 M02): pm's invoices (reads, cancel, send-reminder, DELETE).
+  invoicesBinder,
 ];
