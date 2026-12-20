@@ -1,0 +1,847 @@
+ambiguous | AuditLog | entityId where entityType is INVOICE -> Invoice or OwnerInvoice; entityId where entityType is OWNERSHIP -> Ownership or User; entityId where entityType is PAYMENT -> FinancialPayment or OwnerInvoicePayment; entityId where entityType is RENT_SCHEDULE -> RentSchedule or Lease
+carried | OutboundMessage | relatedId by relatedType
+closed | AlarmSeen | (all)
+closed | AssocBudget | (all)
+closed | AssocBudgetCancellation | (all)
+closed | AssocBudgetMonth | (all)
+closed | AssocBuildingAttachment | (all)
+closed | AssocCommitteeMember | (all)
+closed | AssocLevyExclusion | (all)
+closed | AssocReconciliation | (all)
+closed | AssocReconciliationResolution | (all)
+closed | AssocSharedPart | (all)
+closed | AssocUnit | (all)
+closed | Association | (all)
+closed | BooksRepostGuard | (all)
+closed | CompanyOverride | (all)
+closed | Deal | (all)
+closed | DealDocument | (all)
+closed | DealEvent | (all)
+closed | DoubleSaleHold | (all)
+closed | Levy | (all)
+closed | LevyAllocation | (all)
+closed | LevyPayment | (all)
+closed | LevyReopening | (all)
+closed | LevyRun | (all)
+closed | Listing | (all)
+closed | ParticipationQuota | (all)
+closed | PmBuildingAttachment | (all)
+closed | PmBuildingOwner | (all)
+closed | PostingFailure | (all)
+closed | RentalUnit | (all)
+closed | Reservation | (all)
+closed | ReservationEvent | (all)
+closed | ReservationLink | (all)
+closed | SalesBuildingAttachment | (all)
+closed | SalesInventoryItem | (all)
+closed | TitleChain | (all)
+closed | TitleEvidence | (all)
+closed | TitleLink | (all)
+closed | UnitLettingGuard | (all)
+closed | UserInvitation | (all)
+closed | UserModuleAccess | (all)
+collection | the whole database | (all)
+duplicate | BooksSettings | companyId
+duplicate | BulkUtilityBill | utilityCompanyId+buildingId+periodKey
+duplicate | Company | email
+duplicate | CompanyPdfSettings | companyId
+duplicate | CompanySettings | companyId
+duplicate | CompanySmsSettings | companyId
+duplicate | CompanyWaafiPaySettings | companyId
+duplicate | CompanyWhatsAppSettings | companyId
+duplicate | Employee | companyId+employeeCode
+duplicate | ExpenseCategory | name+companyId
+duplicate | Facility | companyId+name
+duplicate | FinancialPayment | companyId+gatewayReference; companyId+receiptNumber
+duplicate | InventoryCategory | name+companyId
+duplicate | Invoice | companyId+invoiceNumber
+duplicate | JournalEntry | postingKey
+duplicate | LeaseTenant | leaseId+tenantId
+duplicate | LedgerAccount | uniqueKey
+duplicate | NotificationDelivery | companyId+dedupeKey+channel
+duplicate | OwnerInvoice | companyId+invoiceNumber; ownerId+periodKey
+duplicate | OwnerInvoicePayment | companyId+receiptNumber
+duplicate | PaymentMethod | companyId+name
+duplicate | Payroll | companyId+year+month
+duplicate | PayrollLine | payrollId+employeeId
+duplicate | Payslip | payrollLineId
+duplicate | PlatformWaafiPayTransaction | paymentId; referenceId
+duplicate | PosSale | companyId+saleNumber
+duplicate | PosSaleCounter | companyId
+duplicate | PromoCode | code
+duplicate | SalaryStructureAllowance | salaryStructureId+allowanceId
+duplicate | SalaryStructureDeduction | salaryStructureId+deductionId
+duplicate | SaleProductCategory | name+companyId
+duplicate | StaffAssignment | userId+buildingId+role
+duplicate | SubscriptionFeatureDefinition | featureKey
+duplicate | SubscriptionPlan | name
+duplicate | SubscriptionPlanFeature | planId+featureKey
+duplicate | Supplier | name+companyId
+duplicate | SupplierBill | companyId+billNumber
+duplicate | Unit | buildingId+unitNumber
+duplicate | UnitOfMeasure | name+companyId
+duplicate | UnitType | companyId+name
+duplicate | User | email
+duplicate | UtilityBill | unitId+billingPeriodStart+billingPeriodEnd
+duplicate | UtilityCharge | companyId+unitId+type+periodStart
+duplicate | UtilityCompanyIntegrationSettings | utilityCompanyId
+duplicate | UtilityCompanyPdfSettings | utilityCompanyId
+duplicate | UtilityCompanySmsSettings | utilityCompanyId
+duplicate | UtilityCompanyWhatsAppSettings | utilityCompanyId
+duplicate | WaafiPayTransaction | referenceId
+duplicate | WaafiPayWebhookEvent | eventId
+enum | Account | type
+enum | AccountTransaction | type
+enum | Allowance | type
+enum | Building | buildingKind
+enum | BulkUtilityBill | status; utilityType
+enum | CompanyMembership | status
+enum | CompanySettings | billingPeriodStandard
+enum | CompanyWaafiPaySettings | environment
+enum | Deduction | type
+enum | EmailTemplate | type
+enum | Employee | gender; role
+enum | FinancialPayment | discountType; status
+enum | Invoice | rentPeriod; status
+enum | Lease | discountType; occupantType; paymentFrequency; status
+enum | LeaseTenant | role
+enum | LedgerAccount | kind
+enum | MaintenanceRequest | priority; status
+enum | Notification | type
+enum | NotificationDelivery | channel; status
+enum | OutboundMessage | channel; status
+enum | OwnerInvoice | status
+enum | OwnerInvoicePayment | source
+enum | OwnerLedgerTransaction | type
+enum | Ownership | occupancyType
+enum | Payroll | status
+enum | PayrollLine | status
+enum | PlatformEmailTemplate | type
+enum | PlatformIntegrationSettings | environment
+enum | PlatformPayment | method; status; type
+enum | PlatformWaafiPayTransaction | status
+enum | PosSale | paymentStatus; status
+enum | PromoCode | discountType; scope
+enum | RentSchedule | status
+enum | SalaryAdvance | repaymentType; status
+enum | ScheduledDemoMessage | status
+enum | SmsBatch | recipientScope
+enum | SmsMessage | notificationType; source; status
+enum | StaffAssignment | role
+enum | StockAdjustment | itemKind; kind; reason
+enum | StockBatch | itemKind; source
+enum | StockBatchDraw | itemKind
+enum | SubscriptionPlanFeature | valueType
+enum | SupplierBill | status
+enum | Unit | status
+enum | UnitFeeSettings | serviceFeeType
+enum | User | role
+enum | UtilityBill | status
+enum | UtilityCharge | type
+enum | UtilityCompany | type
+enum | WaafiPayTransaction | status
+field | Account | (all)
+field | AccountTransaction | (all)
+field | Allowance | (all)
+field | AuditLog | (all)
+field | BankDeposit | (all)
+field | BooksSettings | (all)
+field | Building | (all)
+field | BulkUtilityBill | (all)
+field | BulkUtilityBillPayment | (all)
+field | Company | (all)
+field | CompanyMembership | (all)
+field | CompanyPdfSettings | (all)
+field | CompanySettings | (all)
+field | CompanySmsSettings | (all)
+field | CompanyWaafiPaySettings | (all)
+field | CompanyWhatsAppSettings | (all)
+field | Deduction | (all)
+field | Designation | (all)
+field | Document | (all)
+field | EmailTemplate | (all)
+field | Employee | (all)
+field | Expense | (all)
+field | ExpenseCategory | (all)
+field | Facility | (all)
+field | FinancialPayment | (all)
+field | InventoryCategory | (all)
+field | InventoryItem | (all)
+field | InventoryStockReceipt | (all)
+field | InventoryUsage | (all)
+field | Invoice | (all)
+field | InvoiceReminder | (all)
+field | JournalEntry | (all)
+field | JournalLine | (all)
+field | Lease | (all)
+field | LeaseTenant | (all)
+field | LedgerAccount | (all)
+field | MaintenanceRequest | (all)
+field | Notification | (all)
+field | NotificationDelivery | (all)
+field | OutboundMessage | (all)
+field | OwnerInvoice | (all)
+field | OwnerInvoiceLine | (all)
+field | OwnerInvoicePayment | (all)
+field | OwnerLedgerTransaction | (all)
+field | Ownership | (all)
+field | PaymentMethod | (all)
+field | Payroll | (all)
+field | PayrollLine | (all)
+field | Payslip | (all)
+field | PlatformEmailTemplate | (all)
+field | PlatformIntegrationSettings | (all)
+field | PlatformPayment | (all)
+field | PlatformWaafiPayTransaction | (all)
+field | PosSale | (all)
+field | PosSaleCounter | (all)
+field | PosSaleLineItem | (all)
+field | PosTenantPayment | (all)
+field | PromoCode | (all)
+field | PromoCodeUsage | (all)
+field | RentSchedule | (all)
+field | SalaryAdvance | (all)
+field | SalaryStructure | (all)
+field | SalaryStructureAllowance | (all)
+field | SalaryStructureDeduction | (all)
+field | SaleProduct | (all)
+field | SaleProductCategory | (all)
+field | SaleProductStockReceipt | (all)
+field | ScheduledDemoMessage | (all)
+field | SmsBatch | (all)
+field | SmsMessage | (all)
+field | StaffAssignment | (all)
+field | StockAdjustment | (all)
+field | StockBatch | (all)
+field | StockBatchDraw | (all)
+field | SubscriptionFeatureDefinition | (all)
+field | SubscriptionPlan | (all)
+field | SubscriptionPlanFeature | (all)
+field | Supplier | (all)
+field | SupplierBill | (all)
+field | SupplierPayment | (all)
+field | Tenant | (all)
+field | Unit | (all)
+field | UnitFeeSettings | (all)
+field | UnitOfMeasure | (all)
+field | UnitType | (all)
+field | User | (all)
+field | UtilityBill | (all)
+field | UtilityCharge | (all)
+field | UtilityCompany | (all)
+field | UtilityCompanyIntegrationSettings | (all)
+field | UtilityCompanyPdfSettings | (all)
+field | UtilityCompanySmsSettings | (all)
+field | UtilityCompanyWhatsAppSettings | (all)
+field | UtilityCustomer | (all)
+field | WaafiPayTransaction | (all)
+field | WaafiPayWebhookEvent | (all)
+history | AccountTransaction | referenceId where referenceType is EXPENSE -> Expense; referenceId where referenceType is PAYROLL_LINE -> PayrollLine
+history | AuditLog | entityId where entityType is COMPANY -> Company; entityId where entityType is Company -> Company; entityId where entityType is USER -> User; userId -> User
+history | BulkUtilityBill | cancelledById -> User; createdById -> User
+history | BulkUtilityBillPayment | cancelledById -> User; recordedById -> User
+history | CompanyWaafiPaySettings | updatedByUserId -> User
+history | Document | uploadedById -> User
+history | Expense | cancelledById -> User
+history | FinancialPayment | cancelledById -> User
+history | JournalEntry | createdById -> User; sourceId where sourceType is ADVANCE_RECOVERY -> PayrollLine; sourceId where sourceType is EXPENSE -> Expense; sourceId where sourceType is INVOICE -> Invoice; sourceId where sourceType is PAYROLL_LINE -> PayrollLine
+history | OwnerInvoice | cancelledById -> User; createdById -> User
+history | OwnerInvoicePayment | cancelledById -> User
+history | OwnerLedgerTransaction | referenceId where referenceType is EXPENSE -> Expense
+history | ScheduledDemoMessage | createdById -> User
+history | SupplierBill | cancelledById -> User; createdById -> User
+history | SupplierPayment | cancelledById -> User; recordedById -> User
+history | UtilityCharge | createdById -> User
+history | WaafiPayTransaction | initiatedByUserId -> User
+length | AccountTransaction | referenceType
+length | AuditLog | action; entityId; entityType
+length | Building | code
+length | BulkUtilityBill | periodKey
+length | Company | code; email
+length | Employee | email; employeeCode
+length | ExpenseCategory | name
+length | Facility | name
+length | FinancialPayment | gatewayReference; receiptNumber
+length | InventoryCategory | name
+length | InventoryItem | name
+length | Invoice | invoiceNumber
+length | JournalEntry | postingKey; sourceId+sourceType
+length | LedgerAccount | uniqueKey
+length | NotificationDelivery | dedupeKey
+length | OutboundMessage | to
+length | OwnerInvoice | invoiceNumber; periodKey
+length | OwnerInvoicePayment | receiptNumber
+length | PaymentMethod | name
+length | PlatformPayment | referenceId
+length | PlatformWaafiPayTransaction | referenceId
+length | PosSale | saleNumber
+length | PromoCode | code
+length | SaleProduct | name
+length | SaleProductCategory | name
+length | SmsMessage | providerMessageId
+length | StockBatchDraw | sourceType
+length | SubscriptionFeatureDefinition | featureKey
+length | SubscriptionPlan | name
+length | SubscriptionPlanFeature | featureKey
+length | Supplier | name
+length | SupplierBill | billNumber
+length | Unit | unitNumber
+length | UnitOfMeasure | name
+length | UnitType | name
+length | User | email
+length | UtilityBill | billNumber
+length | UtilityCustomer | houseNo
+length | WaafiPayTransaction | referenceId
+length | WaafiPayWebhookEvent | eventId
+listMember | PromoCode | companyIds -> Company
+listMember | User | utilityCompanyIds -> UtilityCompany
+listMember | UtilityCompany | assignedBuildingIds -> Building
+listRepeat | PromoCode | companyIds
+listRepeat | User | utilityCompanyIds
+listRepeat | UtilityCompany | assignedBuildingIds
+missing | the whole database | (all)
+notAnId | AuditLog | entityId
+nul | Account | accountNumber; bankName; code; description; name
+nul | AccountTransaction | description; referenceType
+nul | Allowance | code; description; name
+nul | AuditLog | action; companyName; description; entityId; entityType; ipAddress; metadata; newData; oldData; userAgent; userEmail; userName; userRole
+nul | BankDeposit | notes; referenceNumber
+nul | Building | address; amenities; city; code; country; description; email; imageUrl; location; managerEmail; managerPhone; name; notes; phone; postalCode; propertyManager; state; streetAddress
+nul | BulkUtilityBill | cancelReason; notes; periodKey; reference; unitLabel
+nul | BulkUtilityBillPayment | cancelReason; notes; reference
+nul | Company | address; city; code; country; currency; domain; email; logo; name; phone; primaryColor; registrationNumber; secondaryColor; taxNumber; timezone
+nul | CompanyPdfSettings | pdfAccentColor; pdfBankDetails; pdfBrandColor; pdfCompanyName; pdfContactAddress; pdfContactEmail; pdfContactPhone; pdfContactPhoneAlt; pdfFooterText; pdfHeaderLogoUrl; pdfSubtitle; pdfTaxId; pdfWebsite
+nul | CompanySettings | emailAddress; emailPassword; fromName; resendApiKeyEncrypted; smtpHost; smtpUsername
+nul | CompanySmsSettings | apiPasswordEncrypted; dlrWebhookSecret; senderId; username
+nul | CompanyWaafiPaySettings | apiKeyEncrypted; apiUrl; apiUserId; defaultCurrency; merchantUid; webhookSecret; webhookSigningSecretEncrypted
+nul | CompanyWhatsAppSettings | accessTokenEncrypted; businessAccountId; connectionMode; linkedPhone; linkedPushName; phoneNumberId; webClientId; webStatus; webhookVerifyToken
+nul | Deduction | code; description; name
+nul | Designation | code; description; name
+nul | Document | description; fileName; fileType; name; status; type; url
+nul | EmailTemplate | htmlBody; name; subject
+nul | Employee | address; bankAccountName; bankAccountNumber; bankName; email; emergencyContactName; emergencyContactPhone; employeeCode; fullName; phone; username
+nul | Expense | cancelReason; description; title
+nul | ExpenseCategory | description; name
+nul | Facility | description; name
+nul | FinancialPayment | cancelReason; gatewayReference; notes; paymentMonth; paymentPeriod; receiptNumber
+nul | InventoryCategory | description; name
+nul | InventoryItem | location; name; notes
+nul | InventoryStockReceipt | notes; reference
+nul | InventoryUsage | projectReference; reason
+nul | Invoice | invoiceNumber; notes; rentPeriods
+nul | InvoiceReminder | channelResults; channels; messages
+nul | JournalEntry | memo; postingKey; reason; sourceId; sourceType
+nul | JournalLine | memo
+nul | Lease | additionalNotes; contractNumber; currency; deductionNotes; forwardingAddress; forwardingEmail; forwardingPhone; notes; refundStatus; terminationNotes; terminationReason; termsAndConditions
+nul | LedgerAccount | code; name; systemKey; uniqueKey
+nul | MaintenanceRequest | description; title
+nul | Notification | body; relatedEntityType; title
+nul | NotificationDelivery | dedupeKey; error
+nul | OutboundMessage | body; error; providerMessageId; relatedId; relatedType; subject; to
+nul | OwnerInvoice | cancelReason; invoiceNumber; notes; periodKey
+nul | OwnerInvoiceLine | buildingName; rateSource; unitLabel; unitTypeName
+nul | OwnerInvoicePayment | cancelReason; notes; receiptNumber; reference
+nul | OwnerLedgerTransaction | feeName; note; referenceType
+nul | PaymentMethod | description; name
+nul | PayrollLine | allowanceBreakdown; deductionBreakdown
+nul | Payslip | allowanceBreakdown; deductionBreakdown
+nul | PlatformEmailTemplate | htmlBody; name; subject
+nul | PlatformIntegrationSettings | apiKeyEncrypted; apiUrl; apiUserId; fromEmail; fromName; merchantUid; resendApiKeyEncrypted; smsApiPasswordEncrypted; smsSenderId; smsUsername; smtpHost; smtpPasswordEncrypted; smtpUsername; webhookSecret; webhookSigningSecretEncrypted; whatsappAccessTokenEncrypted; whatsappBusinessAccountId; whatsappConnectionMode; whatsappLinkedPhone; whatsappLinkedPushName; whatsappPhoneNumberId; whatsappWebClientId; whatsappWebStatus; whatsappWebhookVerifyToken
+nul | PlatformPayment | notes; referenceId
+nul | PlatformWaafiPayTransaction | currency; phone; rawResponse; referenceId; responseCode; responseMsg; waafiRequestId
+nul | PosSale | notes; saleNumber; voidReason
+nul | PosSaleLineItem | categoryName; itemName; itemSku
+nul | PosTenantPayment | notes
+nul | PromoCode | code
+nul | RentSchedule | notes
+nul | SalaryAdvance | reason
+nul | SalaryStructure | notes
+nul | SaleProduct | name; notes; unitOfMeasure
+nul | SaleProductCategory | description; name
+nul | SaleProductStockReceipt | notes; reference
+nul | ScheduledDemoMessage | emailTo; error; message; whatsappTo
+nul | SmsBatch | messageBody; senderIdSnapshot
+nul | SmsMessage | body; dlrPayload; failureReason; providerMessageId; providerResponse; senderId; toPhone
+nul | StockAdjustment | note
+nul | StockBatch | notes; reference
+nul | StockBatchDraw | sourceType
+nul | SubscriptionFeatureDefinition | featureKey; label
+nul | SubscriptionPlan | name
+nul | SubscriptionPlanFeature | featureKey; value
+nul | Supplier | address; email; name; notes; phone
+nul | SupplierBill | billNumber; cancelReason; description; notes; reference
+nul | SupplierPayment | cancelReason; cashAndBankTransactionId; notes; reference
+nul | Tenant | contactEmail; contactPhone; displayName; emergencyContactName; emergencyContactPhone; employer; gender; idType; nationalId; nationality; notes; occupation; passportNumber; photoUrl; reference2Name; reference2Phone; title
+nul | Unit | electricityMeterSerial; imageUrl; unitNumber; unitType; usagePurpose; waterMeterSerial
+nul | UnitFeeSettings | additionalFees
+nul | UnitOfMeasure | name
+nul | UnitType | name
+nul | User | email; name; password; phone
+nul | UtilityBill | billNumber; notes; unitLabel
+nul | UtilityCharge | meterSerial; notes
+nul | UtilityCompany | address; contactPerson; email; name; paymentInstructions; phone; unitLabel
+nul | UtilityCompanyIntegrationSettings | emailAddress; emailPassword; fromName; resendApiKeyEncrypted; smtpHost; smtpUsername
+nul | UtilityCompanyPdfSettings | pdfAccentColor; pdfBankDetails; pdfBrandColor; pdfCompanyName; pdfContactAddress; pdfContactEmail; pdfContactPhone; pdfContactPhoneAlt; pdfFooterText; pdfHeaderLogoUrl; pdfSubtitle; pdfTaxId; pdfWebsite
+nul | UtilityCompanySmsSettings | apiPasswordEncrypted; dlrWebhookSecret; senderId; username
+nul | UtilityCompanyWhatsAppSettings | accessTokenEncrypted; businessAccountId; connectionMode; linkedPhone; linkedPushName; phoneNumberId; webClientId; webStatus; webhookVerifyToken
+nul | UtilityCustomer | area; customerName; houseNo
+nul | WaafiPayTransaction | currency; phone; rawResponse; referenceId; responseCode; responseMsg; waafiRequestId
+nul | WaafiPayWebhookEvent | event; eventId
+number | Account | balance; openingBalance
+number | AccountTransaction | amount; balanceAfter
+number | Allowance | amount
+number | BankDeposit | amount
+number | BooksSettings | chartVersion; lastManualJournalNumber; utilitySupplierVersion
+number | Building | floors; parkingSpaces; totalUnits; yearBuilt; yearRenovated
+number | BulkUtilityBill | balance; buyingRate; paidAmount; suggestedTotal; totalAmount; usage
+number | BulkUtilityBillPayment | amount; billBalanceAfter
+number | Company | maxBuildings
+number | CompanyPdfSettings | pdfLogoHeight; pdfLogoWidth
+number | CompanySettings | autoInvoiceDayOfMonth; autoInvoiceHour; invoiceDueDay; leaseExpiryReminderDays; maintenanceIdleHours; rentReminderDays; smtpPort
+number | Deduction | amount
+number | Document | fileSize
+number | Expense | amount
+number | FinancialPayment | allocatedDeposit; allocatedElectricity; allocatedRent; allocatedWaste; allocatedWater; amount; billedAmount; discountValue
+number | InventoryItem | buyingUnitSize; minimumStockLevel; quantityOnHand
+number | InventoryStockReceipt | balanceAfter; quantityReceived
+number | InventoryUsage | balanceAfter; quantityUsed; totalCost; unitCost
+number | Invoice | balance; electricityAmount; paidAmount; rentAmount; securityDepositAmount; totalAmount; wasteAmount; waterAmount
+number | JournalEntry | number; totalAmount
+number | JournalLine | credit; debit; position
+number | Lease | billingDay; billingPeriodMonths; depositDeductionCleaning; depositDeductionDamages; depositDeductionOther; depositDeductionUnpaidRent; discountAmount; leasePeriodMonths; numberOfMonths; refundAmount; rentAmount; securityDeposit
+number | OwnerInvoice | balance; paidAmount; totalAmount; unitCount
+number | OwnerInvoiceLine | amount; rate; sortOrder
+number | OwnerInvoicePayment | amount; invoiceBalanceAfter; ownerBalanceAfter
+number | OwnerLedgerTransaction | amount; runningBalance
+number | Payroll | month; year
+number | PayrollLine | advanceDeduction; basicSalary; grossSalary; netSalary; totalAllowances; totalDeductions
+number | Payslip | advanceDeduction; basicSalary; grossSalary; netSalary; totalAllowances; totalDeductions
+number | PlatformIntegrationSettings | expiringSoonDays; smtpPort
+number | PlatformPayment | amount; discountAmount
+number | PlatformWaafiPayTransaction | amount
+number | PosSale | amountOwed; amountPaid; discountAmount; grandTotal; subtotal
+number | PosSaleCounter | lastNumber
+number | PosSaleLineItem | lineTotal; quantity; totalCost; unitPrice
+number | PosTenantPayment | amount; balanceAfter
+number | PromoCode | discountValue; maxRedemptions
+number | PromoCodeUsage | discountApplied
+number | RentSchedule | expectedAmount; paidAmount
+number | SalaryAdvance | amount; remainingBalance
+number | SalaryStructure | basicSalary; grossSalary
+number | SaleProduct | buyingUnitSize; minimumStockLevel; quantityOnHand; sellingPrice; unitCost
+number | SaleProductStockReceipt | balanceAfter; quantityReceived
+number | SmsBatch | recipientCount
+number | StockAdjustment | costPerUnit; newCostPerUnit; quantity; valueLost
+number | StockBatch | costPerUnit; enteredCostPerUnit; enteredQuantity; quantityLeft; quantityReceived; totalCost
+number | StockBatchDraw | costPerUnit; quantity
+number | SubscriptionFeatureDefinition | sortOrder
+number | SubscriptionPlan | maxBuildings; maxStaffUsers; maxUnits; monthlyPrice; setupPrice; sortOrder
+number | SupplierBill | balance; paidAmount; totalAmount
+number | SupplierPayment | amount; billBalanceAfter
+number | Unit | annualRent; bathrooms; biAnnualRent; dailyRent; floorNumber; kitchens; laundryRooms; monthlyRent; rooms; serviceChargeOverride; sizeSqft; sizeSqm; weeklyRent
+number | UnitFeeSettings | serviceFeeValue
+number | UnitType | bathrooms; kitchens; laundryRooms; rooms; serviceChargeRate; unitSizeSm
+number | UtilityBill | currentReading; previousBalance; previousReading; ratePerUnit; totalAmount; unitsUsed; usageCost
+number | UtilityCharge | amount; currentReading; previousReading; ratePerUnit; unitsUsed
+number | UtilityCompany | buyingRate; fixedAmount; ratePerUnit
+number | UtilityCompanyIntegrationSettings | smtpPort
+number | UtilityCompanyPdfSettings | pdfLogoHeight; pdfLogoWidth
+number | WaafiPayTransaction | amount
+owners | Ownership | unitId
+reference | Account | companyId -> Company
+reference | AccountTransaction | accountId -> Account; companyId -> Company; referenceId where referenceType is BANK_DEPOSIT -> BankDeposit; referenceId where referenceType is BANK_DEPOSIT_REVERSAL -> BankDeposit; referenceId where referenceType is BULK_UTILITY_BILL_PAYMENT -> BulkUtilityBillPayment; referenceId where referenceType is BULK_UTILITY_BILL_PAYMENT_CANCEL -> BulkUtilityBillPayment; referenceId where referenceType is HOLDING_DEPOSIT -> Reservation; referenceId where referenceType is HOLDING_DEPOSIT_REFUND -> Reservation; referenceId where referenceType is LEVY_PAYMENT -> LevyPayment; referenceId where referenceType is LEVY_PAYMENT_CANCEL -> LevyPayment; referenceId where referenceType is MANUAL_JOURNAL -> JournalEntry; referenceId where referenceType is MANUAL_JOURNAL_REVERSAL -> JournalEntry; referenceId where referenceType is OPENING_BALANCE -> Account; referenceId where referenceType is OWNER_INVOICE_PAYMENT -> OwnerInvoicePayment; referenceId where referenceType is OWNER_INVOICE_PAYMENT_CANCEL -> OwnerInvoicePayment; referenceId where referenceType is OWNER_PAYOUT -> OwnerLedgerTransaction; referenceId where referenceType is OWNER_TOP_UP -> OwnerLedgerTransaction; referenceId where referenceType is PAYMENT -> FinancialPayment; referenceId where referenceType is PAYMENT_DELETE -> FinancialPayment; referenceId where referenceType is PAYMENT_REFUND -> FinancialPayment; referenceId where referenceType is SALARY_ADVANCE -> SalaryAdvance; referenceId where referenceType is SALES_DEPOSIT -> Deal; referenceId where referenceType is SALES_DEPOSIT_CORRECTION -> Deal; referenceId where referenceType is SALES_DEPOSIT_REFUND -> Deal; referenceId where referenceType is SECURITY_DEPOSIT_REFUND -> Lease; referenceId where referenceType is SHOP_ACCOUNT_PAYMENT -> PosTenantPayment; referenceId where referenceType is SHOP_SALE -> PosSale; referenceId where referenceType is SHOP_SALE_VOID -> PosSale; referenceId where referenceType is STOCK_IN -> StockBatch; referenceId where referenceType is SUPPLIER_PAYMENT -> SupplierPayment; referenceId where referenceType is SUPPLIER_PAYMENT_CANCEL -> SupplierPayment
+reference | Allowance | companyId -> Company
+reference | AuditLog | companyId -> Company; entityId where entityType is ASSOCIATION -> Association; entityId where entityType is ASSOC_BUILDING_ATTACHMENT -> AssocBuildingAttachment; entityId where entityType is BOOKS_SETTINGS -> BooksSettings; entityId where entityType is BUILDING -> Building; entityId where entityType is COMPANY_MEMBERSHIP -> CompanyMembership; entityId where entityType is COMPANY_OVERRIDE -> CompanyOverride; entityId where entityType is CompanyMembership -> CompanyMembership; entityId where entityType is DOCUMENT -> Document; entityId where entityType is FACILITY -> Facility; entityId where entityType is LEASE -> Lease; entityId where entityType is LEASE_TENANT -> LeaseTenant; entityId where entityType is MAINTENANCE_REQUEST -> MaintenanceRequest; entityId where entityType is OWNER_LEDGER -> OwnerLedgerTransaction; entityId where entityType is PERSON -> Person; entityId where entityType is PM_BUILDING_ATTACHMENT -> PmBuildingAttachment; entityId where entityType is PlatformPayment -> PlatformPayment; entityId where entityType is RESERVATION -> Reservation; entityId where entityType is RESERVATION_LINK -> ReservationLink; entityId where entityType is SALES_BUILDING_ATTACHMENT -> SalesBuildingAttachment; entityId where entityType is SALES_INVENTORY_ITEM -> SalesInventoryItem; entityId where entityType is SALES_LISTING -> Listing; entityId where entityType is SUBSCRIPTION_PLAN -> SubscriptionPlan; entityId where entityType is TENANT -> Tenant; entityId where entityType is UNIT -> Unit; entityId where entityType is UNIT_FEE_SETTINGS -> UnitFeeSettings; entityId where entityType is UNIT_TYPE -> UnitType; entityId where entityType is USER_MODULE_ACCESS -> UserModuleAccess; entityId where entityType is UTILITY_COMPANY -> UtilityCompany
+reference | BankDeposit | companyId -> Company; fromAccountId -> Account; toAccountId -> Account
+reference | BooksSettings | companyId -> Company
+reference | Building | companyId -> Company
+reference | BulkUtilityBill | buildingId -> Building; companyId -> Company; supplierId -> Supplier; utilityCompanyId -> UtilityCompany
+reference | BulkUtilityBillPayment | accountId -> Account; bulkUtilityBillId -> BulkUtilityBill; cashAndBankTransactionId -> AccountTransaction; companyId -> Company; paymentMethodId -> PaymentMethod
+reference | Company | currentMembershipId -> CompanyMembership; currentPlanId -> SubscriptionPlan
+reference | CompanyMembership | companyId -> Company; planId -> SubscriptionPlan
+reference | CompanyPdfSettings | companyId -> Company
+reference | CompanySettings | companyId -> Company
+reference | CompanySmsSettings | companyId -> Company
+reference | CompanyWaafiPaySettings | companyId -> Company; defaultAccountId -> Account
+reference | CompanyWhatsAppSettings | companyId -> Company
+reference | Deduction | companyId -> Company
+reference | Designation | companyId -> Company
+reference | Document | buildingId -> Building; companyId -> Company; leaseId -> Lease; tenantId -> Tenant; unitId -> Unit
+reference | EmailTemplate | companyId -> Company
+reference | Employee | companyId -> Company; designationId -> Designation; userId -> User
+reference | Expense | accountId -> Account; buildingId -> Building; categoryId -> ExpenseCategory; companyId -> Company; maintenanceRequestId -> MaintenanceRequest; supplierId -> Supplier; unitId -> Unit
+reference | ExpenseCategory | companyId -> Company; ledgerAccountId -> LedgerAccount
+reference | Facility | companyId -> Company
+reference | FinancialPayment | accountId -> Account; companyId -> Company; invoiceId -> Invoice; leaseId -> Lease; paymentMethodId -> PaymentMethod; recordedById -> User; tenantId -> Tenant; unitId -> Unit
+reference | InventoryCategory | companyId -> Company
+reference | InventoryItem | baseUnitId -> UnitOfMeasure; buyingUnitId -> UnitOfMeasure; categoryId -> InventoryCategory; companyId -> Company
+reference | InventoryStockReceipt | companyId -> Company; itemId -> InventoryItem; recordedById -> User; stockBatchId -> StockBatch
+reference | InventoryUsage | batchId -> StockBatch; companyId -> Company; itemId -> InventoryItem; maintenanceRequestId -> MaintenanceRequest; ownerId -> User; ownerLedgerTransactionId -> OwnerLedgerTransaction; recordedById -> User; unitId -> Unit
+reference | Invoice | buildingId -> Building; companyId -> Company; leaseId -> Lease; tenantId -> Tenant; unitId -> Unit
+reference | InvoiceReminder | companyId -> Company; invoiceId -> Invoice; sentById -> User; tenantId -> Tenant
+reference | JournalEntry | companyId -> Company; reversalOfId -> JournalEntry; reversedById -> JournalEntry; sourceId where sourceType is ACCOUNT_OPENING -> LedgerAccount; sourceId where sourceType is ASSOC_LEVY -> Levy; sourceId where sourceType is BULK_UTILITY_BILL -> BulkUtilityBill; sourceId where sourceType is BULK_UTILITY_BILL_PAYMENT -> BulkUtilityBillPayment; sourceId where sourceType is CASH_AND_BANK_OPENING -> Account; sourceId where sourceType is DEPOSIT_SETTLEMENT -> Lease; sourceId where sourceType is HOLDING_DEPOSIT_FORFEIT -> Reservation; sourceId where sourceType is HOLDING_DEPOSIT_RECEIVED -> Reservation; sourceId where sourceType is HOLDING_DEPOSIT_REFUND -> Reservation; sourceId where sourceType is LEVY_PAYMENT -> LevyPayment; sourceId where sourceType is OPENING_BALANCES -> Company; sourceId where sourceType is OWNER_INVOICE -> OwnerInvoice; sourceId where sourceType is OWNER_INVOICE_PAYMENT -> OwnerInvoicePayment; sourceId where sourceType is OWNER_PAYOUT -> OwnerLedgerTransaction; sourceId where sourceType is OWNER_TOP_UP -> OwnerLedgerTransaction; sourceId where sourceType is PAYMENT -> FinancialPayment; sourceId where sourceType is PAYMENT_REFUND_KEPT -> FinancialPayment; sourceId where sourceType is SALARY_ADVANCE -> SalaryAdvance; sourceId where sourceType is SALARY_ADVANCE_CANCEL -> SalaryAdvance; sourceId where sourceType is SALES_DEPOSIT_APPLIED -> Deal; sourceId where sourceType is SALES_DEPOSIT_FORFEIT -> Deal; sourceId where sourceType is SALES_DEPOSIT_RECEIVED -> Deal; sourceId where sourceType is SALES_DEPOSIT_REFUND -> Deal; sourceId where sourceType is SECURITY_DEPOSIT_REFUND -> Lease; sourceId where sourceType is SHOP_ACCOUNT_PAYMENT -> PosTenantPayment; sourceId where sourceType is SHOP_SALE -> PosSale; sourceId where sourceType is STOCK_ADJUSTMENT -> StockAdjustment; sourceId where sourceType is STOCK_IN -> StockBatch; sourceId where sourceType is STOCK_OPENING -> StockBatch; sourceId where sourceType is SUPPLIER_BILL -> SupplierBill; sourceId where sourceType is SUPPLIER_PAYMENT -> SupplierPayment; sourceId where sourceType is SUPPLY_USAGE -> InventoryUsage; sourceId where sourceType is TRANSFER -> BankDeposit
+reference | JournalLine | buildingId -> Building; companyId -> Company; journalEntryId -> JournalEntry; ledgerAccountId -> LedgerAccount; ownerId -> User; supplierId -> Supplier; unitId -> Unit
+reference | Lease | companyId -> Company; unitId -> Unit
+reference | LeaseTenant | leaseId -> Lease; tenantId -> Tenant
+reference | LedgerAccount | cashAndBankAccountId -> Account; companyId -> Company
+reference | MaintenanceRequest | assignedToId -> User; buildingId -> Building; companyId -> Company; reportedById -> User; unitId -> Unit
+reference | Notification | companyId -> Company; userId -> User
+reference | NotificationDelivery | companyId -> Company; userId -> User
+reference | OutboundMessage | companyId -> Company; relatedId where relatedType is ASSOC_ASSOCIATION -> Association; relatedId where relatedType is INVOICE -> Invoice; relatedId where relatedType is LEASE -> Lease; relatedId where relatedType is MAINTENANCE_REQUEST -> MaintenanceRequest; relatedId where relatedType is OWNER_INVOICE -> OwnerInvoice; relatedId where relatedType is OWNER_INVOICE_PAYMENT -> OwnerInvoicePayment; relatedId where relatedType is PAYMENT -> FinancialPayment; relatedId where relatedType is RENT_PAYMENT -> FinancialPayment; relatedId where relatedType is RENT_SCHEDULE -> RentSchedule; relatedId where relatedType is RESERVATION_LINK -> ReservationLink; relatedId where relatedType is ScheduledDemoMessage -> ScheduledDemoMessage; relatedId where relatedType is UTILITY_BILL -> UtilityBill; relatedId where relatedType is UTILITY_UNIT_STATEMENT -> Unit; relatedId where relatedType is tenant -> Tenant; sentById -> User
+reference | OwnerInvoice | companyId -> Company; ownerId -> User
+reference | OwnerInvoiceLine | buildingId -> Building; companyId -> Company; ownerInvoiceId -> OwnerInvoice; unitId -> Unit; unitTypeId -> UnitType
+reference | OwnerInvoicePayment | accountId -> Account; companyId -> Company; ownerId -> User; ownerInvoiceId -> OwnerInvoice; ownerLedgerTransactionId -> OwnerLedgerTransaction; paymentMethodId -> PaymentMethod; recordedById -> User
+reference | OwnerLedgerTransaction | companyId -> Company; ownerId -> User; recordedById -> User; referenceId where referenceType is DEPOSIT_SETTLEMENT -> Lease; referenceId where referenceType is FINANCIAL_PAYMENT -> FinancialPayment; referenceId where referenceType is FINANCIAL_PAYMENT_REFUND_KEPT -> FinancialPayment; referenceId where referenceType is OWNER_INVOICE_PAYMENT -> OwnerInvoicePayment; referenceId where referenceType is OWNER_INVOICE_PAYMENT_CANCEL -> OwnerInvoicePayment; referenceId where referenceType is SUPPLY_USAGE -> InventoryUsage; unitId -> Unit
+reference | Ownership | companyId -> Company; ownerId -> User; unitId -> Unit
+reference | PaymentMethod | companyId -> Company
+reference | Payroll | companyId -> Company
+reference | PayrollLine | accountId -> Account; employeeId -> Employee; payrollId -> Payroll; salaryStructureId -> SalaryStructure
+reference | Payslip | companyId -> Company; employeeId -> Employee; payrollId -> Payroll; payrollLineId -> PayrollLine
+reference | PlatformPayment | companyId -> Company; membershipId -> CompanyMembership; promoCodeId -> PromoCode
+reference | PlatformWaafiPayTransaction | companyId -> Company; paymentId -> PlatformPayment
+reference | PosSale | cashAndBankTransactionId -> AccountTransaction; cashierId -> User; companyId -> Company; paidIntoAccountId -> Account; paymentMethodId -> PaymentMethod; tenantId -> Tenant; unitId -> Unit; voidCashAndBankTransactionId -> AccountTransaction; voidedById -> User
+reference | PosSaleCounter | companyId -> Company
+reference | PosSaleLineItem | companyId -> Company; productId -> SaleProduct; saleId -> PosSale
+reference | PosTenantPayment | cashAndBankTransactionId -> AccountTransaction; companyId -> Company; paidIntoAccountId -> Account; paymentMethodId -> PaymentMethod; recordedById -> User; tenantId -> Tenant; unitId -> Unit
+reference | PromoCodeUsage | companyId -> Company; paymentId -> PlatformPayment; promoCodeId -> PromoCode
+reference | RentSchedule | companyId -> Company; leaseId -> Lease
+reference | SalaryAdvance | accountId -> Account; companyId -> Company; employeeId -> Employee
+reference | SalaryStructure | companyId -> Company; employeeId -> Employee
+reference | SalaryStructureAllowance | allowanceId -> Allowance; salaryStructureId -> SalaryStructure
+reference | SalaryStructureDeduction | deductionId -> Deduction; salaryStructureId -> SalaryStructure
+reference | SaleProduct | baseUnitId -> UnitOfMeasure; buyingUnitId -> UnitOfMeasure; categoryId -> SaleProductCategory; companyId -> Company
+reference | SaleProductCategory | companyId -> Company
+reference | SaleProductStockReceipt | companyId -> Company; productId -> SaleProduct; recordedById -> User; stockBatchId -> StockBatch
+reference | ScheduledDemoMessage | companyId -> Company
+reference | SmsBatch | buildingId -> Building; companyId -> Company; createdById -> User
+reference | SmsMessage | batchId -> SmsBatch; buildingId -> Building; companyId -> Company; createdById -> User; notificationId -> Notification; userId -> User
+reference | StaffAssignment | buildingId -> Building; companyId -> Company; userId -> User
+reference | StockAdjustment | batchId -> StockBatch; companyId -> Company; itemId where itemKind is SHOP_PRODUCT -> SaleProduct; itemId where itemKind is SUPPLY -> InventoryItem; recordedById -> User
+reference | StockBatch | cashAndBankTransactionId -> AccountTransaction; companyId -> Company; itemId where itemKind is SHOP_PRODUCT -> SaleProduct; itemId where itemKind is SUPPLY -> InventoryItem; paidFromAccountId -> Account; recordedById -> User; supplierId -> Supplier
+reference | StockBatchDraw | batchId -> StockBatch; companyId -> Company; itemId where itemKind is SHOP_PRODUCT -> SaleProduct; itemId where itemKind is SUPPLY -> InventoryItem; sourceId where sourceType is SHOP_SALE_LINE -> PosSaleLineItem; sourceId where sourceType is SHOP_SALE_VOID -> PosSaleLineItem; sourceId where sourceType is STOCK_ADJUSTMENT -> StockAdjustment; sourceId where sourceType is SUPPLY_USAGE -> InventoryUsage
+reference | SubscriptionPlanFeature | featureKey -> SubscriptionFeatureDefinition; planId -> SubscriptionPlan
+reference | Supplier | companyId -> Company
+reference | SupplierBill | buildingId -> Building; categoryId -> ExpenseCategory; companyId -> Company; supplierId -> Supplier; unitId -> Unit
+reference | SupplierPayment | accountId -> Account; cashAndBankTransactionId -> AccountTransaction; companyId -> Company; paymentMethodId -> PaymentMethod; supplierBillId -> SupplierBill; supplierId -> Supplier
+reference | Tenant | companyId -> Company; userId -> User
+reference | Unit | buildingId -> Building; companyId -> Company; facilityId -> Facility; unitTypeId -> UnitType
+reference | UnitFeeSettings | companyId -> Company; unitId -> Unit
+reference | UnitOfMeasure | companyId -> Company
+reference | UnitType | companyId -> Company
+reference | User | companyId -> Company; utilityCompanyId -> UtilityCompany
+reference | UtilityBill | companyId -> Company; createdById -> User; tenantId -> Tenant; unitId -> Unit; utilityCompanyId -> UtilityCompany; utilityCustomerId -> UtilityCustomer
+reference | UtilityCharge | companyId -> Company; invoiceId -> Invoice; leaseId -> Lease; tenantId -> Tenant; unitId -> Unit; utilityCompanyId -> UtilityCompany
+reference | UtilityCompany | companyId -> Company; supplierId -> Supplier
+reference | UtilityCompanyIntegrationSettings | utilityCompanyId -> UtilityCompany
+reference | UtilityCompanyPdfSettings | utilityCompanyId -> UtilityCompany
+reference | UtilityCompanySmsSettings | utilityCompanyId -> UtilityCompany
+reference | UtilityCompanyWhatsAppSettings | utilityCompanyId -> UtilityCompany
+reference | UtilityCustomer | buildingId -> Building; companyId -> Company; tenantId -> Tenant; unitId -> Unit; utilityCompanyId -> UtilityCompany
+reference | WaafiPayTransaction | companyId -> Company; financialPaymentId -> FinancialPayment; invoiceId -> Invoice; tenantId -> Tenant
+reference | WaafiPayWebhookEvent | companyId -> Company
+rent | Lease | rentAmount
+rent | Unit | annualRent; biAnnualRent; dailyRent; monthlyRent; serviceChargeOverride; weeklyRent
+rent | UnitType | serviceChargeRate
+required | Account | companyId; name; updatedAt
+required | AccountTransaction | accountId; amount; balanceAfter; companyId; type
+required | Allowance | amount; companyId; name; updatedAt
+required | AuditLog | action; entityType; updatedAt
+required | BankDeposit | amount; companyId; depositedAt; toAccountId; updatedAt
+required | BooksSettings | companyId; updatedAt
+required | Building | companyId; name; updatedAt
+required | BulkUtilityBill | balance; billDate; buildingId; companyId; periodEnd; periodKey; periodStart; totalAmount; updatedAt; utilityCompanyId; utilityType
+required | BulkUtilityBillPayment | accountId; amount; billBalanceAfter; bulkUtilityBillId; companyId; paidAt; updatedAt
+required | Company | city; country; currency; email; name; phone; timezone; updatedAt
+required | CompanyMembership | companyId; endDate; planId; startDate; updatedAt
+required | CompanyPdfSettings | companyId; updatedAt
+required | CompanySettings | companyId; updatedAt
+required | CompanySmsSettings | apiPasswordEncrypted; companyId; senderId; updatedAt; username
+required | CompanyWaafiPaySettings | apiKeyEncrypted; apiUserId; companyId; merchantUid; updatedAt
+required | CompanyWhatsAppSettings | companyId; updatedAt
+required | Deduction | amount; companyId; name; updatedAt
+required | Designation | companyId; name; updatedAt
+required | Document | companyId; fileName; fileSize; fileType; name; type; updatedAt; uploadedById; url
+required | EmailTemplate | companyId; htmlBody; name; subject; type; updatedAt
+required | Employee | companyId; fullName; role; updatedAt
+required | Expense | amount; categoryId; companyId; title; updatedAt
+required | ExpenseCategory | companyId; name; updatedAt
+required | Facility | companyId; name; updatedAt
+required | FinancialPayment | accountId; amount; companyId; paidAt; paymentMethodId; paymentMonth; receiptNumber; tenantId; updatedAt
+required | InventoryCategory | companyId; name; updatedAt
+required | InventoryItem | categoryId; companyId; name; updatedAt
+required | InventoryStockReceipt | balanceAfter; companyId; itemId; quantityReceived; recordedById; updatedAt
+required | InventoryUsage | balanceAfter; companyId; itemId; quantityUsed; recordedById; updatedAt
+required | Invoice | balance; companyId; dueDate; invoiceNumber; periodEndDate; periodStartDate; tenantId; totalAmount; unitId; updatedAt
+required | InvoiceReminder | channelResults; companyId; invoiceId; sentById; tenantId
+required | JournalEntry | companyId; date; memo; postingKey; sourceType; totalAmount; updatedAt
+required | JournalLine | companyId; date; journalEntryId; ledgerAccountId
+required | Lease | companyId; rentAmount; startDate; unitId; updatedAt
+required | LeaseTenant | leaseId; tenantId; updatedAt
+required | LedgerAccount | companyId; kind; name; uniqueKey; updatedAt
+required | MaintenanceRequest | buildingId; companyId; reportedById; title; updatedAt
+required | Notification | body; companyId; title; updatedAt; userId
+required | NotificationDelivery | channel; companyId; dedupeKey; status
+required | OutboundMessage | body; channel; companyId; to; updatedAt
+required | OwnerInvoice | balance; companyId; dueDate; invoiceNumber; ownerId; periodEnd; periodKey; periodStart; totalAmount; updatedAt
+required | OwnerInvoiceLine | amount; buildingName; companyId; ownerInvoiceId; periodEnd; periodStart; rate; rateSource; unitId; unitLabel; unitTypeName
+required | OwnerInvoicePayment | amount; companyId; invoiceBalanceAfter; ownerId; ownerInvoiceId; paidAt; receiptNumber; source; updatedAt
+required | OwnerLedgerTransaction | amount; companyId; ownerId; runningBalance; type; updatedAt
+required | Ownership | companyId; ownerId; startDate; unitId; updatedAt
+required | PaymentMethod | companyId; name; updatedAt
+required | Payroll | companyId; month; payDate; periodEnd; periodStart; updatedAt; year
+required | PayrollLine | basicSalary; employeeId; grossSalary; netSalary; payrollId; totalAllowances; totalDeductions
+required | Payslip | basicSalary; companyId; employeeId; grossSalary; netSalary; payrollId; payrollLineId; totalAllowances; totalDeductions
+required | PlatformEmailTemplate | htmlBody; name; subject; type; updatedAt
+required | PlatformIntegrationSettings | updatedAt
+required | PlatformPayment | amount; companyId; type; updatedAt
+required | PlatformWaafiPayTransaction | amount; companyId; phone; referenceId; updatedAt
+required | PosSale | cashierId; companyId; grandTotal; paymentStatus; saleNumber; tenantId; unitId; updatedAt
+required | PosSaleCounter | companyId; lastNumber; updatedAt
+required | PosSaleLineItem | categoryName; companyId; itemName; lineTotal; productId; quantity; saleId; unitPrice
+required | PosTenantPayment | amount; balanceAfter; companyId; recordedById; tenantId; updatedAt
+required | PromoCode | code; discountType; discountValue; updatedAt
+required | PromoCodeUsage | companyId; discountApplied; paymentId; promoCodeId
+required | RentSchedule | companyId; dueDate; expectedAmount; leaseId; periodEndDate; periodStartDate; updatedAt
+required | SalaryAdvance | accountId; amount; companyId; employeeId; remainingBalance; requestDate; updatedAt
+required | SalaryStructure | basicSalary; companyId; effectiveFrom; employeeId; grossSalary; updatedAt
+required | SalaryStructureAllowance | allowanceId; salaryStructureId
+required | SalaryStructureDeduction | deductionId; salaryStructureId
+required | SaleProduct | categoryId; companyId; name; sellingPrice; unitOfMeasure; updatedAt
+required | SaleProductCategory | companyId; name; updatedAt
+required | SaleProductStockReceipt | balanceAfter; companyId; productId; quantityReceived; recordedById; updatedAt
+required | ScheduledDemoMessage | companyId; emailTo; message; scheduledAt; updatedAt; whatsappTo
+required | SmsBatch | companyId; createdById; messageBody; recipientScope; senderIdSnapshot
+required | SmsMessage | body; companyId; createdById; senderId; toPhone
+required | StaffAssignment | buildingId; companyId; updatedAt; userId
+required | StockAdjustment | adjustedAt; batchId; companyId; costPerUnit; itemId; itemKind; kind; quantity; reason; recordedById; updatedAt; valueLost
+required | StockBatch | companyId; costPerUnit; itemId; itemKind; quantityLeft; quantityReceived; receivedAt; source; updatedAt
+required | StockBatchDraw | batchId; companyId; costPerUnit; drawnAt; itemId; itemKind; quantity; sourceId; sourceType
+required | SubscriptionFeatureDefinition | featureKey; label; updatedAt
+required | SubscriptionPlan | maxBuildings; maxStaffUsers; monthlyPrice; name; setupPrice; updatedAt
+required | SubscriptionPlanFeature | featureKey; planId; updatedAt; value; valueType
+required | Supplier | companyId; name; updatedAt
+required | SupplierBill | balance; billDate; billNumber; categoryId; companyId; description; supplierId; totalAmount; updatedAt
+required | SupplierPayment | accountId; amount; companyId; paidAt; supplierId; updatedAt
+required | Tenant | companyId; updatedAt
+required | Unit | companyId; floorNumber; unitNumber; updatedAt
+required | UnitFeeSettings | companyId; unitId; updatedAt
+required | UnitOfMeasure | companyId; name; updatedAt
+required | UnitType | companyId; name; updatedAt
+required | User | email; name; password; role; updatedAt
+required | UtilityBill | billNumber; companyId; currentReading; previousReading; ratePerUnit; totalAmount; unitLabel; unitsUsed; updatedAt; usageCost; utilityCompanyId; utilityCustomerId
+required | UtilityCharge | amount; companyId; leaseId; periodEnd; periodStart; tenantId; type; unitId; updatedAt
+required | UtilityCompany | companyId; name; type; updatedAt
+required | UtilityCompanyIntegrationSettings | updatedAt; utilityCompanyId
+required | UtilityCompanyPdfSettings | updatedAt; utilityCompanyId
+required | UtilityCompanySmsSettings | apiPasswordEncrypted; senderId; updatedAt; username; utilityCompanyId
+required | UtilityCompanyWhatsAppSettings | updatedAt; utilityCompanyId
+required | UtilityCustomer | companyId; customerName; houseNo; updatedAt; utilityCompanyId
+required | WaafiPayTransaction | amount; companyId; invoiceId; phone; referenceId; tenantId; updatedAt
+required | WaafiPayWebhookEvent | eventId
+requiredDefault | Account | balance; createdAt; isActive; isDeleted; type
+requiredDefault | AccountTransaction | createdAt
+requiredDefault | Allowance | createdAt; isActive; isDeleted; isTaxable; type
+requiredDefault | AuditLog | createdAt; isDeleted; timestamp
+requiredDefault | BankDeposit | createdAt; isDeleted
+requiredDefault | BooksSettings | chartVersion; createdAt; lastManualJournalNumber; utilitySupplierVersion
+requiredDefault | Building | buildingKind; createdAt; isActive; isDeleted; isHeadOffice
+requiredDefault | BulkUtilityBill | createdAt; paidAmount; status
+requiredDefault | BulkUtilityBillPayment | createdAt; isCancelled
+requiredDefault | Company | createdAt; isActive; isDeleted; maxBuildings
+requiredDefault | CompanyMembership | createdAt; status
+requiredDefault | CompanyPdfSettings | createdAt; pdfLogoHeight; pdfLogoWidth; pdfShowBankDetails; pdfShowFooterContact; pdfShowLogo; pdfShowPaidStamp; pdfShowQrCode; pdfShowSubtitle; pdfShowTaxId; pdfShowWebsite
+requiredDefault | CompanySettings | autoInvoiceDayOfMonth; autoInvoiceEnabled; autoInvoiceHour; automationEnabled; billingPeriodStandard; createdAt; emailChannelEnabled; generalNotificationsEnabled; maintenanceAlertsEnabled; maintenanceIdleHours; realtimePushEnabled; smsChannelEnabled; smtpUseTls
+requiredDefault | CompanySmsSettings | createdAt
+requiredDefault | CompanyWaafiPaySettings | createdAt; defaultCurrency; environment
+requiredDefault | CompanyWhatsAppSettings | connectionMode; createdAt; enabled; webStatus
+requiredDefault | Deduction | createdAt; isActive; isDeleted; isTaxable; type
+requiredDefault | Designation | createdAt; isActive; isDeleted
+requiredDefault | Document | isDeleted; isRequired; status; uploadedAt
+requiredDefault | EmailTemplate | createdAt; isActive; isDefault
+requiredDefault | Employee | createdAt; isActive; isDeleted; loginEnabled; twoFactorEnabled
+requiredDefault | Expense | createdAt; isOwnerChargeable
+requiredDefault | ExpenseCategory | createdAt; isActive; isDeleted
+requiredDefault | Facility | createdAt; isActive; isDeleted
+requiredDefault | FinancialPayment | createdAt; discountType; isDeleted; status
+requiredDefault | InventoryCategory | createdAt; isActive; isDeleted
+requiredDefault | InventoryItem | createdAt; isActive; isDeleted; minimumStockLevel; quantityOnHand
+requiredDefault | InventoryStockReceipt | createdAt; receivedAt
+requiredDefault | InventoryUsage | createdAt; usedAt
+requiredDefault | Invoice | allowWaafiPay; createdAt; includesSecurityDeposit; invoiceDate; isDeleted; paidAmount; rentPeriod; status
+requiredDefault | InvoiceReminder | createdAt
+requiredDefault | JournalEntry | createdAt; isManual
+requiredDefault | JournalLine | createdAt; credit; debit; position
+requiredDefault | Lease | autoRenew; createdAt; isArchived; isDeleted; isHistorical; occupantType; paymentFrequency; status
+requiredDefault | LeaseTenant | createdAt; isActive; isDeleted; role
+requiredDefault | LedgerAccount | createdAt; isActive; isBuiltIn
+requiredDefault | MaintenanceRequest | createdAt; isDeleted; priority; reportedAt; status
+requiredDefault | Notification | createdAt; isDeleted; type
+requiredDefault | NotificationDelivery | createdAt
+requiredDefault | OutboundMessage | createdAt; status
+requiredDefault | OwnerInvoice | createdAt; invoiceDate; paidAmount; status; unitCount
+requiredDefault | OwnerInvoiceLine | createdAt; sortOrder
+requiredDefault | OwnerInvoicePayment | createdAt; isCancelled
+requiredDefault | OwnerLedgerTransaction | createdAt; isDeleted
+requiredDefault | Ownership | createdAt; isActive; isDeleted; occupancyType
+requiredDefault | PaymentMethod | createdAt; isActive; isDeleted
+requiredDefault | Payroll | createdAt; isDeleted; status
+requiredDefault | PayrollLine | advanceDeduction; status
+requiredDefault | Payslip | advanceDeduction; createdAt
+requiredDefault | PlatformEmailTemplate | createdAt; isActive; isDefault
+requiredDefault | PlatformIntegrationSettings | autoDisableOnExpiry; createdAt; emailEnabled; environment; expiringSoonDays; smtpUseTls; waafiEnabled; whatsappConnectionMode; whatsappEnabled; whatsappWebStatus
+requiredDefault | PlatformPayment | createdAt; discountAmount; method; status
+requiredDefault | PlatformWaafiPayTransaction | createdAt; currency; status
+requiredDefault | PosSale | amountOwed; amountPaid; createdAt; isDeleted; soldAt
+requiredDefault | PosSaleCounter | createdAt
+requiredDefault | PosSaleLineItem | createdAt
+requiredDefault | PosTenantPayment | createdAt; isDeleted; paidAt
+requiredDefault | PromoCode | createdAt; isActive; isDeleted; scope
+requiredDefault | PromoCodeUsage | usedAt
+requiredDefault | RentSchedule | createdAt; isDeleted; paidAmount; status
+requiredDefault | SalaryAdvance | createdAt; isDeleted; repaymentType; status
+requiredDefault | SalaryStructure | createdAt; isActive; isDeleted
+requiredDefault | SaleProduct | createdAt; isActive; isDeleted; minimumStockLevel; quantityOnHand
+requiredDefault | SaleProductCategory | createdAt; isActive; isDeleted
+requiredDefault | SaleProductStockReceipt | createdAt; receivedAt
+requiredDefault | ScheduledDemoMessage | createdAt; status
+requiredDefault | SmsBatch | createdAt; recipientCount
+requiredDefault | SmsMessage | createdAt; status
+requiredDefault | StaffAssignment | createdAt; isActive; isDeleted; role; startedAt
+requiredDefault | StockAdjustment | costMissing; createdAt
+requiredDefault | StockBatch | costMissing; createdAt
+requiredDefault | StockBatchDraw | costMissing; createdAt
+requiredDefault | SubscriptionFeatureDefinition | createdAt; isDeleted; sortOrder
+requiredDefault | SubscriptionPlan | createdAt; isActive; isDeleted; maxUnits; sortOrder
+requiredDefault | SubscriptionPlanFeature | createdAt
+requiredDefault | Supplier | createdAt; isActive
+requiredDefault | SupplierBill | createdAt; paidAmount; status
+requiredDefault | SupplierPayment | createdAt; isCancelled
+requiredDefault | Tenant | createdAt; isActive; isDeleted
+requiredDefault | Unit | createdAt; isDeleted; status; unitType
+requiredDefault | UnitFeeSettings | additionalFees; createdAt; isDeleted; serviceFeeType; serviceFeeValue
+requiredDefault | UnitOfMeasure | createdAt; isActive
+requiredDefault | UnitType | createdAt; isActive; isDeleted
+requiredDefault | User | createdAt; isActive; isDeleted; twoFactorEnabled
+requiredDefault | UtilityBill | createdAt; issueDate; previousBalance; status
+requiredDefault | UtilityCharge | createdAt; isDeleted
+requiredDefault | UtilityCompany | createdAt; isActive; isDeleted; isOwnCompanyUtility; unitLabel
+requiredDefault | UtilityCompanyIntegrationSettings | createdAt; smtpUseTls
+requiredDefault | UtilityCompanyPdfSettings | createdAt; pdfLogoHeight; pdfLogoWidth; pdfShowBankDetails; pdfShowFooterContact; pdfShowLogo; pdfShowPaidStamp; pdfShowQrCode; pdfShowSubtitle; pdfShowTaxId; pdfShowWebsite
+requiredDefault | UtilityCompanySmsSettings | createdAt
+requiredDefault | UtilityCompanyWhatsAppSettings | connectionMode; createdAt; enabled; webStatus
+requiredDefault | UtilityCustomer | createdAt; isActive; isDeleted
+requiredDefault | WaafiPayTransaction | createdAt; currency; status
+requiredDefault | WaafiPayWebhookEvent | createdAt
+reversal | JournalEntry | reversalOfId
+rule | FinancialPayment | discountValue
+rule | Lease | discountAmount
+rule | PromoCode | discountValue
+rule | UnitFeeSettings | serviceFeeValue
+type | Account | accountNumber; bankName; code; companyId; createdAt; description; id; isActive; isDeleted; name; openingDate; updatedAt
+type | AccountTransaction | accountId; companyId; createdAt; description; id; referenceId; referenceType
+type | Allowance | code; companyId; createdAt; description; id; isActive; isDeleted; isTaxable; name; updatedAt
+type | AuditLog | action; companyId; companyName; createdAt; description; entityId; entityType; id; ipAddress; isDeleted; timestamp; updatedAt; userAgent; userEmail; userId; userName; userRole
+type | BankDeposit | companyId; createdAt; depositedAt; fromAccountId; id; isDeleted; notes; referenceNumber; toAccountId; updatedAt
+type | BooksSettings | booksStartDate; companyId; createdAt; id; updatedAt
+type | Building | address; amenities; city; code; companyId; country; createdAt; description; email; id; imageUrl; isActive; isDeleted; isHeadOffice; location; managerEmail; managerPhone; name; notes; phone; postalCode; propertyManager; state; streetAddress; updatedAt
+type | BulkUtilityBill | billDate; buildingId; cancelReason; cancelledAt; cancelledById; companyId; createdAt; createdById; dueDate; id; notes; periodEnd; periodKey; periodStart; reference; supplierId; unitLabel; updatedAt; utilityCompanyId
+type | BulkUtilityBillPayment | accountId; bulkUtilityBillId; cancelReason; cancelledAt; cancelledById; cashAndBankTransactionId; companyId; createdAt; id; isCancelled; notes; paidAt; paymentMethodId; recordedById; reference; updatedAt
+type | Company | address; city; code; country; createdAt; currency; currentMembershipId; currentPlanId; domain; email; id; isActive; isDeleted; logo; name; phone; primaryColor; registrationNumber; secondaryColor; taxNumber; timezone; updatedAt
+type | CompanyMembership | companyId; createdAt; endDate; id; planId; startDate; updatedAt
+type | CompanyPdfSettings | companyId; createdAt; id; pdfAccentColor; pdfBankDetails; pdfBrandColor; pdfCompanyName; pdfContactAddress; pdfContactEmail; pdfContactPhone; pdfContactPhoneAlt; pdfFooterText; pdfHeaderLogoUrl; pdfShowBankDetails; pdfShowFooterContact; pdfShowLogo; pdfShowPaidStamp; pdfShowQrCode; pdfShowSubtitle; pdfShowTaxId; pdfShowWebsite; pdfSubtitle; pdfTaxId; pdfWebsite; updatedAt
+type | CompanySettings | autoInvoiceEnabled; autoInvoiceLastRunAt; automationEnabled; companyId; createdAt; emailAddress; emailChannelEnabled; emailLastVerifiedAt; emailPassword; fromName; generalNotificationsEnabled; id; maintenanceAlertsEnabled; realtimePushEnabled; resendApiKeyEncrypted; smsChannelEnabled; smtpHost; smtpUseTls; smtpUsername; updatedAt
+type | CompanySmsSettings | apiPasswordEncrypted; companyId; createdAt; dlrWebhookSecret; id; lastVerifiedAt; senderId; updatedAt; username
+type | CompanyWaafiPaySettings | apiKeyEncrypted; apiUrl; apiUserId; companyId; createdAt; defaultAccountId; defaultCurrency; id; lastVerifiedAt; merchantUid; updatedAt; updatedByUserId; webhookSecret; webhookSigningSecretEncrypted
+type | CompanyWhatsAppSettings | accessTokenEncrypted; businessAccountId; companyId; connectionMode; createdAt; enabled; id; lastConnectedAt; lastVerifiedAt; linkedPhone; linkedPushName; phoneNumberId; updatedAt; webClientId; webStatus; webhookVerifyToken
+type | Deduction | code; companyId; createdAt; description; id; isActive; isDeleted; isTaxable; name; updatedAt
+type | Designation | code; companyId; createdAt; description; id; isActive; isDeleted; name; updatedAt
+type | Document | buildingId; companyId; description; expiryDate; fileName; fileType; id; isDeleted; isRequired; leaseId; name; status; tenantId; type; unitId; updatedAt; uploadedAt; uploadedById; url
+type | EmailTemplate | companyId; createdAt; htmlBody; id; isActive; isDefault; name; subject; updatedAt
+type | Employee | address; bankAccountName; bankAccountNumber; bankName; companyId; createdAt; dateOfBirth; designationId; email; emergencyContactName; emergencyContactPhone; employeeCode; fullName; id; isActive; isDeleted; joiningDate; loginEnabled; phone; twoFactorEnabled; updatedAt; userId; username
+type | Expense | accountId; buildingId; cancelReason; cancelledAt; cancelledById; categoryId; companyId; createdAt; description; expenseDate; id; isOwnerChargeable; maintenanceRequestId; supplierId; title; unitId; updatedAt
+type | ExpenseCategory | companyId; createdAt; description; id; isActive; isDeleted; ledgerAccountId; name; updatedAt
+type | Facility | companyId; createdAt; description; id; isActive; isDeleted; name; updatedAt
+type | FinancialPayment | accountId; cancelReason; cancelledAt; cancelledById; companyId; createdAt; fromSecurityDeposit; gatewayReference; id; invoiceId; isDeleted; leaseId; notes; paidAt; paymentMethodId; paymentMonth; paymentPeriod; receiptNumber; recordedById; tenantId; unitId; updatedAt
+type | InventoryCategory | companyId; createdAt; description; id; isActive; isDeleted; name; updatedAt
+type | InventoryItem | baseUnitId; buyingUnitId; categoryId; companyId; createdAt; id; isActive; isDeleted; location; name; notes; stockOpenedAt; updatedAt
+type | InventoryStockReceipt | companyId; createdAt; id; itemId; notes; receivedAt; recordedById; reference; stockBatchId; updatedAt
+type | InventoryUsage | batchId; chargedToOwner; companyId; costMissing; createdAt; id; itemId; maintenanceRequestId; ownerId; ownerLedgerTransactionId; projectReference; reason; recordedById; unitId; updatedAt; usedAt
+type | Invoice | allowWaafiPay; buildingId; companyId; createdAt; dueDate; id; includesSecurityDeposit; invoiceDate; invoiceNumber; isDeleted; isUtilityOnly; leaseId; notes; periodEndDate; periodStartDate; tenantId; unitId; updatedAt
+type | InvoiceReminder | channels; companyId; createdAt; id; invoiceId; sentById; tenantId
+type | JournalEntry | companyId; createdAt; createdById; date; id; isManual; memo; postingKey; reason; reversalOfId; reversedAt; reversedById; sourceId; sourceType; updatedAt
+type | JournalLine | buildingId; companyId; createdAt; date; id; journalEntryId; ledgerAccountId; memo; ownerId; supplierId; unitId
+type | Lease | additionalNotes; autoRenew; companyId; contractNumber; createdAt; currency; deductionNotes; endDate; forwardingAddress; forwardingEmail; forwardingPhone; id; isArchived; isDeleted; isHistorical; moveOutDate; notes; refundDate; refundStatus; startDate; terminatedAt; terminationNotes; terminationReason; termsAndConditions; unitId; updatedAt
+type | LeaseTenant | createdAt; endDate; id; isActive; isDeleted; leaseId; startDate; tenantId; updatedAt
+type | LedgerAccount | cashAndBankAccountId; code; companyId; createdAt; id; isActive; isBuiltIn; name; systemKey; uniqueKey; updatedAt
+type | MaintenanceRequest | assignedToId; buildingId; companyId; completedAt; createdAt; description; id; isDeleted; reportedAt; reportedById; scheduledAt; title; unitId; updatedAt
+type | Notification | body; companyId; createdAt; id; isDeleted; readAt; relatedEntityId; relatedEntityType; title; updatedAt; userId
+type | NotificationDelivery | companyId; createdAt; dedupeKey; error; id; notificationId; sentAt; userId
+type | OutboundMessage | body; companyId; createdAt; error; id; providerMessageId; relatedId; relatedType; sentById; subject; to; updatedAt
+type | OwnerInvoice | cancelReason; cancelledAt; cancelledById; companyId; createdAt; createdById; dueDate; id; invoiceDate; invoiceNumber; notes; ownerId; periodEnd; periodKey; periodStart; updatedAt
+type | OwnerInvoiceLine | buildingId; buildingName; companyId; createdAt; id; ownerInvoiceId; periodEnd; periodStart; rateSource; unitId; unitLabel; unitTypeId; unitTypeName
+type | OwnerInvoicePayment | accountId; cancelReason; cancelledAt; cancelledById; companyId; createdAt; id; isCancelled; notes; ownerId; ownerInvoiceId; ownerLedgerTransactionId; paidAt; paymentMethodId; receiptNumber; recordedById; reference; updatedAt
+type | OwnerLedgerTransaction | companyId; createdAt; feeName; id; isDeleted; note; ownerId; recordedById; referenceId; referenceType; unitId; updatedAt
+type | Ownership | companyId; createdAt; endDate; id; isActive; isDeleted; ownerId; startDate; unitId; updatedAt
+type | PaymentMethod | companyId; createdAt; description; id; isActive; isDeleted; name; updatedAt
+type | Payroll | companyId; createdAt; id; isDeleted; payDate; periodEnd; periodStart; updatedAt
+type | PayrollLine | accountId; employeeId; id; paidAt; payrollId; salaryStructureId
+type | Payslip | companyId; createdAt; employeeId; id; payrollId; payrollLineId
+type | PlatformEmailTemplate | createdAt; htmlBody; id; isActive; isDefault; name; subject; updatedAt
+type | PlatformIntegrationSettings | apiKeyEncrypted; apiUrl; apiUserId; autoDisableOnExpiry; createdAt; emailEnabled; emailLastVerifiedAt; fromEmail; fromName; id; merchantUid; resendApiKeyEncrypted; smsApiPasswordEncrypted; smsLastVerifiedAt; smsSenderId; smsUsername; smtpHost; smtpPasswordEncrypted; smtpUseTls; smtpUsername; updatedAt; waafiEnabled; waafiLastVerifiedAt; webhookSecret; webhookSigningSecretEncrypted; whatsappAccessTokenEncrypted; whatsappBusinessAccountId; whatsappConnectionMode; whatsappEnabled; whatsappLastConnectedAt; whatsappLastVerifiedAt; whatsappLinkedPhone; whatsappLinkedPushName; whatsappPhoneNumberId; whatsappWebClientId; whatsappWebStatus; whatsappWebhookVerifyToken
+type | PlatformPayment | companyId; completedAt; createdAt; id; membershipId; notes; promoCodeId; referenceId; updatedAt
+type | PlatformWaafiPayTransaction | companyId; completedAt; createdAt; currency; id; paymentId; phone; referenceId; responseCode; responseMsg; updatedAt; waafiRequestId
+type | PosSale | cashAndBankTransactionId; cashierId; companyId; createdAt; id; isDeleted; notes; paidIntoAccountId; paymentMethodId; saleNumber; soldAt; tenantId; unitId; updatedAt; voidCashAndBankTransactionId; voidReason; voidedAt; voidedById
+type | PosSaleCounter | companyId; createdAt; id; updatedAt
+type | PosSaleLineItem | categoryName; companyId; costMissing; createdAt; id; itemName; itemSku; productId; saleId
+type | PosTenantPayment | cashAndBankTransactionId; companyId; createdAt; id; isDeleted; notes; paidAt; paidIntoAccountId; paymentMethodId; recordedById; tenantId; unitId; updatedAt
+type | PromoCode | code; createdAt; expiresAt; id; isActive; isDeleted; updatedAt
+type | PromoCodeUsage | companyId; id; paymentId; promoCodeId; usedAt
+type | RentSchedule | companyId; createdAt; dueDate; id; isDeleted; leaseId; notes; periodEndDate; periodStartDate; updatedAt
+type | SalaryAdvance | accountId; companyId; createdAt; employeeId; id; isDeleted; reason; requestDate; updatedAt
+type | SalaryStructure | companyId; createdAt; effectiveFrom; effectiveTo; employeeId; id; isActive; isDeleted; notes; updatedAt
+type | SalaryStructureAllowance | allowanceId; id; salaryStructureId
+type | SalaryStructureDeduction | deductionId; id; salaryStructureId
+type | SaleProduct | baseUnitId; buyingUnitId; categoryId; companyId; createdAt; id; isActive; isDeleted; name; notes; stockOpenedAt; unitOfMeasure; updatedAt
+type | SaleProductCategory | companyId; createdAt; description; id; isActive; isDeleted; name; updatedAt
+type | SaleProductStockReceipt | companyId; createdAt; id; notes; productId; receivedAt; recordedById; reference; stockBatchId; updatedAt
+type | ScheduledDemoMessage | companyId; createdAt; createdById; emailTo; error; id; message; scheduledAt; sentAt; updatedAt; whatsappTo
+type | SmsBatch | buildingId; companyId; createdAt; createdById; id; messageBody; senderIdSnapshot
+type | SmsMessage | batchId; body; buildingId; companyId; createdAt; createdById; deliveredAt; failureReason; id; notificationId; providerMessageId; senderId; sentAt; toPhone; userId
+type | StaffAssignment | buildingId; companyId; createdAt; endedAt; id; isActive; isDeleted; startedAt; updatedAt; userId
+type | StockAdjustment | adjustedAt; batchId; companyId; costMissing; createdAt; id; itemId; note; recordedById; updatedAt
+type | StockBatch | cashAndBankTransactionId; companyId; costMissing; createdAt; enteredInBuyingUnit; expiresAt; id; itemId; notes; paidFromAccountId; receivedAt; recordedById; reference; supplierId; updatedAt
+type | StockBatchDraw | batchId; companyId; costMissing; createdAt; drawnAt; id; itemId; sourceId; sourceType
+type | SubscriptionFeatureDefinition | createdAt; featureKey; id; isDeleted; label; updatedAt
+type | SubscriptionPlan | createdAt; id; isActive; isDeleted; name; updatedAt
+type | SubscriptionPlanFeature | createdAt; featureKey; id; planId; updatedAt; value
+type | Supplier | address; companyId; createdAt; email; id; isActive; name; notes; phone; updatedAt
+type | SupplierBill | billDate; billNumber; buildingId; cancelReason; cancelledAt; cancelledById; categoryId; companyId; createdAt; createdById; description; dueDate; id; notes; reference; supplierId; unitId; updatedAt
+type | SupplierPayment | accountId; cancelReason; cancelledAt; cancelledById; cashAndBankTransactionId; companyId; createdAt; id; isCancelled; notes; paidAt; paymentMethodId; recordedById; reference; supplierBillId; supplierId; updatedAt
+type | Tenant | companyId; contactEmail; contactPhone; createdAt; dateOfBirth; displayName; emergencyContactName; emergencyContactPhone; employer; gender; id; idType; isActive; isDeleted; nationalId; nationality; notes; occupation; passportNumber; photoUrl; reference2Name; reference2Phone; title; updatedAt; userId
+type | Unit | buildingId; companyId; createdAt; electricityMeterSerial; facilityId; id; imageUrl; isDeleted; unitNumber; unitType; unitTypeId; updatedAt; usagePurpose; waterMeterSerial
+type | UnitFeeSettings | companyId; createdAt; id; isDeleted; unitId; updatedAt
+type | UnitOfMeasure | companyId; createdAt; id; isActive; name; updatedAt
+type | UnitType | companyId; createdAt; id; isActive; isDeleted; name; updatedAt
+type | User | companyId; createdAt; email; id; isActive; isDeleted; lastLogin; name; password; phone; twoFactorEnabled; updatedAt; utilityCompanyId
+type | UtilityBill | billNumber; billingPeriodEnd; billingPeriodStart; companyId; createdAt; createdById; dueDate; id; issueDate; notes; paidAt; sentAt; tenantId; unitId; unitLabel; updatedAt; utilityCompanyId; utilityCustomerId
+type | UtilityCharge | companyId; createdAt; createdById; id; invoiceId; isDeleted; leaseId; meterSerial; notes; periodEnd; periodStart; readingDate; tenantId; unitId; updatedAt; utilityCompanyId
+type | UtilityCompany | address; companyId; contactPerson; createdAt; email; id; isActive; isDeleted; isOwnCompanyUtility; name; paymentInstructions; phone; supplierId; unitLabel; updatedAt
+type | UtilityCompanyIntegrationSettings | createdAt; emailAddress; emailLastVerifiedAt; emailPassword; fromName; id; resendApiKeyEncrypted; smtpHost; smtpUseTls; smtpUsername; updatedAt; utilityCompanyId
+type | UtilityCompanyPdfSettings | createdAt; id; pdfAccentColor; pdfBankDetails; pdfBrandColor; pdfCompanyName; pdfContactAddress; pdfContactEmail; pdfContactPhone; pdfContactPhoneAlt; pdfFooterText; pdfHeaderLogoUrl; pdfShowBankDetails; pdfShowFooterContact; pdfShowLogo; pdfShowPaidStamp; pdfShowQrCode; pdfShowSubtitle; pdfShowTaxId; pdfShowWebsite; pdfSubtitle; pdfTaxId; pdfWebsite; updatedAt; utilityCompanyId
+type | UtilityCompanySmsSettings | apiPasswordEncrypted; createdAt; dlrWebhookSecret; id; lastVerifiedAt; senderId; updatedAt; username; utilityCompanyId
+type | UtilityCompanyWhatsAppSettings | accessTokenEncrypted; businessAccountId; connectionMode; createdAt; enabled; id; lastConnectedAt; lastVerifiedAt; linkedPhone; linkedPushName; phoneNumberId; updatedAt; utilityCompanyId; webClientId; webStatus; webhookVerifyToken
+type | UtilityCustomer | area; buildingId; companyId; createdAt; customerName; houseNo; id; isActive; isDeleted; tenantId; unitId; updatedAt; utilityCompanyId
+type | WaafiPayTransaction | companyId; completedAt; createdAt; currency; financialPaymentId; id; initiatedByUserId; invoiceId; phone; referenceId; responseCode; responseMsg; tenantId; updatedAt; waafiRequestId
+type | WaafiPayWebhookEvent | companyId; createdAt; event; eventId; id
+unexpected | AuditLog | entityId where entityType is BOOKING; entityId where entityType is BRANCH; entityId where entityType is CUSTOMER; entityId where entityType is FINANCIAL_RECORD; entityId where entityType is FLIGHT; entityId where entityType is PASSENGER; entityId where entityType is REPORT; entityId where entityType is SEAT; entityId where entityType is TICKET
+unexpected | JournalEntry | sourceId where sourceType is MANUAL
+unexpected | Notification | relatedEntityId
+unexpected | NotificationDelivery | notificationId
+unexpected | OwnerLedgerTransaction | referenceId where referenceType is MANUAL_DEPOSIT; referenceId where referenceType is MANUAL_WITHDRAWAL; referenceId where referenceType is OWNER_PAYOUT; referenceId where referenceType is OWNER_TOP_UP
+unknownKind | AccountTransaction | referenceId by referenceType
+unknownKind | AuditLog | entityId by entityType
+unknownKind | JournalEntry | sourceId by sourceType
+unknownKind | OwnerLedgerTransaction | referenceId by referenceType
+unknownKind | StockAdjustment | itemId by itemKind
+unknownKind | StockBatch | itemId by itemKind
+unknownKind | StockBatchDraw | itemId by itemKind; sourceId by sourceType
