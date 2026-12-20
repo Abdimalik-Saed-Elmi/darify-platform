@@ -1,6 +1,7 @@
 import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { newPasswordRule } from "@/lib/password-rule";
 import prisma from "@/lib/prisma";
 import Logger from "@/utils/logger";
 import { AuthRequest } from "@/middlewares/auth";
@@ -8,13 +9,7 @@ import { AuthRequest } from "@/middlewares/auth";
 // Password validation schema
 const resetPasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: z.string()
-    .min(8, "Password must be at least 8 characters long")
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-    .regex(/[0-9]/, "Password must contain at least one number")
-    .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character")
-    .max(100, "Password is too long"),
+  newPassword: newPasswordRule,
   confirmPassword: z.string().min(1, "Please confirm your new password"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "New passwords do not match",

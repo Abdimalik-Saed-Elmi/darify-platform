@@ -62,8 +62,8 @@ const ALLOWED: Record<string, string> = {
     "Any user, by platform staff.",
 
   // ---- seeds and the demo: not reachable from any request ----
-  "src/prisma/seed.ts | upsert":
-    "The seed. Not reachable from a request; it is how an empty database gets its first login.",
+  "src/prisma/create-platform-admin.ts | create":
+    "The first platform administrator, typed in by the person installing. Not reachable from a request, and refused once one exists.",
   "src/prisma/demo-company.ts | create":
     "The demo company's people (four sites in this file). Not reachable from a request. The owner has ruled the demo should run, so this file stays.",
 

@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import logger from './logger';
+import { usePostgres } from './db-provider';
 
 dotenv.config();
 
@@ -9,6 +10,16 @@ interface EnvVar {
   description: string;
   validate?: (value: string) => boolean;
   errorMessage?: string;
+}
+
+/** A PostgreSQL address with a host and a database name. Says yes or no, and never repeats the address. */
+export function isPostgresUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return ['postgresql:', 'postgres:'].includes(url.protocol) && url.hostname !== '' && url.pathname.length > 1;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -23,24 +34,36 @@ const envSchema: EnvVar[] = [
     errorMessage: 'NODE_ENV must be one of: development, production, test'
   },
   {
-    name: 'DATABASE_URL',
-    required: true,
-    description: 'MongoDB database connection URL',
-    validate: (value) => {
-      // Accept MongoDB connection strings
-      return value.startsWith('mongodb://') || 
-             value.startsWith('mongodb+srv://') ||
-             value.startsWith('postgresql://') || 
-             value.startsWith('postgres://'); // Keep PostgreSQL support for backward compatibility
-    },
-    errorMessage: 'DATABASE_URL must be a valid MongoDB connection string (mongodb:// or mongodb+srv://)'
+    name: 'SUKAAN_DB',
+    required: false,
+    description: 'Which database this server uses: postgres, or mongo (the default when it is not set)',
+    validate: (value) => ['postgres', 'mongo'].includes(value.toLowerCase()),
+    errorMessage: 'SUKAAN_DB must be postgres or mongo'
   },
+  // Only the address of the database in use is asked for: a PostgreSQL server needs no MongoDB address.
+  usePostgres
+    ? {
+        name: 'DATABASE_URL_POSTGRES',
+        required: true,
+        description: 'PostgreSQL database address (SUKAAN_DB is postgres)',
+        validate: isPostgresUrl,
+        errorMessage:
+          'DATABASE_URL_POSTGRES must be a PostgreSQL address with a host and a database name (postgresql://...); encode special characters in its password'
+      }
+    : {
+        name: 'DATABASE_URL',
+        required: true,
+        description: 'MongoDB database address. On a PostgreSQL server set SUKAAN_DB to postgres instead',
+        validate: (value) => value.startsWith('mongodb://') || value.startsWith('mongodb+srv://'),
+        errorMessage: 'DATABASE_URL must be a valid MongoDB connection string (mongodb:// or mongodb+srv://)'
+      },
   {
     name: 'JWT_SECRET_KEY',
     required: true,
     description: 'JWT secret key for token signing',
-    validate: (value) => value.length >= 32,
-    errorMessage: 'JWT_SECRET_KEY must be at least 32 characters long'
+    // The sample in .env.example is public, so a production server must not sign logins with it.
+    validate: (value) => value.length >= 32 && !(process.env.NODE_ENV === 'production' && value.startsWith('your-super-secret')),
+    errorMessage: 'JWT_SECRET_KEY must be at least 32 characters long and not the sample from .env.example'
   },
   {
     name: 'PORT',
