@@ -17,6 +17,7 @@ import { main } from "./import-data";
 import { settled } from "./load/before";
 import { newId } from "./load/ids";
 import type { LoadReport } from "./load/load";
+import type { Found, NoneLeftReport } from "./load/none-left";
 import type { Kept, Refusal } from "./load/rows";
 import { MARKER } from "./load/stage";
 import { readLiveShaped, type Rows } from "./test-data/make-live-shaped";
@@ -49,6 +50,7 @@ interface Run {
 }
 
 const DELETED_PLAN = "f00df00df00df00df00df00d";
+const ON_DELETED_PLAN = "f00df00df00df00df00df00e";
 describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", () => {
   vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
   const { plans, input } = settled();
@@ -195,7 +197,20 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     // Also a deleted plan that never had a version, with a price of its own.
     const plans = rows.get("SubscriptionPlan")!;
     const { currentVersion: _none, ...plan } = plans[0];
-    plans.push({ ...plan, _id: new ObjectId(DELETED_PLAN), name: "Deleted plan", monthlyPrice: 37.5, isDeleted: true });
+    plans.push({
+      ...plan,
+      _id: new ObjectId(DELETED_PLAN),
+      name: "Deleted plan",
+      monthlyPrice: 37.5,
+      isDeleted: true,
+    });
+    // And a membership still on it.
+    const memberships = rows.get("CompanyMembership")!;
+    memberships.push({
+      ...memberships[0],
+      _id: new ObjectId(ON_DELETED_PLAN),
+      planId: new ObjectId(DELETED_PLAN),
+    });
     await write(mongo.db(SOURCE), rows);
     sourceHash = await hashOf(SOURCE);
     const env = {
@@ -294,13 +309,15 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     expect(compared).toBeGreaterThan(50_000);
   });
 
-  it("gives a deleted plan its version 1 at its own price", async () => {
+  it("gives a deleted plan its version 1 at its own price, and pins its membership to it", async () => {
     const versions = await ask(
       cleanTarget,
-      `SELECT v.version, v.monthly_price AS price FROM subscription_plan_version v
-         JOIN subscription_plan p ON p.id = v.plan_id WHERE p.legacy_id = '${DELETED_PLAN}' AND p.is_deleted`,
+      `SELECT v.version, v.monthly_price AS price, m.legacy_id AS membership
+         FROM subscription_plan_version v JOIN subscription_plan p ON p.id = v.plan_id
+         LEFT JOIN company_membership m ON m.plan_version_id = v.id AND m.plan_id = p.id
+        WHERE p.legacy_id = '${DELETED_PLAN}' AND p.is_deleted`,
     );
-    expect(versions).toEqual([{ version: 1, price: 37.5 }]);
+    expect(versions).toEqual([{ version: 1, price: 37.5, membership: ON_DELETED_PLAN }]);
   });
 
   it("keeps history that names a deleted record, and lists it", async () => {
@@ -448,6 +465,212 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     expect([resumed.code, resumed.report.wroteNothing]).toEqual([0, false]);
     expect(checksums(resumed)).toEqual(checksums(clean));
     expect(resumed.kept).toEqual(clean.kept);
+  });
+
+  describe("ids held outside a relation, and the check that none is left", () => {
+    const check = async (target: string) => {
+      const run = await command(["none-left", `--target=${target}`], {
+        IMPORT_TARGET_POSTGRES_URL: pgUrl(target),
+      });
+      return { ...run, report: run.report as unknown as NoneLeftReport & { verdict: string } };
+    };
+    const names = (list: Found[]) => list.map((f) => `${f.table}.${f.column}`);
+    const table = "a_table_nobody_declared";
+    let stage: string;
+    let target: string;
+    /** The old ids that were planted, by model. */
+    const old: Record<string, string> = {};
+    let entry: ObjectId;
+
+    beforeAll(async () => {
+      stage = await copyOfStage("ids", async (db) => {
+        const of = (model: string) => db.collection(collectionOf(model));
+        for (const model of ["Building", "Person", "Expense", "Allowance", "Company", "Tenant"])
+          old[model] = String((await of(model).findOne({}, { sort: { _id: -1 } }))!._id);
+        const set = async (model: string, change: Document) => {
+          const row = (await of(model).findOne({}, { sort: { _id: 1 } }))!;
+          await of(model).updateOne({ _id: row._id }, { $set: change });
+        };
+        await set("JournalLine", { buildingId: new ObjectId(old.Building) });
+        entry = new ObjectId();
+        const { reversalOfId: _r, ...good } = (await of("JournalEntry").findOne({
+          sourceType: "EXPENSE",
+        }))!;
+        await of("JournalEntry").insertOne({
+          ...good,
+          _id: entry,
+          sourceId: old.Expense,
+          postingKey: `${old.Company}:EXPENSE:${old.Expense}:reversed:${entry}`,
+        });
+        await set("UnitEvent", {
+          personIds: [new ObjectId(old.Person)],
+          summary: {
+            facts: {
+              state: { ownerUserId: old.Person, [old.Building]: [{ deep: `x:${old.Tenant}` }] },
+            },
+          },
+        });
+        await set("PayrollLine", {
+          allowanceBreakdown: [{ id: old.Allowance, name: "a", amount: 1.1 }],
+        });
+        await set("AuditLog", {
+          newData: { id: old.Building, list: [old.Tenant] },
+          description: `Changed ${old.Building}`,
+        });
+        await set("OutboundMessage", { relatedType: "a free text", relatedId: old.Tenant });
+      });
+      target = await newTarget();
+      expect((await load(target, stage)).code).toBe(0);
+    });
+
+    it("translates one of each kind, and leaves evidence byte for byte", async () => {
+      const now: Record<string, string> = {};
+      for (const model of Object.keys(old))
+        [{ id: now[model] }] = await ask<{ id: string }>(
+          target,
+          `SELECT id FROM "${tableOf(model)}" WHERE legacy_id = '${old[model]}'`,
+        );
+      const first = async (model: string, columns: string, by = "ASC") =>
+        (
+          await ask(
+            target,
+            `SELECT ${columns} FROM "${tableOf(model)}" ORDER BY legacy_id ${by} LIMIT 1`,
+          )
+        )[0];
+      const { id: newEntry, ...posted } = (
+        await ask(
+          target,
+          `SELECT id, source_id, posting_key FROM journal_entry WHERE legacy_id = '${entry}'`,
+        )
+      )[0];
+      expect({
+        one: await first("JournalLine", "building_id"),
+        bySibling: posted.source_id,
+        text: posted.posting_key,
+        listAndJson: await first("UnitEvent", "person_ids, summary"),
+        json: await first("PayrollLine", "allowance_breakdown"),
+        evidence: await first("AuditLog", "new_data, description"),
+      }).toEqual({
+        one: { building_id: now.Building },
+        bySibling: now.Expense,
+        text: `${now.Company}:EXPENSE:${now.Expense}:reversed:${newEntry}`,
+        listAndJson: {
+          person_ids: [now.Person],
+          summary: {
+            facts: {
+              state: { ownerUserId: now.Person, [now.Building]: [{ deep: `x:${now.Tenant}` }] },
+            },
+          },
+        },
+        json: { allowance_breakdown: [{ id: now.Allowance, name: "a", amount: 1.1 }] },
+        evidence: {
+          new_data: { id: old.Building, list: [old.Tenant] },
+          description: `Changed ${old.Building}`,
+        },
+      });
+    });
+
+    it("finds none left, does not report evidence, and changes nothing", async () => {
+      const run = await check(target);
+      const { report } = run;
+      expect([run.code, report.verdict, run.why]).toEqual([0, "NONE LEFT", undefined]);
+      expect(report.left).toEqual([]);
+      // Free text that the load carried and listed is counted apart; so is the id of a deleted record.
+      expect(report.carried).toEqual([
+        { table: "outbound_message", column: "related_id", rows: 1, ids: 1 },
+      ]);
+      expect(report.deleted).toEqual([
+        { table: "journal_entry", column: "posting_key", rows: 3, ids: 3 },
+      ]);
+      const reported = names([...report.carried, ...report.deleted, ...report.unknown]);
+      expect(reported.filter((name) => report.notSearched.includes(name))).toEqual([]);
+      expect(report.notSearched).toHaveLength(Object.keys(input.declaration.evidence).length);
+      const [{ n }] = await ask<{ n: number }>(
+        target,
+        `SELECT count(*)::int AS n FROM information_schema.columns
+          WHERE table_schema = 'public' AND column_name <> 'legacy_id'
+            AND (data_type IN ('text', 'character varying', 'jsonb', 'json') OR udt_name = '_text')`,
+      );
+      expect(report.columns).toBe(n - report.notSearched.length);
+      for (const id of [...Object.values(old), String(entry)]) expect(run.all).not.toContain(id);
+      const again = await load(target, stage);
+      expect([again.code, again.report.wroteNothing]).toEqual([0, true]);
+    });
+
+    it("fails when a translation is removed: each such column, its exact count, and no other", async () => {
+      const removed = [
+        "JournalEntry.sourceId",
+        "UnitEvent.sourceRef",
+        "UnitEvent.summary",
+        "PayrollLine.allowanceBreakdown",
+      ];
+      const columns = removed.map((label) => {
+        const [model, name] = label.split(".");
+        return { model, column: plans.get(model)!.columns.find((c) => c.name === name)! };
+      });
+      const before = columns.map(({ column }) => ({ ...column }));
+      const broken = await newTarget();
+      let loaded: Run;
+      try {
+        for (const { column } of columns)
+          Object.assign(column, { link: undefined, idsInside: false });
+        loaded = await load(broken, stage);
+      } finally {
+        columns.forEach(({ column }, i) => Object.assign(column, before[i]));
+      }
+      // The load itself notices nothing.
+      expect(loaded.code).toBe(0);
+      // In a column that names a record, the old id of a deleted one is a failure too.
+      const all = new Set(loaded.kept.flatMap((k) => k.targetOldId ?? []));
+      for (const model of plans.keys())
+        for (const row of await inCopy(stage, model)) all.add(String(row._id));
+      const expected: string[] = [];
+      for (const { model, column } of columns) {
+        const inRows = (await inCopy(stage, model)).map((row) => {
+          const words = (JSON.stringify(row[column.source] ?? null).match(/\w+/g) ??
+            []) as string[];
+          return new Set(words.filter((word) => all.has(word))).size;
+        });
+        const ids = inRows.reduce((sum, n) => sum + n, 0);
+        expect(ids).toBeGreaterThan(0);
+        expected.push(`${tableOf(model)}.${column.column} ${inRows.filter(Boolean).length} ${ids}`);
+      }
+      const asText = (list: Found[]) =>
+        list.map((f) => `${f.table}.${f.column} ${f.rows} ${f.ids}`);
+      const found = await check(broken);
+      expect([found.code, found.report.verdict]).toEqual([1, "OLD IDS LEFT"]);
+      expect(asText(found.report.left).sort()).toEqual(expected.sort());
+
+      // One id and a list of ids; then every form of text, in a table that no declaration names.
+      await tell(
+        broken,
+        `UPDATE journal_line SET building_id = '${old.Building}' WHERE id = (SELECT min(id) FROM journal_line)`,
+        `UPDATE core_unit_events SET person_ids = ARRAY['x', '${old.Person}'] WHERE id = (SELECT min(id) FROM core_unit_events)`,
+        `CREATE TABLE ${table} (legacy_id text, plain varchar(99), upper_case text, beside_hex text, list text[], as_json json, as_key jsonb, escaped jsonb, stranger text)`,
+        `INSERT INTO ${table} VALUES (NULL, 'a-${old.Tenant}-b', '${old.Tenant.toUpperCase()}', 'fee${old.Tenant}ab',
+           ARRAY['${old.Tenant}', '${old.Person}'], '["${old.Tenant}"]', '{"${old.Tenant}": 1}', '["\\b${old.Tenant}"]', 'abcdefabcdefabcdefabcdef')`,
+      );
+      const more = await check(broken);
+      expect(more.code).toBe(1);
+      expect(asText(more.report.left).sort()).toEqual(
+        [
+          ...expected,
+          "core_unit_events.person_ids 1 1",
+          "journal_line.building_id 1 1",
+          ...["plain", "upper_case", "beside_hex", "as_json", "as_key", "escaped"].map(
+            (c) => `${table}.${c} 1 1`,
+          ),
+          `${table}.list 1 2`,
+        ].sort(),
+      );
+      expect(asText(more.report.unknown)).toContain(`${table}.stranger 1 1`);
+      for (const id of Object.values(old)) expect(more.all).not.toContain(id);
+    });
+
+    it("does not answer for a database that holds no finished import", async () => {
+      const empty = await check(await newTarget());
+      expect([empty.code, empty.why]).toEqual([2, "the target does not hold a finished import"]);
+    });
   });
 
   describe("with faults planted in the copy", () => {
