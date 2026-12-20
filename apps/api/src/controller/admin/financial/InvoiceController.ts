@@ -842,6 +842,7 @@ export const autoGenerateInvoices = async (req: Request, res: Response) => {
 
     const result = await autoGenerateInvoicesForCompany(companyId, {
       utilitiesPeriod: parsed.data.utilitiesPeriod,
+      buildingIds: req.managerScope?.buildingIds,
     });
 
     return res.status(201).json({

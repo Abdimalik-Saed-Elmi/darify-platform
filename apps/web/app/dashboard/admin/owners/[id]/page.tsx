@@ -38,6 +38,7 @@ import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { formatMoney } from "@/lib/money";
+import { usePortal } from "@/lib/portal";
 import { StatCard } from "../../financial/_components/StatCard";
 import { BulkAssignUnitsDialog } from "../_components/BulkAssignUnitsDialog";
 import { OwnerOverviewTab } from "./_components/OwnerOverviewTab";
@@ -75,6 +76,8 @@ export default function OwnerProfilePage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  // Owner top-ups and payouts are for administrators; the server refuses anyone else.
+  const canMoveOwnerMoney = usePortal().kind === "admin";
 
   const tab = parseProfileTab(searchParams.get("tab"));
   const [unitsBuildingId, setUnitsBuildingId] = useState<string | undefined>();
@@ -234,24 +237,28 @@ export default function OwnerProfilePage() {
                 Edit
               </Link>
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="border-slate-200"
-              onClick={() => setTopUpOpen(true)}
-            >
-              <ArrowDownToLine className="mr-1.5 h-4 w-4" />
-              Owner top-up
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="border-slate-200"
-              onClick={() => setPayoutOpen(true)}
-            >
-              <ArrowUpFromLine className="mr-1.5 h-4 w-4" />
-              Owner payout
-            </Button>
+            {canMoveOwnerMoney ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-slate-200"
+                  onClick={() => setTopUpOpen(true)}
+                >
+                  <ArrowDownToLine className="mr-1.5 h-4 w-4" />
+                  Owner top-up
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-slate-200"
+                  onClick={() => setPayoutOpen(true)}
+                >
+                  <ArrowUpFromLine className="mr-1.5 h-4 w-4" />
+                  Owner payout
+                </Button>
+              </>
+            ) : null}
           </div>
         </div>
       </div>

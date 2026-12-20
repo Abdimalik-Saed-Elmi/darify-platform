@@ -9,7 +9,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany } from "@/utils/building-access";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
+import { denyUnlessAdministrator, denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
 } from "@/services/ownership-creation.service";
@@ -417,11 +417,12 @@ export const updateOwner = async (req: Request, res: Response) => {
   }
 };
 
-/** DELETE /admin/owners/:ownerId — soft-delete only when no active ownership rows remain */
+/** DELETE /admin/owners/:ownerId — administrators only; soft-delete only when no active ownership rows remain */
 export const deleteOwner = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
+    if (denyUnlessAdministrator(req, res, "Only an admin can delete an owner")) return;
 
     const { ownerId } = req.params;
     if (!ownerId) {
