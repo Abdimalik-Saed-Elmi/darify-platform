@@ -41,6 +41,12 @@ export interface SiblingIdColumn {
   /** The column of the same row that decides the table. */
   by: string;
   to: Readonly<Record<string, SiblingTarget>>;
+  /**
+   * The sibling column takes free text, so a value missing from `to` does not stop the import: the id
+   * is carried unchanged and the row is listed and counted. Holds the reason. checks.ts allows it for
+   * one column only; everywhere else an unknown value stops.
+   */
+  unknownIsCarried?: string;
 }
 
 export interface Declaration {
@@ -49,13 +55,17 @@ export interface Declaration {
   renames: Readonly<Record<string, string>>;
   /** A column no source field holds, taken from the row that `via` names. */
   derived: Readonly<Record<string, { via: string; take: string }>>;
+  /** Live tables: a column with no live field, set on every row by a script in scripts/ before the copy. */
+  filled: Readonly<Record<string, string>>;
+  /** Live tables: a column with no live field and no script, and why its default is right for old rows. */
+  takesDefault: Readonly<Record<string, string>>;
   /** Computed by PostgreSQL itself; never written. */
   generated: readonly string[];
   /** Source and PostgreSQL types differ, and how a value is carried. */
   typeChanges: Readonly<Record<string, string>>;
   idsByTarget: Readonly<Record<string, readonly string[]>>;
   idsBySibling: Readonly<Record<string, SiblingIdColumn>>;
-  /** Named like an id, but not the id of a row here. Carried unchanged. */
+  /** Named or described like an id, but not the id of a row here. Carried unchanged. */
   notIds: Readonly<Record<string, string>>;
   /** No code that writes it was found, so nothing is guessed: any value stops the import. */
   unsettled: Readonly<Record<string, string>>;
@@ -65,10 +75,15 @@ export interface Declaration {
   noIdsInside: Readonly<Record<string, string>>;
   /** Carried byte for byte, and not searched for old ids afterwards. */
   evidence: Readonly<Record<string, string>>;
-  /** Copied without decrypting, and never shown in a log, a sample or a refusal. */
+  /**
+   * Copied without decrypting, and never shown in a log, a sample or a refusal. Says nothing about
+   * ids, so a column is also in one of the groups above when it needs one.
+   */
   secrets: readonly string[];
   /** Written empty, then set in a second pass, because their tables point at each other. */
   deferred: Readonly<Record<string, string>>;
+  /** How many live fields live-fields.json leaves out. The loader must handle each before it runs. */
+  withheldLiveFields: number;
 }
 
 const STOCK_ITEM: SiblingIdColumn = {
@@ -120,6 +135,8 @@ const JOURNAL_SOURCES: SiblingIdColumn["to"] = {
   HOLDING_DEPOSIT_FORFEIT: "Reservation",
 };
 
+const COMPANY_BOOK = "empty means the company's own book, and no old row is in another";
+const NOT_RECORDED = "the app did not record it; empty says so";
 const FILE_URL =
   "a stored file's address: its path holds the owner's old id, and the file does not move";
 const PROVIDER = "the provider's own record";
@@ -321,6 +338,42 @@ export const DECLARATION: Declaration = {
     "UtilityCompanyWhatsAppSettings.companyId": { via: "utilityCompanyId", take: "companyId" },
   },
 
+  filled: {
+    "Building.addressId": "p0-step4-address-up.ts",
+    "Building.propertyId": "p0-step3-property-up.ts",
+    "Unit.propertyId": "p0-step3-property-up.ts",
+    "Tenant.personId": "phase0-step5-person-up.ts",
+    "Ownership.ownerShare": "phase0-step6-ownership-up.ts",
+    "Ownership.personId": "phase0-step6-ownership-up.ts",
+    "UnitFeeSettings.mandateId": "phase0-step8-mandate-up.ts",
+    "SubscriptionPlan.currentVersion": "backfill-plan-versions.ts",
+    "CompanyMembership.planVersionId": "backfill-plan-versions.ts",
+    // Its default, false, is wrong for a cancelled bill.
+    "UtilityBill.isVoided": "utility-bill-index-up.ts",
+  },
+
+  takesDefault: {
+    "Account.bookRef": COMPANY_BOOK,
+    "JournalEntry.bookRef": COMPANY_BOOK,
+    "JournalLine.bookRef": COMPANY_BOOK,
+    "JournalLine.fundRef": COMPANY_BOOK,
+    "LedgerAccount.bookRef": COMPANY_BOOK,
+    "CompanySettings.minimumLeaseLength": "one month; checked on new leases and renewals only",
+    "Document.visibility": "empty means a public file, and every old upload is public",
+    "FinancialPayment.fromHoldingDeposit": "no old payment came from a reservation",
+    "Ownership.ownerShareParts": "empty for a sole owner, and step 6 allows only sole owners",
+    "Ownership.residualShareHolder": "empty for a sole owner, and step 6 allows only sole owners",
+    "SalaryAdvance.recoveredAmount": NOT_RECORDED,
+    "SalaryAdvance.recoveredAt": NOT_RECORDED,
+    "SalaryAdvance.recoveredByPayrollLineId": NOT_RECORDED,
+    "SmsMessage.relatedEntityType": "empty keeps the message in every list, as it is now",
+    "SubscriptionPlan.pricePerExtraBuilding": "no old plan charges for an extra building",
+    "SubscriptionPlan.retiredAt": "no old plan was retired; isActive is copied",
+    "UtilityBill.paidAmount": NOT_RECORDED,
+    "UtilityBill.paidMethod": NOT_RECORDED,
+    "UtilityBill.paidReference": NOT_RECORDED,
+  },
+
   generated: [
     "AuditLog.userNameFolded",
     "Building.nameFolded",
@@ -409,6 +462,9 @@ export const DECLARATION: Declaration = {
         OWNER_INVOICE_PAYMENT_CANCEL: "OwnerInvoicePayment",
         OWNER_TOP_UP: NEVER_WRITTEN,
         OWNER_PAYOUT: NEVER_WRITTEN,
+        // The older names of the two above (scripts/migrate-owner-ledger-types.ts): no id either.
+        MANUAL_DEPOSIT: NEVER_WRITTEN,
+        MANUAL_WITHDRAWAL: NEVER_WRITTEN,
       },
     },
     "OutboundMessage.relatedId": {
@@ -426,9 +482,11 @@ export const DECLARATION: Declaration = {
         ASSOC_ASSOCIATION: "Association",
         ScheduledDemoMessage: "ScheduledDemoMessage",
         tenant: "Tenant",
-        RENT_PAYMENT: NEVER_WRITTEN,
-        RENT_SCHEDULE: NEVER_WRITTEN,
+        // Older rows only. Rent payments became payments, and the app reads the id as one.
+        RENT_PAYMENT: "FinancialPayment",
+        RENT_SCHEDULE: "RentSchedule",
       },
+      unknownIsCarried: "a client may send any text as the type",
     },
     "StockBatch.itemId": STOCK_ITEM,
     "StockAdjustment.itemId": STOCK_ITEM,
@@ -487,7 +545,7 @@ export const DECLARATION: Declaration = {
         SALES_LISTING: "Listing",
         SALES_BUILDING_ATTACHMENT: "SalesBuildingAttachment",
         PROCESS: NO_ROW,
-        SYSTEM_FEE: NEVER_WRITTEN,
+        SYSTEM_FEE: NO_ROW, // neither schema has a table of system fees
         CUSTOMER: NEVER_WRITTEN,
         BOOKING: NEVER_WRITTEN,
         FLIGHT: NEVER_WRITTEN,
@@ -518,13 +576,17 @@ export const DECLARATION: Declaration = {
     "WaafiPayTransaction.waafiRequestId": PROVIDER,
     "CompanyWhatsAppSettings.businessAccountId": "a WhatsApp account id",
     "CompanyWhatsAppSettings.phoneNumberId": "a WhatsApp account id",
-    "CompanyWhatsAppSettings.webClientId": "a WhatsApp session name",
     "UtilityCompanyWhatsAppSettings.businessAccountId": "a WhatsApp account id",
     "UtilityCompanyWhatsAppSettings.phoneNumberId": "a WhatsApp account id",
-    "UtilityCompanyWhatsAppSettings.webClientId": "a WhatsApp session name",
     "PlatformIntegrationSettings.whatsappBusinessAccountId": "a WhatsApp account id",
     "PlatformIntegrationSettings.whatsappPhoneNumberId": "a WhatsApp account id",
-    "PlatformIntegrationSettings.whatsappWebClientId": "a WhatsApp session name",
+    "PlatformIntegrationSettings.whatsappWebClientId": "a fixed WhatsApp session name",
+    "EntitlementChange.paymentRef": "a payment reference typed by staff",
+    "Levy.levyNumber": "a printed number",
+    "LevyPayment.receiptNumber": "a printed number",
+    "LedgerAccount.systemKey": "the name of a built-in account",
+    "StockBatchDraw.sourceType": "decides what sourceId names",
+    "SubscriptionFeatureDefinition.featureKey": "a catalogue key",
   },
 
   unsettled: {
@@ -546,6 +608,12 @@ export const DECLARATION: Declaration = {
       "the record and recipient; read so a message is not sent twice",
     "OwnerInvoice.periodKey": "`<period>:cancelled:<invoice>` once cancelled",
     "BulkUtilityBill.periodKey": "`<period>:cancelled:<bill>` once cancelled",
+    "CompanyWhatsAppSettings.webClientId": "`company_<company>`",
+    "UtilityCompanyWhatsAppSettings.webClientId": "`utility_<utility company>`",
+    "PmBuildingAttachment.openSlot": "the row's own id once it is closed",
+    "PmBuildingOwner.openSlot": "the row's own id once it is closed",
+    "SalesBuildingAttachment.openSlot": "the row's own id once it is closed",
+    "AssocBuildingAttachment.openSlot": "the row's own id once it is closed",
     "AccountTransaction.description": "a transfer with no reference number is described by its id",
     "UnitEvent.sourceRef": "the whole value is the id of the Ownership, Lease or role row",
     "UnitEvent.summary": "the facts of the event name rows",
@@ -602,6 +670,8 @@ export const DECLARATION: Declaration = {
   },
 
   secrets: [
+    "AuditLog.newData",
+    "AuditLog.oldData",
     "CompanySettings.emailPassword",
     "CompanySettings.resendApiKeyEncrypted",
     "CompanySmsSettings.apiPasswordEncrypted",
@@ -637,4 +707,6 @@ export const DECLARATION: Declaration = {
     "OwnerLedgerTransaction.referenceId":
       "supply usages and owner invoice payments point back at their ledger row",
   },
+
+  withheldLiveFields: 1,
 };

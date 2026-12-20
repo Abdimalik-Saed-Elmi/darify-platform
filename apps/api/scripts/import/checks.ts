@@ -28,10 +28,14 @@ export interface CheckInput {
   live: LiveFields;
   /** Enum name -> its values, from schema.postgres.prisma. */
   enums: Record<string, readonly string[]>;
-  /** Id column -> every value the app writes into its sibling column. */
+  /** Id column -> every value its sibling column can hold. */
   siblingValues: Record<string, readonly string[]>;
   /** Every `Model.column` with a money verdict (docs/scripts/money-verdicts/verdicts.json). */
   verdicts: ReadonlySet<string>;
+  /** Text columns that the schema's own words suggest hold an id; see idHints. */
+  idHints: readonly string[];
+  /** The reviewed `notIds` and `evidence` columns: whatever is there is never translated. */
+  reviewed: Readonly<Record<"notIds" | "evidence", readonly string[]>>;
 }
 
 interface Edge {
@@ -42,6 +46,8 @@ interface Edge {
 
 const NOT_MODELS: readonly string[] = [ID_INSIDE, NO_ROW, NEVER_WRITTEN];
 const SECRET_NAME = /(Encrypted|Secret|VerifyToken|[pP]assword|tokenHash)$/;
+/** The only id column whose sibling takes free text from a client. */
+const FREE_TEXT_SIBLING = "OutboundMessage.relatedId";
 const split = (column: string) => column.split(".") as [string, string];
 const modelsOf = (target: SiblingTarget): string[] =>
   (Array.isArray(target) ? [...target] : [target as string]).filter((t) => !NOT_MODELS.includes(t));
@@ -49,6 +55,34 @@ const modelsOf = (target: SiblingTarget): string[] =>
 /** The models the loader writes, the three join tables included. */
 export function loadedModels(d: Declaration): string[] {
   return [...d.tables.live, ...Object.keys(d.tables.prepared), ...Object.keys(d.tables.join)];
+}
+
+/**
+ * Text columns whose name does not end in Id but whose name or comment suggests one: the comment says
+ * "id", "ObjectId" or "<...Id>", or the name ends in Ref, By, Holder or Slot. Broad on purpose: a
+ * column that only mentions an id is declared in `notIds`.
+ */
+export function idHints(schemaText: string): string[] {
+  const hints: string[] = [];
+  let model = "";
+  let comment = "";
+  for (const line of schemaText.split(/\r?\n/)) {
+    const start = /^model (\w+)/.exec(line);
+    if (start) model = start[1];
+    if (start || /^\}/.test(line)) comment = "";
+    if (/^\s*(\/\/|\/?\*)/.test(line)) {
+      comment += `${line}\n`;
+      continue;
+    }
+    const field = /^\s+(\w+)\s+(\w+)/.exec(line);
+    if (!field) continue;
+    const words = comment + (/\/\/.*/.exec(line)?.[0] ?? "");
+    comment = "";
+    if (field[2] !== "String" || /Ids?$/.test(field[1])) continue;
+    if (/\b(ids?|Id|ID|ObjectId)\b|<\w*Id>/.test(words) || /(Ref|By|Holder|Slot)$/.test(field[1]))
+      hints.push(`${model}.${field[1]}`);
+  }
+  return hints;
 }
 
 /** Every column of `schema` that stores a value: relation fields do not. */
@@ -121,6 +155,7 @@ export function outOfOrder(
 
 export function checkDeclaration(input: CheckInput): string[] {
   const { declaration: d, postgres, prepared, live, enums, siblingValues, verdicts } = input;
+  const { idHints: hints, reviewed } = input;
   const problems: string[] = [];
   const columns = columnsOf(postgres);
   const preparedColumns = columnsOf(prepared);
@@ -194,6 +229,33 @@ export function checkDeclaration(input: CheckInput): string[] {
     if (same && column in d.typeChanges)
       problems.push(`${column} is declared as a type change and its type is the same`);
   }
+  // A live table's column with no live field takes its default unless something fills it.
+  for (const [column, field] of columns) {
+    const [model, name] = split(column);
+    if (!d.tables.live.includes(model) || name === "legacyId") continue;
+    const hasLiveField = name in (live.models[model] ?? {});
+    const sources = [
+      column in d.renames,
+      column in d.derived,
+      d.generated.includes(column),
+      column in d.filled,
+      column in d.takesDefault,
+    ].filter(Boolean).length;
+    if (!hasLiveField && sources === 0 && preparedColumns.has(column))
+      problems.push(
+        `${column} has no live field and would take its default without being declared`,
+      );
+    if (hasLiveField && (column in d.filled || column in d.takesDefault))
+      problems.push(`${column} is declared as having no live field and has one`);
+    if (column in d.filled && column in d.takesDefault)
+      problems.push(`${column} is declared as filled and as taking its default`);
+    if (column in d.takesDefault && !field.isOptional && !field.attributes.includes("@default"))
+      problems.push(`${column} is declared as taking its default and has none`);
+  }
+  if (live.withheld !== d.withheldLiveFields)
+    problems.push(
+      `live-fields.json withholds ${live.withheld} live fields and the declaration expects ${d.withheldLiveFields}`,
+    );
   for (const [column, { via, take }] of Object.entries(d.derived)) {
     const parent = linked.get(`${split(column)[0]}.${via}`);
     if (!parent || !columns.has(`${parent}.${take}`))
@@ -221,11 +283,26 @@ export function checkDeclaration(input: CheckInput): string[] {
     else if (field.type === "String" && field.isList)
       problems.push(`${column} is a text list and is not declared`);
   }
+  for (const column of hints)
+    if (!linked.has(column) && !kindSet.has(column))
+      problems.push(`${column} is described like an id and is not declared`);
+  for (const group of ["notIds", "evidence"] as const) {
+    for (const column of Object.keys(d[group]))
+      if (!reviewed[group].includes(column))
+        problems.push(`${column} is in ${group} and is not on its reviewed list`);
+    for (const column of reviewed[group])
+      if (!(column in d[group]))
+        problems.push(`${column} is on the reviewed list of ${group} and is not declared there`);
+  }
   for (const model of Object.keys(d.idsByTarget))
     if (!postgres.models.has(model))
       problems.push(`${model} is named by id columns and is not a PostgreSQL model`);
 
-  for (const [column, { by, to }] of Object.entries(d.idsBySibling)) {
+  for (const [column, { by, to, unknownIsCarried }] of Object.entries(d.idsBySibling)) {
+    if (unknownIsCarried && column !== FREE_TEXT_SIBLING)
+      problems.push(
+        `${column} carries unknown values of ${by}, which only ${FREE_TEXT_SIBLING} may`,
+      );
     const sibling = columns.get(`${split(column)[0]}.${by}`);
     if (!sibling) problems.push(`${column} is decided by ${by}, which does not exist`);
     const values = siblingValues[column] ?? enums[sibling?.type ?? ""] ?? [];
@@ -234,7 +311,7 @@ export function checkDeclaration(input: CheckInput): string[] {
       if (!(value in to)) problems.push(`${column} does not declare the value ${value} of ${by}`);
     for (const value of Object.keys(to))
       if (!values.includes(value))
-        problems.push(`${column} declares the value ${value} of ${by}, which nothing writes`);
+        problems.push(`${column} declares the value ${value} of ${by}, which it never holds`);
     for (const model of Object.values(to).flatMap(modelsOf))
       if (!postgres.models.has(model))
         problems.push(`${column} names ${model}, which is not a PostgreSQL model`);
@@ -251,7 +328,9 @@ export function checkDeclaration(input: CheckInput): string[] {
     ...kindSet,
     ...d.secrets,
     ...d.generated,
-    ...[d.renames, d.derived, d.typeChanges, d.deferred].flatMap((g) => Object.keys(g)),
+    ...[d.renames, d.derived, d.filled, d.takesDefault, d.typeChanges, d.deferred].flatMap((g) =>
+      Object.keys(g),
+    ),
   ];
   for (const column of new Set(named))
     if (!columns.has(column)) problems.push(`${column} is declared and is not a PostgreSQL column`);

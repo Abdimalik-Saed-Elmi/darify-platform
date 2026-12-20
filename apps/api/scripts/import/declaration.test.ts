@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parsePrismaSchema } from "../../src/architecture/prisma-schema";
 import {
   checkDeclaration,
+  idHints,
   loadOrder,
   outOfOrder,
   type CheckInput,
@@ -11,7 +12,7 @@ import {
 } from "./checks";
 import { DECLARATION, type Declaration } from "./declaration";
 import { liveFields } from "./generate-live-fields";
-import { writtenSiblingValues } from "./sibling-values";
+import { siblingValues } from "./sibling-values";
 
 const API = path.join(__dirname, "..", "..");
 const read = (...file: string[]) => fs.readFileSync(path.join(API, ...file), "utf8");
@@ -32,14 +33,77 @@ function enumsOf(text: string): Record<string, string[]> {
   );
 }
 
+/**
+ * The columns an import never translates, reviewed one by one against the code that writes them. A
+ * column moved into either group fails until it is reviewed and added here.
+ */
+const REVIEWED = {
+  notIds: [
+    "Person.nationalId",
+    "Tenant.nationalId",
+    "CompanyPdfSettings.pdfTaxId",
+    "UtilityCompanyPdfSettings.pdfTaxId",
+    "CompanySmsSettings.senderId",
+    "UtilityCompanySmsSettings.senderId",
+    "PlatformIntegrationSettings.smsSenderId",
+    "SmsMessage.senderId",
+    "SmsMessage.providerMessageId",
+    "OutboundMessage.providerMessageId",
+    "CompanyWaafiPaySettings.apiUserId",
+    "PlatformIntegrationSettings.apiUserId",
+    "PlatformWaafiPayTransaction.waafiRequestId",
+    "WaafiPayTransaction.waafiRequestId",
+    "CompanyWhatsAppSettings.businessAccountId",
+    "CompanyWhatsAppSettings.phoneNumberId",
+    "UtilityCompanyWhatsAppSettings.businessAccountId",
+    "UtilityCompanyWhatsAppSettings.phoneNumberId",
+    "PlatformIntegrationSettings.whatsappBusinessAccountId",
+    "PlatformIntegrationSettings.whatsappPhoneNumberId",
+    "PlatformIntegrationSettings.whatsappWebClientId",
+    "EntitlementChange.paymentRef",
+    "Levy.levyNumber",
+    "LevyPayment.receiptNumber",
+    "LedgerAccount.systemKey",
+    "StockBatchDraw.sourceType",
+    "SubscriptionFeatureDefinition.featureKey",
+  ],
+  evidence: [
+    "AuditLog.oldData",
+    "AuditLog.newData",
+    "AuditLog.metadata",
+    "AuditLog.description",
+    "WaafiPayTransaction.rawResponse",
+    "WaafiPayTransaction.referenceId",
+    "WaafiPayWebhookEvent.eventId",
+    "PlatformWaafiPayTransaction.rawResponse",
+    "PlatformWaafiPayTransaction.referenceId",
+    "PlatformPayment.referenceId",
+    "FinancialPayment.gatewayReference",
+    "SmsMessage.providerResponse",
+    "SmsMessage.dlrPayload",
+    "InvoiceReminder.messages",
+    "OutboundMessage.body",
+    "Document.url",
+    "Company.logo",
+    "CompanyPdfSettings.pdfHeaderLogoUrl",
+    "UtilityCompanyPdfSettings.pdfHeaderLogoUrl",
+    "Building.imageUrl",
+    "Unit.imageUrl",
+    "Tenant.photoUrl",
+    "Person.photoUrl",
+  ],
+};
+
 const base: CheckInput = {
   declaration: DECLARATION,
   postgres: parsePrismaSchema(postgresText),
   prepared: parsePrismaSchema(preparedText),
   live,
   enums: enumsOf(postgresText),
-  siblingValues: writtenSiblingValues(),
+  siblingValues: siblingValues(),
   verdicts: new Set(Object.keys(verdicts)),
+  idHints: idHints(postgresText),
+  reviewed: REVIEWED,
 };
 
 /** A deep copy that a test may change without touching the real declaration. */
@@ -62,6 +126,18 @@ const addLine = (line: string) => (body: string) => body.replace(/\{/, `{\n  ${l
 describe("data import: the declaration", () => {
   it("covers both schemas, the live field list and every value the app writes", () => {
     expect(checkDeclaration(base)).toEqual([]);
+  });
+
+  it("lets a column be both evidence and secret, and names the secrets no pattern finds", () => {
+    for (const column of ["AuditLog.newData", "AuditLog.oldData"]) {
+      expect(DECLARATION.evidence).toHaveProperty([column]);
+      expect(DECLARATION.secrets).toContain(column);
+    }
+  });
+
+  it("names a script that exists for every filled column", () => {
+    for (const [column, script] of Object.entries(DECLARATION.filled))
+      expect(fs.existsSync(path.join(API, "scripts", script)), `${column}: ${script}`).toBe(true);
   });
 
   it("gives an order in which every parent comes first", () => {
@@ -144,9 +220,9 @@ describe("data import: what the checks refuse", () => {
   });
 
   it("a column with two kinds", () => {
-    expect(withDeclaration((d) => void (d.notIds["AuditLog.entityId"] = "planted"))).toEqual([
+    expect(withDeclaration((d) => void (d.notIds["AuditLog.entityId"] = "planted"))).toContain(
       "AuditLog.entityId has more than one declared kind",
-    ]);
+    );
   });
 
   it.each([
@@ -160,10 +236,69 @@ describe("data import: what the checks refuse", () => {
     ["AuditLog.entityId", "SALES_LISTING", "entityType"],
     ["PostingFailure.sourceId", "WAAFI_PAY_TRANSACTION", "sourceType"],
     ["AlarmSeen.alarmId", "PROCESS_FAULT", "source"],
+    // Held by older rows only.
+    ["OutboundMessage.relatedId", "RENT_PAYMENT", "relatedType"],
+    ["OutboundMessage.relatedId", "RENT_SCHEDULE", "relatedType"],
+    ["OwnerLedgerTransaction.referenceId", "MANUAL_DEPOSIT", "referenceType"],
+    ["OwnerLedgerTransaction.referenceId", "MANUAL_WITHDRAWAL", "referenceType"],
+    ["AuditLog.entityId", "SYSTEM_FEE", "entityType"],
   ])("a value the sibling column can hold: %s %s", (column, value, by) => {
     expect(withDeclaration((d) => void delete d.idsBySibling[column].to[value])).toContain(
       `${column} does not declare the value ${value} of ${by}`,
     );
+  });
+
+  it("unknown sibling values carried by any column but the free-text one", () => {
+    expect(
+      withDeclaration(
+        (d) => void (d.idsBySibling["AuditLog.entityId"].unknownIsCarried = "planted"),
+      ),
+    ).toEqual([
+      "AuditLog.entityId carries unknown values of entityType, which only OutboundMessage.relatedId may",
+    ]);
+  });
+
+  it("an id whose name does not say so", () => {
+    const drop = (d: Open<Declaration>) => {
+      d.idsByTarget.Person = d.idsByTarget.Person.filter(
+        (c) => c !== "Ownership.residualShareHolder",
+      );
+    };
+    expect(withDeclaration(drop)).toEqual([
+      "Ownership.residualShareHolder is described like an id and is not declared",
+    ]);
+    const hints = (line: string) =>
+      idHints(`model Planted {\n  id String @id\n  first String\n${line}\n}`);
+    expect(hints("  /// The ObjectId of the Person.\n  payer String?")).toEqual(["Planted.payer"]);
+    expect(hints("  payer String? // `unit:<unitId>`")).toEqual(["Planted.payer"]);
+    expect(hints("  approvedBy String?")).toEqual(["Planted.approvedBy"]);
+    expect(hints("  /// Shown on the page.\n  payer String?")).toEqual([]);
+  });
+
+  it("a different number of withheld live fields", () => {
+    expect(checkDeclaration({ ...base, live: { ...live, withheld: 2 } })).toEqual([
+      "live-fields.json withholds 2 live fields and the declaration expects 1",
+    ]);
+  });
+
+  it("a column of a live table that would silently take its default", () => {
+    expect(withDeclaration((d) => void delete d.filled["UtilityBill.isVoided"])).toEqual([
+      "UtilityBill.isVoided has no live field and would take its default without being declared",
+    ]);
+    expect(withDeclaration((d) => void delete d.takesDefault["UtilityBill.paidAmount"])).toEqual([
+      "UtilityBill.paidAmount has no live field and would take its default without being declared",
+    ]);
+    expect(
+      withDeclaration((d) => void (d.takesDefault["Tenant.contactPhone"] = "planted")),
+    ).toContain("Tenant.contactPhone is declared as having no live field and has one");
+  });
+
+  it.each(["notIds", "evidence"] as const)("an id column moved into %s", (group) => {
+    const found = withDeclaration((d) => {
+      d.idsByTarget.Company = d.idsByTarget.Company.filter((c) => c !== "Building.companyId");
+      d[group]["Building.companyId"] = "planted";
+    });
+    expect(found).toEqual([`Building.companyId is in ${group} and is not on its reviewed list`]);
   });
 
   it("a Float with no verdict, and a secret that is not marked", () => {
@@ -183,7 +318,7 @@ describe("data import: what the checks refuse", () => {
     ]);
     for (const plant of [
       (d: Open<Declaration>) => void d.idsByTarget.Company.push("Unit.ghostId"),
-      (d: Open<Declaration>) => void (d.evidence["Unit.ghostId"] = "planted"),
+      (d: Open<Declaration>) => void (d.idsInside["Unit.ghostId"] = "planted"),
       (d: Open<Declaration>) => void d.secrets.push("Unit.ghostId"),
     ])
       expect(withDeclaration(plant)).toEqual([
@@ -196,7 +331,7 @@ describe("data import: what the checks refuse", () => {
     ).toEqual(["StockBatchDraw.sourceId names Ghost, which is not a PostgreSQL model"]);
     expect(
       withDeclaration((d) => void (d.idsBySibling["StockBatch.itemId"].to.GHOST = "Unit")),
-    ).toContain("StockBatch.itemId declares the value GHOST of itemKind, which nothing writes");
+    ).toContain("StockBatch.itemId declares the value GHOST of itemKind, which it never holds");
   });
 
   it.each(Object.keys(DECLARATION.deferred))(

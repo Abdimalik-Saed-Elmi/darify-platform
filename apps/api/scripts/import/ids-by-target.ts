@@ -61,6 +61,7 @@ export const IDS_BY_TARGET: Readonly<Record<string, readonly string[]>> = {
     "SalesBuildingAttachment.buildingId",
   ],
   Company: [
+    "BooksRepostGuard.id",
     "Address.companyId",
     "AlarmSeen.companyId",
     "AssocBudget.companyId",
@@ -155,6 +156,7 @@ export const IDS_BY_TARGET: Readonly<Record<string, readonly string[]>> = {
   ],
   PayrollLine: ["SalaryAdvance.recoveredByPayrollLineId"],
   Person: [
+    "Ownership.residualShareHolder",
     "AssocBuildingAttachment.ownerPersonId",
     "AssocCommitteeMember.personId",
     "Deal.buyerPersonId",
@@ -196,6 +198,7 @@ export const IDS_BY_TARGET: Readonly<Record<string, readonly string[]>> = {
   ],
   TitleLink: ["TitleEvidence.titleLinkId"],
   Unit: [
+    "UnitLettingGuard.id",
     "AssocLevyExclusion.unitId",
     "AssocUnit.unitId",
     "Deal.unitId",

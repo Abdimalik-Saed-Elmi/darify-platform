@@ -1,5 +1,5 @@
 /*
- * Data import: every value the app writes into a column that decides what an id beside it names.
+ * Data import: every value held by a column that decides what an id beside it names.
  * Read from the source text, so nothing here loads the app or its database client.
  */
 import fs from "fs";
@@ -33,7 +33,24 @@ function matchesAnywhere(pattern: RegExp): string[] {
     .flatMap((f) => [...read(f).matchAll(pattern)].map((m) => m[1]));
 }
 
-export function writtenSiblingValues(): Record<string, string[]> {
+/**
+ * Values older rows still hold. Named here so that they stay declared even when no code mentions them.
+ */
+const STORED_BY_OLDER_VERSIONS: Record<string, string[]> = {
+  "OutboundMessage.relatedId": ["RENT_PAYMENT", "RENT_SCHEDULE"],
+  "OwnerLedgerTransaction.referenceId": ["MANUAL_DEPOSIT", "MANUAL_WITHDRAWAL"],
+  "AuditLog.entityId": ["SYSTEM_FEE"],
+};
+
+/** Id column -> every value its sibling column can hold: written today, or stored by an older version. */
+export function siblingValues(): Record<string, string[]> {
+  const values = writtenSiblingValues();
+  for (const [column, older] of Object.entries(STORED_BY_OLDER_VERSIONS))
+    values[column] = [...values[column], ...older];
+  return values;
+}
+
+function writtenSiblingValues(): Record<string, string[]> {
   const journal = [
     ...valuesOf("services/books/posting-plans.ts", "JOURNAL_SOURCE"),
     ...valuesOf("areas/assoc/levy-posting-plans.ts", "LEVY_JOURNAL_SOURCE"),
