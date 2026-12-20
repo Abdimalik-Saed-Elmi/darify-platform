@@ -44,6 +44,7 @@ import {
   leaseTerminateSchema,
   leaseUpdateSchema,
 } from "@/validation/admin/lease/LeaseValidation";
+import { leaseDiscountAfterEdit, leaseDiscountFault } from "@/validation/admin/lease/lease-discount";
 import {
   assertLeaseInCompany,
   assertLeaseUpdateAllowed,
@@ -509,6 +510,13 @@ export const updateLease = async (req: Request, res: Response) => {
     const body = parsed.data;
     const prevStatus = existing.status;
 
+    // The lease's discount as it will be after this edit, judged whole: a type or an amount may come alone.
+    const discount = leaseDiscountAfterEdit(existing, body);
+    const discountFault = discount && leaseDiscountFault(discount);
+    if (discountFault) {
+      return res.status(400).json({ success: false, error: { [discountFault.field]: [discountFault.message] } });
+    }
+
     // ----- brief 14 D -----
     // R10-D10 (the minimum term on a date change) and R10-D2 (the hold on activation or a moved start),
     // in the service (ledger review F1); checked here and again inside the transaction below.
@@ -635,10 +643,7 @@ export const updateLease = async (req: Request, res: Response) => {
       ...(body.numberOfMonths !== undefined && {
         numberOfMonths: body.numberOfMonths,
       }),
-      ...(body.discountType !== undefined && { discountType: body.discountType }),
-      ...(body.discountAmount !== undefined && {
-        discountAmount: body.discountAmount,
-      }),
+      ...(discount && { discountType: discount.discountType, discountAmount: discount.discountAmount }),
       ...(body.status !== undefined && { status: body.status }),
       ...(body.terminationReason !== undefined && {
         terminationReason: body.terminationReason,
