@@ -7,11 +7,12 @@
  * the screen. They get the staging address and no other address or secret.
  */
 import { spawn } from "child_process";
+import dotenv from "dotenv";
 import fs from "fs";
 import path from "path";
 import { planInput } from "../counts/input";
 import { CannotStart } from "../counts/read-only";
-import { Stage } from "./stage";
+import { MARKER, Stage } from "./stage";
 
 const API = path.join(__dirname, "..", "..", "..");
 const TS = ["-r", "ts-node/register/transpile-only", "-r", "tsconfig-paths/register"];
@@ -39,12 +40,22 @@ export const STEPS: readonly { name: string; args: readonly string[] }[] = [
   },
 ];
 
-/** This process's environment without any address or secret, then what the scripts need. */
-function environment(stage: Stage, folder: string): NodeJS.ProcessEnv {
+/**
+ * This process's environment without any address or secret, then what the scripts need. The scripts
+ * load the application, which fills in from a local .env every name that is absent; so each name in
+ * that file is given here, empty, and is then left alone.
+ */
+export function environment(
+  stage: { uri: string },
+  folder: string,
+  envFile = path.join(API, ".env"),
+): NodeJS.ProcessEnv {
   const safe = Object.entries(process.env).filter(
     ([name]) => !/URL|URI|SECRET|TOKEN|PASS|KEY|^IMPORT_|^SUKAAN_|^GM_/i.test(name),
   );
+  const inFile = fs.existsSync(envFile) ? Object.keys(dotenv.parse(fs.readFileSync(envFile))) : [];
   return {
+    ...Object.fromEntries(inFile.map((name) => [name, ""])),
     ...Object.fromEntries(safe),
     DATABASE_URL: stage.uri,
     // Set, so that a local .env file cannot choose another database.
@@ -92,12 +103,39 @@ async function makeNewCollections(stage: Stage): Promise<void> {
   }
 }
 
+const isRunning = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+};
+
+/** One prepare at a time. A lock whose process is gone was left by a run that was cut off. */
+async function lock(stage: Stage): Promise<() => Promise<void>> {
+  const markers = stage.db.collection(MARKER);
+  const held = (await markers.findOne({}))?.lockedBy as number | undefined;
+  if (held !== undefined && isRunning(held))
+    throw new CannotStart(`another prepare is running on this copy (process ${held})`);
+  // It matches only while nobody else took the lock since it was read.
+  const { matchedCount } = await markers.updateOne(
+    { lockedBy: held ?? { $exists: false } },
+    { $set: { status: "preparing", lockedBy: process.pid } },
+  );
+  if (!matchedCount) throw new CannotStart("another prepare has just started on this copy");
+  return async () => {
+    await markers.updateOne({ lockedBy: process.pid }, { $unset: { lockedBy: "" } });
+  };
+}
+
 export async function prepare(
   stageUri: string | undefined,
   privateFolder: string,
   progress: (line: string) => void,
 ): Promise<void> {
   const stage = await Stage.open(stageUri);
+  let unlock: (() => Promise<void>) | undefined;
   try {
     const marker = await stage.marker();
     if (!marker) throw new CannotStart("this database is not a copy that the stage command made");
@@ -107,7 +145,7 @@ export async function prepare(
       progress("the staging copy is prepared already");
       return;
     }
-    await stage.mark({ status: "preparing" });
+    unlock = await lock(stage);
     await makeNewCollections(stage);
     fs.mkdirSync(privateFolder, { recursive: true });
     const env = environment(stage, privateFolder);
@@ -131,6 +169,7 @@ export async function prepare(
     }
     await stage.mark({ status: "prepared", prepared: await stage.hashes() });
   } finally {
+    await unlock?.().catch(() => undefined);
     await stage.close();
   }
 }

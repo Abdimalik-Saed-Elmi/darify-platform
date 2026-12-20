@@ -1,5 +1,5 @@
 /*
- * Data import, steps 3 and 4: the command. Four stages, run in this order, each safe to run again.
+ * Data import, steps 3 to 5: the command. Five stages, run in this order, each safe to run again.
  *
  *   From apps/api. The addresses are read from the environment and are never printed or written:
  *
@@ -11,6 +11,10 @@
  *     IMPORT_STAGE_MONGO_URI   -> IMPORT_TARGET_POSTGRES_URL
  *   npx ts-node -r tsconfig-paths/register --transpile-only scripts/import/import-data.ts none-left --target=DATABASE
  *     IMPORT_TARGET_POSTGRES_URL                           is an old id left in it? Only reads
+ *   npx ts-node -r tsconfig-paths/register --transpile-only scripts/import/import-data.ts verify --target=DATABASE
+ *     IMPORT_STAGE_MONGO_URI, IMPORT_TARGET_POSTGRES_URL   may the new database be used? Only reads.
+ *     SMS_CREDENTIALS_KEY                                  Give it the same --rules, --known-field and
+ *                                                          --known-missing as the load had
  *
  *   The staging copy must be on this computer, in a database named import_stage_<something>, on a
  *   replica set. The target must have every migration and no row. Run `load` again to go on after it
@@ -20,17 +24,18 @@
  *   --rules=FILE             the written rules (load/rules.ts)
  *   --known-field=Model.name a source field already handled; repeat it for more than one
  *   --known-missing=NAME     a copied collection that is rightly not there; repeat it for more
+ *   --expect=FILE            verify: the agreed counts of old ids that stay, as `noneLeft` in its report
  *   --batch=ROWS             rows in one transaction; 1000 unless given
  *   --out=FOLDER             where the report goes; a new folder in the home folder unless given.
  *                            Not inside a code repository, and not one that holds a report
  *
  * Written there: report.json, refused.ndjson and kept.ndjson hold ids, names of columns and counts,
- * never a value. A folder `private` there (the prepare stage, or an unexpected error) may hold personal
+ * never a value. A folder `private` there (the prepare stage, what verify found, or an unexpected error) may hold personal
  * data: do not send it, and delete it with the staging copy.
  *
  * Exit code: 0 done. 1 needs a decision: rows were refused that no rule covers, the checks before the
  * load found something and nothing was loaded, or an old id is left. 2 it stopped, or a check could not
- * run, or the report could not be written.
+ * run, or the report could not be written. For verify: 0 go, 1 stop, 2 it could not answer.
  */
 import fs from "fs";
 import os from "os";
@@ -44,8 +49,9 @@ import { prepare } from "./load/prepare";
 import { NotCovered } from "./load/rows";
 import { copySource } from "./load/stage";
 import { DatabaseStopped } from "./load/target";
+import { verdictOf, verify, type VerifyReport } from "./verify/verify";
 
-const STAGES = ["stage", "prepare", "load", "none-left"] as const;
+const STAGES = ["stage", "prepare", "load", "none-left", "verify"] as const;
 const COPY_LIMIT_MS = 6 * 60 * 60 * 1000;
 
 function readArguments(argv: readonly string[]) {
@@ -54,17 +60,19 @@ function readArguments(argv: readonly string[]) {
     stage: argv[0] as (typeof STAGES)[number],
     target: undefined as string | undefined,
     rules: undefined as string | undefined,
+    expect: undefined as string | undefined,
     knownFields: [] as string[],
     knownMissing: [] as string[],
     batch: 1000,
     out: path.join(os.homedir(), "darify-import", `${stamp}-${argv[0]}`),
   };
   if (!STAGES.includes(read.stage))
-    throw new CannotStart("say stage, prepare, load or none-left first");
+    throw new CannotStart("say stage, prepare, load, none-left or verify first");
   for (const argument of argv.slice(1)) {
     const [, name, value = ""] = /^--([a-z-]+)=(.+)$/.exec(argument) ?? [];
     if (name === "target" && /^\w+$/.test(value)) read.target = value;
     else if (name === "rules") read.rules = path.resolve(value);
+    else if (name === "expect") read.expect = path.resolve(value);
     else if (name === "known-field" && /^\w+\.\w+$/.test(value)) read.knownFields.push(value);
     else if (name === "known-missing" && /^\w+$/.test(value)) read.knownMissing.push(value);
     else if (name === "batch" && /^[1-9]\d{0,4}$/.test(value)) read.batch = Number(value);
@@ -127,6 +135,15 @@ function readableNoneLeft(report: NoneLeftReport): string {
   ].join("\n");
 }
 
+const readableVerify = ({ items }: VerifyReport) =>
+  items
+    .flatMap(({ name, answer, facts, wrong }) => [
+      `${answer.toUpperCase()}: ${name}`,
+      ...facts.map((line) => `    ${line}`),
+      ...wrong.map((line) => `  ! ${line}`),
+    ])
+    .join("\n");
+
 export async function main(
   argv: readonly string[],
   env: Readonly<Record<string, string | undefined>>,
@@ -173,6 +190,29 @@ export async function main(
       });
       print(readableNoneLeft(found));
       return found.left.length ? finish("OLD IDS LEFT", 1, found) : finish("NONE LEFT", 0, found);
+    }
+    if (stage === "verify") {
+      const folder = path.join(out, "private");
+      const add = (name: string, text: string) => {
+        fs.mkdirSync(folder, { recursive: true });
+        fs.appendFileSync(path.join(folder, name), `${text}\n`);
+      };
+      const report = await verify({
+        stageUri: env.IMPORT_STAGE_MONGO_URI,
+        targetUrl: env.IMPORT_TARGET_POSTGRES_URL,
+        targetName: read.target,
+        credentialsKey: env.SMS_CREDENTIALS_KEY,
+        rulesFile: read.rules,
+        knownFields: read.knownFields,
+        knownMissing: read.knownMissing,
+        expectFile: read.expect,
+        progress,
+        note: (name, line) => add(name, JSON.stringify(line)),
+        fault: (name, error) =>
+          add("fault.txt", `${name}\n${error instanceof Error ? error.stack : String(error)}`),
+      });
+      print(readableVerify(report));
+      return finish(...verdictOf(report), report);
     }
     const report = await load({
       stageUri: env.IMPORT_STAGE_MONGO_URI,

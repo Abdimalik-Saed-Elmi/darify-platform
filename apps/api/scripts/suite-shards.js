@@ -89,6 +89,8 @@ const OWN_SHARD = [
   "src/architecture/detached-promises.test.ts",
   // Phase 5: the data import end to end, several minutes on two real databases.
   "scripts/import/load.postgres.test.ts",
+  // And its verification: one import, then some twenty planted faults, each verified.
+  "scripts/import/verify.postgres.test.ts",
 ];
 
 function flag(name, dflt) {
@@ -170,6 +172,8 @@ const POSTGRES_SUITES = {
   // Phase 5: the data import, end to end. It makes and drops its own databases (p202_import_*) beside this one, and
   // reads TIER2_INDEX_TEST_URL for its MongoDB.
   "scripts/import/load.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The verification of that import (p202_verify_*), with the same two variables.
+  "scripts/import/verify.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/books/ledger-totals.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #146: the unit-type rulings on real rows. The same scratch database as ticket 94 (CI's gate job sets the
   // variable); the file makes and drops its own schema in it.

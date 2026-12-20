@@ -11,7 +11,8 @@ import { hexOf, oldIdOf, convert, idsToLookUp, NotCovered } from "./rows";
 import type { Column, Kept, Known, Refusal, RowPlan, SourceRow } from "./rows";
 import { newId } from "./ids";
 import { readRules, type Rules } from "./rules";
-import { Stage } from "./stage";
+import type { PlanInput } from "../counts/plan";
+import { Stage, type Marker } from "./stage";
 import { insertRows, keptRows, noteIds, noteKept, noteRefusals, refusals, Target } from "./target";
 import type { Sql } from "./target";
 
@@ -62,6 +63,32 @@ function addsUp(what: string, read: number, landed: number, refused: number): vo
     throw new DoesNotAddUp(`${what}: ${read} read is not ${landed} landed and ${refused} refused`);
 }
 
+/** What an import was made from: one hash, so it says that something differs and not what. */
+export function identityOf(
+  marker: Marker,
+  hashes: string,
+  input: PlanInput,
+  rules: Rules,
+  knownFields: readonly string[],
+  knownMissing: readonly string[],
+): string {
+  const run = [VERSION, marker.runId, hashes, input.declaration, rules.list];
+  return createHash("sha256")
+    .update(JSON.stringify([...run, [...knownFields].sort(), [...knownMissing].sort()]))
+    .digest("hex");
+}
+
+/** The prepared copy, and proof that nothing changed it since. */
+export async function preparedCopy(stage: Stage): Promise<{ marker: Marker; hashes: string }> {
+  const marker = await stage.marker();
+  if (marker?.status !== "prepared")
+    throw new CannotStart("the staging copy has not been through the prepare stage");
+  const hashes = JSON.stringify(Object.entries(await stage.hashes()).sort());
+  if (hashes !== JSON.stringify(Object.entries(marker.prepared!).sort()))
+    throw new CannotStart("the staging copy has changed since it was prepared");
+  return { marker, hashes };
+}
+
 export async function load(options: LoadOptions): Promise<LoadReport> {
   const started = Date.now();
   const ready = settled();
@@ -74,20 +101,12 @@ export async function load(options: LoadOptions): Promise<LoadReport> {
   const stage = await Stage.open(options.stageUri);
   let target: Target | undefined;
   try {
-    const marker = await stage.marker();
-    if (marker?.status !== "prepared")
-      throw new CannotStart("the staging copy has not been through the prepare stage");
-    const hashes = JSON.stringify(Object.entries(await stage.hashes()).sort());
-    if (hashes !== JSON.stringify(Object.entries(marker.prepared!).sort()))
-      throw new CannotStart("the staging copy has changed since it was prepared");
+    const { marker, hashes } = await preparedCopy(stage);
     await checkSource(stage, input, knownFields, knownMissing);
 
     target = await Target.open(options.targetUrl, options.targetName);
     await target.checkGuards(input.postgres, input.ddl);
-    const run = [VERSION, marker.runId, hashes, input.declaration, rules.list];
-    const identity = createHash("sha256")
-      .update(JSON.stringify([...run, [...knownFields].sort(), [...knownMissing].sort()]))
-      .digest("hex");
+    const identity = identityOf(marker, hashes, input, rules, knownFields, knownMissing);
     const state = await target.begin(identity, [...tables.values()]);
     const loader = new Loader(stage, target, ready, rules, options);
     if (state !== "finished") await loader.run();

@@ -192,6 +192,12 @@
       "match": "regexp_matches(lower(v.value), '[0-9a-f]{24,}', 'g') AS m",
       "class": "mongo-driver-tool",
       "reason": "Not a validator: after the data import PostgreSQL itself is asked for any old ObjectId still held in a text, a list or JSON. It looks for the old form on purpose; the new ids are never matched."
+    },
+    {
+      "file": "apps/api/scripts/import/verify/numbers.ts",
+      "match": "/^[0-9a-z]{24,}$/.test(key)",
+      "class": "mongo-driver-tool",
+      "reason": "Not a validator: the verification of the data import compares the numbers inside a JSON value on both sides, and a key that is an id, old or new, is different there on purpose. It only names the place of a number."
     }
   ]
 }
