@@ -193,7 +193,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
 
     const owner = await loadOwnerOrRespond(ownerId, companyId, res);
     if (!owner) return;
-    if (await denyIfManagerOwnerDenied(req, res, companyId, ownerId)) return;
+    if (await denyIfManagerOwnerDenied(req, res, companyId, ownerId, { orNew: true })) return;
 
     const parsed = ownerLedgerQuerySchema.safeParse(req.query);
     if (!parsed.success) {

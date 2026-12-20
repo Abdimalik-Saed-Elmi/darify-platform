@@ -27,6 +27,7 @@ vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice
 import { Prisma } from "@prisma/client";
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { autoGenerateInvoices } from "@/controller/admin/financial/InvoiceController";
+import { getOwnerInvoiceDraft } from "@/controller/admin/financial/OwnerInvoiceController";
 import { cancelPayment, createBulkPayments, getPaymentById } from "@/controller/admin/financial/PaymentController";
 import { deleteOwner, getOwnerById, updateOwner } from "@/controller/admin/owner/OwnerController";
 import { getOwnerSummary } from "@/controller/admin/owner/OwnerProfileController";
@@ -147,7 +148,7 @@ beforeEach(() => {
   own(1, NIMCO, dayax.unit);
   own(2, NIMCO, waberi.unit);
   own(3, FADUMO, waberi.unit);
-  own(4, FORMER, dayax.unit, { isActive: false, endDate: D("2024-12-31") });
+  own(4, FORMER, dayax.unit, { isActive: false, startDate: D("2023-01-01"), endDate: D("2023-12-31") });
   const entry = (n: number, ownerId: string, unitId: string | null, type: string, amount: number, runningBalance: number) =>
     db.seed("ownerLedgerTransaction", { id: hex(0xf00 + n), companyId: C, ownerId, unitId, type, amount, runningBalance, note: null, feeName: null, recordedById: null, isDeleted: false, createdAt: D(`2025-05-0${n}`) });
   entry(1, NIMCO, dayax.unit, "RENT_INCOME", 300, 300);
@@ -249,6 +250,32 @@ describe("an Owner's page and its edit form", () => {
   });
 });
 
+describe("the draft of an Owner Invoice, which holds the Owner's balance", () => {
+  const draft = (who: Who, ownerId: string, month: string) => call(getOwnerInvoiceDraft, who, { query: { ownerId, month } });
+  it.each([
+    ["khadar", "has nothing in his Building", NIMCO, "1990-01"],
+    ["hassan", "owns in another Building", FADUMO, "1990-01"],
+    ["hassan", "no longer owns in his Building", FORMER, "2025-06"],
+  ] as const)("%s: 403 for an Owner who %s, for a month in which the Owner held no Unit", async (who, _n, ownerId, month) => {
+    expect(await draft(who, ownerId, month)).toEqual({ status: 403, body: BUILDING_REFUSAL });
+  });
+  it("a month in which the Owner also held a Unit elsewhere is refused, as before", async () => {
+    expect((await draft("hassan", NIMCO, "2025-06")).status).toBe(403);
+  });
+  it.each([
+    ["hassan", NIMCO, "1990-01", 0],
+    ["hassan", LANDLESS, "2025-06", 0],
+    ["hassan", FORMER, "2023-06", 1], // Units of his Building that month: he may still bill her for it
+    ["idil", NIMCO, "2025-06", 2],
+    ["admin", FADUMO, "1990-01", 0],
+    ["admin", NIMCO, "2025-06", 2],
+  ] as const)("%s: served for %s, %s, with %i lines", async (who, ownerId, month, lines) => {
+    const out = await draft(who, ownerId, month);
+    expect(out.status, JSON.stringify(out.body)).toBe(200);
+    expect(out.body.data.lines.length).toBe(lines);
+  });
+});
+
 describe("the Owner Ledger a manager is shown", () => {
   const ledger = (who: Who, ownerId: string, query: Record<string, string> = {}) => call(getOwnerLedger, who, { params: { ownerId }, query });
   const ids = (out: Answer) => out.body.data.transactions.map((t: { id: string }) => t.id);
@@ -257,11 +284,16 @@ describe("the Owner Ledger a manager is shown", () => {
     ["khadar", "has nothing in his Building", NIMCO],
     ["hassan", "owns in another Building", FADUMO],
     ["hassan", "no longer owns in his Building", FORMER],
-    ["hassan", "owns nothing", LANDLESS],
   ] as const)("%s: 403 for an Owner who %s", async (who, _n, ownerId) => {
     const before = everyRow();
     expect(await ledger(who, ownerId)).toEqual({ status: 403, body: BUILDING_REFUSAL });
     expect(everyRow()).toBe(before);
+  });
+
+  it("a new Owner, with no Unit and no entry, has an empty ledger", async () => {
+    const out = await ledger("hassan", LANDLESS);
+    expect(out.status, JSON.stringify(out.body)).toBe(200);
+    expect([ids(out), out.body.data.balance]).toEqual([[], 0]);
   });
 
   it.each(["hassan", "admin"] as const)("%s: another Company's Owner is a 404", async (who) => {
