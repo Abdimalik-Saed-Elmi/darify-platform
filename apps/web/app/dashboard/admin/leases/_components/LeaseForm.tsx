@@ -35,6 +35,7 @@ import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
 import { invalidateLeaseRelatedCaches } from "@/lib/admin-query-invalidation";
 import { formatLeaseLabelFromLease } from "@/lib/lease-display";
+import { apiFieldErrors, leaseContractValue, leaseDiscountProblem } from "@/lib/lease-discount";
 import { tenantDisplayEmail, tenantDisplayName, tenantDisplayPhone } from "@/lib/tenant-display";
 import { cn } from "@/lib/utils";
 
@@ -466,15 +467,13 @@ export function LeaseForm(props: Props) {
   const subtotal = rentNum * monthsNum;
   const discountNum = Number(discountAmount) || 0;
 
-  const discountValue = useMemo(() => {
-    if (discountType === "PERCENTAGE") {
-      return subtotal * (discountNum / 100);
-    }
-    if (discountType === "FIXED") return discountNum;
-    return 0;
-  }, [discountType, discountNum, subtotal]);
-
-  const grandTotal = Math.max(0, subtotal - discountValue + depositNum);
+  const grandTotal = leaseContractValue({
+    rentAmount: rentNum,
+    months: monthsNum,
+    discountType,
+    discountAmount: discountNum,
+    securityDeposit: depositNum,
+  });
   const durationLabel = calcLeaseDurationMonths(startDate, endDate || null);
 
   const backHref = isEdit
@@ -503,6 +502,8 @@ export function LeaseForm(props: Props) {
       next.occupancyType = "Select occupancy type";
     }
     if (!startDate) next.startDate = "Start date is required";
+    const discountProblem = leaseDiscountProblem(discountType, discountAmount);
+    if (discountProblem) next.discountAmount = discountProblem;
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -522,7 +523,8 @@ export function LeaseForm(props: Props) {
         autoRenew,
         leasePeriodMonths: Number(leasePeriodMonths) || null,
         numberOfMonths: monthsNum,
-        discountType: discountType === "NONE" ? undefined : discountType,
+        // NONE is sent: left out, an edit would keep the old discount.
+        discountType,
         discountAmount: discountType === "NONE" ? undefined : discountNum,
         termsAndConditions: termsAndConditions.trim() || undefined,
         additionalNotes: additionalNotes.trim() || undefined,
@@ -554,6 +556,7 @@ export function LeaseForm(props: Props) {
           body: JSON.stringify({ ...shared, status, ...occupancyPayload }),
         });
         if (!res.success) {
+          setErrors(apiFieldErrors(res.error));
           throw new Error(formatApiError(res.error) || "Failed to update lease");
         }
         savedLeaseId = leaseId;
@@ -585,6 +588,7 @@ export function LeaseForm(props: Props) {
           },
         );
         if (!res.success || !res.data?.id) {
+          setErrors(apiFieldErrors(res.error));
           throw new Error(formatApiError(res.error) || "Failed to create lease");
         }
         savedLeaseId = res.data.id;
@@ -1079,7 +1083,7 @@ export function LeaseForm(props: Props) {
             </Field>
             <Field label="Discount Type">
               <Select value={discountType} onValueChange={setDiscountType}>
-                <SelectTrigger className={baseInput}>
+                <SelectTrigger className={cn(baseInput, errors.discountType && "border-red-300")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1090,16 +1094,19 @@ export function LeaseForm(props: Props) {
                   ))}
                 </SelectContent>
               </Select>
+              {errors.discountType && <p className="text-xs text-red-600">{errors.discountType}</p>}
             </Field>
             {discountType !== "NONE" && (
               <Field label={discountType === "PERCENTAGE" ? "Discount %" : "Discount Amount"}>
                 <Input
                   type="number"
                   min={0}
+                  max={discountType === "PERCENTAGE" ? 100 : undefined}
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(e.target.value)}
-                  className={baseInput}
+                  className={cn(baseInput, errors.discountAmount && "border-red-300")}
                 />
+                {errors.discountAmount && <p className="text-xs text-red-600">{errors.discountAmount}</p>}
               </Field>
             )}
           </div>

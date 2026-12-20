@@ -34,6 +34,7 @@ import type { CompanyDocumentItem } from "@/app/dashboard/global/(pages)/compani
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatLeaseLabel } from "@/lib/lease-display";
+import { leaseContractValue } from "@/lib/lease-discount";
 import {
   tenantDisplayEmail,
   tenantDisplayName,
@@ -241,10 +242,7 @@ export function LeaseDetailView({ data }: Props) {
     .reduce((s, p) => s + p.amount, 0);
 
   const months = lease.numberOfMonths ?? lease.leasePeriodMonths ?? monthsBetweenFallback(lease.startDate, lease.endDate);
-  const totalValue =
-    lease.rentAmount * months -
-    (lease.discountAmount ?? 0) +
-    (lease.securityDeposit ?? 0);
+  const totalValue = leaseContractValue({ ...lease, months });
   const billingMonths = resolveBillingPeriodMonths(
     lease.billingPeriodMonths,
     lease.paymentFrequency,
