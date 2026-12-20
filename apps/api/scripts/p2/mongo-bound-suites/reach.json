@@ -39,17 +39,17 @@
     }
   },
   "totals": {
-    "entries": 115,
-    "vitest": 57,
+    "entries": 116,
+    "vitest": 58,
     "harness": 54,
     "outsideApi": 4,
     "direct": 15,
-    "mount": 73,
+    "mount": 74,
     "http": 26,
     "path": 1,
     "mountNamingModuleRoutes": 51,
-    "mountNamingNoModuleRoute": 22,
-    "walksRoutes": 41,
+    "mountNamingNoModuleRoute": 23,
+    "walksRoutes": 42,
     "mountNamingNoneAndWalkingNone": 11,
     "namingOnlySegments": 20,
     "ownModuleLane": 22,
@@ -3276,6 +3276,23 @@
     },
     {
       "file": "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
