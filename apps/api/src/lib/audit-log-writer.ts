@@ -6,6 +6,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { redactSecrets } from "@/lib/audit-redaction";
 
 /**
  * The client the row is written through: the process's client by default, or a transaction's, so a caller can put
@@ -40,8 +41,8 @@ export const createAuditLog = async (data: {
         action: data.action,
         entityType: data.entityType,
         entityId: data.entityId,
-        oldData: data.oldData,
-        newData: data.newData,
+        oldData: redactSecrets(data.oldData),
+        newData: redactSecrets(data.newData),
         description: data.description,
         ipAddress: data.ipAddress,
         userAgent: data.userAgent,
@@ -51,7 +52,7 @@ export const createAuditLog = async (data: {
         userRole: data.userRole,
         companyId: data.companyId,
         companyName: data.companyName,
-        metadata: data.metadata,
+        metadata: redactSecrets(data.metadata),
       },
     });
 

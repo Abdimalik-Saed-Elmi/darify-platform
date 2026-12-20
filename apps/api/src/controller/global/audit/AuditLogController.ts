@@ -1,5 +1,6 @@
 import { Request as ExpressRequest, Response } from "express";
 import prisma from "@/lib/prisma";
+import { auditRowForResponse } from "@/lib/audit-redaction";
 import { z } from "zod";
 
 // Define custom interface for authenticated requests
@@ -126,7 +127,7 @@ export const getAllAuditLogs = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: auditLogs,
+      data: auditLogs.map(auditRowForResponse),
       pagination: {
         page,
         limit,
@@ -171,7 +172,7 @@ export const getAuditLogById = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: auditLog,
+      data: auditRowForResponse(auditLog),
     });
   } catch (error) {
     console.error("Error fetching audit log by ID:", error);
@@ -210,7 +211,7 @@ export const getAuditLogsByEntity = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: auditLogs,
+      data: auditLogs.map(auditRowForResponse),
       pagination: {
         page: Number(page),
         limit: Number(limit),
@@ -254,7 +255,7 @@ export const getAuditLogsByUser = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: auditLogs,
+      data: auditLogs.map(auditRowForResponse),
       pagination: {
         page: Number(page),
         limit: Number(limit),
@@ -437,7 +438,7 @@ export const deleteAuditLog = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: auditLog,
+      data: auditRowForResponse(auditLog),
       message: "Audit log deleted successfully",
     });
   } catch (error) {
