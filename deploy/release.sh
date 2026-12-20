@@ -8,7 +8,7 @@
 # answer. Until the switch the running version is untouched. See deploy/README.md.
 source "$(dirname "$(readlink -f "$0")")/common.sh"
 
-SOURCE="$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)"
+SOURCE="$(git -C "$HERE" rev-parse --show-toplevel)"
 [ $# = 1 ] || stop "say which version: deploy/release.sh <commit, tag or branch>"
 
 for program in git node pnpm curl tar pg_dump pg_restore sudo systemctl; do

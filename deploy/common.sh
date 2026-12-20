@@ -1,6 +1,7 @@
 # Sourced by release.sh and rollback.sh. Where things are, and the few steps both take.
 set -euo pipefail
 
+HERE="$(dirname "$(readlink -f "$0")")"
 SUKAAN_HOME="${SUKAAN_HOME:-/opt/sukaan}"
 SUKAAN_ETC="${SUKAAN_ETC:-/etc/sukaan}"
 API_ENV="$SUKAAN_ETC/api.env"
@@ -23,6 +24,8 @@ setting() { env -i "$(command -v node)" --env-file="$1" -p "process.env['$2'] ??
 
 # A command of a release's API, with the API's settings.
 api() { local release="$1"; shift; (cd "$release/apps/api" && node --env-file="$API_ENV" "$@"); }
+
+cd "$SUKAAN_HOME" # pnpm reads the folder it is started in, which may be one this user cannot open
 
 point() { ln -sfn "$2" "$1.new" && mv -T "$1.new" "$1"; }
 
