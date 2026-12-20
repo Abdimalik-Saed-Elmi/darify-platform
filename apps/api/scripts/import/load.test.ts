@@ -146,6 +146,22 @@ describe("one row", () => {
     });
   });
 
+  it("carries what names no row here, and lists it when it is written like an id", () => {
+    const when = { timestamp: new Date(0), createdAt: new Date(0), updatedAt: new Date(0) };
+    const line = (entityType: string, entityId: string) =>
+      convert(
+        plans.get("AuditLog")!,
+        { ...when, _id: new ObjectId(A), entityType, entityId, action: "CREATE", isDeleted: false },
+        known({}),
+        new Rules(),
+      );
+    expect(line("SYSTEM_FEE", C)).toMatchObject({
+      row: { entity_id: C },
+      kept: [{ column: "entityId", kind: "no-row-kind" }],
+    });
+    expect(line("PROCESS", "A_WORD")).toMatchObject({ row: { entity_id: "A_WORD" }, kept: [] });
+  });
+
   it("stops on a kind that nobody declared", () => {
     expect(() => one({ sourceType: "PLANTED", sourceId: id(C, "sourceId") })).toThrow(NotCovered);
   });

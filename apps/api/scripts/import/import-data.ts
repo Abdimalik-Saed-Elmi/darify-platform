@@ -111,13 +111,16 @@ function readable(report: LoadReport): string {
 function readableNoneLeft(report: NoneLeftReport): string {
   const lines = (list: readonly Found[]) =>
     list.length
-      ? list.map((f) => `  ${f.table}.${f.column}: ${f.ids} in ${f.rows} rows`)
+      ? list.map(({ table, column, ids, rows, kinds }) => {
+          const named = Object.entries(kinds ?? {}).map(([kind, n]) => `${kind} ${n}`);
+          return `  ${table}.${column}: ${ids} in ${rows} rows${named.length ? ` (${named.join(", ")})` : ""}`;
+        })
       : ["  none"];
   return [
     `${report.columns} columns of ${report.tables} tables searched for ${report.oldIds} old ids, in ${report.seconds} seconds`,
     "OLD IDS LEFT",
     ...lines(report.left),
-    "CARRIED ON PURPOSE: the id of a message whose kind is not declared, listed by the load",
+    "CARRIED ON PURPOSE: under a kind that is not declared, or that names no row here; listed by the load",
     ...lines(report.carried),
     "INSIDE TEXT, the old id of a record deleted for good, which history still names",
     ...lines(report.deleted),
@@ -170,6 +173,7 @@ export async function main(
       const found = await noneLeft({
         targetUrl: env.IMPORT_TARGET_POSTGRES_URL,
         targetName: read.target,
+        progress,
       });
       print(readableNoneLeft(found));
       return found.left.length ? finish("OLD IDS LEFT", 1, found) : finish("NONE LEFT", 0, found);
