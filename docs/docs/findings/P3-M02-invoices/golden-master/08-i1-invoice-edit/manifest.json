@@ -1,0 +1,44 @@
+{
+  "register": {},
+  "files": [
+    {
+      "file": "08-i1-invoice-edit/transcript.json",
+      "endpoint": "PUT /financial/invoices/:invoiceId; POST /financial/payments",
+      "screen": "Invoices: edit an Invoice; Payments: record a Payment",
+      "register": {
+        "idLabels": 12,
+        "unknownIds": [],
+        "auditStamps": 5,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "08-i1-invoice-edit/invoice.json",
+      "endpoint": "GET /financial/invoices/:invoiceId",
+      "screen": "Invoice detail drawer",
+      "register": {
+        "idLabels": 11,
+        "unknownIds": [],
+        "auditStamps": 4,
+        "rawStamps": 0,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    },
+    {
+      "file": "08-i1-invoice-edit/books-after.json",
+      "endpoint": "GET /accounting/trial-balance?asOf=2025-03-31; journal lines; GET /financial/accounts(/:accountId)",
+      "screen": "Accounting: trial balance; Cash & Bank",
+      "register": {
+        "idLabels": 600,
+        "unknownIds": [],
+        "auditStamps": 192,
+        "rawStamps": 3,
+        "sorts": [],
+        "providerRefs": 0
+      }
+    }
+  ]
+}

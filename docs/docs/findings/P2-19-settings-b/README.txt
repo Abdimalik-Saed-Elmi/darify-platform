@@ -57,3 +57,9 @@ HANDOVER RECORDING: apps/api/src/gateway/company-settings-b-handover.test.ts, re
   src/gateway/__recordings__/company-settings-b.json, written at the pin with P2_RECORD_SETTINGS_B=1
   (handover-record-at-pin.vitest.json). A first recording held this machine's path inside an error's stack frame; the injected
   fault has a fixed stack now, and the recording was made again at the pin.
+
+RUN OF RECORD, 20 Dec 2026: pin 4a7e8850 (Express, MongoDB) against head 018cadd0 (NestJS, PostgreSQL). Sixteen routes, 376 scenarios,
+  ALL PASS, every report with exit code 0 and both trees clean. One run per lane, the rule for non-money slices since 18 Dec.
+  reports/half-a and reports/half-b: eight routes each, run as two processes on their own MongoDB ports and PostgreSQL databases. Per half:
+  trees.txt (both SHAs), verdicts.json, as-run.log; per route run1/report-run1.json.
+  The pin is tagged p2-pin/settings-b/2026-12-20.

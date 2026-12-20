@@ -40,7 +40,10 @@ vi.mock("@/services/books/cash-and-bank-transaction", () => ({
 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { cancelInvoice } from "./InvoiceController";
+import { InvoicesController } from "./presentation/invoices.controller";
+import { ServiceInvoiceRegister } from "./infrastructure/service.invoice-register";
+
+const cancelInvoice = (req: Request, res: Response) => new InvoicesController(new ServiceInvoiceRegister()).cancelInvoice(req, res);
 
 const C = "c1";
 

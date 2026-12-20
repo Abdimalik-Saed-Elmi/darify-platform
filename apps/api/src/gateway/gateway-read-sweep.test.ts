@@ -214,6 +214,14 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/admin/financial/accounts",
       "/api/v1/admin/financial/accounts/:accountId",
       "/api/v1/admin/financial/bank-deposits",
+      // #222: the five invoice reads on both mounts. The list, one Invoice and the KPIs are read-backs of the write
+      // comparator's M02 scenarios (scenarios-{admin,manager}-financial-invoices-*.json); the golden master reads the list,
+      // every Invoice and the bulk preview (stage 01).
+      "/api/v1/admin/financial/invoices",
+      "/api/v1/admin/financial/invoices/:invoiceId",
+      "/api/v1/admin/financial/invoices/:invoiceId/reminder-context",
+      "/api/v1/admin/financial/invoices/bulk-generate/preview",
+      "/api/v1/admin/financial/invoices/kpis",
       "/api/v1/admin/financial/payment-methods",
       // #214: the four HRM people reads - the designations and staff lists and one of each (hr-people-handover.test.ts).
       "/api/v1/admin/hrm/designations",
@@ -280,6 +288,11 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
       "/api/v1/manager/financial/accounts",
       "/api/v1/manager/financial/accounts/:accountId",
       "/api/v1/manager/financial/bank-deposits",
+      "/api/v1/manager/financial/invoices",
+      "/api/v1/manager/financial/invoices/:invoiceId",
+      "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "/api/v1/manager/financial/invoices/bulk-generate/preview",
+      "/api/v1/manager/financial/invoices/kpis",
       "/api/v1/manager/financial/payment-methods",
       "/api/v1/manager/inventory/categories",
       "/api/v1/manager/inventory/categories/:categoryId",
@@ -331,8 +344,9 @@ describe("P2-03 gateway shell: every read route answers byte-identically through
     // business-door periods reads; #163: and the twelve maintenance-request reads; #153: and the two global/selling reads;
     // #189: and the ten reference-list reads; #194: and the five sales title-chain and inventory-item reads; #203: and the
     // six tenant reads; #204: and the six platform-catalogue reads; #205: and the eight Cash & Bank reads; #214: and the
-    // four HRM people reads; #221: and the five company-settings reads; #233: and eleven more, seven of them the utility portal's.
-    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4 - 5 - 11);
+    // four HRM people reads; #221: and the five company-settings reads; #222: and the ten invoice reads;
+    // #233: and eleven more settings reads, seven of them the utility portal's.
+    expect(gets.length).toBeGreaterThanOrEqual(452 - 4 - 2 - 4 - 10 - 3 - 12 - 2 - 10 - 5 - 6 - 6 - 8 - 4 - 5 - 10 - 11);
     expect(differ, differ.join("\n")).toEqual([]);
   }, 900_000);
 });

@@ -257,6 +257,17 @@ const HANDED_OVER_TO_NEST = [
   "GET /financial/bank-deposits",
   "POST /financial/bank-deposits",
   "DELETE /financial/bank-deposits/:depositId",
+  /* #222: pm's invoice reads, send-reminder, cancel and DELETE left too (src/areas/pm/invoices). Judged pin against head
+     by the write comparator's M02 scenarios and by the golden master (stage 01, the M9 probe). The other four invoice
+     writes stay. */
+  "GET /financial/invoices/kpis",
+  "GET /financial/invoices",
+  "GET /financial/invoices/bulk-generate/preview",
+  "GET /financial/invoices/:invoiceId",
+  "DELETE /financial/invoices/:invoiceId",
+  "GET /financial/invoices/:invoiceId/reminder-context",
+  "POST /financial/invoices/:invoiceId/send-reminder",
+  "POST /financial/invoices/:invoiceId/cancel",
   /* #203: pm's tenants left too - every route of /tenants and /tenants/:tenantId/documents (tenants-handover.test.ts).
      Their neighbour /tenants/:tenantId/leases stays (money). */
   ...(["GET", "POST"] as const).map((v) => `${v} ${relative(TENANTS_ROUTES.admin)}`),
@@ -409,7 +420,7 @@ afterAll(() => {
  * not guessing on your behalf" - the honest move is to send it, NOT to re-record the route's answer
  * as the new refusal. Re-recording would quietly throw away the pin on the successful cancel's whole
  * body, which is the only place that shape is frozen. The refusal itself is pinned by its own five
- * cases in src/controller/admin/financial/invoice-cancel-reason.test.ts.
+ * cases in src/areas/pm/invoices/invoice-cancel-reason.test.ts.
  */
 const BODY_FOR: Record<string, string> = {
   "POST /financial/invoices/:invoiceId/cancel": JSON.stringify({ reason: "Characterisation sweep" }),
