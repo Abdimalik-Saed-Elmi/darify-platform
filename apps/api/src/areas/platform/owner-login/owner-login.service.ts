@@ -99,7 +99,8 @@ export async function giveOwnerLogin(db: Db, input: GiveOwnerLoginInput) {
     throw new OwnerLoginRuleError("PERSON_HAS_LOGIN", `${name} already has a login, so a second one cannot be given yet.`, 409, { role: held.role });
   }
 
-  const email = input.email.trim();
+  // As sign-in looks it up.
+  const email = input.email.trim().toLowerCase();
   const taken = await db.user.findUnique({ where: { email }, select: { id: true } });
   if (taken) throw new OwnerLoginRuleError("EMAIL_TAKEN", "Email already registered");
 

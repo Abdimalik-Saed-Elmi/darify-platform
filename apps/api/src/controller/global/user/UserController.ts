@@ -19,7 +19,8 @@ interface Request extends ExpressRequest {
 
 // User validation schema
 export const userSchema = z.object({
-  email: z.string().email(),
+  // A login's address is stored as sign-in looks it up: lower case, no outer spaces.
+  email: z.string().email().toLowerCase(),
   password: z.string().min(8),
   name: z.string().min(2),
   role: z.nativeEnum(UserRole),

@@ -359,7 +359,9 @@ export const createCompanyUser = async (req: Request, res: Response) => {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
 
-    const { name, email, password, role, phone, assignments, tenantId } = req.body;
+    const { name, password, role, phone, assignments, tenantId } = req.body;
+    // A login's address is stored as sign-in looks it up: lower case, no outer spaces.
+    const email = String(req.body.email ?? "").trim().toLowerCase();
 
     if (!name || !email || !password || !role) {
       return res.status(400).json({
@@ -428,7 +430,7 @@ export const createCompanyUser = async (req: Request, res: Response) => {
     if (rejectAssignmentsOutsideScope(req, res, assignmentIds)) return;
 
     const existingUser = await prisma.user.findUnique({
-      where: { email: String(email).toLowerCase() },
+      where: { email },
     });
 
     if (existingUser) {
@@ -468,7 +470,7 @@ export const createCompanyUser = async (req: Request, res: Response) => {
       const user = await tx.user.create({
         data: {
           name: String(name),
-          email: String(email).toLowerCase(),
+          email,
           password: hashedPassword,
           role: userRole,
           phone: phone ? String(phone) : null,

@@ -190,6 +190,10 @@ function fault(rows: Rows, count: Count, job: Job): Document[] {
       const again = Object.fromEntries(key.map((k) => [k, first[k]]));
       return [first, plant(rows, model, { ...again, ...alive })];
     }
+    case "loginCase":
+      return [one(`${SECRET}@x.test`), one(" outer.space@x.test ")];
+    case "loginTwins":
+      return [one("twin@x.test"), one("Twin@x.test")];
     case "owners": {
       const unitId = plant(rows, "Unit")._id;
       return [1, 2].map(() => plant(rows, "Ownership", { unitId, isActive: true }));
@@ -240,6 +244,8 @@ const ALSO_FOUND: Record<string, number> = {
   "rule:Lease.discountAmount": 3,
   "rule:PromoCode.discountValue": 5,
   "rule:UnitFeeSettings.serviceFeeValue": 5,
+  // Two of its own, the twin in capitals, and the planted texts with a NUL character and too long.
+  "loginCase:User.email": 5,
   // A wrong type in a column that must be empty is also a value in it.
   "unexpected:Notification.relatedEntityId": 2,
   "unexpected:NotificationDelivery.notificationId": 2,
