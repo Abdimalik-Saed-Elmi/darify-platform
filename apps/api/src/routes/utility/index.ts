@@ -5,14 +5,10 @@ import { checkRole } from "@/middlewares/roles";
 import { UserRole } from "@prisma/client";
 import {
   getUtilityDashboard,
-  getUtilitySettings,
-  updateUtilitySettings,
   listPropertyBuildings,
   listOccupiedUnitsForBilling,
   getUnitBillingContext,
   getUnitPendingBills,
-  listMyUtilityCompanies,
-  setMyActiveUtilityCompany,
 } from "@/controller/utility/UtilityPortalController";
 import {
   listUtilityBills,
@@ -33,8 +29,6 @@ import {
   getUnitStatementReminderContextHandler,
   sendUnitPendingStatementHandler,
 } from "@/controller/utility/UnitStatementReminderController";
-import settingsIntegrationRoutes from "./settings-integration.Routes";
-import pdfRoutes from "./pdf.Routes";
 
 const router = Router();
 
@@ -42,14 +36,9 @@ router.use(authenticate);
 router.use(requireWritableCompany);
 router.use(checkRole([UserRole.UTILITY_ADMIN]));
 
-router.get("/my-companies", listMyUtilityCompanies);
-router.put("/active-company", setMyActiveUtilityCompany);
-
+// /my-companies, /active-company and every /settings route: #233 (P2-19) - on NestJS (src/areas/utility/portal-settings, bound
+// by src/routes/nest/binders/portal-settings.ts behind these same three guards).
 router.get("/dashboard", getUtilityDashboard);
-router.get("/settings", getUtilitySettings);
-router.put("/settings", updateUtilitySettings);
-router.use("/settings", settingsIntegrationRoutes);
-router.use("/settings/pdf", pdfRoutes);
 
 router.get("/property/buildings", listPropertyBuildings);
 router.get("/occupied-units", listOccupiedUnitsForBilling);

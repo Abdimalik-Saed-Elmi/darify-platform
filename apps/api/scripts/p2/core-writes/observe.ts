@@ -35,6 +35,11 @@ import { Prisma } from "@prisma/client";
 import { buildApp, walkModule } from "./module";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { maskSecrets } = require("../fake-providers/fake-providers.cjs") as { maskSecrets: (v: unknown) => unknown };
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { PORTAL, seedUtilityPortal } = require("../utility-portal-seed.cjs") as {
+  PORTAL: Record<"ext" | "bare" | "own" | "plain", { company: ObjectId; user: ObjectId }>;
+  seedUtilityPortal: (db: Db) => Promise<Record<string, number>>;
+};
 
 const WORK_URL = process.env.DATABASE_URL || "";
 const SRC_DB = process.env.P201_SRC_DB || "p201_core_writes_src";
@@ -166,7 +171,7 @@ const PNG = Buffer.from(
 type Ctx = Record<string, string>;
 type Step = {
   key: string;
-  as: "admin" | "manager" | "global";
+  as: "admin" | "manager" | "global" | "utility" | "utilityWaste";
   url: (c: Ctx) => string;
   body?: (c: Ctx) => unknown;
   upload?: boolean;
@@ -647,6 +652,41 @@ const INVOICE_STEPS: Step[] = (["admin", "manager"] as const).flatMap((as): Step
       expectRefusal: "deleteInvoice never deletes: 409 INVOICE_DELETE_NOT_ALLOWED, an Invoice is cancelled instead" },
   ];
 });
+/*
+ * #233 (P2-19): COMPANY SETTINGS B AND THE UTILITY PORTAL'S SETTINGS, observed in a run of their own:
+ *
+ *   P2_OBSERVE_SET=settings-b P2_FAKE_PROVIDERS=1 P2_FAKE_WHATSAPP_START=ready \
+ *   NODE_OPTIONS="--require ./scripts/p2/fake-providers/fake-providers.cjs" bash .../observe.sh <scratch-dir>
+ *
+ * Four writes on the admin mount and twelve on the utility portal. The fixture has no UTILITY_ADMIN, so the portal's
+ * service providers and users are put into the work copy first (utility-portal-seed.cjs). The steps act as the outside
+ * provider with no settings row, so each save is seen making one; the three "use the Company's settings" saves, which
+ * REMOVE a row, and the reads that write are the controls. Secrets are masked before they are recorded.
+ */
+const SETTINGS_B_ROUTERS = [
+  ...["notifications", "pdf", "job-demo", "company-profile"].map((r) => `routes/admin/setting/${r}.Routes.ts#default`),
+  "routes/utility/index.ts#default", "routes/utility/settings-integration.Routes.ts#default", "routes/utility/pdf.Routes.ts#default",
+];
+const U = "/api/v1/utility";
+const asWaste = (u: string) => `${u}?utilityCompanyId=${String(PORTAL.ext.company)}`;
+const SETTINGS_B_STEPS: Step[] = [
+  { key: `PUT ${S}/notifications`, as: "admin", url: () => `${S}/notifications`, body: () => ({ maintenanceAlertsEnabled: false }) },
+  { key: `PUT ${S}/pdf`, as: "admin", url: () => `${S}/pdf`, body: () => ({ pdfSubtitle: "Observed", pdfBankDetails: "Observed bank details" }) },
+  { key: `POST ${S}/job-demo`, as: "admin", url: () => `${S}/job-demo`, body: () => ({ scheduledAt: "2030-01-01T09:00:00.000Z", message: "P2-19 observed", emailTo: "nobody@settings-b.test", whatsappTo: "+252610000233" }) },
+  { key: `POST ${S}/company-profile/logo`, as: "admin", url: () => `${S}/company-profile/logo`, upload: true },
+  { key: `PUT ${U}/settings`, as: "utilityWaste", url: () => asWaste(`${U}/settings`), body: () => ({ fixedAmount: 7.5, ratePerUnit: 9, paymentInstructions: "Observed" }) },
+  { key: `PUT ${U}/settings/email`, as: "utility", url: () => `${U}/settings/email`, body: () => ({ fromEmail: "observed@settings-b.test", fromName: "P2-19 Observed", apiKey: "re_FAKE_resend_key_not_real" }) },
+  { key: `POST ${U}/settings/email/test`, as: "utility", url: () => `${U}/settings/email/test`, body: () => ({ to: "nobody@settings-b.test", message: "observed" }) },
+  { key: `PUT ${U}/settings/sms`, as: "utility", url: () => `${U}/settings/sms`, body: () => ({ username: "p2-19-observed", apiPassword: "FAKE-sms-password-not-real", senderId: "OBSERVED" }) },
+  { key: `POST ${U}/settings/sms/test`, as: "utility", url: () => `${U}/settings/sms/test`, body: () => ({}) },
+  { key: `POST ${U}/settings/sms/send-test`, as: "utility", url: () => `${U}/settings/sms/send-test`, body: () => ({ toPhone: "+252610000233", message: "observed" }) },
+  { key: `POST ${U}/settings/whatsapp/web/connect`, as: "utility", url: () => `${U}/settings/whatsapp/web/connect` },
+  { key: `PUT ${U}/settings/whatsapp`, as: "utility", url: () => `${U}/settings/whatsapp`, body: () => ({ enabled: false }) },
+  { key: `POST ${U}/settings/whatsapp/send-test`, as: "utility", url: () => `${U}/settings/whatsapp/send-test`, body: () => ({ toPhone: "+252610000233", message: "observed" }) },
+  { key: `POST ${U}/settings/whatsapp/web/disconnect`, as: "utility", url: () => `${U}/settings/whatsapp/web/disconnect` },
+  { key: `PUT ${U}/settings/pdf`, as: "utility", url: () => `${U}/settings/pdf`, body: () => ({ pdfSubtitle: "Observed" }) },
+  { key: `PUT ${U}/active-company`, as: "utilityWaste", url: () => `${U}/active-company`, body: () => ({ utilityCompanyId: String(PORTAL.own.company) }) },
+];
 const SET = process.env.P2_OBSERVE_SET ?? "";
 const DOORS = SET === "business-doors";
 const MAINT = SET === "maintenance";
@@ -659,9 +699,10 @@ const CATALOGUE = SET === "global-catalogue";
 const STAFF = SET === "staff";
 const INVOICES = SET === "invoices";
 const SETTINGS_A = SET === "settings-a";
-const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : CASH_BANK ? CASH_BANK_STEPS : STAFF ? STAFF_STEPS : OWNERSHIP ? OWNERSHIP_STEPS : SETTINGS_A ? SETTINGS_A_STEPS : INVOICES ? INVOICE_STEPS : STEPS;
-const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : CASH_BANK ? CASH_BANK_ROUTERS : STAFF ? STAFF_ROUTERS : OWNERSHIP ? OWNERSHIP_ROUTERS : SETTINGS_A ? SETTINGS_A_ROUTERS : INVOICES ? CASH_BANK_ROUTERS : [];
-const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS, ...CASH_BANK_ROUTERS, ...STAFF_ROUTERS, ...OWNERSHIP_ROUTERS, ...SETTINGS_A_ROUTERS];
+const SETTINGS_B = SET === "settings-b";
+const RUN_STEPS = DOORS ? DOOR_STEPS : MAINT ? MAINT_STEPS : REF ? REF_STEPS : SALES_TITLE ? SALES_TITLE_STEPS : TENANTS ? TENANT_STEPS : CATALOGUE ? CATALOGUE_STEPS : CASH_BANK ? CASH_BANK_STEPS : STAFF ? STAFF_STEPS : OWNERSHIP ? OWNERSHIP_STEPS : SETTINGS_A ? SETTINGS_A_STEPS : INVOICES ? INVOICE_STEPS : SETTINGS_B ? SETTINGS_B_STEPS : STEPS;
+const SET_ROUTERS = DOORS ? DOOR_ROUTERS : MAINT ? MAINT_ROUTERS : REF ? REF_ROUTERS : SALES_TITLE ? SALES_TITLE_ROUTERS : TENANTS ? TENANT_ROUTERS : CATALOGUE ? CATALOGUE_ROUTERS : CASH_BANK ? CASH_BANK_ROUTERS : STAFF ? STAFF_ROUTERS : OWNERSHIP ? OWNERSHIP_ROUTERS : SETTINGS_A ? SETTINGS_A_ROUTERS : INVOICES ? CASH_BANK_ROUTERS : SETTINGS_B ? SETTINGS_B_ROUTERS : [];
+const OTHER_SETS_ROUTERS = [...DOOR_ROUTERS, ...MAINT_ROUTERS, ...REF_ROUTERS, ...SALES_TITLE_ROUTERS, ...TENANT_ROUTERS, ...CATALOGUE_ROUTERS, ...CASH_BANK_ROUTERS, ...STAFF_ROUTERS, ...OWNERSHIP_ROUTERS, ...SETTINGS_A_ROUTERS, ...SETTINGS_B_ROUTERS];
 
 /** #163: the money rows that point at a maintenance request, by collection (Expense and InventoryUsage by maintenanceRequestId; StockBatchDraw through its usage). */
 async function pointingAt(db: Db, requestId: string): Promise<Record<string, number>> {
@@ -708,7 +749,7 @@ async function main() {
     return jwt.sign({ id, email: u.email, role: u.role, companyId: u.companyId ? String(u.companyId) : undefined }, secret, { expiresIn: "1h" });
   };
   c.global = await idOf(db, "User", { role: "GLOBAL_ADMIN", isDeleted: false });
-  const tokens = { admin: await token(c.admin), manager: await token(c.manager), global: await token(c.global) };
+  const tokens: Record<Step["as"], string> = { admin: await token(c.admin), manager: await token(c.manager), global: await token(c.global), utility: "", utilityWaste: "" };
 
   const walk = walkModule(buildApp());
   const walked = new Set(
@@ -871,6 +912,38 @@ async function main() {
     preparation.push({ step: "the CompanySettings row put back, and the default templates the read made removed", templatesInTheFixture: templatesBefore.length });
   }
 
+  if (SETTINGS_B) {
+    if (process.env.P2_FAKE_PROVIDERS !== "1") die("the settings-b set calls outside providers: run it with P2_FAKE_PROVIDERS=1 and the fake-providers preload (see its header)");
+    preparation.push({ step: "the utility portal's service providers, users and settings rows put into the work copy (utility-portal-seed.cjs)", ...(await seedUtilityPortal(db)) });
+    tokens.utility = await token(String(PORTAL.bare.user));
+    tokens.utilityWaste = await token(String(PORTAL.ext.user));
+    const own = await token(String(PORTAL.own.user));
+    const ask = async (key: string, bearer: string, method: string, path: string, body?: unknown) => {
+      const before = await settledSnapshot(db);
+      const res = await fetch(base + path, { method, headers: { Authorization: `Bearer ${bearer}`, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      await res.text();
+      settingsControls[key] = { status: res.status, changed: diff(before, await settledSnapshot(db)) };
+    };
+    // The three saves that REMOVE a row: the Company's own service goes back to the Company's settings.
+    for (const channel of ["email", "sms", "whatsapp"]) await ask(`${channel}UseCompanyDefaults`, own, "PUT", `${U}/settings/${channel}`, { useCompanyDefaults: true, ...(channel === "whatsapp" ? { enabled: false } : {}) });
+    // The reads that write: a missing CompanySettings row is made, and a provider missing from the user's list is added.
+    const settings = db.collection("CompanySettings");
+    const mine = { companyId: oid(c.company) } as never;
+    const kept = await settings.findOne(mine);
+    if (!kept) die("the fixture Company has no CompanySettings row");
+    for (const [key, bearer, path] of [["getNotificationsWithNoCompanySettings", tokens.admin, `${S}/notifications`], ["getUtilityEmailWithNoCompanySettings", tokens.utility, `${U}/settings/email`]]) {
+      await settings.deleteOne(mine);
+      await ask(key, bearer, "GET", path);
+      await settings.deleteOne(mine);
+      await settings.insertOne(kept);
+    }
+    const users = db.collection("User");
+    const bare = { _id: PORTAL.bare.user } as never;
+    await users.updateOne(bare, { $set: { utilityCompanyIds: [] } });
+    await ask("getUtilitySettingsWithTheProviderNotInTheList", tokens.utility, "GET", `${U}/settings`);
+    await ask("getUtilitySettings", tokens.utility, "GET", `${U}/settings`);
+  }
+
   const refControls: Record<string, unknown> = {};
   if (REF) {
     for (const u of ["bag", "roll"]) c[`uom_${u}`] = await idOf(db, "UnitOfMeasure", { companyId: c.company, name: u });
@@ -887,7 +960,7 @@ async function main() {
   const observations: Record<string, unknown> = {};
   // #214's staff set was observed at its pin (before #204 and #205 merged), where 6000 was free: its orders start at
   // 6001, as the catalogue's do. An order is unique within a set only; observations.json keys every step by its route.
-  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : CASH_BANK ? 7000 : STAFF ? 6000 : OWNERSHIP ? 8000 : SETTINGS_A ? 8000 : INVOICES ? 8000 : 0;
+  let order = DOORS ? 1000 : MAINT ? 2000 : REF ? 3000 : SALES_TITLE ? 4000 : TENANTS ? 5000 : CATALOGUE ? 6000 : CASH_BANK ? 7000 : STAFF ? 6000 : OWNERSHIP ? 8000 : SETTINGS_A ? 8000 : INVOICES ? 8000 : SETTINGS_B ? 9000 : 0;
   for (const s of RUN_STEPS) {
     order += 1;
     const before = await settledSnapshot(db);
@@ -906,7 +979,7 @@ async function main() {
     observations[s.key] = {
       order,
       as: s.as,
-      request: SETTINGS_A ? (s.body ? maskSecrets(s.body({})) : null) : s.upload ? (s.fields ? { multipart: { ...s.fields, file: "one 1x1 PNG" } } : "multipart: one 1x1 PNG in field `file`") : s.body ? s.body(Object.fromEntries(Object.keys(c).map((k) => [k, `<${k}>`]))) : null,
+      request: SETTINGS_A || (SETTINGS_B && !s.upload) ? (s.body ? maskSecrets(s.body({})) : null) : s.upload ? (s.fields ? { multipart: { ...s.fields, file: "one 1x1 PNG" } } : "multipart: one 1x1 PNG in field `file`") : s.body ? s.body(Object.fromEntries(Object.keys(c).map((k) => [k, `<${k}>`]))) : null,
       status,
       outcome: succeeded ? "succeeded" : "refused",
       ...(refusal ? { refusal } : {}),
@@ -1013,6 +1086,26 @@ async function main() {
     fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
     await client.close();
     process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} global-catalogue steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
+    process.exit(unexpected.length ? 1 : 0);
+  }
+  if (SETTINGS_B) {
+    // Merged under the sixteen writes' own keys, as the settings-a set is; every other key is kept as it was.
+    const kept = JSON.parse(fs.readFileSync(OUT, "utf8")) as typeof report & { settingsB?: unknown };
+    const ownKeys = new Set(SETTINGS_B_STEPS.map((s) => s.key));
+    const merged = {
+      ...kept,
+      stepsWhoseOutcomeWasNotTheOneStated: [...kept.stepsWhoseOutcomeWasNotTheOneStated.filter((k) => !ownKeys.has(k)), ...unexpected],
+      observations: { ...Object.fromEntries(Object.entries(kept.observations).filter(([k]) => !ownKeys.has(k))), ...observations },
+      settingsB: {
+        $comment: "#233 (P2-19): the notification, document, job-demo and logo settings writes of the admin mount and the utility portal's twelve, observed in a run of their own (P2_OBSERVE_SET=settings-b) against fake providers and merged here; their orders start at 9001. `utility` is the outside provider with no settings row, `utilityWaste` the one with all of them. controls: the three saves that remove a row, and the reads that write. Secrets are masked by fake-providers.cjs maskSecrets.",
+        fixture: report.fixture,
+        controls: { ...report.controls, ...settingsControls },
+        preparation,
+      },
+    };
+    fs.writeFileSync(OUT, JSON.stringify(merged, null, 2) + "\n", "utf8");
+    await client.close();
+    process.stderr.write(`observe-core-writes: ${RUN_STEPS.length} settings-b steps merged; ${unexpected.length} with an unstated outcome; written ${OUT}\n`);
     process.exit(unexpected.length ? 1 : 0);
   }
   if (SETTINGS_A) {

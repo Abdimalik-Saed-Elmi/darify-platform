@@ -1,0 +1,16 @@
+scenarios-admin-settings-notifications-put.json 19 scenarios
+scenarios-admin-settings-pdf-put.json 22 scenarios
+scenarios-utility-settings-pdf-put.json 26 scenarios
+scenarios-admin-settings-job-demo-post.json 30 scenarios
+scenarios-admin-settings-company-logo-post.json 18 scenarios
+scenarios-utility-active-company-put.json 19 scenarios
+scenarios-utility-settings-put.json 20 scenarios
+scenarios-utility-settings-email-put.json 29 scenarios
+scenarios-utility-settings-email-test.json 31 scenarios
+scenarios-utility-settings-sms-put.json 27 scenarios
+scenarios-utility-settings-sms-test.json 22 scenarios
+scenarios-utility-settings-sms-send-test.json 29 scenarios
+scenarios-utility-settings-whatsapp-put.json 25 scenarios
+scenarios-utility-settings-whatsapp-connect.json 16 scenarios
+scenarios-utility-settings-whatsapp-disconnect.json 18 scenarios
+scenarios-utility-settings-whatsapp-send-test.json 25 scenarios

@@ -1,0 +1,3 @@
+DROP DATABASE
+NOTICE:  database "p202_setb2" does not exist, skipping
+CREATE DATABASE

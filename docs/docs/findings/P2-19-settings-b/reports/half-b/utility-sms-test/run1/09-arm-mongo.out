@@ -1,0 +1,27 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27827 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 4a7e8850a3a8e2a253c37968945e3dd9ede770fd clean
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4983
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 200 345.587ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 200 24.660ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 200 293.879ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 400 63.469ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 400 30.820ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 400 50.888ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 400 79.957ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 1.349ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 5.068ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 4.177ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.872ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 1.716ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 401 11.762ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 8.815ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 500 15.127ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 11.649ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 52.743ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 17.969ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 28.077ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 9.600ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 25.899ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 30.509ms
+[12:00:00 PM] POST /api/v1/utility/settings/sms/test 403 16.604ms

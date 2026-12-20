@@ -1,0 +1,27 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:mongodb] live database identity: provider=mongodb database=p202_mongo 127.0.0.1:27826 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[p2-arm:mongodb] serving tree: git 3387c1304d1bb39dfd44cfb9eee9bab08d210e48 DIRTY (27 path(s):  M apps/api/scripts/p2/core-writes/classes.json;  M apps/api/scripts/p2/core-writes/inventory.json;  M apps/api/scripts/p2/core-writes/module.ts;  M apps/api/scripts/p2/core-writes/observations.json;  M apps/api/scripts/p2/core-writes/observe.ts; ...)
+[p2-arm:mongodb] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4981
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 200 102.387ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 400 93.793ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 400 13.867ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 400 13.292ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 400 15.413ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 400 13.201ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 200 74.025ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 401 1.123ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 401 2.926ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 401 3.122ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.976ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 401 0.683ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 401 8.042ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 5.357ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 500 2.134ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 6.917ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 15.364ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 12.036ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 16.116ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 6.817ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 13.773ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 13.009ms
+[12:00:00 PM] PUT /api/v1/admin/settings/pdf 403 11.451ms

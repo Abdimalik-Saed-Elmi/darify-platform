@@ -1,0 +1,5 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+postUtilityEmailSettingsTest Error: The fake provider refused this e-mail
+    at throwIfResendError (C:\dev\w-setb-pin\apps\api\src\services\integration\resend.service.ts:41:11)
+    at sendResendMessage (C:\dev\w-setb-pin\apps\api\src\services\integration\resend.service.ts:95:5)
+    at async postUtilityEmailSettingsTest (C:\dev\w-setb-pin\apps\api\src\controller\utility\setting\UtilityEmailSettingsController.ts:295:20)

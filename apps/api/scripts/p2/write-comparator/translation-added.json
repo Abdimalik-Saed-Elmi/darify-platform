@@ -200,6 +200,36 @@
     },
     "OutboundMessage": {
       "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#221)"
+    },
+    "Company": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#233)"
+    },
+    "CompanyPdfSettings": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#233)"
+    },
+    "ScheduledDemoMessage": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#233)"
+    },
+    "UtilityCompanyIntegrationSettings": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#233)",
+      "companyId": "ADR-054: the Company scope a PostgreSQL row names, the service provider's parent Company; no MongoDB field holds it, and `utilityCompanyId` itself is compared (#233)"
+    },
+    "UtilityCompanySmsSettings": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#233)",
+      "companyId": "ADR-054: the Company scope a PostgreSQL row names, the service provider's parent Company; no MongoDB field holds it, and `utilityCompanyId` itself is compared (#233)"
+    },
+    "UtilityCompanyWhatsAppSettings": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#233)",
+      "companyId": "ADR-054: the Company scope a PostgreSQL row names, the service provider's parent Company; no MongoDB field holds it, and `utilityCompanyId` itself is compared (#233)"
+    },
+    "UtilityCompanyPdfSettings": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#233)",
+      "companyId": "ADR-054: the Company scope a PostgreSQL row names, the service provider's parent Company; no MongoDB field holds it, and `utilityCompanyId` itself is compared (#233)"
+    },
+    "UtilityCompany": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one (#233)",
+      "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name); no application write can set it, and `name` itself is compared",
+      "companyId": "ADR-054: MongoDB's parentCompanyId under the one scope name; a changed UtilityCompany row can so never compare equal, and none is compared here (bindings.ts settingsBBindings)"
     }
   }
 }

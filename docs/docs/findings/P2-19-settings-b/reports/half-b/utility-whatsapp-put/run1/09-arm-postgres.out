@@ -1,0 +1,30 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb2 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 018cadd019fdfe25fb5e5cbbff949a7b4b2ab009 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4984
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 200 200.255ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 200 88.478ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 200 124.280ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 400 23.171ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 400 20.081ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 400 28.844ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 400 32.321ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 400 30.261ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 400 34.919ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 19.513ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 401 0.904ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 401 1.767ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 401 3.003ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.613ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 401 0.675ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 401 5.298ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 5.628ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 500 2.786ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 31.418ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 12.021ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 14.461ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 10.809ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 5.250ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 12.461ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 13.463ms
+[12:00:00 PM] PUT /api/v1/utility/settings/whatsapp 403 12.056ms

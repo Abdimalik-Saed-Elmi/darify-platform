@@ -16,7 +16,7 @@ import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
 import { getPropertyOwnerUnitById, listPropertyOwnerUnits } from "@/controller/property-owner/PropertyOwnerController";
-import { getUnitBillingContext, getUnitPendingBills, listMyUtilityCompanies, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
+import { getUnitBillingContext, getUnitPendingBills, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
 import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
 
 /*
@@ -29,6 +29,8 @@ export const ported = [
   "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
   // #189: the Units of Measure read (UnitsOfMeasure.Routes.ts is deleted).
   "GET /api/v1/manager/units-of-measure",
+  // #233: the utility portal's providers (src/areas/utility/portal-settings).
+  "GET /api/v1/utility/my-companies",
 ] as const;
 
 export function mount(app: Express): void {
@@ -58,7 +60,7 @@ export function mount(app: Express): void {
   const utility = Router();
   utility.use(requireWritableCompany);
   utility.use(checkRole([UserRole.UTILITY_ADMIN]));
-  utility.get("/my-companies", listMyUtilityCompanies);
+  // #233: /my-companies is served by NestJS; see `ported`.
   utility.get("/occupied-units", listOccupiedUnitsForBilling);
   utility.get("/units/:unitId/pending-bills", getUnitPendingBills);
   utility.get("/units/:unitId/statement-reminder-context", getUnitStatementReminderContextHandler);

@@ -1,0 +1,32 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_setb2 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 018cadd019fdfe25fb5e5cbbff949a7b4b2ab009 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4984
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 200 325.001ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 38.068ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 33.910ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 32.675ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 22.418ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 29.625ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 29.467ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 27.656ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 26.740ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 24.796ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 19.330ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 400 29.702ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 401 0.628ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 401 1.818ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 401 1.941ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.458ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 401 0.814ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 401 7.469ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 7.543ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 500 3.961ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 7.314ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 17.612ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 15.902ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 30.096ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 17.936ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 16.210ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 24.533ms
+[12:00:00 PM] PUT /api/v1/utility/settings/sms 403 16.092ms
