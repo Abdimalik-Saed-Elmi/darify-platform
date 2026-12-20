@@ -206,6 +206,7 @@ say "the nightly backup, started by its own timer: old ones removed, copied to a
 sudo useradd --create-home keeper
 sudo systemctl start ssh
 sudo -u sukaan ssh-keygen -q -t ed25519 -N "" -f /home/sukaan/.ssh/id_ed25519
+sudo chmod 600 /home/sukaan/.ssh/id_ed25519
 sudo install -d -o keeper -g keeper -m 700 /home/keeper/.ssh
 sudo cat /home/sukaan/.ssh/id_ed25519.pub | sudo -u keeper tee /home/keeper/.ssh/authorized_keys >/dev/null
 ssh-keyscan 127.0.0.1 2>/dev/null | sudo -u sukaan tee /home/sukaan/.ssh/known_hosts >/dev/null

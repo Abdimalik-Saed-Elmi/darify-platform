@@ -223,6 +223,7 @@ call carries nothing about you.
 The other machine needs SSH, `rsync` and a user, here `keeper`. On the server:
 
     sudo -u sukaan ssh-keygen -t ed25519 -N "" -f /home/sukaan/.ssh/id_ed25519
+    sudo chmod 600 /home/sukaan/.ssh/id_ed25519
     sudo cat /home/sukaan/.ssh/id_ed25519.pub
 
 Copy the line that starts with `ssh-ed25519`. On the other machine, signed in as `keeper`:
