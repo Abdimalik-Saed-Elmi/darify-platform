@@ -133,7 +133,7 @@ export async function verify(options: VerifyOptions): Promise<VerifyReport> {
         items.push({ name: title, answer, facts, wrong, seconds: (Date.now() - began) / 1000 });
       try {
         const facts = await work(wrong);
-add(wrong.length ? "stop" : "pass", facts);
+        add(wrong.length ? "stop" : "pass", facts);
       } catch (error) {
         const ours = error instanceof CannotStart || error instanceof DatabaseStopped;
         if (!ours) options.fault(title, error);
