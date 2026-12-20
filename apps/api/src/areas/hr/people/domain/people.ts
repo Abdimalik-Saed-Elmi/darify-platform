@@ -17,6 +17,27 @@ export const PASSWORD_REQUIRED_TO_ENABLE = "Password is required when enabling l
 /** The login role a staff member gets when the body names none. */
 export const DEFAULT_STAFF_USER_ROLE = "MANAGER";
 
+/**
+ * A staff member's login address does not move on a staff edit (owner ruling of 18 December 2026): the same answer, in
+ * the same words, as the Company Users edit gives (CompanyUsers.Controller.ts, updateCompanyUser).
+ */
+export const EMAIL_IS_LOGIN_IDENTITY = {
+  error:
+    "This user's e-mail address is their login, and the address an invitation or a password reset is sent to, so it cannot be changed here. To move the account to a different address, deactivate this user and add the new address as a new user.",
+  code: "EMAIL_IS_LOGIN_IDENTITY",
+} as const;
+
+const asAddress = (email: string | null) => (email ?? "").trim().toLowerCase();
+
+/**
+ * Does the e-mail an edit sent ask for another login address? Case and outer spaces aside, it does not when it is the
+ * login's own address, nor when it is the one the staff member already has: the form sends the e-mail on every edit, and
+ * an older staff member's may differ from their login's. null (a cleared e-mail) is compared like any other value.
+ */
+export function asksForAnotherLoginEmail(sent: string | null, stored: string | null, login: string): boolean {
+  return asAddress(sent) !== asAddress(login) && asAddress(sent) !== asAddress(stored);
+}
+
 /** The role of a staff member and of the login made for them (a UserRole value). */
 export type StaffRole = string;
 

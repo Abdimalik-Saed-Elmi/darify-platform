@@ -43,6 +43,8 @@ export type EmployeeRow = {
   designationId?: string | null;
   designation?: { id: string; name: string; code?: string | null } | null;
   userId?: string | null;
+  /** The staff member's login, when there is one. */
+  user?: { id: string; email: string; isActive: boolean; lastLogin?: string | null } | null;
 };
 
 export type SalaryStructureRow = {
