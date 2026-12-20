@@ -7,7 +7,7 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { denyIfManagerOwnerDenied, denyUnlessAdministrator, managerOwnershipWhere } from "@/utils/manager-scope";
+import { denyIfManagerOwnerDenied, denyUnlessAdministrator, managerOwnershipWhere, ownerLedgerRowsFor } from "@/utils/manager-scope";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
 import { recordOwnerPayout as recordOwnerPayoutInBooks, recordOwnerTopUp as recordOwnerTopUpInBooks } from "@/services/financial/owner-money.service";
 import {
@@ -64,7 +64,7 @@ async function loadOwnerOrRespond(
 
 /**
  * An Owner Ledger entry is shown to a manager when its Unit is in his Buildings; one with no Unit (a payout, a
- * top-up) is not. Empty for an administrator. `balance` and `runningBalance` are always the Owner's whole ledger.
+ * top-up) is not. Empty for an administrator. `balance` is always the Owner's whole ledger.
  */
 function managerLedgerWhere(req: Request): Prisma.OwnerLedgerTransactionWhereInput {
   const ids = req.managerScope?.buildingIds;
@@ -156,7 +156,7 @@ export const listOwnerPayments = async (req: Request, res: Response) => {
           ...owner,
           balance,
           unitCount: owner._count.ownerships,
-          recentTransactions: recent,
+          recentTransactions: ownerLedgerRowsFor(req, recent),
         };
       }),
     );
@@ -305,7 +305,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
         owner,
         balance,
         ownerships: mappedOwnerships,
-        transactions,
+        transactions: ownerLedgerRowsFor(req, transactions),
       },
       pagination: {
         page,

@@ -342,6 +342,22 @@ export async function denyIfManagerOwnerDenied(
   return denyIfManagerBuildingDenied(req, res, null);
 }
 
+/**
+ * Owner Ledger rows as a manager is shown them: without `runningBalance`, which counts the Owner's other Buildings
+ * (owner's ruling, 20 Dec 2026). The field is left out, not zeroed. Unchanged for an administrator.
+ */
+export function ownerLedgerRowsFor<T extends { runningBalance: number }>(
+  req: Request,
+  rows: T[],
+): Array<Omit<T, "runningBalance"> & { runningBalance?: number }> {
+  if (!req.managerScope) return rows;
+  return rows.map((row) => {
+    const shown: Omit<T, "runningBalance"> & { runningBalance?: number } = { ...row };
+    delete shown.runningBalance;
+    return shown;
+  });
+}
+
 /** An Owner's login (its role, password, status and deletion) is changed by an administrator, not by a manager. */
 export function denyIfManagerOwnerLogin(req: Request, res: Response, role: UserRole): boolean {
   if (!req.managerScope || role !== UserRole.PROPERTY_OWNER) return false;

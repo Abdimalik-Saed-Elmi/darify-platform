@@ -13,7 +13,7 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { usePostgres } from "@/lib/db-provider";
 import { pageAcrossMissingRelation } from "@/lib/missing-relation-sort";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { denyIfManagerBuildingDenied, managerBuildingIdFilter, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, managerBuildingIdFilter, managerUnitIdsOutsidePm, ownerLedgerRowsFor } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
   getActiveOwnershipForUnit,
@@ -760,7 +760,7 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
         feeSettings: mapFeeSettings(fullUnit.feeSettings[0]),
         activeLease,
         leases: fullUnit.leases,
-        ledgerTransactions,
+        ledgerTransactions: ownerLedgerRowsFor(req, ledgerTransactions),
         invoices: recentInvoices,
         locked: !!ownership,
       },

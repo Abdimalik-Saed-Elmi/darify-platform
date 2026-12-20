@@ -122,7 +122,7 @@ export function OwnerLedgerTab({ ownerId }: { ownerId: string }) {
           <span
             className={cn(
               "block whitespace-nowrap text-right tabular-nums",
-              row.original.runningBalance < 0 ? "text-red-600" : "text-slate-700",
+              (row.original.runningBalance ?? 0) < 0 ? "text-red-600" : "text-slate-700",
             )}
           >
             {formatMoney(row.original.runningBalance)}
@@ -134,6 +134,10 @@ export function OwnerLedgerTab({ ownerId }: { ownerId: string }) {
   );
 
   const rows = data?.rows ?? [];
+  // A manager's rows carry no running balance: no column then, rather than a false zero.
+  const shownColumns = rows.some((r) => r.runningBalance !== undefined)
+    ? columns
+    : columns.filter((c) => c.id !== "balance");
   const totalItems = data?.pagination?.totalItems ?? rows.length;
   const totalPages = data?.pagination?.totalPages ?? 1;
 
@@ -162,7 +166,7 @@ export function OwnerLedgerTab({ ownerId }: { ownerId: string }) {
       ) : (
         <div className={cn(isFetching && "opacity-70 transition-opacity")}>
           <DataTable
-            columns={columns}
+            columns={shownColumns}
             data={rows}
             variant="clean"
             hideToolbar

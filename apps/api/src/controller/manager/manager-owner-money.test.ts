@@ -30,6 +30,7 @@ import { autoGenerateInvoices } from "@/controller/admin/financial/InvoiceContro
 import { getOwnerInvoiceDraft } from "@/controller/admin/financial/OwnerInvoiceController";
 import { cancelPayment, createBulkPayments, getPaymentById } from "@/controller/admin/financial/PaymentController";
 import { deleteOwner, getOwnerById, updateOwner } from "@/controller/admin/owner/OwnerController";
+import { getUnitAssignment } from "@/controller/admin/owner/UnitAssignmentController";
 import { getOwnerSummary } from "@/controller/admin/owner/OwnerProfileController";
 import { deleteCompanyUser, toggleCompanyUserStatus, toggleCompanyUserTwoFactor, updateCompanyUser } from "@/controller/admin/user/CompanyUsers.Controller";
 import { getOwnerLedger, listOwnerPayments, recordOwnerPayout, recordOwnerTopUp } from "@/controller/admin/owner/OwnerFinanceController";
@@ -304,14 +305,24 @@ describe("the Owner Ledger a manager is shown", () => {
     ["hassan", [1], [dayax.unit]],
     ["idil", [2, 1], [dayax.unit, waberi.unit]],
     ["admin", [3, 2, 1], [dayax.unit, waberi.unit]],
-  ] as const)("%s: the entries and Ownerships of his Buildings; the balances are the Owner's whole ledger", async (who, entries, units) => {
+  ] as const)("%s: the entries and Ownerships of his Buildings; the balance is the Owner's whole ledger, and only an administrator's rows carry a running one", async (who, entries, units) => {
     const out = await ledger(who, NIMCO);
     expect(out.status, JSON.stringify(out.body)).toBe(200);
     expect(ids(out)).toEqual(entries.map((n) => hex(0xf00 + n)));
     expect(out.body.pagination.totalItems).toBe(entries.length);
     expect(out.body.data.ownerships.map((o: any) => o.unit.id).sort()).toEqual([...units].sort());
     expect(out.body.data.balance).toBe(450);
-    expect(out.body.data.transactions.at(-1).runningBalance).toBe(300);
+    expect(out.body.data.transactions.map((t: any) => t.runningBalance)).toEqual(who === "admin" ? [450, 500, 300] : entries.map(() => undefined));
+    expect(out.body.data.transactions.at(-1)).toMatchObject({ amount: 300, unit: { id: dayax.unit } });
+  });
+
+  it.each(["hassan", "idil", "admin"] as const)("%s: the same on the Unit's assignment page and in GET /financial/owner-payments", async (who) => {
+    const unit = await call(getUnitAssignment, who, { params: { unitId: dayax.unit } });
+    expect(unit.status, JSON.stringify(unit.body)).toBe(200);
+    const list = await call(listOwnerPayments, who);
+    const rows = [...unit.body.data.ledgerTransactions, ...list.body.data.flatMap((o: any) => o.recentTransactions)];
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of rows) expect(Object.hasOwn(row, "runningBalance")).toBe(who === "admin");
   });
 
   it.each([
