@@ -55,8 +55,8 @@ sudo install -d -o sukaan -g sukaan -m 750 /opt/sukaan
 sudo install -d -o root -g sukaan -m 750 /etc/sukaan
 sudo install -m 640 -o root -g sukaan /opt/sukaan-source/deploy/api.env.example /etc/sukaan/api.env
 sudo install -m 640 -o root -g sukaan /opt/sukaan-source/deploy/web.env.example /etc/sukaan/web.env
+sudo visudo --check --file=/opt/sukaan-source/deploy/sudoers || fail "the sudo rule is not valid"
 sudo install -m 440 /opt/sukaan-source/deploy/sudoers /etc/sudoers.d/sukaan
-sudo visudo --check --quiet || fail "the sudo rule is not valid"
 sudo -u postgres psql -v ON_ERROR_STOP=1 -qc "CREATE ROLE sukaan LOGIN CREATEDB PASSWORD '$db_password'"
 sudo -u postgres createdb --owner=sukaan --encoding=UTF8 --template=template0 sukaan
 # "The database on another machine": the same server, reached at the machine's own address, encrypted only.

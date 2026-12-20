@@ -80,11 +80,11 @@ run as the user `sukaan`, who can read them and not change them.
     sudo useradd --system --create-home --shell /usr/sbin/nologin sukaan
     sudo install -d -o sukaan -g sukaan -m 750 /opt/sukaan
     sudo install -d -o root -g sukaan -m 750 /etc/sukaan
+    sudo visudo --check --file=/opt/sukaan-source/deploy/sudoers
     sudo install -m 440 /opt/sukaan-source/deploy/sudoers /etc/sudoers.d/sukaan
-    sudo visudo --check
 
-**See** `parsed OK` on every line. **If not:** `sudo rm /etc/sudoers.d/sukaan` and run the last two lines again. That
-file lets the user `sukaan` stop, start and restart its own two services, and nothing more.
+**See** `parsed OK` after the line before the last. **If not:** do not type the last line; ask whoever keeps the program.
+That file lets the user `sukaan` stop, start and restart its own two services, and nothing more.
 
 ### 5. The database
 
