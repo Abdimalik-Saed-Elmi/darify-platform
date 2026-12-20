@@ -174,6 +174,18 @@
       "match": "/^([0-9a-f]{24}|\\(not an ObjectId\\))$/.test(row.id)",
       "class": "mongo-driver-tool",
       "reason": "Not a validator: the test reads the ids file the source checks wrote from a real mongod, whose ids are ObjectIds by construction; anything else must be marked as such there."
+    },
+    {
+      "file": "apps/api/scripts/import/load/ids.ts",
+      "match": "/^[0-9a-f]{24}$/i.test(text)",
+      "class": "mongo-driver-tool",
+      "reason": "Not a validator of the application's ids: the data import asks whether a value of the MongoDB source is an ObjectId's text, before it works out the new id. Ids made by PostgreSQL never reach it."
+    },
+    {
+      "file": "apps/api/scripts/import/load/ids.ts",
+      "match": "const TOKEN = /(?<![0-9a-f])[0-9a-f]{24}(?![0-9a-f])/gi",
+      "class": "mongo-driver-tool",
+      "reason": "Not a validator: the data import finds the old ObjectIds that the MongoDB source holds inside text and JSON, to replace them with the new ids."
     }
   ]
 }

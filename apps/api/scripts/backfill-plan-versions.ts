@@ -29,10 +29,10 @@ const REASON = "Recorded by the version backfill: the price this plan already ca
 async function main(): Promise<void> {
   console.log(WRITE ? "WRITING" : "DRY RUN - nothing will change; pass --write to apply");
 
+  // Deleted plans too: a membership may still be on one, and the import takes no plan without a version.
   const plans = await prisma.subscriptionPlan.findMany({
-    where: { isDeleted: false },
     select: {
-      id: true, name: true, monthlyPrice: true, setupPrice: true, pricePerExtraBuilding: true,
+      id: true, name: true, isDeleted: true, monthlyPrice: true, setupPrice: true, pricePerExtraBuilding: true,
       maxBuildings: true, maxStaffUsers: true, currentVersion: true, retiredAt: true,
       versions: { select: { id: true, version: true }, orderBy: { version: "asc" } },
     },
@@ -46,7 +46,7 @@ async function main(): Promise<void> {
     }
     console.log(
       `  ${plan.name}: NO version -> would record v1 at ${plan.monthlyPrice}/month, ` +
-        `${plan.maxBuildings} buildings, ${plan.pricePerExtraBuilding} per extra${plan.retiredAt ? " (retired)" : ""}`,
+        `${plan.maxBuildings} buildings, ${plan.pricePerExtraBuilding} per extra${plan.retiredAt ? " (retired)" : ""}${plan.isDeleted ? " (deleted)" : ""}`,
     );
     minted += 1;
     if (!WRITE) continue;

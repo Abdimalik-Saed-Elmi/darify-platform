@@ -60,6 +60,26 @@
       "reason": "Unit tests of the plan of those counts, built from the schemas and the migrations. No server is started and no handler is loaded.",
       "whyNotACall": "\"units\" is the word a count is printed with (counts/plan.ts), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
     },
+    "scripts/import/import-data.ts": {
+      "decision": "stays",
+      "reason": "Data import, step 3: the command that copies the MongoDB source, fills the copy and loads it into PostgreSQL, through the drivers. It loads no handler.",
+      "whyNotACall": "\"units\" is the word a count is printed with (counts/plan.ts, which it loads), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
+    },
+    "scripts/import/load.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "Tests of that command, end to end on a real mongod and a real PostgreSQL. They read and write rows through the drivers. No handler is loaded.",
+      "whyNotACall": "\"units\" is the word a count is printed with (counts/plan.ts, which it loads), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
+    },
+    "scripts/import/load.test.ts": {
+      "decision": "stays",
+      "reason": "Unit tests of the load: new ids, the conversion of one row and the written rules. No server is started and no handler is loaded.",
+      "whyNotACall": "\"units\" is the word a count is printed with (counts/plan.ts, which it loads), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
+    },
+    "scripts/import/test-data/make-live-shaped.ts": {
+      "decision": "stays",
+      "reason": "Makes the invented rows those tests load, from a seeded MongoDB through the driver. No handler is loaded.",
+      "whyNotACall": "\"units\" is the word a count is printed with (counts/plan.ts, which it loads through counts/input.ts), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
+    },
     "scripts/m2/measure-by-name-band-routes.ts": {
       "decision": "keep-pinned",
       "reason": "An M2 measurement (by-name band reads) that walks every mount's real router; its committed evidence names its ref. Re-measuring the module's routes is done where they exist.",
