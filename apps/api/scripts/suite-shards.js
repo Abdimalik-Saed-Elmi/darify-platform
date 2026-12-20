@@ -85,7 +85,11 @@ const VITEST = path.join(ROOT, "node_modules", "vitest", "vitest.mjs");
  * FAILS THE GATE rather than being skipped, because a renamed file must not silently lose its
  * isolation and take the exit code down with it.
  */
-const OWN_SHARD = ["src/architecture/detached-promises.test.ts"];
+const OWN_SHARD = [
+  "src/architecture/detached-promises.test.ts",
+  // Phase 5: the data import end to end, several minutes on two real databases.
+  "scripts/import/load.postgres.test.ts",
+];
 
 function flag(name, dflt) {
   const hit = process.argv.slice(2).find((a) => a.startsWith(`--${name}=`));
@@ -163,6 +167,9 @@ const IS_MONGO_SUITE = (f) => norm(f).endsWith(".mongo.test.ts");
  */
 const IS_POSTGRES_SUITE = (f) => norm(f).endsWith(".postgres.test.ts");
 const POSTGRES_SUITES = {
+  // Phase 5: the data import, end to end. It makes and drops its own databases (p202_import_*) beside this one, and
+  // reads TIER2_INDEX_TEST_URL for its MongoDB.
+  "scripts/import/load.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/books/ledger-totals.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #146: the unit-type rulings on real rows. The same scratch database as ticket 94 (CI's gate job sets the
   // variable); the file makes and drops its own schema in it.
@@ -201,10 +208,11 @@ const POSTGRES_SUITES = {
   "src/areas/books/cash-and-bank/cash-and-bank.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #222 (P3 M02): cancel, DELETE, numbering and a reminder on real rows, with their races. Same scratch database; its own schema.
   "src/areas/pm/invoices/invoices.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
-  // Overlapping-request hardening: two requests on one Invoice, one rent period or one Utility Charge, and migration
+  // Overlapping-request hardening: two requests on one Invoice, one rent period, one Utility Charge or one Expense, and migration
   // 0006 against the clash rule. Same scratch database; each its own schema.
   "src/controller/admin/financial/invoice-overlap.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/financial/rent-period-guard.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  "src/controller/admin/expense/expense-overlap.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real
   // rows. Same scratch database; its own schema.
   "src/areas/billing/catalogue/platform-catalogue.postgres.test.ts": "LEDGER_TOTALS_PG_URL",

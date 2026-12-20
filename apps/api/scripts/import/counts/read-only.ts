@@ -6,7 +6,13 @@
  * JavaScript. Anything else throws WriteRefused before it is sent. The lists say what is allowed, so a
  * command nobody thought of is refused too.
  */
-import { MongoClient, ReadPreference, type Db, type Document } from "mongodb";
+import {
+  MongoClient,
+  ReadPreference,
+  type BSONSerializeOptions,
+  type Db,
+  type Document,
+} from "mongodb";
 
 export const READ_COMMANDS: readonly string[] = [
   "aggregate",
@@ -195,8 +201,9 @@ export class ReadOnlySource {
   }
 
   /** For a command that answers with rows: a page at a time, never all of them in memory. */
-  async *rows(command: Document): AsyncGenerator<Document> {
+  async *rows(command: Document, values: BSONSerializeOptions = {}): AsyncGenerator<Document> {
     const cursor = this.#db.runCursorCommand(this.#checked(command), {
+      ...values,
       readPreference: ReadPreference.SECONDARY_PREFERRED,
     });
     try {

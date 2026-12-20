@@ -572,7 +572,11 @@ async function resolveExpenseSupplier(companyId: string, supplierId: unknown): P
   return supplier.id;
 }
 
+/** Thrown inside a transaction so that it writes nothing, when the refusal has been sent already. */
+class AlreadyAnswered extends Error {}
+
 const respondHttpError = (res: Response, error: unknown): boolean => {
+  if (error instanceof AlreadyAnswered) return true;
   const status = (error as HttpError)?.statusCode;
   if (status && status >= 400 && status < 500) {
     // Brief 17: the Property Management refusal carries its code; every other answer is as it was.
@@ -582,6 +586,39 @@ const respondHttpError = (res: Response, error: unknown): boolean => {
   }
   return false;
 };
+
+/**
+ * The Expense as it is now: the first read of every attempt at changing it. The row a request read before its
+ * transaction may be gone, cancelled, moved or changed by the time it writes, so nothing here is decided from it.
+ */
+async function readExpenseToChange(
+  tx: Prisma.TransactionClient,
+  req: Request,
+  res: Response,
+  target: { companyId: string; expenseId: string; whenCancelled: string },
+) {
+  const current = await tx.expense.findFirst({ where: { id: target.expenseId, companyId: target.companyId } });
+  if (!current) throw httpError(404, "Expense not found");
+  if (denyIfManagerBuildingDenied(req, res, current.buildingId)) throw new AlreadyAnswered();
+  // Read from the row, not put in the `where`: on MongoDB an Expense may have no cancelledAt field at all.
+  if (current.cancelledAt) throw httpError(409, target.whenCancelled);
+  return current;
+}
+
+type ExpenseRow = Awaited<ReturnType<typeof readExpenseToChange>>;
+
+/** Did anything an edit was checked against, or fills in when the request leaves it out, change since it was read? */
+const editedFromAnotherState = (read: ExpenseRow, current: ExpenseRow): boolean =>
+  read.accountId !== current.accountId ||
+  read.buildingId !== current.buildingId ||
+  read.unitId !== current.unitId ||
+  read.maintenanceRequestId !== current.maintenanceRequestId ||
+  read.isOwnerChargeable !== current.isOwnerChargeable ||
+  read.amount !== current.amount ||
+  read.expenseDate?.getTime() !== current.expenseDate?.getTime();
+
+const CANCELLED_CANNOT_CHANGE = "A cancelled expense cannot be changed";
+const ALREADY_CANCELLED = "This expense is already cancelled";
 
 export const createExpense = async (req: Request, res: Response) => {
   try {
@@ -785,7 +822,7 @@ export const updateExpense = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, existing.buildingId)) return;
     if (existing.cancelledAt) {
-      return res.status(409).json({ success: false, error: "A cancelled expense cannot be changed" });
+      return res.status(409).json({ success: false, error: CANCELLED_CANNOT_CHANGE });
     }
 
     const data: Prisma.ExpenseUncheckedUpdateInput = {};
@@ -937,6 +974,10 @@ export const updateExpense = async (req: Request, res: Response) => {
     }
 
     const expense = await withCashAndBankTransaction(async (tx) => {
+      const current = await readExpenseToChange(tx, req, res, { companyId, expenseId, whenCancelled: CANCELLED_CANNOT_CHANGE });
+      if (editedFromAnotherState(existing, current)) {
+        throw httpError(409, "The expense was changed by someone else; reload it and try again");
+      }
       const updated = await tx.expense.update({
         where: { id: expenseId },
         data,
@@ -947,7 +988,7 @@ export const updateExpense = async (req: Request, res: Response) => {
       await syncExpenseMoney(tx, {
         companyId,
         expenseId: updated.id,
-        before: booksState(existing),
+        before: booksState(current),
         after: booksState(updated),
         recordedById: (req as AuthRequest).user?.id,
       });
@@ -1017,7 +1058,7 @@ export const cancelExpense = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, existing.buildingId)) return;
     if (existing.cancelledAt) {
-      return res.status(409).json({ success: false, error: "This expense is already cancelled" });
+      return res.status(409).json({ success: false, error: ALREADY_CANCELLED });
     }
     const rawReason =
       (req.body && typeof req.body.reason === "string" ? req.body.reason : undefined) ??
@@ -1033,19 +1074,22 @@ export const cancelExpense = async (req: Request, res: Response) => {
     const userId = (req as AuthRequest).user?.id ?? null;
 
     const expense = await withCashAndBankTransaction(async (tx) => {
-      await syncExpenseMoney(tx, {
-        companyId,
-        expenseId: existing.id,
-        before: booksState(existing),
-        after: null,
-        reason,
-        recordedById: userId,
-      });
-      return tx.expense.update({
+      const current = await readExpenseToChange(tx, req, res, { companyId, expenseId, whenCancelled: ALREADY_CANCELLED });
+      // Marked before its money moves, so that a request changing the same Expense is met here.
+      const cancelled = await tx.expense.update({
         where: { id: expenseId },
         data: { cancelledAt: new Date(), cancelReason: reason, cancelledById: userId },
         include: expenseInclude,
       });
+      await syncExpenseMoney(tx, {
+        companyId,
+        expenseId: current.id,
+        before: booksState(current),
+        after: null,
+        reason,
+        recordedById: userId,
+      });
+      return cancelled;
     });
 
     return res.status(200).json({
