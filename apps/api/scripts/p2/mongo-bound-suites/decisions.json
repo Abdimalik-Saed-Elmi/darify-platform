@@ -48,17 +48,17 @@
     "scripts/import/count-source.ts": {
       "decision": "stays",
       "reason": "Data import, step 2: the read-only command that counts source rows in MongoDB through the driver. It loads no handler.",
-      "whyNotACall": "\"units\" is a name in the import declaration (a column or relation of the data), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
+      "whyNotACall": "\"units\" is the word a count is printed with (counts/plan.ts), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
     },
     "scripts/import/counts.mongo.test.ts": {
       "decision": "stays",
       "reason": "Tests of that command on a real mongod: they seed collections through the driver and run the counts. No handler is loaded.",
-      "whyNotACall": "\"units\" is a name in the import declaration (a column or relation of the data), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
+      "whyNotACall": "\"units\" is the word a count is printed with (counts/plan.ts), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
     },
     "scripts/import/counts.test.ts": {
       "decision": "stays",
       "reason": "Unit tests of the plan of those counts, built from the schemas and the migrations. No server is started and no handler is loaded.",
-      "whyNotACall": "\"units\" is a name in the import declaration (a column or relation of the data), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
+      "whyNotACall": "\"units\" is the word a count is printed with (counts/plan.ts), not a request path: nothing in scripts/import starts a server, loads a router or sends an HTTP request."
     },
     "scripts/m2/measure-by-name-band-routes.ts": {
       "decision": "keep-pinned",
