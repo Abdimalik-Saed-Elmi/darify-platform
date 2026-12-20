@@ -16,7 +16,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
-const { Stop, databaseUrl, databaseName, withDatabase, connect, libpqEnv, run } = require("./postgres");
+const { Stop, openDatabase, databaseName, withDatabase, connect, libpqEnv, run } = require("./postgres");
 
 const quote = (name) => `"${name.replace(/"/g, '""')}"`;
 
@@ -158,7 +158,7 @@ if (require.main === module) {
       }
       args[key.slice(2)] = process.argv[i + 1];
     }
-    const url = databaseUrl();
+    const url = await openDatabase();
     const given = Object.keys(args).sort().join(" ");
     if (given === "to") return backup(url, path.resolve(args.to));
     if (given === "test") return restore(url, path.resolve(args.test), `${databaseName(url)}_restore_test_${process.pid}`, false);

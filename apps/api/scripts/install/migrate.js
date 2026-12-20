@@ -21,7 +21,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { API_ROOT, Stop, databaseUrl, connect, run } = require("./postgres");
+const { API_ROOT, Stop, openDatabase, connect, run } = require("./postgres");
 
 const RECORD = "schema_migration";
 const LOCK = "SELECT pg_advisory_xact_lock(hashtext('sukaan:schema_migration'));";
@@ -140,7 +140,7 @@ if (require.main === module) {
   run(async () => {
     const unknown = process.argv.slice(2).filter((a) => a !== "--status");
     if (unknown.length) throw new Stop(`Unknown option ${unknown[0]}.`);
-    return migrate({ folder: MIGRATIONS, url: databaseUrl(), statusOnly: process.argv.includes("--status") });
+    return migrate({ folder: MIGRATIONS, url: await openDatabase(), statusOnly: process.argv.includes("--status") });
   });
 }
 

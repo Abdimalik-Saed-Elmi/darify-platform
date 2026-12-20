@@ -46,6 +46,18 @@ function connect(url) {
   return new PrismaClient({ datasourceUrl: url.toString(), log: [] });
 }
 
+/** The address, once the database behind it has answered. Only an explicit $connect gives a failure its code. */
+async function openDatabase() {
+  const url = databaseUrl();
+  const db = connect(url);
+  try {
+    await db.$connect();
+  } finally {
+    await db.$disconnect();
+  }
+  return url;
+}
+
 /** The same address for pg_dump and pg_restore, as variables: a password in an argument shows in the process list. */
 function libpqEnv(url) {
   const env = {
@@ -67,6 +79,15 @@ const CONNECTION = {
   P1010: "The user in DATABASE_URL_POSTGRES may not use that database.",
 };
 
+/** Prisma's own words for a database it cannot open name the host, the user and the database, so they are never shown. */
+function reason(e) {
+  if (e instanceof Stop) return e.message;
+  const code = e.errorCode ?? e.code;
+  if (CONNECTION[code]) return CONNECTION[code];
+  if (e.name === "PrismaClientInitializationError") return `The database could not be opened (${code ?? "no code"}).`;
+  return e.meta?.message || e.message;
+}
+
 /** Runs a command's main function; its exit code is the verdict. */
 function run(main) {
   main().then(
@@ -74,11 +95,10 @@ function run(main) {
       process.exitCode = code ?? 0;
     },
     (e) => {
-      const known = CONNECTION[e.errorCode ?? e.code];
-      console.error(e instanceof Stop ? `STOPPED: ${e.message}` : `STOPPED: ${known ?? (e.meta?.message || e.message)}`);
+      console.error(`STOPPED: ${reason(e)}`);
       process.exitCode = e instanceof Stop ? e.exitCode : 1;
     },
   );
 }
 
-module.exports = { API_ROOT, Stop, databaseUrl, databaseName, withDatabase, connect, libpqEnv, run };
+module.exports = { API_ROOT, Stop, databaseUrl, openDatabase, databaseName, withDatabase, connect, libpqEnv, run };
