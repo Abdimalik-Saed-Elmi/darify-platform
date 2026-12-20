@@ -9,7 +9,7 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany } from "@/utils/building-access";
 import { assertUnitInCompany } from "@/utils/unit-access";
-import { managerUnitIdsOutsidePm } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import {
   createOwnershipRecord,
 } from "@/services/ownership-creation.service";
@@ -528,6 +528,7 @@ export const bootstrapOwnerForUnit = async (req: Request, res: Response) => {
     if (!unit) {
       return res.status(404).json({ success: false, error: "Unit not found" });
     }
+    if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
 
     const existingUser = await prisma.user.findUnique({
       where: { email: body.email },

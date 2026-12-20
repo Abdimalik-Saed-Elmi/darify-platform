@@ -11,6 +11,24 @@ import {
   isWaafiPayConfigured,
 } from "@/services/financial/waafi-invoice-payment.service";
 import { getUserFriendlyWaafiMessage } from "@/services/waafipay.service";
+import { denyIfManagerBuildingDenied, denyIfManagerInvoiceDenied } from "@/utils/manager-scope";
+
+/**
+ * SECURITY #124: the Building a WaafiPay transaction of this Company and Invoice belongs to; null when there is no
+ * such transaction. Read before the service, which may settle the transaction while it reads it.
+ */
+async function transactionBuilding(companyId: string, invoiceId: string, referenceId: string) {
+  const tx = await prisma.waafiPayTransaction.findUnique({
+    where: { referenceId },
+    select: { companyId: true, invoiceId: true },
+  });
+  if (!tx || tx.companyId !== companyId || tx.invoiceId !== invoiceId) return null;
+  const invoice = await prisma.invoice.findFirst({
+    where: { id: invoiceId, companyId },
+    select: { buildingId: true, unit: { select: { buildingId: true } } },
+  });
+  return { buildingId: invoice?.buildingId ?? invoice?.unit?.buildingId };
+}
 
 /** POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi */
 export const adminPayInvoiceWaafi = async (req: Request, res: Response) => {
@@ -37,6 +55,8 @@ export const adminPayInvoiceWaafi = async (req: Request, res: Response) => {
     if (!invoice) {
       return res.status(404).json({ success: false, error: "Invoice not found" });
     }
+
+    if (await denyIfManagerInvoiceDenied(req, res, companyId, invoice.id)) return;
 
     const result = await initiateInvoiceWaafiPayment({
       companyId,
@@ -86,6 +106,14 @@ export const adminGetWaafiPaymentStatus = async (req: Request, res: Response) =>
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
 
+    if (req.managerScope) {
+      const found = await transactionBuilding(companyId, req.params.invoiceId, req.params.referenceId);
+      if (!found) {
+        return res.status(404).json({ success: false, error: "Payment not found" });
+      }
+      if (denyIfManagerBuildingDenied(req, res, found.buildingId)) return;
+    }
+
     const tx = await getWaafiPayTransactionStatus(req.params.referenceId);
     if (!tx || tx.companyId !== companyId || tx.invoiceId !== req.params.invoiceId) {
       return res.status(404).json({ success: false, error: "Payment not found" });
@@ -103,6 +131,12 @@ export const adminCancelWaafiPayment = async (req: Request, res: Response) => {
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
+
+    if (req.managerScope) {
+      // No such transaction: the service answers its own 404, before it writes anything.
+      const found = await transactionBuilding(companyId, req.params.invoiceId, req.params.referenceId);
+      if (found && denyIfManagerBuildingDenied(req, res, found.buildingId)) return;
+    }
 
     const result = await cancelWaafiPayTransaction({
       companyId,
