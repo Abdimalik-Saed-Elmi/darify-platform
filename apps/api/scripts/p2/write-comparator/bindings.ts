@@ -2866,7 +2866,7 @@ function ownershipBindings(): Record<string, Binding> {
     // ---- H1 the handover (admin only)
     if (!manager) {
       bind(`POST ${P}/units/:unitId/handover`, `scenarios-${mount}-units-handover.json`, unitHandoverSchema, {
-        "handler:2xx": `the handover answers 200 after ONE transaction (handOverUnit over the composition root's ports: the closed sale read, pm's blockers checked, the seller's Ownership ended and the buyers' begun, the target attached, sales detached - the Mandate does NOT follow: #210, ported as-is by owner ruling 17 Dec), then the audit row (${HO})`,
+        "handler:2xx": `the handover answers 200 after ONE transaction (handOverUnit over the composition root's ports: the closed sale read, pm's blockers checked, the seller's Ownership ended and the buyers' begun, the target attached, sales detached, and the Mandate moved to a sole buyer: #210), then the audit row (${HO})`,
         "handler:module-disabled-403": "the route's Module switch, requireModulesFrom(handoverModules): a Company that does not hold the source Module (sales) or the target's (assoc) is refused before the handler",
         "handler:unit-not-found-404": "no live Unit of the Company has the id: 404",
         "handler:sale-not-found": "no Deal of the Company has the saleRef: HandoverRefused SALE_NOT_FOUND",

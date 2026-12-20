@@ -1,0 +1,93 @@
+diff -r -U4 gm-base/gm-mongo/07-o1-h1-ownership-handover/manifest.json gm-pr/gm-mongo/07-o1-h1-ownership-handover/manifest.json
+--- gm-base/gm-mongo/07-o1-h1-ownership-handover/manifest.json
++++ gm-pr/gm-mongo/07-o1-h1-ownership-handover/manifest.json
+@@ -5,9 +5,9 @@
+       "file": "07-o1-h1-ownership-handover/transcript.json",
+       "endpoint": "PUT/DELETE /ownerships/:ownershipId; PUT /units/:unitId/assignment; POST /owners/:ownerId/ownerships/bulk; POST /units/:unitId/owners/bootstrap; PUT /units/:unitId/fee-settings; POST /units/:unitId/handover",
+       "screen": "Unit: Owner, Ownerships, fee settings; Owner: assign Units; sales: hand a sold Unit over",
+       "register": {
+-        "idLabels": 31,
++        "idLabels": 33,
+         "unknownIds": [],
+         "auditStamps": 10,
+         "rawStamps": 0,
+         "sorts": [],
+diff -r -U4 gm-base/gm-mongo/07-o1-h1-ownership-handover/rows-after.json gm-pr/gm-mongo/07-o1-h1-ownership-handover/rows-after.json
+--- gm-base/gm-mongo/07-o1-h1-ownership-handover/rows-after.json
++++ gm-pr/gm-mongo/07-o1-h1-ownership-handover/rows-after.json
+@@ -243,9 +243,9 @@
+     {
+       "additionalFees": [],
+       "isDeleted": false,
+       "key": "Waberi Heights|101",
+-      "mandate": "Waberi Heights|101 from 2023-12-01",
++      "mandate": "Waberi Heights|101 from 2025-03-15",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "unit": "Waberi Heights|101"
+     },
+@@ -848,12 +848,16 @@
+       "startDate": "2025-03-12",
+       "unit": "Hodan Towers|404"
+     },
+     {
+-      "closedFeeTerms": null,
+-      "endDate": null,
++      "closedFeeTerms": {
++        "additionalFees": [],
++        "serviceFeeType": "PERCENTAGE",
++        "serviceFeeValue": 10
++      },
++      "endDate": "2025-03-15",
+       "feesAreAssumed": false,
+-      "isActive": true,
++      "isActive": false,
+       "isDeleted": false,
+       "key": "Waberi Heights|101 from 2023-12-01 Waberi Heights|101 abdirahman.owner@hamarhomes.test from 2023-12-01",
+       "origin": "RECORDED",
+       "ownership": "Waberi Heights|101 abdirahman.owner@hamarhomes.test from 2023-12-01",
+@@ -863,8 +867,22 @@
+       "unit": "Waberi Heights|101"
+     },
+     {
+       "closedFeeTerms": null,
++      "endDate": null,
++      "feesAreAssumed": false,
++      "isActive": true,
++      "isDeleted": false,
++      "key": "Waberi Heights|101 from 2025-03-15 Waberi Heights|101 sahra.owner@hamarhomes.test from 2025-03-15",
++      "origin": "RECORDED",
++      "ownership": "Waberi Heights|101 sahra.owner@hamarhomes.test from 2025-03-15",
++      "periodApportionment": "WHOLE_PERIOD",
++      "representative": "sahra.owner@hamarhomes.test",
++      "startDate": "2025-03-15",
++      "unit": "Waberi Heights|101"
++    },
++    {
++      "closedFeeTerms": null,
+       "endDate": null,
+       "feesAreAssumed": false,
+       "isActive": true,
+       "isDeleted": false,
+diff -r -U4 gm-base/gm-mongo/07-o1-h1-ownership-handover/transcript.json gm-pr/gm-mongo/07-o1-h1-ownership-handover/transcript.json
+--- gm-base/gm-mongo/07-o1-h1-ownership-handover/transcript.json
++++ gm-pr/gm-mongo/07-o1-h1-ownership-handover/transcript.json
+@@ -372,13 +372,15 @@
+           },
+           "listeners": {
+             "pm": {
+               "mandate": {
+-                "endedMandateIds": [],
+-                "openedMandateId": null,
++                "endedMandateIds": [
++                  "pm_management_mandates#27"
++                ],
++                "openedMandateId": "pm_management_mandates#49",
+                 "periodApportionment": "WHOLE_PERIOD"
+               },
+-              "mandateImplemented": false,
++              "mandateImplemented": true,
+               "occupancy": "RENTED"
+             }
+           },
+           "ownership": {

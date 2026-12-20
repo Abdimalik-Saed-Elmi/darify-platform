@@ -18,7 +18,7 @@
  * H1, the handover of a let Unit (POST /units/:unitId/handover, to pm): Waberi Heights 101 - let to Zamzam Abdullahi
  *   Omar since January, every Invoice paid - is sold. The sale is set up through the database as sales would have left
  *   it (the Unit taken into sales on 2025-03-01, a Listing, a CLOSED Deal to Sahra Ali Duale, the Owner O1 bootstrapped), then handed over on
- *   2025-03-15: the seller's Ownership ends, the buyer's begins, the Mandate and the Lease go on. A second handover of
+ *   2025-03-15: the seller's Ownership ends, the buyer's begins, the Mandate moves to the buyer (#210) and the Lease goes on. A second handover of
  *   the same sale is refused (NOT_IN_SALES).
  *
  * Then what the Units look like after (rows-after.json: every Ownership, Management Mandate and fee row of the Company,
