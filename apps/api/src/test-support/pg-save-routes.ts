@@ -592,6 +592,7 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
           const wanted = { company_id: actor?.companyId, ...row };
           const at = left.findIndex((r) => Object.entries(wanted).every(([k, v]) => isDeepStrictEqual(r[k], v)));
           if (at < 0) expect(left).toContainEqual(expect.objectContaining(wanted));
+          expect(at, "the audit row named").toBeGreaterThanOrEqual(0);
           left.splice(at, 1);
         }
         await c.saved({ changes, answer, actor, app });

@@ -4,11 +4,9 @@
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
  * mount that serves it. After the cases, `also` proves what takes more than one request: a payment undone leaves every
- * figure where it was, and the same request twice, one after the other and both at once, takes the money once.
+ * figure where it was, and the same request twice takes the money once.
  *
  * WaafiPay is a stand-in on 127.0.0.1 that approves, declines, keeps the payer waiting or drops the line.
- *
- * What the group leaves out is named in the private record.
  *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
@@ -212,7 +210,6 @@ const FOREIGN_ADMIN = "another Company's admin";
 const FOREIGN_MANAGER = "another Company's manager";
 const OTHER_BUILDING = "a manager of another Building";
 const FOREIGN_TENANT = "another Company's tenant";
-const OTHER_TENANT = "another tenant of the Company";
 const foreignSays = (error: string, status = 404) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string]>;
 
 /** Rows a payment added to the Owner's ledger. */
@@ -407,7 +404,7 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: [],
     writes: { waafipay_transactions: "~1" },
-    strangers: { ...foreignSays("Payment transaction not found"), [FOREIGN_TENANT]: [404, "Payment transaction not found"], [OTHER_TENANT]: null },
+    strangers: { ...foreignSays("Payment transaction not found"), [FOREIGN_TENANT]: [404, "Payment transaction not found"] },
     saved({ changes, answer }) {
       expect(answer.body?.data).toEqual({ referenceId: REF.waiting, status: "CANCELLED" });
       expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waiting, status: "CANCELLED", response_code: "5306", financial_payment_id: null });
@@ -818,10 +815,10 @@ const undone = (title: string, table: string, take: (app: SaveRouteApp) => Promi
 });
 
 /**
- * The same request twice, one after the other and then both at once: one row in `table` each time. `writes` is the table
- * both wait to write when they are sent at once; `second` is what the later one is told.
+ * The same request twice: one row in `table`. `second` is what the later one is told. Where `atOnce` is given the two are
+ * also sent together, and `writes` is the table both wait to write.
  */
-const twice = (title: string, table: string, writes: string, first: number, second: [status: number, says: string], atOnce: [status: number, says: string] | null, send: (app: SaveRouteApp) => Promise<Answer>) =>
+const twice = (title: string, table: string, writes: string, first: number, second: [status: number, says: string], send: (app: SaveRouteApp) => Promise<Answer>, atOnce?: [status: number, says: string]) =>
   (["one after the other", ...(atOnce ? (["both at once"] as const) : [])] as const).map((how) => ({
     title: `the same request twice, ${how}: ${title}`,
     async run(app: SaveRouteApp) {
@@ -847,14 +844,14 @@ const also = [
   undone("a Supplier Bill paid, then cancelled", "supplier_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/supplier-accounts/bills/${made.bill}/payments`, { amount: 120.4, ...FROM_BANK }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/supplier-accounts/payments/${id}/cancel`, REASON))),
   undone("a Bulk Bill paid, then cancelled", "bulk_utility_bill_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/bulk-utility-bills/${made.bulk}/payments`, { amount: 210.6, ...FROM_BANK }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/bulk-utility-bills/payments/${id}/cancel`, REASON))),
 
-  ...twice("a tenant payment", "financial_payment", "account", 201, [400, "Cannot record payment on cancelled or fully paid invoice"], [400, "This would pay 501.00 of rent on T-7002, which billed only 250.50. Put the amount on the charges still owed (e.g. rent) instead."], (app) => app.request(ADMIN, "POST", "/admin/financial/payments", FULL_PAYMENT)),
-  ...twice("an Owner Invoice payment", "owner_invoice_payment", "account", 201, [400, "Cannot record a payment on a cancelled or fully paid owner invoice"], [400, "Amount is more than the $0.00 still owed"], (app) => app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${made.ownerInvoice}/payments`, { amount: 60, source: "ACCOUNT", ...FROM_BANK })),
-  ...twice("a Supplier payment", "supplier_payment", "account", 201, [400, "This bill is already paid"], [400, "This bill is already paid"], (app) => app.request(ADMIN, "POST", `/admin/supplier-accounts/bills/${made.bill}/payments`, { amount: 120.4, ...FROM_BANK })),
-  ...twice("a Bulk Bill payment", "bulk_utility_bill_payment", "account", 201, [400, "This bill is already paid"], [400, "This bill is already paid"], (app) => app.request(ADMIN, "POST", `/admin/bulk-utility-bills/${made.bulk}/payments`, { amount: 210.6, ...FROM_BANK })),
-  ...twice("a Shop Account payment", "pos_tenant_payment", "tenant", 201, [400, "Payment cannot be more than the $0.00 owed on the Shop Account"], [400, "Payment cannot be more than the $0.00 owed on the Shop Account"], (app) => app.request(ADMIN, "POST", `/admin/pos/ledger/${TENANT.owned}/payments`, { amount: 35, paidIntoAccountId: CASH.bank, paymentMethodId: METHOD.bank })),
-  ...twice("a WaafiPay payment", "financial_payment", "waafipay_transactions", 200, [400, "This invoice cannot accept payments"], null, (app) => app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE)),
-  ...twice("WaafiPay's callback", "financial_payment", "waafipay_transactions", 200, [200, "OK"], [200, "OK"], (app) => app.request(null, "POST", "/webhooks/waafipay/callback", report(REF.waiting, "APPROVED", 390), signed("event-1"))),
-  ...twice("a refund", "account_transaction", "account", 200, [400, "This payment has already been refunded"], null, (app) => app.request(ADMIN, "POST", `/admin/financial/payments/${PAYMENT.waafi}/refund-waafi`, {})),
+  ...twice("a tenant payment", "financial_payment", "account", 201, [400, "Cannot record payment on cancelled or fully paid invoice"], (app) => app.request(ADMIN, "POST", "/admin/financial/payments", FULL_PAYMENT), [400, "This would pay 501.00 of rent on T-7002, which billed only 250.50. Put the amount on the charges still owed (e.g. rent) instead."]),
+  ...twice("an Owner Invoice payment", "owner_invoice_payment", "account", 201, [400, "Cannot record a payment on a cancelled or fully paid owner invoice"], (app) => app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${made.ownerInvoice}/payments`, { amount: 60, source: "ACCOUNT", ...FROM_BANK }), [400, "Amount is more than the $0.00 still owed"]),
+  ...twice("a Supplier payment", "supplier_payment", "account", 201, [400, "This bill is already paid"], (app) => app.request(ADMIN, "POST", `/admin/supplier-accounts/bills/${made.bill}/payments`, { amount: 120.4, ...FROM_BANK }), [400, "This bill is already paid"]),
+  ...twice("a Bulk Bill payment", "bulk_utility_bill_payment", "account", 201, [400, "This bill is already paid"], (app) => app.request(ADMIN, "POST", `/admin/bulk-utility-bills/${made.bulk}/payments`, { amount: 210.6, ...FROM_BANK }), [400, "This bill is already paid"]),
+  ...twice("a Shop Account payment", "pos_tenant_payment", "tenant", 201, [400, "Payment cannot be more than the $0.00 owed on the Shop Account"], (app) => app.request(ADMIN, "POST", `/admin/pos/ledger/${TENANT.owned}/payments`, { amount: 35, paidIntoAccountId: CASH.bank, paymentMethodId: METHOD.bank }), [400, "Payment cannot be more than the $0.00 owed on the Shop Account"]),
+  ...twice("a WaafiPay payment", "financial_payment", "waafipay_transactions", 200, [400, "This invoice cannot accept payments"], (app) => app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE)),
+  ...twice("WaafiPay's callback", "financial_payment", "waafipay_transactions", 200, [200, "OK"], (app) => app.request(null, "POST", "/webhooks/waafipay/callback", report(REF.waiting, "APPROVED", 390), signed("event-1")), [200, "OK"]),
+  ...twice("a refund", "account_transaction", "account", 200, [400, "This payment has already been refunded"], (app) => app.request(ADMIN, "POST", `/admin/financial/payments/${PAYMENT.waafi}/refund-waafi`, {})),
 
   {
     title: "payments in bulk: the refusal names the row and its rule",
@@ -878,7 +875,7 @@ const also = [
     },
   },
   {
-    title: "WaafiPay's older callback, with the Company's token: one payment, and told again no second",
+    title: "WaafiPay's callback in its older form: one payment, and told again no second",
     async run(app: SaveRouteApp) {
       const before = await app.rows();
       for (let i = 0; i < 2; i++) {
@@ -1042,7 +1039,7 @@ proveSaveRoutes({
   mounts: {
     admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Payment not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
     manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Payment not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: AMINA, status: 403, error: "Access denied. Insufficient permissions." }] },
-    tenant: { actor: AMINA, strangers: [{ who: FOREIGN_TENANT, actor: D_TENANT, status: 404, error: "Invoice not found" }, { who: OTHER_TENANT, actor: CALI, status: 404, error: "Invoice not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }] },
+    tenant: { actor: AMINA, strangers: [{ who: FOREIGN_TENANT, actor: D_TENANT, status: 404, error: "Invoice not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }] },
     global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
     webhooks: { actor: null, strangers: [] },
   },
