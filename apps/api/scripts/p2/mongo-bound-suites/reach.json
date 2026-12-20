@@ -39,19 +39,19 @@
     }
   },
   "totals": {
-    "entries": 108,
-    "vitest": 53,
-    "harness": 51,
+    "entries": 112,
+    "vitest": 55,
+    "harness": 53,
     "outsideApi": 4,
     "direct": 15,
     "mount": 71,
-    "http": 21,
+    "http": 25,
     "path": 1,
     "mountNamingModuleRoutes": 51,
     "mountNamingNoModuleRoute": 20,
     "walksRoutes": 39,
     "mountNamingNoneAndWalkingNone": 11,
-    "namingOnlySegments": 14,
+    "namingOnlySegments": 19,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
@@ -760,6 +760,62 @@
       "ownModuleLanes": []
     },
     {
+      "file": "scripts/import/import-data.ts",
+      "kind": "harness",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/import/load.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/import/load.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/import/test-data/make-live-shaped.ts",
+      "kind": "harness",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
       "file": "scripts/m2/measure-by-name-band-routes.ts",
       "kind": "harness",
       "reach": "mount",
@@ -872,7 +928,9 @@
         "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
       ],
       "hitPaths": [],
-      "moduleSegments": [],
+      "moduleSegments": [
+        "units"
+      ],
       "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",
@@ -2221,7 +2279,8 @@
         "/api/v1/manager/units/:unitId/ownerships"
       ],
       "moduleSegments": [
-        "buildings"
+        "buildings",
+        "units"
       ],
       "walksRoutes": true,
       "ownLanes": [

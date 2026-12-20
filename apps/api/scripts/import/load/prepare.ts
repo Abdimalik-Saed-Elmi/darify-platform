@@ -1,0 +1,136 @@
+/*
+ * Data import, step 3, second stage: the named scripts that build, on the staging copy, the rows and
+ * fields the source never had. The order is fixed, every script must end with exit code 0, and one
+ * that fails stops the import.
+ *
+ * The scripts print and log names and e-mail addresses. All of that goes to a private folder, never to
+ * the screen. They get the staging address and no other address or secret.
+ */
+import { spawn } from "child_process";
+import fs from "fs";
+import path from "path";
+import { planInput } from "../counts/input";
+import { CannotStart } from "../counts/read-only";
+import { Stage } from "./stage";
+
+const API = path.join(__dirname, "..", "..", "..");
+const TS = ["-r", "ts-node/register/transpile-only", "-r", "tsconfig-paths/register"];
+
+/** `{stage}`, `{database}` and `{private}` are filled in when the script starts. */
+export const STEPS: readonly { name: string; args: readonly string[] }[] = [
+  { name: "phase0-through-step9-with-8", args: [...TS, "scripts/import/load/run-phase0.ts"] },
+  { name: "backfill-plan-versions", args: [...TS, "scripts/backfill-plan-versions.ts", "--write"] },
+  {
+    name: "backfill-pm-entitlements",
+    args: [...TS, "scripts/backfill-pm-entitlements.ts", "--write"],
+  },
+  { name: "utility-bill-index-up", args: [...TS, "scripts/utility-bill-index-up.ts"] },
+  // Last: it makes "missing" and "empty" the same for every field, the new ones included.
+  {
+    name: "backfill-optional-nulls",
+    args: [
+      "scripts/m2/backfill-optional-nulls.mjs",
+      "{stage}",
+      "{database}",
+      "{private}/optional-nulls-audit.json",
+      "--apply",
+      "{private}/optional-nulls-journal.json",
+    ],
+  },
+];
+
+/** This process's environment without any address or secret, then what the scripts need. */
+function environment(stage: Stage, folder: string): NodeJS.ProcessEnv {
+  const safe = Object.entries(process.env).filter(
+    ([name]) => !/URL|URI|SECRET|TOKEN|PASS|KEY|^IMPORT_|^SUKAAN_|^GM_/i.test(name),
+  );
+  return {
+    ...Object.fromEntries(safe),
+    DATABASE_URL: stage.uri,
+    // Set, so that a local .env file cannot choose another database.
+    SUKAAN_DB: "mongo",
+    PHASE0_LOG_DIR: folder,
+    // Its own guard refuses a shared server by port. stage.ts has already proved what this one is.
+    SUKAAN_BACKFILL_ALLOW_SHARED: "yes",
+    TS_NODE_PROJECT: path.join(API, "tsconfig.json"),
+  };
+}
+
+async function run(args: readonly string[], env: NodeJS.ProcessEnv, log: string): Promise<number> {
+  const out = fs.openSync(log, "w");
+  try {
+    return await new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, args, {
+        cwd: API,
+        env,
+        stdio: ["ignore", out, out],
+        windowsHide: true,
+      });
+      child.on("error", reject);
+      child.on("exit", (code) => resolve(code ?? 1));
+    });
+  } finally {
+    fs.closeSync(out);
+  }
+}
+
+/** The collections the scripts fill, with the look-up indexes the application gives them. */
+async function makeNewCollections(stage: Stage): Promise<void> {
+  const { declaration, prepared } = planInput();
+  const schema = fs.readFileSync(path.join(API, "prisma", "schema.prisma"), "utf8");
+  const there = await stage.collections();
+  for (const model of Object.keys(declaration.tables.prepared)) {
+    const { collection } = prepared.models.get(model)!;
+    if (there.includes(collection)) continue;
+    await stage.db.createCollection(collection);
+    const block = new RegExp(`^model ${model} \\{([\\s\\S]*?)^\\}`, "m").exec(schema)![1];
+    for (const [, kind, list] of block.matchAll(/^\s*@@(index|unique)\(\[([\w, ]+)\]/gm))
+      await stage.db.collection(collection).createIndex(
+        list.split(",").map((f) => [f.trim(), 1] as [string, 1]),
+        { unique: kind === "unique" },
+      );
+  }
+}
+
+export async function prepare(
+  stageUri: string | undefined,
+  privateFolder: string,
+  progress: (line: string) => void,
+): Promise<void> {
+  const stage = await Stage.open(stageUri);
+  try {
+    const marker = await stage.marker();
+    if (!marker) throw new CannotStart("this database is not a copy that the stage command made");
+    if (marker.status === "staging")
+      throw new CannotStart("the staging copy is not complete; run the stage command again");
+    if (marker.status === "prepared") {
+      progress("the staging copy is prepared already");
+      return;
+    }
+    await stage.mark({ status: "preparing" });
+    await makeNewCollections(stage);
+    fs.mkdirSync(privateFolder, { recursive: true });
+    const env = environment(stage, privateFolder);
+    const fill = (text: string) =>
+      text
+        .replace("{stage}", stage.uri)
+        .replace("{database}", stage.db.databaseName)
+        .replace("{private}", privateFolder);
+    const done = [...marker.steps];
+    for (const { name, args } of STEPS) {
+      // Each is safe to run again, so one that was cut off simply runs again.
+      if (done.includes(name)) continue;
+      progress(`running ${name}`);
+      const code = await run(args.map(fill), env, path.join(privateFolder, `${name}.log`));
+      if (code !== 0)
+        throw new CannotStart(
+          `${name} ended with exit code ${code}. Its own words are in the private folder, ${name}.log`,
+        );
+      done.push(name);
+      await stage.mark({ steps: done });
+    }
+    await stage.mark({ status: "prepared", prepared: await stage.hashes() });
+  } finally {
+    await stage.close();
+  }
+}

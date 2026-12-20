@@ -130,6 +130,16 @@ describe("reading the migrations", () => {
 
   it("stops on a statement it cannot read", () => {
     expect(() => readDdl(['CREATE UNIQUE INDEX "a" ON "t"(lower("x"));'])).toThrow("CREATE INDEX");
+    const exclude = (name: string) => [
+      `ALTER TABLE "invoice" ADD CONSTRAINT "${name}" EXCLUDE USING gist ("lease_id" WITH =);`,
+    ];
+    const known = "invoice_lease_rent_period_live_excl";
+    expect(readDdl(exclude(known)).exclusions).toEqual([known]);
+    expect(input.ddl.exclusions).toEqual([known]);
+    expect(() => readDdl(exclude("another_excl"))).toThrow("EXCLUDE constraint another_excl");
+    expect(() => readDdl(['CREATE TABLE "t" (EXCLUDE USING gist ("a" WITH =));'])).toThrow(
+      "1 EXCLUDE constraints could not be read",
+    );
     expect(() => readDdl(['ALTER TABLE t ADD FOREIGN KEY ("x") REFERENCES "u"("id");'])).toThrow(
       "foreign keys",
     );

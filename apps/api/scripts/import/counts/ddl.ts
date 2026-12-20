@@ -27,7 +27,14 @@ export interface Ddl {
   indexes: Index[];
   foreignKeys: ForeignKey[];
   checks: Check[];
+  /** The names of the EXCLUDE constraints, each one of `KNOWN_EXCLUSIONS`. */
+  exclusions: string[];
 }
+
+/** EXCLUDE constraints are not read. Name -> the program that asks its question of the source. */
+export const KNOWN_EXCLUSIONS: Readonly<Record<string, string>> = {
+  invoice_lease_rent_period_live_excl: "scripts/count-overlapping-rent-invoices.ts",
+};
 
 const names = (list: string) => [...list.matchAll(/"(\w+)"/g)].map((m) => m[1]);
 
@@ -78,7 +85,12 @@ export function readDdl(files: readonly string[]): Ddl {
     ...sql.matchAll(/ALTER TABLE "(\w+)" ADD CONSTRAINT "(\w+)" CHECK \(([\s\S]*?)\);/g),
   ].map((m) => ({ table: m[1], name: m[2], body: m[3].trim() }));
   same("CHECK constraints", checks.length, count(/\bCHECK\s*\(/g));
-  return { indexes: [...indexes.values()], foreignKeys, checks };
+
+  const exclusions = [...sql.matchAll(/ADD CONSTRAINT "(\w+)"\s+EXCLUDE\b/g)].map((m) => m[1]);
+  same("EXCLUDE constraints", exclusions.length, count(/\bEXCLUDE\s*(USING\b|\()/gi));
+  const unknown = exclusions.find((name) => !Object.hasOwnProperty.call(KNOWN_EXCLUSIONS, name));
+  if (unknown) throw new Error(`nothing asks the source about the EXCLUDE constraint ${unknown}`);
+  return { indexes: [...indexes.values()], foreignKeys, checks, exclusions };
 }
 
 /** A MongoDB aggregation expression. */

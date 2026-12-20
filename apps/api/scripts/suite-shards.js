@@ -85,7 +85,11 @@ const VITEST = path.join(ROOT, "node_modules", "vitest", "vitest.mjs");
  * FAILS THE GATE rather than being skipped, because a renamed file must not silently lose its
  * isolation and take the exit code down with it.
  */
-const OWN_SHARD = ["src/architecture/detached-promises.test.ts"];
+const OWN_SHARD = [
+  "src/architecture/detached-promises.test.ts",
+  // Phase 5: the data import end to end, several minutes on two real databases.
+  "scripts/import/load.postgres.test.ts",
+];
 
 function flag(name, dflt) {
   const hit = process.argv.slice(2).find((a) => a.startsWith(`--${name}=`));
@@ -163,6 +167,9 @@ const IS_MONGO_SUITE = (f) => norm(f).endsWith(".mongo.test.ts");
  */
 const IS_POSTGRES_SUITE = (f) => norm(f).endsWith(".postgres.test.ts");
 const POSTGRES_SUITES = {
+  // Phase 5: the data import, end to end. It makes and drops its own databases (p202_import_*) beside this one, and
+  // reads TIER2_INDEX_TEST_URL for its MongoDB.
+  "scripts/import/load.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/books/ledger-totals.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #146: the unit-type rulings on real rows. The same scratch database as ticket 94 (CI's gate job sets the
   // variable); the file makes and drops its own schema in it.
