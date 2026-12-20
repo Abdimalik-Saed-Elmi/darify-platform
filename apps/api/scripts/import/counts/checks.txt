@@ -88,7 +88,7 @@ duplicate | UtilityCompanyIntegrationSettings | utilityCompanyId
 duplicate | UtilityCompanyPdfSettings | utilityCompanyId
 duplicate | UtilityCompanySmsSettings | utilityCompanyId
 duplicate | UtilityCompanyWhatsAppSettings | utilityCompanyId
-duplicate | WaafiPayTransaction | referenceId
+duplicate | WaafiPayTransaction | companyId+invoiceId; referenceId
 duplicate | WaafiPayWebhookEvent | eventId
 enum | Account | type
 enum | AccountTransaction | type
