@@ -65,10 +65,12 @@ sudo systemctl enable --quiet sukaan-api sukaan-web
 
 say "the first release; a wrong database password stops it before anything runs"
 refused "refused the user name or the password" release origin/release-under-test
-[ ! -e /opt/sukaan/current ] || fail "it switched although the database refused"
+as test ! -e /opt/sukaan/current || fail "it switched although the database refused"
 settings "$(database_at "$db_password" sukaan)"
 release origin/release-under-test
 first="$(as readlink -f /opt/sukaan/current)"
+release origin/release-under-test # the same version again: nothing changes
+as test ! -e /opt/sukaan/previous || fail "a version before appeared from nowhere"
 api scripts/install/migrate.js | grep -q "nothing to apply" || fail "the database step is not safe to run again"
 api scripts/postgres-boot/apply-raw-ddl.js --collation-only >/dev/null
 

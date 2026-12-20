@@ -28,8 +28,7 @@ flock -n 9 || stop "another release or rollback is running"
 git -C "$SOURCE" fetch --quiet --tags origin
 commit="$(git -C "$SOURCE" rev-parse --verify --quiet "$1^{commit}")" || stop "there is no version called $1"
 release="$SUKAAN_HOME/releases/$commit"
-running="$(readlink -f "$CURRENT" || true)"
-[ "$running" != "$release" ] || stop "$commit is the running version already"
+running="$(readlink -e "$CURRENT" || true)" # empty on the first install
 
 if [ ! -e "$release/.built" ]; then
   say "building $commit"
@@ -83,11 +82,12 @@ case "$missing" in
 esac
 
 say "switching to $commit"
-[ -z "$running" ] || point "$PREVIOUS" "$running"
+# Releasing the running version again (a first start that failed, a changed setting) keeps the version before it.
+[ -z "$running" ] || [ "$running" = "$release" ] || point "$PREVIOUS" "$running"
 point "$CURRENT" "$release"
 if restart_and_check; then
   say "done: $commit is running"
   exit 0
 fi
-[ -z "$running" ] || echo "To go back: deploy/rollback.sh" >&2
+[ ! -e "$PREVIOUS" ] || echo "To go back: deploy/rollback.sh" >&2
 exit 1

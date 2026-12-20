@@ -77,8 +77,8 @@ is made, the tables are changed, and the new version starts. The database step a
 undoes the file at the first error, and refuses a database with tables it did not make.
 
 Changed a setting? Restart: `sudo systemctl restart sukaan-api sukaan-web`. A setting whose name starts with
-`NEXT_PUBLIC_` is written into the web app when it is built: remove `/opt/sukaan/releases/<version>/.built`, and release
-another version or build again.
+`NEXT_PUBLIC_` is written into the web app when it is built: remove `/opt/sukaan/current/.built` and release the same
+version again. The site is down while it builds.
 
 Each version is a folder in `/opt/sukaan/releases`. Delete old ones by hand, but never the two that `current` and `previous` point to.
 
