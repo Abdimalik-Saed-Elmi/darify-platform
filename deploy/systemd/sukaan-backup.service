@@ -1,0 +1,14 @@
+[Unit]
+Description=Sukaan nightly backup
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=sukaan
+WorkingDirectory=/opt/sukaan/current/apps/api
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env node --env-file=/etc/sukaan/api.env scripts/install/backup.js --nightly /opt/sukaan/backups/nightly
+TimeoutStartSec=6h
+UMask=0077
+NoNewPrivileges=true

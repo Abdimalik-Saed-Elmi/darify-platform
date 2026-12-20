@@ -1,90 +1,355 @@
 # Installing on a new server
 
-For an empty Linux server. The system starts empty and uses PostgreSQL only: no MongoDB, and nothing is imported.
-CI runs these steps on an empty machine at every change (`deploy/prove-fresh-install.sh`).
+From an empty Ubuntu server to the first Company, one command at a time. The system starts empty and uses PostgreSQL
+only: no MongoDB, and nothing is imported. CI does these steps on an empty machine at every change
+(`deploy/prove-fresh-install.sh`).
 
-## What is needed
+How to read it: a block like this is typed in the server's window, one line at a time, with Enter after each.
 
-- Linux with systemd, `sudo`, `git`, `curl` and `tar`.
-- Node 22 and pnpm 9, installed for every user (`/usr/local/bin` or `/usr/bin`).
-- PostgreSQL 16 with its client programs and contrib modules (Debian and Ubuntu: `postgresql-16`). It may be on another machine.
-- At least 4 GB of memory while a new version is built, and about 3 GB of disk for each version kept.
-- Two web addresses with HTTPS, one for the web app and one for the API, and a web server (nginx, Caddy) in front that
-  sends the first to port 3000 and the second to port 4000, with the headers `X-Forwarded-For` and
-  `X-Forwarded-Proto`. Let the API's address pass WebSocket connections and uploads of 50 MB.
-- A firewall that leaves only SSH and the web server open. Ports 3000, 4000 and 5432 must not be reachable from outside.
-- WhatsApp Web messages also need the system libraries of Chrome. Everything else works without them.
+    echo hello
 
-## The first install
+**See** says what should appear. **If not** says what to do. A command that prints nothing has worked. Words in
+CAPITALS are yours to replace. Never type a password into a command itself: every command here asks for it or reads it
+from a file, because the window remembers what was typed.
 
-1. **A user and its folders.** The services and every command below run as this user, never as root.
+## Decide and buy first
 
-       sudo useradd --create-home --shell /bin/bash sukaan
-       sudo install -d -o sukaan -g sukaan -m 750 /opt/sukaan /etc/sukaan
+| What | Why | If you leave it out |
+| --- | --- | --- |
+| A server: Ubuntu 24.04, 4 GB of memory or more, 40 GB of disk | Runs everything | |
+| A domain with two addresses, such as `app.YOURDOMAIN` and `api.YOURDOMAIN` | The web app and the API | |
+| A file storage account of the S3 type | Uploaded files and logos | Uploads fail |
+| A second machine you reach by SSH, not at the same provider | The copy of the backups | They are lost with the server |
+| An account at a service that watches for a call that does not come (healthchecks.io is one) | It e-mails you when a night has no backup | Nobody is told |
+| An e-mail account at Resend | Invitations, invoices, codes at sign-in | No e-mail goes out |
+| Codes by e-mail at sign-in: yes or no | [Codes at sign-in](#codes-at-sign-in) | Password only |
+| The prices of the three plans | The starting data brings its own: check them in step 10 | |
 
-   The release command restarts the services, so the user needs `sudo` for `systemctl`. In `sudo visudo -f /etc/sudoers.d/sukaan`:
+At the domain's provider make two records of type `A`, `app` and `api`, both with the server's number (its IP address).
+Do it first: it can take an hour before the world knows them.
 
-       sukaan ALL=(root) NOPASSWD: /usr/bin/systemctl
+## The install
 
-   Then, as `sukaan`: `git clone <address of this repository> /opt/sukaan/source`
+### 1. Sign in and update
 
-2. **An empty database**, owned by its own user. `CREATEDB` is for the restore test. `createuser` asks for a password;
-   choose one without `@ : / # ? %`, or write those encoded in the address.
+On your own computer open a terminal (Windows: PowerShell). Use the user name and address your provider gave you.
 
-       sudo -u postgres createuser --createdb --pwprompt sukaan
-       sudo -u postgres createdb --owner=sukaan --encoding=UTF8 --template=template0 sukaan
+    ssh USER@SERVER-ADDRESS
 
-3. **The settings.** Copy `deploy/api.env.example` to `/etc/sukaan/api.env` and `deploy/web.env.example` to
-   `/etc/sukaan/web.env`, fill them in (see [Settings](#settings)), and `chmod 600` both.
+**See** a line that ends in `$` or `#`. **If not:** the provider's page has a "console" that opens the same window.
 
-4. **The services.**
+    sudo apt update
+    sudo apt upgrade --yes
+    lsb_release -d
 
-       sudo cp /opt/sukaan/source/deploy/systemd/*.service /etc/systemd/system/
-       sudo systemctl daemon-reload
-       sudo systemctl enable sukaan-api sukaan-web
+**See** `Ubuntu 24.04`. If it says a restart is needed: `sudo reboot`, wait a minute, sign in again.
 
-5. **The first version**, as `sukaan`. It builds, checks the settings, makes the tables, starts both services and checks
-   that they answer. If it stops, it says why; mend that and run it again.
+### 2. The firewall
 
-       /opt/sukaan/source/deploy/release.sh origin/main
+Only sign-in and the web are open. The database and the two programs are not reachable from outside.
 
-6. **The plans, and the first platform administrator**, once. The second command asks for an e-mail and a password (8
-   characters or more, with a capital, a small letter, a number and a special character). There is no ready-made login.
+    sudo ufw allow OpenSSH
+    sudo ufw allow 80/tcp
+    sudo ufw allow 443/tcp
+    sudo ufw enable
+    sudo ufw status
 
-       cd /opt/sukaan/current/apps/api
-       node --env-file=/etc/sukaan/api.env dist/prisma/starting-data.js
-       node --env-file=/etc/sukaan/api.env dist/prisma/create-platform-admin.js
+It warns about SSH: answer `y`. **See** `Status: active` and only `OpenSSH`, `80/tcp` and `443/tcp`. If your provider has
+a firewall page of its own, open the same three there (22, 80, 443) and nothing else.
 
-   Without a keyboard it reads `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD`. Do not keep those in a file.
+### 3. The programs
 
-7. **Check it.** Sign in on the web app. Register a Company, then switch Property Management on for it: until then it can
-   look but not save tenants, leases or rent. Sign in as the Company's administrator and set the start date in the
-   accounting settings before the first invoice: the ledger takes nothing until then. Associations and sales stay closed while `ENABLED_MODULES` is empty.
+    sudo apt install --yes git curl tar rsync postgresql-16 caddy
+    curl -fsSL https://deb.nodesource.com/setup_22.x -o node-setup.sh
+    sudo bash node-setup.sh
+    sudo apt install --yes nodejs
+    sudo npm install --global pnpm@9.15.4
+    node --version
+    pnpm --version
+    psql --version
 
-8. **Backups**, every night, with `crontab -e` as `sukaan`:
+**See** `v22.`, `9.15.4` and `16.` in the last three answers. **If not:** run the line of that program again and read its
+last lines; "Unable to locate package" means the first line of step 1 was not run.
 
-       15 2 * * * cd /opt/sukaan/current/apps/api && node --env-file=/etc/sukaan/api.env scripts/install/backup.js --to /opt/sukaan/backups
+### 4. The program itself, and the user it runs as
 
-   A backup on the same server is lost with the server: copy both files of each to another place. Old ones are not
-   deleted for you. Uploaded files are not in the database and not in the backup.
+`REPOSITORY-ADDRESS` is under the green "Code" button of the repository's page. Root fetches the program; its commands
+run as the user `sukaan`, who can read them and not change them.
+
+    sudo git clone REPOSITORY-ADDRESS /opt/sukaan-source
+    sudo useradd --system --create-home --shell /usr/sbin/nologin sukaan
+    sudo install -d -o sukaan -g sukaan -m 750 /opt/sukaan
+    sudo install -d -o root -g sukaan -m 750 /etc/sukaan
+    sudo visudo --check --file=/opt/sukaan-source/deploy/sudoers
+    sudo install -m 440 /opt/sukaan-source/deploy/sudoers /etc/sudoers.d/sukaan
+
+**See** `parsed OK` after the line before the last. **If not:** do not type the last line; ask whoever keeps the program.
+That file lets the user `sukaan` stop, start and restart its own two services, and nothing more.
+
+### 5. The database
+
+On another machine? Do [that part](#the-database-on-another-machine) instead.
+
+    openssl rand -hex 24
+
+**See** a long line: the database's password. Keep it in your password manager. The next command asks for it twice and
+shows nothing while you paste.
+
+    sudo -u postgres createuser --createdb --pwprompt sukaan
+    sudo -u postgres createdb --owner=sukaan --encoding=UTF8 --template=template0 sukaan
+    sudo ss -ltn
+
+**See** `127.0.0.1:5432` in the last answer, and nowhere `0.0.0.0:5432`: the database answers this machine only.
+
+### 6. The settings
+
+    sudo install -m 640 -o root -g sukaan /opt/sukaan-source/deploy/api.env.example /etc/sukaan/api.env
+    sudo install -m 640 -o root -g sukaan /opt/sukaan-source/deploy/web.env.example /etc/sukaan/web.env
+
+Three secrets are needed. Make each with `openssl rand -hex 32`, a different one each time, and keep all three in your
+password manager. Then open the first file:
+
+    sudo nano /etc/sukaan/api.env
+
+Type behind the `=`, without spaces. Ctrl+O and Enter saves, Ctrl+X closes.
+
+    DATABASE_URL_POSTGRES=postgresql://sukaan:DATABASE-PASSWORD@127.0.0.1:5432/sukaan
+    JWT_SECRET_KEY=SECRET-1
+    SMS_CREDENTIALS_KEY=SECRET-2
+    FRONTEND_URL=https://app.YOURDOMAIN
+    API_PUBLIC_URL=https://api.YOURDOMAIN
+
+If you have file storage, fill in the five lines that start with `DO_SPACES_` from its page. Leave the rest. Then
+`sudo nano /etc/sukaan/web.env`:
+
+    AUTH_SECRET=SECRET-3
+    NEXT_PUBLIC_API_URL=https://api.YOURDOMAIN
+    NEXT_PUBLIC_APP_URL=https://app.YOURDOMAIN
+
+[Settings](#settings) says what each line is for.
+
+### 7. The services
+
+    sudo cp /opt/sukaan-source/deploy/systemd/* /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable sukaan-api sukaan-web
+
+**See** two lines with `Created symlink`. They do not run yet.
+
+### 8. The first version
+
+It builds, checks the settings, makes the tables, starts both services and checks that they answer: 5 to 15 minutes.
+
+    sudo -u sukaan /opt/sukaan-source/deploy/release.sh origin/main
+
+**See** `==> done: ... is running`, and under it what is still to do. **If not:** the last lines say why, with the name
+of the setting and never its value. Mend that and run the same command again. "Killed" means too little memory: take a
+larger server.
+
+### 9. The web addresses and HTTPS
+
+    sudo cp /opt/sukaan-source/deploy/Caddyfile.example /etc/caddy/Caddyfile
+    sudo nano /etc/caddy/Caddyfile
+    sudo systemctl restart caddy
+
+In the file put your two addresses in place of `app.example.com` and `api.example.com`. Caddy fetches the certificates
+and renews them by itself. Wait a minute and open `https://app.YOURDOMAIN` in a browser.
+
+**See** the sign-in page with a padlock, and `"status":"OK"` at `https://api.YOURDOMAIN/health`. **If not:**
+`sudo journalctl -u caddy -n 30`. "NXDOMAIN": the `A` records are not there yet. "timeout": port 80 or 443 is closed, in
+step 2 or at your provider.
+
+Last, on your own computer, not on the server:
+
+    curl --max-time 5 http://SERVER-ADDRESS:4000/health
+
+**See** a time-out. An answer means the firewall of step 2 is off.
+
+### 10. The plans and the first administrator
+
+    sudo -u sukaan /opt/sukaan-source/deploy/run.sh dist/prisma/starting-data.js
+    sudo -u sukaan /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js
+
+The second asks for an e-mail, a name and, twice, a password that is not shown: 8 characters or more, with a capital, a
+small letter, a number and a special character. **See** `Created the platform administrator`. There is no ready-made
+login. Sign in at `https://app.YOURDOMAIN` with it, and check the prices on the Plans screen.
+
+### 11. E-mail
+
+In the app: Settings, Integrations, "Email (Resend)". Put in the key from Resend and an address of your own domain, save,
+and send the test message there. It needs `SMS_CREDENTIALS_KEY` from step 6. Each Company enters its own account in its
+own settings.
+
+### 12. Backups, the copy and the watcher
+
+Do [Backups](#backups) now, before anybody enters real work.
+
+### 13. The first Company
+
+1. In the app: Companies, New Company. Fill in the four steps. Its administrator gets an invitation by e-mail. When no
+   e-mail could be sent, the screen shows a link: give it to that person. It is shown once.
+2. Switch Property Management on for it. Until then it can look, but not save tenants, leases or rent. The e-mail is the
+   Company's own, not its administrator's.
+
+       sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/property-management.js COMPANY-EMAIL
+
+   **See** `Property Management is on for` and its name. Association Management and Real Estate are switched on the
+   Modules screen, and stay closed while `ENABLED_MODULES` is empty.
+3. The Company's administrator signs in, opens Accounting, System Start, chooses the day the books start, and presses
+   "Save start date". **Do it before the first invoice:** the books record nothing until then.
+
+## Backups
+
+Every night at 02:15, by the server's own clock, `sukaan-backup.timer` makes a backup in `/opt/sukaan/backups/nightly`.
+A night the server was off is made up for when it starts.
+
+**Which old ones are removed:** those older than 30 days, but never one of the newest 7, and only after a new backup was
+finished. So while backups fail, nothing is removed. The backups made just before an update are kept apart, in
+`/opt/sukaan/backups/before-update`, by the same rule.
+
+### Being told when a night has no backup
+
+A server cannot say that it is dead, so something outside watches. Make an account at a service that expects a call and
+e-mails you when it does not come. Make one check there: every 1 day, with 3 hours of grace. Copy its address, then in
+`sudo nano /etc/sukaan/api.env`:
+
+    BACKUP_PING_URL=THE-ADDRESS-OF-THE-CHECK
+
+The call is made last, so a failed backup, a failed copy, a stopped timer and a dead server all end in that e-mail. The
+call carries nothing about you.
+
+### A copy on another machine
+
+The other machine needs SSH, `rsync` and a user, here `keeper`. On the server:
+
+    sudo -u sukaan ssh-keygen -t ed25519 -N "" -f /home/sukaan/.ssh/id_ed25519
+    sudo cat /home/sukaan/.ssh/id_ed25519.pub
+
+Copy the line that starts with `ssh-ed25519`. On the other machine, signed in as `keeper`:
+
+    mkdir -p ~/.ssh ~/sukaan-backups
+    chmod 700 ~/.ssh ~/sukaan-backups
+    nano ~/.ssh/authorized_keys
+
+Paste the line there and save. Back on the server, answer `yes` once:
+
+    sudo -u sukaan ssh keeper@OTHER-MACHINE hostname
+
+**See** the other machine's name, without a question for a password. Then in `sudo nano /etc/sukaan/api.env`:
+
+    BACKUP_COPY_TO=keeper@OTHER-MACHINE:sukaan-backups
+
+Each night copies what is not there yet. Nothing there is ever deleted or written over, so clean that machine yourself.
+
+### Switch it on and try it
+
+    sudo systemctl enable --now sukaan-backup.timer
+    sudo systemctl start sukaan-backup
+    sudo journalctl -u sukaan-backup -n 20
+    systemctl list-timers sukaan-backup.timer
+
+The second line waits until the backup is done. **See** `Backup written`, `Copied to BACKUP_COPY_TO`, `Reported to
+BACKUP_PING_URL`, the next night in the last answer, and the check green on the watching service's page. **If not:** the
+`STOPPED:` line says why. Then let the watching service send you a test e-mail.
+
+### What is not in the backup
+
+- **Uploaded files.** They are in your file storage, never on the server. Switch on "versioning" there, so a deleted file
+  can be brought back, and once a month copy everything to the other machine, with the provider's program or with
+  `rclone`: `rclone copy STORAGE:BUCKET sukaan-files`.
+- **The two settings files.** Keep what is in `/etc/sukaan/api.env` and `web.env` in your password manager. Without
+  `SMS_CREDENTIALS_KEY` every saved e-mail, SMS and mobile money password must be entered again.
+- **The WhatsApp sign-in.** Connect it again by its code.
+
+### Testing a backup
+
+Do this every month. It restores into a scratch database, compares the row count of every table and the total of every
+number column (all money included), says whether the ledger is balanced, and drops the scratch database.
+
+    sudo ls /opt/sukaan/backups/nightly
+    sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/backup.js --test /opt/sukaan/backups/nightly/FILE.dump
+
+**See** `Restore checked` and `debits equal credits`.
+
+### When the server is lost
+
+Do steps 1 to 9 on a new one, with the saved settings. Put a backup's `.dump` and `.json` in `/opt/sukaan/backups`, then:
+
+    sudo chown -R sukaan: /opt/sukaan/backups
+    sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/backup.js --restore /opt/sukaan/backups/FILE.dump --into sukaan_restored
+
+Put `sukaan_restored` at the end of `DATABASE_URL_POSTGRES` and run the command of step 8 again.
+
+## Codes at sign-in
+
+`LOGIN_ENV` in `api.env`: empty asks only people who switched it on for themselves; `test` also platform administrators;
+`production` everybody. The code comes by e-mail, or by WhatsApp when the Company has that connected and the person has a
+phone number.
+
+**A code that cannot be sent is not asked for.** Nobody is locked out, but that person signs in with the password alone.
+So the server says it when it starts, and `release.sh` at its end. Who sends the code:
+
+- **To platform administrators:** the Resend account of step 11, or a mailbox of your own. For the mailbox, make one new
+  secret and put it in both files. In `api.env`: `EMAIL_SEND=http://127.0.0.1:3000` and `NOTIFICATION_API_KEY=THE-SECRET`.
+  In `web.env`: the same `NOTIFICATION_API_KEY`, `SMTP_HOST`, `SMTP_PORT` (587 or 465), `EMAIL_USER` and `EMAIL_PASS`.
+- **To a Company's people:** only that Company's own Resend or WhatsApp. Until it has one, they are not asked.
+
+First set up the e-mail. Then, staying signed in, set `LOGIN_ENV` and:
+
+    sudo systemctl restart sukaan-api sukaan-web
+    sudo journalctl -u sukaan-api -n 50 | grep "SIGN-IN CODES"
+
+**See** nothing from the second line; a line there says who is not asked, and why. Now sign in from a private browser
+window. If no code arrives, use the way back below.
+
+### The way back in
+
+- **The code does not arrive.** In `sudo nano /etc/sukaan/api.env` make it `LOGIN_ENV=`, then
+  `sudo systemctl restart sukaan-api sukaan-web`. Sign in, mend the e-mail, and switch it on again.
+- **One person switched it on for themselves and cannot receive it.** Their administrator switches it off on the Users
+  screen. For a platform administrator, on the server:
+
+      sudo -u postgres psql sukaan -c "UPDATE \"user\" SET two_factor_enabled = false WHERE email = 'THEIR-EMAIL'"
+
+- **The only platform administrator's password is lost.** Close that login and make a new one, with another e-mail:
+
+      sudo -u postgres psql sukaan -c "UPDATE \"user\" SET is_deleted = true, is_active = false WHERE email = 'THEIR-EMAIL'"
+      sudo -u sukaan /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js
+
+**See** `UPDATE 1`. `UPDATE 0` means no login has that e-mail: write it in small letters. `sukaan` after `psql` is the
+database's name, the last word of `DATABASE_URL_POSTGRES`.
 
 ## An update
 
-    /opt/sukaan/source/deploy/release.sh origin/main
+    sudo git -C /opt/sukaan-source pull --ff-only
+    sudo -u sukaan /opt/sukaan-source/deploy/release.sh origin/main
 
 The running version is untouched while the new one is built. If the database has to change, both services stop, a backup
 is made, the tables are changed, and the new version starts. The database step applies only what is missing, stops and
 undoes the file at the first error, and refuses a database with tables it did not make.
 
+When an update changed `deploy/systemd` or `deploy/sudoers`, do step 7, or the `sudoers` line of step 4, again.
+
 Changed a setting? Restart: `sudo systemctl restart sukaan-api sukaan-web`. A setting whose name starts with
-`NEXT_PUBLIC_` is written into the web app when it is built: remove `/opt/sukaan/current/.built` and release the same
+`NEXT_PUBLIC_` is written into the web app when it is built: `sudo rm /opt/sukaan/current/.built` and release the same
 version again. The site is down while it builds.
 
-Each version is a folder in `/opt/sukaan/releases`. Delete old ones by hand, but never the two that `current` and `previous` point to.
+Each version is a folder of about 3 GB in `/opt/sukaan/releases`. Delete old ones by hand, but never the two that
+`sudo ls -l /opt/sukaan` shows behind `current` and `previous`.
+
+### An update that stopped half way
+
+`release.sh` says which of these it is.
+
+- **"The database was not changed":** the version before runs again. Mend what it says and release again when it suits you.
+- **"The database is part of the way":** one change is in, a later one failed and was undone. The version before does not
+  know that database, so it does not start, not even after a reboot. Nothing is lost. When a mended version is there, run
+  the two lines of an update again. Cannot wait? Restore the backup it names, as in step 2 of [Going back](#going-back),
+  put the new database's name in `DATABASE_URL_POSTGRES`, and `sudo systemctl start sukaan-api sukaan-web`.
 
 ## Going back
 
-    /opt/sukaan/source/deploy/rollback.sh
+    sudo -u sukaan /opt/sukaan-source/deploy/rollback.sh
 
 This starts the version before. If the last update changed the database, it refuses and names the backup made just before
 the change. Then going back **loses what was entered since that backup**:
@@ -92,37 +357,51 @@ the change. Then going back **loses what was entered since that backup**:
 1. `sudo systemctl stop sukaan-api sukaan-web`
 2. Restore the backup into a new database. It is compared with the original, and the old database is left as it is.
 
-       cd /opt/sukaan/current/apps/api
-       node --env-file=/etc/sukaan/api.env scripts/install/backup.js --restore <file.dump> --into sukaan_before
+       sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/backup.js --restore FILE.dump --into sukaan_before
 
 3. Put the new database's name in `DATABASE_URL_POSTGRES`, and run `rollback.sh` again.
 
-## Testing a backup
+## The database on another machine
 
-Do this every month. It restores into a scratch database, compares the row count of every table and the total of every
-number column (all money included), says whether the ledger is balanced, and drops the scratch database.
+On **that** machine (Ubuntu 24.04), with this server's address as that machine sees it, best over a private network:
 
-    node --env-file=/etc/sukaan/api.env scripts/install/backup.js --test <file.dump>
+    sudo apt install --yes postgresql-16
+    sudo -u postgres createuser --createdb --pwprompt sukaan
+    sudo -u postgres createdb --owner=sukaan --encoding=UTF8 --template=template0 sukaan
+    sudo -u postgres psql -c "ALTER SYSTEM SET listen_addresses = '*'"
+    echo "hostssl all sukaan THIS-SERVER-ADDRESS/32 scram-sha-256" | sudo tee -a /etc/postgresql/16/main/pg_hba.conf
+    sudo systemctl restart postgresql
+    sudo ufw allow OpenSSH
+    sudo ufw allow from THIS-SERVER-ADDRESS to any port 5432 proto tcp
+    sudo ufw enable
+
+Only this server can reach it, and only encrypted. In `api.env` end the address with `?sslmode=require`:
+
+    DATABASE_URL_POSTGRES=postgresql://sukaan:DATABASE-PASSWORD@DATABASE-ADDRESS:5432/sukaan?sslmode=require
+
+In step 3 install `postgresql-client-16` in place of `postgresql-16`. The `psql` commands of
+[The way back in](#the-way-back-in) are typed on the database's machine. A provider's managed database works too, if it
+is version 16, lets this user create databases, and lets only this server in.
 
 ## Settings
 
-A missing or wrong setting stops the release or the API, with the setting's name and never its value. Make each secret
-with `openssl rand -hex 32`, a different one each time.
+A missing or wrong setting stops the release or the API, with the setting's name and never its value.
 
 | `api.env` | What it is for |
 | --- | --- |
 | `NODE_ENV` | Needed. `production` |
-| `SUKAAN_DB` | Needed. `postgres` |
+| `SUKAAN_DB` | Needed. `postgres`. In production the API refuses to start on anything else |
 | `PORT` | Needed. The API's port, 4000 |
 | `DATABASE_URL_POSTGRES` | Needed. The database's address: `postgresql://user:password@host:5432/name` |
 | `JWT_SECRET_KEY` | Needed. Secret that signs logins, 32 characters or more. Changing it signs everybody out |
 | `FRONTEND_URL` | Needed. The web app's address; used in links and to allow the browser |
 | `API_PUBLIC_URL` | The API's address; needed for mobile money and SMS reports, which call it |
-| `SMS_CREDENTIALS_KEY` | Secret that hides the SMS, WhatsApp and mobile money passwords Companies save. Keep a copy: without it they must all be entered again |
+| `SMS_CREDENTIALS_KEY` | Secret that hides the e-mail, SMS, WhatsApp and mobile money passwords saved in the app. Keep a copy: without it they must all be entered again |
 | `DO_SPACES_ENDPOINT`, `_REGION`, `_BUCKET`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY` | Where uploaded files are kept (S3-type storage). Without them uploads fail |
+| `BACKUP_PING_URL`, `BACKUP_COPY_TO` | [Backups](#backups): who is told when one is missing, and where the copy goes |
+| `LOGIN_ENV`, `EMAIL_SEND`, `NOTIFICATION_API_KEY` | [Codes at sign-in](#codes-at-sign-in) |
 | `REDIS_URL` | Counts sign-in attempts in Redis. Without it they are counted in memory, which is enough for one server |
 | `ADMIN_URL`, `CORS_ORIGIN` | Other web addresses that may use the API |
-| `LOGIN_ENV` | `production` asks everybody for a code at sign-in; `test` only platform administrators; empty only those who switched it on |
 | `ENABLED_MODULES` | Modules open on this server: `assoc`, `sales`. Empty keeps both closed |
 | `GEMINI_API_KEY` | The assistant. Without it the assistant does not answer |
 
@@ -132,8 +411,10 @@ with `openssl rand -hex 32`, a different one each time.
 | `AUTH_SECRET` | Needed. Secret that protects the browser session |
 | `NEXT_PUBLIC_API_URL` | Needed. The API's address, as the browser reaches it |
 | `NEXT_PUBLIC_APP_URL` | The web app's own address, for links in documents |
+| `NOTIFICATION_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `EMAIL_USER`, `EMAIL_PASS` | The mailbox that sends [codes at sign-in](#codes-at-sign-in) |
 | `NEXT_PUBLIC_MAP_TILE_URL` | Another map provider |
 
-E-mail, SMS, WhatsApp and mobile money accounts are entered in the app's settings screens, not here.
+E-mail, SMS, WhatsApp and mobile money accounts are entered in the app's settings screens, not here. WhatsApp messages
+also need the system libraries of Chrome on the server; everything else works without them.
 
 Monthly jobs such as automatic invoices are not started by the API; invoices are made from the Invoices screen.

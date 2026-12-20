@@ -3,14 +3,20 @@
 #
 #   deploy/release.sh <commit, tag or branch>      for example: deploy/release.sh origin/main
 #
+# The folder it stands in is the copy of the program that root fetched: this command, which runs as the service's user,
+# reads it and cannot change it.
+#
 # It builds a new folder releases/<commit> beside the running one, checks the settings, brings the database up to date
 # (after a backup, if there is anything to change), then switches to the new folder, restarts and checks that both
 # answer. Until the switch the running version is untouched. See deploy/README.md.
 source "$(dirname "$(readlink -f "$0")")/common.sh"
 
-SOURCE="$(git -C "$HERE" rev-parse --show-toplevel)"
+SOURCE="$(dirname "$HERE")"
+source_git() { git -c safe.directory="$SOURCE" -C "$SOURCE" "$@"; } # git asks for this when the folder is another user's
 [ $# = 1 ] || stop "say which version: deploy/release.sh <commit, tag or branch>"
 
+theirs="$(find "$SOURCE" -writable ! -type l -print -quit)"
+[ -z "$theirs" ] || stop "$theirs can be changed by the user $(id -un); only root may: sudo chown -R root: $SOURCE; sudo chmod -R go-w $SOURCE"
 for program in git node pnpm curl tar pg_dump pg_restore sudo systemctl; do
   command -v "$program" >/dev/null || stop "$program is not installed"
 done
@@ -25,16 +31,15 @@ mkdir -p "$SUKAAN_HOME/releases" "$SUKAAN_HOME/shared/whatsapp-session"
 exec 9>"$SUKAAN_HOME/.release-lock"
 flock -n 9 || stop "another release or rollback is running"
 
-git -C "$SOURCE" fetch --quiet --tags origin
-commit="$(git -C "$SOURCE" rev-parse --verify --quiet "$1^{commit}")" || stop "there is no version called $1"
+commit="$(source_git rev-parse --verify --quiet "$1^{commit}")" || stop "there is no version called $1 in $SOURCE"
 release="$SUKAAN_HOME/releases/$commit"
-running="$(readlink -e "$CURRENT" || true)" # empty on the first install
+running="$(readlink -e "$CURRENT" || true)" # empty on the first install, and when the folder it names is gone
 
 if [ ! -e "$release/.built" ]; then
   say "building $commit"
   rm -rf "$release"
   mkdir -p "$release"
-  git -C "$SOURCE" archive "$commit" | tar -x -C "$release"
+  source_git archive "$commit" | tar -x -C "$release"
   (
     cd "$release"
     pnpm install --frozen-lockfile --prod=false
@@ -59,21 +64,40 @@ fi
 
 say "checking the API's settings"
 api "$release" -e 'require("./dist/lib/config"); require("./dist/lib/env-validation").validateEnvironmentVariables()'
-[ "$(setting "$API_ENV" SUKAAN_DB)" = postgres ] || stop "SUKAAN_DB must be postgres in $API_ENV"
+
+# The database step stopped: start the version before again if the database is still one it knows, or say why not.
+database_step_stopped() {
+  trap - EXIT
+  if [ -z "$running" ]; then
+    echo "STOPPED in the database step. The services stay stopped. Mend what it says above and run this command again." >&2
+  elif api "$running" scripts/install/migrate.js --status >/dev/null 2>&1; then
+    say "STOPPED in the database step. The database was not changed, so the version before is started again"
+    restart_and_check || true
+  else
+    echo "STOPPED in the database step. The database is part of the way to the new version, or cannot be read, so the version before" >&2
+    echo "must not run on it and the services stay stopped. Nothing is lost. Run this command again once what it says above is" >&2
+    echo "mended; or go back with the backup $(newest_update_backup): deploy/README.md, \"An update that stopped half way\"." >&2
+  fi
+  exit 1
+}
 
 say "checking the database"
 missing=0
 api "$release" scripts/install/migrate.js --status || missing=$?
 case "$missing" in
   0) ;;
+  11) api "$release" scripts/install/migrate.js ;; # an empty database: nothing to keep
   10)
-    if [ -n "$running" ]; then
-      # Nothing may be written between the backup and the new tables, or going back would lose it.
-      say "stopping the services for the database step"
-      # shellcheck disable=SC2086
-      sudo systemctl stop $SERVICES
-      trap 'echo "The services were stopped for the database step. To start the version before it: sudo systemctl start $SERVICES" >&2' EXIT
-      api "$release" scripts/install/backup.js --to "$SUKAAN_HOME/backups"
+    # What the database holds decides this, never whether $CURRENT is there.
+    # Nothing may be written between the backup and the new tables, or going back would lose it.
+    say "stopping the services for the database step"
+    trap database_step_stopped EXIT
+    services stop
+    if [ -n "$running" ] && [ -n "$(newest_update_backup)" ] && ! api "$running" scripts/install/migrate.js --status >/dev/null 2>&1; then
+      # A second backup would hold the half changed database, which the version before cannot use.
+      say "going on with an update that stopped half way; its backup is $(newest_update_backup)"
+    else
+      api "$release" scripts/install/backup.js --before-update "$UPDATE_BACKUPS"
     fi
     api "$release" scripts/install/migrate.js
     trap - EXIT
@@ -87,6 +111,14 @@ say "switching to $commit"
 point "$CURRENT" "$release"
 if restart_and_check; then
   say "done: $commit is running"
+  notes="$(
+    [ -n "$(setting "$API_ENV" BACKUP_PING_URL)" ] || echo "BACKUP_PING_URL is empty: nobody will be told when a backup is missing."
+    [ -n "$(setting "$API_ENV" BACKUP_COPY_TO)" ] || echo "BACKUP_COPY_TO is empty: the backups are lost if this server is lost."
+    systemctl is-active --quiet sukaan-backup.timer || echo "There is no nightly backup: sudo systemctl enable --now sukaan-backup.timer"
+    api "$release" -e 'require("./dist/services/otp-delivery.service").signInCodeProblems().then((p) => { p.forEach((x) => console.log(x)); process.exit(0); }, () => { console.log("Whether sign-in codes can be sent could not be checked."); process.exit(0); })' |
+      grep -E '^(LOGIN_ENV|The platform|Whether)' || true
+  )"
+  [ -z "$notes" ] || printf '\nSTILL TO DO (deploy/README.md says how):\n%s\n' "$(sed 's/^/  - /' <<<"$notes")"
   exit 0
 fi
 [ ! -e "$PREVIOUS" ] || echo "To go back: deploy/rollback.sh" >&2

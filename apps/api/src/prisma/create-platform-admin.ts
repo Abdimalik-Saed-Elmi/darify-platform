@@ -13,9 +13,9 @@ import { newPasswordRule } from "../lib/password-rule";
  *
  *   node dist/prisma/create-platform-admin.js
  *
- * It asks for the e-mail and, twice and without showing it, the password. Without a keyboard it reads
- * PLATFORM_ADMIN_EMAIL, PLATFORM_ADMIN_PASSWORD and, if set, PLATFORM_ADMIN_NAME. The password is stored hashed and is
- * never printed. It refuses once a platform administrator exists: that one adds the others on the Users screen.
+ * It asks for the e-mail and, twice and without showing it, the password. Only without a keyboard does it read
+ * PLATFORM_ADMIN_EMAIL, PLATFORM_ADMIN_PASSWORD and, if set, PLATFORM_ADMIN_NAME: a password typed into a command stays
+ * in the shell's history. The password is stored hashed and is never printed. It refuses once a platform administrator exists: that one adds the others on the Users screen.
  */
 const DEFAULT_NAME = "Platform Administrator";
 
@@ -63,9 +63,12 @@ export async function createPlatformAdmin(input: AdminInput): Promise<{ id: stri
 
 async function ask(): Promise<AdminInput> {
   const { PLATFORM_ADMIN_EMAIL: email, PLATFORM_ADMIN_PASSWORD: password, PLATFORM_ADMIN_NAME: name } = process.env;
-  if (email && password) return { email, password, name };
   if (!process.stdin.isTTY) {
+    if (email && password) return { email, password, name };
     throw new AdminRefused("There is no keyboard here: set PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD.");
+  }
+  if (password) {
+    throw new AdminRefused("Do not write the password in a command: the shell keeps it. Run this without PLATFORM_ADMIN_PASSWORD and type it when asked.");
   }
   let hidden = false;
   const output = new Writable({

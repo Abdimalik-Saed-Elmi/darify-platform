@@ -61,7 +61,7 @@ describe.skipIf(!PG)("the database step of an install", { timeout: 120_000 }, ()
 
   it("applies the repository's own migrations to an empty database, records each, and applies nothing the second time", async () => {
     folder = MIGRATIONS;
-    expect(await step(true)).toBe(10);
+    expect(await step(true)).toBe(11); // empty: nothing to back up
     expect(await step()).toBe(0);
     expect(await recorded()).toEqual(fs.readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort());
     const before = lines.length;

@@ -107,8 +107,12 @@ async function main() {
     assert.equal(entries.length, 2, "one ledger entry for the Invoice and one for the payment");
     for (const e of entries) assert.equal(cents(e.lines, "debit"), cents(e.lines, "credit"), `${e.sourceType} is not balanced`);
     assert.equal(cents(entries.flatMap((e) => e.lines), "debit"), Math.round((RENT + DEPOSIT + PAID) * 100));
-    const trial = (await as("GET", `/admin/accounting/reports/trial-balance?asOf=${now.toISOString().slice(0, 10)}`)).data;
-    console.log(JSON.stringify({ verdict: "PASS", steps, trialBalance: trial.totals ?? Object.keys(trial) }));
+    // As of tomorrow by UTC: the Company's own day, which dates the entries, may already be tomorrow.
+    const trial = (await as("GET", `/admin/accounting/reports/trial-balance?asOf=${day(y, m, now.getUTCDate() + 1)}`)).data;
+    // What is still owed and what is in the cash box, against the rent earned and the deposit held.
+    assert.deepEqual([trial.totals, trial.difference, trial.balanced], [{ debit: RENT + DEPOSIT, credit: RENT + DEPOSIT }, 0, true], "the trial balance");
+    assert.equal(trial.rows.find((r) => r.cashAndBankAccountId === account.id)?.debit, PAID, "the cash box in the trial balance");
+    console.log(JSON.stringify({ verdict: "PASS", steps, trialBalance: trial.totals }));
   } finally {
     await db.$disconnect();
   }
