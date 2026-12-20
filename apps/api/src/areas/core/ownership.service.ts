@@ -284,6 +284,12 @@ export async function transferOwnership(db: Db, input: OwnershipTransferInput): 
   }
   // Unit History (ADR-012): OWNERSHIP_ENDED for each seller, OWNERSHIP_BEGAN for each buyer.
   await syncOwnershipHistory(db, input.unitId, { authorisedByPersonId: input.authorisedByPersonId ?? null, context: input.context });
+  // #210: a Module follows this change of Owner as it follows openOwnership's: pm closes the seller's Management Mandate and
+  // opens the buyer's, in this transaction. Joint buyers are left as they were: one open Mandate per Unit needs one Owner to
+  // hold it, and which of them is not decided (#228).
+  if (began.length === 1) {
+    await notifyOwnershipObservers(db, { unitId: input.unitId, companyId: input.companyId, ownershipId: began[0].ownershipId, kind: "opened" });
+  }
   return {
     ended: active.map((o) => ({ ownershipId: o.id, personId: o.personId, ownerId: o.ownerId, ownerShare: o.ownerShare ?? OWNER_SHARE_WHOLE })),
     began,

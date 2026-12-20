@@ -1,0 +1,18 @@
+[
+  {
+    "plant": "fix-removed",
+    "at": "873d9faa",
+    "file": "apps/api/src/areas/core/ownership.service.ts",
+    "change": "the Ownership observers are not notified",
+    "vitestExit": 1, "total": 29, "failed": 12, "red": true, "restoredToCommittedBlob": true,
+    "moneyTest": "red only at its last assertion, the list of changed tables; every money assertion before it passed"
+  },
+  {
+    "plant": "joint-buyers-notified",
+    "at": "4915aab6",
+    "file": "apps/api/src/areas/core/ownership.service.ts",
+    "change": "joint buyers notify the observers too",
+    "vitestExit": 1, "total": 29, "failed": 1, "red": true, "restoredToCommittedBlob": true,
+    "redTests": ["joint buyers (#228): 200 as before, and the Mandate and its fee row are left on the seller's ended Ownership"]
+  }
+]
