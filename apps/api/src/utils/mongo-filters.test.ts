@@ -195,6 +195,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/books/books.service.ts nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"])',
         'services/financial/deposit-settlement.service.ts notTrue("fromSecurityDeposit", "FinancialPayment")',
         'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
+        'services/financial/waafi-invoice-payment.service.ts nullOrUnsetArms("refundClaimedAt", "WaafiPayTransaction")',
         'services/rent-schedule.service.ts notTrue("isUtilityOnly", "Invoice")',
         'services/report/building-performance.service.ts notCancelled("Expense")',
         'services/report/collected-income.service.ts notTrue("fromHoldingDeposit", "FinancialPayment")',
@@ -231,7 +232,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +7 inline isSet sites (ticket 59); +1 utilityBillPeriodWhere (ticket 79, the utility dashboard);
     // +1 activeInventoryItem (P2-12, #110).
     // -1: the waiting Utility Charges are one filter (waitingCharge), read in the transaction that bills them.
-    expect(found.length).toBe(41);
+    // +1 the claim of a WaafiPay refund (migration 0008).
+    expect(found.length).toBe(42);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {

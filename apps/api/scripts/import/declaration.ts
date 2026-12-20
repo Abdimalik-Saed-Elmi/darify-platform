@@ -375,6 +375,7 @@ export const DECLARATION: Declaration = {
     "UtilityBill.paidAmount": NOT_RECORDED,
     "UtilityBill.paidMethod": NOT_RECORDED,
     "UtilityBill.paidReference": NOT_RECORDED,
+    "WaafiPayTransaction.refundClaimedAt": "empty: the old system did not mark a refund it was sending",
   },
 
   generated: [
