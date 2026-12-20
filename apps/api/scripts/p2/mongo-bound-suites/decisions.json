@@ -433,6 +433,16 @@
       "decision": "move",
       "reason": "Imports UNIT_HANDOVER_PORTS from UnitHandover.Routes.ts (the composition of the sales/pm/assoc handover ports). The port moves that composition into the NestJS units module's provider; this import is re-pointed there. Its assertions (handover across the three businesses on a real mongod, skipIf no local mongod) are unchanged and are not the comparator's to express."
     },
+    "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": {
+      "decision": "stays",
+      "reason": "The save routes of leases, rent schedules, reservations and owner logins, by real requests on a real PostgreSQL. It serves the whole app (gateway in front of Express), so the walk reaches the module through the mounts. Deleting the module's Express handlers changes none of its requests.",
+      "whyNotACall": "It calls lease, rent schedule, reservation and owner-login saves only, none of them a buildings/core route; /units/:unitId and /persons/:personId are the parents in their paths."
+    },
+    "src/test-support/pg-save-routes.test.ts": {
+      "decision": "stays",
+      "reason": "The proofs of the pure judges in src/test-support/pg-save-routes.ts. That file loads the whole app when a suite starts it, so the walk reaches the module through the mounts; this test starts no app.",
+      "whyNotACall": "It judges made-up route lists and rows; it loads no router and sends no request."
+    },
     "src/areas/platform/access/pm-write-gate.test.ts": {
       "decision": "stays",
       "reason": "Planted failures for the pure judge judgePmGating over synthetic route lists.",
