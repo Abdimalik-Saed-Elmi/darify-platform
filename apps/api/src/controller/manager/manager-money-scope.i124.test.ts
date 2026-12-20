@@ -79,8 +79,8 @@ const ACCOUNT = hex(0x601);
 const METHOD = hex(0x602);
 const WAAFI = hex(0x603);
 /** One of everything in each Building. */
-const own = { building: DAYAX, unit: hex(0x101), lease: hex(0x301), tenant: ZAHRA, invoice: hex(0x401), paid: hex(0x411), payment: hex(0x501), ref: "REF-D", sale: hex(0x801) };
-const other = { building: WABERI, unit: hex(0x201), lease: hex(0x302), tenant: FAARAX, invoice: hex(0x402), paid: hex(0x412), payment: hex(0x502), ref: "REF-W", sale: hex(0x802) };
+const own = { building: DAYAX, unit: hex(0x101), lease: hex(0x301), tenant: ZAHRA, invoice: hex(0x401), paid: hex(0x411), payment: hex(0x501), ref: "REF-D", sale: hex(0x801), payable: hex(0x421), waiting: hex(0x431), waitingRef: "REF-D-WAITING" };
+const other = { building: WABERI, unit: hex(0x201), lease: hex(0x302), tenant: FAARAX, invoice: hex(0x402), paid: hex(0x412), payment: hex(0x502), ref: "REF-W", sale: hex(0x802), payable: hex(0x422), waiting: hex(0x432), waitingRef: "REF-W-WAITING" };
 type Place = typeof own;
 const LOOSE_OWN = hex(0x511); // no Invoice, a Dayax Unit
 const LOOSE_OTHER = hex(0x512); // no Invoice, a Waberi Unit
@@ -165,8 +165,14 @@ beforeEach(() => {
     invoice(p.paid, p, `INV-26-00001${no}`, { status: "PAID", paidAmount: 300, balance: 0, periodStartDate: D("2026-10-01"), periodEndDate: D("2026-10-31") });
     payment(p.payment, { invoiceId: p.paid, unitId: p.unit, leaseId: p.lease, tenantId: p.tenant, gatewayReference: `PAID-${p.ref}` });
     db.seed("waafiPayTransaction", { referenceId: `PAID-${p.ref}`, companyId: C, invoiceId: p.paid, tenantId: p.tenant, amount: 300, currency: "USD", phone: "616", status: "COMPLETED", responseCode: "2001", financialPaymentId: p.payment, rawResponse: { responseCode: "2001", params: { state: "APPROVED", transactionId: `WP-${no}` } } });
-    // Stale: whoever may poll it settles it as timed out, which is a write.
-    db.seed("waafiPayTransaction", { referenceId: p.ref, companyId: C, invoiceId: p.invoice, tenantId: p.tenant, amount: 300, currency: "USD", phone: "616", status: "PROCESSING", responseCode: null, responseMsg: null, financialPaymentId: null, rawResponse: null, createdAt: D("2026-11-02"), updatedAt: D("2026-11-02") });
+    // WaafiPay fixes, round 2: an attempt with no answer past every limit is no longer ended as timed out. Whoever
+    // polls it marks it as being checked with WaafiPay, which is a write; it then blocks a new attempt and a cancel. So
+    // the pay route has an Invoice of its own with nothing in flight, and the cancel route an attempt that still waits.
+    invoice(p.payable, p, `INV-26-00002${no}`, { periodStartDate: D("2026-08-01"), periodEndDate: D("2026-08-31") });
+    invoice(p.waiting, p, `INV-26-00003${no}`, { periodStartDate: D("2026-07-01"), periodEndDate: D("2026-07-31") });
+    db.seed("waafiPayTransaction", { referenceId: p.waitingRef, companyId: C, invoiceId: p.waiting, tenantId: p.tenant, amount: 300, currency: "USD", phone: "616", status: "PROCESSING", responseCode: null, responseMsg: null, financialPaymentId: null, rawResponse: null, createdAt: new Date(), updatedAt: new Date() });
+    // Stale: whoever may poll it marks it as being checked with WaafiPay, which is a write.
+    db.seed("waafiPayTransaction", { referenceId: p.ref, companyId: C, invoiceId: p.invoice, tenantId: p.tenant, amount: 300, currency: "USD", phone: "616", status: "PROCESSING", responseCode: null, responseMsg: null, financialPaymentId: null, rawResponse: null, createdAt: D("2026-09-02"), updatedAt: D("2026-09-02") }); // before the fake database's clock (2026-10-01)
     db.seed("posSale", { id: p.sale, companyId: C, saleNumber: `S-${no}`, tenantId: p.tenant, unitId: p.unit, cashierId: ADMIN, grandTotal: 50, subtotal: 50, discountAmount: 0, amountPaid: 50, amountOwed: 0, paymentStatus: "PAID", status: "COMPLETED", soldAt: D("2026-11-01"), isDeleted: false });
   }
   payment(LOOSE_OWN, { unitId: own.unit });
@@ -197,9 +203,9 @@ const ROUTES: Route[] = [
   { name: "GET payments/:paymentId/receipt-context", handler: getPaymentReceiptContextHandler, input: (p) => ({ params: { paymentId: p.payment } }), ok: 200, writes: false, missing: { input: { params: { paymentId: FOREIGN_PAYMENT } }, status: 404, error: "Payment not found" } },
   // Today's answer for a Payment it cannot find is a 500 that names it; kept.
   { name: "POST payments/:paymentId/send-receipt", handler: sendPaymentReceiptHandler, input: (p) => ({ params: { paymentId: p.payment }, body: SMS }), ok: 200, sends: ["sms"], writes: true, missing: { input: { params: { paymentId: FOREIGN_PAYMENT }, body: SMS }, status: 500, error: "Payment not found" } },
-  { name: "POST invoices/:invoiceId/pay-waafi", handler: adminPayInvoiceWaafi, input: (p) => ({ params: { invoiceId: p.invoice }, body: { phone: "252616000000" } }), ok: 200, sends: ["waafi purchase"], writes: true, missing: { input: { params: { invoiceId: FOREIGN_INVOICE }, body: { phone: "252616000000" } }, status: 404, error: "Invoice not found" } },
+  { name: "POST invoices/:invoiceId/pay-waafi", handler: adminPayInvoiceWaafi, input: (p) => ({ params: { invoiceId: p.payable }, body: { phone: "252616000000" } }), ok: 200, sends: ["waafi purchase"], writes: true, missing: { input: { params: { invoiceId: FOREIGN_INVOICE }, body: { phone: "252616000000" } }, status: 404, error: "Invoice not found" } },
   { name: "GET invoices/:invoiceId/waafi-status/:referenceId", handler: adminGetWaafiPaymentStatus, input: (p) => ({ params: { invoiceId: p.invoice, referenceId: p.ref } }), ok: 200, writes: true, missing: { input: { params: { invoiceId: other.invoice, referenceId: "no-such" } }, status: 404, error: "Payment not found" } },
-  { name: "POST invoices/:invoiceId/waafi-cancel/:referenceId", handler: adminCancelWaafiPayment, input: (p) => ({ params: { invoiceId: p.invoice, referenceId: p.ref } }), ok: 200, writes: true, missing: { input: { params: { invoiceId: other.invoice, referenceId: "no-such" } }, status: 404, error: "Payment transaction not found" } },
+  { name: "POST invoices/:invoiceId/waafi-cancel/:referenceId", handler: adminCancelWaafiPayment, input: (p) => ({ params: { invoiceId: p.waiting, referenceId: p.waitingRef } }), ok: 200, writes: true, missing: { input: { params: { invoiceId: other.invoice, referenceId: "no-such" } }, status: 404, error: "Payment transaction not found" } },
   { name: "GET invoices/:invoiceId/reminder-context", handler: reminderContext, input: (p) => ({ params: { invoiceId: p.invoice } }), ok: 200, writes: false, missing: { input: { params: { invoiceId: FOREIGN_INVOICE } }, status: 404, error: "Invoice not found" } },
   { name: "POST invoices/:invoiceId/send-reminder", handler: sendReminder, input: (p) => ({ params: { invoiceId: p.invoice }, body: SMS }), ok: 200, sends: ["sms"], writes: true, missing: { input: { params: { invoiceId: FOREIGN_INVOICE }, body: SMS }, status: 404, error: "Invoice not found" } },
   { name: "POST units/:unitId/owners/bootstrap (#208)", handler: bootstrapOwnerForUnit, input: (p) => ({ params: { unitId: p.unit }, body: OWNER }), ok: 201, writes: true, missing: { input: { params: { unitId: NOWHERE }, body: OWNER }, status: 404, error: "Unit not found" } },

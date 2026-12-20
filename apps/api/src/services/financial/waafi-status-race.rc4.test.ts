@@ -90,7 +90,8 @@ function setup(raw: object = awaiting("REF1"), updatedAt?: Date) {
   });
   db.seed("waafiPayTransaction", {
     referenceId: "REF1", amount: 100, currency: "USD", phone: "616", status: "PROCESSING", responseCode: (raw as { responseCode: string }).responseCode,
-    companyId: C, invoiceId: INV, tenantId: TEN, rawResponse: raw, ...(updatedAt ? { updatedAt } : {}),
+    // Round 2: an attempt is old by when it was made (createdAt), on the database's clock; both are set.
+    companyId: C, invoiceId: INV, tenantId: TEN, rawResponse: raw, ...(updatedAt ? { updatedAt, createdAt: updatedAt } : {}),
   });
   return db;
 }
@@ -295,11 +296,13 @@ describe("RC4 condition 1 controls: with no race, every writer behaves as before
     expect(txRow().status).toBe("CANCELLED");
   });
 
-  it("poll still auto-fails a stale one as CANCELLED", async () => {
+  // Round 2: an attempt WaafiPay never answered is not ended (it was CANCELLED as timed out): it is marked as being
+  // checked with WaafiPay, the alarm is raised, and it waits for WaafiPay's word or an administrator's.
+  it("poll marks a stale one as being checked with WaafiPay, and never ends it", async () => {
     setup(awaiting("REF1"), STALE);
     const polled = await getWaafiPayTransactionStatus("REF1");
-    expect(polled?.status).toBe("CANCELLED");
-    expect(txRow().status).toBe("CANCELLED");
+    expect(polled?.status).toBe("PROCESSING");
+    expect(txRow()).toMatchObject({ status: "PROCESSING", responseMsg: "We are checking this payment with WaafiPay. Do not pay again." });
   });
 
   it("cancel still cancels", async () => {

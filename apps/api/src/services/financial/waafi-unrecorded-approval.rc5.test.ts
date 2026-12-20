@@ -70,6 +70,8 @@ const webhookShape = (referenceId: string) => ({
   mapped: { responseCode: "2001", responseMsg: "Payment approved", params: { referenceId, state: "SUCCESS" } },
 });
 const STALE = new Date(Date.now() - 60 * 60 * 1000);
+/** Round 2: old by the database's clock, which in the fake is its own (from 2026-10-01). */
+const LONG_AGO = new Date("2020-01-01T00:00:00Z");
 
 beforeEach(() => {
   h.fault = false;
@@ -283,19 +285,21 @@ describe("RC5 (N2): reconcile and poll recognise the signed webhook's stored app
     expect(payments()).toHaveLength(1);
   });
 
-  it("control: a stale row with no approval is still ended as timed out (5309, which ends as CANCELLED)", async () => {
-    seedTx(awaiting("REF1"), { responseMsg: "RCS_SUCCESS", updatedAt: STALE });
+  // Round 2: it was ended as timed out (5309, CANCELLED) with no alarm. An answer that never came is not a refusal.
+  it("control: a stale row with no approval is not ended: it is being checked with WaafiPay, with one alarm", async () => {
+    seedTx(awaiting("REF1"), { responseMsg: "RCS_SUCCESS", updatedAt: STALE, createdAt: LONG_AGO });
     await reconcileInFlightWaafiTransactions(INV);
-    expect(txRow().status).toBe("CANCELLED");
-    expect(txRow().responseCode).toBe("5309");
-    expect(alarms()).toHaveLength(0);
+    expect(txRow()).toMatchObject({ status: "PROCESSING", responseMsg: "We are checking this payment with WaafiPay. Do not pay again." });
+    expect(unrecorded().map((a) => a.errorName)).toEqual(["OUTCOME_UNKNOWN"]);
+    await reconcileInFlightWaafiTransactions(INV);
+    expect(alarms()).toHaveLength(1);
   });
 
   it("control: the refusal evidence { webhook, refused } is not read as an approval", async () => {
-    seedTx({ webhook: { payment: { status: "APPROVED", amount: 1 } }, refused: "AMOUNT_MISMATCH" }, { updatedAt: STALE });
+    seedTx({ webhook: { payment: { status: "APPROVED", amount: 1 } }, refused: "AMOUNT_MISMATCH" }, { updatedAt: STALE, createdAt: LONG_AGO });
     await reconcileInFlightWaafiTransactions(INV);
-    expect(txRow().status).toBe("CANCELLED");
-    expect(txRow().responseCode).toBe("5309");
+    // Round 2: not ended as timed out any more, and still never recorded.
+    expect(txRow()).toMatchObject({ status: "PROCESSING", responseMsg: "We are checking this payment with WaafiPay. Do not pay again." });
     expect(payments()).toHaveLength(0);
   });
 });

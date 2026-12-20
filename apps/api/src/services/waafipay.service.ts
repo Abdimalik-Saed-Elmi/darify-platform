@@ -452,9 +452,13 @@ export async function databaseNow(): Promise<Date> {
     const [row] = await sql.$queryRawUnsafe<Array<{ now: Date }>>("SELECT now() AS now");
     return new Date(row.now);
   }
-  const hello = (await prisma.$runCommandRaw({ hello: 1 })) as { localTime?: { $date: string | number } | string };
+  // Prisma hands the command's answer back as extended JSON: { $date: ... }. Anything it cannot read is an error, never
+  // a silent "now" of this server, whose clock is the one this exists not to trust.
+  const hello = (await prisma.$runCommandRaw({ hello: 1 })) as { localTime?: { $date: string | number } | Date | string };
   const at = hello.localTime;
-  return new Date(typeof at === "object" && at ? at.$date : (at ?? Date.now()));
+  const now = new Date(at instanceof Date ? at.getTime() : typeof at === "object" && at ? at.$date : (at as string));
+  if (Number.isNaN(now.getTime())) throw new Error(`The database did not say what time it is: ${JSON.stringify(at)}`);
+  return now;
 }
 
 /** Older than WAAFI_STALE_PROCESSING_MS by the database's clock (databaseNow). */
