@@ -78,8 +78,10 @@ export interface StaffPort {
   staffSeatRefusal(companyId: string): Promise<StaffSeatRefusal | null>;
   /** bcrypt (10 rounds) of the password, then user.create: the new login's id. */
   createLogin(data: { companyId: string; email: string; name: string; password: string; role: StaffRole; isActive: boolean }): Promise<string>;
-  /** user.update of an existing login: name, email, role, isActive, isDeleted false, and a new bcrypt hash when a password is given. */
-  updateLogin(userId: string, data: { name: string; email: string; role: StaffRole; isActive: boolean }, password?: string): Promise<void>;
+  /** The address the login signs in with, or null when there is no such User. */
+  loginEmail(userId: string): Promise<string | null>;
+  /** user.update of an existing login: name, role, isActive, isDeleted false, and a new bcrypt hash when a password is given. Never its email. */
+  updateLogin(userId: string, data: { name: string; role: StaffRole; isActive: boolean }, password?: string): Promise<void>;
   /** user.update: isActive false, isDeleted true. The login is never removed. */
   retireLogin(userId: string): Promise<void>;
   /** employee.create with employeeSelect. */
@@ -96,9 +98,11 @@ export const DESIGNATIONS = Symbol("HR_DESIGNATIONS");
 export const STAFF = Symbol("HR_STAFF");
 
 /**
- * EmployeeController's syncEmployeeUser, branch for branch: no login -> retire the one there was (if any), null; a
- * login with neither a password nor an existing one, or with no email -> throw (the handler's catch answers 500 with
- * the message); an existing login -> edit it (a new hash only with a password), its id; else -> a new login, its id.
+ * EmployeeController's syncEmployeeUser: no login -> retire the one there was (if any), null; an existing login -> edit
+ * it (a new hash only with a password), its id; a new login with no password or no email -> throw (the handler's catch
+ * answers 500 with the message); else -> a new login, its id.
+ * The address is set when the login is made and an edit never writes it (owner ruling of 18 December 2026; the handler
+ * refuses an edit that asks for another one).
  */
 export async function syncStaffLogin(store: StaffPort, companyId: string, params: StaffLoginParams): Promise<string | null> {
   if (!params.loginEnabled) {
@@ -108,18 +112,17 @@ export async function syncStaffLogin(store: StaffPort, companyId: string, params
     return null;
   }
 
-  if (!params.password && !params.existingUserId) {
+  if (params.existingUserId) {
+    await store.updateLogin(params.existingUserId, { name: params.fullName, role: params.role, isActive: params.isActive }, params.password);
+    return params.existingUserId;
+  }
+
+  if (!params.password) {
     throw new Error(PASSWORD_REQUIRED_FOR_LOGIN);
   }
   if (!params.email) {
     throw new Error(LOGIN_EMAIL_REQUIRED);
   }
-  const email = params.email;
 
-  if (params.existingUserId) {
-    await store.updateLogin(params.existingUserId, { name: params.fullName, email, role: params.role, isActive: params.isActive }, params.password);
-    return params.existingUserId;
-  }
-
-  return store.createLogin({ companyId, email, name: params.fullName, password: params.password!, role: params.role, isActive: params.isActive });
+  return store.createLogin({ companyId, email: params.email, name: params.fullName, password: params.password, role: params.role, isActive: params.isActive });
 }

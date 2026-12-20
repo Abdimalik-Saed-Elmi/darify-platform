@@ -4,7 +4,7 @@ import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { designationCreateSchema, designationUpdateSchema, employeeCreateSchema, employeeUpdateSchema } from "@/validation/admin/hrm/HrmValidation";
 import { employeeUniqueViolationMessage, normalizeOptionalCode, withOptionalCode } from "@/utils/validators";
-import { DEFAULT_STAFF_USER_ROLE, LOGIN_EMAIL_REQUIRED, PASSWORD_REQUIRED_FOR_LOGIN, PASSWORD_REQUIRED_TO_ENABLE } from "../domain/people";
+import { asksForAnotherLoginEmail, DEFAULT_STAFF_USER_ROLE, EMAIL_IS_LOGIN_IDENTITY, LOGIN_EMAIL_REQUIRED, PASSWORD_REQUIRED_FOR_LOGIN, PASSWORD_REQUIRED_TO_ENABLE } from "../domain/people";
 import { DESIGNATIONS, STAFF, syncStaffLogin, type DesignationsPort, type StaffPort, type StaffView } from "../application/people";
 import { DESIGNATION_BY_ID_ROUTE, DESIGNATIONS_ROUTE, STAFF_BY_ID_ROUTE, STAFF_ROUTE } from "./people.routes";
 
@@ -332,7 +332,10 @@ export class HrPeopleController {
     }
   }
 
-  /** PUT /hrm/staff/:employeeId (updateEmployee): the login (made, edited or retired) first, then the Employee. */
+  /**
+   * PUT /hrm/staff/:employeeId (updateEmployee): the login (made, edited or retired) first, then the Employee.
+   * The e-mail of a staff member with a login does not change here (owner ruling of 18 December 2026).
+   */
   @Put(STAFF_BY_ID_ROUTE)
   async updateStaffMember(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {
@@ -354,6 +357,15 @@ export class HrPeopleController {
         return;
       }
 
+      // The e-mail of a staff member with a login is that login's address: refused before any other check and any write.
+      if (parsed.data.email !== undefined && existing.userId) {
+        const login = await this.staff.loginEmail(existing.userId);
+        if (login !== null && asksForAnotherLoginEmail(parsed.data.email, existing.email, login)) {
+          res.status(409).json({ success: false, ...EMAIL_IS_LOGIN_IDENTITY });
+          return;
+        }
+      }
+
       const loginEnabled = parsed.data.loginEnabled ?? existing.loginEnabled;
       const password = parsed.data.password && parsed.data.password.length > 0 ? parsed.data.password : undefined;
 
@@ -367,7 +379,8 @@ export class HrPeopleController {
 
       // undefined = not sent (keep current); null = cleared.
       const email = parsed.data.email !== undefined ? parsed.data.email : existing.email;
-      if (loginEnabled && !email) {
+      // Asked of a new login only: one that exists has its address, also for an older staff member with no e-mail stored.
+      if (loginEnabled && !email && !existing.userId) {
         res.status(400).json({ success: false, error: LOGIN_EMAIL_REQUIRED });
         return;
       }

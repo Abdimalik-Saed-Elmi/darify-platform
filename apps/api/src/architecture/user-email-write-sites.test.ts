@@ -69,20 +69,7 @@ const ALLOWED: Record<string, string> = {
 
   // ---- an update the owner ruled on, kept deliberately ----
   "src/controller/global/user/UserController.ts | update":
-    "The platform's own update, and the owner kept it on purpose (23 November, 22:35, item 4): 'A client who typed their address wrong at setup is a real support call, and removing our own ability to fix it helps nobody.' GLOBAL_ADMIN only. It lower-cases what it writes, because this route is where the mixed-case rows came from. It is to be audited with a REQUIRED reason, and to notify both the old and the new address once platform e-mail exists. (It was called 'the only remaining update' until #214 found a second one that had been hidden from this sweep - OPEN_WITH_THE_OWNER below.)",
-};
-
-/**
- * Sites that write a login address and are NOT allowed: open with the owner. Each is preserved only because Phase 2
- * preserves behaviour, and stays here until he rules. It is not on ALLOWED, and the test below keeps the two apart.
- */
-const OPEN_WITH_THE_OWNER: Record<string, string> = {
-  // #214 (P2-17): NOT NEW - moved. EmployeeController.ts syncEmployeeUser has rewritten a staff login's address on every
-  // staff edit since before this sweep existed (`prisma.user.update({ where, data })`), and the sweep never saw it: it
-  // read only `key: value` properties of the call's argument, and that call passed `data` as a SHORTHAND property (the
-  // sweep reads shorthand now - PLANT 6). The port spells it `data: update`.
-  "src/areas/hr/people/infrastructure/prisma-people.ts | update":
-    "OPEN WITH THE OWNER, NOT ALLOWED (#214). A Company ADMIN editing a staff member who has a login writes the login's name, email (the staff member's, trimmed), role and isActive - so a Company ADMIN can move a login address, which the two company-facing user updates (CompanyUsers, UtilityCompanyUsers) stopped doing on 23 November. Preserved for parity with Express (EmployeeController.ts, syncEmployeeUser) pending his decision: refuse a changed address as CompanyUsers and UtilityCompanyUsers do, or keep it.",
+    "The platform's own update, and the owner kept it on purpose (23 November, 22:35, item 4): 'A client who typed their address wrong at setup is a real support call, and removing our own ability to fix it helps nobody.' GLOBAL_ADMIN only. It lower-cases what it writes, because this route is where the mixed-case rows came from. It is to be audited with a REQUIRED reason, and to notify both the old and the new address once platform e-mail exists. It is the only update on this list.",
 };
 
 /**
@@ -203,7 +190,7 @@ describe("the sweep can count: a planted site is always found", { timeout: 120_0
 describe("and the count itself", { timeout: 120_000 }, () => {
   it("every site that can write a login address is on the list, with a reason", () => {
     const sites = userEmailWriteSites(files);
-    const unlisted = sites.filter((s) => !(siteKey(s) in ALLOWED) && !(siteKey(s) in OPEN_WITH_THE_OWNER));
+    const unlisted = sites.filter((s) => !(siteKey(s) in ALLOWED));
     expect(
       unlisted,
       unlisted.length
@@ -217,7 +204,7 @@ describe("and the count itself", { timeout: 120_000 }, () => {
 
   it("the list may only shrink: nothing on it is already gone", () => {
     const live = new Set(userEmailWriteSites(files).map(siteKey));
-    const stale = [...Object.keys(ALLOWED), ...Object.keys(OPEN_WITH_THE_OWNER)].filter((k) => !live.has(k));
+    const stale = Object.keys(ALLOWED).filter((k) => !live.has(k));
     expect(
       stale,
       stale.length
@@ -227,17 +214,12 @@ describe("and the count itself", { timeout: 120_000 }, () => {
     ).toEqual([]);
   });
 
-  it("an open site is not an allowed one: no key is on both lists, and the open list is exactly what is waiting on the owner", () => {
-    expect(Object.keys(OPEN_WITH_THE_OWNER).filter((k) => k in ALLOWED)).toEqual([]);
-    // Shrinks when he rules (to ALLOWED if he keeps it, or off both lists when the write is gone). Never grows quietly.
-    expect(Object.keys(OPEN_WITH_THE_OWNER)).toEqual(["src/areas/hr/people/infrastructure/prisma-people.ts | update"]);
-  });
-
-  it("NEITHER ROUTE THE OWNER'S ITEM WAS ABOUT CAN WRITE ONE ANY MORE", () => {
-    // The two company-facing updates. Both refuse a changed address instead of writing it, and this
+  it("NO COMPANY-FACING EDIT CAN WRITE ONE ANY MORE", () => {
+    // Company Users, the service provider's users, and the staff edit. Each refuses a changed address instead of writing it, and this
     // asserts the absence rather than trusting the commit message that claimed it.
     const live = new Set(userEmailWriteSites(files).map(siteKey));
     expect(live.has("src/controller/admin/user/CompanyUsers.Controller.ts | update")).toBe(false);
     expect(live.has("src/controller/admin/utility/UtilityCompanyUsersController.ts | update")).toBe(false);
+    expect(live.has("src/areas/hr/people/infrastructure/prisma-people.ts | update")).toBe(false);
   });
 });

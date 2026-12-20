@@ -135,6 +135,10 @@ export class SessionPortalWhatsApp implements PortalWhatsAppPort {
   private companyRow(companyId: string) {
     return prisma.companyWhatsAppSettings.findUnique({ where: { companyId } });
   }
+  /** The property company's settings as its own service is shown them: without the Company's webhook token. */
+  private async companyView(companyId: string) {
+    return { ...companyRowToPayload(await this.companyRow(companyId)), webhookVerifyToken: null };
+  }
   private scopeOf({ utilityCompanyId, parentCompanyId, isOwnCompanyUtility }: ProviderIntegration) {
     return resolveWhatsAppScopeForUtility(utilityCompanyId, parentCompanyId, isOwnCompanyUtility);
   }
@@ -142,13 +146,13 @@ export class SessionPortalWhatsApp implements PortalWhatsAppPort {
   async current(of: ProviderIntegration): Promise<{ view: PortalWhatsAppView; isPersisted: boolean }> {
     const own = await this.ownRow(of.utilityCompanyId);
     const scope = await this.scopeOf(of);
-    const base = !own && of.isOwnCompanyUtility ? companyRowToPayload(await this.companyRow(of.parentCompanyId)) : utilityRowToPayload(own);
+    const base = !own && of.isOwnCompanyUtility ? await this.companyView(of.parentCompanyId) : utilityRowToPayload(own);
     return { view: await mergeWhatsAppWebState(scope, base), isPersisted: Boolean(own) };
   }
   async revert(of: ProviderIntegration): Promise<PortalWhatsAppView> {
     await clearUtilityWhatsAppOverride(of.utilityCompanyId);
-    const company = await this.companyRow(of.parentCompanyId);
-    return mergeWhatsAppWebState(await this.scopeOf(of), companyRowToPayload(company));
+    const company = await this.companyView(of.parentCompanyId);
+    return mergeWhatsAppWebState(await this.scopeOf(of), company);
   }
   async hasOwn(utilityCompanyId: string): Promise<boolean> {
     return hasUtilityWhatsAppOverride(utilityCompanyId);

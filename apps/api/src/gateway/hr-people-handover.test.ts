@@ -29,6 +29,7 @@ import jwt from "jsonwebtoken";
  *   - the staff-seat refusal (403 PLAN_LIMIT_EXCEEDED) against a Plan the test sets;
  *   - deleting a staff member who has payroll: Express does NOT refuse it - the login is retired, the Employee marked
  *     deleted, and no Payroll or PayrollLine row is touched;
+ *   - the one owner-ruled answer (RULED): a staff edit that asks for another login address;
  *   - the four reads, an undecodable :param, the neighbour that stays on Express (allowances: money), the preflight and
  *     the rate limiter's window.
  */
@@ -301,6 +302,24 @@ const rowOf = (name: string, model: (typeof MODELS)[number], id: string) => rows
 /** Rows as JSON: a BigInt column is written as "<digits>n". */
 const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? `${x}n` : x)));
 
+/**
+ * Owner-ruled answers that leave the recording (18 December 2026: the login address does not move on a staff edit).
+ * The recording stays what Express answered; an entry is judged by its own test, and fails once it no longer differs.
+ */
+const RULED: Record<string, { status: number; body: unknown }> = {
+  "staff put 200, the login follows a rename and a role, no new hash": {
+    status: 409,
+    body: {
+      success: false,
+      error:
+        "This user's e-mail address is their login, and the address an invitation or a password reset is sent to, so it cannot be changed here. To move the account to a different address, deactivate this user and add the new address as a new user.",
+      code: "EMAIL_IS_LOGIN_IDENTITY",
+    },
+  },
+};
+/** Content-Length and ETag follow the body. */
+const headersBut = (headers: unknown) => (headers as Array<[string, string]>).filter(([n]) => !["content-length", "etag"].includes(n.toLowerCase()));
+
 type Recorded = { name: string; request: { method: string; path: string }; answer: ReturnType<typeof comparable>; rows: unknown };
 
 /** The scenarios whose route left Express: after the move the legacy app alone answers each its 404. */
@@ -348,11 +367,12 @@ describe("#214: every designation and staff route through the gateway answers it
     );
   });
 
-  it.skipIf(RECORD)("every scenario: the gateway's raw answer and the rows it left equal the recording", () => {
+  it.skipIf(RECORD)("every scenario NOT owner-ruled: the gateway's raw answer and the rows it left equal the recording", () => {
     const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
     expect(recording.scenarios.map((r) => r.name)).toEqual(SCENARIOS.map((s) => s.name));
     for (let i = 0; i < SCENARIOS.length; i++) {
       const rec = recording.scenarios[i];
+      if (RULED[rec.name]) continue; // judged by the next test
       const got = comparable(gatewayAnswers[i].answer);
       expect(gatewayAnswers[i].request, rec.name).toEqual(rec.request);
       expect({ name: rec.name, status: got.status, headers: got.headers, body: Buffer.from(got.body, "base64").toString("utf8") }).toEqual({
@@ -363,6 +383,20 @@ describe("#214: every designation and staff route through the gateway answers it
       });
       expect(got, rec.name).toEqual(rec.answer);
       expect(plain(gatewayAnswers[i].rows), rec.name).toEqual(rec.rows);
+    }
+  });
+
+  it.skipIf(RECORD)("every OWNER-RULED scenario: refused as ruled, nothing written, and still different from the recording", async () => {
+    const recording = JSON.parse(fs.readFileSync(RECORDING, "utf8")) as { scenarios: Recorded[] };
+    fresh();
+    const untouched = plain(await rowsOf());
+    for (const [name, ruled] of Object.entries(RULED)) {
+      const rec = recording.scenarios[at(name)];
+      const got = comparable(gatewayAnswers[at(name)].answer);
+      expect(got.status, `${name}: no longer differs from the recording`).not.toBe(rec.answer.status);
+      expect({ status: got.status, body: body(name) }, name).toEqual(ruled);
+      expect(headersBut(got.headers), `${name} (headers but Content-Length and ETag)`).toEqual(headersBut(rec.answer.headers));
+      expect(plain(gatewayAnswers[at(name)].rows), `${name} (rows)`).toEqual(untouched);
     }
   });
 
@@ -420,8 +454,6 @@ describe("#214: every designation and staff route through the gateway answers it
     const givenLogin = rowsAfter("staff put 200, a login given to a staff member without one").user.find((u) => u.id === given?.userId);
     expect(givenLogin).toMatchObject({ email: "hibo@x.test", role: "MANAGER" });
     expect(bcrypt.compareSync(PASSWORD, givenLogin?.password as string)).toBe(true);
-    expect(rowOf("staff put 200, the login follows a rename and a role, no new hash", "user", users.staffLogin.id)).toMatchObject({ name: "Guled S.", role: "ADMIN", email: "guled.s@x.test", password: "x", isActive: true, isDeleted: false });
-    expect(rowOf("staff put 200, the login follows a rename and a role, no new hash", "employee", E_LOGIN)).toMatchObject({ fullName: "Guled S.", role: "ADMIN", email: "guled.s@x.test", userId: users.staffLogin.id });
     const renamed = rowOf("staff put 200, the login's password and name changed", "user", users.staffLogin.id);
     expect(renamed).toMatchObject({ name: "Guled Staff Renamed", isDeleted: false });
     expect(bcrypt.compareSync(PASSWORD, renamed?.password as string)).toBe(true);

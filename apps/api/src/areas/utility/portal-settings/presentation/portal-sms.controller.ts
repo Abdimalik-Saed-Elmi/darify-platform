@@ -6,7 +6,7 @@ import { dlrSecretToStore, dlrWebhookUrl, dlrWebhookUrlWithoutSecret } from "@/a
 import { publicWebhookBase } from "@/areas/platform/company-settings/presentation/public-webhook-base";
 import { smsSettingsPutSchema, smsSettingsSendTestSchema, smsSettingsTestSchema } from "@/validation/admin/setting/SmsSettingsValidation";
 import { PORTAL_PROVIDERS, PORTAL_SMS, type PortalProvidersPort, type PortalSmsPort, type PortalSmsRow } from "../application/portal-settings";
-import { integrationMeta, type ProviderIntegration } from "../domain/portal-settings";
+import { integrationMeta, needsOwnSettings, ownSettingsFirst, type ProviderIntegration } from "../domain/portal-settings";
 import { NO_REVERT, integrationOrRespond } from "./portal-request";
 import { PORTAL_SMS_ROUTE, PORTAL_SMS_SEND_TEST_ROUTE, PORTAL_SMS_TEST_ROUTE } from "./portal-settings.routes";
 
@@ -25,8 +25,8 @@ export class PortalSmsController {
     @Inject(SMS_PROVIDER) private readonly provider: SmsProviderPort,
   ) {}
 
-  /** What the screen is answered: never the password, only whether one is stored. */
-  private shown(row: PortalSmsRow | null) {
+  /** What the screen is answered: never the password, only whether one is stored. `webhookSecret` is the one its address holds. */
+  private shown(row: PortalSmsRow | null, webhookSecret: string | null = row?.dlrWebhookSecret ?? null) {
     const base = publicWebhookBase();
     return {
       configured: Boolean(row),
@@ -36,16 +36,23 @@ export class PortalSmsController {
       hasPassword: !!row?.apiPasswordEncrypted,
       lastVerifiedAt: row?.lastVerifiedAt?.toISOString() ?? null,
       dlrWebhookSecretSet: !!row?.dlrWebhookSecret,
-      dlrWebhookUrlHint: row ? (dlrWebhookUrl(base, row.dlrWebhookSecret || "") ?? dlrWebhookUrlWithoutSecret(base)) : null,
+      dlrWebhookUrlHint: row ? (dlrWebhookUrl(base, webhookSecret || "") ?? dlrWebhookUrlWithoutSecret(base)) : null,
     };
   }
 
-  /** The credentials a test uses: the pair sent, else the provider's own, else (with no row of its own) the property company's. */
-  private async credentials(of: ProviderIntegration, sent: { username?: string; apiPassword?: string }): Promise<{ username: string; password: string; senderId: string } | null> {
+  /** The property company's row as its own service is shown it: the webhook address without the Company's secret. */
+  private shownCompany(row: PortalSmsRow | null) {
+    return this.shown(row, null);
+  }
+
+  /**
+   * The credentials a test uses: the pair sent, else the provider's own, else (the Company's own service with no row of its
+   * own) the property company's. An outside provider with no row is refused before this is asked.
+   */
+  private async credentials(of: ProviderIntegration, own: PortalSmsRow | null, sent: { username?: string; apiPassword?: string }): Promise<{ username: string; password: string; senderId: string } | null> {
     const username = sent.username?.trim();
     const password = sent.apiPassword;
 
-    const own = await this.settings.find(of.utilityCompanyId);
     if (own) {
       if (username && password) return { username, password, senderId: own.senderId };
       if (!own.apiPasswordEncrypted || !this.cipher.isConfigured()) return null;
@@ -68,7 +75,8 @@ export class PortalSmsController {
       const own = await this.settings.find(of.utilityCompanyId);
       const company = await this.settings.ofCompany(of.parentCompanyId);
       const meta = integrationMeta(of, Boolean(own));
-      res.status(200).json({ success: true, data: { ...this.shown(of.isOwnCompanyUtility ? (own ?? company) : own), ...meta, readOnly: meta.useCompanyDefaults } });
+      const shown = !own && of.isOwnCompanyUtility ? this.shownCompany(company) : this.shown(own);
+      res.status(200).json({ success: true, data: { ...shown, ...meta, readOnly: meta.useCompanyDefaults } });
     } catch (error) {
       console.error("getUtilitySmsSettings", error);
       res.status(500).json({ success: false, error: "Failed to fetch SMS settings" });
@@ -100,7 +108,7 @@ export class PortalSmsController {
         const company = await this.settings.ofCompany(of.parentCompanyId);
         res.status(200).json({
           success: true,
-          data: { ...this.shown(company), ...integrationMeta(of, false), readOnly: true },
+          data: { ...this.shownCompany(company), ...integrationMeta(of, false), readOnly: true },
           message: "Reverted to property company SMS settings",
         });
         return;
@@ -135,7 +143,7 @@ export class PortalSmsController {
     }
   }
 
-  /** POST /settings/sms/test: asks the provider for a token. Sends nothing. */
+  /** POST /settings/sms/test: asks the provider for a token. Sends nothing. An outside provider with no row may check the pair it sends. */
   @Post(PORTAL_SMS_TEST_ROUTE)
   async test(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {
@@ -148,7 +156,18 @@ export class PortalSmsController {
         return;
       }
 
-      const auth = await this.credentials(of, parsed.data);
+      const own = await this.settings.find(of.utilityCompanyId);
+      const { username, apiPassword } = parsed.data;
+      let auth: { username: string; password: string } | null;
+      if (needsOwnSettings(of, own)) {
+        if (!username || !apiPassword) {
+          res.status(400).json({ success: false, error: ownSettingsFirst("SMS") });
+          return;
+        }
+        auth = { username, password: apiPassword };
+      } else {
+        auth = await this.credentials(of, own, parsed.data);
+      }
       if (!auth) {
         res.status(400).json({ success: false, error: "Provide username and apiPassword, or configure SMS on the property company first." });
         return;
@@ -167,7 +186,7 @@ export class PortalSmsController {
     }
   }
 
-  /** POST /settings/sms/send-test. */
+  /** POST /settings/sms/send-test. An outside provider with no row of its own is refused, a pair sent or not: it has no sender id. */
   @Post(PORTAL_SMS_SEND_TEST_ROUTE)
   async sendTest(@Req() req: Request, @Res() res: Response): Promise<void> {
     try {
@@ -180,7 +199,12 @@ export class PortalSmsController {
         return;
       }
 
-      const auth = await this.credentials(of, parsed.data);
+      const own = await this.settings.find(of.utilityCompanyId);
+      if (needsOwnSettings(of, own)) {
+        res.status(400).json({ success: false, error: ownSettingsFirst("SMS") });
+        return;
+      }
+      const auth = await this.credentials(of, own, parsed.data);
       if (!auth) {
         res.status(400).json({ success: false, error: "Save SMS credentials first or configure them on the property company." });
         return;

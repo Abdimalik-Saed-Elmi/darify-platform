@@ -125,18 +125,23 @@ export class PrismaStaff implements StaffPort {
     });
     return user.id;
   }
-  async updateLogin(userId: string, data: { name: string; email: string; role: string; isActive: boolean }, password?: string): Promise<void> {
-    const update: Record<string, unknown> = {
-      name: data.name,
-      email: data.email,
-      role: data.role,
-      isActive: data.isActive,
-      isDeleted: false,
-    };
-    if (password) {
-      update.password = await bcrypt.hash(password, 10);
-    }
-    await prisma.user.update({ where: { id: userId }, data: update });
+  async loginEmail(userId: string): Promise<string | null> {
+    const login = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+    return login?.email ?? null;
+  }
+  async updateLogin(userId: string, data: { name: string; role: string; isActive: boolean }, password?: string): Promise<void> {
+    const hashed = password ? await bcrypt.hash(password, 10) : undefined;
+    // Written out key by key, so that src/architecture/user-email-write-sites.ts can read that no email is among them.
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        name: data.name,
+        role: data.role as UserRole,
+        isActive: data.isActive,
+        isDeleted: false,
+        ...(hashed ? { password: hashed } : {}),
+      },
+    });
   }
   async retireLogin(userId: string): Promise<void> {
     await prisma.user.update({ where: { id: userId }, data: { isActive: false, isDeleted: true } });
