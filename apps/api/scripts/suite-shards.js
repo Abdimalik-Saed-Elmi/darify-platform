@@ -225,6 +225,8 @@ const POSTGRES_SUITES = {
   // The save routes of leases, rent schedules, reservations and owner logins still on Express, by real requests
   // through the whole app. Same scratch database; its own schema.
   "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes that take, split, cancel or refund a payment, and the payment settings and callbacks. Likewise.
+  "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

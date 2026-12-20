@@ -5,17 +5,21 @@
  *
  *   REFUSED  once per entry of `refuses` (a wrong body, an id of another Company ...) and once per stranger of the
  *            mount (another Company's user; on the manager mount also a manager of another Building) sending the very
- *            request that is valid: the 4xx expected, never a 5xx, and EVERY TABLE of the database as it was;
+ *            request that is valid: the 4xx expected, never a 5xx, the rule's own words, and EVERY TABLE of the
+ *            database as it was;
  *   SAVED    once with valid data: the status, then what changed in the WHOLE database, read back with SQL. `writes`
  *            names each table that changes and how many rows, so a row beside the one saved cannot change unseen; the
- *            audit entry; the route's own checks on the rows; and the money rules of `ledgerFaults`.
+ *            audit entries; the route's own checks on the rows; and the money rules of `ledgerFaults`;
+ *   ALSO     what takes more than one request (paid and cancelled, the same request twice): `also`.
  *
  * What a request meets is what it meets in production: the NestJS gateway in front of the whole Express app, the
  * mount's own chain (sign-in, role, manager scope, module gate), the process's real client (src/lib/prisma.ts with
  * SUKAAN_DB=postgres) and every table, index, CHECK and FOREIGN KEY of migrations-postgres.
  *
- * Nothing leaves the machine: the object store is a server on 127.0.0.1, SMS is scripts/p2/fake-providers, WhatsApp
- * does not start, and any other connection is refused. The clock is fixed (NOW); only Date is faked, so timers run.
+ * Nothing leaves the machine: the object store and WaafiPay are servers on 127.0.0.1, SMS is scripts/p2/fake-providers,
+ * WhatsApp does not start, and any other connection is refused. The clock is fixed (NOW); only Date is faked, so timers
+ * run. A column PostgreSQL or Prisma fills by default has the real time: a check may order rows by it, never compare it
+ * with NOW.
  *
  * `coverageProblems` is the gate: every route of the group, read from scripts/m2/route-inventory.json, must be tested
  * or named with a reason.
@@ -37,13 +41,16 @@ const JWT_SECRET = "save-routes-test-secret-32-characters-min";
 export const NOW = new Date("2026-12-10T09:00:00.000Z");
 export const day = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
-export type Mount = "admin" | "manager";
-export type Actor = { id: string; email: string; name: string; role: string; companyId: string };
+export type Mount = "admin" | "manager" | "tenant" | "global" | "webhooks";
+export type Actor = { id: string; email: string; name: string; role: string; companyId: string | null };
 export type Row = Record<string, unknown>;
 /** Every row of every table that has one. */
 export type Snapshot = Record<string, Row[]>;
 export type Changes = Record<string, { added: Row[]; removed: Row[]; changed: Array<{ before: Row; after: Row }> }>;
-export type Answer = { status: number; body: { success?: boolean; data?: any; error?: unknown; code?: string } | null };
+/** `text` is the answer as sent; `body` is null when it is not JSON (a webhook answers "OK"). */
+export type Answer = { status: number; text: string; body: { success?: boolean; data?: any; error?: unknown; message?: string; code?: string } | null };
+/** What an answer says went wrong: its `error` (as JSON when it names fields), or the whole text when it is not JSON. */
+export const said = (a: Answer): string => (a.body === null ? a.text : typeof a.body.error === "string" ? a.body.error : JSON.stringify(a.body.error ?? a.body));
 
 // ------------------------------------------------------------------ the gate
 
@@ -107,13 +114,72 @@ export function ledgerFaults(s: Snapshot): string[] {
       faults.push(`Invoice ${i.invoice_number}: total ${cents(i.total_amount)}, payments ${paid}, stored paid ${cents(i.paid_amount)} and balance ${cents(i.balance)} (cents)`);
     }
   }
+  for (const [bills, payments, key] of BILLS) {
+    for (const b of t(bills)) {
+      const paid = sum(t(payments).filter((p) => p[key] === b.id && !p.is_cancelled), (p) => cents(p.amount));
+      if (paid !== cents(b.paid_amount) || (b.status !== "CANCELLED" && cents(b.total_amount) - paid !== cents(b.balance))) {
+        faults.push(`${bills} ${b.id}: total ${cents(b.total_amount)}, payments ${paid}, stored paid ${cents(b.paid_amount)} and balance ${cents(b.balance)} (cents)`);
+      }
+    }
+  }
+  // A rent period is paid what the live payments of its month's Invoice put on rent (the seeds bill one month at a time).
+  const month = (d: unknown) => String(d).slice(0, 7);
+  for (const r of t("rent_schedule").filter((x) => !x.is_deleted)) {
+    const bills = t("invoice").filter((i) => i.lease_id === r.lease_id && !i.is_deleted && !i.is_utility_only && i.status !== "CANCELLED" && month(i.period_start_date) === month(r.period_start_date));
+    const rent = sum(t("financial_payment").filter((p) => bills.some((i) => i.id === p.invoice_id) && !p.is_deleted && p.status !== "REFUNDED"), (p) => cents(p.allocated_rent));
+    if (Math.min(rent, cents(r.expected_amount)) !== cents(r.paid_amount)) faults.push(`rent period ${r.id}: stored paid ${cents(r.paid_amount)}, payments put ${rent} on its rent (cents)`);
+  }
+  // Holding deposits: what the open reservations hold is what account 2070 holds.
+  const onAccount = (is: (l: Row) => boolean, company: unknown, of: (l: Row) => boolean = () => true) => {
+    const ids = new Set(t("ledger_account").filter((l) => l.company_id === company && is(l)).map((l) => l.id));
+    return sum(t("journal_line").filter((l) => ids.has(l.ledger_account_id) && of(l)), (l) => cents(l.credit) - cents(l.debit));
+  };
+  for (const company of new Set([...t("pm_reservations"), ...t("ledger_account")].map((r) => r.company_id))) {
+    const held = sum(t("pm_reservations").filter((r) => r.company_id === company && r.state === "HELD"), (r) => Number(r.deposit_minor));
+    const booked = onAccount((l) => l.code === "2070", company);
+    if (held !== booked) faults.push(`Company ${company}: reservations hold ${held}, account 2070 holds ${booked} (cents)`);
+  }
+  // An Owner's ledger: every row's running balance follows from the rows before it, and the last is what the books owe.
   const IN = ["RENT_INCOME", "OWNER_TOP_UP", "DAMAGE_DEDUCTION", "DEPOSIT"];
-  for (const owner of new Set(t("owner_ledger_transaction").map((o) => o.owner_id))) {
-    const rows = t("owner_ledger_transaction").filter((o) => o.owner_id === owner && !o.is_deleted);
-    const net = sum(rows, (o) => (IN.includes(String(o.type)) ? 1 : -1) * cents(o.amount));
-    if (rows.length && !rows.some((o) => cents(o.running_balance) === net)) faults.push(`Owner ${owner}: no ledger row carries the balance ${net} (cents)`);
+  const owners = new Map([...t("owner_ledger_transaction"), ...t("journal_line").filter((l) => l.owner_id)].map((o) => [`${o.company_id} ${o.owner_id}`, o]));
+  for (const { company_id: company, owner_id: owner } of owners.values()) {
+    const rows = t("owner_ledger_transaction").filter((o) => o.owner_id === owner && o.company_id === company && !o.is_deleted).sort((a, b) => (`${a.created_at} ${a.id}` < `${b.created_at} ${b.id}` ? -1 : 1));
+    let balance = 0;
+    for (const o of rows) {
+      balance += (IN.includes(String(o.type)) ? 1 : -1) * cents(o.amount);
+      if (cents(o.running_balance) !== balance) faults.push(`Owner ${owner}: the row ${o.type} ${o.amount} carries the balance ${cents(o.running_balance)}, the rows so far come to ${balance} (cents)`);
+    }
+    const owed = onAccount((l) => l.system_key === "OWNER_FUNDS_PAYABLE", company, (l) => l.owner_id === owner);
+    if (owed !== balance) faults.push(`Owner ${owner}: the Owner Ledger comes to ${balance}, the books owe ${owed} (cents)`);
   }
   return faults;
+}
+const BILLS = [
+  ["owner_invoice", "owner_invoice_payment", "owner_invoice_id"],
+  ["supplier_bill", "supplier_payment", "supplier_bill_id"],
+  ["bulk_utility_bill", "bulk_utility_bill_payment", "bulk_utility_bill_id"],
+] as const;
+
+/**
+ * Every figure of money the rows hold, by name: what is paid, owed and held. Two snapshots with the same figures are the
+ * same to every reader of money, whatever rows were added in between (a payment and its reversal).
+ */
+export function figures(s: Snapshot): Record<string, unknown> {
+  const t = (name: string) => s[name] ?? [];
+  const out: Record<string, unknown> = {};
+  for (const bills of ["invoice", ...BILLS.map(([b]) => b)]) for (const b of t(bills)) out[`${bills} ${b.id}`] = `paid ${cents(b.paid_amount)}, balance ${cents(b.balance)}, ${b.status}`;
+  for (const r of t("rent_schedule")) out[`rent period ${r.id}`] = `paid ${cents(r.paid_amount)}, ${r.status}`;
+  for (const a of t("account")) out[`Cash & Bank ${a.id}`] = cents(a.balance);
+  for (const l of t("ledger_account")) {
+    const net = t("journal_line").filter((j) => j.ledger_account_id === l.id).reduce((n, j) => n + cents(j.debit) - cents(j.credit), 0);
+    if (net) out[`ledger ${l.system_key ?? l.code ?? l.name} ${l.company_id}`] = net;
+  }
+  const last = [...t("owner_ledger_transaction")].filter((o) => !o.is_deleted).sort((a, b) => (`${a.created_at} ${a.id}` < `${b.created_at} ${b.id}` ? -1 : 1));
+  for (const o of last) out[`Owner ${o.owner_id}`] = cents(o.running_balance);
+  for (const k of Object.keys(out)) if (k.startsWith("Owner ") && !out[k]) delete out[k];
+  for (const sale of t("pos_sale").filter((x) => !x.is_deleted)) out[`shop ${sale.tenant_id}`] = Number(out[`shop ${sale.tenant_id}`] ?? 0) + cents(sale.amount_owed);
+  for (const p of t("pos_tenant_payment").filter((x) => !x.is_deleted)) out[`shop ${p.tenant_id}`] = Number(out[`shop ${p.tenant_id}`] ?? 0) - cents(p.amount);
+  return out;
 }
 
 // ------------------------------------------------------------------ the app on its own schema
@@ -122,13 +188,40 @@ export type SaveRouteApp = {
   raw: Raw;
   /** Adds a row by SQL; columns not given that must have a value get one. */
   insert(table: string, row: Row): Promise<void>;
-  /** One request through the gateway, signed in as `actor`. `path` is below /api/v1. */
-  request(actor: Actor, method: string, path: string, body?: unknown): Promise<Answer>;
+  /** One request through the gateway, signed in as `actor` (null: nobody). `path` is below /api/v1. */
+  request(actor: Actor | null, method: string, path: string, body?: unknown, headers?: Headers): Promise<Answer>;
+  /**
+   * Requests that overlap, on every run: no transaction can write `table` until each of them has read what it needed and
+   * waits to write it. `waited` is how many did wait: a test that says "at once" must find it equal to its requests.
+   */
+  atOnce(table: string, requests: Array<() => Promise<Answer>>): Promise<{ waited: number; answers: Answer[] }>;
   rows(): Promise<Snapshot>;
+  waafi: Waafi;
   /** What the stand-ins were handed since the last restore. */
   sent: Array<{ provider: string; to: string; message: string }>;
   stored: Array<{ path: string; bytes: Buffer }>;
 };
+
+/** Headers of a request, given its body as sent (a webhook signs it). */
+export type Headers = (raw: string) => Record<string, string>;
+
+/** The WaafiPay stand-in: put `url` in a settings row's api_url. Set what it answers, read what it was asked. */
+export type Waafi = {
+  url: string;
+  /** "cut": the request arrives and the line goes dead. "waiting": taken, the payer has not answered yet. */
+  answers: "approved" | "declined" | "waiting" | "cut";
+  asked: Array<{ service: string; params: Record<string, any> }>;
+};
+function waafiAnswer(how: Waafi["answers"], service: string, params: Record<string, any>) {
+  const referenceId = params.transactionInfo?.referenceId;
+  if (how === "declined") {
+    return service === "API_GETSERVICES"
+      ? { responseCode: "5301", errorCode: "E10101", responseMsg: "RCS_INVALID_CREDENTIALS" }
+      : { responseCode: "5310", errorCode: "E10205", responseMsg: "RCS_USER_REJECTED", params: { state: "DECLINED", referenceId } };
+  }
+  if (how === "waiting") return { responseCode: "2001", errorCode: "0", responseMsg: "RCS_SUCCESS", params: { state: "PENDING", referenceId } };
+  return { responseCode: "2001", errorCode: "0", responseMsg: "RCS_SUCCESS", params: { state: "APPROVED", referenceId, transactionId: "waafi-tx-1", requestId: "waafi-rq-1" } };
+}
 
 /** A multipart body: the form's fields and one file. */
 export class Upload {
@@ -189,6 +282,20 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
       });
     });
     undo.push(() => shut(store.server));
+    const waafi: Waafi = { url: "", answers: "approved", asked: [] };
+    const provider = await listen((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (c: Buffer) => chunks.push(c));
+      req.on("end", () => {
+        const { serviceName, serviceParams } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        waafi.asked.push({ service: serviceName, params: serviceParams });
+        if (waafi.answers === "cut") return void req.socket.destroy();
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify(waafiAnswer(waafi.answers, serviceName, serviceParams)));
+      });
+    });
+    waafi.url = `${provider.base}/asm`;
+    undo.push(() => shut(provider.server));
     const fake = createRequire(__filename)(path.join(API, "scripts/p2/fake-providers/fake-providers.cjs")) as { sent: SaveRouteApp["sent"]; reset(): void; installFetch(): () => void };
     for (const k of ["HORMUUD_API_BASE", "RESEND_BASE_URL", "SMS_CREDENTIALS_KEY"]) vi.stubEnv(k, ""); // installFetch sets them; unstub restores
     undo.push(() => vi.unstubAllEnvs());
@@ -244,15 +351,30 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
       rows,
       sent: fake.sent,
       stored,
+      waafi,
       insert: (table, row) => insertRow(raw, schema, table, row),
-      async request(actor, method, to, body) {
-        const token = jwt.sign({ id: actor.id, email: actor.email, role: actor.role, companyId: actor.companyId }, JWT_SECRET, { expiresIn: "1h" });
+      async request(actor, method, to, body, headers) {
+        const signedIn = actor && { authorization: `Bearer ${jwt.sign({ id: actor.id, email: actor.email, role: actor.role, companyId: actor.companyId }, JWT_SECRET, { expiresIn: "1h" })}` };
         const sent = body instanceof Upload ? body.encode() : { type: "application/json", body: JSON.stringify(body ?? {}) };
         requests++;
         // A client address of its own: the app allows 100 requests from one address in fifteen minutes.
         const from = `10.0.${requests >> 8}.${requests & 255}`;
-        const answer = await send(served.base, { method, path: `/api/v1${to}`, headers: { authorization: `Bearer ${token}`, "content-type": sent.type, "x-forwarded-for": from, "content-length": Buffer.byteLength(sent.body) }, body: sent.body });
-        return { status: answer.status, body: JSON.parse(answer.body.toString("utf8") || "null") };
+        const answer = await send(served.base, { method, path: `/api/v1${to}`, headers: { ...signedIn, "content-type": sent.type, "x-forwarded-for": from, "content-length": Buffer.byteLength(sent.body), ...headers?.(String(sent.body)) }, body: sent.body });
+        const text = answer.body.toString("utf8");
+        return { status: answer.status, text, body: /^\s*[[{]/.test(text) ? JSON.parse(text) : null };
+      },
+      async atOnce(table, requests) {
+        const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%"${schema}".%'`;
+        let [waited, answers] = [0, [] as Array<Promise<Answer>>];
+        await (raw as unknown as { $transaction(work: (tx: Raw) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+          await tx.$executeRawUnsafe(`LOCK TABLE "${table}" IN EXCLUSIVE MODE`); // reads pass, writes and row locks wait
+          answers = requests.map((r) => r());
+          for (let i = 0; i < 400 && waited < requests.length; i++) {
+            await new Promise((r) => setTimeout(r, 10));
+            [{ n: waited }] = await raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+          }
+        }, { timeout: 30_000 });
+        return { waited, answers: await Promise.all(answers) };
       },
     };
     await seed(app);
@@ -268,6 +390,8 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
       async restore() {
         stored.length = 0;
         fake.reset();
+        waafi.answers = "approved";
+        waafi.asked.length = 0;
         const now = await rows();
         if (!Object.keys(changesOf(seeded, now)).length) return;
         const clear = Object.keys(now).map((t) => `DELETE FROM "${t}";`).join(" ");
@@ -297,11 +421,16 @@ export function changesOf(before: Snapshot, after: Snapshot): Changes {
   }
   return out;
 }
-/** Each journal entry added: its source, then "account debit" or "account -credit" for every line, in order of account. */
+/**
+ * Each journal entry added: its source, then "account debit" or "account -credit" for every line, in order of account.
+ * A second entry of one source (a reversal) is under "SOURCE 2".
+ */
 export async function booked(app: SaveRouteApp, changes: Changes): Promise<Record<string, string[]>> {
   const names = new Map((await app.raw.$queryRawUnsafe<Array<{ id: string; k: string }>>(`SELECT id, coalesce(system_key, code, name) AS k FROM ledger_account`)).map((l) => [l.id, l.k]));
-  return Object.fromEntries((changes.journal_entry?.added ?? []).map((e) => [
-    String(e.source_type),
+  const seen: Record<string, number> = {};
+  const inOrder = [...(changes.journal_entry?.added ?? [])].sort((a, b) => (String(a.created_at) < String(b.created_at) ? -1 : 1));
+  return Object.fromEntries(inOrder.map((e) => [
+    (seen[String(e.source_type)] = (seen[String(e.source_type)] ?? 0) + 1) > 1 ? `${e.source_type} ${seen[String(e.source_type)]}` : String(e.source_type),
     changes.journal_line.added.filter((l) => l.journal_entry_id === e.id).map((l) => `${names.get(String(l.ledger_account_id))} ${Number(l.debit ?? 0) - Number(l.credit ?? 0)}`).sort(),
   ]));
 }
@@ -311,26 +440,29 @@ const counted = (changes: Changes) =>
 
 // ------------------------------------------------------------------ the routes of a group
 
-export type SaveRouteCase = {
+/** What one request is made of; what a refusal leaves out is the valid request's. `waafi` is how WaafiPay answers it. */
+type Ask = { params?: Record<string, string>; query?: string; body?: unknown; headers?: Headers; waafi?: Waafi["answers"] };
+
+export type SaveRouteCase = Ask & {
   /** "PUT /leases/:leaseId", below the mount. */
   route: string;
-  /** Default: both. */
+  /** Default: admin and manager, which share their handlers. */
   mounts?: Mount[];
-  params?: Record<string, string>;
-  body?: unknown;
   /** The status of the valid request. */
   status: number;
-  /** Every table the valid request changes, as "+added ~changed -gone" (audit_log's one row is expected always). */
+  /** Every table the valid request changes but audit_log, as "+added ~changed -gone". */
   writes: Record<string, string>;
-  /** Columns of the one audit_log row. */
-  audit: Row;
+  /** Columns of each audit_log row it adds, in order; `[]` when it adds none. The Company is the sender's unless given. */
+  audit: Row | Row[];
   /** It moves money: the journal must have gained an entry. */
   money?: boolean;
-  saved(r: { changes: Changes; answer: Answer; actor: Actor; app: SaveRouteApp }): void | Promise<void>;
-  /** `error` is looked for in the answer's body. */
-  refuses: Array<{ why: string; params?: Record<string, string>; body?: unknown; status: number; error: string; mounts?: Mount[] }>;
-  /** A stranger's status where it is not the mount's usual one. */
-  strangers?: Record<string, number>;
+  /** A money rule this case does not prove; say so where the group is described. */
+  notCovered?: RegExp;
+  saved(r: { changes: Changes; answer: Answer; actor: Actor | null; app: SaveRouteApp }): void | Promise<void>;
+  /** `error` is what the answer says went wrong, in full (`said`). `asks`: a provider was asked before the refusal. */
+  refuses: Array<Ask & { why: string; status: number; error: string | RegExp; mounts?: Mount[]; asks?: boolean }>;
+  /** A stranger's answer where it is not the mount's usual one: its status and what it says. null: not a stranger to this route. */
+  strangers?: Record<string, [status: number, error: string | RegExp] | null>;
 };
 
 export type SaveRouteGroup = {
@@ -338,16 +470,18 @@ export type SaveRouteGroup = {
   name: string;
   /** Picks the group's routes out of the inventory ("POST /api/v1/admin/leases/..."). */
   group: RegExp;
-  /** Who sends the valid request on each mount, and who must be refused it. */
-  mounts: Partial<Record<Mount, { actor: Actor; strangers: Array<{ who: string; actor: Actor; status: number }> }>>;
+  /** Who sends the valid request on each mount (null: nobody is signed in), and who must be refused it. */
+  mounts: Partial<Record<Mount, { actor: Actor | null; strangers: Array<{ who: string; actor: Actor | null; status: number; error: string }> }>>;
   seed(app: SaveRouteApp): Promise<void>;
   cases: SaveRouteCase[];
+  /** What takes more than one request. Each starts from the seeded rows, and must leave no money rule broken. */
+  also?: Array<{ title: string; run(app: SaveRouteApp): Promise<void> }>;
   /** Full route -> why it is not tested. */
   named: Record<string, string>;
 };
 
 export function proveSaveRoutes(g: SaveRouteGroup): void {
-  const runs = g.cases.flatMap((c) => (c.mounts ?? (Object.keys(g.mounts) as Mount[])).map((mount) => ({ c, mount, ...g.mounts[mount]! })));
+  const runs = g.cases.flatMap((c) => (c.mounts ?? (["admin", "manager"] as const)).map((mount) => ({ c, mount, ...g.mounts[mount]! })));
   const [methodOf, pathOf] = [(c: SaveRouteCase) => c.route.split(" ")[0], (c: SaveRouteCase) => c.route.split(" ")[1]];
   const full = (c: SaveRouteCase, mount: Mount) => `${methodOf(c)} /api/v1/${mount}${pathOf(c)}`;
 
@@ -370,23 +504,31 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
     it("the rows the routes start from break no money rule", async () => expect(ledgerFaults(await app.rows())).toEqual([]));
 
     for (const { c, mount, actor, strangers } of runs) {
-      const ask = (who: Actor, params = c.params, body = c.body) =>
-        app.request(who, methodOf(c), `/${mount}${pathOf(c).replace(/:(\w+)/g, (_m, p: string) => ({ ...c.params, ...params })[p]!)}`, body);
+      const ask = async (who: Actor | null, r: Ask = {}) => {
+        const of = <K extends keyof Ask>(k: K): Ask[K] => (k in r ? r[k] : c[k]);
+        app.waafi.answers = of("waafi") ?? "approved";
+        const query = of("query");
+        const to = pathOf(c).replace(/:(\w+)/g, (_m, p: string) => ({ ...c.params, ...r.params })[p]!);
+        return app.request(who, methodOf(c), `/${mount}${to}${query ? `?${query}` : ""}`, of("body"), of("headers"));
+      };
 
       it(`${full(c, mount)}: refuses, and every table stays as it was`, async () => {
         await app.restore();
         const before = await app.rows();
-        const check = async (why: string, status: number, error: string, answer: Answer) => {
-          const text = JSON.stringify(answer.body);
-          expect(answer.status, `${why}: ${text}`).toBe(status);
-          expect(text, why).toContain(error);
+        const check = async (why: string, status: number, error: string | RegExp, answer: Answer, asks = false) => {
+          expect({ status: answer.status, error: said(answer) }, why).toEqual({ status, error: typeof error === "string" ? error : expect.stringMatching(error) });
           expect(counted(changesOf(before, await app.rows())), why).toEqual({});
-          expect([...app.sent, ...app.stored], why).toEqual([]);
+          expect([...app.sent, ...app.stored, ...(asks ? [] : app.waafi.asked)], why).toEqual([]);
         };
-        for (const s of strangers) await check(s.who, c.strangers?.[s.who] ?? s.status, '"success":false', await ask(s.actor));
+        for (const s of strangers) {
+          const usual: [number, string] = [s.status, s.error];
+          const answer = c.strangers && s.who in c.strangers ? c.strangers[s.who] : usual;
+          if (answer) await check(s.who, ...answer, await ask(s.actor));
+        }
         for (const r of c.refuses.filter((x) => !x.mounts || x.mounts.includes(mount))) {
           expect(r.status, `${r.why}: a refusal is a 4xx`).toSatisfy((n: number) => n >= 400 && n < 500);
-          await check(r.why, r.status, r.error, await ask(actor, r.params, "body" in r ? r.body : c.body));
+          await check(r.why, r.status, r.error, await ask(actor, r), r.asks);
+          app.waafi.asked.length = 0;
         }
       });
 
@@ -394,14 +536,23 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
         await app.restore();
         const before = await app.rows();
         const answer = await ask(actor);
-        expect(answer.status, JSON.stringify(answer.body)).toBe(c.status);
+        expect(answer.status, answer.text).toBe(c.status);
         const after = await app.rows();
         const changes = changesOf(before, after);
-        expect(counted(changes)).toEqual({ ...c.writes, audit_log: "+1" });
-        expect(changes.audit_log.added[0]).toMatchObject({ company_id: actor.companyId, ...c.audit });
+        const audit = [c.audit].flat();
+        expect(counted(changes)).toEqual({ ...c.writes, ...(audit.length && { audit_log: `+${audit.length}` }) });
+        audit.forEach((row, i) => expect(changes.audit_log.added[i]).toMatchObject({ company_id: actor?.companyId, ...row }));
         await c.saved({ changes, answer, actor, app });
         if (c.money) expect(changes.journal_entry?.added.length ?? 0).toBeGreaterThan(0);
-        expect(ledgerFaults(after)).toEqual([]);
+        expect(ledgerFaults(after).filter((f) => !c.notCovered?.test(f))).toEqual([]);
+      });
+    }
+
+    for (const { title, run } of g.also ?? []) {
+      it(title, async () => {
+        await app.restore();
+        await run(app);
+        expect(ledgerFaults(await app.rows())).toEqual([]);
       });
     }
   });
