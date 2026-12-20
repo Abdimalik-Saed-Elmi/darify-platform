@@ -81,7 +81,7 @@ fill() { # <target> NAME=value...
   text="$(sudo cat "$target")"
   for pair in "$@"; do
     grep -q "^${pair%%=*}=" <<<"$text" || fail "${pair%%=*} is not in the example settings"
-    text="$(sed "s|^${pair%%=*}=.*|$pair|" <<<"$text")"
+    text="$(sed "s|^${pair%%=*}=.*|${pair//&/\\&}|" <<<"$text")" # & means "what matched" to sed
   done
   sudo tee "$target" >/dev/null <<<"$text" # its owner and its rights stay
 }
