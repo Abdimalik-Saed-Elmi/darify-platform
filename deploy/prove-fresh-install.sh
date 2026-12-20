@@ -44,6 +44,9 @@ say "the guide's steps: programs, user, database, settings, services, web server
 # GitHub's machine lets everybody write in these folders and in what is made in them; a new Ubuntu server does not.
 sudo setfacl --remove-all --remove-default /opt /home /usr/local/bin
 sudo chmod 755 /opt /home /usr/local/bin
+# Its own tools under /usr/local (vcpkg and others) are writable by everybody too; a new server has none of them.
+sudo setfacl -R --remove-all --remove-default /usr/local
+sudo find /usr/local -perm -o+w ! -type l -exec chmod o-w {} +
 (sudo apt-get update && sudo apt-get install --yes caddy) >/tmp/caddy.log 2>&1 & caddy_installed=$!
 db_password="$(random)"; jwt="$(random)"; auth="$(random)"; credentials_key="$(random)"; mail_key="$(random)"; mail_password="$(random)"
 admin_email="first.admin@example.test"; admin_password="Aa1!$(random)"
