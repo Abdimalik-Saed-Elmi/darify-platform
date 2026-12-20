@@ -8,9 +8,7 @@
  *
  * WaafiPay is a stand-in on 127.0.0.1 that approves, declines, keeps the payer waiting or drops the line.
  *
- * Not covered, and left to their own changes: online payments, refunds and subscription confirmations that overlap or
- * are repeated; payments and refunds in part, sent twice; the rent period's paid amount after a split; who else may ask
- * for a receipt or end a tenant's online attempt; and settings saved while WaafiPay refuses or drops the line.
+ * What the group leaves out is named in the private record.
  *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
@@ -276,7 +274,7 @@ const cases: SaveRouteCase[] = [
       expect(Object.fromEntries(changes.invoice.changed.map((i) => [i.after.id, [i.after.paid_amount, i.after.balance, i.after.status]]))).toEqual({ [INVOICE.due]: [400, 340, "PARTIALLY_PAID"], [INVOICE.company]: [250.5, 0, "PAID"] });
       expect(changes.account_transaction.added.map((m) => [m.account_id, m.type, m.amount]).sort()).toEqual([[CASH.bank, "CREDIT", 250.5], [CASH.bank, "CREDIT", 400]]);
       expect(ownerRows(changes)).toEqual([["RENT_INCOME", 100], ["SERVICE_FEE", 10]]);
-      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank 400", "OWNER_FUNDS_PAYABLE -90", "RENT_RECEIVABLE -400", "SERVICE_FEE_INCOME -10", "UNCOLLECTED_OWNER_RENT 100"], "PAYMENT 2": ["Cash & Bank 250.5", "RENT_RECEIVABLE -250.5"] });
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank 250.5", "RENT_RECEIVABLE -250.5"], "PAYMENT 2": ["Cash & Bank 400", "OWNER_FUNDS_PAYABLE -90", "RENT_RECEIVABLE -400", "SERVICE_FEE_INCOME -10", "UNCOLLECTED_OWNER_RENT 100"] });
     },
     refuses: [
       { why: "no payment", body: { payments: [] }, status: 400, error: '{"payments":["Too small: expected array to have >=1 items"]}' },
@@ -312,12 +310,13 @@ const cases: SaveRouteCase[] = [
     body: { channels: ["sms"] },
     status: 200,
     audit: [],
-    writes: { sms_message: "+1", email_templates: "+3" }, // the Company's templates are made at the first message
+    writes: { sms_message: "+1", outbound_message: "+1", email_templates: "+3" }, // the Company's templates are made at the first message
     strangers: { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null },
     saved({ changes, app }) {
       expect(changes.sms_message.added[0]).toMatchObject({ company_id: C, to_phone: "252615550101", status: "SENT" });
       expect(app.sent).toHaveLength(1);
       expect(app.sent[0].message).toContain("410");
+      expect(changes.outbound_message.added[0]).toMatchObject({ company_id: C, channel: "SMS", to: "252615550101", body: app.sent[0].message, status: "SENT", error: null, provider_message_id: changes.sms_message.added[0].provider_message_id });
     },
     refuses: [{ why: "no channel", body: { channels: [] }, status: 400, error: '{"channels":["Too small: expected array to have >=1 items"]}' }],
   },
@@ -470,12 +469,13 @@ const cases: SaveRouteCase[] = [
     body: { channels: ["sms"], toPhone: "0615550102" },
     status: 200,
     audit: [],
-    writes: { sms_message: "+1" },
+    writes: { sms_message: "+1", outbound_message: "+1" },
     strangers: { ...foreignSays("Owner invoice payment not found"), [OTHER_BUILDING]: [404, "Owner invoice payment not found"] },
     saved({ changes, app }) {
       expect(changes.sms_message.added[0]).toMatchObject({ company_id: C, to_phone: "252615550102", status: "SENT", user_id: OWNER.id });
       expect(app.sent).toHaveLength(1);
       expect(app.sent[0].message).toContain("45");
+      expect(changes.outbound_message.added[0]).toMatchObject({ company_id: C, channel: "SMS", to: "252615550102", body: app.sent[0].message, status: "SENT", error: null, provider_message_id: changes.sms_message.added[0].provider_message_id });
     },
     refuses: [
       { why: "no channel", body: { channels: [] }, status: 400, error: '{"channels":["Too small: expected array to have >=1 items"]}' },
@@ -596,7 +596,6 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: [],
     writes: { company_waafipay_settings: "~1" },
-    // Another Company's admin is no stranger here: the route has no id, and saves his own Company's settings.
     strangers: { [FOREIGN_ADMIN]: null },
     async saved({ changes, answer, app }) {
       const { after } = changes.company_waafipay_settings.changed[0];
@@ -876,6 +875,49 @@ const also = [
       await tell("event-2");
       expect(figures(await app.rows())).toEqual(once);
       expect(await addedIn(app, before, "financial_payment")).toHaveLength(1);
+    },
+  },
+  {
+    title: "WaafiPay's older callback, with the Company's token: one payment, and told again no second",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      for (let i = 0; i < 2; i++) {
+        expect((await ok(app.request(null, "POST", `/webhooks/waafipay/callback?token=${CALLBACK.token}`, { responseCode: "2001", responseMsg: "RCS_SUCCESS", params: { state: "APPROVED", referenceId: REF.waiting, txAmount: "390.00" } }))).text).toBe("OK");
+        expect(await addedIn(app, before, "financial_payment")).toMatchObject([{ invoice_id: INVOICE.waiting, amount: 390, gateway_reference: REF.waiting }]);
+        expect(figures(await app.rows())[`invoice ${INVOICE.waiting}`]).toBe("paid 39000, balance 0, PAID");
+      }
+    },
+  },
+  {
+    title: "Hormuud's delivery report, told again, changes nothing",
+    async run(app: SaveRouteApp) {
+      const tell = () => ok(app.request(null, "POST", `/webhooks/hormuud/dlr?token=${CALLBACK.dlr}`, { MessageID: "sms-1", DLRStatus: "Delivered", DLRTime: "2026-12-09T08:00:00.000Z" }));
+      await tell();
+      const once = await app.rows();
+      await tell();
+      expect(changesOf(once, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "WaafiPay is slow to answer: nothing is recorded until it does, and then one payment",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      let answer = () => {};
+      app.waafi.holds = new Promise((r) => (answer = r));
+      let over = false;
+      const paying = app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE).finally(() => (over = true));
+      try {
+        await vi.waitFor(() => expect(app.waafi.asked).toHaveLength(1), { timeout: 5_000 });
+        await new Promise((r) => setTimeout(r, 500));
+        expect(over).toBe(false);
+        const changes = changesOf(before, await app.rows());
+        expect(Object.keys(changes)).toEqual(["waafipay_transactions"]);
+        expect(changes.waafipay_transactions.added).toMatchObject([{ status: "PENDING", amount: 740, financial_payment_id: null }]);
+      } finally {
+        answer();
+      }
+      await ok(paying);
+      expect(await addedIn(app, before, "financial_payment")).toMatchObject([{ amount: 740, invoice_id: INVOICE.due }]);
     },
   },
   {

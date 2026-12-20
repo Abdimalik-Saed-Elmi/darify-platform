@@ -29,6 +29,7 @@ import http from "node:http";
 import net from "node:net";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { isDeepStrictEqual } from "node:util";
 import type { INestApplication } from "@nestjs/common";
 import jwt from "jsonwebtoken";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -37,6 +38,8 @@ import { listen, send } from "./gateway-arms";
 import { dropScratchSchema, insertRow, makeScratchSchema, PG_URL, sqlStatements, type Raw } from "./pg-race";
 
 const API = path.resolve(__dirname, "..", "..");
+/** How long a snapshot waits for the app to end what it began, and a case for the rows it names. */
+const QUIET_LIMIT_MS = 10_000;
 const JWT_SECRET = "save-routes-test-secret-32-characters-min";
 export const NOW = new Date("2026-12-10T09:00:00.000Z");
 export const day = (s: string) => new Date(`${s}T00:00:00.000Z`);
@@ -210,6 +213,8 @@ export type Waafi = {
   url: string;
   /** "cut": the request arrives and the line goes dead. "waiting": taken, the payer has not answered yet. */
   answers: "approved" | "declined" | "waiting" | "cut";
+  /** Set it, and nothing is answered until it resolves. */
+  holds?: Promise<void>;
   asked: Array<{ service: string; params: Record<string, any> }>;
 };
 function waafiAnswer(how: Waafi["answers"], service: string, params: Record<string, any>) {
@@ -290,6 +295,7 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
         const { serviceName, serviceParams } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
         waafi.asked.push({ service: serviceName, params: serviceParams });
         if (waafi.answers === "cut") return void req.socket.destroy();
+        if (waafi.holds) return void waafi.holds.then(() => res.end(JSON.stringify(waafiAnswer(waafi.answers, serviceName, serviceParams))));
         res.setHeader("content-type", "application/json");
         res.end(JSON.stringify(waafiAnswer(waafi.answers, serviceName, serviceParams)));
       });
@@ -326,8 +332,34 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
       const execSync = () => Buffer.alloc(0);
       return { ...actual, execSync, default: { ...actual, execSync } };
     });
+    /*
+     * What the app is still doing. It answers before some of its writes are done (the log of a sent message), so a
+     * snapshot waits for every call of its client to end, and for that log, which is named here because it may do other
+     * work before it calls the client.
+     */
+    const running = new Map<Promise<unknown>, string>();
+    const track = <T>(what: string, work: Promise<T>): Promise<T> => {
+      running.set(work, what);
+      const done = () => void running.delete(work);
+      work.then(done, done);
+      return work;
+    };
+    vi.doMock("@/services/messaging/outbound-message-record", async (importActual) => {
+      const actual = await importActual<typeof import("@/services/messaging/outbound-message-record")>();
+      return { ...actual, recordOutboundMessage: (input: Parameters<typeof actual.recordOutboundMessage>[0]) => track("recordOutboundMessage", actual.recordOutboundMessage(input)) };
+    });
+    undo.push(() => vi.doUnmock("@/services/messaging/outbound-message-record"));
+    const quiet = async () => {
+      const until = performance.now() + QUIET_LIMIT_MS;
+      for (let still = 0; still < 3; still = running.size ? 0 : still + 1) {
+        if (performance.now() > until) throw new Error(`the app was not quiet within ${QUIET_LIMIT_MS} ms; still running: ${[...running.values()].join(", ")}`);
+        await new Promise((r) => setTimeout(r, 2));
+      }
+    };
     vi.resetModules();
     const prisma = (await import("@/lib/prisma")).default;
+    type Call = { model?: string; action: string };
+    (prisma as unknown as { _middlewares: { use(m: (call: Call, next: (call: Call) => Promise<unknown>) => Promise<unknown>): void } })._middlewares.use((call, next) => track(`${call.model ?? ""}.${call.action}`, next(call)));
     undo.push(() => prisma.$disconnect());
     (await import("@/routes/books-module-ports")).registerBooksModulePorts();
     const express = (await import("@/legacy-express-app")).createLegacyExpressApp().app;
@@ -341,6 +373,7 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
        WHERE c.table_schema = $1 AND b.table_type = 'BASE TABLE' AND c.is_generated = 'NEVER' GROUP BY 1`, schema);
     const readAll = columns.map(({ t }) => `SELECT '${t}' AS t, to_jsonb(x) AS r FROM "${t}" x`).join(" UNION ALL ");
     const rows = async () => {
+      await quiet();
       const out: Snapshot = {};
       for (const { t, r } of await raw.$queryRawUnsafe<Array<{ t: string; r: Row }>>(readAll)) (out[t] ??= []).push(r);
       return out;
@@ -391,6 +424,7 @@ async function start(name: string, seed: (app: SaveRouteApp) => Promise<void>): 
         stored.length = 0;
         fake.reset();
         waafi.answers = "approved";
+        waafi.holds = undefined;
         waafi.asked.length = 0;
         const now = await rows();
         if (!Object.keys(changesOf(seeded, now)).length) return;
@@ -423,16 +457,18 @@ export function changesOf(before: Snapshot, after: Snapshot): Changes {
 }
 /**
  * Each journal entry added: its source, then "account debit" or "account -credit" for every line, in order of account.
- * A second entry of one source (a reversal) is under "SOURCE 2".
+ * A second entry of one source (a reversal) is under "SOURCE 2"; entries of one source are in order of their lines, not
+ * of time, which two of one request can share.
  */
 export async function booked(app: SaveRouteApp, changes: Changes): Promise<Record<string, string[]>> {
   const names = new Map((await app.raw.$queryRawUnsafe<Array<{ id: string; k: string }>>(`SELECT id, coalesce(system_key, code, name) AS k FROM ledger_account`)).map((l) => [l.id, l.k]));
   const seen: Record<string, number> = {};
-  const inOrder = [...(changes.journal_entry?.added ?? [])].sort((a, b) => (String(a.created_at) < String(b.created_at) ? -1 : 1));
-  return Object.fromEntries(inOrder.map((e) => [
-    (seen[String(e.source_type)] = (seen[String(e.source_type)] ?? 0) + 1) > 1 ? `${e.source_type} ${seen[String(e.source_type)]}` : String(e.source_type),
-    changes.journal_line.added.filter((l) => l.journal_entry_id === e.id).map((l) => `${names.get(String(l.ledger_account_id))} ${Number(l.debit ?? 0) - Number(l.credit ?? 0)}`).sort(),
-  ]));
+  const entries = (changes.journal_entry?.added ?? []).map((e) => ({
+    source: String(e.source_type),
+    lines: changes.journal_line.added.filter((l) => l.journal_entry_id === e.id).map((l) => `${names.get(String(l.ledger_account_id))} ${Number(l.debit ?? 0) - Number(l.credit ?? 0)}`).sort(),
+  }));
+  entries.sort((a, b) => (a.lines.join() < b.lines.join() ? -1 : 1));
+  return Object.fromEntries(entries.map(({ source, lines }) => [(seen[source] = (seen[source] ?? 0) + 1) > 1 ? `${source} ${seen[source]}` : source, lines]));
 }
 /** "+2" two rows added, "~1" one changed, "-1" one gone, in that order. */
 const counted = (changes: Changes) =>
@@ -456,12 +492,12 @@ export type SaveRouteCase = Ask & {
   audit: Row | Row[];
   /** It moves money: the journal must have gained an entry. */
   money?: boolean;
-  /** A money rule this case does not prove; say so where the group is described. */
+  /** A money rule not asked of this case. */
   notCovered?: RegExp;
   saved(r: { changes: Changes; answer: Answer; actor: Actor | null; app: SaveRouteApp }): void | Promise<void>;
   /** `error` is what the answer says went wrong, in full (`said`). `asks`: a provider was asked before the refusal. */
   refuses: Array<Ask & { why: string; status: number; error: string | RegExp; mounts?: Mount[]; asks?: boolean }>;
-  /** A stranger's answer where it is not the mount's usual one: its status and what it says. null: not a stranger to this route. */
+  /** A stranger's answer where it is not the mount's usual one: its status and what it says. null: not asked of this route. */
   strangers?: Record<string, [status: number, error: string | RegExp] | null>;
 };
 
@@ -485,11 +521,12 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
   const [methodOf, pathOf] = [(c: SaveRouteCase) => c.route.split(" ")[0], (c: SaveRouteCase) => c.route.split(" ")[1]];
   const full = (c: SaveRouteCase, mount: Mount) => `${methodOf(c)} /api/v1/${mount}${pathOf(c)}`;
 
-  it(`the gate: every save route of the group is tested or named: ${g.name}`, () => {
-    expect(coverageProblems(g.group, runs.map((r) => full(r.c, r.mount)), g.named)).toEqual([]);
-  });
-
   describe.skipIf(!PG_URL)(`save routes on a real PostgreSQL: ${g.name}`, { timeout: 60_000 }, () => {
+    // In here, so that without a database the whole file is skipped: scripts/suite-shards.js fails a file that ran nothing.
+    it("the gate: every save route of the group is tested or named", () => {
+      expect(coverageProblems(g.group, runs.map((r) => full(r.c, r.mount)), g.named)).toEqual([]);
+    });
+
     let app: Started;
     beforeAll(async () => {
       app = await start(g.name, g.seed);
@@ -537,11 +574,26 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
         const before = await app.rows();
         const answer = await ask(actor);
         expect(answer.status, answer.text).toBe(c.status);
-        const after = await app.rows();
-        const changes = changesOf(before, after);
         const audit = [c.audit].flat();
-        expect(counted(changes)).toEqual({ ...c.writes, ...(audit.length && { audit_log: `+${audit.length}` }) });
-        audit.forEach((row, i) => expect(changes.audit_log.added[i]).toMatchObject({ company_id: actor?.companyId, ...row }));
+        const named = { ...c.writes, ...(audit.length && { audit_log: `+${audit.length}` }) };
+        // A row the case names may be written after the answer: it is waited for. One it does not name fails the case.
+        const until = performance.now() + QUIET_LIMIT_MS;
+        let after = await app.rows();
+        const missing = () => Object.keys(named).some((t) => !(t in changesOf(before, after)));
+        while (missing() && performance.now() < until) {
+          await new Promise((r) => setTimeout(r, 25));
+          after = await app.rows();
+        }
+        const changes = changesOf(before, after);
+        expect(counted(changes)).toEqual(named);
+        // The rows of one request can carry one time, so each entry named takes the first row left that fits it.
+        const left = [...(changes.audit_log?.added ?? [])];
+        for (const row of audit) {
+          const wanted = { company_id: actor?.companyId, ...row };
+          const at = left.findIndex((r) => Object.entries(wanted).every(([k, v]) => isDeepStrictEqual(r[k], v)));
+          if (at < 0) expect(left).toContainEqual(expect.objectContaining(wanted));
+          left.splice(at, 1);
+        }
         await c.saved({ changes, answer, actor, app });
         if (c.money) expect(changes.journal_entry?.added.length ?? 0).toBeGreaterThan(0);
         expect(ledgerFaults(after).filter((f) => !c.notCovered?.test(f))).toEqual([]);
