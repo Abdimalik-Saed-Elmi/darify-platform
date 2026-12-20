@@ -23,6 +23,7 @@ import path from "path";
 import { sourcePlan } from "./counts/input";
 import { CannotStart, errorName, type ReadOptions } from "./counts/read-only";
 import { readable } from "./counts/report";
+import { openReport } from "./counts/report-folder";
 import { runCounts } from "./counts/run";
 
 interface Arguments {
@@ -56,60 +57,26 @@ function readArguments(argv: readonly string[]): Arguments {
   return read;
 }
 
-/** The part of the path that exists, with every link followed. */
-function existingPart(folder: string): string {
-  let at = folder;
-  while (!fs.existsSync(at) && path.dirname(at) !== at) at = path.dirname(at);
-  return fs.realpathSync(at);
-}
-
-/**
- * The report files, made before the first query: a folder that cannot be used, or that holds an
- * earlier report, must stop the run at its start and not at its end.
- */
-function openReport(out: string, ids: boolean) {
-  for (let at = existingPart(out); ; at = path.dirname(at)) {
-    // The code is public; the report is not.
-    if (fs.existsSync(path.join(at, ".git")))
-      throw new CannotStart("the report folder is inside a code repository; choose another --out");
-    if (path.dirname(at) === at) break;
-  }
-  const names = ["report.txt", "report.json", "ids.ndjson"];
-  try {
-    fs.mkdirSync(out, { recursive: true });
-    if (names.some((name) => fs.existsSync(path.join(out, name))))
-      throw new CannotStart("the report folder already holds a report; choose another --out");
-    const [text, json, idsFile] = names
-      .slice(0, ids ? 3 : 2)
-      .map((name) => fs.openSync(path.join(out, name), "wx"));
-    return { text, json, idsFile: idsFile as number | undefined };
-  } catch (error) {
-    if (error instanceof CannotStart) throw error;
-    const { code } = error as NodeJS.ErrnoException;
-    throw new CannotStart(`the report folder cannot be used (${code ?? errorName(error)})`);
-  }
-}
-
 export async function main(
   argv: readonly string[],
   uri: string | undefined,
   more: Pick<ReadOptions, "serverSelectionMs" | "graceMs"> = {},
 ): Promise<number> {
   const print = (text: string) => process.stdout.write(`${text}\n`);
-  let files: ReturnType<typeof openReport> | undefined;
+  let files: number[] | undefined;
   /** On the screen first, so that a full disk cannot lose it. */
   const finish = (text: string, json: object) => {
     print(text);
     if (!files) return;
-    fs.writeSync(files.text, text);
-    fs.writeSync(files.json, `${JSON.stringify(json, null, 2)}\n`);
+    fs.writeSync(files[0], text);
+    fs.writeSync(files[1], `${JSON.stringify(json, null, 2)}\n`);
   };
   try {
     const { ids, knownFields, knownMissing, timeLimitMs, out } = readArguments(argv);
     if (!uri) throw new CannotStart("IMPORT_COUNTS_MONGO_URI is not set");
     const { plan, schemaSha } = sourcePlan(knownFields, knownMissing);
-    files = openReport(out, ids);
-    const { idsFile } = files;
+    files = openReport(out, ["report.txt", "report.json", ...(ids ? ["ids.ndjson"] : [])]);
+    const idsFile: number | undefined = files[2];
     const line = (row: object) => fs.writeSync(idsFile!, `${JSON.stringify(row)}\n`);
     const report = await runCounts(plan, {
       ...more,
@@ -140,7 +107,7 @@ export async function main(
     finish(text, { verdict: "COULD NOT RUN", exitCode: 2, why });
     return 2;
   } finally {
-    for (const file of Object.values(files ?? {})) if (file !== undefined) fs.closeSync(file);
+    for (const file of files ?? []) fs.closeSync(file);
   }
 }
 
