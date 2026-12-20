@@ -80,9 +80,10 @@ export function expenseOverlapCases(engine: () => OverlapEngine): void {
     const building = async (name: string) => (await p.building.create({ data: { companyId: company, name } })).id;
     here = await building("Overlap Heights");
     elsewhere = await building("Overlap Court");
+    const { openOwnership } = await import("@/areas/core/ownership.service");
     const owned = async (unitNumber: string) => {
       const id = (await p.unit.create({ data: { companyId: company, buildingId: here, unitNumber, floorNumber: 1 } })).id;
-      await p.ownership.create({ data: { companyId: company, unitId: id, ownerId: await user("PROPERTY_OWNER", `Owner ${unitNumber}`), startDate: day(1, 1), isActive: true, isDeleted: false } });
+      await openOwnership(p as never, { companyId: company, unitId: id, ownerId: await user("PROPERTY_OWNER", `Owner ${unitNumber}`), startDate: day(1, 1) });
       return id;
     };
     unit = await owned("101");
