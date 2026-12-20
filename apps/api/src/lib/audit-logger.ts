@@ -1,5 +1,6 @@
 import { Request } from 'express';
 import prisma from './prisma';
+import { redactSecrets } from './audit-redaction';
 
 // Define custom interface for authenticated requests
 interface AuthenticatedUser {
@@ -123,13 +124,13 @@ export class AuditLogger {
           action: data.action,
           entityType: data.entityType,
           entityId: data.entityId,
-          oldData: data.oldData,
-          newData: data.newData,
+          oldData: redactSecrets(data.oldData),
+          newData: redactSecrets(data.newData),
           ipAddress: this.ipAddress,
           userId: this.userId,
           description: data.description,
           metadata: data.metadata ? {
-            ...data.metadata,
+            ...redactSecrets(data.metadata),
             userEmail: this.userEmail,
             userName: this.userName,
             userRole: this.userRole,

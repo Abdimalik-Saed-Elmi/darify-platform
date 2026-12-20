@@ -66,6 +66,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/utils/company-context.ts",
     "src/lib/audit-logger.ts",
     "src/lib/audit-log-writer.ts",
+    "src/lib/audit-redaction.ts", // what the two audit writers hide; imports nothing
     "src/lib/digitalocean-spaces.ts",
     "src/lib/file-validation.ts",
     "src/lib/sanitize.ts",

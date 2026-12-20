@@ -85,6 +85,13 @@ vi.mock("child_process", async (importActual) => {
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { auditRowForResponse } from "@/lib/audit-redaction";
+
+/** The recording predates the audit redaction rule: the same rule is applied to its audit rows, and to nothing else. */
+const withHiddenSecrets = (rows: unknown) => {
+  const recorded = rows as { auditLog: object[] };
+  return { ...recorded, auditLog: recorded.auditLog.map((row) => auditRowForResponse(row)) };
+};
 
 const RECORDING = path.join(__dirname, "__recordings__", "tenants.json");
 const RECORD = process.env.P2_RECORD_TENANTS === "1";
@@ -426,7 +433,7 @@ describe("#203: every tenant route through the gateway answers its Express recor
         body: Buffer.from(rec.answer.body, "base64").toString("utf8"),
       });
       expect(got, rec.name).toEqual(rec.answer);
-      expect(plain(gatewayAnswers[i].rows), rec.name).toEqual(rec.rows);
+      expect(plain(gatewayAnswers[i].rows), rec.name).toEqual(withHiddenSecrets(rec.rows));
       expect(gatewayAnswers[i].stored, rec.name).toEqual(rec.stored);
     }
   });

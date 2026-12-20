@@ -59,6 +59,13 @@ vi.mock("child_process", async (importActual) => {
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+import { auditRowForResponse } from "@/lib/audit-redaction";
+
+/** The recording predates the audit redaction rule: the same rule is applied to its audit rows, and to nothing else. */
+const withHiddenSecrets = (rows: unknown) => {
+  const recorded = rows as { auditLogs: object[] };
+  return { ...recorded, auditLogs: recorded.auditLogs.map((row) => auditRowForResponse(row)) };
+};
 
 const RECORDING = path.join(__dirname, "__recordings__", "maintenance.json");
 const RECORD = process.env.P2_RECORD_MAINTENANCE === "1";
@@ -422,7 +429,7 @@ describe("#163: every maintenance-request route through the gateway answers its 
         body: Buffer.from(rec.answer.body, "base64").toString("utf8"),
       });
       expect(got, rec.name).toEqual(rec.answer);
-      expect(JSON.parse(JSON.stringify(gatewayAnswers[i].rows)), rec.name).toEqual(rec.rows);
+      expect(JSON.parse(JSON.stringify(gatewayAnswers[i].rows)), rec.name).toEqual(withHiddenSecrets(rec.rows));
     }
   });
 

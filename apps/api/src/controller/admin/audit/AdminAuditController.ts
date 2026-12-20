@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import prisma from "@/lib/prisma";
+import { auditRowForResponse } from "@/lib/audit-redaction";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 // ----- brief 9 SW -----
 import { hiddenAuditEntityTypes } from "@/areas/platform/access/hidden-traces";
@@ -67,7 +68,7 @@ export const getCompanyAuditLogs = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data,
+      data: data.map(auditRowForResponse),
       pagination: {
         page,
         limit,
