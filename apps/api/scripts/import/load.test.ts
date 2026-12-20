@@ -11,8 +11,8 @@ import { settled } from "./load/before";
 import { kindOfLink } from "./counts/plan";
 import { newId, oldIdsIn, translateInside } from "./load/ids";
 import { convert, NotCovered, type Known, type SourceRow } from "./load/rows";
-import { readRules, Rules, type Rule } from "./load/rules";
-import { stageName } from "./load/stage";
+import { MAY_BE_LEFT_OUT, readRules, Rules, type Rule } from "./load/rules";
+import { assertHere, stageName } from "./load/stage";
 
 const { plans, order } = settled();
 const A = "64a0000000000000000000a1";
@@ -177,6 +177,16 @@ describe("written rules", () => {
       "only messages and logs",
     ],
     [{ action: "guess" as never }, "action is not known"],
+    // A payment without its lease, a lease or an invoice at a standard value: never by a rule.
+    [{ model: "FinancialPayment", column: "leaseId" }, "only messages, logs"],
+    ...[...plans.values()]
+      .filter((p) => !MAY_BE_LEFT_OUT.includes(p.model))
+      .flatMap((p) => p.columns.map((c) => ({ p, c })))
+      .filter(({ p, c }) => c.standard !== undefined && `${p.model}.${c.name}` !== "UtilityBill.isVoided")
+      .map(({ p, c }): [Partial<Rule>, string] => [
+        { model: p.model, column: c.name, reason: "required-missing", action: "take-default" },
+        "only messages, logs",
+      ]),
   ])("refuses %o", (change, why) => {
     expect(() => new Rules([rule(change)], plans)).toThrow(why);
   });
@@ -187,6 +197,19 @@ describe("written rules", () => {
     fs.writeFileSync(file, "{}");
     expect(() => readRules(file, plans)).toThrow("not a list");
     fs.rmSync(path.dirname(file), { recursive: true });
+  });
+});
+
+describe("the staging server", () => {
+  it.each([
+    [{ me: "127.0.0.1:27017", hosts: ["127.0.0.1:27017"] }, false],
+    [{ me: "localhost:27017", hosts: ["localhost:27017", "db.example.test:27017"] }, true],
+    [{ me: "db.example.test:27017", hosts: ["db.example.test:27017"] }, true],
+    [{}, true],
+  ])("is refused when it names a member elsewhere: %o", (hello, refused) => {
+    const ask = () => assertHere(hello);
+    if (refused) expect(ask).toThrow("another computer");
+    else expect(ask).not.toThrow();
   });
 });
 

@@ -119,6 +119,20 @@ function constraintsOf(): string[] {
     });
 }
 
+function newClient(url: string): Client {
+  let made: { PrismaClient: new (options: object) => Client };
+  try {
+    // require, as src/lib/prisma.ts does: import() of this folder does not resolve everywhere.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    made = require(path.join(API, "node_modules", ".prisma", "client-postgres"));
+  } catch {
+    throw new CannotStart(
+      "the PostgreSQL client is not there; run: npx prisma generate --schema prisma/schema.postgres.prisma",
+    );
+  }
+  return new made.PrismaClient({ datasources: { db: { url } }, log: [] });
+}
+
 export class Target {
   private constructor(private readonly client: Client) {}
 
@@ -141,13 +155,7 @@ export class Target {
     // One connection: the lock and the temporary function belong to it.
     address.searchParams.set("connection_limit", "1");
     address.searchParams.set("pool_timeout", "0");
-    const { PrismaClient } = await import(
-      path.join(API, "node_modules", ".prisma", "client-postgres")
-    );
-    const client: Client = new PrismaClient({
-      datasources: { db: { url: address.href } },
-      log: [],
-    });
+    const client = newClient(address.href);
     const target = new Target(client);
     try {
       const [{ locked }] = await target.query<{ locked: boolean }>(

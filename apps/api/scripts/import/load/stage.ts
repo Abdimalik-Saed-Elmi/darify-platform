@@ -12,6 +12,7 @@ import { CannotStart, ReadOnlySource, errorName } from "../counts/read-only";
 
 export const MARKER = "data_import_marker";
 const STAGE_NAME = /^import_stage_\w+$/;
+const HERE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 /** Values as they are stored: a whole number kept as a double stays a double. */
 const EXACT = { promoteValues: false, promoteLongs: false, bsonRegExp: true } as const;
 const BATCH = 1000;
@@ -35,11 +36,18 @@ export function stageName(uri: string | undefined): string {
   // It is handed to the prepare scripts, one of them on its command line, so it holds no password.
   if (!hosts || login !== undefined)
     throw new CannotStart("the staging address must be a plain mongodb:// address without a login");
-  if (!hosts.split(",").every((h) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(h)))
+  if (!hosts.split(",").every((h) => HERE.test(h)))
     throw new CannotStart("the staging copy must be on this computer");
   if (!STAGE_NAME.test(name))
     throw new CannotStart("the staging database's name must start with import_stage_");
   return name;
+}
+
+/** A forwarded port looks local in the address; the server's own list of its members does not. */
+export function assertHere(hello: Document): void {
+  const members = [hello.me, hello.hosts, hello.passives, hello.arbiters].flat().filter(Boolean);
+  if (!members.length || !members.every((h) => HERE.test(String(h))))
+    throw new CannotStart("the staging server says that it is on another computer");
 }
 
 export class Stage {
@@ -57,6 +65,7 @@ export class Stage {
       const hello = await client.db(name).command({ hello: 1 });
       if (!hello.setName)
         throw new CannotStart("the staging server must be a replica set: the scripts need it");
+      assertHere(hello);
     } catch (error) {
       await client.close().catch(() => undefined);
       if (error instanceof CannotStart) throw error;

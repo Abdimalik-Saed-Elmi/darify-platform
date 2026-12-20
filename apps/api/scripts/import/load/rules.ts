@@ -38,6 +38,11 @@ export const MAY_BE_LEFT_OUT: readonly string[] = [
   "SmsBatch",
   "SmsMessage",
 ];
+/**
+ * Other columns that a rule may empty or give their standard value, each added here by name in a
+ * reviewed change. None yet: anything outside messages and logs stops the import and goes to the owner.
+ */
+const REVIEWED: readonly string[] = [];
 /** Its standard value would bring cancelled bills back as live ones. */
 const NEVER_DEFAULTED: readonly string[] = ["UtilityBill.isVoided"];
 
@@ -79,6 +84,8 @@ export class Rules {
         if (!MAY_BE_LEFT_OUT.includes(rule.model))
           throw bad("only messages and logs may be left out");
       } else throw bad("action is not known");
+      if (!MAY_BE_LEFT_OUT.includes(rule.model) && !REVIEWED.includes(`${rule.model}.${rule.column}`))
+        throw bad("a rule changes only messages, logs and the columns reviewed by name");
       this.#rules.set(key, rule);
     }
   }

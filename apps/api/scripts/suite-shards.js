@@ -85,7 +85,11 @@ const VITEST = path.join(ROOT, "node_modules", "vitest", "vitest.mjs");
  * FAILS THE GATE rather than being skipped, because a renamed file must not silently lose its
  * isolation and take the exit code down with it.
  */
-const OWN_SHARD = ["src/architecture/detached-promises.test.ts"];
+const OWN_SHARD = [
+  "src/architecture/detached-promises.test.ts",
+  // Phase 5: the data import end to end, several minutes on two real databases.
+  "scripts/import/load.postgres.test.ts",
+];
 
 function flag(name, dflt) {
   const hit = process.argv.slice(2).find((a) => a.startsWith(`--${name}=`));

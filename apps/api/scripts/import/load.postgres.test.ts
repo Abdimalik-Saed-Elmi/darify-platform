@@ -48,6 +48,7 @@ interface Run {
   all: string;
 }
 
+const DELETED_PLAN = "f00df00df00df00df00df00d";
 describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", () => {
   vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
   const { plans, input } = settled();
@@ -190,7 +191,12 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     );
 
     for (const name of stages) await mongo.db(name).dropDatabase();
-    await write(mongo.db(SOURCE), readLiveShaped());
+    const rows = readLiveShaped();
+    // Also a deleted plan that never had a version, with a price of its own.
+    const plans = rows.get("SubscriptionPlan")!;
+    const { currentVersion: _none, ...plan } = plans[0];
+    plans.push({ ...plan, _id: new ObjectId(DELETED_PLAN), name: "Deleted plan", monthlyPrice: 37.5, isDeleted: true });
+    await write(mongo.db(SOURCE), rows);
     sourceHash = await hashOf(SOURCE);
     const env = {
       IMPORT_SOURCE_MONGO_URI: mongoUri(SOURCE),
@@ -286,6 +292,15 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     }
     expect([...new Set(differ)]).toEqual([]);
     expect(compared).toBeGreaterThan(50_000);
+  });
+
+  it("gives a deleted plan its version 1 at its own price", async () => {
+    const versions = await ask(
+      cleanTarget,
+      `SELECT v.version, v.monthly_price AS price FROM subscription_plan_version v
+         JOIN subscription_plan p ON p.id = v.plan_id WHERE p.legacy_id = '${DELETED_PLAN}' AND p.is_deleted`,
+    );
+    expect(versions).toEqual([{ version: 1, price: 37.5 }]);
   });
 
   it("keeps history that names a deleted record, and lists it", async () => {

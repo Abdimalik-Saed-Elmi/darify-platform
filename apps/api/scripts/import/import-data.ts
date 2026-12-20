@@ -23,8 +23,8 @@
  *                            Not inside a code repository, and not one that holds a report
  *
  * Written there: report.json, refused.ndjson and kept.ndjson hold ids, names of columns and counts,
- * never a value. The folder `private` of the prepare stage holds personal data: delete it with the
- * staging copy.
+ * never a value. A folder `private` there (the prepare stage, or an unexpected error) may hold personal
+ * data: do not send it, and delete it with the staging copy.
  *
  * Exit code: 0 done. 1 needs a decision: rows were refused that no rule covers, or the checks before
  * the load found something and nothing was loaded. 2 it stopped, or a check could not run.
@@ -110,6 +110,7 @@ export async function main(
   const print = (text: string) => process.stdout.write(`${text}\n`);
   const progress = (text: string) => process.stderr.write(`${text}\n`);
   let files: ReturnType<typeof openReport> | undefined;
+  let folder = "";
   const finish = (verdict: string, exitCode: number, more: object) => {
     if (files)
       fs.writeSync(files[0], `${JSON.stringify({ verdict, exitCode, ...more }, null, 2)}\n`);
@@ -120,6 +121,7 @@ export async function main(
     const { stage, out, ...read } = readArguments(argv);
     const names = ["report.json", "refused.ndjson", "kept.ndjson"];
     files = openReport(out, stage === "load" ? names : names.slice(0, 1));
+    folder = out;
     print(`The report is in ${out}`);
     if (stage === "stage") {
       const { source } = await copySource(
@@ -157,6 +159,12 @@ export async function main(
     // Any other message may hold an address or a value of a row.
     const why = isOurs ? (error as Error).message : `a fault in the import (${errorName(error)})`;
     print(`Why: ${why}`);
+    if (!isOurs && folder) {
+      fs.mkdirSync(path.join(folder, "private"), { recursive: true });
+      const text = error instanceof Error ? (error.stack ?? error.message) : String(error);
+      fs.writeFileSync(path.join(folder, "private", "fault.txt"), `${text}\n`);
+      print("The full error is in private/fault.txt beside the report; it may hold personal data");
+    }
     if (error instanceof NeedsADecision) return finish("NEEDS A DECISION", 1, { why });
     return finish("STOPPED", 2, { why });
   } finally {
