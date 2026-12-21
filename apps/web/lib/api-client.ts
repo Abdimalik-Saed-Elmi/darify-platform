@@ -16,6 +16,8 @@ export type ApiResponse<T> = {
   existingInvoiceId?: string;
   invoiceNumber?: string;
   code?: string;
+  /** Set on a saved expense that took a non-cash account below zero (the save stands; this says so). */
+  warning?: { code: string; message: string };
   status?: number;
   takenSeats?: any[];
   details?: any;

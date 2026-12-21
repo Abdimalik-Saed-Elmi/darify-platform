@@ -148,6 +148,33 @@ function requireAccount(accountId: string | null | undefined, what: string): str
   return accountId;
 }
 
+// ----- expense over the balance (owner ruling, 21 Dec 2026) -----
+/**
+ * What an Expense does when it takes an account below zero. A CASH account (a cash box) cannot pay out
+ * money it does not hold, so the Expense is refused. Every other kind (BANK, MOBILE_MONEY, and the legacy
+ * ASSET, LIABILITY, INCOME and EXPENSE rows) is treated as a bank: the Expense is saved and the answer
+ * carries a warning.
+ */
+export function expenseOverBalanceRule(accountType: string | null | undefined): "REFUSE" | "WARN" {
+  return accountType === "CASH" ? "REFUSE" : "WARN";
+}
+
+/** The balance at which an account counts as below zero (the same half-cent `requireFunds` uses). */
+export const isBelowZero = (balance: number) => balance < -0.005;
+
+const money2 = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+
+/** The 400 for a cash account: what it held before this Expense and what the Expense needed from it. */
+export function cashOverBalanceMessage(accountName: string, balanceAfter: number, taken: number): string {
+  return `Insufficient balance in ${accountName}: a cash account cannot pay more than it holds (it holds ${money2(balanceAfter + taken)}, this expense needs ${money2(taken)})`;
+}
+
+/** The warning's sentence for any other account. */
+export function bankOverBalanceMessage(accountName: string, balanceAfter: number): string {
+  return `${accountName} held less than this expense. The expense is saved, and the account's balance is now ${money2(balanceAfter)}.`;
+}
+// ----- end expense over the balance -----
+
 /**
  * Entries needed to move an Expense (money out of a Cash & Bank Account) from
  * `before` to `after`. `before: null` = created, `after: null` = deleted.
