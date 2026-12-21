@@ -32,6 +32,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
+import { SIGN_IN_REFUSED } from "@/lib/sign-in-lock";
 import { changesOf, day, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
 // The WhatsApp session is the providers' stand-in: no browser starts, and what it sends is in `app.sent`.
@@ -76,6 +77,9 @@ const ADMIN_TWO = person(14, "Khadar", "ADMIN", C);
 /** Each signs one request only: a token it ends is the same string as any other token of it signed in the same second. */
 const SESSION = { refresh: person(15, "Hibo", "ADMIN", C), logout: person(16, "Anab", "ADMIN", C) };
 
+/** The one seeded login that is locked after wrong passwords, ten minutes before the lock runs out: the unlock routes' row. */
+const LOCKED = { failed_sign_ins: 5, sign_in_locked_until: new Date(NOW.getTime() + 10 * 60_000) };
+
 /** Every seeded login signs in with this. */
 const PASSWORD = "Seeded-pass-1!";
 const NEW_PASSWORD = "Another-pass-2!";
@@ -114,7 +118,7 @@ async function seed(app: SaveRouteApp) {
   // Assoc is entitled to Hamar Homes and not to Banadir Homes: its access can be granted to C's staff only.
   await add("platform_entitlements", { id: hexId(0x6321), company_id: C, capability: "assoc", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
   for (const [n, u] of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, TENANT_USER, STAFF, OWNER_USER, TWO_FACTOR, D_STAFF, PLATFORM, PLATFORM_OTHER, BAKARA_STAFF, ADMIN_TWO, SESSION.refresh, SESSION.logout].entries()) {
-    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155502${String(n).padStart(2, "0")}`, is_active: true, two_factor_enabled: u === TWO_FACTOR, ...at });
+    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155502${String(n).padStart(2, "0")}`, is_active: true, two_factor_enabled: u === TWO_FACTOR, ...(u === TENANT_USER && LOCKED), ...at });
   }
   for (const [id, company_id, name, managers] of [[HODAN, C, "Hodan Towers", [MANAGER, STAFF]], [BAKARA, C, "Bakara Plaza", [OTHER_MANAGER, BAKARA_STAFF]], [D_BUILDING, D, "Lido House", [D_MANAGER, D_STAFF]]] as const) {
     await add("building", { id, company_id, name, ...at });
@@ -249,7 +253,6 @@ const cases: SaveRouteCase[] = [
     },
     refuses: [
       { why: "a code of five digits", body: { email: TWO_FACTOR.email, otp: "12345" }, status: 400, error: "Validation failed" },
-      { why: "a wrong code", get body() { return { email: TWO_FACTOR.email, otp: otp.code === "111111" ? "222222" : "111111" }; }, status: 401, error: "Invalid OTP. 4 attempts remaining." },
       { why: "an address with no code waiting", body: { email: ADMIN.email, otp: "123456" }, status: 401, error: "OTP not found or already used" },
       { why: "another address's code", get body() { return { email: STAFF.email, otp: otp.code }; }, status: 401, error: "OTP not found or already used" },
     ],
@@ -333,7 +336,8 @@ const cases: SaveRouteCase[] = [
     },
     refuses: [
       { why: "another address", body: { email: "mahad.ali@example.test" }, status: 409, error: EMAIL_IS_LOGIN },
-      { why: "a short password", body: { password: "short" }, status: 400, error: "Password must be at least 8 characters" },
+      { why: "a short password", body: { password: "short" }, status: 400, error: "Password must be at least 10 characters" },
+      { why: "a password of nine characters", body: { password: "Nine-ch1!" }, status: 400, error: "Password must be at least 10 characters" },
       { why: "a password for a Tenant", params: { userId: TENANT_USER.id }, body: { password: NEW_PASSWORD }, status: 403, error: /^A password cannot be set for a tenant here/ },
       { why: "a password for an Owner", params: { userId: OWNER_USER.id }, body: { password: NEW_PASSWORD }, status: 403, error: /^A password cannot be set for a property owner here/, mounts: ["admin"] },
       { why: "a role that is not one", body: { role: "OWNER" }, status: 400, error: /^Invalid role/ },
@@ -407,6 +411,46 @@ const cases: SaveRouteCase[] = [
       { why: "a flag that is a word", body: { isActive: "false" }, status: 400, error: "Body must include { isActive: boolean }" },
       { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND },
       { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: OWNER_LOGIN },
+    ],
+  },
+  {
+    route: "PATCH /users/:userId/unlock",
+    mounts: ["admin"],
+    params: { userId: TENANT_USER.id },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: TENANT_USER.id },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.user.changed;
+      expect(before).toMatchObject({ id: TENANT_USER.id, failed_sign_ins: 5 });
+      // The lock and the count end; the login's sessions do not.
+      expect(after).toMatchObject({ id: TENANT_USER.id, failed_sign_ins: 0, sign_in_locked_until: null, session_version: before.session_version });
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { failedSignIns: 5 }, new_data: { failedSignIns: 0, signInLockedUntil: null }, metadata: { wasLocked: true } });
+      expect(answer.body).toMatchObject({ message: "Sign-in unlocked", data: { id: TENANT_USER.id, wasLocked: true } });
+    },
+    refuses: [
+      { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "a login of the platform", params: { userId: PLATFORM.id }, status: 404, error: NOT_FOUND },
+      { why: "a login nobody has", params: { userId: hexId(0xa3ff) }, status: 404, error: NOT_FOUND },
+    ],
+  },
+  {
+    route: "PATCH /users/:userId/unlock",
+    mounts: ["manager"],
+    params: { userId: TENANT_USER.id },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: TENANT_USER.id },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: TENANT_USER.id, failed_sign_ins: 0, sign_in_locked_until: null });
+    },
+    refuses: [
+      { why: "a fellow manager's login", params: { userId: STAFF.id }, status: 403, error: STAFF_LOGIN },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: OWNER_LOGIN },
+      { why: "an admin", params: { userId: ADMIN_TWO.id }, status: 404, error: NOT_FOUND },
     ],
   },
   {
@@ -717,6 +761,21 @@ const cases: SaveRouteCase[] = [
     ],
   },
   {
+    route: "POST /user/unlock/:id",
+    mounts: ["global"],
+    params: { id: TENANT_USER.id },
+    status: 200,
+    // The row is the Company's: it names the Company of the login unlocked.
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: TENANT_USER.id, company_id: C },
+    writes: { user: "~1" },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toMatchObject({ id: TENANT_USER.id, failed_sign_ins: 0, sign_in_locked_until: null, session_version: before.session_version });
+      expect(answer.body).toMatchObject({ data: { id: TENANT_USER.id, wasLocked: true } });
+    },
+    refuses: [{ why: "a login nobody has", params: { id: hexId(0xa3ff) }, status: 404, error: NOT_FOUND }],
+  },
+  {
     route: "DELETE /user/delete/:id",
     mounts: ["global"],
     params: { id: PLATFORM_OTHER.id },
@@ -982,16 +1041,167 @@ const oneWins = (answers: Answer[], status: number, refused: number, ...errors: 
   expect(errors, loser.text).toContain(said(loser));
 };
 
+/** The login's count of wrong passwords and its lock, as stored. */
+const lockOf = async (app: SaveRouteApp, id: string) =>
+  (await app.raw.$queryRawUnsafe<Array<{ n: number; until: Date | null }>>(`SELECT failed_sign_ins AS n, sign_in_locked_until AS until FROM "user" WHERE id = $1`, id))[0];
+const signIn = (app: SaveRouteApp, email: string, password: string) => app.request(null, "POST", "/auth/login", { email, password });
+const MINUTE = 60_000;
+
 const also = [
+  {
+    title: "five wrong passwords lock a login for 15 minutes: a right one then is refused in the same words as an unknown address; the lock is not lengthened, and runs out",
+    async run(app: SaveRouteApp) {
+      try {
+        // Four wrong, then the right one: it signs in, and the count is cleared.
+        for (let i = 1; i <= 4; i++) {
+          expect((await ok(signIn(app, ADMIN.email, `wrong-password-${i}`), 401)).body.error).toBe(SIGN_IN_REFUSED);
+          expect(await lockOf(app, ADMIN.id)).toEqual({ n: i, until: null });
+        }
+        await ok(signIn(app, ADMIN.email, PASSWORD));
+        expect(await lockOf(app, ADMIN.id)).toEqual({ n: 0, until: null });
+
+        // Five wrong: the fifth locks it until 15 minutes on.
+        for (let i = 1; i <= 5; i++) await ok(signIn(app, ADMIN.email, `wrong-password-${i}`), 401);
+        const lockedUntil = new Date(NOW.getTime() + 15 * MINUTE);
+        expect(await lockOf(app, ADMIN.id)).toEqual({ n: 5, until: lockedUntil });
+
+        // Locked: the right password, a wrong one and an unknown address are answered alike, and the lock does not grow.
+        vi.setSystemTime(new Date(NOW.getTime() + 14 * MINUTE));
+        const answers = await Promise.all([signIn(app, ADMIN.email, PASSWORD), signIn(app, ADMIN.email, "wrong-password-6"), signIn(app, "nobody@example.test", PASSWORD)]);
+        for (const a of answers) expect({ status: a.status, body: a.body }).toEqual({ status: 401, body: { success: false, error: SIGN_IN_REFUSED, code: "INVALID_CREDENTIALS" } });
+        expect(new Set(answers.map((a) => a.text)).size).toBe(1);
+        expect(await lockOf(app, ADMIN.id)).toEqual({ n: 5, until: lockedUntil });
+        const audit = await app.raw.$queryRawUnsafe<Array<{ reason: string }>>(`SELECT metadata->>'reason' AS reason FROM audit_log WHERE action = 'LOGIN_FAILED' AND metadata->>'email' = $1 ORDER BY created_at, id`, ADMIN.email);
+        expect(audit.filter((a) => a.reason === "Login locked")).toHaveLength(2);
+
+        // The lock has run out: a wrong password starts the count again at one; the right one signs in and clears it.
+        vi.setSystemTime(new Date(lockedUntil.getTime() + 1_000));
+        await ok(signIn(app, ADMIN.email, "wrong-password-7"), 401);
+        expect(await lockOf(app, ADMIN.id)).toEqual({ n: 1, until: null });
+        await ok(signIn(app, ADMIN.email, PASSWORD));
+        expect(await lockOf(app, ADMIN.id)).toEqual({ n: 0, until: null });
+      } finally {
+        vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
+    title: "a right password that does not finish signing in is not a wrong try: a login switched off, and one sent a code",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET failed_sign_ins = 4 WHERE id IN ($1, $2)`, STAFF.id, TWO_FACTOR.id);
+      await ok(app.request(ADMIN, "PATCH", `/admin/users/${STAFF.id}/status`, { isActive: false }));
+      await ok(signIn(app, STAFF.email, PASSWORD), 403);
+      expect(await lockOf(app, STAFF.id)).toEqual({ n: 4, until: null });
+      await ok(signIn(app, TWO_FACTOR.email, PASSWORD));
+      expect(await lockOf(app, TWO_FACTOR.id)).toEqual({ n: 4, until: null });
+    },
+  },
+  {
+    title: "a wrong e-mailed code is a wrong try of the login, and a locked login does not finish signing in with the right code",
+    async run(app: SaveRouteApp) {
+      const wrong = otp.code === "111111" ? "222222" : "111111";
+      for (let i = 1; i <= 4; i++) {
+        const a = await ok(app.request(null, "POST", "/auth/verify-otp", { email: TWO_FACTOR.email, otp: wrong }), 401);
+        expect(said(a)).toBe(`Invalid OTP. ${5 - i} attempts remaining.`);
+        expect(await lockOf(app, TWO_FACTOR.id)).toEqual({ n: i, until: null });
+      }
+      // A fifth wrong try, a password this time, locks it; the code it was sent no longer signs it in.
+      await ok(signIn(app, TWO_FACTOR.email, "wrong-password"), 401);
+      expect((await lockOf(app, TWO_FACTOR.id)).n).toBe(5);
+      const changes = await changesOfRun(app, async () => {
+        const refused = await ok(app.request(null, "POST", "/auth/verify-otp", { email: TWO_FACTOR.email, otp: otp.code }), 401);
+        expect(refused.body).toEqual({ success: false, error: SIGN_IN_REFUSED, code: "INVALID_CREDENTIALS" });
+      });
+      nothingChanged(changes);
+    },
+  },
+  {
+    title: "a new password unlocks a login: set by its administrator, and signed in with at once",
+    async run(app: SaveRouteApp) {
+      for (let i = 1; i <= 5; i++) await ok(signIn(app, STAFF.email, `wrong-password-${i}`), 401);
+      expect((await lockOf(app, STAFF.id)).n).toBe(5);
+      await ok(app.request(ADMIN, "PUT", `/admin/users/${STAFF.id}`, { password: NEW_PASSWORD }));
+      expect(await lockOf(app, STAFF.id)).toEqual({ n: 0, until: null });
+      await ok(signIn(app, STAFF.email, NEW_PASSWORD));
+    },
+  },
+  {
+    title: "the current password asked to change one is a try too: a wrong one counts, and a locked login is refused unread",
+    async run(app: SaveRouteApp) {
+      const change = (currentPassword: string) =>
+        app.request(ADMIN, "POST", "/settings/reset-password", { currentPassword, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD });
+      expect(said(await ok(change("wrong-password"), 401))).toBe("Current password is incorrect");
+      expect(await lockOf(app, ADMIN.id)).toEqual({ n: 1, until: null });
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET failed_sign_ins = 5, sign_in_locked_until = $2::timestamptz AT TIME ZONE 'UTC' WHERE id = $1`, ADMIN.id, new Date(NOW.getTime() + MINUTE).toISOString());
+      const changes = await changesOfRun(app, async () => {
+        const locked = await ok(change(PASSWORD), 423);
+        expect(locked.body).toEqual({ success: false, error: SIGN_IN_REFUSED, code: "LOGIN_LOCKED" });
+      });
+      nothingChanged(changes);
+    },
+  },
+  {
+    title: `twenty wrong passwords at once, ${RUNS} runs: five are tried, the fifth locks the login, and every answer is the same`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        // The login's row is held while the twenty arrive, so they meet at the statement that spends a try.
+        const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%failed_sign_ins%'`;
+        let answers: Array<Promise<Answer>> = [];
+        let waited = 0;
+        await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+          await tx.$queryRawUnsafe(`SELECT id FROM "user" WHERE id = $1 FOR UPDATE`, ADMIN.id);
+          answers = Array.from({ length: 20 }, (_, i) => signIn(app, ADMIN.email, `wrong-password-${i}`));
+          for (let i = 0; i < 400 && waited < 2; i++) {
+            await new Promise((r) => setTimeout(r, 10));
+            [{ n: waited }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+          }
+        }, { timeout: 30_000 });
+        expect(waited, "tries met at the row").toBeGreaterThanOrEqual(2);
+        const done = await Promise.all(answers);
+        expect(new Set(done.map((a) => `${a.status} ${a.text}`))).toEqual(new Set([`401 ${JSON.stringify({ success: false, error: SIGN_IN_REFUSED, code: "INVALID_CREDENTIALS" })}`]));
+        expect(await lockOf(app, ADMIN.id)).toEqual({ n: 5, until: new Date(NOW.getTime() + 15 * MINUTE) });
+        const reasons = await app.raw.$queryRawUnsafe<Array<{ reason: string; n: number }>>(`SELECT metadata->>'reason' AS reason, count(*)::int AS n FROM audit_log WHERE action = 'LOGIN_FAILED' GROUP BY 1 ORDER BY 1`);
+        expect(reasons).toEqual([{ reason: "Invalid password", n: 5 }, { reason: "Login locked", n: 15 }]);
+      }
+    },
+  },
+  {
+    title: `two platform administrators switching each other off at once, ${RUNS} runs: one is switched off; the other is refused 409, and one is left`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        // Both pass sign-in and wait at the lock the switch-off takes; then one goes, and the other counts what is left.
+        const waiting = `SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`;
+        let answers: Array<Promise<Answer>> = [];
+        let waited = 0;
+        await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+          await tx.$executeRawUnsafe(`SELECT pg_advisory_xact_lock(hashtext('sukaan:platform-admins'))`);
+          answers = [[PLATFORM, PLATFORM_OTHER], [PLATFORM_OTHER, PLATFORM]].map(([who, whom]) => app.request(who, "PUT", `/global/user/update/${whom.id}`, { isActive: false }));
+          for (let i = 0; i < 400 && waited < 2; i++) {
+            await new Promise((r) => setTimeout(r, 10));
+            [{ n: waited }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+          }
+        }, { timeout: 30_000 });
+        expect(waited).toBe(2);
+        const done = await Promise.all(answers);
+        oneWins(done, 200, 409, "This is the last platform administrator, so it cannot be switched off");
+        const [left] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM "user" WHERE role = 'GLOBAL_ADMIN' AND is_active AND NOT is_deleted`);
+        expect(left.n).toBe(1);
+      }
+    },
+  },
   {
     title: "a sign-in refused: 401 in one sentence for a wrong password and an unknown address, and a row of the refusal in the audit log",
     async run(app: SaveRouteApp) {
       for (const body of [{ email: ADMIN.email, password: "wrong-password" }, { email: "nobody@example.test", password: PASSWORD }]) {
         const changes = await changesOfRun(app, async () => {
           const refused = await ok(app.request(null, "POST", "/auth/login", body), 401);
-          expect(refused.body).toEqual({ success: false, error: "Invalid email or password", code: "INVALID_CREDENTIALS" });
+          expect(refused.body).toEqual({ success: false, error: SIGN_IN_REFUSED, code: "INVALID_CREDENTIALS" });
         });
-        expect(Object.keys(changes)).toEqual(["audit_log"]);
+        // A wrong password is a try of the login it names; an address no login has names no row.
+        expect(Object.keys(changes).sort()).toEqual(body.email === ADMIN.email ? ["audit_log", "user"] : ["audit_log"]);
+        if (body.email === ADMIN.email) expect(changes.user.changed.map((c) => [c.after.id, c.after.failed_sign_ins, c.after.updated_at])).toEqual([[ADMIN.id, 1, changes.user.changed[0].before.updated_at]]);
         expect(changes.audit_log.added).toEqual([expect.objectContaining({ action: "LOGIN_FAILED", entity_type: "USER", user_id: null, company_id: null })]);
         expect(JSON.stringify(changes.audit_log.added)).not.toContain(body.password);
       }
@@ -1005,7 +1215,7 @@ const also = [
       expect(said(inactive)).toBe("Login access is disabled. Contact your administrator.");
       await ok(app.request(ADMIN, "DELETE", `/admin/users/${OWNER_USER.id}`));
       const deleted = await ok(app.request(null, "POST", "/auth/login", { email: OWNER_USER.email, password: PASSWORD }), 401);
-      expect(said(deleted)).toBe("Invalid email or password");
+      expect(said(deleted)).toBe(SIGN_IN_REFUSED);
     },
   },
   {

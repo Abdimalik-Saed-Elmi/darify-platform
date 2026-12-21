@@ -1,18 +1,18 @@
 {
   "gate": "m2-route-inventory",
   "ran": true,
-  "takenAt": "2026-12-21T01:12:16.850Z",
+  "takenAt": "2026-12-21T21:37:20.771Z",
   "totals": {
-    "registrations": 778,
+    "registrations": 781,
     "byMethod": {
       "GET": 452,
-      "POST": 217,
+      "POST": 218,
       "PUT": 51,
       "DELETE": 40,
-      "PATCH": 18
+      "PATCH": 20
     },
     "reads": 452,
-    "writes": 326,
+    "writes": 329,
     "readGroups": 100
   },
   "mountsThatFailedToLoad": [],
@@ -1121,6 +1121,7 @@
     "PATCH /api/v1/admin/sales/listings/:listingId",
     "PATCH /api/v1/admin/users/:userId/status",
     "PATCH /api/v1/admin/users/:userId/two-factor",
+    "PATCH /api/v1/admin/users/:userId/unlock",
     "PATCH /api/v1/global/company/toggle-status/:id",
     "PATCH /api/v1/global/notifications/messages/:threadId/read",
     "PATCH /api/v1/manager/inventory/items/:itemId/batches/:batchId/cost",
@@ -1129,6 +1130,7 @@
     "PATCH /api/v1/manager/pos/products/:productId/batches/:batchId/cost",
     "PATCH /api/v1/manager/users/:userId/status",
     "PATCH /api/v1/manager/users/:userId/two-factor",
+    "PATCH /api/v1/manager/users/:userId/unlock",
     "POST /api/v1/admin/accounting/catch-up",
     "POST /api/v1/admin/accounting/ledger-accounts",
     "POST /api/v1/admin/accounting/manual-journals",
@@ -1284,6 +1286,7 @@
     "POST /api/v1/global/settings/integrations/whatsapp/web/disconnect",
     "POST /api/v1/global/user/invite/:id",
     "POST /api/v1/global/user/setup",
+    "POST /api/v1/global/user/unlock/:id",
     "POST /api/v1/manager/expenses",
     "POST /api/v1/manager/expenses/:expenseId/cancel",
     "POST /api/v1/manager/expenses/categories",

@@ -320,6 +320,11 @@ window. If no code arrives, use the way back below.
 
       sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --code-off THEIR-EMAIL
 
+- **A login is locked after five wrong passwords.** It opens by itself 15 minutes after the fifth. An administrator
+  unlocks it at once on the Users screen; for the only platform administrator, on the server:
+
+      sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --unlock THEIR-EMAIL
+
 - **The only platform administrator's password is lost.** Close that login and make a new one, with another e-mail:
 
       sudo -u sukaan /opt/sukaan-source/deploy/run.sh scripts/install/way-back-in.js --close THEIR-EMAIL
