@@ -54,6 +54,11 @@ export type CancelPaymentRecordOptions = {
   listed?: boolean;
   /** Skip the Invoice recompute (the Invoice is being deleted). */
   skipInvoiceRecompute?: boolean;
+  /**
+   * Round 4: who asks. A payment settled with WaafiPay "taken" by an administrator's hand is cancelled only by an
+   * administrator (true); a manager (false) is refused 403. Left out, it is refused as any WaafiPay payment is.
+   */
+  byAdministrator?: boolean;
   /** Suffix on the Cash & Bank line (e.g. the invoice number when cascading). */
   ledgerDescriptionSuffix?: string;
 };
@@ -83,11 +88,18 @@ export async function cancelPaymentRecord(
     payment.gatewayReference && payment.status !== "REFUNDED"
       ? await prisma.waafiPayTransaction.findFirst({
           where: { referenceId: payment.gatewayReference, companyId, financialPaymentId: payment.id },
-          select: { id: true, rawResponse: true },
+          select: { id: true, rawResponse: true, updatedAt: true },
         })
       : null;
   const settledByHandOnly = !!handSettled && settledTakenByHandOnly(handSettled.rawResponse);
-  if (payment.gatewayReference && payment.status !== "REFUNDED" && !settledByHandOnly) {
+  if (settledByHandOnly && options.byAdministrator === false) {
+    throw new PaymentDeleteError(
+      "Only an administrator can cancel a payment settled with WaafiPay by hand",
+      403,
+      "ADMINISTRATOR_ONLY",
+    );
+  }
+  if (payment.gatewayReference && payment.status !== "REFUNDED" && !(settledByHandOnly && options.byAdministrator)) {
     throw new PaymentDeleteError(
       "WaafiPay gateway payments cannot be cancelled. Use Refund WaafiPay instead so the gateway and ledger stay in sync.",
       409,
@@ -106,12 +118,14 @@ export async function cancelPaymentRecord(
       skipInvoiceRecompute: options.skipInvoiceRecompute,
       cashDescription: `Payment cancelled ${payment.receiptNumber}${suffix}`,
     });
-    if (handSettled && settledByHandOnly) {
+    if (handSettled && settledByHandOnly && options.byAdministrator) {
       // The attempt is open to WaafiPay's own word again: its signed approval, if it ever comes, records the money once
       // (the reference is taken off the cancelled Payment so that it can).
       await tx.financialPayment.update({ where: { id: payment.id }, data: { gatewayReference: null } });
       const moved = await tx.waafiPayTransaction.updateMany({
-        where: { id: handSettled.id, financialPaymentId: payment.id, status: "COMPLETED" },
+        // Round 4: on the row as it was read. WaafiPay's signed confirmation saved in between moves updatedAt, so the
+        // cancel fails (and this transaction, with its reversal, is not kept).
+        where: { id: handSettled.id, financialPaymentId: payment.id, status: "COMPLETED", updatedAt: handSettled.updatedAt },
         data: {
           status: "FAILED",
           financialPaymentId: null,

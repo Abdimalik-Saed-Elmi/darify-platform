@@ -880,6 +880,26 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       const [confirmed] = await db().financialPayment.findMany({ where: { companyId: ids.company, isDeleted: false } });
       expect(await call("cancelPayment", { params: { paymentId: confirmed.id }, body: { reason: "Try" } })).toMatchObject({ status: 409, body: { code: "GATEWAY_PAYMENT_USE_REFUND" } });
     });
+    it("round 4: a manager cannot undo an administrator's settlement: 403, and nothing changes", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      expect((await settle(invoiceId, referenceId, TAKEN)).status).toBe(200);
+      const [p] = await db().financialPayment.findMany({ where: { companyId: ids.company } });
+      const before = [await payments(), await till(), await owes(invoiceId), await attempts(invoiceId)];
+      expect(await call("cancelPayment", { ...asManager(), params: { paymentId: p.id }, body: { reason: "Settled by mistake" } })).toMatchObject({ status: 403, body: { success: false } });
+      expect([await payments(), await till(), await owes(invoiceId), await attempts(invoiceId)]).toEqual(before);
+      expect((await call("cancelPayment", { params: { paymentId: p.id }, body: { reason: "Settled by mistake" } })).status).toBe(200);
+    });
+    it("round 4: WaafiPay's signed confirmation landing between the cancel's read and its write makes the cancel fail", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      expect((await settle(invoiceId, referenceId, TAKEN)).status).toBe(200);
+      const [p] = await db().financialPayment.findMany({ where: { companyId: ids.company } });
+      // The cancel has read the attempt as settled by hand only; WaafiPay's confirmation is saved before it writes.
+      atRead("waafiPayTransaction.findFirst", 1, async () => {
+        expect((await signed("authorization", referenceId, "APPROVED")).body).toBe("OK");
+      });
+      expect(await call("cancelPayment", { params: { paymentId: p.id }, body: { reason: "Settled by mistake" } })).toMatchObject({ status: 409, body: { code: "GATEWAY_PAYMENT_USE_REFUND" } });
+      expect([await payments(), await till(), await owes(invoiceId), (await attempts(invoiceId))[0].status]).toEqual([[{ amount: 380, status: "PAID" }], 380, 0, "COMPLETED"]);
+    });
     it("round 3: a payment settled as taken and then confirmed by WaafiPay is refunded, never cancelled", async () => {
       const { invoiceId, referenceId } = await unknownAttempt();
       expect((await settle(invoiceId, referenceId, TAKEN)).status).toBe(200);

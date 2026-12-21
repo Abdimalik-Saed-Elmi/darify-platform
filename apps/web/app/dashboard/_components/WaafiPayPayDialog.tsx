@@ -52,6 +52,10 @@ export type WaafiPayResult = {
   userMessage?: string;
   financialPaymentId?: string;
   rawResponse?: Record<string, unknown> | null;
+  /** The pay answer: WaafiPay's answer to this attempt is not known (the API's outcomeUnknown). */
+  outcomeUnknown?: boolean;
+  /** The status answer: when the answer became unknown, null once known (the API's outcomeUnknownAt). */
+  outcomeUnknownAt?: string | null;
 };
 
 type Props = {
@@ -401,6 +405,7 @@ export function WaafiPayPayDialog({
         responseMsg?: string;
         financialPaymentId?: string;
         rawResponse?: Record<string, unknown> | null;
+        outcomeUnknownAt?: string | null;
       }>(`${apiBase(mode, invoiceId)}/waafi-status/${result!.referenceId}`);
       if (!res.success || !res.data) {
         throw new Error(formatApiError(res.error) || "Status check failed");
@@ -457,7 +462,8 @@ export function WaafiPayPayDialog({
       resolvedStatus !== result.status ||
       nextCode !== result.responseCode ||
       nextMsg !== result.responseMsg ||
-      nextRawResponse !== result.rawResponse
+      nextRawResponse !== result.rawResponse ||
+      !!statusQuery.data.outcomeUnknownAt !== !!result.outcomeUnknownAt
     ) {
       const updated: WaafiPayResult = {
         ...result,
@@ -467,6 +473,8 @@ export function WaafiPayPayDialog({
         rawResponse: nextRawResponse,
         financialPaymentId:
           statusQuery.data.financialPaymentId ?? result.financialPaymentId,
+        outcomeUnknownAt: statusQuery.data.outcomeUnknownAt ?? null,
+        outcomeUnknown: !!statusQuery.data.outcomeUnknownAt,
       };
       setResult(updated);
       if (paymentSucceeded) {
@@ -561,7 +569,8 @@ export function WaafiPayPayDialog({
   // Being checked with WaafiPay: never offer another attempt; an administrator can settle it.
   const checking =
     !!inProgressBlocked?.checking ||
-    (!!result && result.responseMsg === WAAFI_CHECKING_MESSAGE);
+    // Round 4: the API's own flag, never the words of the message.
+    (!!result && (!!result.outcomeUnknown || !!result.outcomeUnknownAt));
   const checkingReference = inProgressBlocked?.referenceId ?? result?.referenceId;
   const displayMessage =
     result?.userMessage ||
