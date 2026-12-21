@@ -258,9 +258,10 @@ export function ExpenseForm({
       if (!res.success) throw new Error(formatApiError(res.error));
       return res;
     },
-    onSuccess: async () => {
+    onSuccess: async (res) => {
       adminToast({
         title: isEditing ? "Expense updated" : "Expense recorded",
+        description: res.warning?.message,
       });
       await invalidateExpenseRelatedCaches(queryClient);
       router.push("/dashboard/admin/financial/expenses");

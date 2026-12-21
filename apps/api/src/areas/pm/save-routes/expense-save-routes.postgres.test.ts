@@ -45,7 +45,8 @@ const buildingOf = (k: Key) => ({ nimco: HODAN, fartun: HODAN, company: HODAN, b
 /** due: rent 400, nothing paid. part: 150.50 of its 400 is paid. paid: all of it. old and freshOld: dated before the books start. freshNew: dated after. */
 const INVOICE = { due: hexId(0x7001), part: hexId(0x7002), paid: hexId(0x7003), cancelled: hexId(0x7004), bakara: hexId(0x7005), foreign: hexId(0x7006), old: hexId(0x7007), freshOld: hexId(0x7008), freshNew: hexId(0x7009) };
 const PERIOD = { oct: hexId(0x6010), nov: hexId(0x6011), dec: hexId(0x6012) };
-const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003) };
+/** till: a CASH account that holds nothing, so it can pay for nothing (owner ruling, 21 Dec 2026). */
+const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), till: hexId(0x8004) };
 const METHOD = hexId(0x8101);
 const CATEGORY = { repairs: hexId(0x8201), unused: hexId(0x8202), foreign: hexId(0x8203), off: hexId(0x8204) };
 /** charged: 80 for NIMCO's Unit, taken from her balance. plain: 45.50 of the Company's own. */
@@ -100,6 +101,7 @@ async function seed(app: SaveRouteApp) {
   await add("account", { id: CASH.bank, company_id: C, name: "Main bank", type: "BANK", balance: 0, ...at });
   await add("account", { id: CASH.mobile, company_id: C, name: "EVC wallet", type: "MOBILE_MONEY", balance: 0, ...at });
   await add("account", { id: CASH.foreign, company_id: D, name: "Other bank", type: "BANK", balance: 0, ...at });
+  await add("account", { id: CASH.till, company_id: C, name: "Office till", type: "CASH", balance: 0, ...at });
   await add("payment_method", { id: METHOD, company_id: C, name: "Bank transfer", ...at });
   await add("supplier", { id: SUPPLIER.own, company_id: C, name: "Juba Repairs", ...at });
   await add("supplier", { id: SUPPLIER.foreign, company_id: D, name: "Other Repairs", ...at });
@@ -252,6 +254,7 @@ const cases: SaveRouteCase[] = [
       { why: "another Company's category", body: { ...ROOF, categoryId: CATEGORY.foreign }, status: 400, error: "Invalid or inactive expense category" },
       { why: "no account", body: { ...ROOF, accountId: undefined }, status: 400, error: "Choose the Cash & Bank Account the expense was paid from" },
       { why: "another Company's account", body: { ...ROOF, accountId: CASH.foreign }, status: 400, error: "Invalid or inactive Cash & Bank Account" },
+      { why: "more than a cash account holds", body: { ...ROOF, accountId: CASH.till }, status: 400, error: "Insufficient balance in Office till: a cash account cannot pay more than it holds (it holds 0.00, this expense needs 120.75)" },
       { why: "another Company's Building", body: { ...ROOF, branchId: D_BUILDING }, status: 400, error: "Branch not found for this company" },
       { why: "another Company's Unit", body: { ...ROOF, branchId: undefined, unitId: UNIT.foreign }, status: 400, error: "Unit not found" },
       { why: "another Company's supplier", body: { ...ROOF, supplierId: SUPPLIER.foreign }, status: 400, error: "Supplier not found" },
@@ -283,6 +286,7 @@ const cases: SaveRouteCase[] = [
       { why: "a day before the books start", body: { expenseDate: "2025-12-31" }, status: 400, error: "The expense date is dated before the Books Start Date (2026-01-01). Money before that date is part of the Opening Balances and cannot be recorded or changed." },
       { why: "no account any more", body: { accountId: null }, status: 400, error: "Choose the Cash & Bank Account the expense was paid from" },
       { why: "another Company's account", body: { accountId: CASH.foreign }, status: 400, error: "Invalid or inactive Cash & Bank Account" },
+      { why: "a move to a cash account that cannot pay it", body: { accountId: CASH.till }, status: 400, error: "Insufficient balance in Office till: a cash account cannot pay more than it holds (it holds 0.00, this expense needs 80.00)" },
       { why: "another Company's category", body: { categoryId: CATEGORY.foreign }, status: 400, error: "Invalid or inactive expense category" },
       { why: "another Company's Building", body: { branchId: D_BUILDING }, status: 400, error: "Branch not found for this company" },
       { why: "another Company's supplier", body: { supplierId: SUPPLIER.foreign }, status: 400, error: "Supplier not found" },
@@ -807,13 +811,16 @@ const undone = (title: string, table: string, make: Send, status: number, ...und
   },
 });
 
-/** An expense changed and changed back. `moved` looks at what the first change wrote. */
-const changedBack = (title: string, id: string, change: object, back: object, moved: (changes: Changes, app: SaveRouteApp) => Promise<void>) => ({
+/** An expense changed and changed back. `moved` looks at what the first change wrote and at its answer. */
+const changedBack = (title: string, id: string, change: object, back: object, moved: (changes: Changes, app: SaveRouteApp, answer: Answer) => Promise<void>) => ({
   title: `an expense, ${title}: the old figures are undone and the new ones made once, and changed back all is as it was`,
   async run(app: SaveRouteApp) {
     const before = await app.rows();
-    await moved(await changesOfRun(app, () => ok(app.request(MANAGER, "PUT", `/manager/expenses/${id}`, change))), app);
-    await ok(app.request(MANAGER, "PUT", `/manager/expenses/${id}`, back));
+    let answer!: Answer;
+    const changes = await changesOfRun(app, async () => void (answer = await ok(app.request(MANAGER, "PUT", `/manager/expenses/${id}`, change))));
+    await moved(changes, app, answer);
+    const backAgain = await ok(app.request(MANAGER, "PUT", `/manager/expenses/${id}`, back));
+    expect(backAgain.body).not.toHaveProperty("warning");
     expect(figures(await app.rows())).toEqual(figures(before));
   },
 });
@@ -848,7 +855,10 @@ const also = [
     expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 15.25]]);
     expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 30.25", "Cash & Bank -30.25"] });
   }),
-  changedBack("another account", EXPENSE.plain, { accountId: CASH.mobile }, { accountId: CASH.bank }, async (changes, app) => {
+  // The wallet holds nothing. It is not a CASH account, so it is treated as a bank (owner ruling, 21 Dec 2026): the move
+  // is saved and the answer warns that the wallet is below zero. A CASH account refuses the same move (`refuses` above).
+  changedBack("another account", EXPENSE.plain, { accountId: CASH.mobile }, { accountId: CASH.bank }, async (changes, app, answer) => {
+    expect(answer.body?.warning).toEqual({ code: "ACCOUNT_BELOW_ZERO", accountId: CASH.mobile, accountName: "EVC wallet", balance: -45.5, message: "EVC wallet held less than this expense. The expense is saved, and the account's balance is now -45.50." });
     expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 45.5], [CASH.mobile, "DEBIT", 45.5]]);
     expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 45.5", "Cash & Bank -45.5"] });
     const ledgers = changes.journal_line.added.filter((l) => l.credit === 45.5 && l.ledger_account_id !== LEDGER.bank).map((l) => l.ledger_account_id);

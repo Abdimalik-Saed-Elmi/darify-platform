@@ -216,6 +216,8 @@ const POSTGRES_SUITES = {
   "src/controller/admin/financial/invoice-overlap.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/services/financial/rent-period-guard.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   "src/controller/admin/expense/expense-overlap.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // An Expense larger than its account holds (owner ruling, 21 Dec 2026): cash refuses, the rest warn, two at once. Likewise.
+  "src/controller/admin/expense/expense-over-balance.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // WaafiPay charges and refunds once (migration 0008), against a stand-in on 127.0.0.1. Same scratch database; its own schema.
   "src/services/financial/waafi-once.race.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // #204 (P3 M25): the platform catalogue's money 2xx and the owner's rulings 6, 6 by analogy (FK) and 8 on real
@@ -246,6 +248,8 @@ const POSTGRES_SUITES = {
   // The save routes of utilities: meter readings on Invoices, Service Providers and their logins, Bulk Bills, and the
   // service provider portal's bills. Likewise.
   "src/areas/pm/save-routes/utility-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of the shop and stock: Supplies, Shop Products, Shop sales, and Supplier Bills and payouts. Likewise.
+  "src/areas/pm/save-routes/shop-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||

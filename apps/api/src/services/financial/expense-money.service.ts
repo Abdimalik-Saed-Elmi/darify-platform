@@ -3,7 +3,17 @@ import { assertBooksOpenFor, reverseJournalEntry, syncJournalEntry } from "@/ser
 import { JOURNAL_SOURCE, planExpenseJournal } from "@/services/books/posting-plans";
 import { OWNER_CHARGE_EXPENSE_REFERENCE, syncExpenseOwnerCharge } from "@/services/owner-charge.service";
 import { postCashAndBank } from "./cash-and-bank-posting.service";
-import { CASH_AND_BANK_REFERENCE, planExpenseAccountEntries, type MoneyOutState } from "./cash-and-bank-rules";
+import {
+  bankOverBalanceMessage,
+  CASH_AND_BANK_REFERENCE,
+  CashAndBankRuleError,
+  cashOverBalanceMessage,
+  expenseOverBalanceRule,
+  isBelowZero,
+  planExpenseAccountEntries,
+  type MoneyOutState,
+} from "./cash-and-bank-rules";
+import type { PostedCashAndBankEntry } from "./cash-and-bank-posting.service";
 
 /**
  * An Expense's money: Cash & Bank, the Owner Charge on the Owner Ledger and
@@ -53,11 +63,55 @@ export function expenseMoneyChanged(
   );
 }
 
+// ----- expense over the balance (owner ruling, 21 Dec 2026) -----
+/** The answer's `warning` when an Expense took an account that is not cash below zero. */
+export type ExpenseOverBalanceWarning = {
+  code: "ACCOUNT_BELOW_ZERO";
+  message: string;
+  accountId: string;
+  accountName: string;
+  /** The account's balance after this Expense. */
+  balance: number;
+};
+
+/**
+ * The rule, judged on what `postCashAndBank` wrote: each account this Expense took money from, at its balance after
+ * the atomic increment. That increment is the lock: on PostgreSQL the second of two transactions writing the account
+ * row waits for the first and is re-run (40001, `withCashAndBankTransaction`); on MongoDB it is aborted and re-run
+ * (write conflict). So the balance judged here is the account's at the moment of posting, never one read before.
+ * A CASH account below zero throws (400), and the whole transaction rolls back; any other kind gives a warning.
+ */
+async function judgeOverBalance(
+  tx: Db,
+  companyId: string,
+  posted: PostedCashAndBankEntry[],
+): Promise<ExpenseOverBalanceWarning | null> {
+  let warning: ExpenseOverBalanceWarning | null = null;
+  for (const entry of posted) {
+    if (entry.type !== "DEBIT" || !isBelowZero(entry.balanceAfter)) continue;
+    const account = await tx.account.findFirstOrThrow({
+      where: { id: entry.accountId, companyId },
+      select: { id: true, name: true, type: true },
+    });
+    if (expenseOverBalanceRule(account.type) === "REFUSE") {
+      throw new CashAndBankRuleError(cashOverBalanceMessage(account.name, entry.balanceAfter, entry.amount));
+    }
+    const balance = Math.round(entry.balanceAfter * 100) / 100;
+    warning = { code: "ACCOUNT_BELOW_ZERO", message: bankOverBalanceMessage(account.name, balance), accountId: account.id, accountName: account.name, balance };
+  }
+  return warning;
+}
+// ----- end expense over the balance -----
+
 /**
  * Bring Cash & Bank, the Owner Ledger and the books in line with an Expense
  * that was created (`before: null`), changed, or deleted (`after: null`).
  * Expenses dated before the Books Start Date are locked (they are part of the
  * Opening Balances).
+ *
+ * Money taken from a CASH account beyond what it holds is refused (CashAndBankRuleError, a 400); from any other
+ * account it is allowed and returned as `warning` (owner ruling, 21 Dec 2026). The check is here, not in a route,
+ * so every caller of this service meets it.
  */
 export async function syncExpenseMoney(
   tx: Db,
@@ -71,7 +125,7 @@ export async function syncExpenseMoney(
     reason?: string | null;
     now?: Date;
   },
-): Promise<void> {
+): Promise<{ warning: ExpenseOverBalanceWarning | null }> {
   const { companyId, before, after } = input;
   if (expenseMoneyChanged(before, after)) {
     if (before) await assertBooksOpenFor(tx, companyId, expenseDateOf(before), "This Expense");
@@ -81,13 +135,14 @@ export async function syncExpenseMoney(
   const money = (e: ExpenseBooksState | null): MoneyOutState | null =>
     e ? { accountId: e.accountId, amount: e.amount } : null;
   const title = (after ?? before)?.title ?? "";
-  await postCashAndBank(tx, {
+  const posted = await postCashAndBank(tx, {
     companyId,
     entries: planExpenseAccountEntries(money(before), money(after)),
     description: !before ? `Expense: ${title}` : after ? `Expense updated: ${title}` : `Expense cancelled: ${title}`,
     referenceType: CASH_AND_BANK_REFERENCE.EXPENSE,
     referenceId: input.expenseId,
   });
+  const warning = await judgeOverBalance(tx, companyId, posted);
 
   await syncExpenseOwnerCharge(tx, {
     companyId,
@@ -119,7 +174,7 @@ export async function syncExpenseMoney(
       createdById: input.recordedById,
       now: input.now,
     });
-    return;
+    return { warning };
   }
   await syncJournalEntry(tx, {
     companyId,
@@ -139,4 +194,5 @@ export async function syncExpenseMoney(
     createdById: input.recordedById,
     now: input.now,
   });
+  return { warning };
 }
