@@ -26,7 +26,7 @@ describe("one-time codes", () => {
       // And afterwards, once more: refused.
       expect(await validateOTP(email, otp, "login")).toMatchObject({ valid: false });
     }
-  });
+  }, 60_000); // ten runs of bcrypt-hashed codes
 
   it("a wrong code spends one of the tries before it is compared", async () => {
     const email = "tries@example.test";
