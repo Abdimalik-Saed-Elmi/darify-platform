@@ -252,6 +252,9 @@ const POSTGRES_SUITES = {
   "src/areas/pm/save-routes/utility-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
   // The save routes of the shop and stock: Supplies, Shop Products, Shop sales, and Supplier Bills and payouts. Likewise.
   "src/areas/pm/save-routes/shop-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+  // The save routes of sign-in, users and messages: signing in and out, invitations, the Company's and the platform's
+  // logins, module access, alarms, the automation run, messages and the platform's e-mail, SMS and WhatsApp. Likewise.
+  "src/areas/pm/save-routes/auth-users-save-routes.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
 };
 const NO_POSTGRES =
   process.argv.slice(2).includes("--no-postgres") ||
