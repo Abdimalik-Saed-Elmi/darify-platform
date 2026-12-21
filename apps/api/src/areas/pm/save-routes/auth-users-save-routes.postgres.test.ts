@@ -1102,7 +1102,7 @@ const also = [
       const wrong = otp.code === "111111" ? "222222" : "111111";
       for (let i = 1; i <= 4; i++) {
         const a = await ok(app.request(null, "POST", "/auth/verify-otp", { email: TWO_FACTOR.email, otp: wrong }), 401);
-        expect(said(a)).toBe(`Invalid OTP. ${5 - i} attempts remaining.`);
+        expect(said(a)).toBe(`Invalid OTP. ${5 - i} attempt${5 - i === 1 ? "" : "s"} remaining.`);
         expect(await lockOf(app, TWO_FACTOR.id)).toEqual({ n: i, until: null });
       }
       // A fifth wrong try, a password this time, locks it; the code it was sent no longer signs it in.
