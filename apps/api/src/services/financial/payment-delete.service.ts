@@ -1,8 +1,18 @@
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import { syncRentScheduleFromInvoice } from "@/services/financial/invoice.service";
 import { cancelPaymentInBooks } from "@/services/financial/rent-postings.service";
 import logger from "@/utils/logger";
+
+/**
+ * Settled as taken by an administrator's hand (round 2), and never confirmed by WaafiPay's signed message: the stored
+ * answer carries the settlement and no message of WaafiPay's.
+ */
+export function settledTakenByHandOnly(raw: unknown): boolean {
+  const r = (raw && typeof raw === "object" ? raw : {}) as { settled?: { outcome?: string }; webhook?: unknown; gatewayConfirmed?: unknown };
+  return r.settled?.outcome === "TAKEN" && r.webhook === undefined && r.gatewayConfirmed === undefined;
+}
 
 export class PaymentDeleteError extends Error {
   constructor(
@@ -67,7 +77,17 @@ export async function cancelPaymentRecord(
   if (!options.reason?.trim()) {
     throw new PaymentDeleteError("Give a reason for cancelling this payment", 400, "REASON_REQUIRED");
   }
-  if (payment.gatewayReference && payment.status !== "REFUNDED") {
+  // Round 3: a payment an administrator settled as taken by hand, that WaafiPay has not confirmed, may be cancelled with
+  // a reason (the settlement may have been wrong). Only a gateway-confirmed payment must be refunded instead.
+  const handSettled =
+    payment.gatewayReference && payment.status !== "REFUNDED"
+      ? await prisma.waafiPayTransaction.findFirst({
+          where: { referenceId: payment.gatewayReference, companyId, financialPaymentId: payment.id },
+          select: { id: true, rawResponse: true },
+        })
+      : null;
+  const settledByHandOnly = !!handSettled && settledTakenByHandOnly(handSettled.rawResponse);
+  if (payment.gatewayReference && payment.status !== "REFUNDED" && !settledByHandOnly) {
     throw new PaymentDeleteError(
       "WaafiPay gateway payments cannot be cancelled. Use Refund WaafiPay instead so the gateway and ledger stay in sync.",
       409,
@@ -76,8 +96,8 @@ export async function cancelPaymentRecord(
   }
 
   const suffix = options.ledgerDescriptionSuffix ? ` ${options.ledgerDescriptionSuffix}` : "";
-  const { invoice } = await withCashAndBankTransaction((tx) =>
-    cancelPaymentInBooks(tx, {
+  const { invoice } = await withCashAndBankTransaction(async (tx) => {
+    const cancelled = await cancelPaymentInBooks(tx, {
       companyId,
       payment,
       reason: options.reason,
@@ -85,8 +105,24 @@ export async function cancelPaymentRecord(
       listed: options.listed,
       skipInvoiceRecompute: options.skipInvoiceRecompute,
       cashDescription: `Payment cancelled ${payment.receiptNumber}${suffix}`,
-    }),
-  );
+    });
+    if (handSettled && settledByHandOnly) {
+      // The attempt is open to WaafiPay's own word again: its signed approval, if it ever comes, records the money once
+      // (the reference is taken off the cancelled Payment so that it can).
+      await tx.financialPayment.update({ where: { id: payment.id }, data: { gatewayReference: null } });
+      const moved = await tx.waafiPayTransaction.updateMany({
+        where: { id: handSettled.id, financialPaymentId: payment.id, status: "COMPLETED" },
+        data: {
+          status: "FAILED",
+          financialPaymentId: null,
+          responseMsg: `Settled as taken by hand, then cancelled: ${options.reason}`,
+          rawResponse: { settlementCancelled: { reason: options.reason, byUserId: options.cancelledById ?? null, at: new Date().toISOString() }, before: handSettled.rawResponse } as Prisma.InputJsonObject,
+        },
+      });
+      if (moved.count === 0) throw new PaymentDeleteError("WaafiPay's answer for this payment arrived a moment ago. Look at it again.", 409, "GATEWAY_PAYMENT_USE_REFUND");
+    }
+    return cancelled;
+  });
   if (invoice) {
     try {
       await syncRentScheduleFromInvoice(invoice);

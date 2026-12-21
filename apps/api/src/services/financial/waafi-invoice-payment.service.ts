@@ -197,7 +197,7 @@ export async function finalizeWaafiApprovalOrAlarm(
   tx: { companyId: string; referenceId: string; amount: number; currency: string },
   waafiResponse: WaafiPayResponse,
   via: "the synchronous pay call" | "the signed webhook" | "an administrator's settlement",
-  options: { lateApprovalVerified?: boolean } = {},
+  options: { lateApprovalVerified?: boolean; inBooking?: InBooking } = {},
 ): ReturnType<typeof finalizeWaafiPayTransaction> {
   try {
     return await finalizeWaafiPayTransaction(tx.referenceId, waafiResponse, options);
@@ -508,6 +508,7 @@ type InFlightRow = {
   currency: string;
   status: WaafiPayTransactionStatus;
   responseMsg: string | null;
+  outcomeUnknownAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -519,7 +520,7 @@ type InFlightRow = {
  */
 async function isOutcomeUnknown(tx: InFlightRow, now?: Date): Promise<boolean> {
   if (!IN_FLIGHT_STATUSES.includes(tx.status)) return false;
-  if (tx.responseMsg === WAAFI_OUTCOME_UNKNOWN_MESSAGE) return true;
+  if (tx.outcomeUnknownAt) return true;
   return isWaafiStale(tx.createdAt, now ?? (await databaseNow()));
 }
 
@@ -528,10 +529,11 @@ async function isOutcomeUnknown(tx: InFlightRow, now?: Date): Promise<boolean> {
  * once, one raises it.
  */
 async function markOutcomeUnknown(tx: InFlightRow, why: string): Promise<void> {
-  if (tx.responseMsg === WAAFI_OUTCOME_UNKNOWN_MESSAGE) return;
+  if (tx.outcomeUnknownAt) return;
   const marked = await prisma.waafiPayTransaction.updateMany({
     where: { id: tx.id, status: { in: IN_FLIGHT_STATUSES }, updatedAt: tx.updatedAt },
-    data: { responseMsg: WAAFI_OUTCOME_UNKNOWN_MESSAGE },
+    // The column decides; the message is what the screens show.
+    data: { outcomeUnknownAt: new Date(), responseMsg: WAAFI_OUTCOME_UNKNOWN_MESSAGE },
   });
   if (marked.count === 0) return;
   await recordApprovedNotRecorded(
@@ -541,12 +543,23 @@ async function markOutcomeUnknown(tx: InFlightRow, why: string): Promise<void> {
   );
 }
 
+/** WaafiPay answered the purchase request (its answer is stored): only then may an attempt in flight be cancelled. */
+const waafiHasAnswered = (tx: { responseCode: string | null; outcomeUnknownAt: Date | null }) => !!tx.responseCode && !tx.outcomeUnknownAt;
+
+const notAnsweredYet = (tx: { referenceId: string; id: string; status: WaafiPayTransactionStatus; phone: string; amount: number }) =>
+  new WaafiPayInvoiceError(
+    "WaafiPay has not answered this payment yet, so it cannot be cancelled: the payer may still approve it. Wait for WaafiPay's answer, and do not pay again.",
+    "NOT_ANSWERED_YET",
+    409,
+    { referenceId: tx.referenceId, transactionId: tx.id, status: tx.status, phone: tx.phone, amount: tx.amount, cancellable: false },
+  );
+
 const outcomeUnknownError = (tx: { referenceId: string; id: string; status: WaafiPayTransactionStatus; phone: string; amount: number }) =>
   new WaafiPayInvoiceError(
     "We are checking an earlier payment of this invoice with WaafiPay. Do not pay again: it is settled when WaafiPay answers, or by an administrator.",
     "OUTCOME_UNKNOWN",
     409,
-    { referenceId: tx.referenceId, transactionId: tx.id, status: tx.status, phone: tx.phone, amount: tx.amount },
+    { referenceId: tx.referenceId, transactionId: tx.id, status: tx.status, phone: tx.phone, amount: tx.amount, cancellable: false },
   );
 
 /** Settle what WaafiPay has answered, and mark what it has not answered for too long. Nothing in flight is ended by age. */
@@ -607,12 +620,17 @@ function isWaafiPayPaymentMethod(name?: string | null): boolean {
   return name?.trim().toLowerCase() === "waafipay";
 }
 
+/** Written inside the database transaction that books the money; committed says it was. */
+type InBooking = { write: (db: Prisma.TransactionClient) => Promise<void>; committed: boolean };
+
 async function reverseFinancialPaymentForRefund(input: {
   companyId: string;
   paymentId: string;
   refundAmount: number;
   reason?: string;
   waafiRawResponse?: WaafiPayResponse | null;
+  /** Round 3: written in the same database transaction as the refund's books (the settlement's audit entry). */
+  inBooking?: InBooking;
 }): Promise<{
   paymentId: string;
   invoiceId?: string | null;
@@ -666,16 +684,20 @@ async function reverseFinancialPaymentForRefund(input: {
   // off the Owner Ledger, its Journal Entry reversed and its Invoice refreshed:
   // all in one transaction.
   // Once: WaafiPay's answer and its own refund message can both be here at the same moment.
-  const { invoice: updatedInvoice, alreadyRefunded } = await withCashAndBankTransaction((db) =>
-    refundPaymentInBooks(db, {
+  const inBooking = input.inBooking ?? settledBooking({ ...payment, referenceId: payment.gatewayReference ?? "", invoiceId: payment.invoiceId ?? "", currency: "USD" }, input.waafiRawResponse);
+  const { invoice: updatedInvoice, alreadyRefunded } = await withCashAndBankTransaction(async (db) => {
+    const booked = await refundPaymentInBooks(db, {
       companyId: input.companyId,
       payment,
       refundAmount: input.refundAmount,
       notes: updatedNotes,
       reason: input.reason ?? "WaafiPay refund",
       cashDescription: `WaafiPay refund ${payment.receiptNumber}`,
-    }),
-  );
+    });
+    if (!booked.alreadyRefunded) await inBooking?.write(db);
+    return booked;
+  });
+  if (inBooking && !alreadyRefunded) inBooking.committed = true;
   await afterPaymentCommitted(updatedInvoice);
   const invoiceBalance: number | undefined = updatedInvoice?.balance;
 
@@ -1038,7 +1060,42 @@ export const WAAFI_SETTLEMENT = {
   NOT_RETURNED: "NOT_RETURNED",
 } as const;
 export type WaafiSettlement = (typeof WAAFI_SETTLEMENT)[keyof typeof WAAFI_SETTLEMENT];
-type Settled = { outcome: WaafiSettlement; waafiTransactionId?: string; reason: string; byUserId: string; at: string };
+type Settled = { outcome: WaafiSettlement; waafiTransactionId?: string; reason: string; byUserId: string; at: string; by?: { name?: string; email?: string; role?: string } };
+
+/** Round 3: the settlement's audit entry, written in the transaction that books it (or decides it). */
+function writeSettlementAudit(
+  db: Prisma.TransactionClient,
+  tx: { referenceId: string; companyId: string; invoiceId: string; amount: number; currency: string },
+  settled: Settled,
+): Promise<void> {
+  return createAuditLog(
+    {
+      action: "WAAFIPAY_SETTLED",
+      entityType: "WaafiPayTransaction",
+      entityId: tx.referenceId,
+      companyId: tx.companyId,
+      userId: settled.byUserId,
+      userName: settled.by?.name,
+      userEmail: settled.by?.email,
+      userRole: settled.by?.role,
+      description: `Settled with WaafiPay as ${settled.outcome}: ${settled.reason}`,
+      metadata: { invoiceId: tx.invoiceId, amount: tx.amount, currency: tx.currency, ...settled },
+    },
+    db,
+  ).then(() => undefined);
+}
+
+/**
+ * What books a settled answer writes its audit entry with: the settlement's own, from the answer it books, whoever books
+ * it (the settlement itself, or reconcile and poll after a process died between the two writes).
+ */
+const settledBooking = (
+  tx: { referenceId: string; companyId: string; invoiceId: string; amount: number; currency: string },
+  answer: unknown,
+): InBooking | undefined => {
+  const settled = answer && typeof answer === "object" ? (answer as { settled?: Settled }).settled : undefined;
+  return settled ? { committed: false, write: (db) => writeSettlementAudit(db, tx, settled) } : undefined;
+};
 
 /** The administrator's settlement a stored answer carries: of the payment (top level), or of its refund. */
 const settlementOf = (raw: unknown, of: "payment" | "refund"): Settled | null => {
@@ -1054,6 +1111,21 @@ function recordContradiction(tx: { companyId: string; referenceId: string }, set
     `An administrator settled this with WaafiPay as ${settled.outcome} on ${settled.at} (${settled.reason}), and WaafiPay's ` +
       `signed message now says ${said}. Nothing was undone. Check WaafiPay's portal again and put it right by hand.`,
   );
+}
+
+/** Round 3: WaafiPay's transaction number already on another payment, of this platform or a property company. */
+async function refuseTransactionNumberInUse(waafiTransactionId: string, ownId: string): Promise<void> {
+  const [invoiceSide, platformSide] = await Promise.all([
+    prisma.waafiPayTransaction.findFirst({ where: { waafiRequestId: waafiTransactionId, id: { not: ownId } }, select: { referenceId: true } }),
+    prisma.platformWaafiPayTransaction.findFirst({ where: { waafiRequestId: waafiTransactionId, id: { not: ownId } }, select: { referenceId: true } }),
+  ]);
+  if (invoiceSide || platformSide) {
+    throw new WaafiPayInvoiceError(
+      "That WaafiPay transaction number is already on another payment. Check the number in WaafiPay's portal.",
+      "TRANSACTION_NUMBER_IN_USE",
+      409,
+    );
+  }
 }
 
 const settleConflict = () =>
@@ -1084,10 +1156,33 @@ export async function settleWaafiPayTransaction(input: {
   if (!tx || tx.companyId !== input.companyId || tx.invoiceId !== input.invoiceId) {
     throw new WaafiPayInvoiceError("Payment transaction not found", "NOT_FOUND", 404);
   }
-  const settled: Settled = { outcome: input.outcome, waafiTransactionId: input.waafiTransactionId, reason: input.reason, byUserId: input.by.id, at: new Date().toISOString() };
+  const settled: Settled = {
+    outcome: input.outcome,
+    waafiTransactionId: input.waafiTransactionId,
+    reason: input.reason,
+    byUserId: input.by.id,
+    at: new Date().toISOString(),
+    by: { name: input.by.name, email: input.by.email, role: input.by.role },
+  };
   const ofRefund = input.outcome === WAAFI_SETTLEMENT.RETURNED || input.outcome === WAAFI_SETTLEMENT.NOT_RETURNED;
   const notUnknown = (what: string) => new WaafiPayInvoiceError(`${what} Settle it only once we are checking it with WaafiPay.`, "NOT_UNKNOWN", 409);
   let alarm: string;
+
+  // Round 3: WaafiPay's transaction number names one payment or one refund. Typed twice, it would book one payment of
+  // WaafiPay's twice.
+  if (input.waafiTransactionId) await refuseTransactionNumberInUse(input.waafiTransactionId, tx.id);
+
+  // Round 3: the audit entry is written in the same database transaction as what the settlement books, or decides.
+  const audit: InBooking = { committed: false, write: (db) => writeSettlementAudit(db, tx, settled) };
+  /** A decision that books nothing: the conditional write and the audit entry, together or not at all. */
+  const decide = (where: Prisma.WaafiPayTransactionWhereInput, data: Prisma.WaafiPayTransactionUpdateManyMutationInput) =>
+    withCashAndBankTransaction(async (db) => {
+      const won = await db.waafiPayTransaction.updateMany({ where, data });
+      if (won.count === 0) throw settleConflict();
+      await audit.write(db);
+    }).then(() => {
+      audit.committed = true;
+    });
 
   if (!ofRefund) {
     if (!IN_FLIGHT_STATUSES.includes(tx.status)) throw settleConflict();
@@ -1095,22 +1190,30 @@ export async function settleWaafiPayTransaction(input: {
       throw notUnknown("WaafiPay may still answer this payment.");
     }
     alarm = WAAFI_APPROVED_NOT_RECORDED.OUTCOME_UNKNOWN;
-    const approval: WaafiPayResponse = {
-      responseCode: "2001",
-      responseMsg: "Settled with WaafiPay: money taken",
-      params: { state: "APPROVED", referenceId: tx.referenceId, transactionId: input.waafiTransactionId },
-      settled,
-    };
-    // Stored as an approval first, so that a process that dies here leaves it for reconcile and poll to record.
-    const won = await prisma.waafiPayTransaction.updateMany({
-      where: { id: tx.id, status: { in: IN_FLIGHT_STATUSES }, updatedAt: tx.updatedAt },
-      data:
-        input.outcome === WAAFI_SETTLEMENT.TAKEN
-          ? { responseCode: "2001", responseMsg: approval.responseMsg, waafiRequestId: input.waafiTransactionId, rawResponse: approval as unknown as Prisma.InputJsonValue }
-          : { status: WaafiPayTransactionStatus.FAILED, responseMsg: "Settled with WaafiPay: no money taken", rawResponse: { settled, before: tx.rawResponse } as unknown as Prisma.InputJsonValue, completedAt: new Date() },
-    });
-    if (won.count === 0) throw settleConflict();
-    if (input.outcome === WAAFI_SETTLEMENT.TAKEN) await finalizeWaafiApprovalOrAlarm(tx, approval, "an administrator's settlement");
+    const current = { id: tx.id, status: { in: IN_FLIGHT_STATUSES }, updatedAt: tx.updatedAt };
+    if (input.outcome === WAAFI_SETTLEMENT.TAKEN) {
+      const approval: WaafiPayResponse = {
+        responseCode: "2001",
+        responseMsg: "Settled with WaafiPay: money taken",
+        params: { state: "APPROVED", referenceId: tx.referenceId, transactionId: input.waafiTransactionId },
+        settled,
+      };
+      // Stored as an approval first, so that a process that dies here leaves it for reconcile and poll to record.
+      const won = await prisma.waafiPayTransaction.updateMany({
+        where: current,
+        data: { responseCode: "2001", responseMsg: approval.responseMsg, waafiRequestId: input.waafiTransactionId, rawResponse: approval as unknown as Prisma.InputJsonValue, outcomeUnknownAt: null },
+      });
+      if (won.count === 0) throw settleConflict();
+      await finalizeWaafiApprovalOrAlarm(tx, approval, "an administrator's settlement", { inBooking: audit });
+    } else {
+      await decide(current, {
+        status: WaafiPayTransactionStatus.FAILED,
+        responseMsg: "Settled with WaafiPay: no money taken",
+        rawResponse: { settled, before: tx.rawResponse } as unknown as Prisma.InputJsonValue,
+        completedAt: new Date(),
+        outcomeUnknownAt: null,
+      });
+    }
   } else {
     if (tx.status === WaafiPayTransactionStatus.REFUNDED) throw new WaafiPayInvoiceError("This payment has already been refunded", "ALREADY_REFUNDED", 409);
     const answer = storedRefundAnswer(tx.rawResponse);
@@ -1118,20 +1221,21 @@ export async function settleWaafiPayTransaction(input: {
       throw notUnknown("No refund of this payment is waiting for WaafiPay's answer.");
     }
     if (!answer && !isWaafiStale(tx.refundClaimedAt, await databaseNow())) throw notUnknown("WaafiPay may still answer this refund.");
+    if (input.waafiTransactionId === tx.waafiRequestId) {
+      throw new WaafiPayInvoiceError("That is the number of the payment itself; give the number of WaafiPay's refund.", "TRANSACTION_NUMBER_IN_USE", 409);
+    }
     alarm = WAAFI_APPROVED_NOT_RECORDED.REFUND_OUTCOME_UNKNOWN;
-    const returned: WaafiPayResponse = { responseCode: "2001", responseMsg: "Settled with WaafiPay: money returned", params: { state: "APPROVED", transactionId: input.waafiTransactionId }, settled };
-    const won = await prisma.waafiPayTransaction.updateMany({
-      where: { id: tx.id, status: WaafiPayTransactionStatus.COMPLETED, refundClaimedAt: tx.refundClaimedAt },
-      data:
-        input.outcome === WAAFI_SETTLEMENT.RETURNED
-          ? { refundClaimedAt: new Date(), rawResponse: withRefundAnswer(purchaseOnly(tx.rawResponse), returned) }
-          : { refundClaimedAt: null, rawResponse: { ...purchaseOnly(tx.rawResponse), refundSettled: settled } as Prisma.InputJsonObject },
-    });
-    if (won.count === 0) throw settleConflict();
+    const current = { id: tx.id, status: WaafiPayTransactionStatus.COMPLETED, refundClaimedAt: tx.refundClaimedAt };
     if (input.outcome === WAAFI_SETTLEMENT.RETURNED) {
+      const returned: WaafiPayResponse = { responseCode: "2001", responseMsg: "Settled with WaafiPay: money returned", params: { state: "APPROVED", transactionId: input.waafiTransactionId }, settled };
+      const won = await prisma.waafiPayTransaction.updateMany({
+        where: current,
+        data: { refundClaimedAt: new Date(), rawResponse: withRefundAnswer(purchaseOnly(tx.rawResponse), returned) },
+      });
+      if (won.count === 0) throw settleConflict();
       const payment = await prisma.financialPayment.findFirstOrThrow({ where: { id: tx.financialPaymentId, companyId: tx.companyId } });
       try {
-        await reverseFinancialPaymentForRefund({ companyId: tx.companyId, paymentId: payment.id, refundAmount: payment.amount, reason: "Refund settled with WaafiPay", waafiRawResponse: returned });
+        await reverseFinancialPaymentForRefund({ companyId: tx.companyId, paymentId: payment.id, refundAmount: payment.amount, reason: "Refund settled with WaafiPay", waafiRawResponse: returned, inBooking: audit });
       } catch (error) {
         await recordApprovedNotRecorded(
           tx,
@@ -1140,21 +1244,13 @@ export async function settleWaafiPayTransaction(input: {
         );
         throw error;
       }
+    } else {
+      await decide(current, { refundClaimedAt: null, rawResponse: { ...purchaseOnly(tx.rawResponse), refundSettled: settled } as Prisma.InputJsonObject });
     }
   }
 
-  await createAuditLog({
-    action: "WAAFIPAY_SETTLED",
-    entityType: "WaafiPayTransaction",
-    entityId: tx.referenceId,
-    companyId: tx.companyId,
-    userId: input.by.id,
-    userName: input.by.name,
-    userEmail: input.by.email,
-    userRole: input.by.role,
-    description: `Settled with WaafiPay as ${input.outcome}: ${input.reason}`,
-    metadata: { invoiceId: tx.invoiceId, amount: tx.amount, currency: tx.currency, ...settled },
-  });
+  // Booked by another path first (WaafiPay's own message, or a payment already there): the decision still has its entry.
+  if (!audit.committed) await audit.write(prisma as unknown as Prisma.TransactionClient);
   const open = await prisma.postingFailure.findMany({
     where: { companyId: tx.companyId, sourceType: "WAAFI_PAY_TRANSACTION", sourceId: tx.referenceId, errorName: alarm },
     select: { id: true },
@@ -1286,6 +1382,8 @@ export async function cancelWaafiPayTransaction(input: {
     await markOutcomeUnknown(tx, "someone tried to cancel it");
     throw outcomeUnknownError(tx);
   }
+  // Round 3: nor while WaafiPay has not answered at all (the call is still out). Only its answer makes a cancel safe.
+  if (!waafiHasAnswered(tx)) throw notAnsweredYet(tx);
 
   // RC4: the status the row actually holds (CANCELLED, or whatever settled it first).
   const status = await markWaafiTransactionTerminal(
@@ -1312,6 +1410,8 @@ export async function finalizeWaafiPayTransaction(
      * reconcile, the synchronous purchase answer) leaves such a transaction final, as before M1.
      */
     lateApprovalVerified?: boolean;
+    /** Round 3: written in the same database transaction as the payment's books (the settlement's audit entry). */
+    inBooking?: InBooking;
   } = {},
 ): Promise<{
   transactionId: string;
@@ -1457,6 +1557,8 @@ export async function finalizeWaafiPayTransaction(
     resolveWaafiPayAccountId(tx.companyId),
   ]);
 
+  // Round 3: an answer an administrator settled carries its audit entry into the booking's own transaction.
+  const inBooking = options.inBooking ?? settledBooking(tx, response);
   const paidAt = new Date();
   const completedFields = {
     status: WaafiPayTransactionStatus.COMPLETED,
@@ -1506,6 +1608,7 @@ export async function finalizeWaafiPayTransaction(
           where: { id: tx.id },
           data: { status: WaafiPayTransactionStatus.COMPLETED, financialPaymentId: existing.id, completedAt: new Date() },
         });
+        await inBooking?.write(db);
         return { paymentId: existing.id, created: false, invoiceAfter: null, outstanding: 0 };
       }
 
@@ -1568,8 +1671,10 @@ export async function finalizeWaafiPayTransaction(
         where: { id: tx.id },
         data: { ...completedFields, financialPaymentId: created.id },
       });
+      await inBooking?.write(db);
       return { paymentId: created.id, created: true, invoiceAfter: books.invoice, outstanding };
     });
+    if (inBooking && !outcome.amountRefused) inBooking.committed = true;
   } catch (err) {
     if (!isUniqueViolation(err)) throw err;
     // Another finalize saved this reference's payment first: use it.
@@ -1776,7 +1881,7 @@ export async function initiateInvoiceWaafiPayment(input: {
       },
     });
   const inProgress = (blocking: Awaited<ReturnType<typeof attemptInFlight>>) =>
-    blocking?.responseMsg === WAAFI_OUTCOME_UNKNOWN_MESSAGE ? outcomeUnknownError(blocking) : new WaafiPayInvoiceError(
+    blocking?.outcomeUnknownAt ? outcomeUnknownError(blocking) : new WaafiPayInvoiceError(
       "A payment is already in progress for this invoice. Wait for the customer to approve, or cancel the pending attempt and try again.",
       "PAYMENT_IN_PROGRESS",
       409,
@@ -1787,6 +1892,8 @@ export async function initiateInvoiceWaafiPayment(input: {
             status: blocking.status,
             phone: blocking.phone,
             amount: blocking.amount,
+            // Round 3: "Cancel & try again" is offered only once WaafiPay has answered.
+            cancellable: waafiHasAnswered(blocking),
           }
         : undefined,
     );
@@ -1860,6 +1967,7 @@ export async function initiateInvoiceWaafiPayment(input: {
       const waiting = await writeIfStillInFlight(tx.id, {
         status: WaafiPayTransactionStatus.PENDING,
         responseMsg: WAAFI_OUTCOME_UNKNOWN_MESSAGE,
+        outcomeUnknownAt: new Date(),
       });
       const ended = waiting.written ? null : await prisma.waafiPayTransaction.findUnique({ where: { id: tx.id }, select: { rawResponse: true } });
       if (waiting.written || (ENDED_WITHOUT_PAYMENT.includes(waiting.status) && !ended?.rawResponse)) {
@@ -1986,6 +2094,7 @@ async function storedPurchaseResult(
     responseCode: shown?.responseCode ?? "",
     responseMsg: shown?.responseMsg ?? "",
     financialPaymentId: shown?.financialPaymentId ?? undefined,
+    outcomeUnknown: !!current?.outcomeUnknownAt,
   };
 }
 
@@ -2304,6 +2413,12 @@ export async function handleWaafiPayHppWebhook(input: {
       await recordContradiction(tx, settled, approved ? "the money was taken" : `it was not (${paymentStatus})`);
       if (!approved) return { handled: true, referenceId };
     } else if (!IN_FLIGHT_STATUSES.includes(tx.status)) {
+      // Round 3: WaafiPay confirms what the administrator settled. From now on the payment is the gateway's, and is
+      // refunded, never cancelled (cancelPaymentRecord).
+      await prisma.waafiPayTransaction.update({
+        where: { id: tx.id },
+        data: { rawResponse: { ...(tx.rawResponse as Prisma.JsonObject), gatewayConfirmed: rawPayload } as unknown as Prisma.InputJsonValue, outcomeUnknownAt: null },
+      });
       return { handled: true, referenceId };
     }
   }
@@ -2316,6 +2431,8 @@ export async function handleWaafiPayHppWebhook(input: {
         mapped: waafiResponse,
         ...(settled ? { settled } : {}),
       } as unknown as Prisma.InputJsonValue,
+      // WaafiPay's own signed word: the outcome is known now.
+      outcomeUnknownAt: null,
       responseCode: waafiResponse.responseCode || tx.responseCode,
       responseMsg: waafiResponse.responseMsg || tx.responseMsg,
       waafiRequestId: payload.payment?.transaction_id

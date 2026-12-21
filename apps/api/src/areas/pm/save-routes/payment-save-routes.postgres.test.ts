@@ -41,10 +41,10 @@ const PERIOD = { sep: hexId(0x6009), oct: hexId(0x6010), nov: hexId(0x6011), dec
 /** due: rent 400, deposit 300, water 25.50, power 14.50. cash: 410 of rent 410 + deposit 100 paid. waafi: paid by WaafiPay. waiting: the payer has not answered. */
 const INVOICE = { due: hexId(0x7001), company: hexId(0x7002), cash: hexId(0x7003), waafi: hexId(0x7004), waiting: hexId(0x7005), cancelled: hexId(0x7006), bakara: hexId(0x7007), foreign: hexId(0x7008), offline: hexId(0x7009) };
 const PAYMENT = { cash: hexId(0x7101), waafi: hexId(0x7102), foreign: hexId(0x7103) };
-const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", checking: "INV-CHECKING-1", platform: "plat_waiting_1" };
+const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", checking: "INV-CHECKING-1", platform: "plat_waiting_1", platformChecking: "plat_checking_1" };
 const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), empty: hexId(0x8004) };
 const METHOD = { bank: hexId(0x8101), waafi: hexId(0x8102), foreign: hexId(0x8103) };
-const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102) };
+const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102), checking: hexId(0x9103) };
 const [PLAN, VERSION, MEMBERSHIP] = [hexId(0x9201), hexId(0x9202), hexId(0x9203)];
 const [SUPPLIER, CATEGORY, PROVIDER, SALE] = [hexId(0x9301), hexId(0x9302), hexId(0x9303), hexId(0x9304)];
 const CALLBACK = { token: "callback-token-of-c", signing: "signing-secret-of-c", platform: "callback-token-of-the-platform", dlr: "delivery-token-of-c" };
@@ -152,14 +152,18 @@ async function seed(app: SaveRouteApp) {
   await add("platform_integration_settings", { id: C, waafi_enabled: true, merchant_uid: "M-P", api_user_id: "user-p", webhook_secret: CALLBACK.platform, ...secrets, ...at });
   const asked = { phone: "252615550101", currency: "USD", updated_at: NOW };
   await add("waafipay_transactions", { id: hexId(0x7201), company_id: C, reference_id: REF.waafi, invoice_id: INVOICE.waafi, tenant_id: TENANT.owned, amount: 380, status: "COMPLETED", response_code: "2001", financial_payment_id: PAYMENT.waafi, raw_response: { responseCode: "2001", params: { state: "APPROVED", transactionId: "waafi-tx-0" } }, ...asked });
-  await add("waafipay_transactions", { id: hexId(0x7202), company_id: C, reference_id: REF.waiting, invoice_id: INVOICE.waiting, tenant_id: TENANT.owned, amount: 390, status: "PENDING", ...asked });
+  // Round 3: WaafiPay has answered it (the payer has not yet), so it may be cancelled.
+  await add("waafipay_transactions", { id: hexId(0x7202), company_id: C, reference_id: REF.waiting, invoice_id: INVOICE.waiting, tenant_id: TENANT.owned, amount: 390, status: "PENDING", response_code: "2001", raw_response: { responseCode: "2001", params: { state: "PENDING" } }, ...asked });
   // Round 2: an attempt being checked with WaafiPay (no answer within every limit), and its alarm. On the Invoice not paid
   // online, so that no other case meets it: paying that Invoice is refused before any attempt is looked at.
-  await add("waafipay_transactions", { id: hexId(0x7204), company_id: C, reference_id: REF.checking, invoice_id: INVOICE.offline, tenant_id: TENANT.company, amount: 240, status: "PENDING", response_msg: "We are checking this payment with WaafiPay. Do not pay again.", ...asked });
+  await add("waafipay_transactions", { id: hexId(0x7204), company_id: C, reference_id: REF.checking, invoice_id: INVOICE.offline, tenant_id: TENANT.company, amount: 240, status: "PENDING", response_msg: "We are checking this payment with WaafiPay. Do not pay again.", outcome_unknown_at: NOW, ...asked });
   await add("posting_failure", { id: hexId(0x7205), company_id: C, operation: "WAAFI_APPROVED_NOT_RECORDED", source_type: "WAAFI_PAY_TRANSACTION", source_id: REF.checking, error_name: "OUTCOME_UNKNOWN", error_message: "No answer from WaafiPay", created_at: NOW });
   await add("platform_payment", { id: PLATFORM_PAYMENT.asked, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "MANUAL", ...at });
   await add("platform_payment", { id: PLATFORM_PAYMENT.waafi, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platform, ...at });
   await add("platform_waafipay_transactions", { id: hexId(0x7203), company_id: C, reference_id: REF.platform, amount: 49.5, payment_id: PLATFORM_PAYMENT.waafi, status: "PROCESSING", ...asked });
+  // Round 3: Company D's platform attempt whose answer is not known (D has no plan, so no charge case meets it).
+  await add("platform_payment", { id: PLATFORM_PAYMENT.checking, company_id: D, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platformChecking, ...at });
+  await add("platform_waafipay_transactions", { id: hexId(0x7206), company_id: D, reference_id: REF.platformChecking, amount: 49.5, payment_id: PLATFORM_PAYMENT.checking, status: "PENDING", outcome_unknown_at: NOW, ...asked });
   await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "HAMAR", dlr_webhook_secret: CALLBACK.dlr, ...at });
   await add("sms_message", { id: hexId(0x9401), company_id: C, to_phone: "252615550101", body: "Rent is due", sender_id: "HAMAR", status: "SENT", provider_message_id: "sms-1", created_by_id: ADMIN.id });
 
@@ -736,6 +740,26 @@ const cases: SaveRouteCase[] = [
     ],
   },
   {
+    // Round 3: a platform administrator settles as not taken a platform attempt whose answer is not known.
+    route: "POST /companies/:id/waafi-settle/:referenceId",
+    mounts: ["global"],
+    params: { id: D, referenceId: REF.platformChecking },
+    body: { reason: "Nothing in WaafiPay's portal" },
+    status: 200,
+    audit: { action: "PLATFORM_WAAFIPAY_SETTLED", entity_type: "PlatformWaafiPayTransaction", entity_id: REF.platformChecking, user_id: PLATFORM.id, company_id: D },
+    writes: { platform_waafipay_transactions: "~1", platform_payment: "~1" },
+    saved({ changes, answer }) {
+      expect(answer.body?.data).toEqual({ referenceId: REF.platformChecking, status: "FAILED" });
+      expect(changes.platform_waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.platformChecking, status: "FAILED", outcome_unknown_at: null });
+      expect(changes.platform_payment.changed[0].after).toMatchObject({ id: PLATFORM_PAYMENT.checking, status: "FAILED" });
+    },
+    refuses: [
+      { why: "no reason", body: {}, status: 400, error: /at least 3 characters/ },
+      { why: "an attempt WaafiPay may still answer", params: { id: C, referenceId: REF.platform }, status: 409, error: /not being checked with WaafiPay/ },
+      { why: "another Company's reference", params: { id: C, referenceId: REF.platformChecking }, status: 404, error: "Payment transaction not found" },
+    ],
+  },
+  {
     route: "PUT /settings/integrations/waafipay",
     mounts: ["global"],
     body: { merchantUid: "M-NEW", apiUserId: "user-new", apiKey: "the-new-api-key" },
@@ -1078,7 +1102,7 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "(admin|manager)/pos/ledger/:tenantId/payments$",
   "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
   "(admin|manager)/settings/waafipay(/|$)",
-  "global/companies/:id/(one-time-payment|subscription-payment|pay-subscription-waafi|payments/)",
+  "global/companies/:id/(one-time-payment|subscription-payment|pay-subscription-waafi|payments/|waafi-settle/)",
   "global/settings/integrations/waafipay(/|$)",
   "tenant/invoices/:invoiceId/(pay-waafi|waafi-cancel)(/|$)",
   "webhooks/",

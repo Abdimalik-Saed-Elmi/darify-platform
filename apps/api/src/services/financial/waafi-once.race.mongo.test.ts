@@ -19,6 +19,12 @@ vi.mock("@/lib/prisma", async (importOriginal) => {
   const { watchReads } = await import("@/test-support/waafi-once-cases");
   return { ...mod, default: watchReads(observeTransactions(mod.default as object)) };
 });
+// Round 3: a case can make the audit entry fail, to see that what it records with is not kept either.
+vi.mock("@/lib/audit-log-writer", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("@/lib/audit-log-writer")>();
+  const { auditMayFail } = await import("@/test-support/waafi-once-cases");
+  return { ...mod, createAuditLog: auditMayFail(mod.createAuditLog) };
+});
 vi.mock("@/utils/logger", () => ({
   default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined, success: () => undefined },
 }));

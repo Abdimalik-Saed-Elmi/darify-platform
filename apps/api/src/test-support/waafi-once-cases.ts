@@ -22,7 +22,15 @@ export type WaafiEngine = { name: "postgres" | "mongo"; prisma: PrismaClient; ra
 // ------------------------------------------------------------------ the app's reads, watched
 type Hook = (key: string) => Promise<void>;
 /** On globalThis: the mocked `@/lib/prisma` loads its own copy of this module after vi.resetModules(). */
-const watched = ((globalThis as { __waafiOnce?: { hook: Hook | null; side: AsyncLocalStorage<string> } }).__waafiOnce ??= { hook: null, side: new AsyncLocalStorage<string>() });
+const watched = ((globalThis as { __waafiOnce?: { hook: Hook | null; side: AsyncLocalStorage<string>; failAudit?: string | null } }).__waafiOnce ??= { hook: null, side: new AsyncLocalStorage<string>() });
+
+/** The app's audit writer, which fails for one action while a case asks it to (as a database that refuses the write). */
+export function auditMayFail<F extends (data: { action: string }, ...rest: never[]) => Promise<unknown>>(write: F): F {
+  return (async (data: { action: string }, ...rest: never[]) => {
+    if (watched.failAudit && data.action === watched.failAudit) throw new Error(`the audit entry ${data.action} could not be written`);
+    return write(data, ...rest);
+  }) as F;
+}
 type Fields = Record<string | symbol, unknown>;
 const bound = (t: Fields, p: string | symbol) => {
   const v = t[p];
@@ -99,7 +107,7 @@ const diesAt = (key: string, nth: number, work: () => Promise<unknown>) =>
  * gateway's 502. timedout: WaafiPay's own answer that the payer did not approve in time. held: kept until `letGo`, then
  * the line drops.
  */
-type Reply = "approved" | "declined" | "waiting" | "unclear" | "silent" | "cut" | "broken" | "timedout" | "held";
+type Reply = "approved" | "declined" | "waiting" | "unclear" | "silent" | "cut" | "broken" | "timedout" | "held" | "late";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Asked = { service: string; params: Record<string, any> };
 const waafi = { url: "", asked: [] as Asked[], replies: {} as Record<string, Reply>, limits: [] as unknown[], impatient: false, letGo: () => undefined as void, held: Promise.resolve() };
@@ -133,6 +141,8 @@ const HANDLERS = {
   platformPay: async () => (await import("@/controller/global/billing/PlatformWaafiPayController")).paySubscriptionWaafi,
   platformCallback: async () => (await import("@/controller/public/PlatformWaafiPayWebhookController")).platformWaafiPayWebhook,
   markPaid: async () => (await import("@/controller/global/billing/MembershipController")).markSubscriptionPaymentPaid,
+  platformSettle: async () => (await import("@/controller/global/billing/PlatformWaafiPayController") as Record<string, unknown>).settlePlatformWaafiNotTaken,
+  cancelPayment: async () => (await import("@/controller/admin/financial/PaymentController")).cancelPayment,
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Answer = { status: number; body: any };
@@ -164,6 +174,7 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
         if (how === "cut") return void req.socket.destroy();
         if (how === "broken") return void res.writeHead(502).end("<h1>Bad gateway</h1>");
         if (how === "held") return void waafi.held.then(() => req.socket.destroy());
+        if (how === "late") return void waafi.held.then(() => res.setHeader("content-type", "application/json").end(JSON.stringify(answer("approved", serviceParams))));
         res.setHeader("content-type", "application/json");
         res.end(JSON.stringify(answer(how, serviceParams)));
       });
@@ -188,6 +199,9 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
 
   beforeEach(async () => {
     watched.hook = null;
+    watched.failAudit = null;
+    // WaafiPay's transaction numbers are unique across every company: each case's settlement has its own.
+    TAKEN.waafiTransactionId = `waafi-portal-${process.pid}-${n + 1}`;
     Object.assign(waafi, { asked: [], replies: {}, limits: [], impatient: false });
     holdNext();
     const tag = `${process.pid}.${++n}`;
@@ -811,6 +825,81 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       expect([[200, 409].includes(a.status), b.body]).toEqual([true, "OK"]);
       await refundedOnce(invoiceId);
     });
+
+    // ============================================================ round 3
+    it("round 3: WaafiPay's transaction number already on another payment is refused, and nothing is written", async () => {
+      await paid();
+      const invoiceId = await bill(380, 4);
+      waafi.replies.API_PURCHASE = "silent";
+      waafi.impatient = true;
+      await withinPatience(pay(invoiceId));
+      Object.assign(waafi, { replies: {}, impatient: false });
+      const [tx] = await attempts(invoiceId);
+      // "waafi-tx-1" is the number WaafiPay gave the first payment.
+      expect(await settle(invoiceId, tx.referenceId, { ...TAKEN, waafiTransactionId: "waafi-tx-1" })).toMatchObject({ status: 409, body: { success: false, code: "TRANSACTION_NUMBER_IN_USE" } });
+      expect([await payments(), await till(), await settled(), (await attempts(invoiceId))[0].status]).toEqual([[{ amount: 380, status: "PAID" }], 380, [], "PENDING"]);
+      expect((await settle(invoiceId, tx.referenceId, TAKEN)).status).toBe(200);
+      expect(await till()).toBe(760);
+    });
+    it("round 3: a refund settled as returned under the payment's own number is refused", async () => {
+      const { invoiceId, referenceId } = await unknownRefund();
+      expect(await settle(invoiceId, referenceId, { ...RETURNED, waafiTransactionId: "waafi-tx-1" })).toMatchObject({ status: 409, body: { code: "TRANSACTION_NUMBER_IN_USE" } });
+      expect([await till(), await cashReturned(), await settled()]).toEqual([380, [], []]);
+    });
+    it("round 3: the audit entry is written with what the settlement books: one fails, neither is kept", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      watched.failAudit = "WAAFIPAY_SETTLED";
+      expect((await settle(invoiceId, referenceId, TAKEN)).status).not.toBe(200);
+      expect([await payments(), await till(), await settled()]).toEqual([[], 0, []]);
+      expect((await settle(invoiceId, referenceId, NOT_TAKEN)).status).not.toBe(200);
+      expect([(await attempts(invoiceId))[0].status, await settled()]).toEqual(["PENDING", []]);
+      watched.failAudit = null;
+      // The approval the settlement stored is booked once, by reconcile, with its audit entry.
+      await reconcile(invoiceId);
+      expect([await payments(), await till(), await settled()]).toEqual([[{ amount: 380, status: "PAID" }], 380, [[referenceId, ids.admin]]]);
+    });
+    it("round 3: the refund settled as returned and its audit entry are kept together, or neither", async () => {
+      const { invoiceId, referenceId } = await unknownRefund();
+      watched.failAudit = "WAAFIPAY_SETTLED";
+      expect((await settle(invoiceId, referenceId, RETURNED)).status).not.toBe(200);
+      expect([await till(), await cashReturned(), await settled()]).toEqual([380, [], []]);
+      watched.failAudit = null;
+    });
+    it("round 3: a payment settled as taken by hand can be cancelled with a reason; WaafiPay's own approval then records it once", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      expect((await settle(invoiceId, referenceId, TAKEN)).status).toBe(200);
+      const [handSettled] = await db().financialPayment.findMany({ where: { companyId: ids.company } });
+      expect(await call("cancelPayment", { params: { paymentId: handSettled.id }, body: {} })).toMatchObject({ status: 400, body: { code: "REASON_REQUIRED" } });
+      expect(await call("cancelPayment", { params: { paymentId: handSettled.id }, body: { reason: "Settled by mistake: not in WaafiPay's portal" } })).toMatchObject({ status: 200 });
+      expect([await payments(), await till(), await owes(invoiceId)]).toEqual([[], 0, 380]);
+      expect((await attempts(invoiceId))[0].status).toBe("FAILED");
+      await signed("authorization", referenceId, "APPROVED");
+      await signed("authorization", referenceId, "APPROVED");
+      expect([await payments(), await till(), await owes(invoiceId)]).toEqual([[{ amount: 380, status: "PAID" }], 380, 0]);
+      // That one is WaafiPay's: refunded, never cancelled.
+      const [confirmed] = await db().financialPayment.findMany({ where: { companyId: ids.company, isDeleted: false } });
+      expect(await call("cancelPayment", { params: { paymentId: confirmed.id }, body: { reason: "Try" } })).toMatchObject({ status: 409, body: { code: "GATEWAY_PAYMENT_USE_REFUND" } });
+    });
+    it("round 3: a payment settled as taken and then confirmed by WaafiPay is refunded, never cancelled", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      expect((await settle(invoiceId, referenceId, TAKEN)).status).toBe(200);
+      await signed("authorization", referenceId, "APPROVED");
+      const [p] = await db().financialPayment.findMany({ where: { companyId: ids.company } });
+      expect(await call("cancelPayment", { params: { paymentId: p.id }, body: { reason: "Try" } })).toMatchObject({ status: 409, body: { code: "GATEWAY_PAYMENT_USE_REFUND" } });
+      expect([await payments(), await till()]).toEqual([[{ amount: 380, status: "PAID" }], 380]);
+    });
+    it("round 3: a plain cancel of a payment on a cancelled Invoice leaves it cancelled and owing nothing", async () => {
+      const { invoiceId, referenceId } = await unknownAttempt();
+      const { ServiceInvoiceRegister } = await import("@/areas/pm/invoices/infrastructure/service.invoice-register");
+      await new ServiceInvoiceRegister().cancel(ids.company, invoiceId, "Raised by mistake", ids.admin);
+      expect((await settle(invoiceId, referenceId, TAKEN)).status).toBe(200);
+      const [p] = await db().financialPayment.findMany({ where: { companyId: ids.company } });
+      expect(await db().invoice.findUniqueOrThrow({ where: { id: invoiceId } })).toMatchObject({ status: "CANCELLED", balance: 0, paidAmount: 380 });
+      expect((await call("cancelPayment", { params: { paymentId: p.id }, body: { reason: "Settled by mistake" } })).status).toBe(200);
+      // Before round 2 the recompute gave a cancelled Invoice a balance of 380 here: owed, on an Invoice nobody owes.
+      expect(await db().invoice.findUniqueOrThrow({ where: { id: invoiceId } })).toMatchObject({ status: "CANCELLED", balance: 0, paidAmount: 0 });
+      expect([await payments(), await till()]).toEqual([[], 0]);
+    });
   });
 
   describe("refunds nobody had checked", () => {
@@ -901,6 +990,129 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       waafi.replies.API_PURCHASE = "approved";
       expect((await platformPay()).status).toBe(200);
       expect(asked("API_PURCHASE")).toHaveLength(2);
+    });
+  });
+
+  // ================================================================ round 3
+  describe("round 3: no cancel while WaafiPay has not answered", () => {
+    const refusedCancel = { status: 409, body: { success: false, code: "NOT_ANSWERED_YET", data: { cancellable: false } } };
+    const cancelsRefused = async (invoiceId: string, referenceId: string) => {
+      expect(await call("tenantCancel", { ...asTenant(), params: { invoiceId, referenceId } }), "the tenant's cancel").toMatchObject(refusedCancel);
+      expect(await call("adminCancel", { params: { invoiceId, referenceId } }), "the admin's cancel").toMatchObject(refusedCancel);
+      expect(await call("adminCancel", { ...asManager(), params: { invoiceId, referenceId } }), "the manager's cancel").toMatchObject(refusedCancel);
+    };
+    it("a process died after the claim: at minute 2 nobody can cancel it, and no screen offers Cancel & try again", async () => {
+      const invoiceId = await bill();
+      await diesAt("companyWaafiPaySettings.findUnique", 3, () => pay(invoiceId));
+      const at = new Date(Date.now() - 2 * 60_000);
+      await db().waafiPayTransaction.updateMany({ where: { invoiceId }, data: { createdAt: at, updatedAt: at } });
+      const [tx] = await attempts(invoiceId);
+      await cancelsRefused(invoiceId, tx.referenceId);
+      expect(await pay(invoiceId)).toMatchObject({ status: 409, body: { code: "PAYMENT_IN_PROGRESS", data: { referenceId: tx.referenceId, cancellable: false } } });
+      expect([(await attempts(invoiceId)).map((t) => t.status), asked("API_PURCHASE")]).toEqual([["PENDING"], []]);
+    });
+    it("a live call: cancel is refused while WaafiPay is asked, and its late approval is recorded once", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "late";
+      const paying = pay(invoiceId);
+      await until(() => asked("API_PURCHASE").length === 1);
+      const [tx] = await attempts(invoiceId);
+      await cancelsRefused(invoiceId, tx.referenceId);
+      waafi.letGo();
+      expect(await paying).toMatchObject({ status: 200, body: { data: { status: "COMPLETED" } } });
+      await signed("authorization", tx.referenceId, "APPROVED");
+      expect([await payments(), await till(), (await attempts(invoiceId)).map((t) => t.status)]).toEqual([[{ amount: 380, status: "PAID" }], 380, ["COMPLETED"]]);
+    });
+    it("once WaafiPay has answered, the attempt can be cancelled, and the screens offer it", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "waiting";
+      const { referenceId } = (await pay(invoiceId)).body.data;
+      expect(await pay(invoiceId)).toMatchObject({ status: 409, body: { code: "PAYMENT_IN_PROGRESS", data: { cancellable: true } } });
+      expect(await call("adminCancel", { ...asManager(), params: { invoiceId, referenceId } })).toMatchObject({ status: 200, body: { data: { status: "CANCELLED" } } });
+    });
+  });
+
+  describe("round 3: unknown is a column", () => {
+    it("set when the answer becomes unknown, cleared by WaafiPay's signed message", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "cut";
+      waafi.impatient = true;
+      await withinPatience(pay(invoiceId));
+      const [tx] = await attempts(invoiceId);
+      expect(tx.outcomeUnknownAt).toBeInstanceOf(Date);
+      await signed("authorization", tx.referenceId, "APPROVED");
+      expect((await attempts(invoiceId))[0]).toMatchObject({ status: "COMPLETED", outcomeUnknownAt: null });
+    });
+    it("cleared by an administrator's settlement", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "silent";
+      waafi.impatient = true;
+      await withinPatience(pay(invoiceId));
+      const [tx] = await attempts(invoiceId);
+      expect((await call("settle", { params: { invoiceId, referenceId: tx.referenceId }, body: { outcome: "NOT_TAKEN", reason: "Not in WaafiPay's portal" } })).status).toBe(200);
+      expect((await attempts(invoiceId))[0]).toMatchObject({ status: "FAILED", outcomeUnknownAt: null });
+    });
+    it("the column decides, not the words: a message that reads like it is not unknown, and the column is, whatever the message", async () => {
+      const invoiceId = await bill();
+      waafi.replies.API_PURCHASE = "waiting";
+      const { referenceId } = (await pay(invoiceId)).body.data;
+      await db().waafiPayTransaction.updateMany({ where: { referenceId }, data: { responseMsg: CHECKING } });
+      expect(await pay(invoiceId)).toMatchObject({ status: 409, body: { code: "PAYMENT_IN_PROGRESS" } });
+      expect(await call("settle", { params: { invoiceId, referenceId }, body: TAKEN })).toMatchObject({ status: 409, body: { code: "NOT_UNKNOWN" } });
+      await db().waafiPayTransaction.updateMany({ where: { referenceId }, data: { responseMsg: "Waiting for the payer", outcomeUnknownAt: new Date() } as never });
+      expect(await pay(invoiceId)).toMatchObject({ status: 409, body: { code: "OUTCOME_UNKNOWN" } });
+      expect(await call("adminCancel", { params: { invoiceId, referenceId } })).toMatchObject({ status: 409, body: { code: "OUTCOME_UNKNOWN" } });
+      expect((await call("settle", { params: { invoiceId, referenceId }, body: TAKEN })).status).toBe(200);
+      expect(await payments()).toEqual([{ amount: 380, status: "PAID" }]);
+    });
+  });
+
+  describe("round 3: a platform payment whose answer is not known", () => {
+    const platformPay = () => call("platformPay", { params: { id: ids.company }, body: { phone: PHONE } });
+    const platformSettle = (referenceId: string, who: object = { user: { id: ids.admin, role: "GLOBAL_ADMIN" } }) =>
+      call("platformSettle", { ...who, params: { id: ids.company, referenceId }, body: { reason: "Not in WaafiPay's portal" } });
+    const faults = async () => db().auditLog.count({ where: { companyId: ids.company, entityId: "PLATFORM_PAYMENT_OUTCOME_UNKNOWN" } });
+    const row = (referenceId: string) => db().platformWaafiPayTransaction.findUniqueOrThrow({ where: { referenceId } });
+    const paymentStatus = async (paymentId: string) => (await db().platformPayment.findUniqueOrThrow({ where: { id: paymentId } })).status;
+    it("two charges are impossible after 8 minutes: neither age nor a new request ends it; only a platform administrator's not taken", async () => {
+      waafi.replies.API_PURCHASE = "silent";
+      waafi.impatient = true;
+      const first = await withinPatience(platformPay());
+      expect(first).toMatchObject({ status: 504, body: { code: "OUTCOME_UNKNOWN" } });
+      Object.assign(waafi, { replies: {}, impatient: false });
+      const { paymentId, referenceId } = first.body.data;
+      const at = new Date(Date.now() - 20 * 60_000);
+      await db().platformWaafiPayTransaction.updateMany({ where: { referenceId }, data: { createdAt: at, updatedAt: at } });
+      for (let i = 0; i < 2; i++) expect(await platformPay()).toMatchObject({ status: 409, body: { code: "OUTCOME_UNKNOWN", data: { referenceId, checking: true } } });
+      expect(asked("API_PURCHASE")).toHaveLength(1);
+      expect([(await row(referenceId)).status, await paymentStatus(paymentId), await faults()]).toEqual(["PENDING", "PENDING", 1]);
+      expect(await platformSettle(referenceId, { user: { id: ids.admin, role: "ADMIN" } })).toMatchObject({ status: 403 });
+      expect(await platformSettle(referenceId)).toMatchObject({ status: 200, body: { data: { status: "FAILED" } } });
+      expect([(await row(referenceId)).status, (await row(referenceId)).outcomeUnknownAt, await paymentStatus(paymentId)]).toEqual(["FAILED", null, "FAILED"]);
+      expect(await db().auditLog.count({ where: { companyId: ids.company, action: "PLATFORM_WAAFIPAY_SETTLED", entityId: referenceId } })).toBe(1);
+      expect((await platformPay()).status).toBe(200);
+      expect(asked("API_PURCHASE")).toHaveLength(2);
+    });
+    it("mark paid decides it too, and the next charge goes out", async () => {
+      waafi.replies.API_PURCHASE = "cut";
+      waafi.impatient = true;
+      const { paymentId, referenceId } = (await withinPatience(platformPay())).body.data;
+      Object.assign(waafi, { replies: {}, impatient: false });
+      expect((await row(referenceId)).outcomeUnknownAt).toBeInstanceOf(Date);
+      expect((await platformPay()).body.code).toBe("OUTCOME_UNKNOWN");
+      expect((await call("markPaid", { params: { id: ids.company, paymentId } })).status).toBe(200);
+      expect(await row(referenceId)).toMatchObject({ status: "COMPLETED", outcomeUnknownAt: null });
+      expect((await platformPay()).status).toBe(200);
+    });
+    it("WaafiPay's clear refusal ends it at once, with no never-answered alarm, and nothing to settle", async () => {
+      waafi.replies.API_PURCHASE = "declined";
+      const out = await platformPay();
+      expect(out.status).toBe(400);
+      const { paymentId, referenceId } = out.body.data;
+      expect([(await row(referenceId)).status, (await row(referenceId)).outcomeUnknownAt, await paymentStatus(paymentId), await faults()]).toEqual(["CANCELLED", null, "FAILED", 0]);
+      expect(await platformSettle(referenceId)).toMatchObject({ status: 409, body: { code: "NOT_UNKNOWN" } });
+      waafi.replies = {};
+      expect((await platformPay()).status).toBe(200);
     });
   });
 }

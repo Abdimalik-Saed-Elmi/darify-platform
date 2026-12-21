@@ -3385,26 +3385,29 @@ model PromoCodeUsage {
 }
 
 model PlatformWaafiPayTransaction {
-  id             String                    @id @default(cuid())
+  id               String                    @id @default(cuid())
   /// ADR-055: the ObjectId this row had in MongoDB. Written once by the import
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
-  legacyId       String?                   @unique @map("legacy_id")
-  referenceId    String                    @unique @map("reference_id")
-  amount         Float
-  currency       String                    @default("USD")
-  phone          String
-  status         WaafiPayTransactionStatus @default(PENDING)
-  responseCode   String?                   @map("response_code")
-  responseMsg    String?                   @map("response_msg")
-  waafiRequestId String?                   @map("waafi_request_id")
-  rawResponse    Json?                     @map("raw_response")
-  completedAt    DateTime?                 @map("completed_at")
-  createdAt      DateTime                  @default(now()) @map("created_at")
-  updatedAt      DateTime                  @updatedAt @map("updated_at")
-  companyId      String                    @map("company_id")
-  company        Company                   @relation(fields: [companyId], references: [id])
-  paymentId      String?                   @unique @map("payment_id")
-  payment        PlatformPayment?          @relation(fields: [paymentId], references: [id])
+  legacyId         String?                   @unique @map("legacy_id")
+  referenceId      String                    @unique @map("reference_id")
+  amount           Float
+  currency         String                    @default("USD")
+  phone            String
+  status           WaafiPayTransactionStatus @default(PENDING)
+  responseCode     String?                   @map("response_code")
+  responseMsg      String?                   @map("response_msg")
+  waafiRequestId   String?                   @map("waafi_request_id")
+  rawResponse      Json?                     @map("raw_response")
+  completedAt      DateTime?                 @map("completed_at")
+  /// When WaafiPay's answer to this attempt became unknown (no reply, the line dropped, a process died). Set once, and
+  /// cleared only by WaafiPay's signed message or an administrator's settlement. While set, nothing ends the attempt.
+  outcomeUnknownAt DateTime?                 @map("outcome_unknown_at")
+  createdAt        DateTime                  @default(now()) @map("created_at")
+  updatedAt        DateTime                  @updatedAt @map("updated_at")
+  companyId        String                    @map("company_id")
+  company          Company                   @relation(fields: [companyId], references: [id])
+  paymentId        String?                   @unique @map("payment_id")
+  payment          PlatformPayment?          @relation(fields: [paymentId], references: [id])
 
   @@index([companyId])
   @@index([status])
@@ -3538,6 +3541,9 @@ model WaafiPayTransaction {
   /// When a refund was sent to WaafiPay, or is about to be: taken by one conditional write, so a payment is never
   /// reversed twice. Null again only when the reversal certainly failed.
   refundClaimedAt    DateTime?                 @map("refund_claimed_at")
+  /// When WaafiPay's answer to this attempt became unknown (no reply, the line dropped, a process died). Set once, and
+  /// cleared only by WaafiPay's signed message or an administrator's settlement. While set, nothing ends the attempt.
+  outcomeUnknownAt   DateTime?                 @map("outcome_unknown_at")
   createdAt          DateTime                  @default(now()) @map("created_at")
   updatedAt          DateTime                  @updatedAt @map("updated_at")
   companyId          String                    @map("company_id")

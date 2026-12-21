@@ -366,7 +366,7 @@ export const markSubscriptionPaymentPaid = async (req: Request, res: Response) =
     // Paid: its WaafiPay attempt, if one is still waiting, is over, so the next request for this Company may go out.
     await prisma.platformWaafiPayTransaction.updateMany({
       where: { paymentId: paid.payment.id, status: { in: [WaafiPayTransactionStatus.PENDING, WaafiPayTransactionStatus.PROCESSING] } },
-      data: { status: WaafiPayTransactionStatus.COMPLETED, responseMsg: "Marked paid", completedAt: new Date() },
+      data: { status: WaafiPayTransactionStatus.COMPLETED, responseMsg: "Marked paid", completedAt: new Date(), outcomeUnknownAt: null },
     });
 
     return res.status(200).json({ success: true, data: { payment: paid.payment, membership: paid.membership } });

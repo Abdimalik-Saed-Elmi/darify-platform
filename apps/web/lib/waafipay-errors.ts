@@ -371,6 +371,14 @@ export type WaafiPaymentInProgressData = {
 
   checking?: boolean;
 
+
+
+  /** Round 3: false while WaafiPay has not answered the attempt; "Cancel & try again" is not offered then. */
+
+
+
+  cancellable?: boolean;
+
 };
 
 
@@ -466,6 +474,14 @@ export const WAAFI_CHECKING_CODES: Record<string, string> = {
   REFUND_IN_PROGRESS:
 
     "A refund of this payment is already on its way to WaafiPay. Wait for its answer; do not refund again.",
+
+  NOT_ANSWERED_YET:
+
+
+
+    "WaafiPay has not answered this payment yet, so it cannot be cancelled. Wait for its answer, and do not pay again.",
+
+
 
   REFUND_OUTCOME_UNKNOWN:
 

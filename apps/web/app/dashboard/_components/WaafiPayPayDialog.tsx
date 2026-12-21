@@ -24,6 +24,7 @@ import {
   isWaafiTerminalStatus,
   resolveWaafiOutcome,
   WAAFI_CHECKING_MESSAGE,
+  waafiCheckingMessage,
   type WaafiPaymentInProgressData,
   type WaafiPayOutcomeKey,
 } from "@/lib/waafipay-errors";
@@ -344,7 +345,11 @@ export function WaafiPayPayDialog({
         { method: "POST" },
       );
       if (!res.success) {
-        throw new Error(formatApiError(res.error) || "Could not cancel payment");
+        throw new Error(
+          waafiCheckingMessage(res.code) ||
+            formatApiError(res.error) ||
+            "Could not cancel payment",
+        );
       }
       return res.data;
     },
@@ -854,7 +859,8 @@ export function WaafiPayPayDialog({
               <Button variant="outline" onClick={() => onOpenChange(false)}>
                 Close
               </Button>
-              {!checking && (
+              {/* Round 3: only once WaafiPay has answered the attempt can it be cancelled. */}
+              {!checking && inProgressBlocked.cancellable !== false && (
                 <Button
                   variant="outline"
                   disabled={cancelMutation.isPending || payMutation.isPending}

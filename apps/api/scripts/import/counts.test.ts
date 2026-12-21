@@ -77,7 +77,7 @@ describe("the plan of counts", () => {
     const out = plan.leftOut.map((l) => l.what);
     expect(out).toContain("Rent invoices of one lease that bill the same days");
     // WaafiPayTransaction: a settlement's audit entry names the attempt by its referenceId (WaafiPay fixes, round 2).
-    expect(out).toContain("AuditLog.entityId where entityType is PROCESS or SYSTEM_FEE or WaafiPayTransaction");
+    expect(out).toContain("AuditLog.entityId where entityType is PROCESS or SYSTEM_FEE or WaafiPayTransaction or PlatformWaafiPayTransaction");
     const { ddl, declaration, postgres } = input;
     const table = new Map([...postgres.models.values()].map((m) => [m.collection, m]));
     const said = [...out, ...plan.counts.map((c) => c.label)];

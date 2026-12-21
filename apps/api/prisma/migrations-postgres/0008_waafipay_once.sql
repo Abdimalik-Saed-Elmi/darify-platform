@@ -11,6 +11,9 @@
 --
 -- refund_claimed_at: set by one conditional write before a reversal is sent (schema.postgres.prisma has it too).
 --
+-- outcome_unknown_at, on both tables: when WaafiPay's answer to an attempt became unknown. While it is set, nothing ends
+-- the attempt and it blocks the next one; only WaafiPay's signed message or an administrator's settlement clears it.
+--
 -- one_platform_waafi_attempt_per_company: the same rule for the platform's own subscription payments, per Company
 -- (PlatformWaafiPayController.paySubscriptionWaafi). MongoDB has the same index by the same name.
 -- =====================================================================================
@@ -18,6 +21,10 @@
 BEGIN;
 
 ALTER TABLE "waafipay_transactions" ADD COLUMN "refund_claimed_at" TIMESTAMP(3);
+
+ALTER TABLE "waafipay_transactions" ADD COLUMN "outcome_unknown_at" TIMESTAMP(3);
+
+ALTER TABLE "platform_waafipay_transactions" ADD COLUMN "outcome_unknown_at" TIMESTAMP(3);
 
 CREATE UNIQUE INDEX "one_waafi_attempt_per_invoice" ON "waafipay_transactions" ("company_id", "invoice_id") WHERE ("status" = 'PENDING') OR ("status" = 'PROCESSING');
 
