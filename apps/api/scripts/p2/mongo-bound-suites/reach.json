@@ -39,17 +39,17 @@
     }
   },
   "totals": {
-    "entries": 121,
-    "vitest": 63,
+    "entries": 122,
+    "vitest": 64,
     "harness": 54,
     "outsideApi": 4,
     "direct": 15,
-    "mount": 79,
+    "mount": 80,
     "http": 26,
     "path": 1,
     "mountNamingModuleRoutes": 51,
-    "mountNamingNoModuleRoute": 28,
-    "walksRoutes": 47,
+    "mountNamingNoModuleRoute": 29,
+    "walksRoutes": 48,
     "mountNamingNoneAndWalkingNone": 11,
     "namingOnlySegments": 21,
     "ownModuleLane": 22,
@@ -3381,6 +3381,23 @@
     },
     {
       "file": "src/areas/pm/save-routes/payroll-save-routes.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/pm/save-routes/utility-save-routes.postgres.test.ts",
       "kind": "vitest",
       "reach": "mount",
       "chain": [
