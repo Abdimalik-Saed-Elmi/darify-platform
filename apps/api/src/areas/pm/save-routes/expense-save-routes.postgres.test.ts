@@ -896,13 +896,61 @@ const also = [
   ...twice("a category of one name", ["expense_category", 1], 201, [400, "A category with this name already exists for your company"], sender(ADMIN, "POST", "/expenses/categories", { name: "Painting" }), { lock: "expense_category", second: [400, "A category with this name already exists for your company"] }),
 
   {
-    title: "the waiting records posted twice at once: each is posted once",
+    /*
+     * The first is held while it posts (it waits to write journal_entry, which this test holds), and the second is sent
+     * then: it has read its sign-in and has nothing left at the database, so it is waiting for the first. While both are
+     * under way the books say a catch-up is running.
+     */
+    title: "the waiting records posted twice at once: the second waits for the first, and each is posted once",
     async run(app: SaveRouteApp) {
-      const changes = await changesOfRun(app, async () => {
-        const race = await Promise.all([0, 1].map(() => ok(app.request(E_ADMIN, "POST", "/admin/accounting/catch-up"))));
-        expect(race.map((a) => a.body?.data.syncing).sort(), "the second came while the first was under way").toEqual([false, true]);
+      type Middleware = (call: unknown, next: (call: unknown) => Promise<unknown>) => Promise<unknown>;
+      const prisma = (await import("@/lib/prisma")).default as unknown as { _middlewares: { use(m: Middleware): void } };
+      const calls = { started: 0, running: 0, on: true };
+      prisma._middlewares.use(async (call, next) => {
+        if (!calls.on) return next(call);
+        calls.started++;
+        calls.running++;
+        try {
+          return await next(call);
+        } finally {
+          calls.running--;
+        }
       });
-      expect(changes.journal_entry.added.map((e) => e.source_id)).toEqual([INVOICE.freshNew]);
+      const [{ schema }] = await app.raw.$queryRawUnsafe<Array<{ schema: string }>>("SELECT current_schema() AS schema");
+      expect(schema).toMatch(/^save_expenses_/);
+      const waitingOnLocks = async () =>
+        (await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE $1`, `%"${schema}".%`))[0].n;
+      const until = async (what: string, done: () => boolean | Promise<boolean>) => {
+        for (let i = 0; i < 400; i++) {
+          if (await done()) return;
+          await new Promise((r) => setTimeout(r, 10));
+        }
+        throw new Error(`${what}: not within 4 s`);
+      };
+      const catchUp = () => app.request(E_ADMIN, "POST", "/admin/accounting/catch-up");
+      let answers: Answer[] = [];
+      try {
+        const changes = await changesOfRun(app, async () => {
+          let first!: Promise<Answer>;
+          let second!: Promise<Answer>;
+          await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+            await tx.$executeRawUnsafe(`LOCK TABLE "journal_entry" IN EXCLUSIVE MODE`);
+            first = catchUp();
+            await until("the first, held while it posts", async () => (await waitingOnLocks()) === 1);
+            const seen = calls.started;
+            second = catchUp();
+            let still = 0;
+            await until("the second, waiting for the first", () => (still = calls.started > seen && calls.running === 1 ? still + 1 : 0) >= 3);
+            const settings = await app.request(E_ADMIN, "GET", "/admin/accounting/settings");
+            expect([settings.status, settings.body?.data.syncing], "a catch-up is under way").toEqual([200, true]);
+          }, { timeout: 30_000 });
+          answers = await Promise.all([first, second]);
+        });
+        expect(answers.map((a) => [a.status, a.body?.data.posted.counts])).toEqual([[200, { INVOICE: 1 }], [200, {}]]);
+        expect(changes.journal_entry.added.map((e) => e.source_id)).toEqual([INVOICE.freshNew]);
+      } finally {
+        calls.on = false;
+      }
     },
   },
   {
