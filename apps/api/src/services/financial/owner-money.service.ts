@@ -75,24 +75,20 @@ export class OwnerBalanceShort extends Error {
 }
 
 /**
- * Inside the transaction: write the Owner's own row, so that two payouts of one Owner cannot both commit. On
- * PostgreSQL a no-op UPDATE takes the row lock and makes the later of two REPEATABLE READ transactions fail with a
- * serialization error, which `withCashAndBankTransaction` retries on a fresh snapshot; on MongoDB a write of the same
- * document is a WriteConflict, retried the same way. The retry then reads the balance the first payout left.
+ * Inside the transaction: write the Owner's own row, every column to its own value, so that two payouts of one Owner
+ * cannot both commit. On PostgreSQL the UPDATE takes the row lock, and the later of two REPEATABLE READ transactions
+ * fails with a serialization error. `withCashAndBankTransaction` retries it on a fresh snapshot, which reads the balance
+ * the first payout left. `updatedAt` is given, or Prisma would set it. Should another transaction have changed the row
+ * since it was read here, this UPDATE fails and is retried. The row keeps its values on both databases, so they give the
+ * same output. On MongoDB a write of identical values may not conflict: there, two payouts from one Cash & Bank Account
+ * still conflict on that account, and two from different accounts are not guarded.
  */
 async function claimOwner(tx: Db, companyId: string, ownerId: string): Promise<void> {
-  if (usePostgres) {
-    // Every column to its own value: nothing changes, but the row is written. `updatedAt` is given, or Prisma would set
-    // it; should another transaction have changed the row since it was read here, this UPDATE fails and is retried.
-    const row = await tx.user.findFirst({ where: { id: ownerId, companyId }, select: { updatedAt: true } });
-    if (!row) return;
-    await tx.user.updateMany({
-      where: { id: ownerId, companyId },
-      data: { id: ownerId, updatedAt: row.updatedAt } as unknown as Prisma.UserUpdateManyMutationInput,
-    });
-    return;
-  }
-  await tx.user.updateMany({ where: { id: ownerId, companyId }, data: { updatedAt: new Date() } });
+  const row = await tx.user.findFirst({ where: { id: ownerId, companyId }, select: { updatedAt: true } });
+  if (!row) return;
+  // PostgreSQL's types allow the id in an update; MongoDB's do not.
+  const unchanged = usePostgres ? { id: ownerId, updatedAt: row.updatedAt } : { updatedAt: row.updatedAt };
+  await tx.user.updateMany({ where: { id: ownerId, companyId }, data: unchanged as unknown as Prisma.UserUpdateManyMutationInput });
 }
 
 /** Owner Payout: Owner Ledger debit, money out of the Cash & Bank Account (never overdrawn), Owner Funds Payable down. */
