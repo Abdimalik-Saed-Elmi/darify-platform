@@ -16,6 +16,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { uniqueViolationTarget } from "@/lib/unique-violation";
 import { isCapabilityKey, MODULE_CATALOGUE, SWITCHED_CAPABILITIES, type CapabilityKey, type SwitchedCapability } from "./catalogue";
 import {
   currentUse,
@@ -30,7 +31,7 @@ type Db = Prisma.TransactionClient;
 
 export class EntitlementRuleError extends Error {
   constructor(
-    readonly code: "UNKNOWN_CAPABILITY" | "CAPABILITY_NOT_SWITCHED" | "STATUS_NOT_WRITABLE_IN_PHASE_0" | "UNKNOWN_SOURCE" | "REASON_REQUIRED" | "ACTOR_NOT_PLATFORM_STAFF" | "COMPANY_NOT_FOUND" | "BAD_DATES" | "NO_CHANGE",
+    readonly code: "UNKNOWN_CAPABILITY" | "CAPABILITY_NOT_SWITCHED" | "STATUS_NOT_WRITABLE_IN_PHASE_0" | "UNKNOWN_SOURCE" | "REASON_REQUIRED" | "ACTOR_NOT_PLATFORM_STAFF" | "COMPANY_NOT_FOUND" | "BAD_DATES" | "NO_CHANGE" | "CHANGED_MEANWHILE",
     message: string,
     readonly statusCode = 400,
   ) {
@@ -122,6 +123,32 @@ export async function setEntitlement(input: SetEntitlementInput, db: { $transact
   if (!reason) throw new EntitlementRuleError("REASON_REQUIRED", "A reason is required for every Entitlement change (ADR-043).");
   if (input.startsOn && input.endsOn && input.endsOn.getTime() <= input.startsOn.getTime()) throw new EntitlementRuleError("BAD_DATES", "endsOn must be after startsOn.");
 
+  /*
+   * TWO CHANGES AT ONCE. Each reads the Entitlement, then writes it. The write is conditional on the row still being
+   * what was read, and the first Entitlement of a capability is held by its unique key, so of two requests that read
+   * the same row only one writes it; the other starts again from the row as it now is. Asking for what the row now
+   * holds is then the no-change refusal (409), and one change row is written, not two.
+   */
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await setEntitlementOnce(input, { capability, status, source, reason }, db);
+    } catch (err) {
+      const lost = err instanceof ChangedMeanwhile || uniqueViolationTarget(err) !== null;
+      if (!lost) throw err;
+      if (attempt >= 3) throw new EntitlementRuleError("CHANGED_MEANWHILE", "The Entitlement was changed by another request at the same moment. Reload it and try again.", 409);
+    }
+  }
+}
+
+/** The row read was changed by another request before this one could write it. */
+class ChangedMeanwhile extends Error {}
+
+async function setEntitlementOnce(
+  input: SetEntitlementInput,
+  checked: { capability: CapabilityKey; status: EntitlementStatusValue; source: EntitlementSourceValue; reason: string },
+  db: { $transaction: <T>(fn: (tx: Db) => Promise<T>) => Promise<T> },
+) {
+  const { capability, status, source, reason } = checked;
   return db.$transaction(async (tx) => {
     const company = await tx.company.findFirst({ where: { id: input.companyId }, select: { id: true } });
     if (!company) throw new EntitlementRuleError("COMPANY_NOT_FOUND", "Company not found", 404);
@@ -146,11 +173,12 @@ export async function setEntitlement(input: SetEntitlementInput, db: { $transact
       if (before.status === status && before.source === source && before.startsOn.getTime() === startsOn.getTime() && (before.endsOn?.getTime() ?? null) === (endsOn?.getTime() ?? null)) {
         throw new EntitlementRuleError("NO_CHANGE", "The Entitlement already has this status, source and dates.", 409);
       }
-      after = (await tx.entitlement.update({
-        where: { id: before.id },
+      const written = await tx.entitlement.updateMany({
+        where: { id: before.id, status: before.status, source: before.source, startsOn: before.startsOn, endsOn: before.endsOn },
         data: { status, source, startsOn, endsOn },
-        select: ENTITLEMENT_SELECT,
-      })) as EntitlementRow;
+      });
+      if (written.count !== 1) throw new ChangedMeanwhile();
+      after = (await tx.entitlement.findFirst({ where: { id: before.id }, select: ENTITLEMENT_SELECT })) as EntitlementRow;
     }
     const change = await tx.entitlementChange.create({
       data: {

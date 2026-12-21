@@ -11,7 +11,6 @@ import {
   sessionKeyFromScope,
 } from "@/services/integration/whatsapp-web.service";
 import { buildWhatsAppHooks } from "@/services/integration/whatsapp-settings.helper";
-import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import type { OTPPurpose } from "@/services/otpService";
 
 export type OtpDeliveryChannel = "whatsapp" | "email";
@@ -41,12 +40,13 @@ export type ChannelAvailability = {
 export async function getCompanyOtpChannelAvailability(
   companyId: string,
 ): Promise<ChannelAvailability> {
+  // Read only: asking which channels a Company has does not make its settings row. A Company with none has no e-mail.
   const [companySettings, waSettings] = await Promise.all([
-    getOrCreateCompanySettings(companyId),
+    prisma.companySettings.findUnique({ where: { companyId } }),
     prisma.companyWhatsAppSettings.findUnique({ where: { companyId } }),
   ]);
 
-  const emailConfigured = isCompanyEmailConfigured(companySettings);
+  const emailConfigured = companySettings !== null && isCompanyEmailConfigured(companySettings);
   const whatsappConfigured =
     waSettings?.webStatus === "ready" && waSettings.enabled !== false;
 

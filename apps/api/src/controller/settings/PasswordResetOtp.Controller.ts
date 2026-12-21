@@ -4,6 +4,7 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import Logger from "@/utils/logger";
 import { AuthRequest } from "@/middlewares/auth";
+import { auditOwnPasswordChange } from "./password-change-audit";
 import { createOTP, validateOTP, markOTPAsUsed } from "@/services/otpService";
 import { sendOtpCode } from "@/services/otp-delivery.service";
 import { nextSession } from "@/lib/token-blacklist";
@@ -204,6 +205,7 @@ export const confirmPasswordResetWithOtp = async (
     }
 
     Logger.info(`Password reset (OTP) successful for user: ${user.email}`);
+    await auditOwnPasswordChange(req, "one-time code");
 
     return res.status(200).json({
       success: true,

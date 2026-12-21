@@ -6,6 +6,7 @@ import prisma from "@/lib/prisma";
 import { nextSession } from "@/lib/token-blacklist";
 import Logger from "@/utils/logger";
 import { AuthRequest } from "@/middlewares/auth";
+import { auditOwnPasswordChange } from "./password-change-audit";
 
 // Password validation schema
 const resetPasswordSchema = z.object({
@@ -130,6 +131,7 @@ export const resetPassword = async (req: AuthRequest, res: Response) => {
     });
 
     Logger.info(`Password reset successful for user: ${user.email}`);
+    await auditOwnPasswordChange(req, "current password");
 
     return res.status(200).json({
       success: true,
