@@ -1,3 +1,4 @@
+import type { AccountType } from "@prisma/client";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { usePostgres } from "@/lib/db-provider";
 /**
@@ -148,28 +149,76 @@ function requireAccount(accountId: string | null | undefined, what: string): str
   return accountId;
 }
 
-// ----- expense over the balance (owner ruling, 21 Dec 2026) -----
+// ----- expense over the balance (owner rulings, 21 Dec 2026) -----
 /**
- * What an Expense does when it takes an account below zero. A CASH account (a cash box) cannot pay out
- * money it does not hold, so the Expense is refused. Every other kind (BANK, MOBILE_MONEY, and the legacy
- * ASSET, LIABILITY, INCOME and EXPENSE rows) is treated as a bank: the Expense is saved and the answer
- * carries a warning.
+ * What an Expense does when it takes an account below zero. A CASH account (a cash box) and a MOBILE_MONEY account
+ * (a wallet) cannot pay out money they do not hold, so the Expense is refused. A BANK account, and the legacy ASSET,
+ * LIABILITY, INCOME and EXPENSE rows, save the Expense, and the answer carries a warning.
+ *
+ * The switch is exhaustive over AccountType: a new kind fails to compile here until someone decides which it is.
  */
-export function expenseOverBalanceRule(accountType: string | null | undefined): "REFUSE" | "WARN" {
-  return accountType === "CASH" ? "REFUSE" : "WARN";
+export function expenseOverBalanceRule(accountType: AccountType): "REFUSE" | "WARN" {
+  switch (accountType) {
+    case "CASH":
+    case "MOBILE_MONEY":
+      return "REFUSE";
+    case "BANK":
+    case "ASSET":
+    case "LIABILITY":
+    case "INCOME":
+    case "EXPENSE":
+      return "WARN";
+    default: {
+      const unknownKind: never = accountType;
+      void unknownKind;
+      // A kind the database holds but this build does not know fails closed.
+      return "REFUSE";
+    }
+  }
 }
+
+/** Each account kind as a refusal names it ("a mobile money account cannot pay ..."). */
+const ACCOUNT_KIND_WORD: Record<AccountType, string> = {
+  CASH: "cash",
+  MOBILE_MONEY: "mobile money",
+  BANK: "bank",
+  ASSET: "asset",
+  LIABILITY: "liability",
+  INCOME: "income",
+  EXPENSE: "expense",
+};
+
+/** "a cash", "a mobile money": a kind this build does not know (a row newer than the code) still reads as a sentence. */
+const kindPhrase = (accountType: AccountType): string => {
+  const word = (ACCOUNT_KIND_WORD as Partial<Record<string, string>>)[accountType];
+  return word ? `a ${word}` : "this kind of";
+};
 
 /** The balance at which an account counts as below zero (the same half-cent `requireFunds` uses). */
 export const isBelowZero = (balance: number) => balance < -0.005;
 
 const money2 = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
 
-/** The 400 for a cash account: what it held before this Expense and what the Expense needed from it. */
-export function cashOverBalanceMessage(accountName: string, balanceAfter: number, taken: number): string {
-  return `Insufficient balance in ${accountName}: a cash account cannot pay more than it holds (it holds ${money2(balanceAfter + taken)}, this expense needs ${money2(taken)})`;
+/**
+ * The 400 for an account that refuses (expenseOverBalanceRule): what the account held before this posting and what the
+ * posting took from it. `change: "INCREASE"` is an edit on the same account, which takes only the increase, so the
+ * message names that ("this change needs 5.00 more") and not the whole expense. An account already below zero is
+ * said to be so, not to "hold" a negative amount.
+ */
+export function overBalanceRefusalMessage(input: {
+  accountName: string;
+  accountType: AccountType;
+  balanceAfter: number;
+  taken: number;
+  change: "EXPENSE" | "INCREASE";
+}): string {
+  const held = input.balanceAfter + input.taken;
+  const holds = isBelowZero(held) ? `it is already below zero, at ${money2(held)}` : `it holds ${money2(held)}`;
+  const needs = input.change === "INCREASE" ? `this change needs ${money2(input.taken)} more` : `this expense needs ${money2(input.taken)}`;
+  return `Insufficient balance in ${input.accountName}: ${kindPhrase(input.accountType)} account cannot pay more than it holds (${holds}, ${needs})`;
 }
 
-/** The warning's sentence for any other account. */
+/** The warning's sentence for an account that warns. */
 export function bankOverBalanceMessage(accountName: string, balanceAfter: number): string {
   return `${accountName} held less than this expense. The expense is saved, and the account's balance is now ${money2(balanceAfter)}.`;
 }
