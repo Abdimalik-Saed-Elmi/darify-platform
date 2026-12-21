@@ -200,6 +200,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
         // The discount a lease has given: read from its rent Invoices, the utility-only ones left out.
         'services/financial/lease-discount-history.ts notTrue("isUtilityOnly", "Invoice")',
+        // and the rent Invoices of its primary tenant and Unit that name no Lease, as the invoicing runs count them.
+        'services/financial/lease-discount-history.ts nullOrUnset("leaseId", "Invoice")',
         'services/rent-schedule.service.ts notTrue("isUtilityOnly", "Invoice")',
         'services/report/building-performance.service.ts notCancelled("Expense")',
         'services/report/collected-income.service.ts notTrue("fromHoldingDeposit", "FinancialPayment")',
@@ -243,7 +245,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // -1: the waiting Utility Charges are one filter (waitingCharge), read in the transaction that bills them.
     // +4: an open-ended Lease in both invoicing runs and the occupancy trend, and an Invoice that names no Lease.
     // +1: the discount a lease has given (lease-discount-history).
-    expect(found.length).toBe(46);
+    // +1: that history also reads the lease's primary tenant and Unit's Invoices that name no Lease.
+    expect(found.length).toBe(47);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {
