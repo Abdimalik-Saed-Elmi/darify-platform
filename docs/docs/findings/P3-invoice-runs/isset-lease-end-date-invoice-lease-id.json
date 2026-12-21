@@ -1,0 +1,93 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-12-20T15:20:21.215Z",
+  "mongo": "mongodb://127.0.0.1:27391/import_source_live_test?replicaSet=rs0&directConnection=true",
+  "postgresDatabases": [
+    "p202_ir_import_12268_1"
+  ],
+  "fields": [
+    {
+      "model": "Lease",
+      "field": "endDate",
+      "need": "null",
+      "via": "auto-invoice.service.ts, bulk-invoice-generate.service.ts, occupancy.service.ts",
+      "source": {
+        "documents": 32,
+        "ABSENT": 2,
+        "NULL": 1,
+        "set": 29
+      },
+      "postgres": {
+        "p202_ir_import_12268_1": {
+          "rows": 32,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 2,
+            "NULL -> NULL": 1,
+            "set -> set": 29
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "Lease.endDate",
+      "column": "lease.end_date",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "Invoice",
+      "field": "leaseId",
+      "need": "null",
+      "via": "invoice.service.ts loadRentCoverageInvoices (orUnlinked)",
+      "source": {
+        "documents": 92,
+        "ABSENT": 2,
+        "NULL": 1,
+        "set": 89
+      },
+      "postgres": {
+        "p202_ir_import_12268_1": {
+          "rows": 92,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 2,
+            "NULL -> NULL": 1,
+            "set -> set": 89
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "Invoice.leaseId",
+      "column": "invoice.lease_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    }
+  ],
+  "verdict": "CLEAN",
+  "exitCode": 0,
+  "counts": {
+    "clean": 2,
+    "stop": 0,
+    "cannotAnswer": 0
+  }
+}

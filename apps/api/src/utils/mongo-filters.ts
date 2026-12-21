@@ -90,6 +90,10 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // 1 explicit NULL -> NULL, 3 set -> set; nullable, no default.
   // docs/docs/findings/P2-12-business-doors/measure/run/isset-salesinventoryitem-effective-to.json
   ["SalesInventoryItem.effectiveTo", "null"],
+  // The invoicing runs and the occupancy report (an open-ended Lease), and an Invoice that names no Lease. MEASURED
+  // CLEAN through the Phase 5 import; both nullable, no default. docs/docs/findings/P3-invoice-runs/isset-lease-end-date-invoice-lease-id.json
+  ["Lease.endDate", "null"],
+  ["Invoice.leaseId", "null"],
   // New with migration 0008, nullable and with no default: no document or row holds it before the release.
   ["WaafiPayTransaction.refundClaimedAt", "null"],
 ]);
