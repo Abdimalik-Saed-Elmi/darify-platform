@@ -30,7 +30,7 @@ import { autoGenerateInvoices } from "@/controller/admin/financial/InvoiceContro
 import { getOwnerInvoiceDraft } from "@/controller/admin/financial/OwnerInvoiceController";
 import { cancelPayment, createBulkPayments, getPaymentById } from "@/controller/admin/financial/PaymentController";
 import { deleteOwner, getOwnerById, listOwners, updateOwner } from "@/controller/admin/owner/OwnerController";
-import { createOwnershipForUnit } from "@/controller/admin/unit/OwnershipController";
+import { createOwnershipForUnit, updateOwnership } from "@/controller/admin/unit/OwnershipController";
 import { createLeaseForUnit } from "@/controller/admin/lease/LeaseController";
 import { bulkAssignUnitsToOwner, getUnitAssignment, upsertUnitAssignment } from "@/controller/admin/owner/UnitAssignmentController";
 import { getOwnerSummary, listOwnerUnits } from "@/controller/admin/owner/OwnerProfileController";
@@ -272,6 +272,12 @@ describe("the Owners list", () => {
     expect(nimco._count.ownerships).toBe(count);
     expect(buildings).toContain(nimco.ownerships[0].unit.buildingId);
   });
+  it("a Building of another manager in the query: 403; his own narrows the list", async () => {
+    expect(await call(listOwners, "hassan", { query: { buildingId: WABERI } })).toEqual({ status: 403, body: BUILDING_REFUSAL });
+    const out = await call(listOwners, "idil", { query: { buildingId: WABERI } });
+    expect(out.status, JSON.stringify(out.body)).toBe(200);
+    expect(out.body.data.map((o: any) => o.name).sort()).toEqual(["Fadumo", "Nimco"]);
+  });
   it("an Owner with no Unit but with ledger entries is not a new one: left out of a manager's list", async () => {
     h.db.seed("ownerLedgerTransaction", { id: hex(0xf09), companyId: C, ownerId: LANDLESS, unitId: null, type: "OWNER_TOP_UP", amount: 5, runningBalance: 5, isDeleted: false, createdAt: D("2025-05-09") });
     const out = await call(listOwners, "hassan");
@@ -310,6 +316,24 @@ describe("linking an existing Owner to a Unit of his Building", () => {
       const out = await call(handler, who, input(ownerId));
       expect(out.status, JSON.stringify(out.body)).toBe(ok);
       expect(h.db.all("ownership").some((o: any) => o.unitId === FREE && o.ownerId === ownerId && !o.isDeleted)).toBe(true);
+    });
+  });
+  describe("reactivating an ended Ownership links its Owner again", () => {
+    const ENDED = hex(0xe04); // Former's, in Dayax
+    const reopen = { isActive: true, endDate: null };
+    it.each(["hassan", "idil"] as const)("%s: 403 for a former Owner he does not reach, every table as it was", async (who) => {
+      const before = everyRow();
+      expect(await call(updateOwnership, who, { params: { ownershipId: ENDED }, body: reopen })).toEqual({ status: 403, body: LINK_REFUSAL });
+      expect(everyRow()).toBe(before);
+    });
+    it("an administrator reopens it", async () => {
+      const out = await call(updateOwnership, "admin", { params: { ownershipId: ENDED }, body: reopen });
+      expect(out.status, JSON.stringify(out.body)).toBe(200);
+      expect(h.db.all("ownership").find((o: any) => o.id === ENDED)).toMatchObject({ isActive: true, endDate: null });
+    });
+    it("a manager may still end, or date, a current Ownership of his Building", async () => {
+      const out = await call(updateOwnership, "hassan", { params: { ownershipId: hex(0xe01) }, body: { endDate: "2026-12-31", isActive: true } });
+      expect(out.status, JSON.stringify(out.body)).toBe(200);
     });
   });
   it("a lease on a Unit with no Owner that names an Owner of another Building: 403, every table as it was", async () => {

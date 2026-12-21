@@ -95,6 +95,7 @@ export const listOwners = async (req: Request, res: Response) => {
           error: "Building not found",
         });
       }
+      if (denyIfManagerBuildingDenied(req, res, buildingId)) return;
     }
 
     // Brief 17: a manager's Owners list leaves out an owner whose only Units are outside Property
