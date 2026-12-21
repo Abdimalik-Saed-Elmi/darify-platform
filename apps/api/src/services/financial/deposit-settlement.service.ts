@@ -2,6 +2,7 @@ import { FinancialPaymentStatus, type Prisma } from "@prisma/client";
 import { notTrue, nullOrUnset } from "@/utils/mongo-filters";
 import prisma from "@/lib/prisma";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
+import { toCents } from "@/services/books/journal-rules";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import {
   DEPOSIT_SETTLEMENT_REFERENCE,
@@ -240,7 +241,7 @@ export async function applyDepositSettlement(
           accountId,
           paymentMonth: calendarMonthKey(invoice.periodStartDate, await companyTimeZone(tx, input.companyId)),
           paidAt: now,
-          status: app.amount + 1e-9 >= invoice.balance ? "PAID" : "PARTIAL",
+          status: toCents(app.amount) >= toCents(invoice.balance) ? "PAID" : "PARTIAL",
           receiptNumber,
           notes: "Unpaid rent settled from the security deposit at move-out",
           recordedById: input.recordedById ?? undefined,

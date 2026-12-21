@@ -450,7 +450,7 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
   const D = inv("Hodan Towers|104");
   await step("P06", "requested split: rent and electricity named by the user", POST_ONE, createPayment,
     await payBody(D.id, 200, { allocatedRent: 150, allocatedElectricity: 50, paidAt: "2025-03-13T09:00:00.000Z" }));
-  await step("P07", "fractional amount 33.335 (rounding at the half cent)", POST_ONE, createPayment,
+  await step("P07", "fractional amount 33.335 (refused 400: a payment has at most two decimals)", POST_ONE, createPayment,
     await payBody(inv("Bakara Plaza|101").id, 33.335, { paidAt: "2025-03-14T09:00:00.000Z" }, evc));
   await step("P08", "receipt number typed by the user", POST_ONE, createPayment,
     await payBody(inv("Bakara Plaza|102").id, 120, { receiptNumber: "MANUAL-0001", notes: "Paid at the office", paidAt: "2025-03-14T10:00:00.000Z" }));

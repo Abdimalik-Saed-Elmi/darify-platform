@@ -6,6 +6,8 @@
  * midnight, so its day is read in UTC. "Today" is the Company's local date.
  */
 
+import { toCents } from "@/services/books/journal-rules";
+
 export type InvoiceStatusLike =
   | "PENDING"
   | "PARTIALLY_PAID"
@@ -77,12 +79,12 @@ function daysBetween(fromKey: string, toKey: string): number {
   );
 }
 
-/** Unpaid: an open status with money still owed. */
+/** Unpaid: an open status with money still owed - at least a cent (a stored float tail is nothing owed). */
 export function isInvoiceOpen(invoice: {
   status: string;
   balance: number;
 }): boolean {
-  return OPEN_STATUSES.has(invoice.status) && invoice.balance > 0;
+  return OPEN_STATUSES.has(invoice.status) && toCents(invoice.balance) > 0;
 }
 
 /**
@@ -125,7 +127,7 @@ export function shouldMarkOverdue(
 ): boolean {
   return (
     invoice.status === "PENDING" &&
-    invoice.balance > 0 &&
+    toCents(invoice.balance) > 0 &&
     dueDateKey(invoice.dueDate) < todayKey
   );
 }

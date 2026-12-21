@@ -58,6 +58,7 @@ import {
 import type { RentedLease } from "@/utils/lease-rent";
 import { billedRentPeriods, leaseRentNow, rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
 import { scheduleFollowsInvoice } from "@/services/rent-schedule.service";
+import { toCents } from "@/services/books/journal-rules";
 
 export type ArrearsPeriod = {
   periodStart: string;
@@ -383,7 +384,8 @@ export async function getBulkInvoicePreview(
       if (!isUnpaidSchedule(sched.status)) continue;
 
       const balance = Math.max(0, (await leaseRentNow(lease, sched.periodStartDate)).rent - sched.paidAmount);
-      if (balance <= 0) continue;
+      // In cents: a schedule paid to the cent but stored a float tail short owes nothing.
+      if (toCents(balance) <= 0) continue;
 
       if (findCoveringInvoice(coverage, { periodStart: schedStart, periodEnd: schedEnd })) continue;
 

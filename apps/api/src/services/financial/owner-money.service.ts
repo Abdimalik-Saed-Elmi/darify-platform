@@ -2,8 +2,7 @@ import { OwnerLedgerType, type Prisma } from "@prisma/client";
 import { postJournalEntry } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planOwnerPayoutJournal, planOwnerTopUpJournal } from "@/services/books/rent-posting-plans";
-import { getOwnerBalance, postOwnerLedgerEntry } from "@/services/owner-ledger.service";
-import { usePostgres } from "@/lib/db-provider";
+import { claimOwnerLedger, getOwnerBalance, OwnerNotFound, postOwnerLedgerEntry } from "@/services/owner-ledger.service";
 import { companyCurrency } from "@/services/company-currency";
 import { formatMoney } from "@/utils/money";
 import { postCashAndBank } from "./cash-and-bank-posting.service";
@@ -29,8 +28,23 @@ export type OwnerMoneyInput = {
   now?: Date;
 };
 
+export { OwnerNotFound };
+
+/**
+ * The Cash & Bank Account's row first, then the Owner's (claimOwnerLedger's lock order). The account's balance is moved
+ * by postCashAndBank later in this transaction, after the Owner Ledger row whose id it carries; writing the row here with
+ * an increment of nothing takes its lock now, so a payout or top-up takes the account before the Owner, as a rent
+ * payment does. A missing or inactive account writes nothing here and is refused by postCashAndBank.
+ */
+async function claimAccountThenOwner(tx: Db, input: OwnerMoneyInput): Promise<void> {
+  await tx.account.updateMany({ where: { id: input.accountId, companyId: input.companyId }, data: { balance: { increment: 0 } } });
+  await claimOwnerLedger(tx, input.companyId, input.ownerId, { live: true });
+}
+
 /** Owner Top-up: Owner Ledger credit, money into the Cash & Bank Account, Owner Funds Payable up. */
 export async function recordOwnerTopUp(tx: Db, input: OwnerMoneyInput) {
+  // Never to a deleted Owner: the deletion claims the same row (softDeleteSettledOwner).
+  await claimAccountThenOwner(tx, input);
   const entry = await postOwnerLedgerEntry(
     {
       companyId: input.companyId,
@@ -74,41 +88,11 @@ export class OwnerBalanceShort extends Error {
   }
 }
 
-/** The Owner's login row is gone (deleted between the request's read and its transaction). */
-export class OwnerNotFound extends Error {
-  readonly statusCode = 404;
-  constructor() {
-    super("Owner not found");
-    this.name = "OwnerNotFound";
-  }
-}
-
-/**
- * Inside the transaction: write the Owner's own row, so that two payouts of one Owner cannot both commit. The UPDATE
- * writes `id` and `updatedAt`, each to the value it already holds (`updatedAt` is given, or Prisma would set it), so
- * the row's values do not change. On PostgreSQL it takes the row lock, and the later of two REPEATABLE READ
- * transactions fails with a serialization error. `withCashAndBankTransaction` retries it on a fresh snapshot, which
- * reads the balance the first payout left. Should another transaction have changed the row since it was read here, this
- * UPDATE fails and is retried the same way. The row keeps its values on both databases, so they give the same output.
- * On MongoDB (`updatedAt` only) a write of identical values may not conflict: there, two payouts from one Cash & Bank
- * Account still conflict on that account, and two from different accounts are not guarded.
- */
-async function claimOwner(tx: Db, companyId: string, ownerId: string): Promise<void> {
-  const row = await tx.user.findFirst({ where: { id: ownerId, companyId }, select: { updatedAt: true } });
-  if (!row) throw new OwnerNotFound();
-  const where = { id: ownerId, companyId };
-  if (usePostgres) {
-    // PostgreSQL's types allow the id in an update; MongoDB's do not.
-    await tx.user.updateMany({ where, data: { id: ownerId, updatedAt: row.updatedAt } as unknown as Prisma.UserUpdateManyMutationInput });
-  } else {
-    await tx.user.updateMany({ where, data: { updatedAt: row.updatedAt } });
-  }
-}
-
 /** Owner Payout: Owner Ledger debit, money out of the Cash & Bank Account (never overdrawn), Owner Funds Payable down. */
 export async function recordOwnerPayout(tx: Db, input: OwnerMoneyInput) {
-  // Never below nothing: the balance is read under the Owner's claim, in this transaction, not before it.
-  await claimOwner(tx, input.companyId, input.ownerId);
+  // Never below nothing: the balance is read under the Owner's claim, in this transaction, not before it. The ledger
+  // write below claims the same row again in this transaction, which changes nothing.
+  await claimAccountThenOwner(tx, input);
   const balance = await getOwnerBalance(input.ownerId, input.companyId, tx);
   if (Math.round(input.amount * 100) > Math.round(balance * 100)) {
     throw new OwnerBalanceShort(`Insufficient balance. Current balance is ${formatMoney(balance, await companyCurrency(input.companyId, tx))}`, balance);
@@ -146,4 +130,37 @@ export async function recordOwnerPayout(tx: Db, input: OwnerMoneyInput) {
     });
   }
   return entry;
+}
+
+/** A deletion refused by what the Owner still holds (an Ownership row, or money on the Owner Ledger), found inside its transaction. */
+export class OwnerDeleteRefused extends Error {
+  readonly statusCode = 400;
+  constructor(message: string, readonly data: Record<string, unknown>) {
+    super(message);
+    this.name = "OwnerDeleteRefused";
+  }
+}
+
+/**
+ * Soft-delete an Owner's login, in the caller's transaction: only while no Ownership row remains and the Owner Ledger
+ * holds nothing, both read under the Owner's claim (claimOwnerLedger, live). A top-up, payout or credit for the Owner at
+ * the same instant claims the same row, so either it commits first and its balance is read here (and the deletion is
+ * refused), or this commits first and it finds the Owner deleted (OwnerNotFound) or reads the deletion's balance.
+ */
+export async function softDeleteSettledOwner(tx: Db, input: { companyId: string; ownerId: string }): Promise<void> {
+  const { companyId, ownerId } = input;
+  await claimOwnerLedger(tx, companyId, ownerId, { live: true });
+  const ownershipCount = await tx.ownership.count({ where: { ownerId, companyId, isDeleted: false } });
+  if (ownershipCount > 0) {
+    throw new OwnerDeleteRefused("Cannot delete owner while ownership records exist. Remove or delete ownerships first.", { activeOwnershipCount: ownershipCount });
+  }
+  // Money still on the Owner Ledger (owed to the Owner, or by the Owner) keeps the Owner, with or without a Unit.
+  const balance = await getOwnerBalance(ownerId, companyId, tx);
+  if (Math.round(balance * 100) !== 0) {
+    throw new OwnerDeleteRefused(
+      `Cannot delete an owner whose Owner Ledger balance is ${formatMoney(balance, await companyCurrency(companyId, tx))}. Pay it out or settle it first.`,
+      { balance },
+    );
+  }
+  await tx.user.update({ where: { id: ownerId }, data: { isDeleted: true } });
 }

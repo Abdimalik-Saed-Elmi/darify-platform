@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { strictMoneyAround } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 const accountDetailsSchema = z.object({
   name: z.string().min(1),
@@ -255,16 +256,20 @@ export const paymentCreateSchema = z.object({
   tenantId: z.string().min(1),
   unitId: z.string().optional(),
   leaseId: z.string().optional(),
-  amount: z.coerce.number().positive(),
+  /**
+   * Money paid: more than zero and in cents. An amount with more than two decimals is refused 400 (strictMoneyAround,
+   * the shared money rule), never rounded: 499.995 would otherwise settle a balance of 500.00.
+   */
+  amount: strictMoneyAround(z.coerce.number().positive()),
   billedAmount: z.coerce.number().optional(),
-  /** User-selected rent portion (optional; defaults applied by recorder). */
-  allocatedRent: z.coerce.number().min(0).optional(),
+  /** User-selected rent portion (optional; defaults applied by recorder). In cents, as the amount is. */
+  allocatedRent: strictMoneyAround(z.coerce.number().min(0).optional()),
   /** User-selected security deposit portion (optional). */
-  allocatedDeposit: z.coerce.number().min(0).optional(),
+  allocatedDeposit: strictMoneyAround(z.coerce.number().min(0).optional()),
   /** User-selected Utility Charge portions (optional). */
-  allocatedWater: z.coerce.number().min(0).optional(),
-  allocatedElectricity: z.coerce.number().min(0).optional(),
-  allocatedWaste: z.coerce.number().min(0).optional(),
+  allocatedWater: strictMoneyAround(z.coerce.number().min(0).optional()),
+  allocatedElectricity: strictMoneyAround(z.coerce.number().min(0).optional()),
+  allocatedWaste: strictMoneyAround(z.coerce.number().min(0).optional()),
   paymentMethodId: z.string().min(1),
   accountId: z.string().min(1),
   discountType: z.enum(["NONE", "FIXED", "PERCENTAGE"]).default("NONE"),
@@ -311,7 +316,8 @@ export const paymentListQuerySchema = z.object({
 });
 
 export const paymentRefundWaafiSchema = z.object({
-  amount: z.coerce.number().positive().optional(),
+  /** In cents, as a Payment's amount is (strictMoneyAround). */
+  amount: strictMoneyAround(z.coerce.number().positive().optional()),
 });
 
 export const bankDepositCreateSchema = z.object({

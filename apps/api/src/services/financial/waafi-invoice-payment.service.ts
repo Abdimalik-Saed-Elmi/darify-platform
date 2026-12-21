@@ -1783,6 +1783,13 @@ export async function initiateInvoiceWaafiPayment(input: {
 }> {
   const { companyId, invoiceId, tenantId, phone, initiatedByUserId } = input;
 
+  // A typed amount is in cents, or refused before anything is read or written: the routes' schema refuses it 400
+  // first (strictMoneyAround); this is the service's own check, for a caller that passes no route. Never rounded:
+  // 499.995 would otherwise be asked as 499.99 against a balance it claims to settle.
+  if (input.amount != null && !(Number.isFinite(input.amount) && toCents(input.amount) / 100 === input.amount)) {
+    throw new WaafiPayInvoiceError("The amount must be a number with at most two decimals", "INVALID_AMOUNT", 400);
+  }
+
   const configured = await isWaafiPayConfigured(companyId);
   if (!configured) {
     throw new WaafiPayInvoiceError(
@@ -1819,7 +1826,8 @@ export async function initiateInvoiceWaafiPayment(input: {
     );
   }
 
-  if (invoice.balance <= 0) {
+  // In cents: a balance stored with a float tail (1e-13) owes nothing.
+  if (toCents(invoice.balance) <= 0) {
     throw new WaafiPayInvoiceError("Invoice has no outstanding balance", "NO_BALANCE");
   }
 
@@ -1852,7 +1860,7 @@ export async function initiateInvoiceWaafiPayment(input: {
       throw new WaafiPayInvoiceError("Invoice not found", "INVOICE_NOT_FOUND", 404);
     }
 
-    if (current.balance <= 0) {
+    if (toCents(current.balance) <= 0) {
       throw new WaafiPayInvoiceError("Invoice has no outstanding balance", "NO_BALANCE");
     }
 
