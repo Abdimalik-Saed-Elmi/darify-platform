@@ -16,6 +16,7 @@ import {
 } from "./_components/auth-ui";
 import { cn } from "@/lib/utils";
 import { safeCallbackUrl } from "@/lib/safe-callback-url";
+import { AppCodeStep, AppEnrolmentStep } from "./_components/AppStepPanel";
 
 function SignInPageContent() {
   const router = useRouter();
@@ -42,6 +43,13 @@ function SignInPageContent() {
   const [resendCooldown, setResendCooldown] = useState<number>(0);
   const [otpChannel, setOtpChannel] = useState<"email" | "whatsapp">("email");
   const [otpDestination, setOtpDestination] = useState<string>("");
+  // The authenticator app: its code is asked for, or (an administrator with none) it is set up first.
+  const [appStep, setAppStep] = useState<{ kind: "code" } | { kind: "enrol"; token: string } | null>(null);
+  const goOn = () => {
+    const redirectUrl = safeCallbackUrl(searchParams.get("callbackUrl"), "/dashboard/global");
+    router.prefetch(redirectUrl);
+    window.location.href = redirectUrl;
+  };
 
   // Prefetch dashboard routes early to start compilation
   useEffect(() => {
@@ -376,6 +384,23 @@ function SignInPageContent() {
         // When error is "Configuration" or "CredentialsSignin", the real error is in the cause
         const resultAny = result as any;
         const resultString = JSON.stringify(result);
+
+        // The authenticator app's steps come as the result's code (see AuthOptions.ts).
+        const appCode = typeof result.code === "string" ? result.code : "";
+        if (appCode === "app-code-required") {
+          setError(null);
+          setAppStep({ kind: "code" });
+          return;
+        }
+        if (appCode.startsWith("app-enrolment:")) {
+          setError(null);
+          setAppStep({ kind: "enrol", token: appCode.slice("app-enrolment:".length) });
+          return;
+        }
+        if (appCode === "app-unavailable") {
+          setError("Sign-in with an authenticator app is not available on this server yet. Ask the person who runs it.");
+          return;
+        }
         
         // PRIORITY 0: Check for OTP_REQUIRED FIRST (before any other detection)
         // This is the most common success case - credentials verified, OTP sent
@@ -622,6 +647,27 @@ function SignInPageContent() {
       : otpRequired
         ? "Verify code"
         : "Sign in";
+
+  if (appStep) {
+    const back = () => {
+      setAppStep(null);
+      setPassword("");
+    };
+    return (
+      <AuthShell>
+        <AuthCard
+          title={appStep.kind === "code" ? "Enter the code from your app" : "Set up your authenticator app"}
+          subtitle={appStep.kind === "code" ? `Signing in as ${email}.` : `Signing in as ${email}. This is asked once.`}
+        >
+          {appStep.kind === "code" ? (
+            <AppCodeStep email={email} password={password} onSignedIn={goOn} onBack={back} />
+          ) : (
+            <AppEnrolmentStep enrolmentToken={appStep.token} onSignedIn={goOn} onBack={back} />
+          )}
+        </AuthCard>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell>

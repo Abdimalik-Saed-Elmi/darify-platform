@@ -16,6 +16,7 @@ import {
     Shield,
     Hash,
     LockOpen,
+    Smartphone,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -172,6 +173,17 @@ export default function UserDetailsPage() {
         onError: (e: Error) => toast.error(e.message),
     });
 
+    // A lost phone: the login's authenticator app is reset and every session of it ends; a new one is set up at the next sign-in.
+    const resetApp = useMutation({
+        mutationFn: async () => {
+            const response = await apiFetch<{ hadApp: boolean }>(`/api/v1/global/user/reset-app/${userId}`, { method: "POST" });
+            if (!response.success) throw new Error(response.error || "Failed to reset the authenticator app");
+            return response.data;
+        },
+        onSuccess: (data) => toast.success(data?.hadApp ? "Authenticator app reset; the login is signed out everywhere" : "No authenticator app to reset; the login is signed out everywhere"),
+        onError: (e: Error) => toast.error(e.message),
+    });
+
     const { data: user, isLoading, error } = useQuery({
         queryKey: ["user", userId],
         queryFn: async () => {
@@ -255,6 +267,19 @@ export default function UserDetailsPage() {
                             <LockOpen className="h-4 w-4 mr-2" />
                             Unlock sign-in
                         </Button>
+                        {user.role === "GLOBAL_ADMIN" && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={resetApp.isPending}
+                                onClick={() => {
+                                    if (window.confirm("Reset this login's authenticator app? It is signed out everywhere, and a new app is set up at the next sign-in.")) resetApp.mutate();
+                                }}
+                            >
+                                <Smartphone className="h-4 w-4 mr-2" />
+                                Reset authenticator app
+                            </Button>
+                        )}
                         <Button variant="outline" size="sm" asChild className="shrink-0">
                             <Link href={`/dashboard/global/user/edit/${user.id}`}>
                                 <Pencil className="h-4 w-4 mr-2" />

@@ -3,6 +3,7 @@
 import { useSession } from "next-auth/react";
 import { KeyRound } from "lucide-react";
 import { PasswordResetOtpPanel } from "@/app/dashboard/_components/settings/PasswordResetOtpPanel";
+import { AuthenticatorAppPanel } from "@/app/dashboard/_components/settings/AuthenticatorAppPanel";
 
 export default function BuildingManagerSettingsPage() {
   const { data: session } = useSession();
@@ -40,6 +41,7 @@ export default function BuildingManagerSettingsPage() {
             />
           </div>
         </section>
+        <AuthenticatorAppPanel />
       </div>
     </main>
   );
