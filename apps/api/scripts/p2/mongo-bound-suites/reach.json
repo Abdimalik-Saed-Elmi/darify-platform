@@ -39,11 +39,11 @@
     }
   },
   "totals": {
-    "entries": 122,
-    "vitest": 64,
+    "entries": 123,
+    "vitest": 65,
     "harness": 54,
     "outsideApi": 4,
-    "direct": 15,
+    "direct": 16,
     "mount": 80,
     "http": 26,
     "path": 1,
@@ -51,7 +51,7 @@
     "mountNamingNoModuleRoute": 29,
     "walksRoutes": 48,
     "mountNamingNoneAndWalkingNone": 11,
-    "namingOnlySegments": 21,
+    "namingOnlySegments": 22,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
@@ -3452,6 +3452,22 @@
         "/api/v1/admin/buildings"
       ],
       "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/controller/manager/manager-owner-money.test.ts",
+      "kind": "vitest",
+      "reach": "direct",
+      "chain": [
+        "-import-> src/controller/admin/unit/OwnershipController.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
       "walksRoutes": false,
       "ownLanes": [],
       "ownLanesFrom": "none",

@@ -42,10 +42,11 @@ export type AutoGenerateInvoicesResult = {
  * exists. Rent comes from the live lease, after its discount (leaseRentForPeriod).
  * Waiting Utility Charges are added for the previous month by default
  * (`utilitiesPeriod: "SAME_AS_RENT"` also adds the rent period's charges).
+ * `buildingIds` (a manager's request) keeps to the leases of those Buildings; without it, the whole Company.
  */
 export async function autoGenerateInvoicesForCompany(
   companyId: string,
-  opts: { utilitiesPeriod?: UtilitiesPeriodMode } = {},
+  opts: { utilitiesPeriod?: UtilitiesPeriodMode; buildingIds?: string[] } = {},
 ): Promise<AutoGenerateInvoicesResult> {
   const utilitiesPeriod = opts.utilitiesPeriod ?? 'PREVIOUS_MONTH';
   const company = await prisma.company.findFirst({
@@ -73,6 +74,7 @@ export async function autoGenerateInvoicesForCompany(
       status: LeaseStatus.ACTIVE,
       startDate: { lte: nowLocal },
       OR: [nullOrUnset('endDate', 'Lease'), { endDate: { gte: nowLocal } }],
+      ...(opts.buildingIds ? { unit: { buildingId: { in: opts.buildingIds } } } : {}),
     },
     include: {
       unit: { include: { building: { select: { id: true } } } },

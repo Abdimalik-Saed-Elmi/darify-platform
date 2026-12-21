@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { InvoiceStatus } from "@prisma/client";
+import { tenantMoneyInBuildings } from "@/utils/manager-scope";
 import type { DateRange } from "./types";
 import { assembleStatement, sortStatementEntries } from "@/utils/statement-lines";
 
@@ -21,16 +22,22 @@ export type TenantStatementResult = {
   rows: TenantStatementRow[];
 };
 
+/** `managedBuildingIds` (a manager's request) keeps every row and every balance to those Buildings. */
 export async function getTenantStatementReport(
   companyId: string,
   tenantId: string,
   range: DateRange,
+  managedBuildingIds?: string[],
 ): Promise<TenantStatementResult | null> {
   const tenant = await prisma.tenant.findFirst({
     where: { id: tenantId, companyId, isDeleted: false },
     select: { id: true, displayName: true },
   });
   if (!tenant) return null;
+
+  const managed = managedBuildingIds && (await tenantMoneyInBuildings(companyId, tenantId, managedBuildingIds));
+  const invoiceFilter = managed ? { id: { in: managed.invoiceIds } } : {};
+  const paymentFilter = managed ? { id: { in: managed.paymentIds } } : {};
 
   const [priorInvoices, priorPayments, periodInvoices, periodPayments] =
     await Promise.all([
@@ -41,6 +48,7 @@ export async function getTenantStatementReport(
           isDeleted: false,
           status: { not: InvoiceStatus.CANCELLED },
           invoiceDate: { lt: range.from },
+          ...invoiceFilter,
         },
         select: { totalAmount: true },
       }),
@@ -50,6 +58,7 @@ export async function getTenantStatementReport(
           tenantId,
           isDeleted: false,
           paidAt: { lt: range.from },
+          ...paymentFilter,
         },
         select: { amount: true },
       }),
@@ -60,6 +69,7 @@ export async function getTenantStatementReport(
           isDeleted: false,
           status: { not: InvoiceStatus.CANCELLED },
           invoiceDate: { gte: range.from, lte: range.to },
+          ...invoiceFilter,
         },
         select: {
           id: true,
@@ -76,6 +86,7 @@ export async function getTenantStatementReport(
           tenantId,
           isDeleted: false,
           paidAt: { gte: range.from, lte: range.to },
+          ...paymentFilter,
         },
         select: {
           id: true,

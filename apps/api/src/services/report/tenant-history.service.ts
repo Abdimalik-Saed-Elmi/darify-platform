@@ -1,6 +1,7 @@
 import { InvoiceStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { unitPlaceNamer } from "@/utils/unit-place";
+import { tenantMoneyInBuildings } from "@/utils/manager-scope";
 import type { DateRange } from "./types";
 
 export type TenantHistoryResult = {
@@ -33,11 +34,13 @@ export type TenantHistoryResult = {
   }>;
 };
 
+/** `managedBuildingIds` (a manager's request) keeps every row and every total to those Buildings. */
 export async function getTenantHistoryReport(
   companyId: string,
   tenantId: string,
   range: DateRange,
   buildingId?: string,
+  managedBuildingIds?: string[],
 ): Promise<TenantHistoryResult | null> {
   const tenant = await prisma.tenant.findFirst({
     where: { id: tenantId, companyId, isDeleted: false },
@@ -50,9 +53,13 @@ export async function getTenantHistoryReport(
   });
   if (!tenant) return null;
 
-  const buildingFilter = buildingId
-    ? { unit: { buildingId } }
-    : {};
+  const managed = managedBuildingIds && (await tenantMoneyInBuildings(companyId, tenantId, managedBuildingIds));
+  const buildingFilter = managedBuildingIds
+    ? { unit: { buildingId: { in: managedBuildingIds } } }
+    : buildingId
+      ? { unit: { buildingId } }
+      : {};
+  const paymentFilter = managed ? { id: { in: managed.paymentIds } } : buildingId ? { unit: { buildingId } } : {};
 
   const [invoices, payments, leases, balanceAgg] = await Promise.all([
     prisma.invoice.aggregate({
@@ -62,7 +69,7 @@ export async function getTenantHistoryReport(
         isDeleted: false,
         status: { not: InvoiceStatus.CANCELLED },
         invoiceDate: { gte: range.from, lte: range.to },
-        ...(buildingId ? { buildingId } : {}),
+        ...(managed ? { id: { in: managed.invoiceIds } } : buildingId ? { buildingId } : {}),
       },
       _sum: { totalAmount: true },
     }),
@@ -72,7 +79,7 @@ export async function getTenantHistoryReport(
         tenantId,
         isDeleted: false,
         paidAt: { gte: range.from, lte: range.to },
-        ...(buildingId ? { unit: { buildingId } } : {}),
+        ...paymentFilter,
       },
       _sum: { amount: true },
     }),
@@ -101,6 +108,7 @@ export async function getTenantHistoryReport(
         isDeleted: false,
         status: { notIn: [InvoiceStatus.CANCELLED, InvoiceStatus.PAID] },
         balance: { gt: 0 },
+        ...(managed ? { id: { in: managed.invoiceIds } } : {}),
       },
       _sum: { balance: true },
     }),
@@ -112,7 +120,7 @@ export async function getTenantHistoryReport(
       tenantId,
       isDeleted: false,
       paidAt: { gte: range.from, lte: range.to },
-      ...(buildingId ? { unit: { buildingId } } : {}),
+      ...paymentFilter,
     },
     include: { paymentMethod: { select: { name: true } } },
     orderBy: { createdAt: "desc" },

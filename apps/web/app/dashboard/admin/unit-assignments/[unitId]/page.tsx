@@ -592,9 +592,12 @@ export default function UnitAssignmentDetailPage() {
                       <th className="px-3 py-2.5 font-medium text-right">
                         Amount
                       </th>
-                      <th className="px-3 py-2.5 font-medium text-right">
-                        Balance
-                      </th>
+                      {/* A manager's rows carry no running balance: no column then, rather than a false zero. */}
+                      {data.ledgerTransactions.some((tx) => tx.runningBalance !== undefined) && (
+                        <th className="px-3 py-2.5 font-medium text-right">
+                          Balance
+                        </th>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
@@ -626,9 +629,11 @@ export default function UnitAssignmentDetailPage() {
                             {credit ? "+" : "−"}
                             {formatMoney(tx.amount)}
                           </td>
-                          <td className="px-3 py-2.5 text-right tabular-nums text-slate-700">
-                            {formatMoney(tx.runningBalance)}
-                          </td>
+                          {tx.runningBalance !== undefined && (
+                            <td className="px-3 py-2.5 text-right tabular-nums text-slate-700">
+                              {formatMoney(tx.runningBalance)}
+                            </td>
+                          )}
                         </tr>
                       );
                     })}

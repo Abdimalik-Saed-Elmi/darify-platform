@@ -664,6 +664,10 @@
       "reason": "SECURITY #26 (PR #123) unit tests of manager tenant scope. Drives tenant-document, payment-context, POS, company-user and report handlers directly on a FakePrisma; it imports Manager.Routes.ts only to find the four POS route-guard layers that router registers.",
       "whyNotACall": "No buildings/core module route is called: the only routes it touches are the four /pos guard layers (requireManagerTenantVisible), which are shop code, not the buildings/core surface; deleting a buildings/core Express route leaves every assertion here intact."
     },
+    "src/controller/manager/manager-owner-money.test.ts": {
+      "decision": "move",
+      "reason": "Unit tests (FakePrisma) of the manager rule for Owners: among them a manager may not link an Owner of another Building to a Unit, driven through createOwnershipForUnit (POST /units/:unitId/ownerships), which the NestJS ownership-writes module wraps unchanged. WHICH Owner a manager may link is a unit-level invariant the comparator does not express. Re-pointed at the NestJS handler in the PR that deletes createOwnershipForUnit."
+    },
     "src/controller/manager/manager-pos-reads-scope.i150.test.ts": {
       "decision": "stays",
       "reason": "SECURITY #150 item 3 unit tests of the manager scope of the POS reads. Drives listPosSales, getPosSaleById and listPosLedgers directly on a FakePrisma; it imports Manager.Routes.ts only to find the GET /pos/ledger route-guard layer (requireManagerVisibleTenantIds) that router registers.",

@@ -398,7 +398,7 @@ const m2CoreManager: Lane = {
           route: "/api/v1/manager/owners/:ownerId/ledger",
           name: `manager ${who}: ledger of owner ${String(o.email)}`,
           template: `/api/v1/manager/owners/{User:${oid}}/ledger`,
-          reason: "MONEY ON A READ ROUTE: OwnerLedgerTransaction.amount and .runningBalance are ruled MONEY and are compared exactly, with no epsilon.",
+          reason: "MONEY ON A READ ROUTE: OwnerLedgerTransaction.amount is ruled MONEY and is compared exactly, with no epsilon. A manager is shown the entries of his buildings, without runningBalance, for an owner with a unit in one of them; any other owner is 403 on both sides.",
           as,
         });
       }
