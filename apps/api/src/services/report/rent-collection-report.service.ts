@@ -16,6 +16,7 @@ import {
   resolveFinancialPaymentBillingMonth,
 } from "./billing-month-attribution";
 import { scopedFinancialPaymentWhere } from "./collected-income.service";
+import { toCents } from "@/services/books/journal-rules";
 
 export type RentCollectionRow = {
   id: string;
@@ -319,7 +320,7 @@ function collectionRowStatus(
   unpaidAmount: number,
 ): string {
   if (dbStatus === InvoiceStatus.CANCELLED) return "CANCELLED";
-  if (unpaidAmount <= 0 || dbStatus === InvoiceStatus.PAID) return "PAID";
+  if (toCents(unpaidAmount) <= 0 || dbStatus === InvoiceStatus.PAID) return "PAID";
   if (paidAmount > 0 || dbStatus === InvoiceStatus.PARTIALLY_PAID) {
     return "PARTIALLY_PAID";
   }

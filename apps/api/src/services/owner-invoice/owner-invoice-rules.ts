@@ -6,6 +6,8 @@
  * of its first and last day; day comparisons use the UTC `YYYY-MM-DD` key.
  */
 
+import { toCents } from "@/services/books/journal-rules";
+
 export type OwnerInvoiceStatus =
   | "PENDING"
   | "PARTIALLY_PAID"
@@ -233,7 +235,8 @@ export function computeOwnerInvoiceStatus(input: {
   now?: Date;
 }): OwnerInvoiceStatus {
   if (input.cancelled) return "CANCELLED";
-  if (input.paidAmount >= input.totalAmount - 0.001) return "PAID";
+  // In cents, as computeInvoiceStatus is: paid to the cent is PAID, and a stored float tail decides nothing.
+  if (toCents(input.paidAmount) >= toCents(input.totalAmount)) return "PAID";
   if (input.paidAmount > 0) return "PARTIALLY_PAID";
   const today = dayKey(input.now ?? new Date());
   return dayKey(input.dueDate) < today ? "OVERDUE" : "PENDING";
@@ -245,7 +248,7 @@ export function isOwnerInvoicePastDue(
   now: Date = new Date(),
 ): boolean {
   if (invoice.status === "CANCELLED" || invoice.status === "PAID") return false;
-  return invoice.balance > 0 && dayKey(invoice.dueDate) < dayKey(now);
+  return toCents(invoice.balance) > 0 && dayKey(invoice.dueDate) < dayKey(now);
 }
 
 export function recomputeTotals(input: {

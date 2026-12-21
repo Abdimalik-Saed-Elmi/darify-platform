@@ -1,11 +1,13 @@
 import { z } from "zod";
+import { strictMoneyAround } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 export const waafiPayInvoiceSchema = z.object({
   phone: z
     .string()
     .min(7, "Phone number is required")
     .max(20, "Phone number is too long"),
-  amount: z.coerce.number().positive().optional(),
+  /** A part payment the payer typed: in cents, or refused 400 (strictMoneyAround). Omitted = the whole balance. */
+  amount: strictMoneyAround(z.coerce.number().positive().optional()),
 });
 
 /**

@@ -18,6 +18,7 @@ import {
 } from "@/services/financial/waafi-invoice-payment.service";
 import { getUserFriendlyWaafiMessage } from "@/services/waafipay.service";
 import { invoiceCollectionRefusedAfterHandover } from "@/services/financial/rent-postings.service"; // brief 11 S11 (R7-B1-1(c))
+import { toCents } from "@/services/books/journal-rules";
 
 async function tenantProfileForUser(userId: string, companyId: string | undefined) {
   if (!companyId) return null;
@@ -70,7 +71,7 @@ const invoiceSelect = {
  */
 type TenantInvoiceRow = { balance: number; unit: { id: string } | null; periodStartDate: Date | null; invoiceNumber: string | null; rentAmount: number | null };
 async function hiddenFromTenant(companyId: string, inv: TenantInvoiceRow): Promise<boolean> {
-  if (!(inv.balance > 0)) return false;
+  if (toCents(inv.balance) <= 0) return false; // settled to the cent: history, shown (a stored float tail is nothing owed)
   return invoiceCollectionRefusedAfterHandover(prisma, companyId, {
     unitId: inv.unit?.id ?? null,
     periodStartDate: inv.periodStartDate,
