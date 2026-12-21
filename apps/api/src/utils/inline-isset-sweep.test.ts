@@ -15,14 +15,16 @@ import { describe, expect, it } from "vitest";
  * utilityBillPeriodWhere, which made GET /api/v1/utility/dashboard answer 500 on PostgreSQL for a
  * real UTILITY_ADMIN with periodMode=month - so the count was 6. P2-12 (#110) PORTED ANOTHER -
  * areas/sales/inventory-item.service.ts activeInventoryItem, which made POST
- * /api/v1/admin/sales/buildings/:buildingId/attachment/end answer 500 on PostgreSQL - so the count is 5.
+ * /api/v1/admin/sales/buildings/:buildingId/attachment/end answer 500 on PostgreSQL. The invitation's
+ * "not accepted yet" (areas/platform/onboarding/user-invitation.service.ts) reads through nullOrUnset, so the
+ * count is 4.
  * HOW TO CHANGE IT LEGITIMATELY:
  *   - you PORTED a site through nullOrUnsetArms (its column measured, its row in ABSENT_BECAME_ON_POSTGRES
  *     and NULL_COLUMNS, the call-site pin in mongo-filters.test.ts extended): lower it by one;
  *   - you ADDED an inline isSet: don't. Go through utils/mongo-filters.ts with the model named. Raising
  *     this number lets a new 500-on-PostgreSQL site in, and needs a written reason in the PR.
  */
-const EXPECTED_SITES = 5;
+const EXPECTED_SITES = 4;
 
 describe("inline isSet sites outside utils/mongo-filters.ts", () => {
   it(`exactly ${EXPECTED_SITES}, found identically by all three search shapes`, () => {

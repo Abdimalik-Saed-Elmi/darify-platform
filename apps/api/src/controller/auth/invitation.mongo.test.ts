@@ -33,7 +33,6 @@ vi.mock("@/lib/prisma", () => ({
   ),
 }));
 // The accept blacklists the login's tokens; Redis is not part of what this file is proving.
-vi.mock("@/lib/token-blacklist", () => ({ blacklistAllUserTokens: async () => undefined }));
 
 type Res = { status: number; body: any };
 const call = async (

@@ -29,6 +29,7 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { createRequire } from "node:module";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import { changesOf, day, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
@@ -197,6 +198,9 @@ const NOT_FOUND = "User not found";
 const EMAIL_IS_LOGIN = /^This user's e-mail address is their login/;
 const NO_LONGER_VALID = "This invitation link is no longer valid. Ask whoever invited you for a new one.";
 const WRONG_ROLE = "Access denied. Insufficient permissions.";
+/** On the manager mount a staff login (an administrator's or a manager's) is the administrators' only. */
+const STAFF_LOGIN = "Only an admin can add, change or delete a staff login";
+const OWNER_LOGIN = "Only an admin can change or delete an owner's login";
 /** A body with a token of its own, signed by nobody: what `authorization` the sender would have had is replaced. */
 const as = (authorization: string) => () => ({ authorization });
 
@@ -295,20 +299,21 @@ const cases: SaveRouteCase[] = [
     refuses: [
       { why: "no password", body: { ...NEW_USER, password: undefined }, status: 400, error: "Name, email, password, and role are required" },
       { why: "a role that is not one", body: { ...NEW_USER, role: "OWNER" }, status: 400, error: /^Invalid role\. Must be one of: / },
-      { why: "a manager with no Building", body: { ...NEW_USER, assignments: [] }, status: 400, error: "Managers require at least one building id in assignments[]" },
+      { why: "a manager with no Building", body: { ...NEW_USER, assignments: [] }, status: 400, error: "Managers require at least one building id in assignments[]", mounts: ["admin"] },
       { why: "a Tenant login with no Tenant", body: { ...NEW_USER, role: "TENANT", assignments: undefined }, status: 400, error: "Tenant users must be linked to a tenant profile (tenantId)" },
       { why: "an address in use in this Company", body: { ...NEW_OWNER, email: STAFF.email.toUpperCase() }, status: 400, error: "Email already registered" },
       { why: "an address in use in another Company", body: { ...NEW_OWNER, email: D_STAFF.email }, status: 400, error: "Email already registered" },
-      { why: "another Company's Building", body: { ...NEW_USER, assignments: [D_BUILDING] }, status: 404, error: "Building not found" },
+      { why: "another Company's Building", body: { ...NEW_USER, assignments: [D_BUILDING] }, status: 404, error: "Building not found", mounts: ["admin"] },
       { why: "another Company's Tenant", body: { ...NEW_USER, role: "TENANT", assignments: undefined, tenantId: TENANT.foreign }, status: 404, error: "Tenant not found" },
       { why: "a Tenant that has a login already", body: { ...NEW_USER, role: "TENANT", assignments: undefined, tenantId: TENANT.h1 }, status: 400, error: "This tenant is already linked to another user account" },
-      { why: "an admin", body: { ...NEW_USER, role: "ADMIN", assignments: undefined }, status: 400, error: /^Invalid role\. Must be one of: MANAGER, PROPERTY_OWNER, TENANT$/, mounts: ["manager"] },
-      { why: "a Building of another manager", body: { ...NEW_USER, assignments: [BAKARA] }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "an admin", body: { ...NEW_USER, role: "ADMIN", assignments: undefined }, status: 403, error: STAFF_LOGIN, mounts: ["manager"] },
+      { why: "a manager", body: NEW_USER, status: 403, error: STAFF_LOGIN, mounts: ["manager"] },
       { why: "a Tenant of another Building", body: { ...NEW_USER, role: "TENANT", assignments: undefined, tenantId: TENANT.b1 }, status: 403, error: "Tenant is not in your assigned buildings", mounts: ["manager"] },
     ],
   },
   {
     route: "PUT /users/:userId",
+    mounts: ["admin"],
     params: { userId: STAFF.id },
     body: { name: "Mahad Ali", phone: "+252615550133", email: STAFF.email.toUpperCase(), password: NEW_PASSWORD },
     status: 200,
@@ -320,6 +325,8 @@ const cases: SaveRouteCase[] = [
       expect(after).toMatchObject({ id: STAFF.id, name: "Mahad Ali", phone: "+252615550133", email: STAFF.email, role: "MANAGER", is_active: true });
       expect(await bcrypt.compare(NEW_PASSWORD, String(after.password))).toBe(true);
       expect(after.password).not.toBe(before.password);
+      // A new password ends every session the login had.
+      expect(after.session_version).toBe(Number(before.session_version) + 1);
       // The row it writes in the audit log names the old row, with the password hidden.
       expect(JSON.stringify(changes.audit_log.added[0])).not.toMatch(/\$2[aby]\$/);
       expect(changes.audit_log.added[0]).toMatchObject({ old_data: { password: "<redacted>" } });
@@ -334,14 +341,37 @@ const cases: SaveRouteCase[] = [
       { why: "another Company's Building", body: { assignments: [D_BUILDING] }, status: 404, error: "Building not found" },
       { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
       { why: "a login of the platform", params: { userId: PLATFORM.id }, status: 404, error: NOT_FOUND },
-      { why: "itself, made inactive", params: { userId: ADMIN.id }, body: { isActive: false }, status: 400, error: "You cannot deactivate yourself or change your own role here", mounts: ["admin"] },
-      { why: "an admin's role, given", body: { role: "ADMIN" }, status: 403, error: "Building managers cannot create or assign Admin roles", mounts: ["manager"] },
-      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
-      { why: "an Owner's login", params: { userId: OWNER_USER.id }, body: { name: "Ilhan Ali" }, status: 403, error: "Only an admin can change or delete an owner's login", mounts: ["manager"] },
+      { why: "itself, made inactive", params: { userId: ADMIN.id }, body: { isActive: false }, status: 400, error: "You cannot deactivate yourself or change your own role here" },
+    ],
+  },
+  {
+    // A manager changes the Tenant and Owner logins of their own Buildings, and no staff login.
+    route: "PUT /users/:userId",
+    mounts: ["manager"],
+    params: { userId: TENANT_USER.id },
+    body: { name: "Amina Ali", phone: "+252615550135", email: TENANT_USER.email.toUpperCase() },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: TENANT_USER.id },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: TENANT_USER.id, name: "Amina Ali", phone: "+252615550135", email: TENANT_USER.email, role: "TENANT", is_active: true });
+    },
+    refuses: [
+      { why: "a fellow manager's login", params: { userId: STAFF.id }, body: { name: "Mahad Ali" }, status: 403, error: STAFF_LOGIN },
+      { why: "a fellow manager's password", params: { userId: STAFF.id }, body: { password: NEW_PASSWORD }, status: 403, error: STAFF_LOGIN },
+      { why: "its own login", params: { userId: MANAGER.id }, body: { name: "Hassan Ali" }, status: 403, error: STAFF_LOGIN },
+      { why: "an admin's role, given", body: { role: "ADMIN" }, status: 403, error: STAFF_LOGIN },
+      { why: "a manager's role, given", body: { role: "MANAGER", assignments: [HODAN] }, status: 403, error: STAFF_LOGIN },
+      { why: "a password for a Tenant", body: { password: NEW_PASSWORD }, status: 403, error: /^A password cannot be set for a tenant here/ },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "an admin", params: { userId: ADMIN_TWO.id }, status: 404, error: NOT_FOUND },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, body: { name: "Ilhan Ali" }, status: 403, error: OWNER_LOGIN },
     ],
   },
   {
     route: "PATCH /users/:userId/status",
+    mounts: ["admin"],
     params: { userId: STAFF.id },
     body: { isActive: false },
     status: 200,
@@ -355,14 +385,32 @@ const cases: SaveRouteCase[] = [
     refuses: [
       { why: "no flag", body: {}, status: 400, error: "Body must include { isActive: boolean }" },
       { why: "a flag that is a word", body: { isActive: "false" }, status: 400, error: "Body must include { isActive: boolean }" },
-      { why: "itself", params: { userId: ADMIN.id }, status: 400, error: "You cannot deactivate your own account", mounts: ["admin"] },
+      { why: "itself", params: { userId: ADMIN.id }, status: 400, error: "You cannot deactivate your own account" },
       { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
-      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
-      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: "Only an admin can change or delete an owner's login", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "PATCH /users/:userId/status",
+    mounts: ["manager"],
+    params: { userId: TENANT_USER.id },
+    body: { isActive: false },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: TENANT_USER.id, old_data: { isActive: true }, new_data: { isActive: false } },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: TENANT_USER.id, is_active: false, is_deleted: false });
+    },
+    refuses: [
+      { why: "a fellow manager's login", params: { userId: STAFF.id }, status: 403, error: STAFF_LOGIN },
+      { why: "a flag that is a word", body: { isActive: "false" }, status: 400, error: "Body must include { isActive: boolean }" },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: OWNER_LOGIN },
     ],
   },
   {
     route: "PATCH /users/:userId/two-factor",
+    mounts: ["admin"],
     params: { userId: STAFF.id },
     body: { enabled: true },
     status: 200,
@@ -377,12 +425,30 @@ const cases: SaveRouteCase[] = [
       { why: "no flag", body: {}, status: 400, error: "Body must include { enabled: boolean }" },
       { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
       { why: "a login of the platform", params: { userId: PLATFORM.id }, status: 404, error: NOT_FOUND },
-      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
-      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: "Only an admin can change or delete an owner's login", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "PATCH /users/:userId/two-factor",
+    mounts: ["manager"],
+    params: { userId: TENANT_USER.id },
+    body: { enabled: true },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: TENANT_USER.id, old_data: { twoFactorEnabled: false }, new_data: { twoFactorEnabled: true } },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: TENANT_USER.id, two_factor_enabled: true });
+    },
+    refuses: [
+      { why: "a fellow manager's login", params: { userId: STAFF.id }, status: 403, error: STAFF_LOGIN },
+      { why: "its own login", params: { userId: MANAGER.id }, body: { enabled: false }, status: 403, error: STAFF_LOGIN },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: OWNER_LOGIN },
     ],
   },
   {
     route: "DELETE /users/:userId",
+    mounts: ["admin"],
     params: { userId: STAFF.id },
     status: 200,
     audit: { action: "DELETE", entity_type: "USER", entity_id: STAFF.id },
@@ -393,12 +459,28 @@ const cases: SaveRouteCase[] = [
       expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, password: "<redacted>" } });
     },
     refuses: [
-      { why: "itself", params: { userId: ADMIN.id }, status: 400, error: "You cannot delete your own account", mounts: ["admin"] },
+      { why: "itself", params: { userId: ADMIN.id }, status: 400, error: "You cannot delete your own account" },
       { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
       { why: "a login of the platform", params: { userId: PLATFORM.id }, status: 404, error: NOT_FOUND },
-      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
-      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: "Only an admin can change or delete an owner's login", mounts: ["manager"] },
-      { why: "another admin", params: { userId: ADMIN_TWO.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "DELETE /users/:userId",
+    mounts: ["manager"],
+    params: { userId: TENANT_USER.id },
+    status: 200,
+    audit: { action: "DELETE", entity_type: "USER", entity_id: TENANT_USER.id },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: TENANT_USER.id, is_deleted: true });
+    },
+    refuses: [
+      { why: "a fellow manager's login", params: { userId: STAFF.id }, status: 403, error: STAFF_LOGIN },
+      { why: "itself", params: { userId: MANAGER.id }, status: 400, error: "You cannot delete your own account" },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: OWNER_LOGIN },
+      { why: "another admin", params: { userId: ADMIN_TWO.id }, status: 404, error: NOT_FOUND },
     ],
   },
   // ------------------------------------------------------------------ users by Building (admin only)
@@ -438,6 +520,7 @@ const cases: SaveRouteCase[] = [
       expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, password: "<redacted>" } });
     },
     refuses: [
+      { why: "a flag that is neither true nor false", body: { isActive: "maybe" }, status: 400, error: "isActive must be true or false" },
       { why: "a Tenant's role", body: { role: "TENANT" }, status: 400, error: "Invalid role. Must be one of: ADMIN, MANAGER, PROPERTY_OWNER" },
       { why: "a login not of the Building", params: { branchId: HODAN, userId: BAKARA_STAFF.id }, status: 404, error: "User not found in this branch" },
       { why: "another Company's login", params: { branchId: HODAN, userId: D_STAFF.id }, status: 404, error: "User not found in this branch" },
@@ -450,10 +533,12 @@ const cases: SaveRouteCase[] = [
     params: { branchId: HODAN, userId: STAFF.id },
     status: 200,
     audit: { action: "DELETE", entity_type: "USER", entity_id: STAFF.id },
-    writes: { user: "~1" },
+    writes: { user: "~1", staff_assignment: "~1" },
     strangers: foreignSays(404, "Branch not found"),
     saved({ changes }) {
       expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, is_deleted: true });
+      // The Buildings it was given end with it.
+      expect(changes.staff_assignment.changed[0].after).toMatchObject({ user_id: STAFF.id, building_id: HODAN, is_active: false, is_deleted: true, ended_at: expect.any(String) });
     },
     refuses: [
       { why: "a login not of the Building", params: { branchId: HODAN, userId: BAKARA_STAFF.id }, status: 404, error: "User not found in this branch" },
@@ -611,7 +696,7 @@ const cases: SaveRouteCase[] = [
     writes: { user: "~1" },
     async saved({ changes, answer }) {
       const [{ after }] = changes.user.changed;
-      expect(after).toMatchObject({ id: PLATFORM_OTHER.id, name: "Bashir Omar", phone: "+252615550134", email: PLATFORM_OTHER.email, role: "GLOBAL_ADMIN" });
+      expect(after).toMatchObject({ id: PLATFORM_OTHER.id, name: "Bashir Omar", phone: "+252615550134", email: PLATFORM_OTHER.email, role: "GLOBAL_ADMIN", company_id: null, session_version: 1 });
       expect(await bcrypt.compare(NEW_PASSWORD, String(after.password))).toBe(true);
       expect(answer.body?.data).not.toHaveProperty("password");
       expect(changes.audit_log.added[0]).toMatchObject({ metadata: { changes: { password: "<redacted>" } } });
@@ -619,6 +704,11 @@ const cases: SaveRouteCase[] = [
     refuses: [
       { why: "a short password", body: { password: "short" }, status: 400, error: /"password":/ },
       { why: "a role that is not one", body: { role: "OWNER" }, status: 400, error: /"role":/ },
+      { why: "another role", body: { role: "ADMIN" }, status: 400, error: "A login's role cannot be changed here" },
+      { why: "a Company's admin made platform staff", params: { id: ADMIN.id }, body: { role: "GLOBAL_ADMIN" }, status: 400, error: "A login's role cannot be changed here" },
+      { why: "a Company", body: { companyId: C }, status: 400, error: "A login cannot be moved to another company" },
+      { why: "a Company's admin moved to another Company", params: { id: ADMIN.id }, body: { companyId: D }, status: 400, error: "A login cannot be moved to another company" },
+      { why: "an address another login holds", body: { email: ADMIN.email.toUpperCase() }, status: 400, error: "Email already registered" },
       { why: "a login nobody has", params: { id: hexId(0xa3ff) }, status: 404, error: NOT_FOUND },
     ],
   },
@@ -628,11 +718,56 @@ const cases: SaveRouteCase[] = [
     params: { id: PLATFORM_OTHER.id },
     status: 200,
     audit: { action: "DELETE", entity_type: "USER", entity_id: PLATFORM_OTHER.id, company_id: null },
-    writes: { user: "-1" },
+    // A soft delete: the row stays, marked deleted and switched off.
+    writes: { user: "~1" },
     saved({ changes }) {
-      expect(changes.user.removed[0]).toMatchObject({ id: PLATFORM_OTHER.id });
+      expect(changes.user.changed[0].after).toMatchObject({ id: PLATFORM_OTHER.id, is_deleted: true, is_active: false });
     },
-    refuses: [{ why: "a login nobody has", params: { id: hexId(0xa3ff) }, status: 404, error: NOT_FOUND }],
+    refuses: [
+      { why: "itself", params: { id: PLATFORM.id }, status: 400, error: "You cannot delete your own account" },
+      { why: "a login nobody has", params: { id: hexId(0xa3ff) }, status: 404, error: NOT_FOUND },
+    ],
+  },
+  // ------------------------------------------------------------------ invitations to set a password
+  {
+    route: "POST /user/invite/:id",
+    mounts: ["global"],
+    params: { id: STAFF.id },
+    status: 200,
+    audit: { action: "INVITE", entity_type: "USER", entity_id: STAFF.id },
+    // The new invitation is made and the open one is closed; the used and the expired are left as they were.
+    writes: { platform_user_invitations: "+1 ~1" },
+    saved({ changes, answer, app }) {
+      expect(changes.platform_user_invitations.added[0]).toMatchObject({ user_id: STAFF.id, company_id: C, email: STAFF.email, accepted_at: null, created_by_id: PLATFORM.id });
+      expect(changes.platform_user_invitations.changed.map((c) => [c.after.id, new Date(String(c.after.expires_at)).toISOString()])).toEqual([[INVITATION.open, NOW.toISOString()]]);
+      expect(answer.body?.data).toMatchObject({ emailSent: true });
+      expect(answer.text).not.toContain(String(changes.platform_user_invitations.added[0].token_hash));
+      expect(app.sent).toEqual([expect.objectContaining({ provider: "resend", to: [STAFF.email] })]);
+    },
+    refuses: [{ why: "a login deleted", params: { id: hexId(0xa3ff) }, status: 404, error: "Login not found" }],
+  },
+  {
+    route: "POST /invitation/:token/accept",
+    mounts: ["auth"],
+    params: { token: TOKEN.open },
+    body: ACCEPT,
+    status: 200,
+    audit: [],
+    writes: { user: "~1", platform_user_invitations: "~1" },
+    async saved({ changes, answer }) {
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toMatchObject({ id: STAFF.id });
+      expect(await bcrypt.compare(NEW_PASSWORD, String(after.password))).toBe(true);
+      // Every session the login had ends with the password it set.
+      expect(after.session_version).toBe(Number(before.session_version) + 1);
+      const [{ after: accepted }] = changes.platform_user_invitations.changed;
+      expect([accepted.id, new Date(String(accepted.accepted_at)).toISOString()]).toEqual([INVITATION.open, NOW.toISOString()]);
+      expect(answer.body?.data).toEqual({ email: STAFF.email });
+    },
+    refuses: [
+      { why: "a link used already", params: { token: TOKEN.used }, status: 410, error: NO_LONGER_VALID },
+      { why: "two passwords that differ", body: { ...ACCEPT, confirmPassword: "Another-pass-3!" }, status: 400, error: "Invalid password" },
+    ],
   },
   {
     route: "POST /alarms/:id/seen",
@@ -835,10 +970,12 @@ const nothingChanged = (changes: Changes) =>
 const withToken = (app: SaveRouteApp, token: string, method: string, to: string, body?: unknown) => app.request(null, method, to, body, as(`Bearer ${token}`));
 const RUNS = 10;
 const statuses = (answers: Answer[]) => answers.map((a) => a.status).sort();
-/** Exactly one of two answers is the winner's status; the other is refused. */
-const oneWins = (answers: Answer[], status: number) => {
+/** Exactly one of two answers is the winner's status; the other is refused with `refused` and says one of `errors`. */
+const oneWins = (answers: Answer[], status: number, refused: number, ...errors: string[]) => {
   expect(answers.filter((a) => a.status === status), "one winner").toHaveLength(1);
-  expect(answers.find((a) => a.status !== status)!.status, "the other is refused").toBeGreaterThanOrEqual(400);
+  const loser = answers.find((a) => a.status !== status)!;
+  expect(loser.status, loser.text).toBe(refused);
+  expect(errors, loser.text).toContain(said(loser));
 };
 
 const also = [
@@ -1002,7 +1139,153 @@ const also = [
       expect(app.sent).toEqual([]);
     },
   },
+  // ---------------------------------------------------------------- sessions, codes and staff logins
+  {
+    title: "a password set ends every session of the login: its tokens are refused, a token signed out before stays refused, and a new sign-in works",
+    async run(app: SaveRouteApp) {
+      let minute = 0;
+      const login = async (password: string, status = 200) => {
+        vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
+        return (await ok(app.request(null, "POST", "/auth/login", { email: PLATFORM_OTHER.email, password }), status)).body?.data?.token as string;
+      };
+      // A token that is let in answers the probe 400 (an empty body); one that is not is refused before it.
+      const probe = (token: string) => withToken(app, token, "POST", "/global/user/setup", {});
+      const REVOKED = "Token has been revoked. Please login again.";
+      try {
+        const [signedOut, live] = [await login(PASSWORD), await login(PASSWORD)];
+        await ok(withToken(app, signedOut, "POST", "/auth/logout"));
+        await ok(probe(live), 400);
+        await ok(app.request(PLATFORM, "PUT", `/global/user/update/${PLATFORM_OTHER.id}`, { password: NEW_PASSWORD }));
+        for (const token of [live, signedOut]) expect(said(await ok(probe(token), 401))).toBe(REVOKED);
+        await login(PASSWORD, 401);
+        const fresh = await login(NEW_PASSWORD);
+        await ok(probe(fresh), 400);
+        expect(said(await ok(withToken(app, live, "POST", "/auth/refresh"), 401))).toBe(REVOKED);
+      } finally {
+        vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
+    title: "a login with a second step whose code cannot be sent: 503, no token, and nothing changes",
+    async run(app: SaveRouteApp) {
+      // The Company's e-mail is taken away: the code has nowhere to go.
+      await app.raw.$executeRawUnsafe(`UPDATE company_settings SET resend_api_key_encrypted = NULL WHERE company_id = '${C}'`);
+      const changes = await changesOfRun(app, async () => {
+        const refused = await ok(app.request(null, "POST", "/auth/login", { email: TWO_FACTOR.email, password: PASSWORD }), 503);
+        expect(refused.body).toEqual({ success: false, error: "The sign-in code could not be sent. Try again later, or contact your administrator.", code: "OTP_DELIVERY_FAILED" });
+        expect(refused.text).not.toMatch(/token/i);
+      });
+      nothingChanged(changes);
+    },
+  },
+  {
+    title: "sign-out keeps only a token this app signed: one signed with another key, or not a token, is not kept",
+    async run(app: SaveRouteApp) {
+      const { tokenBlacklist } = await import("@/lib/token-blacklist");
+      const foreign = jwt.sign({ id: ADMIN.id, email: ADMIN.email, role: "ADMIN" }, "another-key", { expiresIn: "1h" });
+      for (const token of [foreign, "not-a-token", jwt.sign({ id: ADMIN.id }, "another-key", { expiresIn: "-1h" })]) {
+        await ok(withToken(app, token, "POST", "/auth/logout"));
+      }
+      expect(await tokenBlacklist.size()).toBe(0);
+      vi.setSystemTime(new Date(NOW.getTime() + 60_000));
+      try {
+        const own = String((await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD }))).body?.data.token);
+        await ok(withToken(app, own, "POST", "/auth/logout"));
+        expect(await tokenBlacklist.size()).toBe(1);
+      } finally {
+        vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
+    title: "a manager's login made by an admin, and its Buildings changed: one live row per Building, an ended row brought back",
+    async run(app: SaveRouteApp) {
+      const made = await ok(app.request(ADMIN, "POST", "/admin/users", NEW_USER), 201);
+      const id = String(made.body?.data.id);
+      const assignments = () => app.raw.$queryRawUnsafe<Array<{ id: string; building_id: string; is_active: boolean; is_deleted: boolean }>>(`SELECT id, building_id, is_active, is_deleted FROM staff_assignment WHERE user_id = '${id}' ORDER BY building_id`);
+      const first = await assignments();
+      expect(first).toEqual([expect.objectContaining({ building_id: HODAN, is_active: true, is_deleted: false })]);
+      await ok(app.request(ADMIN, "PUT", `/admin/users/${id}`, { assignments: [BAKARA] }));
+      expect((await assignments()).map((a) => [a.building_id, a.is_active])).toEqual([[HODAN, false], [BAKARA, true]].sort());
+      await ok(app.request(ADMIN, "PUT", `/admin/users/${id}`, { assignments: [HODAN, BAKARA] }));
+      const after = await assignments();
+      // HODAN's ended row is the one brought back: no second row for the same Building.
+      expect(after).toHaveLength(2);
+      expect(after.find((a) => a.building_id === HODAN)).toMatchObject({ id: first[0].id, is_active: true, is_deleted: false });
+      expect(after.every((a) => a.is_active && !a.is_deleted)).toBe(true);
+    },
+  },
+  {
+    title: "a Tenant's login made by an admin for a Tenant with none: 201, and the Tenant names it",
+    async run(app: SaveRouteApp) {
+      const made = await ok(app.request(ADMIN, "POST", "/admin/users", { name: "Nimco Ali", email: "nimco@example.test", password: "a-long-password", role: "TENANT", tenantId: TENANT.h2 }), 201);
+      const [tenant] = await app.raw.$queryRawUnsafe<Array<{ user_id: string }>>(`SELECT user_id FROM tenant WHERE id = '${TENANT.h2}'`);
+      expect(tenant.user_id).toBe(made.body?.data.id);
+    },
+  },
+  {
+    title: "a login by Building switched off with the word \"false\" (a form's value): it is switched off",
+    async run(app: SaveRouteApp) {
+      await ok(app.request(ADMIN, "PUT", `/admin/branches/${HODAN}/users/${STAFF.id}`, { isActive: "false" }));
+      const [row] = await app.raw.$queryRawUnsafe<Array<{ is_active: boolean }>>(`SELECT is_active FROM "user" WHERE id = '${STAFF.id}'`);
+      expect(row.is_active).toBe(false);
+    },
+  },
   // ---------------------------------------------------------------- two at once, ten times each
+  {
+    title: `one sign-in code entered twice at once, ${RUNS} runs: one sign-in; the other is refused 401`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const answers = await Promise.all([0, 1].map(() => app.request(null, "POST", "/auth/verify-otp", { email: TWO_FACTOR.email, otp: otp.code })));
+        oneWins(answers, 200, 401, "OTP not found or already used");
+        expect(answers.filter((a) => typeof a.body?.data?.token === "string")).toHaveLength(1);
+      }
+    },
+  },
+  {
+    title: `one token refreshed twice at once, ${RUNS} runs: one new token; the other is refused 401`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        vi.setSystemTime(new Date(NOW.getTime() + (run + 1) * 60_000));
+        try {
+          const token = String((await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD }))).body?.data.token);
+          vi.setSystemTime(new Date(NOW.getTime() + (run + 1) * 60_000 + 1_000));
+          const answers = await Promise.all([0, 1].map(() => withToken(app, token, "POST", "/auth/refresh")));
+          oneWins(answers, 200, 401, "Token has been revoked. Please login again.");
+        } finally {
+          vi.setSystemTime(NOW);
+        }
+      }
+    },
+  },
+  {
+    title: `two platform administrators deleting each other at once, ${RUNS} runs: one is deleted; the other is refused 409, and one is left`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        // Both pass sign-in and wait at the lock the delete takes; then one goes, and the other counts what is left.
+        const waiting = `SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`;
+        let answers: Array<Promise<Answer>> = [];
+        let waited = 0;
+        await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+          await tx.$executeRawUnsafe(`SELECT pg_advisory_xact_lock(hashtext('sukaan:platform-admins'))`);
+          answers = [[PLATFORM, PLATFORM_OTHER], [PLATFORM_OTHER, PLATFORM]].map(([who, whom]) => app.request(who, "DELETE", `/global/user/delete/${whom.id}`));
+          for (let i = 0; i < 400 && waited < 2; i++) {
+            await new Promise((r) => setTimeout(r, 10));
+            [{ n: waited }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+          }
+        }, { timeout: 30_000 });
+        expect(waited).toBe(2);
+        const done = await Promise.all(answers);
+        oneWins(done, 200, 409, "This is the last platform administrator, so it cannot be deleted");
+        const [left] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM "user" WHERE role = 'GLOBAL_ADMIN' AND NOT is_deleted`);
+        expect(left.n).toBe(1);
+      }
+    },
+  },
   {
     title: `one address, two new users at once (admin mount), ${RUNS} runs: one login is made; one request wins`,
     async run(app: SaveRouteApp) {
@@ -1011,7 +1294,7 @@ const also = [
         const changes = await changesOfRun(app, async () => {
           const race = await app.atOnce("user", [0, 1].map(() => () => app.request(ADMIN, "POST", "/admin/users", NEW_OWNER)));
           expect(race.waited).toBe(2);
-          oneWins(race.answers, 201);
+          oneWins(race.answers, 201, 400, "Email already registered");
         });
         expect(changes.user.added).toHaveLength(1);
       }
@@ -1028,7 +1311,8 @@ const also = [
             () => app.request(PLATFORM, "POST", "/global/user/setup", { ...NEW_PLATFORM_USER, email: NEW_BRANCH_USER.email }),
           ]);
           expect(race.waited).toBe(2);
-          oneWins(race.answers, 201);
+          // Whichever loses answers as it would a moment later: the address is registered.
+          oneWins(race.answers, 201, 400, "Email already registered", "User with this email already exists");
         });
         expect(changes.user.added).toHaveLength(1);
       }
@@ -1051,28 +1335,31 @@ const also = [
     },
   },
   {
-    title: `a Module granted to one login twice at once, ${RUNS} runs: one row of access; one request wins`,
+    title: `a Module granted to one login twice at once, ${RUNS} runs: one row of access; both answer 200`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const race = await app.atOnce("platform_user_module_access", [0, 1].map(() => () => app.request(ADMIN, "PUT", `/admin/module-access/users/${STAFF.id}/assoc`, { granted: true, reason: "Runs the association" })));
         expect(race.waited).toBe(2);
-        oneWins(race.answers, 200);
-        const rows = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM platform_user_module_access WHERE user_id = '${STAFF.id}'`);
-        expect(rows[0].n).toBe(1);
+        // The second is a change of the row the first made, as if it had come a moment later.
+        expect(statuses(race.answers)).toEqual([200, 200]);
+        const rows = await app.raw.$queryRawUnsafe<Array<{ n: number; granted: boolean }>>(`SELECT count(*)::int AS n, bool_and(granted) AS granted FROM platform_user_module_access WHERE user_id = '${STAFF.id}'`);
+        expect(rows[0]).toEqual({ n: 1, granted: true });
       }
     },
   },
   {
-    title: `an alarm marked seen twice at once, ${RUNS} runs: one mark; one request wins`,
+    title: `an alarm marked seen twice at once, ${RUNS} runs: one mark; both answer 200 with it`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const race = await app.atOnce("books_alarm_seen", [ADMIN, ADMIN_TWO].map((who) => () => app.request(who, "POST", `/admin/alarms/${ALARM.own}/seen`)));
         expect(race.waited).toBe(2);
-        oneWins(race.answers, 200);
-        const rows = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM books_alarm_seen`);
+        expect(statuses(race.answers)).toEqual([200, 200]);
+        const rows = await app.raw.$queryRawUnsafe<Array<{ n: number; seen_by_id: string }>>(`SELECT count(*)::int AS n, min(seen_by_id) AS seen_by_id FROM books_alarm_seen`);
         expect(rows[0].n).toBe(1);
+        // Both answers name the one mark kept.
+        expect(race.answers.map((a) => a.body?.data.seenById)).toEqual([rows[0].seen_by_id, rows[0].seen_by_id]);
       }
     },
   },
@@ -1105,7 +1392,5 @@ proveSaveRoutes({
   also,
   named: {
     "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long. The Building in the request's context is used only after the provider answers, so it is not proved here",
-    "POST /api/v1/auth/invitation/:token/accept": "proved by its refusals in also: a password the rules refuse, and a link that is malformed, unknown, used or expired",
-    "POST /api/v1/global/user/invite/:id": "proved by its refusals in also: a Company's admin, nobody signed in, a login nobody has, and no platform e-mail (503)",
   },
 });

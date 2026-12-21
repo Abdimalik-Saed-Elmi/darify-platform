@@ -36,13 +36,6 @@ vi.mock("@/utils/logger", () => ({
 }));
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
 
-/** The token blacklist is a port here: the test records whether it was called, it does not need Redis. */
-const blacklisted: string[] = [];
-vi.mock("@/lib/token-blacklist", () => ({
-  blacklistAllUserTokens: async (id: string) => {
-    blacklisted.push(id);
-  },
-}));
 
 import type { Request, Response } from "express";
 import { FakePrisma } from "@/test-support/fake-prisma";
@@ -85,7 +78,6 @@ const storedEmail = () =>
   (h.db.all("user") as Array<Record<string, unknown>>).find((u) => u.id === USER)?.email;
 
 beforeEach(() => {
-  blacklisted.length = 0;
   h.db = new FakePrisma({ schema: true });
   h.db.seed("company", { id: COMPANY, name: "Hamar Homes", isActive: true, isDeleted: false });
   h.db.seed("utilityCompany", {
@@ -215,8 +207,8 @@ describe("PUT /admin/utility-companies/:utilityCompanyId/users/:userId - the add
     expect(String(out.body.error)).toContain("share owed out");
     const row = (h.db.all("user") as Array<Record<string, unknown>>).find((u) => u.id === USER)!;
     expect(row.password).toBe("hashed");
-    // And no tokens are blacklisted, because nothing changed.
-    expect(blacklisted).not.toContain(USER);
+    // And no session is ended, because nothing changed.
+    expect(row.sessionVersion).toBeUndefined();
   });
 
   it("the rest of the edit still works when no password is sent", async () => {

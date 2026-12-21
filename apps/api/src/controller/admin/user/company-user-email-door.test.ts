@@ -38,7 +38,6 @@ vi.mock("@/utils/logger", () => ({
   default: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined, success: () => undefined },
 }));
 vi.mock("@/controller/global/audit/AuditLogController", () => ({ createAuditLog: async () => undefined }));
-vi.mock("@/lib/token-blacklist", () => ({ blacklistAllUserTokens: async () => undefined }));
 vi.mock("@/services/otp-delivery.service", () => ({
   getCompanyOtpChannelAvailability: async () => ({ emailConfigured: true, whatsappConfigured: true }),
 }));
