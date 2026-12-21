@@ -45,13 +45,17 @@ const buildingOf = (k: Key) => ({ nimco: HODAN, fartun: HODAN, company: HODAN, b
 /** due: rent 400, nothing paid. part: 150.50 of its 400 is paid. paid: all of it. old and freshOld: dated before the books start. freshNew: dated after. */
 const INVOICE = { due: hexId(0x7001), part: hexId(0x7002), paid: hexId(0x7003), cancelled: hexId(0x7004), bakara: hexId(0x7005), foreign: hexId(0x7006), old: hexId(0x7007), freshOld: hexId(0x7008), freshNew: hexId(0x7009) };
 const PERIOD = { oct: hexId(0x6010), nov: hexId(0x6011), dec: hexId(0x6012) };
-/** till: a CASH account that holds nothing, so it can pay for nothing (owner ruling, 21 Dec 2026). */
-const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), till: hexId(0x8004) };
+/**
+ * till and mobile: a CASH account and a MOBILE_MONEY wallet that hold nothing, so they can pay for nothing (owner ruling,
+ * 21 Dec 2026). emptyBank and fundedBank are BANK accounts that pay either way, warning when they go below zero; fundedBank
+ * is given 500 by a Manual Journal in the one case that needs it, so its money is in the books too.
+ */
+const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), till: hexId(0x8004), emptyBank: hexId(0x8005), fundedBank: hexId(0x8006) };
 const METHOD = hexId(0x8101);
 const CATEGORY = { repairs: hexId(0x8201), unused: hexId(0x8202), foreign: hexId(0x8203), off: hexId(0x8204) };
 /** charged: 80 for NIMCO's Unit, taken from her balance. plain: 45.50 of the Company's own. */
 const EXPENSE = { charged: hexId(0x8301), plain: hexId(0x8302), cancelled: hexId(0x8303), bakara: hexId(0x8304), foreign: hexId(0x8305) };
-const LEDGER = { bank: hexId(0x8401), capital: hexId(0x8402), loans: hexId(0x8403), office: hexId(0x8404), receivable: hexId(0x8405), custom: hexId(0x8406), off: hexId(0x8407), foreignBank: hexId(0x8408), foreignCapital: hexId(0x8409), foreignLoans: hexId(0x840a) };
+const LEDGER = { bank: hexId(0x8401), capital: hexId(0x8402), loans: hexId(0x8403), office: hexId(0x8404), receivable: hexId(0x8405), custom: hexId(0x8406), off: hexId(0x8407), foreignBank: hexId(0x8408), foreignCapital: hexId(0x8409), foreignLoans: hexId(0x840a), fundedBank: hexId(0x840b) };
 const PROVIDER = { water: hexId(0x8501), power: hexId(0x8502), waste: hexId(0x8503) };
 const SUPPLIER = { own: hexId(0x8601), foreign: hexId(0x8602) };
 const NOBODY = hexId(0xffff);
@@ -102,6 +106,8 @@ async function seed(app: SaveRouteApp) {
   await add("account", { id: CASH.mobile, company_id: C, name: "EVC wallet", type: "MOBILE_MONEY", balance: 0, ...at });
   await add("account", { id: CASH.foreign, company_id: D, name: "Other bank", type: "BANK", balance: 0, ...at });
   await add("account", { id: CASH.till, company_id: C, name: "Office till", type: "CASH", balance: 0, ...at });
+  await add("account", { id: CASH.emptyBank, company_id: C, name: "Dahabshiil bank", type: "BANK", balance: 0, ...at });
+  await add("account", { id: CASH.fundedBank, company_id: C, name: "Premier bank", type: "BANK", balance: 0, ...at });
   await add("payment_method", { id: METHOD, company_id: C, name: "Bank transfer", ...at });
   await add("supplier", { id: SUPPLIER.own, company_id: C, name: "Juba Repairs", ...at });
   await add("supplier", { id: SUPPLIER.foreign, company_id: D, name: "Other Repairs", ...at });
@@ -120,6 +126,7 @@ async function seed(app: SaveRouteApp) {
   const rename = (id: string, where: string) => app.raw.$executeRawUnsafe(`UPDATE ledger_account SET id = '${id}' WHERE ${where}`);
   for (const [id, company, key] of [[LEDGER.capital, C, "CAPITAL"], [LEDGER.loans, C, "LOANS"], [LEDGER.office, C, "OFFICE"], [LEDGER.receivable, C, "RENT_RECEIVABLE"], [LEDGER.foreignCapital, D, "CAPITAL"], [LEDGER.foreignLoans, D, "LOANS"]]) await rename(id, `company_id = '${company}' AND system_key = '${key}'`);
   await rename(LEDGER.bank, `cash_and_bank_account_id = '${CASH.bank}'`);
+  await rename(LEDGER.fundedBank, `cash_and_bank_account_id = '${CASH.fundedBank}'`);
   await rename(LEDGER.foreignBank, `cash_and_bank_account_id = '${CASH.foreign}'`);
   await add("ledger_account", { id: LEDGER.custom, company_id: C, kind: "EXPENSE", name: "Ferry costs", code: "5950", is_active: true, unique_key: "custom", ...at });
   await add("ledger_account", { id: LEDGER.off, company_id: C, kind: "ASSET", name: "Old deposits", code: "1950", is_active: false, unique_key: "off", ...at });
@@ -255,6 +262,7 @@ const cases: SaveRouteCase[] = [
       { why: "no account", body: { ...ROOF, accountId: undefined }, status: 400, error: "Choose the Cash & Bank Account the expense was paid from" },
       { why: "another Company's account", body: { ...ROOF, accountId: CASH.foreign }, status: 400, error: "Invalid or inactive Cash & Bank Account" },
       { why: "more than a cash account holds", body: { ...ROOF, accountId: CASH.till }, status: 400, error: "Insufficient balance in Office till: a cash account cannot pay more than it holds (it holds 0.00, this expense needs 120.75)" },
+      { why: "more than a mobile money account holds", body: { ...ROOF, accountId: CASH.mobile }, status: 400, error: "Insufficient balance in EVC wallet: a mobile money account cannot pay more than it holds (it holds 0.00, this expense needs 120.75)" },
       { why: "another Company's Building", body: { ...ROOF, branchId: D_BUILDING }, status: 400, error: "Branch not found for this company" },
       { why: "another Company's Unit", body: { ...ROOF, branchId: undefined, unitId: UNIT.foreign }, status: 400, error: "Unit not found" },
       { why: "another Company's supplier", body: { ...ROOF, supplierId: SUPPLIER.foreign }, status: 400, error: "Supplier not found" },
@@ -287,6 +295,7 @@ const cases: SaveRouteCase[] = [
       { why: "no account any more", body: { accountId: null }, status: 400, error: "Choose the Cash & Bank Account the expense was paid from" },
       { why: "another Company's account", body: { accountId: CASH.foreign }, status: 400, error: "Invalid or inactive Cash & Bank Account" },
       { why: "a move to a cash account that cannot pay it", body: { accountId: CASH.till }, status: 400, error: "Insufficient balance in Office till: a cash account cannot pay more than it holds (it holds 0.00, this expense needs 80.00)" },
+      { why: "a move to a mobile money account that cannot pay it", body: { accountId: CASH.mobile }, status: 400, error: "Insufficient balance in EVC wallet: a mobile money account cannot pay more than it holds (it holds 0.00, this expense needs 80.00)" },
       { why: "another Company's category", body: { categoryId: CATEGORY.foreign }, status: 400, error: "Invalid or inactive expense category" },
       { why: "another Company's Building", body: { branchId: D_BUILDING }, status: 400, error: "Branch not found for this company" },
       { why: "another Company's supplier", body: { supplierId: SUPPLIER.foreign }, status: 400, error: "Supplier not found" },
@@ -855,15 +864,41 @@ const also = [
     expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 15.25]]);
     expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 30.25", "Cash & Bank -30.25"] });
   }),
-  // The wallet holds nothing. It is not a CASH account, so it is treated as a bank (owner ruling, 21 Dec 2026): the move
-  // is saved and the answer warns that the wallet is below zero. A CASH account refuses the same move (`refuses` above).
-  changedBack("another account", EXPENSE.plain, { accountId: CASH.mobile }, { accountId: CASH.bank }, async (changes, app, answer) => {
-    expect(answer.body?.warning).toEqual({ code: "ACCOUNT_BELOW_ZERO", accountId: CASH.mobile, accountName: "EVC wallet", balance: -45.5, message: "EVC wallet held less than this expense. The expense is saved, and the account's balance is now -45.50." });
-    expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 45.5], [CASH.mobile, "DEBIT", 45.5]]);
-    expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 45.5", "Cash & Bank -45.5"] });
-    const ledgers = changes.journal_line.added.filter((l) => l.credit === 45.5 && l.ledger_account_id !== LEDGER.bank).map((l) => l.ledger_account_id);
-    expect(ledgers).toHaveLength(2); // the category's, undone, and the wallet's
+  // A BANK account pays even what it does not hold (owner ruling, 21 Dec 2026): the move to the empty bank is saved and
+  // the answer warns that it is below zero; the move to the funded bank is saved with no warning. Either way the old
+  // account is credited and the new one debited, the journal is undone and posted again, and moved back all is as it was.
+  ...([
+    ["a bank that holds nothing", CASH.emptyBank, { code: "ACCOUNT_BELOW_ZERO", accountId: CASH.emptyBank, accountName: "Dahabshiil bank", balance: -45.5, message: "Dahabshiil bank held less than this expense. The expense is saved, and the account's balance is now -45.50." }],
+    ["a bank that can pay it", CASH.fundedBank, undefined],
+  ] as const).map(([which, to, warning]) => {
+    const moved = changedBack(`another account, ${which}`, EXPENSE.plain, { accountId: to }, { accountId: CASH.bank }, async (changes, app, answer) => {
+      expect(answer.body?.warning).toEqual(warning);
+      expect(moves(changes)).toEqual([[CASH.bank, "CREDIT", 45.5], [to, "DEBIT", 45.5]]);
+      expect(await booked(app, changes)).toEqual({ EXPENSE: ["5910 -45.5", "Cash & Bank 45.5"], "EXPENSE 2": ["5910 45.5", "Cash & Bank -45.5"] });
+      const ledgers = changes.journal_line.added.filter((l) => l.credit === 45.5 && l.ledger_account_id !== LEDGER.bank).map((l) => l.ledger_account_id);
+      expect(ledgers).toHaveLength(2); // the category's, undone, and the new bank's
+    });
+    if (to !== CASH.fundedBank) return moved;
+    return {
+      title: moved.title,
+      async run(app: SaveRouteApp) {
+        // 500 into the bank from the partners, in the books as well as on the account, before the move is measured.
+        await ok(app.request(ADMIN, "POST", "/admin/accounting/manual-journals", { ...journal([LEDGER.fundedBank, 500], [LEDGER.capital, 500]), memo: "Partners fund the second bank" }), 201);
+        await moved.run(app);
+      },
+    };
   }),
+  // The wallet holds nothing, and a MOBILE_MONEY account pays only what it holds, like cash (owner ruling, 21 Dec 2026):
+  // the same move to it is refused and nothing is written, not the expense, a statement line or a journal.
+  {
+    title: "an expense moved onto an empty mobile money wallet: refused, and nothing is written",
+    async run(app: SaveRouteApp) {
+      let answer!: Answer;
+      const changes = await changesOfRun(app, async () => void (answer = await app.request(MANAGER, "PUT", `/manager/expenses/${EXPENSE.plain}`, { accountId: CASH.mobile })));
+      expect([answer.status, said(answer)]).toEqual([400, "Insufficient balance in EVC wallet: a mobile money account cannot pay more than it holds (it holds 0.00, this expense needs 45.50)"]);
+      expect(changes).toEqual({});
+    },
+  },
   changedBack("another Owner", EXPENSE.charged, { unitId: UNIT.fartun }, { unitId: UNIT.nimco }, async (changes, app) => {
     expect(changes.account_transaction).toBeUndefined();
     expect(changes.owner_ledger_transaction.changed.map(({ after }) => [after.owner_id, after.amount, after.is_deleted])).toEqual([[NIMCO.id, 80, true]]);
