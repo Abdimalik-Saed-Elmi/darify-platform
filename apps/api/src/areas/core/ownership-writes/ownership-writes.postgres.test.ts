@@ -353,6 +353,19 @@ describe.skipIf(!PG_URL)("#207: the ownership writes' money 2xx, on a real Postg
     });
   });
 
+  it("manager PUT /ownerships/:ownershipId reopening the ended Ownership of an Owner he does not reach: 403, and no row written", async () => {
+    await seedManager();
+    // Fadumo once owned Unit 5; her Ownership ended, so she is neither an Owner of his Building now nor a new one.
+    await insertRow(raw, SCHEMA, "ownership", { id: ownership(5), company_id: C, unit_id: unit(5), owner_id: OWNER.fadumo, person_id: PERSON.fadumo, start_date: day("2023-01-01"), end_date: day("2023-12-31"), is_active: false, is_deleted: false, owner_share: 10000, updated_at: NOW });
+    const before = await everyRow();
+    const out = await http(MGR, "PUT", `/manager/ownerships/${ownership(5)}`, { isActive: true, endDate: null });
+    expect(out).toEqual({ statusCode: 403, body: { success: false, error: "Only an admin can link an owner of another building to a unit", code: "INSUFFICIENT_PERMISSIONS" } });
+    expect(await everyRow()).toEqual(before);
+    const admin = await http(ADMIN_USER, "PUT", `/admin/ownerships/${ownership(5)}`, { isActive: true, endDate: null });
+    expect(admin.statusCode, JSON.stringify(admin.body)).toBe(200);
+    expect(await activeOwnershipsOf(5)).toMatchObject([{ id: ownership(5), owner_id: OWNER.fadumo, end_date: null }]);
+  });
+
   it("manager POST /units/:unitId/owners/bootstrap: 403 BUILDING_ACCESS_DENIED for a Unit outside his Buildings, and no row written (#208)", async () => {
     await seedManager();
     const before = await everyRow();

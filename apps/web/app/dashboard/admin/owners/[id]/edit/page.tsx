@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "@/lib/portal-link";
+import { usePortal } from "@/lib/portal";
 import { apiFetch } from "@/lib/api-client";
 import { formatApiError } from "@/lib/format-api-error";
 import { adminToast } from "@/lib/admin-toast";
@@ -77,6 +78,8 @@ export default function EditOwnerPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [isActive, setIsActive] = useState(true);
+  // An Owner's login (its status included) is changed by an administrator; a manager edits the name and phone.
+  const canChangeLogin = usePortal().kind === "admin";
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>(
     {}
   );
@@ -208,7 +211,7 @@ export default function EditOwnerPage() {
 
       const body: Record<string, unknown> = {
         name: name.trim(),
-        isActive,
+        ...(canChangeLogin ? { isActive } : {}),
       };
       const phoneTrim = phone.trim();
       body.phone = phoneTrim === "" ? null : phoneTrim;
@@ -419,15 +422,17 @@ export default function EditOwnerPage() {
                   className="rounded-xl"
                 />
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
-                <div>
-                  <p className="font-medium text-slate-900">Active account</p>
-                  <p className="text-xs text-slate-500">
-                    Inactive owners cannot sign in.
-                  </p>
+              {canChangeLogin ? (
+                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
+                  <div>
+                    <p className="font-medium text-slate-900">Active account</p>
+                    <p className="text-xs text-slate-500">
+                      Inactive owners cannot sign in.
+                    </p>
+                  </div>
+                  <Switch checked={isActive} onCheckedChange={setIsActive} />
                 </div>
-                <Switch checked={isActive} onCheckedChange={setIsActive} />
-              </div>
+              ) : null}
             </div>
             <Button
               type="button"

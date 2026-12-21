@@ -5,6 +5,7 @@ import type { ZodTypeAny, z } from "zod";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
+import { denyIfManagerOwnerDenied } from "@/utils/manager-scope";
 import { createAuditLogger, EntityType } from "@/lib/audit-logger";
 import {
   OwnerInvoiceError,
@@ -198,6 +199,8 @@ export const getOwnerInvoiceDraft = async (req: Request, res: Response) => {
     const q = parse(ownerInvoiceDraftQuerySchema, req.query, res);
     if (!q) return;
     const data = await draftOwnerInvoice({ companyId, ...q, scope: scopeOf(req) });
+    // No Unit that month, so the lines say nothing about the Owner, and the answer holds the Owner's balance.
+    if (!data.lines.length && (await denyIfManagerOwnerDenied(req, res, companyId, q.ownerId, { orNew: true }))) return;
     return res.status(200).json({ success: true, data });
   } catch (error) {
     return fail(res, error, "Failed to prepare owner invoice");

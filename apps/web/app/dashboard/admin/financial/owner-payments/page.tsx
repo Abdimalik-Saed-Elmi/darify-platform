@@ -23,7 +23,8 @@ type RecentTx = {
   id: string;
   type: string;
   amount: number;
-  runningBalance: number;
+  /** Left out for a manager: it counts the Owner's other Buildings. */
+  runningBalance?: number;
   note: string | null;
   createdAt: string;
 };

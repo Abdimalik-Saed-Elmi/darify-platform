@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import type { AuthRequest } from "@/middlewares/auth";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { denyIfManagerTenantDenied, managerReportScope } from "@/utils/manager-scope";
+import { denyIfManagerBuildingDenied, denyIfManagerTenantDenied, managerReportScope } from "@/utils/manager-scope";
 import {
   dashboardFinancialsQuerySchema,
   reportRangeQuerySchema,
@@ -583,11 +583,13 @@ export const adminReportTenantHistory = async (
     }
 
     const range = resolveReportDateRange(rest, 11, await companyTimeZone(prisma, companyId));
+    if (buildingId && denyIfManagerBuildingDenied(req, res, buildingId)) return;
     const data = await getTenantHistoryReport(
       companyId,
       tenantId,
       range,
       buildingId,
+      req.managerScope && (buildingId ? [buildingId] : req.managerScope.buildingIds),
     );
     if (!data) {
       return res.status(404).json({ success: false, error: "Tenant not found" });
@@ -635,7 +637,7 @@ export const adminReportTenantStatement = async (
     if (await denyIfManagerTenantDenied(req, res, tenantId)) return;
 
     const range = resolveReportDateRange(rest, 5, await companyTimeZone(prisma, companyId));
-    const data = await getTenantStatementReport(companyId, tenantId, range);
+    const data = await getTenantStatementReport(companyId, tenantId, range, req.managerScope?.buildingIds);
     if (!data) {
       return res.status(404).json({ success: false, error: "Tenant not found" });
     }
