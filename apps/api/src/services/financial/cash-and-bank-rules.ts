@@ -188,6 +188,12 @@ const ACCOUNT_KIND_WORD: Record<AccountType, string> = {
   EXPENSE: "expense",
 };
 
+/** "a cash", "a mobile money": a kind this build does not know (a row newer than the code) still reads as a sentence. */
+const kindPhrase = (accountType: AccountType): string => {
+  const word = (ACCOUNT_KIND_WORD as Partial<Record<string, string>>)[accountType];
+  return word ? `a ${word}` : "this kind of";
+};
+
 /** The balance at which an account counts as below zero (the same half-cent `requireFunds` uses). */
 export const isBelowZero = (balance: number) => balance < -0.005;
 
@@ -209,7 +215,7 @@ export function overBalanceRefusalMessage(input: {
   const held = input.balanceAfter + input.taken;
   const holds = isBelowZero(held) ? `it is already below zero, at ${money2(held)}` : `it holds ${money2(held)}`;
   const needs = input.change === "INCREASE" ? `this change needs ${money2(input.taken)} more` : `this expense needs ${money2(input.taken)}`;
-  return `Insufficient balance in ${input.accountName}: a ${ACCOUNT_KIND_WORD[input.accountType]} account cannot pay more than it holds (${holds}, ${needs})`;
+  return `Insufficient balance in ${input.accountName}: ${kindPhrase(input.accountType)} account cannot pay more than it holds (${holds}, ${needs})`;
 }
 
 /** The warning's sentence for an account that warns. */
