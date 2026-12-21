@@ -1,7 +1,7 @@
 "use client";
 
 import { ColumnDef, FilterFn } from "@tanstack/react-table";
-import { AlertTriangle, Edit, Eye, Mail, Phone, Trash2 } from "lucide-react";
+import { AlertTriangle, Edit, Eye, LockOpen, Mail, Phone, Trash2 } from "lucide-react";
 import { useState } from "react";
 import Link from "@/lib/portal-link";
 import { isLockedLogin, usePortal } from "@/lib/portal";
@@ -231,6 +231,26 @@ function UserActions({ user }: { user: CompanyUserRow }) {
     },
   });
 
+  // Ends the lock after five wrong passwords (and the count of wrong tries) at once, instead of in 15 minutes.
+  const unlockMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiFetch<{ wasLocked: boolean }>(`/api/v1/admin/users/${user.id}/unlock`, { method: "PATCH" });
+      if (!response.success) {
+        throw new Error(formatApiError(response.error) || "Failed to unlock sign-in");
+      }
+      return response.data;
+    },
+    onSuccess: (data) => {
+      adminToast({
+        title: data?.wasLocked ? "Sign-in unlocked" : "Sign-in was not locked",
+        description: data?.wasLocked ? `${user.name} can sign in again.` : `${user.name}'s count of wrong passwords is cleared.`,
+      });
+    },
+    onError: (error: Error) => {
+      adminToast({ title: "Cannot unlock sign-in", description: error.message, variant: "destructive" });
+    },
+  });
+
   return (
     <>
       <div className="flex items-center justify-end gap-1.5">
@@ -247,6 +267,12 @@ function UserActions({ user }: { user: CompanyUserRow }) {
               label="Edit user"
               icon={Edit}
               className="bg-orange-500 hover:bg-orange-600"
+            />
+            <ActionIconBtn
+              label="Unlock sign-in"
+              icon={LockOpen}
+              className="bg-emerald-600 hover:bg-emerald-700"
+              onClick={() => unlockMutation.mutate()}
             />
             <ActionIconBtn
               label="Delete user"

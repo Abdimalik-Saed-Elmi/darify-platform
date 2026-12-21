@@ -57,7 +57,7 @@ function isEnvOtpRequired(userRole: string): boolean {
   return false;
 }
 
-function completeLoginResponse(
+async function completeLoginResponse(
   res: Response,
   req: Request,
   user: {
@@ -102,8 +102,8 @@ function completeLoginResponse(
     path: '/',
   });
 
-  // A sign-in that finishes clears the wrong tries before it (src/lib/sign-in-lock.ts).
-  prisma.user
+  // A sign-in that finishes clears the wrong tries before it (src/lib/sign-in-lock.ts), before it is answered.
+  await prisma.user
     .update({
       where: { id: user.id },
       data: { lastLogin: new Date(), failedSignIns: 0, signInLockedUntil: null },
@@ -804,8 +804,8 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
       path: '/'
     });
 
-    // Update lastLogin
-    prisma.user.update({
+    // Update lastLogin, and clear the wrong tries before it (src/lib/sign-in-lock.ts), before it is answered.
+    await prisma.user.update({
       where: { id: user.id },
       data: { lastLogin: new Date(), failedSignIns: 0, signInLockedUntil: null }
     }).catch((err) => {
