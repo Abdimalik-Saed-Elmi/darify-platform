@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import logger from './logger';
+import { usePostgres } from './db-provider';
 
 type BlacklistEntry = {
   expiresAt: Date;
@@ -7,8 +8,8 @@ type BlacklistEntry = {
 };
 
 /**
- * In-memory token blacklist: the tokens signed out or replaced by a refresh. It lives in this process's memory, so a
- * restart forgets it. Ending every session of a login does not use it: that is the login's session version.
+ * Token blacklist, held in process memory: the tokens signed out or replaced by a refresh. Ending every session of a
+ * login does not use it: that is the login's session version.
  */
 class TokenBlacklist {
   private cleanupInterval: NodeJS.Timeout | null = null;
@@ -131,13 +132,23 @@ export async function blacklistToken(token: string, userId?: string): Promise<vo
   await tokenBlacklist.addToken(token, userId);
 }
 
+type SessionReader = { user: { findUnique(args: { where: { id: string }; select: { sessionVersion: true } }): Promise<{ sessionVersion: number | null } | null> } };
+
 /**
- * The value of `sessionVersion` in the same write that sets a login's password: the login's session version goes up by
- * one, so every token signed before the write is refused by the sign-in check (middlewares/auth.ts), on every device.
- * Written as the key itself (`sessionVersion: NEXT_SESSION`), so the address sweep reads every key the write names.
- * Signed-out tokens stay revoked: an entry above is kept until its token's own expiry.
+ * The value of `sessionVersion` in the same write that sets a login's password or switches it off: the login's session
+ * version goes up by one, so every token signed before the write is refused by the sign-in check (middlewares/auth.ts),
+ * on every device. Written as the key itself (`sessionVersion: await nextSession(db, id)`), so the address sweep reads
+ * every key the write names. Signed-out tokens stay revoked: an entry above is kept until its token's own expiry.
+ *
+ * PostgreSQL: an increment in the write itself (the column is NOT NULL DEFAULT 0). MongoDB: the field is optional and
+ * an increment of a missing field writes null, so the value is read (missing counts as 0) and the next one is written.
+ * Pass the transaction client where the write is inside one.
  */
-export const NEXT_SESSION = { increment: 1 } as const;
+export async function nextSession(db: unknown, userId: string): Promise<{ increment: 1 } | number> {
+  if (usePostgres) return { increment: 1 };
+  const row = await (db as SessionReader).user.findUnique({ where: { id: userId }, select: { sessionVersion: true } });
+  return (row?.sessionVersion ?? 0) + 1;
+}
 
 /** The session version a token carries; a token signed before versions existed carries none and is at 0. */
 export function sessionVersionOf(decoded: { sv?: unknown }): number {

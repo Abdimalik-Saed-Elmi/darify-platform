@@ -5,6 +5,7 @@ import logger from "@/utils/logger";
 import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
+import { nextSession } from "@/lib/token-blacklist";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -338,6 +339,8 @@ export const updateBranchUser = async (req: Request, res: Response) => {
         ...(phone !== undefined && { phone }),
         ...(role && { role: role as UserRole }),
         ...(isActive !== undefined && { isActive }),
+        // Switched off, the login's sessions end: switching it on again does not bring them back.
+        ...(isActive === false && { sessionVersion: await nextSession(prisma, userId) }),
       },
       select: {
         id: true,

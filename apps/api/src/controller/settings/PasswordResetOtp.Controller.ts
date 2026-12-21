@@ -6,7 +6,7 @@ import Logger from "@/utils/logger";
 import { AuthRequest } from "@/middlewares/auth";
 import { createOTP, validateOTP, markOTPAsUsed } from "@/services/otpService";
 import { sendOtpCode } from "@/services/otp-delivery.service";
-import { NEXT_SESSION } from "@/lib/token-blacklist";
+import { nextSession } from "@/lib/token-blacklist";
 // Phase 6: the five password rules now live in one place, because the invitation applies the same
 // five and two copies of a security rule are two rules that drift.
 import { newPasswordSchema } from "@/lib/password-rules";
@@ -196,7 +196,7 @@ export const confirmPasswordResetWithOtp = async (
     await prisma.user.update({
       where: { id: userId },
       // Every session of the login ends with the old password, this one included: it signs in again.
-      data: { password: hashedPassword, sessionVersion: NEXT_SESSION },
+      data: { password: hashedPassword, sessionVersion: await nextSession(prisma, userId) },
     });
 
     if (otpValidation.loginOTP) {

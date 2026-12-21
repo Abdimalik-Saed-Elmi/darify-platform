@@ -4,7 +4,7 @@ import { createOTP, generateOTP, validateOTP } from "./otpService";
 /**
  * A one-time code is used once: the moment it is accepted it is spent, so two requests carrying it at the same
  * moment sign in once. Codes are drawn from the operating system's secure random source, never Math.random.
- * The codes live in the process's memory (see otpService.ts), so this needs no database.
+ * The codes are held in process memory (see otpService.ts), so this needs no database.
  */
 describe("one-time codes", () => {
   afterEach(() => vi.restoreAllMocks());

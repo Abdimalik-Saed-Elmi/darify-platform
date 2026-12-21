@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { newPasswordRule } from "@/lib/password-rule";
 import prisma from "@/lib/prisma";
-import { NEXT_SESSION } from "@/lib/token-blacklist";
+import { nextSession } from "@/lib/token-blacklist";
 import Logger from "@/utils/logger";
 import { AuthRequest } from "@/middlewares/auth";
 
@@ -125,7 +125,7 @@ export const resetPassword = async (req: AuthRequest, res: Response) => {
         password: hashedPassword,
         updatedAt: new Date(),
         // Every session of the login ends with the old password, this one included.
-        sessionVersion: NEXT_SESSION,
+        sessionVersion: await nextSession(prisma, userId),
       },
     });
 

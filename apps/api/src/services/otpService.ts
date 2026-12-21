@@ -2,9 +2,9 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 
 /*
- * ONE-TIME CODES LIVE IN THIS PROCESS'S MEMORY. A restart forgets every code, and a second process does not see them.
- * Within one process a code is used once: `validateOTP` spends a try and claims the code between two awaits, which
- * Node runs as one step, so two requests with the same code at the same moment cannot both pass.
+ * One-time codes are held in process memory. A code is used once: `validateOTP` spends a try and claims the code
+ * between two awaits, which Node runs as one step, so two requests with the same code at the same moment cannot both
+ * pass.
  */
 
 const OTP_LENGTH = 6;

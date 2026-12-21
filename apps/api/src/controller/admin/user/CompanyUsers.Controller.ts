@@ -6,7 +6,7 @@ import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import type { Prisma } from "@prisma/client";
 import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
-import { NEXT_SESSION } from "@/lib/token-blacklist";
+import { nextSession } from "@/lib/token-blacklist";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import {
   promoteUserToTenantIfNeeded,
@@ -830,8 +830,9 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
           // No `email`. The refusal above means a changed address never reaches this point, and an
           // unchanged one has nothing to write. Writing it anyway would tell the next reader the
           // address is editable here, which is how this route stayed open while I reported it shut.
-          // A new password ends every session the login had, in this same write.
-          ...(hashedPassword && { password: hashedPassword, sessionVersion: NEXT_SESSION }),
+          ...(hashedPassword && { password: hashedPassword }),
+          // A new password, or the login switched off, ends every session it had, in this same write.
+          ...((hashedPassword || (isActive !== undefined && !isActive)) && { sessionVersion: await nextSession(tx, userId) }),
         },
       });
 
@@ -1063,7 +1064,8 @@ export const toggleCompanyUserStatus = async (req: Request, res: Response) => {
 
     const updated = await prisma.user.update({
       where: { id: userId },
-      data: { isActive: parsed.data.isActive },
+      // Switched off, the login's sessions end: switching it on again does not bring them back.
+      data: { isActive: parsed.data.isActive, ...(!parsed.data.isActive && { sessionVersion: await nextSession(prisma, userId) }) },
       select: companyUserSelect(companyId),
     });
 
@@ -1122,9 +1124,16 @@ export const deleteCompanyUser = async (req: Request, res: Response) => {
     if (denyIfManagerOwnerLogin(req, res, user.role)) return;
     if (denyIfManagerStaffLogin(req, res, user.role)) return;
 
-    await prisma.user.update({
-      where: { id: userId },
-      data: { isDeleted: true },
+    // The login and the Buildings it was given end together: a deleted login holds no live staff assignment.
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { isDeleted: true },
+      });
+      await tx.staffAssignment.updateMany({
+        where: { userId, companyId, isDeleted: false },
+        data: { isDeleted: true, isActive: false, endedAt: new Date() },
+      });
     });
 
     await createAuditLog({

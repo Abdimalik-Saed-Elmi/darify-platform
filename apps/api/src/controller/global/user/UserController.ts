@@ -2,7 +2,7 @@ import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
-import { NEXT_SESSION } from "@/lib/token-blacklist";
+import { nextSession } from "@/lib/token-blacklist";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import { usePostgres } from "@/lib/db-provider";
 import { UserRole } from "@prisma/client";
@@ -277,18 +277,28 @@ export const updateUser = async (req: Request, res: Response) => {
 
     // Check if password is being changed
     const isPasswordChange = !!updateData.password;
+    const switchedOff = updateData.isActive === false && user.isActive;
+    if (switchedOff && id === req.user?.id) {
+      return res.status(400).json({ success: false, error: "You cannot deactivate your own account" });
+    }
 
     // Hash password if provided
     if (updateData.password) {
       updateData.password = await bcrypt.hash(updateData.password, 10);
     }
 
-    // Update user. A new password ends every session the login had, in this same write.
+    // Update user. A new password, or the login switched off, ends every session it had, in this same write. Switching
+    // off a platform administrator counts the others first, under the same lock as a delete.
     let updatedUser;
     try {
-    updatedUser = await prisma.user.update({
+    updatedUser = await prisma.$transaction(async (tx) => {
+    if (switchedOff && user.role === UserRole.GLOBAL_ADMIN) {
+      await lockPlatformAdmins(tx);
+      if (await isLastPlatformAdmin(tx, id)) throw new PlatformUserDeleteRefused("LAST_PLATFORM_ADMIN", LAST_ADMIN, 409);
+    }
+    return tx.user.update({
       where: { id },
-      data: { ...updateData, ...(isPasswordChange && { sessionVersion: NEXT_SESSION }) },
+      data: { ...updateData, ...((isPasswordChange || switchedOff) && { sessionVersion: await nextSession(tx, id) }) },
       select: {
         id: true,
         email: true,
@@ -302,9 +312,11 @@ export const updateUser = async (req: Request, res: Response) => {
         updatedAt: true,
       },
     });
+    });
     } catch (e) {
       // Another request took the address between the check above and this write.
       if (isLoginEmailTaken(e)) return res.status(400).json({ success: false, error: EMAIL_ALREADY_REGISTERED });
+      if (e instanceof PlatformUserDeleteRefused) return res.status(e.status).json({ success: false, error: e.message, code: e.code });
       throw e;
     }
 
@@ -363,6 +375,20 @@ export class PlatformUserDeleteRefused extends Error {
   }
 }
 
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+const LAST_ADMIN = "This is the last platform administrator, so it cannot be switched off";
+
+/** On PostgreSQL, one change to the platform's administrators at a time: a delete or a switch-off counts, then writes. */
+async function lockPlatformAdmins(tx: Tx): Promise<void> {
+  if (!usePostgres) return;
+  await (tx as unknown as { $executeRawUnsafe: (q: string) => Promise<number> }).$executeRawUnsafe("SELECT pg_advisory_xact_lock(hashtext('sukaan:platform-admins'))");
+}
+
+/** No other live platform administrator who may sign in. */
+async function isLastPlatformAdmin(tx: Tx, id: string): Promise<boolean> {
+  return (await tx.user.count({ where: { role: UserRole.GLOBAL_ADMIN, isDeleted: false, isActive: true, id: { not: id } } })) === 0;
+}
+
 /**
  * Delete a login: a SOFT delete. The row stays (who uploaded a Document, who recorded a payment, the audit trail all
  * still name it); it is marked deleted and switched off, so it can no longer sign in and every token it holds is
@@ -374,17 +400,11 @@ export class PlatformUserDeleteRefused extends Error {
  */
 export async function softDeletePlatformUser(id: string) {
   return prisma.$transaction(async (tx) => {
-    if (usePostgres) {
-      const sql = tx as unknown as { $executeRawUnsafe: (q: string) => Promise<number> };
-      await sql.$executeRawUnsafe("SELECT pg_advisory_xact_lock(hashtext('sukaan:platform-admins'))");
-    }
+    await lockPlatformAdmins(tx);
     const user = await tx.user.findFirst({ where: { id, isDeleted: false } });
     if (!user) throw new PlatformUserDeleteRefused("NOT_FOUND", "User not found", 404);
-    if (user.role === UserRole.GLOBAL_ADMIN) {
-      const others = await tx.user.count({ where: { role: UserRole.GLOBAL_ADMIN, isDeleted: false, isActive: true, id: { not: id } } });
-      if (others === 0) {
-        throw new PlatformUserDeleteRefused("LAST_PLATFORM_ADMIN", "This is the last platform administrator, so it cannot be deleted", 409);
-      }
+    if (user.role === UserRole.GLOBAL_ADMIN && (await isLastPlatformAdmin(tx, id))) {
+      throw new PlatformUserDeleteRefused("LAST_PLATFORM_ADMIN", "This is the last platform administrator, so it cannot be deleted", 409);
     }
     await tx.user.update({ where: { id }, data: { isDeleted: true, isActive: false } });
     return user;

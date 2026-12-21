@@ -29,7 +29,7 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
 import { nullOrUnset } from "@/utils/mongo-filters";
-import { NEXT_SESSION } from "@/lib/token-blacklist";
+import { nextSession } from "@/lib/token-blacklist";
 
 type Db = Prisma.TransactionClient;
 
@@ -153,7 +153,7 @@ export async function acceptInvitation(
     if (stamped.count !== 1) throw new InvitationRuleError("ALREADY_ACCEPTED", "This invitation has already been used.", 410);
 
     // The password and the end of every earlier session are one write.
-    await tx.user.update({ where: { id: user.id }, data: { password: passwordHash, sessionVersion: NEXT_SESSION } });
+    await tx.user.update({ where: { id: user.id }, data: { password: passwordHash, sessionVersion: await nextSession(tx, user.id) } });
     return { userId: user.id, companyId: user.companyId ?? null, email: user.email };
   });
 }

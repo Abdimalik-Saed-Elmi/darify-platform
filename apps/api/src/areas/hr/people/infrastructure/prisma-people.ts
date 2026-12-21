@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
-import { NEXT_SESSION } from "@/lib/token-blacklist";
+import { nextSession } from "@/lib/token-blacklist";
 import { hasDuplicateCompanyCode, hasDuplicateEmployeeCode, hasDuplicateEmployeeEmail, hasDuplicateEmployeeUserId } from "@/utils/validators";
 import { checkPlanLimit, needsStaffSeat, PlanLimitError } from "@/utils/plan-limits";
 import type { DesignationRow, DesignationsPort, EmployeeRow, StaffPort, StaffSeatRefusal, StaffView } from "../application/people";
@@ -133,6 +133,7 @@ export class PrismaStaff implements StaffPort {
   }
   async updateLogin(userId: string, data: { name: string; role: string; isActive: boolean }, password?: string): Promise<void> {
     const hashed = password ? await bcrypt.hash(password, 10) : undefined;
+    const ended = hashed ? await nextSession(prisma, userId) : undefined;
     // Written out key by key, so that src/architecture/user-email-write-sites.ts can read that no email is among them.
     await prisma.user.update({
       where: { id: userId },
@@ -142,7 +143,7 @@ export class PrismaStaff implements StaffPort {
         isActive: data.isActive,
         isDeleted: false,
         // A new password ends every session the login had.
-        ...(hashed ? { password: hashed, sessionVersion: NEXT_SESSION } : {}),
+        ...(hashed ? { password: hashed, sessionVersion: ended } : {}),
       },
     });
   }

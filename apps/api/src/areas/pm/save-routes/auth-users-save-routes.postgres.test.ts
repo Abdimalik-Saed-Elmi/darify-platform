@@ -379,7 +379,8 @@ const cases: SaveRouteCase[] = [
     writes: { user: "~1" },
     strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
     saved({ changes, answer }) {
-      expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, is_active: false, is_deleted: false });
+      // Switched off, every session of the login ends.
+      expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, is_active: false, is_deleted: false, session_version: 1 });
       expect(answer.body).toMatchObject({ message: "User deactivated", data: { id: STAFF.id, isActive: false } });
     },
     refuses: [
@@ -452,10 +453,12 @@ const cases: SaveRouteCase[] = [
     params: { userId: STAFF.id },
     status: 200,
     audit: { action: "DELETE", entity_type: "USER", entity_id: STAFF.id },
-    writes: { user: "~1" },
+    writes: { user: "~1", staff_assignment: "~1" },
     strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
     saved({ changes }) {
       expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, is_deleted: true });
+      // The Buildings it was given end with it.
+      expect(changes.staff_assignment.changed[0].after).toMatchObject({ user_id: STAFF.id, building_id: HODAN, is_active: false, is_deleted: true, ended_at: expect.any(String) });
       expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, password: "<redacted>" } });
     },
     refuses: [
@@ -706,6 +709,7 @@ const cases: SaveRouteCase[] = [
       { why: "a role that is not one", body: { role: "OWNER" }, status: 400, error: /"role":/ },
       { why: "another role", body: { role: "ADMIN" }, status: 400, error: "A login's role cannot be changed here" },
       { why: "a Company's admin made platform staff", params: { id: ADMIN.id }, body: { role: "GLOBAL_ADMIN" }, status: 400, error: "A login's role cannot be changed here" },
+      { why: "itself, switched off", params: { id: PLATFORM.id }, body: { isActive: false }, status: 400, error: "You cannot deactivate your own account" },
       { why: "a Company", body: { companyId: C }, status: 400, error: "A login cannot be moved to another company" },
       { why: "a Company's admin moved to another Company", params: { id: ADMIN.id }, body: { companyId: D }, status: 400, error: "A login cannot be moved to another company" },
       { why: "an address another login holds", body: { email: ADMIN.email.toUpperCase() }, status: 400, error: "Email already registered" },
@@ -1167,6 +1171,29 @@ const also = [
     },
   },
   {
+    title: "a login switched off and on again, on the Company route and the platform route: its old tokens stay refused",
+    async run(app: SaveRouteApp) {
+      const REVOKED = "Token has been revoked. Please login again.";
+      let minute = 0;
+      const login = async (email: string) => {
+        vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
+        return String((await ok(app.request(null, "POST", "/auth/login", { email, password: PASSWORD }))).body?.data.token);
+      };
+      try {
+        const company = await login(ADMIN_TWO.email);
+        await ok(app.request(ADMIN, "PATCH", `/admin/users/${ADMIN_TWO.id}/status`, { isActive: false }));
+        await ok(app.request(ADMIN, "PATCH", `/admin/users/${ADMIN_TWO.id}/status`, { isActive: true }));
+        expect(said(await ok(withToken(app, company, "POST", "/admin/messages", {}), 401))).toBe(REVOKED);
+        const platform = await login(PLATFORM_OTHER.email);
+        await ok(app.request(PLATFORM, "PUT", `/global/user/update/${PLATFORM_OTHER.id}`, { isActive: false }));
+        await ok(app.request(PLATFORM, "PUT", `/global/user/update/${PLATFORM_OTHER.id}`, { isActive: true }));
+        expect(said(await ok(withToken(app, platform, "POST", "/global/user/setup", {}), 401))).toBe(REVOKED);
+      } finally {
+        vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
     title: "a login with a second step whose code cannot be sent: 503, no token, and nothing changes",
     async run(app: SaveRouteApp) {
       // The Company's e-mail is taken away: the code has nowhere to go.
@@ -1228,8 +1255,9 @@ const also = [
     title: "a login by Building switched off with the word \"false\" (a form's value): it is switched off",
     async run(app: SaveRouteApp) {
       await ok(app.request(ADMIN, "PUT", `/admin/branches/${HODAN}/users/${STAFF.id}`, { isActive: "false" }));
-      const [row] = await app.raw.$queryRawUnsafe<Array<{ is_active: boolean }>>(`SELECT is_active FROM "user" WHERE id = '${STAFF.id}'`);
-      expect(row.is_active).toBe(false);
+      const [row] = await app.raw.$queryRawUnsafe<Array<{ is_active: boolean; session_version: number }>>(`SELECT is_active, session_version FROM "user" WHERE id = '${STAFF.id}'`);
+      // Switched off, every session of the login ends.
+      expect(row).toEqual({ is_active: false, session_version: 1 });
     },
   },
   // ---------------------------------------------------------------- two at once, ten times each
