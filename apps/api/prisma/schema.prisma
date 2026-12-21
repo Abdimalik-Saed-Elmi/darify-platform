@@ -649,6 +649,10 @@ model User {
   /// The number every token of this login carries; setting or changing the password adds one, so every earlier
   /// session ends (PostgreSQL migration 0009). A document without it is at 0.
   sessionVersion   Int?
+  /// Wrong passwords in a row and the end of the lock they set (PostgreSQL migration 0010, src/lib/sign-in-lock.ts).
+  /// A document without them has spent no try and is not locked.
+  failedSignIns     Int?
+  signInLockedUntil DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 

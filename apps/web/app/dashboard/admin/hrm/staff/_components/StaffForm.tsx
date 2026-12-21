@@ -497,7 +497,8 @@ export function StaffForm({ mode, employeeId }: Props) {
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder={mode === "create" ? "Enter password" : "Enter new password"}
+                        minLength={PASSWORD_MIN}
+                        placeholder={`${mode === "create" ? "Enter password" : "Enter new password"} (at least ${PASSWORD_MIN} characters)`}
                         className={baseInput}
                       />
                     </Field>

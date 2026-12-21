@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_COMPANY_TIMEZONE, isSupportedCompanyTimeZone } from "@/utils/business-timezone";
 import { colourField } from "@/areas/platform/company-colours";
+import { passwordSchema } from "@/lib/password-rules";
 
 // Brief 15 A (R10-G2, R10-R8(a), R10-R10(a)): one of the time zone list, exact case, and not west of
 // UTC (ledger review F3). A change after the first posting is refused by the service guard.
@@ -56,7 +57,7 @@ export const companySchema = z.object({
     .max(255)
     // It is a login: stored as sign-in looks it up.
     .toLowerCase(),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: passwordSchema,
 });
 
 /** Registration: the zone defaults to Africa/Mogadishu (R10-R8(a)). Used by createCompany only. */

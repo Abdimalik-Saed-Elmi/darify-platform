@@ -6,7 +6,7 @@ import { UserRole } from "@prisma/client";
 import prisma from "../lib/prisma";
 import { usePostgres } from "../lib/db-provider";
 import { createAuditLog } from "../lib/audit-log-writer";
-import { newPasswordRule } from "../lib/password-rule";
+import { newPasswordSchema } from "../lib/password-rules";
 
 /*
  * THE FIRST PLATFORM ADMINISTRATOR of an empty database, from the person at the keyboard:
@@ -22,7 +22,7 @@ const DEFAULT_NAME = "Platform Administrator";
 const adminSchema = z.object({
   email: z.string().trim().email().toLowerCase(), // as sign-in looks it up
   name: z.string().min(2),
-  password: newPasswordRule,
+  password: newPasswordSchema,
 });
 export type AdminInput = { email: string; password: string; name?: string };
 

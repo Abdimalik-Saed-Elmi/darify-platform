@@ -153,7 +153,7 @@ export async function acceptInvitation(
     if (stamped.count !== 1) throw new InvitationRuleError("ALREADY_ACCEPTED", "This invitation has already been used.", 410);
 
     // The password and the end of every earlier session are one write.
-    await tx.user.update({ where: { id: user.id }, data: { password: passwordHash, sessionVersion: await nextSession(tx, user.id) } });
+    await tx.user.update({ where: { id: user.id }, data: { password: passwordHash, sessionVersion: await nextSession(tx, user.id), failedSignIns: 0, signInLockedUntil: null } });
     return { userId: user.id, companyId: user.companyId ?? null, email: user.email };
   });
 }

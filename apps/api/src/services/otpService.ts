@@ -135,6 +135,9 @@ export async function validateOTP(
   valid: boolean;
   error?: string;
   loginOTP?: OTPRecord;
+  /** A code was waiting and the one given is not it: a wrong try of the login named by userId. */
+  wrongCode?: boolean;
+  userId?: string | null;
 }> {
   cleanupStore();
 
@@ -165,6 +168,8 @@ export async function validateOTP(
     const remainingAttempts = MAX_VERIFICATION_ATTEMPTS - loginOTP.attempts;
     return {
       valid: false,
+      wrongCode: true,
+      userId: loginOTP.userId,
       error: `Invalid OTP. ${
         remainingAttempts > 0
           ? `${remainingAttempts} attempt${remainingAttempts !== 1 ? 's' : ''} remaining.`

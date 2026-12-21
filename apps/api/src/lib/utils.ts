@@ -24,35 +24,6 @@ export const validatePhone = (phone: string): boolean => {
 };
 
 /**
- * Validates a password strength
- * @param password The password to validate
- * @returns Object containing validation result and message
- */
-export const validatePassword = (password: string): { isValid: boolean; message: string } => {
-  if (password.length < 8) {
-    return { isValid: false, message: 'Password must be at least 8 characters long' };
-  }
-  
-  if (!/[A-Z]/.test(password)) {
-    return { isValid: false, message: 'Password must contain at least one uppercase letter' };
-  }
-  
-  if (!/[a-z]/.test(password)) {
-    return { isValid: false, message: 'Password must contain at least one lowercase letter' };
-  }
-  
-  if (!/[0-9]/.test(password)) {
-    return { isValid: false, message: 'Password must contain at least one number' };
-  }
-  
-  if (!/[^A-Za-z0-9]/.test(password)) {
-    return { isValid: false, message: 'Password must contain at least one special character' };
-  }
-  
-  return { isValid: true, message: 'Password is strong' };
-};
-
-/**
  * Generates a random string of specified length
  * @param length The length of the string to generate
  * @returns Random string
