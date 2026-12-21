@@ -1,0 +1,1050 @@
+/**
+ * THE SAVE ROUTES THAT TAKE, SPLIT, CANCEL OR REFUND A PAYMENT, AND THE PAYMENT SETTINGS AND CALLBACKS, STILL ON EXPRESS,
+ * ON A REAL POSTGRESQL.
+ *
+ * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
+ * mount that serves it. After the cases, `also` proves what takes more than one request: a payment undone leaves every
+ * figure where it was, and the same request twice takes the money once.
+ *
+ * WaafiPay is a stand-in on 127.0.0.1 that approves, declines, keeps the payer waiting or drops the line.
+ *
+ * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
+ * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
+ */
+import { createHmac } from "node:crypto";
+import { inspect } from "node:util";
+import { expect, vi } from "vitest";
+import { hexId } from "@/test-support/pg-race";
+import { booked, changesOf, day, figures, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type Headers, type SaveRouteApp, type SaveRouteCase, type Snapshot } from "@/test-support/pg-save-routes";
+
+const C = hexId(0xc0a); // Hamar Homes
+const D = hexId(0xd0a); // another Company
+const person = (n: number, name: string, role: string, companyId: string | null): Actor => ({ id: hexId(0xa000 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
+const ADMIN = person(1, "Ahmed", "ADMIN", C);
+const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
+const OTHER_MANAGER = person(3, "Yusuf", "MANAGER", C); // of BAKARA
+const D_ADMIN = person(4, "Farah", "ADMIN", D);
+const D_MANAGER = person(5, "Liban", "MANAGER", D);
+const OWNER = person(6, "Nimco", "PROPERTY_OWNER", C);
+const PLATFORM = person(7, "Sahra", "GLOBAL_ADMIN", null);
+const AMINA = person(8, "Amina", "TENANT", C);
+const CALI = person(9, "Cali", "TENANT", C);
+const D_TENANT = person(10, "Deeqa", "TENANT", D);
+
+const HODAN = hexId(0xb01);
+const BAKARA = hexId(0xb02);
+const D_BUILDING = hexId(0xb03);
+const UNIT = { owned: hexId(0x1001), company: hexId(0x1002), bakara: hexId(0x1003), foreign: hexId(0x1004) };
+const TENANT = { owned: hexId(0x2001), company: hexId(0x2002), bakara: hexId(0x2003), foreign: hexId(0x2004) };
+const LEASE = { owned: hexId(0x4001), company: hexId(0x4002), bakara: hexId(0x4003), foreign: hexId(0x4004) };
+const PERIOD = { sep: hexId(0x6009), oct: hexId(0x6010), nov: hexId(0x6011), dec: hexId(0x6012) };
+/** due: rent 400, deposit 300, water 25.50, power 14.50. cash: 410 of rent 410 + deposit 100 paid. waafi: paid by WaafiPay. waiting: the payer has not answered. */
+const INVOICE = { due: hexId(0x7001), company: hexId(0x7002), cash: hexId(0x7003), waafi: hexId(0x7004), waiting: hexId(0x7005), cancelled: hexId(0x7006), bakara: hexId(0x7007), foreign: hexId(0x7008), offline: hexId(0x7009) };
+const PAYMENT = { cash: hexId(0x7101), waafi: hexId(0x7102), foreign: hexId(0x7103) };
+const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", platform: "plat_waiting_1" };
+const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), empty: hexId(0x8004) };
+const METHOD = { bank: hexId(0x8101), waafi: hexId(0x8102), foreign: hexId(0x8103) };
+const PLATFORM_PAYMENT = { asked: hexId(0x9101), waafi: hexId(0x9102) };
+const [PLAN, VERSION, MEMBERSHIP] = [hexId(0x9201), hexId(0x9202), hexId(0x9203)];
+const [SUPPLIER, CATEGORY, PROVIDER, SALE] = [hexId(0x9301), hexId(0x9302), hexId(0x9303), hexId(0x9304)];
+const CALLBACK = { token: "callback-token-of-c", signing: "signing-secret-of-c", platform: "callback-token-of-the-platform", dlr: "delivery-token-of-c" };
+const API_KEY = "the-old-api-key";
+const NOBODY = hexId(0xffff);
+/** Ids the app makes in the seed. */
+const made = { ownerInvoice: "", ownerInvoicePaid: "", ownerPayment: "", bill: "", billPaid: "", billPayment: "", bulk: "", bulkPaid: "", bulkPayment: "" };
+const madeId = (param: string, of: keyof typeof made) => ({ get [param]() { return made[of]; } }) as Record<string, string>;
+
+const db = async () => (await import("@/lib/prisma")).default;
+
+async function seed(app: SaveRouteApp) {
+  const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
+  const at = { updated_at: day("2026-11-20") };
+  const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
+  await add("subscription_plan", { id: PLAN, name: "Growth", monthly_price: 80, setup_price: 0, max_buildings: 5, max_staff_users: 10, ...at });
+  await add("subscription_plan_version", { id: VERSION, plan_id: PLAN, version: 1, monthly_price: 49.5, setup_price: 0, price_per_extra_building: 10, max_buildings: 1, max_staff_users: 10, effective_from: day("2026-01-01") });
+  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
+    await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, ...at });
+    await add("company_settings", { id, company_id: id, ...at });
+    await add("books_settings", { id, company_id: id, books_start_date: day("2026-01-01"), ...at });
+    for (const capability of ["pm", "pos"]) await add("platform_entitlements", { id: `${id.slice(0, -2)}${capability}`, company_id: id, capability, source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+  }
+  await add("company_membership", { id: MEMBERSHIP, company_id: C, plan_id: PLAN, plan_version_id: VERSION, start_date: day("2026-11-20"), end_date: day("2026-12-20"), status: "ACTIVE", ...at });
+  await app.raw.$executeRawUnsafe(`UPDATE company SET current_plan_id = '${PLAN}', current_membership_id = '${MEMBERSHIP}' WHERE id = '${C}'`);
+  for (const u of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, OWNER, PLATFORM, AMINA, CALI, D_TENANT]) {
+    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, is_active: true, ...at });
+  }
+  for (const [id, companyId, name, manager] of [[HODAN, C, "Hodan Towers", MANAGER], [BAKARA, C, "Bakara Plaza", OTHER_MANAGER], [D_BUILDING, D, "Lido House", D_MANAGER]] as const) {
+    await add("building", { id, company_id: companyId, name, ...at });
+    await add("staff_assignment", { id, company_id: companyId, user_id: manager.id, building_id: id, role: "MANAGER", is_active: true, ...at });
+  }
+  await add("core_persons", { id: hexId(0x3999), company_id: C, user_id: OWNER.id, kind: "INDIVIDUAL", origin: "RECORDED", name: OWNER.name, ...at });
+  const users = { owned: AMINA, company: CALI, bakara: null, foreign: D_TENANT };
+  for (const [i, key] of (["owned", "company", "bakara", "foreign"] as const).entries()) {
+    const companyId = key === "foreign" ? D : C;
+    const building = key === "foreign" ? D_BUILDING : key === "bakara" ? BAKARA : HODAN;
+    const id = UNIT[key];
+    await add("unit", { id, company_id: companyId, building_id: building, unit_number: key, floor_number: 1, status: "OCCUPIED", ...at });
+    await add("pm_rental_profiles", { id, unit_id: id, company_id: companyId, status: "OCCUPIED", ...at });
+    await add("pm_unit_letting_guards", { id, company_id: companyId });
+    await add("core_persons", { id: hexId(0x3001 + i), company_id: companyId, kind: "INDIVIDUAL", origin: "RECORDED", name: key, phone: "+252615550101", ...at });
+    await add("tenant", { id: TENANT[key], company_id: companyId, person_id: hexId(0x3001 + i), user_id: users[key]?.id ?? null, display_name: users[key]?.name ?? key, contact_phone: "+252615550101", is_active: true, ...at });
+    await add("lease", { id: LEASE[key], company_id: companyId, unit_id: id, status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2026-12-31"), rent_amount: 400, billing_period_months: 1, currency: "USD", ...at });
+    await add("lease_tenant", { id: hexId(0x5001 + i), company_id: companyId, lease_id: LEASE[key], tenant_id: TENANT[key], role: "PRIMARY", ...at });
+  }
+  // The Owner's Unit pays 10% of its rent for the service.
+  await add("ownership", { id: UNIT.owned, company_id: C, unit_id: UNIT.owned, owner_id: OWNER.id, person_id: hexId(0x3999), start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
+  await add("pm_management_mandates", { id: UNIT.owned, company_id: C, unit_id: UNIT.owned, ownership_id: UNIT.owned, representative_owner_user_id: OWNER.id, representative_person_id: hexId(0x3999), start_date: day("2025-01-01"), is_active: true, ...at });
+  await add("unit_fee_settings", { id: UNIT.owned, company_id: C, unit_id: UNIT.owned, mandate_id: UNIT.owned, service_fee_type: "PERCENTAGE", service_fee_value: 10, ...at });
+  for (const [key, month, rent, paid] of [["sep", "09", 390, 0], ["oct", "10", 380, 380], ["nov", "11", 410, 410], ["dec", "12", 400, 0]] as const) {
+    await add("rent_schedule", { id: PERIOD[key], company_id: C, lease_id: LEASE.owned, period_start_date: day(`2026-${month}-01`), period_end_date: day(`2026-${month}-30`), due_date: day(`2026-${month}-05`), expected_amount: rent, paid_amount: paid, status: paid ? "PAID" : "OVERDUE", ...at });
+  }
+  await add("account", { id: CASH.bank, company_id: C, name: "Main bank", type: "BANK", balance: 0, ...at });
+  await add("account", { id: CASH.mobile, company_id: C, name: "EVC wallet", type: "MOBILE_MONEY", balance: 0, ...at });
+  await add("account", { id: CASH.empty, company_id: C, name: "Petty cash", type: "ASSET", balance: 0, ...at });
+  await add("account", { id: CASH.foreign, company_id: D, name: "Other bank", type: "BANK", balance: 0, ...at });
+  for (const company of [C, D]) await add("document_number_counter", { id: company, company_id: company, kind: "RECEIPT", period: "2026", last_number: 0, ...at });
+  await add("payment_method", { id: METHOD.bank, company_id: C, name: "Bank transfer", ...at });
+  await add("payment_method", { id: METHOD.waafi, company_id: C, name: "WaafiPay", ...at });
+  await add("payment_method", { id: METHOD.foreign, company_id: D, name: "Bank transfer", ...at });
+  for (const [id, key, month, rent, deposit, water, power, extra] of [
+    [INVOICE.due, "owned", "12", 400, 300, 25.5, 14.5, {}],
+    [INVOICE.company, "company", "12", 250.5, 0, 0, 0, {}],
+    [INVOICE.cash, "owned", "11", 410, 100, 0, 0, {}],
+    [INVOICE.waafi, "owned", "10", 380, 0, 0, 0, {}],
+    [INVOICE.waiting, "owned", "09", 390, 0, 0, 0, {}],
+    [INVOICE.cancelled, "owned", "08", 90, 0, 0, 0, { status: "CANCELLED" }],
+    [INVOICE.offline, "company", "11", 240, 0, 0, 0, { allow_waafi_pay: false }],
+    [INVOICE.bakara, "bakara", "12", 270, 0, 0, 0, {}],
+    [INVOICE.foreign, "foreign", "12", 260, 0, 0, 0, {}],
+  ] as const) {
+    const total = rent + deposit + water + power;
+    await add("invoice", {
+      id, company_id: key === "foreign" ? D : C, invoice_number: `T-${id.slice(-4)}`, lease_id: LEASE[key], unit_id: UNIT[key], tenant_id: TENANT[key], building_id: key === "foreign" ? D_BUILDING : key === "bakara" ? BAKARA : HODAN,
+      rent_amount: rent, security_deposit_amount: deposit, includes_security_deposit: deposit > 0, water_amount: water, electricity_amount: power, total_amount: total, balance: total, status: "OVERDUE",
+      invoice_date: day(`2026-${month}-01`), due_date: day(`2026-${month}-05`), period_start_date: day(`2026-${month}-01`), period_end_date: day(`2026-${month}-28`), ...extra, ...at,
+    });
+  }
+
+  const prisma = await db();
+  const { recordPaymentInBooks, syncInvoiceBooks } = await import("@/services/financial/rent-postings.service");
+  const { postCashAndBank } = await import("@/services/financial/cash-and-bank-posting.service");
+  const { ensureChartOfAccounts } = await import("@/services/books/books.service");
+  for (const company of [C, D]) await ensureChartOfAccounts(prisma, company);
+  const pay = async (id: string, companyId: string, invoiceId: string, key: keyof typeof UNIT, amount: number, accountId: string, paymentMethodId: string, month: string, extra: object = {}) =>
+    prisma.$transaction(async (tx) => {
+      const payment = await tx.financialPayment.create({
+        data: { id, companyId, invoiceId, tenantId: TENANT[key], unitId: UNIT[key], leaseId: LEASE[key], amount, billedAmount: amount, allocatedRent: amount, receiptNumber: `T-${id.slice(-4)}`, paymentMonth: `2026-${month}`, paidAt: day(`2026-${month}-05`), accountId, paymentMethodId, ...extra },
+      });
+      await postCashAndBank(tx, { companyId, entries: [{ accountId, type: "CREDIT", amount }], referenceType: "PAYMENT", referenceId: id });
+      await recordPaymentInBooks(tx, { companyId, payment, allocation: { RENT: amount, SECURITY_DEPOSIT: 0, WATER: 0, ELECTRICITY: 0, WASTE: 0 } });
+    });
+  await prisma.$transaction(async (tx) => {
+    for (const [key, invoiceId] of Object.entries(INVOICE)) if (key !== "cancelled") await syncInvoiceBooks(tx, { companyId: key === "foreign" ? D : C, invoiceId });
+  });
+  await pay(PAYMENT.waafi, C, INVOICE.waafi, "owned", 380, CASH.mobile, METHOD.waafi, "10", { gatewayReference: REF.waafi });
+  await pay(PAYMENT.cash, C, INVOICE.cash, "owned", 410, CASH.bank, METHOD.bank, "11");
+  await pay(PAYMENT.foreign, D, INVOICE.foreign, "foreign", 60, CASH.foreign, METHOD.foreign, "12");
+
+  // Online payment, and what WaafiPay was already asked.
+  const secrets = { api_key_encrypted: encryptSmsSecret(API_KEY), webhook_signing_secret_encrypted: encryptSmsSecret(CALLBACK.signing), api_url: app.waafi.url };
+  await add("company_waafipay_settings", { id: C, company_id: C, merchant_uid: "M-C", api_user_id: "user-c", default_account_id: CASH.mobile, webhook_secret: CALLBACK.token, ...secrets, ...at });
+  await add("company_waafipay_settings", { id: D, company_id: D, merchant_uid: "M-D", api_user_id: "user-d", default_account_id: CASH.foreign, webhook_secret: "callback-token-of-d", ...secrets, ...at });
+  await add("platform_integration_settings", { id: C, waafi_enabled: true, merchant_uid: "M-P", api_user_id: "user-p", webhook_secret: CALLBACK.platform, ...secrets, ...at });
+  const asked = { phone: "252615550101", currency: "USD", updated_at: NOW };
+  await add("waafipay_transactions", { id: hexId(0x7201), company_id: C, reference_id: REF.waafi, invoice_id: INVOICE.waafi, tenant_id: TENANT.owned, amount: 380, status: "COMPLETED", response_code: "2001", financial_payment_id: PAYMENT.waafi, raw_response: { responseCode: "2001", params: { state: "APPROVED", transactionId: "waafi-tx-0" } }, ...asked });
+  await add("waafipay_transactions", { id: hexId(0x7202), company_id: C, reference_id: REF.waiting, invoice_id: INVOICE.waiting, tenant_id: TENANT.owned, amount: 390, status: "PENDING", ...asked });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.asked, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "MANUAL", ...at });
+  await add("platform_payment", { id: PLATFORM_PAYMENT.waafi, company_id: C, type: "SUBSCRIPTION", amount: 49.5, status: "PENDING", method: "WAAFIPAY", reference_id: REF.platform, ...at });
+  await add("platform_waafipay_transactions", { id: hexId(0x7203), company_id: C, reference_id: REF.platform, amount: 49.5, payment_id: PLATFORM_PAYMENT.waafi, status: "PROCESSING", ...asked });
+  await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret("stand-in"), sender_id: "HAMAR", dlr_webhook_secret: CALLBACK.dlr, ...at });
+  await add("sms_message", { id: hexId(0x9401), company_id: C, to_phone: "252615550101", body: "Rent is due", sender_id: "HAMAR", status: "SENT", provider_message_id: "sms-1", created_by_id: ADMIN.id });
+
+  // Owner Invoices: 60 owed, and 45 paid into the bank.
+  const owners = await import("@/services/owner-invoice/owner-invoice.service");
+  const charge = async (month: string, rate: number) => (await owners.createOwnerInvoice({ companyId: C, ownerId: OWNER.id, month, invoiceDate: day(`${month}-01`), lines: [{ unitId: UNIT.owned, rate }], scope: null })).id;
+  made.ownerInvoice = await charge("2026-12", 60);
+  made.ownerInvoicePaid = await charge("2026-11", 45);
+  made.ownerPayment = (await owners.recordOwnerInvoicePayment({ companyId: C, invoiceId: made.ownerInvoicePaid, amount: 45, source: "ACCOUNT", accountId: CASH.bank, paymentMethodId: METHOD.bank, paidAt: day("2026-11-10"), scope: null })).id;
+
+  // What the Company owes: a Supplier (120.40, and 30 paid) and the power company (210.60, and 75 paid).
+  await add("supplier", { id: SUPPLIER, company_id: C, name: "Juba Repairs", ...at });
+  await add("expense_category", { id: CATEGORY, company_id: C, name: "Repairs", ...at });
+  await add("utility_company", { id: PROVIDER, company_id: C, name: "Own power", type: "ELECTRICITY", is_own_company_utility: true, buying_rate: 0.4, supplier_id: SUPPLIER, ...at });
+  const suppliers = await import("@/services/supplier/supplier-bill.service");
+  const bulk = await import("@/services/utility/bulk-utility-bill.service");
+  await prisma.$transaction(async (tx) => {
+    const bill = async (amount: number) => (await suppliers.createSupplierBillTx(tx, { companyId: C, supplierId: SUPPLIER, bill: { description: "Pump repair", amount, categoryId: CATEGORY, billDate: "2026-12-01", buildingId: HODAN } })).id;
+    made.bill = await bill(120.4);
+    made.billPaid = await bill(30);
+    made.billPayment = (await suppliers.recordSupplierPaymentTx(tx, { companyId: C, billId: made.billPaid, amount: 30, accountId: CASH.bank, paymentMethodId: METHOD.bank, paidAt: day("2026-12-02") })).id;
+    const power = async (month: string, totalAmount: number) => (await bulk.createBulkUtilityBillTx(tx, { companyId: C, utilityCompanyId: PROVIDER, buildingId: HODAN, bill: { periodStart: day(`${month}-01`), periodEnd: day(`${month}-28`), usage: 500, totalAmount, billDate: day("2026-12-01") } })).id;
+    made.bulk = await power("2026-11", 210.6);
+    made.bulkPaid = await power("2026-10", 75);
+    made.bulkPayment = (await bulk.recordBulkUtilityBillPaymentTx(tx, { companyId: C, billId: made.bulkPaid, amount: 75, accountId: CASH.bank, paymentMethodId: METHOD.bank, paidAt: day("2026-12-02") })).id;
+  });
+  // Amina's Shop Account: 35 on credit.
+  await add("pos_sale", { id: SALE, company_id: C, sale_number: "S-1", tenant_id: TENANT.owned, unit_id: UNIT.owned, cashier_id: ADMIN.id, grand_total: 35, amount_paid: 0, amount_owed: 35, payment_status: "CUSTOMER_ACCOUNT", sold_at: day("2026-12-03"), ...at });
+  await (await import("@/services/shop/shop-postings.service")).postShopSaleBooks(prisma, { companyId: C, saleId: SALE });
+}
+
+// ------------------------------------------------------------------ the requests
+
+/** Rent 180.50, the whole deposit and 20 of water: 500.50 of the 740 the Invoice bills. */
+const TENANT_PAYMENT = { invoiceId: INVOICE.due, tenantId: TENANT.owned, amount: 500.5, allocatedRent: 180.5, allocatedDeposit: 300, allocatedWater: 20, paymentMethodId: METHOD.bank, accountId: CASH.bank, paymentMonth: "2026-12", paidAt: "2026-12-10" };
+/** With no split asked for, the deposit comes first: 300 of it, then 100 of rent. */
+const UNSPLIT = { ...TENANT_PAYMENT, amount: 400, allocatedRent: undefined, allocatedDeposit: undefined, allocatedWater: undefined };
+/** All that the company-let Unit's Invoice bills. */
+const FULL_PAYMENT = { invoiceId: INVOICE.company, tenantId: TENANT.company, amount: 250.5, paymentMethodId: METHOD.bank, accountId: CASH.bank, paymentMonth: "2026-12", paidAt: "2026-12-10" };
+const PHONE = { phone: "0615550101" };
+const REASON = { reason: "Typed twice by mistake" };
+const FROM_BANK = { accountId: CASH.bank, paymentMethodId: METHOD.bank, paidAt: "2026-12-10" };
+
+/** WaafiPay's signed report on a payment. */
+const report = (reference_id: string, status: string, amount: number, event = "authorization") => ({ event, merchant_uid: "M-C", payment: { reference_id, transaction_id: "waafi-tx-9", amount, currency: "USD", status } });
+const signed = (eventId: string, secret = CALLBACK.signing, at = NOW): Headers => (raw) => {
+  const time = String(Math.floor(at.getTime() / 1000));
+  return { "x-webhook-timestamp": time, "x-webhook-event-id": eventId, "x-webhook-signature": createHmac("sha256", secret).update(`${time}.${eventId}.${raw}`).digest("hex") };
+};
+
+const FOREIGN_ADMIN = "another Company's admin";
+const FOREIGN_MANAGER = "another Company's manager";
+const OTHER_BUILDING = "a manager of another Building";
+const FOREIGN_TENANT = "another Company's tenant";
+const foreignSays = (error: string, status = 404) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string]>;
+
+/** Rows a payment added to the Owner's ledger. */
+const ownerRows = (changes: Changes) => changes.owner_ledger_transaction.added.map((o) => (expect(o.owner_id).toBe(OWNER.id), [o.type, o.amount])).sort();
+
+/** Payments a bulk request must refuse, and the rule it names for each. */
+const BULK_REFUSED = [
+  ["more than is owed", { ...FULL_PAYMENT, amount: 250.6 }, "Amount exceeds balance due (250.50)"],
+  ["a cancelled Invoice", { ...TENANT_PAYMENT, invoiceId: INVOICE.cancelled }, "Cannot record payment on cancelled or fully paid invoice"],
+  ["another Company's Invoice", { ...TENANT_PAYMENT, invoiceId: INVOICE.foreign }, "Invoice not found"],
+  ["another tenant's Invoice", { ...FULL_PAYMENT, tenantId: TENANT.owned }, "Tenant does not match invoice"],
+  ["another Company's account", { ...FULL_PAYMENT, accountId: CASH.foreign }, "Cash & Bank Account not found"],
+  ["one Invoice twice", TENANT_PAYMENT, "Duplicate invoice in bulk payload"],
+] as const;
+
+const cases: SaveRouteCase[] = [
+  {
+    route: "POST /financial/payments",
+    body: TENANT_PAYMENT,
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { financial_payment: "+1", invoice: "~1", rent_schedule: "~1", account: "~1", account_transaction: "+1", document_number_counter: "~1", owner_ledger_transaction: "+2", journal_entry: "+1", journal_line: "+5" },
+    strangers: foreignSays("Tenant not found", 400),
+    async saved({ changes, actor, app }) {
+      expect(changes.financial_payment.added[0]).toMatchObject({ company_id: C, invoice_id: INVOICE.due, tenant_id: TENANT.owned, amount: 500.5, allocated_rent: 180.5, allocated_deposit: 300, allocated_water: 20, allocated_electricity: 0, status: "PARTIAL", payment_month: "2026-12", recorded_by_id: actor!.id });
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.due, paid_amount: 500.5, balance: 239.5, status: "PARTIALLY_PAID" });
+      expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: PERIOD.dec, paid_amount: 180.5 });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "CREDIT", amount: 500.5 });
+      expect(ownerRows(changes)).toEqual([["RENT_INCOME", 180.5], ["SERVICE_FEE", 18.05]]);
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank 500.5", "OWNER_FUNDS_PAYABLE -162.45", "RENT_RECEIVABLE -500.5", "SERVICE_FEE_INCOME -18.05", "UNCOLLECTED_OWNER_RENT 180.5"] });
+    },
+    refuses: [
+      { why: "an amount of nothing", body: { ...TENANT_PAYMENT, amount: 0 }, status: 400, error: '{"amount":["Too small: expected number to be >0"]}' },
+      { why: "a negative amount", body: { ...TENANT_PAYMENT, amount: -5 }, status: 400, error: '{"amount":["Too small: expected number to be >0"]}' },
+      { why: "no Invoice", body: { ...TENANT_PAYMENT, invoiceId: undefined }, status: 400, error: '{"invoiceId":["Invalid input: expected string, received undefined"]}' },
+      { why: "more than is owed", body: { ...FULL_PAYMENT, amount: 250.6 }, status: 400, error: "Payment exceeds what the invoice still owes (250.50)" },
+      { why: "more deposit than is owed", body: { ...TENANT_PAYMENT, allocatedRent: 170.5, allocatedDeposit: 310 }, status: 400, error: "Security deposit allocation exceeds remaining security deposit due (300.00)" },
+      { why: "parts that do not add up", body: { ...TENANT_PAYMENT, allocatedRent: 180 }, status: 400, error: "Allocation must equal payment amount (500.50)" },
+      { why: "a cancelled Invoice", body: { ...TENANT_PAYMENT, invoiceId: INVOICE.cancelled }, status: 400, error: "Cannot record payment on cancelled or fully paid invoice" },
+      { why: "another Company's Invoice", body: { ...TENANT_PAYMENT, invoiceId: INVOICE.foreign }, status: 400, error: "Invoice not found" },
+      { why: "another Company's account", body: { ...TENANT_PAYMENT, accountId: CASH.foreign }, status: 400, error: "Cash & Bank Account not found" },
+      { why: "another Company's payment method", body: { ...TENANT_PAYMENT, paymentMethodId: METHOD.foreign }, status: 400, error: "Payment method not found" },
+      { why: "another Unit", body: { ...TENANT_PAYMENT, unitId: UNIT.company }, status: 400, error: "Unit does not match invoice" },
+      { why: "a receipt number in use", body: { ...TENANT_PAYMENT, receiptNumber: "T-7101" }, status: 409, error: "This receipt number is already used. Leave it empty to get the next number." },
+      { why: "an Invoice of another Building", body: { ...TENANT_PAYMENT, invoiceId: INVOICE.bakara }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "POST /financial/payments/bulk",
+    body: { payments: [UNSPLIT, FULL_PAYMENT] },
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { financial_payment: "+2", invoice: "~2", rent_schedule: "~1", account: "~1", account_transaction: "+2", document_number_counter: "~1", owner_ledger_transaction: "+2", journal_entry: "+2", journal_line: "+7" },
+    strangers: { ...foreignSays("Bulk payment validation failed", 400), [OTHER_BUILDING]: [400, "Bulk payment validation failed"] },
+    async saved({ changes, app }) {
+      expect(changes.financial_payment.added.map((p) => [p.invoice_id, p.amount, p.allocated_rent]).sort()).toEqual([[INVOICE.due, 400, 100], [INVOICE.company, 250.5, 250.5]]);
+      expect(Object.fromEntries(changes.invoice.changed.map((i) => [i.after.id, [i.after.paid_amount, i.after.balance, i.after.status]]))).toEqual({ [INVOICE.due]: [400, 340, "PARTIALLY_PAID"], [INVOICE.company]: [250.5, 0, "PAID"] });
+      expect(changes.account_transaction.added.map((m) => [m.account_id, m.type, m.amount]).sort()).toEqual([[CASH.bank, "CREDIT", 250.5], [CASH.bank, "CREDIT", 400]]);
+      expect(ownerRows(changes)).toEqual([["RENT_INCOME", 100], ["SERVICE_FEE", 10]]);
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank 250.5", "RENT_RECEIVABLE -250.5"], "PAYMENT 2": ["Cash & Bank 400", "OWNER_FUNDS_PAYABLE -90", "RENT_RECEIVABLE -400", "SERVICE_FEE_INCOME -10", "UNCOLLECTED_OWNER_RENT 100"] });
+    },
+    refuses: [
+      { why: "no payment", body: { payments: [] }, status: 400, error: '{"payments":["Too small: expected array to have >=1 items"]}' },
+      { why: "an amount of nothing", body: { payments: [FULL_PAYMENT, { ...TENANT_PAYMENT, amount: 0 }] }, status: 400, error: '{"payments":["Too small: expected number to be >0"]}' },
+      // Each beside a good payment, which must not be taken either. Which row and which rule: `also`, below.
+      ...BULK_REFUSED.map(([why, body]) => ({ why, body: { payments: [TENANT_PAYMENT, body] }, status: 400, error: "Bulk payment validation failed" })),
+    ],
+  },
+  ...(["DELETE /financial/payments/:paymentId", "POST /financial/payments/:paymentId/cancel"] as const).map((route): SaveRouteCase => ({
+    route,
+    params: { paymentId: PAYMENT.cash },
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: { action: "DELETE", entity_type: "PAYMENT", entity_id: PAYMENT.cash, company_id: null },
+    writes: { financial_payment: "~1", invoice: "~1", rent_schedule: "~1", account: "~1", account_transaction: "+1", owner_ledger_transaction: "~2", journal_entry: "+1 ~1", journal_line: "+5" },
+    async saved({ changes, actor, app }) {
+      expect(changes.financial_payment.changed[0].after).toMatchObject({ id: PAYMENT.cash, is_deleted: true, cancel_reason: REASON.reason, cancelled_by_id: actor!.id });
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.cash, paid_amount: 0, balance: 510 });
+      expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: PERIOD.nov, paid_amount: 0 });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "DEBIT", amount: 410 });
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank -410", "OWNER_FUNDS_PAYABLE 369", "RENT_RECEIVABLE 410", "SERVICE_FEE_INCOME 41", "UNCOLLECTED_OWNER_RENT -410"] });
+    },
+    refuses: [
+      { why: "no reason", body: {}, status: 400, error: "Give a reason for cancelling this payment" },
+      { why: "another Company's payment", params: { paymentId: PAYMENT.foreign }, status: 404, error: "Payment not found" },
+      { why: "a payment WaafiPay took", params: { paymentId: PAYMENT.waafi }, status: 409, error: "WaafiPay gateway payments cannot be cancelled. Use Refund WaafiPay instead so the gateway and ledger stay in sync." },
+    ],
+  })),
+  {
+    route: "POST /financial/payments/:paymentId/send-receipt",
+    params: { paymentId: PAYMENT.cash },
+    body: { channels: ["sms"] },
+    status: 200,
+    audit: [],
+    writes: { sms_message: "+1", outbound_message: "+1", email_templates: "+3" }, // the Company's templates are made at the first message
+    strangers: { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null },
+    saved({ changes, app }) {
+      expect(changes.sms_message.added[0]).toMatchObject({ company_id: C, to_phone: "252615550101", status: "SENT" });
+      expect(app.sent).toHaveLength(1);
+      expect(app.sent[0].message).toContain("410");
+      expect(changes.outbound_message.added[0]).toMatchObject({ company_id: C, channel: "SMS", to: "252615550101", body: app.sent[0].message, status: "SENT", error: null, provider_message_id: changes.sms_message.added[0].provider_message_id });
+    },
+    refuses: [{ why: "no channel", body: { channels: [] }, status: 400, error: '{"channels":["Too small: expected array to have >=1 items"]}' }],
+  },
+  {
+    route: "POST /financial/payments/:paymentId/refund-waafi",
+    params: { paymentId: PAYMENT.waafi },
+    body: {},
+    status: 200,
+    money: true,
+    audit: [],
+    // The Owner's two rows are undone, and the balance after each of the two rows that follow them is worked out again.
+    writes: { financial_payment: "~1", waafipay_transactions: "~1", invoice: "~1", rent_schedule: "~1", account: "~1", account_transaction: "+1", owner_ledger_transaction: "~4", journal_entry: "+1 ~1", journal_line: "+5" },
+    async saved({ changes, app }) {
+      expect(app.waafi.asked).toMatchObject([{ service: "API_REVERSAL", params: { merchantUid: "M-C", transactionId: "waafi-tx-0" } }]);
+      expect(changes.financial_payment.changed[0].after).toMatchObject({ id: PAYMENT.waafi, status: "REFUNDED", is_deleted: false });
+      expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waafi, status: "REFUNDED" });
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.waafi, paid_amount: 0, balance: 380 });
+      expect(changes.rent_schedule.changed[0].after).toMatchObject({ id: PERIOD.oct, paid_amount: 0 });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.mobile, type: "DEBIT", amount: 380 });
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank -380", "OWNER_FUNDS_PAYABLE 342", "RENT_RECEIVABLE 380", "SERVICE_FEE_INCOME 38", "UNCOLLECTED_OWNER_RENT -380"] });
+    },
+    refuses: [
+      { why: "an amount of nothing", body: { amount: 0 }, status: 400, error: '{"amount":["Too small: expected number to be >0"]}' },
+      { why: "more than was paid", body: { amount: 380.01 }, status: 400, error: "Refund amount cannot exceed the paid amount" },
+      { why: "a payment WaafiPay did not take", params: { paymentId: PAYMENT.cash }, status: 400, error: "Only WaafiPay payments can be refunded" },
+      { why: "another Company's payment", params: { paymentId: PAYMENT.foreign }, status: 404, error: "Payment not found" },
+    ],
+  },
+  {
+    route: "POST /accounting/payments/:paymentId/split",
+    mounts: ["admin"],
+    params: { paymentId: PAYMENT.cash },
+    body: { RENT: 310, SECURITY_DEPOSIT: 100 },
+    status: 200,
+    money: true,
+    audit: [],
+    notCovered: /^rent period /,
+    writes: { financial_payment: "~1", owner_ledger_transaction: "+2 ~2", journal_entry: "+2 ~1", journal_line: "+10" },
+    strangers: foreignSays("Payment not found", 400),
+    async saved({ changes, app }) {
+      expect(changes.financial_payment.changed[0].after).toMatchObject({ id: PAYMENT.cash, amount: 410, allocated_rent: 310, allocated_deposit: 100 });
+      expect(ownerRows(changes)).toEqual([["RENT_INCOME", 310], ["SERVICE_FEE", 31]]);
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank -410", "OWNER_FUNDS_PAYABLE 369", "RENT_RECEIVABLE 410", "SERVICE_FEE_INCOME 41", "UNCOLLECTED_OWNER_RENT -410"], "PAYMENT 2": ["Cash & Bank 410", "OWNER_FUNDS_PAYABLE -279", "RENT_RECEIVABLE -410", "SERVICE_FEE_INCOME -31", "UNCOLLECTED_OWNER_RENT 310"] });
+    },
+    refuses: [
+      { why: "parts that do not add up", body: { RENT: 300, SECURITY_DEPOSIT: 100 }, status: 400, error: "The parts add up to 400.00; they must add up to the Payment's 410.00" },
+      { why: "more deposit than was billed", body: { RENT: 300, SECURITY_DEPOSIT: 110 }, status: 400, error: "Security deposit would still be paid 110.00 of 100.00 billed on T-7003. Change this or another Payment's split." },
+      { why: "another Company's payment", params: { paymentId: PAYMENT.foreign }, status: 400, error: "Payment not found" },
+    ],
+  },
+  ...(["staff", "tenant"] as const).map((who): SaveRouteCase => ({
+    route: who === "tenant" ? "POST /invoices/:invoiceId/pay-waafi" : "POST /financial/invoices/:invoiceId/pay-waafi",
+    mounts: who === "tenant" ? ["tenant"] : ["admin", "manager"],
+    params: { invoiceId: INVOICE.due },
+    body: { ...PHONE, amount: 420.5 },
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { waafipay_transactions: "+1", financial_payment: "+1", invoice: "~1", rent_schedule: "~1", account: "~1", account_transaction: "+1", document_number_counter: "~1", owner_ledger_transaction: "+2", journal_entry: "+1", journal_line: "+5" },
+    strangers: foreignSays("Invoice not found"),
+    async saved({ changes, answer, actor, app }) {
+      const [tx] = changes.waafipay_transactions.added;
+      const [payment] = changes.financial_payment.added;
+      expect(answer.body).toMatchObject({ success: true, data: { status: "COMPLETED", referenceId: tx.reference_id, financialPaymentId: payment.id } });
+      expect(app.waafi.asked).toMatchObject([{ service: "API_PURCHASE", params: { merchantUid: "M-C", apiKey: API_KEY, payerInfo: { accountNo: "252615550101" }, transactionInfo: { referenceId: tx.reference_id, amount: 420.5, currency: "USD" } } }]);
+      expect(tx).toMatchObject({ company_id: C, invoice_id: INVOICE.due, tenant_id: TENANT.owned, amount: 420.5, status: "COMPLETED", financial_payment_id: payment.id, initiated_by_user_id: actor!.id });
+      expect(payment).toMatchObject({ amount: 420.5, allocated_deposit: 300, allocated_rent: 120.5, gateway_reference: tx.reference_id, payment_method_id: METHOD.waafi, account_id: CASH.mobile });
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.due, paid_amount: 420.5, balance: 319.5, status: "PARTIALLY_PAID" });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.mobile, type: "CREDIT", amount: 420.5 });
+      expect(ownerRows(changes)).toEqual([["RENT_INCOME", 120.5], ["SERVICE_FEE", 12.05]]);
+      expect(answer.text).not.toContain(API_KEY);
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank 420.5", "OWNER_FUNDS_PAYABLE -108.45", "RENT_RECEIVABLE -420.5", "SERVICE_FEE_INCOME -12.05", "UNCOLLECTED_OWNER_RENT 120.5"] });
+    },
+    refuses: [
+      { why: "no phone", body: {}, status: 400, error: '{"phone":["Invalid input: expected string, received undefined"]}' },
+      { why: "an amount of nothing", body: { ...PHONE, amount: 0 }, status: 400, error: '{"amount":["Too small: expected number to be >0"]}' },
+      { why: "a cancelled Invoice", params: { invoiceId: INVOICE.cancelled }, status: 400, error: "This invoice cannot accept payments" },
+      { why: "a paid Invoice", params: { invoiceId: INVOICE.waafi }, status: 400, error: "This invoice cannot accept payments" },
+      { why: "an Invoice the payer is being asked for", params: { invoiceId: INVOICE.waiting }, status: 409, error: "A payment is already in progress for this invoice. Wait for the customer to approve, or cancel the pending attempt and try again." },
+      { why: "another Company's Invoice", params: { invoiceId: INVOICE.foreign }, status: 404, error: "Invoice not found" },
+      ...(who === "tenant" ? [{ why: "another tenant's Invoice", params: { invoiceId: INVOICE.company }, status: 404, error: "Invoice not found" }] : [{ why: "an Invoice not paid online", params: { invoiceId: INVOICE.offline }, status: 400, error: "Online payment is not enabled for this invoice" }]),
+    ],
+  })),
+  ...(["staff", "tenant"] as const).map((who): SaveRouteCase => ({
+    route: who === "tenant" ? "POST /invoices/:invoiceId/waafi-cancel/:referenceId" : "POST /financial/invoices/:invoiceId/waafi-cancel/:referenceId",
+    mounts: who === "tenant" ? ["tenant"] : ["admin", "manager"],
+    params: { invoiceId: INVOICE.waiting, referenceId: REF.waiting },
+    status: 200,
+    audit: [],
+    writes: { waafipay_transactions: "~1" },
+    strangers: { ...foreignSays("Payment transaction not found"), [FOREIGN_TENANT]: [404, "Payment transaction not found"] },
+    saved({ changes, answer }) {
+      expect(answer.body?.data).toEqual({ referenceId: REF.waiting, status: "CANCELLED" });
+      expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waiting, status: "CANCELLED", response_code: "5306", financial_payment_id: null });
+    },
+    refuses: [
+      { why: "a reference that does not exist", params: { referenceId: "INV-NONE" }, status: 404, error: "Payment transaction not found" },
+      { why: "another Invoice's reference", params: { referenceId: REF.waafi }, status: 404, error: "Payment transaction not found" },
+    ],
+  })),
+  {
+    route: "POST /financial/owner-invoices/:ownerInvoiceId/payments",
+    params: madeId("ownerInvoiceId", "ownerInvoice"),
+    body: { amount: 20.5, source: "OWNER_BALANCE", paidAt: "2026-12-10" },
+    status: 201,
+    money: true,
+    audit: { action: "PAYMENT", company_id: null },
+    writes: { owner_invoice: "~1", owner_invoice_payment: "+1", owner_ledger_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
+    strangers: { ...foreignSays("Owner invoice not found"), [OTHER_BUILDING]: [403, "This owner invoice covers units outside your buildings"] },
+    async saved({ changes, actor, app }) {
+      const [entry] = changes.owner_ledger_transaction.added;
+      expect(changes.owner_invoice.changed[0].after).toMatchObject({ id: made.ownerInvoice, paid_amount: 20.5, balance: 39.5, status: "PARTIALLY_PAID" });
+      // 410 and 380 of rent, less 10%, is 711.
+      expect(entry).toMatchObject({ owner_id: OWNER.id, type: "OWNER_INVOICE_PAYMENT", amount: 20.5, running_balance: 690.5 });
+      expect(changes.owner_invoice_payment.added[0]).toMatchObject({ amount: 20.5, source: "OWNER_BALANCE", owner_ledger_transaction_id: entry.id, owner_balance_after: 690.5, recorded_by_id: actor!.id });
+      expect(await booked(app, changes)).toEqual({ OWNER_INVOICE_PAYMENT: ["OWNER_FUNDS_PAYABLE 20.5", "OWNER_RECEIVABLE -20.5"] });
+    },
+    refuses: [
+      { why: "an amount of nothing", body: { amount: 0, source: "OWNER_BALANCE" }, status: 400, error: '{"amount":["Amount must be greater than zero"]}' },
+      { why: "no account", body: { amount: 10, source: "ACCOUNT" }, status: 400, error: '{"accountId":["Choose a Cash & Bank account"],"paymentMethodId":["Choose a payment method"]}' },
+      { why: "more than is owed", body: { amount: 60.01, source: "OWNER_BALANCE" }, status: 400, error: "Amount is more than the $60.00 still owed" },
+      { why: "another Company's account", body: { amount: 10, source: "ACCOUNT", accountId: CASH.foreign, paymentMethodId: METHOD.bank }, status: 400, error: "Cash & Bank account not found" },
+      { why: "a paid one", params: madeId("ownerInvoiceId", "ownerInvoicePaid"), status: 400, error: "Cannot record a payment on a cancelled or fully paid owner invoice" },
+      { why: "one that does not exist", params: { ownerInvoiceId: NOBODY }, status: 404, error: "Owner invoice not found" },
+    ],
+  },
+  {
+    route: "POST /financial/owner-invoice-payments/:paymentId/cancel",
+    params: madeId("paymentId", "ownerPayment"),
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: { company_id: null },
+    writes: { owner_invoice: "~1", owner_invoice_payment: "~1", account: "~1", account_transaction: "+1", journal_entry: "+1 ~1", journal_line: "+2" },
+    strangers: { ...foreignSays("Owner invoice payment not found"), [OTHER_BUILDING]: [403, "This owner invoice covers units outside your buildings"] },
+    async saved({ changes, actor, app }) {
+      expect(changes.owner_invoice_payment.changed[0].after).toMatchObject({ id: made.ownerPayment, is_cancelled: true, cancel_reason: REASON.reason, cancelled_by_id: actor!.id });
+      expect(changes.owner_invoice.changed[0].after).toMatchObject({ id: made.ownerInvoicePaid, paid_amount: 0, balance: 45 });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "DEBIT", amount: 45 });
+      expect(await booked(app, changes)).toEqual({ OWNER_INVOICE_PAYMENT: ["Cash & Bank -45", "OWNER_RECEIVABLE 45"] });
+    },
+    refuses: [
+      { why: "no reason", body: {}, status: 400, error: '{"reason":["Invalid input: expected string, received undefined"]}' },
+      { why: "one that does not exist", params: { paymentId: NOBODY }, status: 404, error: "Owner invoice payment not found" },
+    ],
+  },
+  {
+    route: "POST /financial/owner-invoice-payments/:paymentId/send",
+    params: madeId("paymentId", "ownerPayment"),
+    body: { channels: ["sms"], toPhone: "0615550102" },
+    status: 200,
+    audit: [],
+    writes: { sms_message: "+1", outbound_message: "+1" },
+    strangers: { ...foreignSays("Owner invoice payment not found"), [OTHER_BUILDING]: [404, "Owner invoice payment not found"] },
+    saved({ changes, app }) {
+      expect(changes.sms_message.added[0]).toMatchObject({ company_id: C, to_phone: "252615550102", status: "SENT", user_id: OWNER.id });
+      expect(app.sent).toHaveLength(1);
+      expect(app.sent[0].message).toContain("45");
+      expect(changes.outbound_message.added[0]).toMatchObject({ company_id: C, channel: "SMS", to: "252615550102", body: app.sent[0].message, status: "SENT", error: null, provider_message_id: changes.sms_message.added[0].provider_message_id });
+    },
+    refuses: [
+      { why: "no channel", body: { channels: [] }, status: 400, error: '{"channels":["Too small: expected array to have >=1 items"]}' },
+      { why: "one that does not exist", params: { paymentId: NOBODY }, status: 404, error: "Owner invoice payment not found" },
+    ],
+  },
+  {
+    route: "POST /pos/ledger/:tenantId/payments",
+    params: { tenantId: TENANT.owned },
+    body: { amount: 12.5, paidIntoAccountId: CASH.bank, paymentMethodId: METHOD.bank, paidAt: "2026-12-09" },
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { pos_tenant_payment: "+1", tenant: "~1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
+    strangers: { ...foreignSays("Tenant not found"), [OTHER_BUILDING]: [403, "Tenant is not in your assigned buildings"] },
+    async saved({ changes, actor, app }) {
+      expect(changes.pos_tenant_payment.added[0]).toMatchObject({ company_id: C, tenant_id: TENANT.owned, amount: 12.5, balance_after: 22.5, recorded_by_id: actor!.id, paid_into_account_id: CASH.bank });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "CREDIT", amount: 12.5 });
+      const { before, after } = changes.tenant.changed[0];
+      expect({ ...after, updated_at: 0 }).toEqual({ ...before, updated_at: 0 });
+      expect(await booked(app, changes)).toEqual({ SHOP_ACCOUNT_PAYMENT: ["Cash & Bank 12.5", "SHOP_RECEIVABLE -12.5"] });
+    },
+    refuses: [
+      { why: "an amount of nothing", body: { amount: 0 }, status: 400, error: "Payment amount must be greater than zero" },
+      { why: "more than is owed", body: { amount: 35.01, paidIntoAccountId: CASH.bank, paymentMethodId: METHOD.bank }, status: 400, error: "Payment cannot be more than the $35.00 owed on the Shop Account" },
+      { why: "no account", body: { amount: 5 }, status: 400, error: 'Choose the Cash & Bank Account it was "Paid into"' },
+      { why: "another Company's account", body: { amount: 5, paidIntoAccountId: CASH.foreign, paymentMethodId: METHOD.bank }, status: 400, error: "Cash & Bank Account not found or inactive" },
+      { why: "another Company's tenant", params: { tenantId: TENANT.foreign }, status: 404, error: "Tenant not found" },
+    ],
+  },
+  {
+    route: "POST /supplier-accounts/bills/:billId/payments",
+    mounts: ["admin"],
+    params: madeId("billId", "bill"),
+    body: { amount: 50.2, ...FROM_BANK },
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { supplier_bill: "~1", supplier_payment: "+1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
+    strangers: foreignSays("Supplier Bill not found"),
+    async saved({ changes, app }) {
+      expect(changes.supplier_bill.changed[0].after).toMatchObject({ id: made.bill, paid_amount: 50.2, balance: 70.2, status: "PART_PAID" });
+      expect(changes.supplier_payment.added[0]).toMatchObject({ company_id: C, supplier_id: SUPPLIER, amount: 50.2, account_id: CASH.bank, recorded_by_id: ADMIN.id });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "DEBIT", amount: 50.2 });
+      expect(await booked(app, changes)).toEqual({ SUPPLIER_PAYMENT: ["Cash & Bank -50.2", "OWED_TO_UTILITY_PROVIDERS 50.2"] });
+    },
+    refuses: [
+      { why: "an amount of nothing", body: { ...FROM_BANK, amount: 0 }, status: 400, error: "Enter an amount more than zero" },
+      { why: "a negative amount", body: { ...FROM_BANK, amount: -1 }, status: 400, error: "Enter an amount more than zero" },
+      { why: "more than is owed", body: { ...FROM_BANK, amount: 120.41 }, status: 400, error: "The amount is more than the balance of $120.40" },
+      { why: "another Company's account", body: { ...FROM_BANK, accountId: CASH.foreign, amount: 5 }, status: 404, error: "Cash & Bank Account not found or inactive" },
+      { why: "an account without the money", body: { ...FROM_BANK, accountId: CASH.empty, amount: 5 }, status: 400, error: "Insufficient balance in Petty cash" },
+      { why: "a paid bill", params: madeId("billId", "billPaid"), status: 400, error: "This bill is already paid" },
+    ],
+  },
+  {
+    route: "POST /supplier-accounts/payments/:paymentId/cancel",
+    mounts: ["admin"],
+    params: madeId("paymentId", "billPayment"),
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { supplier_bill: "~1", supplier_payment: "~1", account: "~1", account_transaction: "+1", journal_entry: "+1 ~1", journal_line: "+2" },
+    async saved({ changes, app }) {
+      expect(changes.supplier_payment.changed[0].after).toMatchObject({ id: made.billPayment, is_cancelled: true, cancel_reason: REASON.reason });
+      expect(changes.supplier_bill.changed[0].after).toMatchObject({ id: made.billPaid, paid_amount: 0, balance: 30, status: "UNPAID" });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "CREDIT", amount: 30 });
+      expect(await booked(app, changes)).toEqual({ SUPPLIER_PAYMENT: ["Cash & Bank 30", "OWED_TO_UTILITY_PROVIDERS -30"] });
+    },
+    refuses: [{ why: "no reason", body: {}, status: 400, error: "A reason is required to cancel" }],
+  },
+  {
+    route: "POST /bulk-utility-bills/:billId/payments",
+    mounts: ["admin"],
+    params: madeId("billId", "bulk"),
+    body: { amount: 100.3, ...FROM_BANK },
+    status: 201,
+    money: true,
+    audit: [],
+    writes: { bulk_utility_bill: "~1", bulk_utility_bill_payment: "+1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
+    strangers: foreignSays("Bulk Bill not found"),
+    async saved({ changes, app }) {
+      expect(changes.bulk_utility_bill.changed[0].after).toMatchObject({ id: made.bulk, paid_amount: 100.3, balance: 110.3, status: "PART_PAID" });
+      expect(changes.bulk_utility_bill_payment.added[0]).toMatchObject({ company_id: C, amount: 100.3, account_id: CASH.bank, recorded_by_id: ADMIN.id });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "DEBIT", amount: 100.3 });
+      expect(await booked(app, changes)).toEqual({ BULK_UTILITY_BILL_PAYMENT: ["Cash & Bank -100.3", "OWED_TO_UTILITY_PROVIDERS 100.3"] });
+    },
+    refuses: [
+      { why: "an amount of nothing", body: { ...FROM_BANK, amount: 0 }, status: 400, error: "Enter an amount more than zero" },
+      { why: "more than is owed", body: { ...FROM_BANK, amount: 210.61 }, status: 400, error: "The amount is more than the balance of $210.60" },
+      { why: "another Company's account", body: { ...FROM_BANK, accountId: CASH.foreign, amount: 5 }, status: 400, error: "Cash & Bank Account not found or inactive" },
+      { why: "an account without the money", body: { ...FROM_BANK, accountId: CASH.empty, amount: 5 }, status: 400, error: "Insufficient balance in Petty cash" },
+      { why: "a paid bill", params: madeId("billId", "bulkPaid"), status: 400, error: "This bill is already paid" },
+    ],
+  },
+  {
+    route: "POST /bulk-utility-bills/payments/:paymentId/cancel",
+    mounts: ["admin"],
+    params: madeId("paymentId", "bulkPayment"),
+    body: REASON,
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { bulk_utility_bill: "~1", bulk_utility_bill_payment: "~1", account: "~1", account_transaction: "+1", journal_entry: "+1 ~1", journal_line: "+2" },
+    async saved({ changes, app }) {
+      expect(changes.bulk_utility_bill_payment.changed[0].after).toMatchObject({ id: made.bulkPayment, is_cancelled: true, cancel_reason: REASON.reason });
+      expect(changes.bulk_utility_bill.changed[0].after).toMatchObject({ id: made.bulkPaid, paid_amount: 0, balance: 75, status: "UNPAID" });
+      expect(changes.account_transaction.added[0]).toMatchObject({ account_id: CASH.bank, type: "CREDIT", amount: 75 });
+      expect(await booked(app, changes)).toEqual({ BULK_UTILITY_BILL_PAYMENT: ["Cash & Bank 75", "OWED_TO_UTILITY_PROVIDERS -75"] });
+    },
+    refuses: [{ why: "no reason", body: {}, status: 400, error: "A reason is required to cancel" }],
+  },
+  {
+    route: "PUT /settings/waafipay",
+    mounts: ["admin"],
+    body: { merchantUid: "M-NEW", apiUserId: "user-new", apiKey: "the-new-api-key", webhookSigningSecret: "the-new-signing-secret", defaultCurrency: "USD" },
+    status: 200,
+    audit: [],
+    writes: { company_waafipay_settings: "~1" },
+    strangers: { [FOREIGN_ADMIN]: null },
+    async saved({ changes, answer, app }) {
+      const { after } = changes.company_waafipay_settings.changed[0];
+      expect(app.waafi.asked).toMatchObject([{ service: "API_GETSERVICES", params: { merchantUid: "M-NEW", apiUserId: "user-new", apiKey: "the-new-api-key" } }]);
+      expect(after).toMatchObject({ company_id: C, merchant_uid: "M-NEW", api_user_id: "user-new", api_url: app.waafi.url, webhook_secret: CALLBACK.token, updated_by_user_id: ADMIN.id });
+      const { decryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
+      expect([after.api_key_encrypted, after.webhook_signing_secret_encrypted].map((v) => decryptSmsSecret(String(v)))).toEqual(["the-new-api-key", "the-new-signing-secret"]);
+      expect(answer.text + JSON.stringify(changes)).not.toMatch(/the-new-/);
+    },
+    refuses: [
+      { why: "a currency that is not one", body: { defaultCurrency: "dollars" }, status: 400, error: '{"defaultCurrency":["Currency must be a 3-letter code"]}' },
+      { why: "a key WaafiPay refuses", waafi: "declined", asks: true, status: 400, error: "Configuration error — contact admin" },
+    ],
+  },
+  {
+    route: "POST /settings/waafipay/test",
+    mounts: ["admin"],
+    body: {},
+    status: 200,
+    audit: [],
+    writes: {},
+    strangers: { [FOREIGN_ADMIN]: null },
+    saved({ answer, app }) {
+      expect(app.waafi.asked).toMatchObject([{ service: "API_GETSERVICES", params: { merchantUid: "M-C", apiKey: API_KEY } }]);
+      expect(answer.text).not.toContain(API_KEY);
+    },
+    refuses: [
+      { why: "an environment that does not exist", body: { environment: "LIVE" }, status: 400, error: '{"environment":["Invalid option: expected one of \\"SANDBOX\\"|\\"PRODUCTION\\""]}' },
+      { why: "a key WaafiPay refuses", waafi: "declined", asks: true, status: 400, error: "Configuration error — contact admin" },
+    ],
+  },
+  // ------------------------------------------------------------------ platform staff
+  {
+    route: "POST /companies/:id/one-time-payment",
+    mounts: ["global"],
+    params: { id: C },
+    body: { amount: 75.25, notes: "Set-up help" },
+    status: 201,
+    audit: [],
+    writes: { platform_payment: "+1" },
+    saved: ({ changes }) => expect(changes.platform_payment.added[0]).toMatchObject({ company_id: C, type: "ONE_TIME", method: "MANUAL", amount: 75.25, discount_amount: 0, status: "PAID", notes: "Set-up help" }),
+    refuses: [
+      { why: "an amount of nothing", body: { amount: 0 }, status: 400, error: '{"amount":["Too small: expected number to be >0"]}' },
+      { why: "a negative amount", body: { amount: -1 }, status: 400, error: '{"amount":["Too small: expected number to be >0"]}' },
+      { why: "a Company that does not exist", params: { id: NOBODY }, status: 404, error: "Company not found" },
+    ],
+  },
+  {
+    route: "POST /companies/:id/subscription-payment",
+    mounts: ["global"],
+    params: { id: C },
+    body: {},
+    status: 201,
+    audit: [],
+    writes: { platform_payment: "+1" },
+    // The price the Company agreed to (49.50, one building) and 10 for its second building; not the 80 the plan costs today.
+    saved: ({ changes }) => expect(changes.platform_payment.added[0]).toMatchObject({ company_id: C, type: "SUBSCRIPTION", method: "MANUAL", amount: 59.5, status: "PENDING" }),
+    refuses: [
+      { why: "a promo code", body: { promoCodeId: NOBODY }, status: 400, error: /^Promo codes are switched off/ },
+      { why: "a Company with no plan", params: { id: D }, status: 400, error: "Company has no assigned plan" },
+    ],
+  },
+  {
+    route: "POST /companies/:id/payments/:paymentId/mark-paid",
+    mounts: ["global"],
+    params: { id: C, paymentId: PLATFORM_PAYMENT.asked },
+    body: {},
+    status: 200,
+    audit: [],
+    writes: { platform_payment: "~1", company_membership: "+1", company: "~1" },
+    saved({ changes }) {
+      const [membership] = changes.company_membership.added;
+      expect(changes.platform_payment.changed[0].after).toMatchObject({ id: PLATFORM_PAYMENT.asked, status: "PAID", amount: 49.5, membership_id: membership.id });
+      expect(membership).toMatchObject({ company_id: C, plan_id: PLAN, plan_version_id: VERSION, start_date: "2026-12-20T00:00:00", end_date: "2027-01-20T00:00:00" });
+      expect(changes.company.changed[0].after).toMatchObject({ id: C, current_membership_id: membership.id });
+    },
+    refuses: [{ why: "a payment that does not exist", params: { paymentId: NOBODY }, status: 400, error: /No record was found for an update/ }],
+  },
+  {
+    route: "POST /companies/:id/pay-subscription-waafi",
+    mounts: ["global"],
+    params: { id: C },
+    body: PHONE,
+    waafi: "waiting",
+    status: 200,
+    audit: [],
+    writes: { platform_payment: "+1", platform_waafipay_transactions: "+1" },
+    saved({ changes, app, answer }) {
+      const [tx] = changes.platform_waafipay_transactions.added;
+      expect(app.waafi.asked).toMatchObject([{ service: "API_PURCHASE", params: { merchantUid: "M-P", payerInfo: { accountNo: "252615550101" }, transactionInfo: { referenceId: tx.reference_id, amount: 59.5 } } }]);
+      expect(changes.platform_payment.added[0]).toMatchObject({ id: tx.payment_id, company_id: C, type: "SUBSCRIPTION", method: "WAAFIPAY", amount: 59.5, status: "PENDING", reference_id: tx.reference_id });
+      expect(tx).toMatchObject({ company_id: C, amount: 59.5, status: "PROCESSING" });
+      expect(answer.text).not.toContain(API_KEY);
+    },
+    refuses: [
+      { why: "no phone", body: {}, status: 400, error: '{"phone":["Invalid input: expected string, received undefined"]}' },
+      { why: "a promo code", body: { ...PHONE, promoCodeId: NOBODY }, status: 400, error: /^Promo codes are switched off/ },
+      { why: "a Company with no plan", params: { id: D }, status: 400, error: "Company has no assigned plan" },
+    ],
+  },
+  {
+    route: "PUT /settings/integrations/waafipay",
+    mounts: ["global"],
+    body: { merchantUid: "M-NEW", apiUserId: "user-new", apiKey: "the-new-api-key" },
+    status: 200,
+    audit: [],
+    writes: { platform_integration_settings: "~1" },
+    async saved({ changes, answer, app }) {
+      const { after } = changes.platform_integration_settings.changed[0];
+      expect(app.waafi.asked).toMatchObject([{ service: "API_GETSERVICES", params: { merchantUid: "M-NEW", apiUserId: "user-new", apiKey: "the-new-api-key" } }]);
+      expect(after).toMatchObject({ merchant_uid: "M-NEW", api_user_id: "user-new", waafi_enabled: true, webhook_secret: CALLBACK.platform });
+      const { decryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
+      expect(decryptSmsSecret(String(after.api_key_encrypted))).toBe("the-new-api-key");
+      expect(answer.text + JSON.stringify(changes)).not.toMatch(/the-new-/);
+    },
+    refuses: [],
+  },
+  {
+    route: "POST /settings/integrations/waafipay/test",
+    mounts: ["global"],
+    body: {},
+    status: 200,
+    audit: [],
+    writes: {},
+    saved({ answer, app }) {
+      expect(app.waafi.asked).toMatchObject([{ service: "API_GETSERVICES", params: { merchantUid: "M-P", apiKey: API_KEY } }]);
+      expect(answer.text).not.toContain(API_KEY);
+    },
+    refuses: [{ why: "a key WaafiPay refuses", waafi: "declined", asks: true, status: 400, error: "Configuration error — contact admin" }],
+  },
+  // ------------------------------------------------------------------ the providers' callbacks, with no login
+  {
+    route: "POST /waafipay/callback",
+    mounts: ["webhooks"],
+    body: report(REF.waiting, "APPROVED", 390),
+    headers: signed("event-1"),
+    status: 200,
+    money: true,
+    audit: [],
+    writes: { waafipay_webhook_events: "+1", waafipay_transactions: "~1", financial_payment: "+1", invoice: "~1", rent_schedule: "~1", account: "~1", account_transaction: "+1", document_number_counter: "~1", owner_ledger_transaction: "+2", journal_entry: "+1", journal_line: "+5" },
+    async saved({ changes, answer, app }) {
+      expect(answer.text).toBe("OK");
+      const [payment] = changes.financial_payment.added;
+      expect(payment).toMatchObject({ company_id: C, invoice_id: INVOICE.waiting, tenant_id: TENANT.owned, amount: 390, allocated_rent: 390, gateway_reference: REF.waiting, account_id: CASH.mobile });
+      expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waiting, status: "COMPLETED", financial_payment_id: payment.id });
+      expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.waiting, paid_amount: 390, balance: 0, status: "PAID" });
+      expect(ownerRows(changes)).toEqual([["RENT_INCOME", 390], ["SERVICE_FEE", 39]]);
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank 390", "OWNER_FUNDS_PAYABLE -351", "RENT_RECEIVABLE -390", "SERVICE_FEE_INCOME -39", "UNCOLLECTED_OWNER_RENT 390"] });
+    },
+    refuses: [
+      { why: "no signature", headers: undefined, status: 400, error: "invalid webhook" },
+      { why: "a signature made with another secret", headers: signed("event-1", "not the secret"), status: 400, error: "invalid webhook" },
+      { why: "a signature ten minutes old", headers: signed("event-1", CALLBACK.signing, new Date(NOW.getTime() - 600_000)), status: 400, error: "invalid webhook" },
+      { why: "a merchant nobody is", body: { ...report(REF.waiting, "APPROVED", 390), merchant_uid: "M-NONE" }, status: 403, error: "forbidden" },
+      { why: "the older form with no token", body: { responseCode: "2001", params: { state: "APPROVED", referenceId: REF.waiting } }, status: 403, error: "forbidden" },
+      { why: "the older form with no reference", query: `token=${CALLBACK.token}`, body: { responseCode: "2001" }, status: 400, error: "missing referenceId" },
+    ],
+  },
+  {
+    route: "POST /waafipay/platform",
+    mounts: ["webhooks"],
+    query: `token=${CALLBACK.platform}`,
+    body: { responseCode: "2001", responseMsg: "RCS_SUCCESS", params: { state: "APPROVED", referenceId: REF.platform } },
+    status: 200,
+    audit: { action: "SUBSCRIPTION_PAYMENT_COMPLETED", entity_type: "PlatformPayment", entity_id: PLATFORM_PAYMENT.waafi, company_id: C },
+    writes: { platform_waafipay_transactions: "~1", platform_payment: "~1", company_membership: "+1", company: "~1" },
+    saved({ changes }) {
+      const [membership] = changes.company_membership.added;
+      expect(changes.platform_payment.changed[0].after).toMatchObject({ id: PLATFORM_PAYMENT.waafi, status: "PAID", membership_id: membership.id, reference_id: REF.platform });
+      expect(changes.platform_waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.platform, status: "COMPLETED" });
+      expect(membership).toMatchObject({ company_id: C, plan_version_id: VERSION, start_date: "2026-12-20T00:00:00", end_date: "2027-01-20T00:00:00" });
+    },
+    refuses: [
+      { why: "no token", query: undefined, status: 401, error: "Invalid webhook token" },
+      { why: "a Company's token", query: `token=${CALLBACK.token}`, status: 401, error: "Invalid webhook token" },
+      { why: "no reference", body: { responseCode: "2001" }, status: 400, error: "Missing referenceId" },
+      { why: "a reference that does not exist", body: { responseCode: "2001", params: { state: "APPROVED", referenceId: "plat_none" } }, status: 404, error: "Transaction not found" },
+    ],
+  },
+  {
+    route: "POST /hormuud/dlr",
+    mounts: ["webhooks"],
+    query: `token=${CALLBACK.dlr}`,
+    body: { MessageID: "sms-1", DLRStatus: "Delivered", DLRTime: "2026-12-09T08:00:00.000Z" },
+    status: 200,
+    audit: [],
+    writes: { sms_message: "~1" },
+    saved: ({ changes }) => expect(changes.sms_message.changed[0].after).toMatchObject({ provider_message_id: "sms-1", status: "DELIVERED", delivered_at: "2026-12-09T08:00:00" }),
+    refuses: [
+      { why: "no token", query: undefined, status: 400, error: "missing token" },
+      { why: "a token nobody has", query: "token=none", status: 403, error: "forbidden" },
+      { why: "no message", body: { DLRStatus: "Delivered" }, status: 400, error: "missing MessageID" },
+      { why: "a message that does not exist", body: { MessageID: "sms-none", DLRStatus: "Delivered" }, status: 404, error: "unknown message" },
+    ],
+  },
+];
+
+// ------------------------------------------------------------------ more than one request
+
+/** Sends and expects the status. */
+const ok = async (answer: Promise<Answer>, status = 200) => {
+  const a = await answer;
+  expect(a.status, a.text).toBe(status);
+  return a;
+};
+const addedIn = async (app: SaveRouteApp, before: Snapshot, table: string) => changesOf(before, await app.rows())[table]?.added ?? [];
+
+/** Takes a payment, undoes it, and finds every figure of money where it was. */
+const undone = (title: string, table: string, take: (app: SaveRouteApp) => Promise<Answer>, undo: (app: SaveRouteApp, id: string) => Promise<Answer>) => ({
+  title: `${title}: every figure of money is back where it was`,
+  async run(app: SaveRouteApp) {
+    const before = await app.rows();
+    await take(app);
+    const [payment, ...more] = await addedIn(app, before, table);
+    expect(more).toEqual([]);
+    expect(figures(await app.rows())).not.toEqual(figures(before));
+    await undo(app, String(payment.id));
+    expect(figures(await app.rows())).toEqual(figures(before));
+  },
+});
+
+/**
+ * The same request twice: one row in `table`. `second` is what the later one is told. Where `atOnce` is given the two are
+ * also sent together, and `writes` is the table both wait to write.
+ */
+const twice = (title: string, table: string, writes: string, first: number, second: [status: number, says: string], send: (app: SaveRouteApp) => Promise<Answer>, atOnce?: [status: number, says: string]) =>
+  (["one after the other", ...(atOnce ? (["both at once"] as const) : [])] as const).map((how) => ({
+    title: `the same request twice, ${how}: ${title}`,
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      let answers: Answer[];
+      if (how === "both at once") {
+        const race = await app.atOnce(writes, [() => send(app), () => send(app)]);
+        expect(race.waited, "requests under way at once").toBe(2);
+        answers = race.answers.sort((a, b) => a.status - b.status);
+      } else answers = [await send(app), await send(app)];
+      const [status, says] = how === "both at once" ? atOnce! : second;
+      expect([answers[0].status, answers[1].status, said(answers[1])]).toEqual([first, status, says]);
+      expect(await addedIn(app, before, table)).toHaveLength(1);
+    },
+  }));
+
+const also = [
+  undone("a tenant payment, then cancelled", "financial_payment", (app) => ok(app.request(ADMIN, "POST", "/admin/financial/payments", TENANT_PAYMENT), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/financial/payments/${id}/cancel`, REASON))),
+  undone("a tenant payment, then deleted", "financial_payment", (app) => ok(app.request(MANAGER, "POST", "/manager/financial/payments", { ...TENANT_PAYMENT, unitId: UNIT.owned }), 201), (app, id) => ok(app.request(MANAGER, "DELETE", `/manager/financial/payments/${id}`, REASON))),
+  undone("a WaafiPay payment, then refunded", "financial_payment", (app) => ok(app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE)), (app, id) => ok(app.request(ADMIN, "POST", `/admin/financial/payments/${id}/refund-waafi`, {}))),
+  undone("an Owner Invoice paid from the Owner's balance, then cancelled", "owner_invoice_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${made.ownerInvoice}/payments`, { amount: 60, source: "OWNER_BALANCE" }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoice-payments/${id}/cancel`, REASON))),
+  undone("an Owner Invoice paid into the bank, then cancelled", "owner_invoice_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${made.ownerInvoice}/payments`, { amount: 25.5, source: "ACCOUNT", ...FROM_BANK }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoice-payments/${id}/cancel`, REASON))),
+  undone("a Supplier Bill paid, then cancelled", "supplier_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/supplier-accounts/bills/${made.bill}/payments`, { amount: 120.4, ...FROM_BANK }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/supplier-accounts/payments/${id}/cancel`, REASON))),
+  undone("a Bulk Bill paid, then cancelled", "bulk_utility_bill_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/bulk-utility-bills/${made.bulk}/payments`, { amount: 210.6, ...FROM_BANK }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/bulk-utility-bills/payments/${id}/cancel`, REASON))),
+
+  ...twice("a tenant payment", "financial_payment", "account", 201, [400, "Cannot record payment on cancelled or fully paid invoice"], (app) => app.request(ADMIN, "POST", "/admin/financial/payments", FULL_PAYMENT), [400, "This would pay 501.00 of rent on T-7002, which billed only 250.50. Put the amount on the charges still owed (e.g. rent) instead."]),
+  ...twice("an Owner Invoice payment", "owner_invoice_payment", "account", 201, [400, "Cannot record a payment on a cancelled or fully paid owner invoice"], (app) => app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${made.ownerInvoice}/payments`, { amount: 60, source: "ACCOUNT", ...FROM_BANK }), [400, "Amount is more than the $0.00 still owed"]),
+  ...twice("a Supplier payment", "supplier_payment", "account", 201, [400, "This bill is already paid"], (app) => app.request(ADMIN, "POST", `/admin/supplier-accounts/bills/${made.bill}/payments`, { amount: 120.4, ...FROM_BANK }), [400, "This bill is already paid"]),
+  ...twice("a Bulk Bill payment", "bulk_utility_bill_payment", "account", 201, [400, "This bill is already paid"], (app) => app.request(ADMIN, "POST", `/admin/bulk-utility-bills/${made.bulk}/payments`, { amount: 210.6, ...FROM_BANK }), [400, "This bill is already paid"]),
+  ...twice("a Shop Account payment", "pos_tenant_payment", "tenant", 201, [400, "Payment cannot be more than the $0.00 owed on the Shop Account"], (app) => app.request(ADMIN, "POST", `/admin/pos/ledger/${TENANT.owned}/payments`, { amount: 35, paidIntoAccountId: CASH.bank, paymentMethodId: METHOD.bank }), [400, "Payment cannot be more than the $0.00 owed on the Shop Account"]),
+  ...twice("a WaafiPay payment", "financial_payment", "waafipay_transactions", 200, [400, "This invoice cannot accept payments"], (app) => app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE)),
+  ...twice("WaafiPay's callback", "financial_payment", "waafipay_transactions", 200, [200, "OK"], (app) => app.request(null, "POST", "/webhooks/waafipay/callback", report(REF.waiting, "APPROVED", 390), signed("event-1")), [200, "OK"]),
+  ...twice("a refund", "account_transaction", "account", 200, [400, "This payment has already been refunded"], (app) => app.request(ADMIN, "POST", `/admin/financial/payments/${PAYMENT.waafi}/refund-waafi`, {})),
+
+  {
+    title: "payments in bulk: the refusal names the row and its rule",
+    async run(app: SaveRouteApp) {
+      for (const [why, body, rule] of BULK_REFUSED) {
+        const answer = await ok(app.request(ADMIN, "POST", "/admin/financial/payments/bulk", { payments: [TENANT_PAYMENT, body] }), 400);
+        expect(answer.body?.data.failures, why).toEqual([{ index: 1, invoiceId: body.invoiceId, error: rule }]);
+      }
+    },
+  },
+  {
+    title: "WaafiPay's callback under a new event id, after the payment is recorded: no second payment",
+    async run(app: SaveRouteApp) {
+      const tell = (event: string) => ok(app.request(null, "POST", "/webhooks/waafipay/callback", report(REF.waiting, "APPROVED", 390), signed(event)));
+      const before = await app.rows();
+      await tell("event-1");
+      const once = figures(await app.rows());
+      await tell("event-2");
+      expect(figures(await app.rows())).toEqual(once);
+      expect(await addedIn(app, before, "financial_payment")).toHaveLength(1);
+    },
+  },
+  {
+    title: "WaafiPay's callback in its older form: one payment, and told again no second",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      for (let i = 0; i < 2; i++) {
+        expect((await ok(app.request(null, "POST", `/webhooks/waafipay/callback?token=${CALLBACK.token}`, { responseCode: "2001", responseMsg: "RCS_SUCCESS", params: { state: "APPROVED", referenceId: REF.waiting, txAmount: "390.00" } }))).text).toBe("OK");
+        expect(await addedIn(app, before, "financial_payment")).toMatchObject([{ invoice_id: INVOICE.waiting, amount: 390, gateway_reference: REF.waiting }]);
+        expect(figures(await app.rows())[`invoice ${INVOICE.waiting}`]).toBe("paid 39000, balance 0, PAID");
+      }
+    },
+  },
+  {
+    title: "Hormuud's delivery report, told again, changes nothing",
+    async run(app: SaveRouteApp) {
+      const tell = () => ok(app.request(null, "POST", `/webhooks/hormuud/dlr?token=${CALLBACK.dlr}`, { MessageID: "sms-1", DLRStatus: "Delivered", DLRTime: "2026-12-09T08:00:00.000Z" }));
+      await tell();
+      const once = await app.rows();
+      await tell();
+      expect(changesOf(once, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "WaafiPay is slow to answer: nothing is recorded until it does, and then one payment",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      let answer = () => {};
+      app.waafi.holds = new Promise((r) => (answer = r));
+      let over = false;
+      const paying = app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE).finally(() => (over = true));
+      try {
+        await vi.waitFor(() => expect(app.waafi.asked).toHaveLength(1), { timeout: 5_000 });
+        await new Promise((r) => setTimeout(r, 500));
+        expect(over).toBe(false);
+        const changes = changesOf(before, await app.rows());
+        expect(Object.keys(changes)).toEqual(["waafipay_transactions"]);
+        expect(changes.waafipay_transactions.added).toMatchObject([{ status: "PENDING", amount: 740, financial_payment_id: null }]);
+      } finally {
+        answer();
+      }
+      await ok(paying);
+      expect(await addedIn(app, before, "financial_payment")).toMatchObject([{ amount: 740, invoice_id: INVOICE.due }]);
+    },
+  },
+  {
+    title: "WaafiPay's callback for a reference nobody has, and for another amount: no payment",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      for (const [i, body] of [report("INV-NONE", "APPROVED", 390), report(REF.waiting, "APPROVED", 39)].entries()) {
+        expect((await ok(app.request(null, "POST", "/webhooks/waafipay/callback", body, signed(`event-${i}`)))).text).toBe("OK");
+        expect(figures(await app.rows())).toEqual(figures(before));
+        expect(await addedIn(app, before, "financial_payment")).toEqual([]);
+      }
+      // The wrong amount ends the attempt and is kept for staff to see.
+      const changes = changesOf(before, await app.rows());
+      expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waiting, status: "AMOUNT_REFUSED" });
+      expect(changes.posting_failure.added).toHaveLength(1);
+    },
+  },
+  {
+    title: "WaafiPay's callback for a payment the payer declined: no payment, and the attempt is closed",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      await ok(app.request(null, "POST", "/webhooks/waafipay/callback", report(REF.waiting, "DECLINED", 390), signed("event-1")));
+      const changes = changesOf(before, await app.rows());
+      expect(Object.keys(changes).sort()).toEqual(["waafipay_transactions", "waafipay_webhook_events"]);
+      expect(changes.waafipay_transactions.changed[0].after).toMatchObject({ reference_id: REF.waiting, status: "CANCELLED", financial_payment_id: null });
+    },
+  },
+  {
+    title: "WaafiPay's signed refund: the payment is undone, and told again it changes nothing",
+    async run(app: SaveRouteApp) {
+      const tell = (event: string) => ok(app.request(null, "POST", "/webhooks/waafipay/callback", report(REF.waafi, "APPROVED", 380, "refund"), signed(event)));
+      const was = figures(await app.rows());
+      await tell("event-1");
+      const once = figures(await app.rows());
+      expect([was[`invoice ${INVOICE.waafi}`], once[`invoice ${INVOICE.waafi}`]]).toEqual(["paid 38000, balance 0, PAID", "paid 0, balance 38000, OVERDUE"]);
+      await tell("event-2");
+      expect(figures(await app.rows())).toEqual(once);
+    },
+  },
+  {
+    title: "WaafiPay declines: no payment, and the attempt is closed",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      app.waafi.answers = "declined";
+      const answer = await ok(app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE));
+      expect(answer.body).toMatchObject({ success: false, data: { status: "CANCELLED", responseCode: "5310" } });
+      const changes = changesOf(before, await app.rows());
+      expect(Object.keys(changes)).toEqual(["waafipay_transactions"]);
+      expect(changes.waafipay_transactions.added[0]).toMatchObject({ status: "CANCELLED", amount: 740, financial_payment_id: null });
+    },
+  },
+  {
+    title: "WaafiPay does not answer: no payment; its late approval is then recorded, once",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      app.waafi.answers = "cut";
+      await ok(app.request(AMINA, "POST", `/tenant/invoices/${INVOICE.due}/pay-waafi`, PHONE), 502);
+      const cut = changesOf(before, await app.rows());
+      expect(Object.keys(cut)).toEqual(["waafipay_transactions"]);
+      const [tx] = cut.waafipay_transactions.added;
+      expect(tx).toMatchObject({ status: "FAILED", amount: 740, financial_payment_id: null });
+      for (const event of ["event-1", "event-2"]) {
+        await ok(app.request(null, "POST", "/webhooks/waafipay/callback", report(String(tx.reference_id), "APPROVED", 740), signed(event)));
+        expect(await addedIn(app, before, "financial_payment")).toMatchObject([{ amount: 740, invoice_id: INVOICE.due, gateway_reference: tx.reference_id }]);
+      }
+      expect(figures(await app.rows())[`invoice ${INVOICE.due}`]).toBe("paid 74000, balance 0, PAID");
+    },
+  },
+  {
+    title: "more than the Invoice owes is never asked of the payer",
+    async run(app: SaveRouteApp) {
+      await ok(app.request(ADMIN, "POST", `/admin/financial/invoices/${INVOICE.due}/pay-waafi`, { ...PHONE, amount: 5000 }));
+      expect(app.waafi.asked).toMatchObject([{ params: { transactionInfo: { amount: 740 } } }]);
+    },
+  },
+  {
+    title: "a refund WaafiPay refuses: the payment stays",
+    async run(app: SaveRouteApp) {
+      const before = await app.rows();
+      app.waafi.answers = "declined";
+      await ok(app.request(ADMIN, "POST", `/admin/financial/payments/${PAYMENT.waafi}/refund-waafi`, {}), 502);
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "saving and testing the WaafiPay settings writes no key to a log",
+    async run(app: SaveRouteApp) {
+      const lines: string[] = [];
+      const spies = (["log", "info", "warn", "error", "debug"] as const).map((m) => vi.spyOn(console, m).mockImplementation((...a: unknown[]) => void lines.push(inspect(a, { depth: 20, maxStringLength: null }))));
+      try {
+        for (const answers of ["approved", "declined"] as const) {
+          app.waafi.answers = answers;
+          for (const [who, method, path] of [[ADMIN, "PUT", "/admin/settings/waafipay"], [ADMIN, "POST", "/admin/settings/waafipay/test"], [PLATFORM, "PUT", "/global/settings/integrations/waafipay"], [PLATFORM, "POST", "/global/settings/integrations/waafipay/test"]] as const) {
+            const answer = await app.request(who, method, path, { merchantUid: "M-NEW", apiUserId: "user-new", apiKey: "the-new-api-key", webhookSigningSecret: "the-new-signing-secret" });
+            expect([path, answer.status, answer.text.includes("the-new-")]).toEqual([path, answers === "approved" ? 200 : 400, false]);
+          }
+        }
+      } finally {
+        for (const spy of spies) spy.mockRestore();
+      }
+      expect(lines.length).toBeGreaterThan(0); // the failures were logged, so the log was read
+      expect(lines.filter((l) => l.includes("the-new-"))).toEqual([]);
+    },
+  },
+];
+
+const GROUP = new RegExp(`^\\w+ /api/v1/(${[
+  "(admin|manager)/accounting/payments/",
+  "(admin|manager)/financial/(payments(/|$)|owner-invoice-payments/|owner-invoices/:ownerInvoiceId/payments$|invoices/:invoiceId/(pay-waafi|waafi-cancel)(/|$))",
+  "(admin|manager)/pos/ledger/:tenantId/payments$",
+  "(admin|manager)/(supplier-accounts|bulk-utility-bills)/(bills/)?(:billId/payments$|payments/)",
+  "(admin|manager)/settings/waafipay(/|$)",
+  "global/companies/:id/(one-time-payment|subscription-payment|pay-subscription-waafi|payments/)",
+  "global/settings/integrations/waafipay(/|$)",
+  "tenant/invoices/:invoiceId/(pay-waafi|waafi-cancel)(/|$)",
+  "webhooks/",
+].join("|")})`);
+const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
+proveSaveRoutes({
+  name: "payments",
+  group: GROUP,
+  mounts: {
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: "Payment not found" }, { who: "a manager", actor: MANAGER, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: "Payment not found" }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 403, error: "Building not in your assignments" }, { who: "a tenant", actor: AMINA, status: 403, error: "Access denied. Insufficient permissions." }] },
+    tenant: { actor: AMINA, strangers: [{ who: FOREIGN_TENANT, actor: D_TENANT, status: 404, error: "Invoice not found" }, { who: "an admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }] },
+    global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: "Access denied. Insufficient permissions." }, NOT_SIGNED_IN] },
+    webhooks: { actor: null, strangers: [] },
+  },
+  seed,
+  cases,
+  also,
+  named: {},
+});

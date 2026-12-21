@@ -53,7 +53,9 @@ export const companySchema = z.object({
     .string()
     .min(1, { message: "Super admin email is required." })
     .email("Invalid email format.")
-    .max(255),
+    .max(255)
+    // It is a login: stored as sign-in looks it up.
+    .toLowerCase(),
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 

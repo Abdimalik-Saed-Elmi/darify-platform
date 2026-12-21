@@ -5,12 +5,14 @@ import { port } from "./lib/config";
 import prisma from "./lib/prisma";
 import logger from "./lib/logger";
 import { validateEnvironmentVariables } from "./lib/env-validation";
+import { connectDatabase } from "./lib/connect-database";
 import { initializeRedis } from "./lib/redis";
 import { Server as SocketIOServer } from "socket.io";
 import { createLegacyExpressApp } from "./legacy-express-app";
 import { createGateway } from "./gateway/create-gateway";
 import { registerScannerSocketHandlers } from "./realtime/scanner";
 import { startAutomationScheduler } from "./services/jobs/scheduler";
+import { reportSignInCodeProblems } from "./services/otp-delivery.service";
 import { registerBooksModulePorts } from "./routes/books-module-ports";
 import { flushProcessFaults, installProcessFaultHandlers } from "./lib/process-fault";
 
@@ -43,8 +45,9 @@ const PORT = port || 3000;
 async function startServer() {
   try {
     // Test database connection
-    await prisma.$connect();
+    await connectDatabase(prisma);
     logger.success("Database connected successfully");
+    await reportSignInCodeProblems();
 
     // P2-03: the server answers through the NestJS gateway. Nest routes nothing yet, so every request
     // falls through to the legacy Express app below it, exactly as when the app was this handler itself.

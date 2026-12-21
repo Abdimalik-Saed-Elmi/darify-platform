@@ -98,7 +98,14 @@ export interface Kept {
   model: string;
   oldId: string;
   column: string;
-  kind: "target-deleted" | "free-text-kind" | "not-an-id" | "set-empty" | "take-default";
+  kind:
+    | "target-deleted"
+    | "free-text-kind"
+    /** It holds an id, under a kind that names no row here. */
+    | "no-row-kind"
+    | "not-an-id"
+    | "set-empty"
+    | "take-default";
   target?: string;
   targetOldId?: string;
 }
@@ -354,7 +361,10 @@ export function convert(plan: RowPlan, row: SourceRow, known: Known, rules: Rule
         return value;
       }
       if (to === NEVER_WRITTEN) throw new NotCovered(`${label} holds an id where none is written`);
-      if (to === NO_ROW) return value;
+      if (to === NO_ROW) {
+        if (hex || oldIdsIn(value).length) keep(column, "no-row-kind");
+        return value;
+      }
       if (to === ID_INSIDE) return inside(value);
       targets = typeof to === "string" ? [to] : to;
       // The audit log also holds words here, such as "unknown".

@@ -1,0 +1,10 @@
+[Unit]
+Description=Sukaan backup, every night
+
+[Timer]
+OnCalendar=*-*-* 02:15:00
+# A night the server was off is made up for when it starts.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -7,10 +7,12 @@
  * No rent period is ever invoiced twice (CONTEXT.md, Billing Period).
  */
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
+import type { BilledUnder } from "@/utils/lease-rent";
 
 export type RentPeriodKind = "BACK_RENT" | "CURRENT";
 
-export type RentPeriod = {
+/** A rent line; `BilledUnder` (full rent and lease discount of the time) is written by the system on every new line. */
+export type RentPeriod = BilledUnder & {
   periodStart: Date;
   periodEnd: Date;
   dueDate?: Date | null;
@@ -19,13 +21,25 @@ export type RentPeriod = {
 };
 
 /** JSON shape stored in Invoice.rentPeriods (dates as ISO strings). */
-export type StoredRentPeriod = {
+export type StoredRentPeriod = BilledUnder & {
   periodStart: string;
   periodEnd: string;
   dueDate?: string | null;
   amount: number;
   kind: RentPeriodKind;
 };
+
+/** The `BilledUnder` keys of a stored line that hold what they should; others are left out. */
+function billedUnderOf(r: Record<string, unknown>): BilledUnder {
+  const fullRent = typeof r.fullRent === "number" && Number.isFinite(r.fullRent) && r.fullRent >= 0 ? round2(r.fullRent) : undefined;
+  const discountType = typeof r.discountType === "string" ? r.discountType : undefined;
+  const discountAmount = typeof r.discountAmount === "number" && Number.isFinite(r.discountAmount) ? r.discountAmount : undefined;
+  return {
+    ...(fullRent !== undefined ? { fullRent } : {}),
+    ...(discountType !== undefined ? { discountType } : {}),
+    ...(discountAmount !== undefined ? { discountAmount } : {}),
+  };
+}
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -55,6 +69,7 @@ export function parseRentPeriods(json: unknown): RentPeriod[] | null {
       dueDate: toDate(r.dueDate),
       amount: Number.isFinite(amount) ? round2(Math.max(0, amount)) : 0,
       kind: r.kind === "BACK_RENT" ? "BACK_RENT" : "CURRENT",
+      ...billedUnderOf(r),
     });
   }
   if (out.length === 0) return null;
@@ -68,6 +83,7 @@ export function serializeRentPeriods(periods: RentPeriod[]): StoredRentPeriod[] 
     ...(p.dueDate ? { dueDate: p.dueDate.toISOString() } : {}),
     amount: round2(p.amount),
     kind: p.kind,
+    ...billedUnderOf(p as unknown as Record<string, unknown>),
   }));
 }
 

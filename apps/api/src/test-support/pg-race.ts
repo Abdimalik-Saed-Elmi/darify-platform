@@ -93,7 +93,11 @@ export async function makeScratchSchema(schema: string): Promise<{ raw: Raw; url
   // Migration 0006's extension. It belongs to the database, not to this schema (dropping the schema must not drop it
   // under another file's), and files make their schemas at the same moment: one at a time, under a lock.
   await raw.$executeRawUnsafe(`DO $$ BEGIN PERFORM pg_advisory_xact_lock(hashtext('sukaan-btree-gist')); CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public; END $$`);
-  for (const statement of scratchDdl()) await raw.$executeRawUnsafe(statement);
+  // In batches: a round trip and a commit for each statement takes most of a small suite's time.
+  const ddl = scratchDdl();
+  for (let i = 0; i < ddl.length; i += 200) {
+    await raw.$executeRawUnsafe(`DO $scratch_ddl$ BEGIN ${ddl.slice(i, i + 200).map((s) => `${s.replace(/;\s*$/, "")};`).join("\n")} END $scratch_ddl$`);
+  }
   return { raw, url };
 }
 

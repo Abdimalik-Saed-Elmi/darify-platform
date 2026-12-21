@@ -47,6 +47,11 @@ export const KINDS = {
   rule: { title: "Discounts and fees that do not fit their type", unit: "rows" },
   rent: { title: "Rents and rates above 999,999,999.99", unit: "rows" },
   duplicate: { title: "The same value twice where only one is allowed", unit: "repeated values" },
+  loginCase: { title: "Logins whose address is not in lower case or has outer spaces", unit: "logins" },
+  loginTwins: {
+    title: "Groups of logins whose addresses differ only by capitals or outer spaces",
+    unit: "groups",
+  },
   owners: { title: "Units with more than one active owner", unit: "units" },
   reversal: { title: "Journal entries reversed more than once", unit: "entries" },
   reference: { title: "Links to a record that is not there", unit: "rows" },
@@ -419,6 +424,8 @@ export function buildPlan(input: PlanInput): Plan {
     });
   }
 
+  // Two checks on the same columns of a table are one rule, asked once.
+  const rules = new Map<string, { kind: Column; holds: Expr[] }>();
   for (const check of ddl.checks) {
     if (!isCopied(check.table)) continue;
     const used = [...new Set([...check.body.matchAll(/"(\w+)"/g)].map((m) => m[1]))].map(
@@ -431,9 +438,15 @@ export function buildPlan(input: PlanInput): Plan {
     };
     const kind = used.map(([, c]) => c!).find((c) => c.field.type in enums)!;
     const value = used.map(([, c]) => c!).find((c) => c !== kind)!;
-    ask("rule", kind.model, `${kind.model}.${value.field.name}`, {
+    const label = `${kind.model}.${value.field.name}`;
+    const rule = rules.get(label) ?? { kind, holds: [] };
+    rule.holds.push(conditions(check.body, field));
+    rules.set(label, rule);
+  }
+  for (const [label, { kind, holds }] of rules) {
+    ask("rule", kind.model, label, {
       $and: [
-        { $not: [conditions(check.body, field)] },
+        { $not: [{ $and: holds }] },
         // A type outside the list, or an empty one, is counted under its own heading.
         {
           $or: [
@@ -444,6 +457,13 @@ export function buildPlan(input: PlanInput): Plan {
       ],
     });
   }
+
+  // Sign-in looks an address up in lower case: a login stored in any other form cannot sign in.
+  const address = { $trim: { input: { $toLower: "$email" } } };
+  const isText = typeIn("$email", ["string"]);
+  ask("loginCase", "User", "User.email", {
+    $cond: [isText, { $ne: ["$email", address] }, false],
+  });
 
   for (const [model, checks] of scans)
     jobs.push({ do: "scan", collection: collectionOf(model), checks });
@@ -510,6 +530,20 @@ export function buildPlan(input: PlanInput): Plan {
   for (const index of ddl.indexes)
     if (index.unique && isCopied(index.table) && index.columns[0] !== "legacy_id")
       uniqueCount(index);
+
+  // PostgreSQL takes both of these; the same address twice is counted above. Deleted logins are in it.
+  const twins: Doc[] = [
+    where(isText),
+    { $group: { _id: address, forms: { $addToSet: "$email" }, ids: { $push: "$_id" } } },
+    where({ $gt: [{ $size: "$forms" }, 1] }),
+  ];
+  jobs.push({
+    do: "query",
+    count: count("loginTwins", "User", "User.email"),
+    collection: collectionOf("User"),
+    pipeline: [...twins, { $count: "n" }],
+    rows: [...twins, { $unwind: "$ids" }, { $project: { _id: "$ids" } }],
+  });
 
   // A Mandate is made from each active Ownership, and a unit may have one active Mandate.
   repeated(

@@ -5,6 +5,7 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc && tsc-alias",
+    "db:admin": "ts-node -r tsconfig-paths/register src/prisma/create-platform-admin.ts",
     "db:backfill:staff-assignments": "ts-node scripts/backfill-staff-assignments.ts",
     "db:backfill:staff-assignments:null-non-staff": "ts-node scripts/backfill-staff-assignments.ts --null-out-non-staff",
     "db:dedupe-units": "ts-node -r tsconfig-paths/register scripts/dedupe-units.ts",

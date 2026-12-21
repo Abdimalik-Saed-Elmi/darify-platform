@@ -44,6 +44,7 @@ import {
   leaseTerminateSchema,
   leaseUpdateSchema,
 } from "@/validation/admin/lease/LeaseValidation";
+import { leaseDiscountAfterEdit, leaseDiscountFault, leaseDiscountTermFault } from "@/validation/admin/lease/lease-discount";
 import {
   assertLeaseInCompany,
   assertLeaseUpdateAllowed,
@@ -509,6 +510,21 @@ export const updateLease = async (req: Request, res: Response) => {
     const body = parsed.data;
     const prevStatus = existing.status;
 
+    // The lease's discount as it will be after this edit, judged whole: a type or an amount may come alone.
+    const discount = leaseDiscountAfterEdit(existing, body);
+    const term = {
+      startDate: body.startDate ?? existing.startDate,
+      endDate: body.endDate === undefined ? existing.endDate : body.endDate,
+      numberOfMonths: body.numberOfMonths === undefined ? existing.numberOfMonths : body.numberOfMonths,
+      leasePeriodMonths: body.leasePeriodMonths === undefined ? existing.leasePeriodMonths : body.leasePeriodMonths,
+    };
+    const termSent = [body.startDate, body.endDate, body.numberOfMonths, body.leasePeriodMonths].some((v) => v !== undefined);
+    const discountFault =
+      (discount && leaseDiscountFault(discount)) || ((discount || termSent) && leaseDiscountTermFault(discount ?? existing, term)) || null;
+    if (discountFault) {
+      return res.status(400).json({ success: false, error: { [discountFault.field]: [discountFault.message] } });
+    }
+
     // ----- brief 14 D -----
     // R10-D10 (the minimum term on a date change) and R10-D2 (the hold on activation or a moved start),
     // in the service (ledger review F1); checked here and again inside the transaction below.
@@ -635,10 +651,7 @@ export const updateLease = async (req: Request, res: Response) => {
       ...(body.numberOfMonths !== undefined && {
         numberOfMonths: body.numberOfMonths,
       }),
-      ...(body.discountType !== undefined && { discountType: body.discountType }),
-      ...(body.discountAmount !== undefined && {
-        discountAmount: body.discountAmount,
-      }),
+      ...(discount && { discountType: discount.discountType, discountAmount: discount.discountAmount }),
       ...(body.status !== undefined && { status: body.status }),
       ...(body.terminationReason !== undefined && {
         terminationReason: body.terminationReason,
@@ -718,6 +731,9 @@ export const updateLease = async (req: Request, res: Response) => {
       body.rentAmount !== undefined ||
       body.billingPeriodMonths !== undefined ||
       body.paymentFrequency !== undefined;
+    // Rent, billing, discount or term sent: the schedules of periods not yet invoiced are priced again from the saved
+    // lease, inside the same transaction, so two edits at once leave them matching whichever was saved last.
+    const rentTermsSent = !!discount || termSent;
 
     const updated = await withCashAndBankTransaction(
       async (tx) => {
@@ -767,7 +783,7 @@ export const updateLease = async (req: Request, res: Response) => {
           row.terminationReason,
         );
 
-        if (rentOrBillingChanged || occupancyRentChanged) {
+        if (rentOrBillingChanged || occupancyRentChanged || rentTermsSent) {
           await syncUnpaidScheduleAmountsFromLease(leaseId, companyId, tx);
         }
 

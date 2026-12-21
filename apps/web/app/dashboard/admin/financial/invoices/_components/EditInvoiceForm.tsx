@@ -219,10 +219,10 @@ export function EditInvoiceForm({ invoice }: Props) {
     }
     setLeaseDefaultRentPeriod(apt.paymentFrequency ?? null);
 
-    // Always re-read rent + security deposit from the linked lease (period rent =
-    // monthly × billing months), same as create. User can still edit afterward.
+    // Moved to another lease, the rent is that lease's period rent, same as create. On its own lease the
+    // Invoice keeps the rent it was made with: a later change of rent or discount does not touch it.
     const periodAmt = apt.periodRentAmount ?? apt.rentAmount;
-    setAmount(String(periodAmt));
+    setAmount(String(apt.leaseId === invoice.lease?.id ? deriveRentAmount(invoice) : periodAmt));
     const deposit = apt.securityDeposit ?? 0;
     setSecurityDeposit(deposit);
     setSecurityDepositAvailable(

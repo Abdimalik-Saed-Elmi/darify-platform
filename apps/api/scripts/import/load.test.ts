@@ -6,7 +6,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { Long, ObjectId } from "mongodb";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { main } from "./import-data";
 import { settled } from "./load/before";
 import { kindOfLink } from "./counts/plan";
 import { newId, oldIdsIn, translateInside } from "./load/ids";
@@ -145,6 +146,22 @@ describe("one row", () => {
     });
   });
 
+  it("carries what names no row here, and lists it when it is written like an id", () => {
+    const when = { timestamp: new Date(0), createdAt: new Date(0), updatedAt: new Date(0) };
+    const line = (entityType: string, entityId: string) =>
+      convert(
+        plans.get("AuditLog")!,
+        { ...when, _id: new ObjectId(A), entityType, entityId, action: "CREATE", isDeleted: false },
+        known({}),
+        new Rules(),
+      );
+    expect(line("SYSTEM_FEE", C)).toMatchObject({
+      row: { entity_id: C },
+      kept: [{ column: "entityId", kind: "no-row-kind" }],
+    });
+    expect(line("PROCESS", "A_WORD")).toMatchObject({ row: { entity_id: "A_WORD" }, kept: [] });
+  });
+
   it("stops on a kind that nobody declared", () => {
     expect(() => one({ sourceType: "PLANTED", sourceId: id(C, "sourceId") })).toThrow(NotCovered);
   });
@@ -182,7 +199,9 @@ describe("written rules", () => {
     ...[...plans.values()]
       .filter((p) => !MAY_BE_LEFT_OUT.includes(p.model))
       .flatMap((p) => p.columns.map((c) => ({ p, c })))
-      .filter(({ p, c }) => c.standard !== undefined && `${p.model}.${c.name}` !== "UtilityBill.isVoided")
+      .filter(
+        ({ p, c }) => c.standard !== undefined && `${p.model}.${c.name}` !== "UtilityBill.isVoided",
+      )
       .map(({ p, c }): [Partial<Rule>, string] => [
         { model: p.model, column: c.name, reason: "required-missing", action: "take-default" },
         "only messages, logs",
@@ -197,6 +216,53 @@ describe("written rules", () => {
     fs.writeFileSync(file, "{}");
     expect(() => readRules(file, plans)).toThrow("not a list");
     fs.rmSync(path.dirname(file), { recursive: true });
+  });
+});
+
+describe("a disk that is full", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "import-full-"));
+  const full = () => {
+    throw Object.assign(new Error("ENOSPC: no space left"), { code: "ENOSPC" });
+  };
+  /** An error the import does not know, from the first address it asks for. */
+  const env = {
+    get IMPORT_STAGE_MONGO_URI(): string {
+      throw new TypeError("planted");
+    },
+  };
+  const run = async (name: string) => {
+    const printed: string[] = [];
+    vi.spyOn(process.stdout, "write").mockImplementation((text) => printed.push(String(text)) > 0);
+    const folder = path.join(out, name);
+    const code = await main(["load", "--target=x", `--out=${folder}`], env);
+    vi.restoreAllMocks();
+    return { code, printed: printed.join(""), folder };
+  };
+  afterEach(() => void vi.restoreAllMocks());
+
+  it("still ends with exit code 2 when the full error cannot be written", async () => {
+    const kept = await run("kept");
+    expect(kept.code).toBe(2);
+    expect(fs.readFileSync(path.join(kept.folder, "private", "fault.txt"), "utf8")).toContain(
+      "planted",
+    );
+
+    vi.spyOn(fs, "writeFileSync").mockImplementation(full);
+    const lost = await run("lost");
+    expect(lost.code).toBe(2);
+    expect(lost.printed).toContain("could not be written to private/fault.txt");
+    expect(lost.printed).not.toContain("planted");
+    expect(
+      JSON.parse(fs.readFileSync(path.join(lost.folder, "report.json"), "utf8")).exitCode,
+    ).toBe(2);
+  });
+
+  it("ends with exit code 2 when the report itself cannot be written", async () => {
+    vi.spyOn(fs, "writeSync").mockImplementation(full);
+    const { code, printed } = await run("report");
+    expect(code).toBe(2);
+    expect(printed).toContain("the report could not be written");
+    fs.rmSync(out, { recursive: true, force: true });
   });
 });
 

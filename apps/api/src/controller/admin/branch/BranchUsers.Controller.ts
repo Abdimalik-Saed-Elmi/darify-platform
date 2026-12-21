@@ -115,7 +115,9 @@ export const createBranchUser = async (req: Request, res: Response) => {
     if (!companyId) return;
 
     const { branchId } = req.params;
-    const { name, email, password, role, phone } = req.body;
+    const { name, password, role, phone } = req.body;
+    // A login's address is stored as sign-in looks it up: lower case, no outer spaces.
+    const email = String(req.body.email ?? "").trim().toLowerCase();
 
     // Validate required fields
     if (!name || !email || !password || !role) {

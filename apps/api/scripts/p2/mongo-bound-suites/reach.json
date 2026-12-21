@@ -39,19 +39,19 @@
     }
   },
   "totals": {
-    "entries": 112,
-    "vitest": 55,
-    "harness": 53,
+    "entries": 121,
+    "vitest": 63,
+    "harness": 54,
     "outsideApi": 4,
     "direct": 15,
-    "mount": 71,
-    "http": 25,
+    "mount": 79,
+    "http": 26,
     "path": 1,
     "mountNamingModuleRoutes": 51,
-    "mountNamingNoModuleRoute": 20,
-    "walksRoutes": 39,
+    "mountNamingNoModuleRoute": 28,
+    "walksRoutes": 47,
     "mountNamingNoneAndWalkingNone": 11,
-    "namingOnlySegments": 19,
+    "namingOnlySegments": 21,
     "ownModuleLane": 22,
     "mixedModuleLanes": 0
   },
@@ -808,6 +808,21 @@
       "chain": [],
       "hitPaths": [],
       "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/install/journey.mjs",
+      "kind": "harness",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "buildings",
         "units"
       ],
       "walksRoutes": false,
@@ -3260,6 +3275,128 @@
       "ownModuleLanes": []
     },
     {
+      "file": "src/areas/pm/save-routes/expense-save-routes.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/pm/save-routes/lease-discount-billing.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/pm/save-routes/lease-discount.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/pm/save-routes/lease-save-routes.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/pm/save-routes/owner-save-routes.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [
+        "buildings",
+        "units"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/pm/save-routes/payment-save-routes.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/pm/save-routes/payroll-save-routes.postgres.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
       "file": "src/areas/sales/deal-papers-private.test.ts",
       "kind": "vitest",
       "reach": "http",
@@ -4002,6 +4139,23 @@
         "facilities"
       ],
       "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/test-support/pg-save-routes.test.ts",
+      "kind": "vitest",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/test-support/pg-save-routes.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": true,
       "ownLanes": [],
       "ownLanesFrom": "none",
       "ownModuleLanes": []

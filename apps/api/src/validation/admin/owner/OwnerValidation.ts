@@ -17,7 +17,8 @@ export const ownerListQuerySchema = z.object({
 
 export const ownerCreateSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
-  email: z.string().trim().email("Valid email is required"),
+  // A login's address is stored as sign-in looks it up: lower case, no outer spaces.
+  email: z.string().trim().email("Valid email is required").toLowerCase(),
   password: z.string().min(8, "Password must be at least 8 characters"),
   phone: optionalTrimmed,
 });
@@ -35,7 +36,8 @@ export const ownerUpdateSchema = z
 /** Create property owner on a unit and first ownership in one transaction. */
 export const ownerBootstrapSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
-  email: z.string().trim().email("Valid email is required"),
+  // A login's address is stored as sign-in looks it up: lower case, no outer spaces.
+  email: z.string().trim().email("Valid email is required").toLowerCase(),
   password: z.string().min(8, "Password must be at least 8 characters"),
   phone: optionalTrimmed,
   startDate: z.coerce.date(),

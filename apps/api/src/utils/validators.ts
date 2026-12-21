@@ -200,8 +200,9 @@ export async function hasDuplicateEmployeeUserId(
 export function employeeUniqueViolationMessage(error: unknown): string | null {
   if (!isPrismaUniqueViolation(error)) return null;
 
-  const target = (error as { meta?: { target?: string[] } }).meta?.target;
-  const fields = target?.join("_") ?? "";
+  // A list of fields on PostgreSQL, the name of the index on MongoDB.
+  const target = (error as { meta?: { target?: string[] | string } }).meta?.target;
+  const fields = Array.isArray(target) ? target.join("_") : (target ?? "");
 
   if (fields.includes("email")) {
     return "A staff member with this email already exists";

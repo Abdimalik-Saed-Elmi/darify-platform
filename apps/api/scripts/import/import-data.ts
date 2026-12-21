@@ -1,5 +1,5 @@
 /*
- * Data import, step 3: the command. Three stages, run in this order, each safe to run again.
+ * Data import, steps 3 and 4: the command. Four stages, run in this order, each safe to run again.
  *
  *   From apps/api. The addresses are read from the environment and are never printed or written:
  *
@@ -9,6 +9,8 @@
  *     IMPORT_STAGE_MONGO_URI                               the fill scripts, on that copy
  *   npx ts-node -r tsconfig-paths/register --transpile-only scripts/import/import-data.ts load --target=DATABASE
  *     IMPORT_STAGE_MONGO_URI   -> IMPORT_TARGET_POSTGRES_URL
+ *   npx ts-node -r tsconfig-paths/register --transpile-only scripts/import/import-data.ts none-left --target=DATABASE
+ *     IMPORT_TARGET_POSTGRES_URL                           is an old id left in it? Only reads
  *
  *   The staging copy must be on this computer, in a database named import_stage_<something>, on a
  *   replica set. The target must have every migration and no row. Run `load` again to go on after it
@@ -26,8 +28,9 @@
  * never a value. A folder `private` there (the prepare stage, or an unexpected error) may hold personal
  * data: do not send it, and delete it with the staging copy.
  *
- * Exit code: 0 done. 1 needs a decision: rows were refused that no rule covers, or the checks before
- * the load found something and nothing was loaded. 2 it stopped, or a check could not run.
+ * Exit code: 0 done. 1 needs a decision: rows were refused that no rule covers, the checks before the
+ * load found something and nothing was loaded, or an old id is left. 2 it stopped, or a check could not
+ * run, or the report could not be written.
  */
 import fs from "fs";
 import os from "os";
@@ -36,12 +39,13 @@ import { CannotStart, errorName } from "./counts/read-only";
 import { openReport } from "./counts/report-folder";
 import { NeedsADecision } from "./load/before";
 import { DoesNotAddUp, load, type LoadReport } from "./load/load";
+import { noneLeft, type Found, type NoneLeftReport } from "./load/none-left";
 import { prepare } from "./load/prepare";
 import { NotCovered } from "./load/rows";
 import { copySource } from "./load/stage";
 import { DatabaseStopped } from "./load/target";
 
-const STAGES = ["stage", "prepare", "load"] as const;
+const STAGES = ["stage", "prepare", "load", "none-left"] as const;
 const COPY_LIMIT_MS = 6 * 60 * 60 * 1000;
 
 function readArguments(argv: readonly string[]) {
@@ -55,7 +59,8 @@ function readArguments(argv: readonly string[]) {
     batch: 1000,
     out: path.join(os.homedir(), "darify-import", `${stamp}-${argv[0]}`),
   };
-  if (!STAGES.includes(read.stage)) throw new CannotStart("say stage, prepare or load first");
+  if (!STAGES.includes(read.stage))
+    throw new CannotStart("say stage, prepare, load or none-left first");
   for (const argument of argv.slice(1)) {
     const [, name, value = ""] = /^--([a-z-]+)=(.+)$/.exec(argument) ?? [];
     if (name === "target" && /^\w+$/.test(value)) read.target = value;
@@ -103,6 +108,28 @@ function readable(report: LoadReport): string {
     .join("\n");
 }
 
+function readableNoneLeft(report: NoneLeftReport): string {
+  const lines = (list: readonly Found[]) =>
+    list.length
+      ? list.map(({ table, column, ids, rows, kinds }) => {
+          const named = Object.entries(kinds ?? {}).map(([kind, n]) => `${kind} ${n}`);
+          return `  ${table}.${column}: ${ids} in ${rows} rows${named.length ? ` (${named.join(", ")})` : ""}`;
+        })
+      : ["  none"];
+  return [
+    `${report.columns} columns of ${report.tables} tables searched for ${report.oldIds} old ids, in ${report.seconds} seconds`,
+    "OLD IDS LEFT",
+    ...lines(report.left),
+    "CARRIED ON PURPOSE: under a kind that is not declared, or that names no row here; listed by the load",
+    ...lines(report.carried),
+    "INSIDE TEXT, the old id of a record deleted for good, which history still names",
+    ...lines(report.deleted),
+    "LIKE AN OLD ID, but of no record the import knows",
+    ...lines(report.unknown),
+    `NOT SEARCHED, declared as evidence: ${report.notSearched.join(", ")}`,
+  ].join("\n");
+}
+
 export async function main(
   argv: readonly string[],
   env: Readonly<Record<string, string | undefined>>,
@@ -112,8 +139,14 @@ export async function main(
   let files: ReturnType<typeof openReport> | undefined;
   let folder = "";
   const finish = (verdict: string, exitCode: number, more: object) => {
-    if (files)
-      fs.writeSync(files[0], `${JSON.stringify({ verdict, exitCode, ...more }, null, 2)}\n`);
+    try {
+      if (files)
+        fs.writeSync(files[0], `${JSON.stringify({ verdict, exitCode, ...more }, null, 2)}\n`);
+    } catch (error) {
+      // A full disk, for one. Without its report no run counts as done.
+      print(`Why: the report could not be written (${errorName(error)})`);
+      [verdict, exitCode] = ["STOPPED", 2];
+    }
     print(`RESULT: ${verdict} (exit code ${exitCode})`);
     return exitCode;
   };
@@ -135,6 +168,15 @@ export async function main(
     if (stage === "prepare") {
       await prepare(env.IMPORT_STAGE_MONGO_URI, path.join(out, "private"), progress);
       return finish("PREPARED", 0, {});
+    }
+    if (stage === "none-left") {
+      const found = await noneLeft({
+        targetUrl: env.IMPORT_TARGET_POSTGRES_URL,
+        targetName: read.target,
+        progress,
+      });
+      print(readableNoneLeft(found));
+      return found.left.length ? finish("OLD IDS LEFT", 1, found) : finish("NONE LEFT", 0, found);
     }
     const report = await load({
       stageUri: env.IMPORT_STAGE_MONGO_URI,
@@ -160,10 +202,16 @@ export async function main(
     const why = isOurs ? (error as Error).message : `a fault in the import (${errorName(error)})`;
     print(`Why: ${why}`);
     if (!isOurs && folder) {
-      fs.mkdirSync(path.join(folder, "private"), { recursive: true });
       const text = error instanceof Error ? (error.stack ?? error.message) : String(error);
-      fs.writeFileSync(path.join(folder, "private", "fault.txt"), `${text}\n`);
-      print("The full error is in private/fault.txt beside the report; it may hold personal data");
+      try {
+        fs.mkdirSync(path.join(folder, "private"), { recursive: true });
+        fs.writeFileSync(path.join(folder, "private", "fault.txt"), `${text}\n`);
+        print(
+          "The full error is in private/fault.txt beside the report; it may hold personal data",
+        );
+      } catch (fault) {
+        print(`The full error could not be written to private/fault.txt (${errorName(fault)})`);
+      }
     }
     if (error instanceof NeedsADecision) return finish("NEEDS A DECISION", 1, { why });
     return finish("STOPPED", 2, { why });

@@ -17,6 +17,7 @@ import { main } from "./import-data";
 import { settled } from "./load/before";
 import { newId } from "./load/ids";
 import type { LoadReport } from "./load/load";
+import type { Found, NoneLeftReport } from "./load/none-left";
 import type { Kept, Refusal } from "./load/rows";
 import { MARKER } from "./load/stage";
 import { readLiveShaped, type Rows } from "./test-data/make-live-shaped";
@@ -49,6 +50,7 @@ interface Run {
 }
 
 const DELETED_PLAN = "f00df00df00df00df00df00d";
+const ON_DELETED_PLAN = "f00df00df00df00df00df00e";
 describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", () => {
   vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
   const { plans, input } = settled();
@@ -83,13 +85,15 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
       await pg.$disconnect();
     }
   }
-  const TEMPLATE = `p202_import_${process.pid}_0`;
-  /** An empty database with every migration. */
-  async function newTarget(): Promise<string> {
-    const name = `p202_import_${process.pid}_${databases.length}`;
+  /** After a given database that is itself a scratch one, so that it is clear whose these are. */
+  const PREFIX = `${/\/(p202_\w+)/.exec(PG)?.[1] ?? "p202"}_import_${process.pid}`;
+  const TEMPLATE = `${PREFIX}_0`;
+  /** An empty database with every migration, or a copy of another one. */
+  async function newTarget(from = TEMPLATE): Promise<string> {
+    const name = `${PREFIX}_${databases.length}`;
     databases.push(name);
     await admin.$executeRawUnsafe(
-      `CREATE DATABASE "${name}"${name === TEMPLATE ? "" : ` TEMPLATE "${TEMPLATE}"`}`,
+      `CREATE DATABASE "${name}"${name === TEMPLATE ? "" : ` TEMPLATE "${from}"`}`,
     );
     return name;
   }
@@ -155,10 +159,14 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     (await mongo.db(database).command({ dbHash: 1 })).md5 as string;
 
   /** A prepared copy with something changed in it, as if the source had held it. */
-  async function copyOfStage(name: string, change: (db: Db) => Promise<void>): Promise<string> {
+  async function copyOfStage(
+    name: string,
+    change: (db: Db) => Promise<void>,
+    stage = STAGE,
+  ): Promise<string> {
     const database = `import_stage_${name}_test`;
     stages.add(database);
-    const from = mongo.db(STAGE);
+    const from = mongo.db(stage);
     const to = mongo.db(database);
     const rows: Rows = new Map();
     for (const c of await from.listCollections().toArray())
@@ -195,7 +203,20 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     // Also a deleted plan that never had a version, with a price of its own.
     const plans = rows.get("SubscriptionPlan")!;
     const { currentVersion: _none, ...plan } = plans[0];
-    plans.push({ ...plan, _id: new ObjectId(DELETED_PLAN), name: "Deleted plan", monthlyPrice: 37.5, isDeleted: true });
+    plans.push({
+      ...plan,
+      _id: new ObjectId(DELETED_PLAN),
+      name: "Deleted plan",
+      monthlyPrice: 37.5,
+      isDeleted: true,
+    });
+    // And a membership still on it.
+    const memberships = rows.get("CompanyMembership")!;
+    memberships.push({
+      ...memberships[0],
+      _id: new ObjectId(ON_DELETED_PLAN),
+      planId: new ObjectId(DELETED_PLAN),
+    });
     await write(mongo.db(SOURCE), rows);
     sourceHash = await hashOf(SOURCE);
     const env = {
@@ -294,13 +315,15 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     expect(compared).toBeGreaterThan(50_000);
   });
 
-  it("gives a deleted plan its version 1 at its own price", async () => {
+  it("gives a deleted plan its version 1 at its own price, and pins its membership to it", async () => {
     const versions = await ask(
       cleanTarget,
-      `SELECT v.version, v.monthly_price AS price FROM subscription_plan_version v
-         JOIN subscription_plan p ON p.id = v.plan_id WHERE p.legacy_id = '${DELETED_PLAN}' AND p.is_deleted`,
+      `SELECT v.version, v.monthly_price AS price, m.legacy_id AS membership
+         FROM subscription_plan_version v JOIN subscription_plan p ON p.id = v.plan_id
+         LEFT JOIN company_membership m ON m.plan_version_id = v.id AND m.plan_id = p.id
+        WHERE p.legacy_id = '${DELETED_PLAN}' AND p.is_deleted`,
     );
-    expect(versions).toEqual([{ version: 1, price: 37.5 }]);
+    expect(versions).toEqual([{ version: 1, price: 37.5, membership: ON_DELETED_PLAN }]);
   });
 
   it("keeps history that names a deleted record, and lists it", async () => {
@@ -448,6 +471,351 @@ describe.skipIf(!given)("the data import, from live-shaped data to PostgreSQL", 
     expect([resumed.code, resumed.report.wroteNothing]).toEqual([0, false]);
     expect(checksums(resumed)).toEqual(checksums(clean));
     expect(resumed.kept).toEqual(clean.kept);
+  });
+
+  describe("ids held outside a relation, and the check that none is left", () => {
+    const check = async (target: string) => {
+      const run = await command(["none-left", `--target=${target}`], {
+        IMPORT_TARGET_POSTGRES_URL: pgUrl(target),
+      });
+      return { ...run, report: run.report as unknown as NoneLeftReport & { verdict: string } };
+    };
+    const names = (list: Found[]) => list.map((f) => `${f.table}.${f.column}`);
+    const table = "a_table_nobody_declared";
+    let stage: string;
+    let target: string;
+    /** The old ids that were planted, by model. */
+    const old: Record<string, string> = {};
+    let entry: ObjectId;
+    /** The old id of a record deleted for good, which history still names. */
+    let gone: string;
+    /** An entry whose source is text with that id inside. */
+    const aboutGone = new ObjectId();
+    const last = () => new ObjectId(`ffff${String(new ObjectId()).slice(4)}`);
+    const ofAFee = last();
+
+    beforeAll(async () => {
+      stage = await copyOfStage("ids", async (db) => {
+        const of = (model: string) => db.collection(collectionOf(model));
+        for (const model of ["Building", "Person", "Expense", "Allowance", "Company", "Tenant"])
+          old[model] = String((await of(model).findOne({}, { sort: { _id: -1 } }))!._id);
+        const set = async (model: string, change: Document) => {
+          const row = (await of(model).findOne({}, { sort: { _id: 1 } }))!;
+          await of(model).updateOne({ _id: row._id }, { $set: change });
+        };
+        await set("JournalLine", { buildingId: new ObjectId(old.Building) });
+        entry = new ObjectId();
+        const { reversalOfId: _r, ...good } = (await of("JournalEntry").findOne({
+          sourceType: "EXPENSE",
+        }))!;
+        await of("JournalEntry").insertOne({
+          ...good,
+          _id: entry,
+          sourceId: old.Expense,
+          postingKey: `${old.Company}:EXPENSE:${old.Expense}:reversed:${entry}`,
+        });
+        await set("UnitEvent", {
+          personIds: [new ObjectId(old.Person)],
+          summary: {
+            facts: {
+              state: { ownerUserId: old.Person, [old.Building]: [{ deep: `x:${old.Tenant}` }] },
+            },
+          },
+        });
+        await set("PayrollLine", {
+          allowanceBreakdown: [{ id: old.Allowance, name: "a", amount: 1.1 }],
+        });
+        await set("AuditLog", {
+          newData: { id: old.Building, list: [old.Tenant] },
+          description: `Changed ${old.Building}`,
+        });
+        await set("OutboundMessage", { relatedType: "a free text", relatedId: old.Tenant });
+
+        gone = clean.kept.find(
+          (k) => `${k.model}.${k.column}` === "JournalEntry.sourceId",
+        )!.targetOldId!;
+        await of("JournalEntry").insertOne({
+          ...good,
+          _id: aboutGone,
+          sourceType: "OPENING_CATCH_UP",
+          sourceId: `batch:${gone}`,
+          postingKey: `${old.Company}:OPENING_CATCH_UP:batch:${gone}`,
+        });
+        // A log line about a table neither schema has: one names an id the import knows, one does not.
+        // Both sort last, because the tests read the first line.
+        const { _id, ...line } = (await of("AuditLog").findOne({ entityType: "PROCESS" }))!;
+        for (const [id, entityId] of [
+          [ofAFee, old.Tenant],
+          [last(), String(_id).replace(/^.{4}/, "abcd")],
+        ])
+          await of("AuditLog").insertOne({
+            ...line,
+            _id: id as ObjectId,
+            entityType: "SYSTEM_FEE",
+            entityId,
+          });
+        for (const model of ["SmsMessage", "Notification"])
+          await set(model, { body: `See ${old.Building}` });
+      });
+      target = await newTarget();
+      expect((await load(target, stage)).code).toBe(0);
+    });
+
+    it("translates one of each kind, and leaves evidence byte for byte", async () => {
+      const now: Record<string, string> = {};
+      for (const model of Object.keys(old))
+        [{ id: now[model] }] = await ask<{ id: string }>(
+          target,
+          `SELECT id FROM "${tableOf(model)}" WHERE legacy_id = '${old[model]}'`,
+        );
+      const first = async (model: string, columns: string, by = "ASC") =>
+        (
+          await ask(
+            target,
+            `SELECT ${columns} FROM "${tableOf(model)}" ORDER BY legacy_id ${by} LIMIT 1`,
+          )
+        )[0];
+      const { id: newEntry, ...posted } = (
+        await ask(
+          target,
+          `SELECT id, source_id, posting_key FROM journal_entry WHERE legacy_id = '${entry}'`,
+        )
+      )[0];
+      expect({
+        one: await first("JournalLine", "building_id"),
+        bySibling: posted.source_id,
+        text: posted.posting_key,
+        listAndJson: await first("UnitEvent", "person_ids, summary"),
+        json: await first("PayrollLine", "allowance_breakdown"),
+        evidence: await first("AuditLog", "new_data, description"),
+      }).toEqual({
+        one: { building_id: now.Building },
+        bySibling: now.Expense,
+        text: `${now.Company}:EXPENSE:${now.Expense}:reversed:${newEntry}`,
+        listAndJson: {
+          person_ids: [now.Person],
+          summary: {
+            facts: {
+              state: { ownerUserId: now.Person, [now.Building]: [{ deep: `x:${now.Tenant}` }] },
+            },
+          },
+        },
+        json: { allowance_breakdown: [{ id: now.Allowance, name: "a", amount: 1.1 }] },
+        evidence: {
+          new_data: { id: old.Building, list: [old.Tenant] },
+          description: `Changed ${old.Building}`,
+        },
+      });
+    });
+
+    it("finds none left, does not report evidence, and changes nothing", async () => {
+      const run = await check(target);
+      const { report } = run;
+      expect([run.code, report.verdict, run.why]).toEqual([0, "NONE LEFT", undefined]);
+      expect(report.left).toEqual([]);
+      // Free text that the load carried and listed is counted apart; so is the id of a deleted record.
+      // And under a kind that names no row here, by the name of the kind.
+      const SYSTEM_FEE = 1;
+      expect(report.carried).toEqual([
+        { table: "audit_log", column: "entity_id", rows: 1, ids: 1, kinds: { SYSTEM_FEE } },
+        { table: "outbound_message", column: "related_id", rows: 1, ids: 1 },
+      ]);
+      expect(report.unknown).toContainEqual({
+        ...{ table: "audit_log", column: "entity_id", rows: 1, ids: 1, kinds: { SYSTEM_FEE } },
+      });
+      expect(run.printed).toContain("audit_log.entity_id: 1 in 1 rows (SYSTEM_FEE 1)");
+      // One of them is in a column of ids, under a kind that holds text.
+      expect(report.deleted).toHaveLength(2);
+      expect(report.deleted).toEqual(
+        expect.arrayContaining([
+          { table: "journal_entry", column: "source_id", rows: 1, ids: 1 },
+          { table: "journal_entry", column: "posting_key", rows: 4, ids: 4 },
+        ]),
+      );
+      // It says which table it is at.
+      const at = [...run.printed.matchAll(/^searching (\w+) \(table (\d+) of (\d+)\)$/gm)];
+      expect(at.map((m) => Number(m[2]))).toEqual(at.map((_m, i) => i + 1));
+      expect([at.length, Number(at[0]?.[3])]).toEqual([report.tables, report.tables]);
+      for (const name of ["sms_message.body", "notification.body"])
+        expect(report.notSearched).toContain(name);
+      const reported = names([...report.carried, ...report.deleted, ...report.unknown]);
+      expect(reported.filter((name) => report.notSearched.includes(name))).toEqual([]);
+      expect(report.notSearched).toHaveLength(Object.keys(input.declaration.evidence).length);
+      const [{ n }] = await ask<{ n: number }>(
+        target,
+        `SELECT count(*)::int AS n FROM information_schema.columns
+          WHERE table_schema = 'public' AND column_name <> 'legacy_id'
+            AND (data_type IN ('text', 'character varying', 'jsonb', 'json') OR udt_name = '_text')`,
+      );
+      expect(report.columns).toBe(n - report.notSearched.length);
+      for (const id of [...Object.values(old), String(entry)]) expect(run.all).not.toContain(id);
+      const again = await load(target, stage);
+      expect([again.code, again.report.wroteNothing]).toEqual([0, true]);
+    });
+
+    it("is quiet about nothing else: the same old ids a little to the side all fail", async () => {
+      const copy = await newTarget(target);
+      const key = async (table: string, where: string) =>
+        (
+          await ask<{ id: string }>(
+            copy,
+            `SELECT id FROM "${table}" WHERE ${where} ORDER BY id LIMIT 1`,
+          )
+        )[0].id;
+      const live = old.Tenant;
+      const inEntry = async (kind: string, value: string) => {
+        const id = await key(
+          "journal_entry",
+          `source_type = '${kind}' AND legacy_id <> '${aboutGone}'`,
+        );
+        return `UPDATE journal_entry SET source_id = '${value}' WHERE id = '${id}'`;
+      };
+      const message = await key("outbound_message", "related_type = 'INVOICE'");
+      await tell(
+        copy,
+        // The load's own list says it carried this one, and its type is a declared one.
+        `UPDATE outbound_message SET related_id = '${live}' WHERE id = '${message}'`,
+        `INSERT INTO data_import.kept (model, old_id, column_name, kind)
+           SELECT 'OutboundMessage', legacy_id, 'relatedId', 'free-text-kind' FROM outbound_message WHERE id = '${message}'`,
+        // An undeclared type that the load did not list.
+        `DELETE FROM data_import.kept k USING outbound_message o
+          WHERE k.model = 'OutboundMessage' AND k.old_id = o.legacy_id AND o.related_id = '${live}' AND o.id <> '${message}'`,
+        // A record deleted for good, named by its id alone; and a record that is here, inside text.
+        await inEntry("EXPENSE", gone),
+        await inEntry("OPENING_CATCH_UP", `batch:${live}`),
+        // The log line is listed, and is now about a tenant.
+        `UPDATE audit_log SET entity_type = 'TENANT' WHERE legacy_id = '${ofAFee}'`,
+        // Beside a message's body.
+        `UPDATE notification SET title = 'See ${live}' WHERE id = (SELECT min(id) FROM notification)`,
+      );
+      const { code, report } = await check(copy);
+      expect(code).toBe(1);
+      expect(names(report.left).sort()).toEqual([
+        "audit_log.entity_id",
+        "journal_entry.source_id",
+        "notification.title",
+        "outbound_message.related_id",
+      ]);
+      const count = (column: string) => report.left.find((f) => f.column === column)!.ids;
+      expect([count("source_id"), count("related_id"), count("entity_id")]).toEqual([2, 2, 1]);
+      expect(report.carried).toEqual([]);
+
+      // A kind that names no row here is carried only when the load listed the row.
+      await tell(
+        copy,
+        `UPDATE audit_log SET entity_type = 'SYSTEM_FEE' WHERE legacy_id = '${ofAFee}'`,
+        `DELETE FROM data_import.kept WHERE kind = 'no-row-kind'`,
+      );
+      const unlisted = await check(copy);
+      expect(names(unlisted.report.left)).toContain("audit_log.entity_id");
+    });
+
+    it("goes on when the server ends long statements by itself", async () => {
+      const copy = await newTarget(target);
+      // A table whose one value takes longer to read than the server allows.
+      await tell(
+        copy,
+        `CREATE TYPE slow AS (word text)`,
+        `CREATE FUNCTION slow_text(slow) RETURNS text LANGUAGE plpgsql AS $f$
+           BEGIN PERFORM pg_sleep(4); RETURN ($1).word; END $f$`,
+        `CREATE CAST (slow AS text) WITH FUNCTION slow_text(slow)`,
+        `CREATE TABLE ${table} (value slow)`,
+        `INSERT INTO ${table} VALUES (ROW('${old.Tenant}')::slow)`,
+        `ALTER DATABASE "${copy}" SET statement_timeout = '3s'`,
+      );
+      const run = await check(copy);
+      expect([run.why, run.code]).toEqual([undefined, 1]);
+      expect(names(run.report.left)).toEqual([`${table}.value`]);
+    });
+
+    it("fails when a translation is removed: each such column, its exact count, and no other", async () => {
+      const removed = [
+        "JournalEntry.sourceId",
+        "UnitEvent.sourceRef",
+        "UnitEvent.summary",
+        "PayrollLine.allowanceBreakdown",
+        // One id, and a list of ids. Both are in the copy as ObjectIds, which only a translation takes;
+        // as text the load has nothing to stop at, and that is the mistake to find.
+        "JournalLine.buildingId",
+        "UnitEvent.personIds",
+      ];
+      const asText = await copyOfStage(
+        "ids_as_text",
+        async (db) => {
+          const each = (model: string, change: Document) =>
+            db.collection(collectionOf(model)).updateMany({}, [{ $set: change }]);
+          const text = (value: string) => ({ $toString: value });
+          await each("JournalLine", { buildingId: text("$buildingId") });
+          await each("UnitEvent", {
+            personIds: { $map: { input: "$personIds", as: "p", in: text("$$p") } },
+          });
+        },
+        stage,
+      );
+      const columns = removed.map((label) => {
+        const [model, name] = label.split(".");
+        return { model, column: plans.get(model)!.columns.find((c) => c.name === name)! };
+      });
+      const before = columns.map(({ column }) => ({ ...column }));
+      const broken = await newTarget();
+      let loaded: Run;
+      try {
+        for (const { column } of columns)
+          Object.assign(column, { link: undefined, idsInside: false });
+        loaded = await load(broken, asText);
+      } finally {
+        columns.forEach(({ column }, i) => Object.assign(column, before[i]));
+      }
+      // The load itself notices nothing.
+      expect(loaded.code).toBe(0);
+      // In a column that names a record, the old id of a deleted one is a failure too.
+      const all = new Set(loaded.kept.flatMap((k) => k.targetOldId ?? []));
+      for (const model of plans.keys())
+        for (const row of await inCopy(stage, model)) all.add(String(row._id));
+      const expected: string[] = [];
+      for (const { model, column } of columns) {
+        const inRows = (await inCopy(stage, model)).map((row) => {
+          // Text with a deleted record's id inside is as the load leaves it, translated or not.
+          if (column.name === "sourceId" && aboutGone.equals(row._id)) return 0;
+          const words = (JSON.stringify(row[column.source] ?? null).match(/\w+/g) ??
+            []) as string[];
+          return new Set(words.filter((word) => all.has(word))).size;
+        });
+        const ids = inRows.reduce((sum, n) => sum + n, 0);
+        expect(ids).toBeGreaterThan(0);
+        expected.push(`${tableOf(model)}.${column.column} ${inRows.filter(Boolean).length} ${ids}`);
+      }
+      const lines = (list: Found[]) => list.map((f) => `${f.table}.${f.column} ${f.rows} ${f.ids}`);
+      const found = await check(broken);
+      expect([found.code, found.report.verdict]).toEqual([1, "OLD IDS LEFT"]);
+      expect(lines(found.report.left).sort()).toEqual(expected.sort());
+
+      // Every form of text, in a table that no declaration names.
+      await tell(
+        broken,
+        `CREATE TABLE ${table} (legacy_id text, plain varchar(99), upper_case text, beside_hex text, list text[], as_json json, as_key jsonb, escaped jsonb, stranger text)`,
+        `INSERT INTO ${table} VALUES (NULL, 'a-${old.Tenant}-b', '${old.Tenant.toUpperCase()}', 'fee${old.Tenant}ab',
+           ARRAY['${old.Tenant}', '${old.Person}'], '["${old.Tenant}"]', '{"${old.Tenant}": 1}', '["\\b${old.Tenant}"]', 'abcdefabcdefabcdefabcdef')`,
+      );
+      const more = await check(broken);
+      expect(more.code).toBe(1);
+      expect(lines(more.report.left).sort()).toEqual(
+        [
+          ...expected,
+          ...["plain", "upper_case", "beside_hex", "as_json", "as_key", "escaped"].map(
+            (c) => `${table}.${c} 1 1`,
+          ),
+          `${table}.list 1 2`,
+        ].sort(),
+      );
+      expect(lines(more.report.unknown)).toContain(`${table}.stranger 1 1`);
+      for (const id of Object.values(old)) expect(more.all).not.toContain(id);
+    });
+
+    it("does not answer for a database that holds no finished import", async () => {
+      const empty = await check(await newTarget());
+      expect([empty.code, empty.why]).toEqual([2, "the target does not hold a finished import"]);
+    });
   });
 
   describe("with faults planted in the copy", () => {
