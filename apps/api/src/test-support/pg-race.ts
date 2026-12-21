@@ -67,6 +67,15 @@ export function scratchDdl(): string[] {
   for (const f of files) {
     for (const s of sqlStatements(fs.readFileSync(path.join(MIGRATIONS, f), "utf8"))) {
       if (/FOREIGN KEY/i.test(s)) continue;
+      // An index a later migration drops (0002 replaces whole-table unique keys with live-row ones) is not kept: the
+      // scratch schema has the indexes the migrations leave, not every one they ever made.
+      const dropped = /^DROP INDEX (?:IF EXISTS )?"([^"]+)"/.exec(s)?.[1];
+      if (dropped) {
+        const at = keep.findIndex((k) => new RegExp(`^CREATE (UNIQUE )?INDEX "${dropped}" `).test(k));
+        if (at < 0) throw new Error(`${f} drops the index ${dropped}, which no earlier migration made`);
+        keep.splice(at, 1);
+        continue;
+      }
       if (/^CREATE (TYPE|TABLE|UNIQUE INDEX|INDEX)\b/.test(s)) keep.push(s);
       else if (/^CREATE OR REPLACE FUNCTION\b/.test(s)) keep.push(s);
       else if (/^ALTER TABLE "[a-z_]+" (ADD CONSTRAINT|ADD COLUMN|ALTER COLUMN)\b/.test(s)) keep.push(s);

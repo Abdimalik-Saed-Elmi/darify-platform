@@ -37,10 +37,18 @@ export const salaryStructureCreateSchema = z.object({
   isActive: statusActiveSchema,
 });
 
+/**
+ * An edit keeps what it does not name: the lists have no default here (a `.default([])` would survive `.partial()`
+ * and turn "not sent" into "none", taking every allowance and deduction off the structure).
+ */
 export const salaryStructureUpdateSchema = salaryStructureCreateSchema
-  .omit({ employeeId: true })
+  .omit({ employeeId: true, allowanceIds: true, deductionIds: true })
   .partial()
-  .extend({ employeeId: z.string().min(1).optional() });
+  .extend({
+    employeeId: z.string().min(1).optional(),
+    allowanceIds: z.array(z.string()).optional(),
+    deductionIds: z.array(z.string()).optional(),
+  });
 
 export const advanceCreateSchema = z.object({
   employeeId: z.string().min(1),

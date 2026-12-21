@@ -2,7 +2,10 @@ import { OwnerLedgerType, type Prisma } from "@prisma/client";
 import { postJournalEntry } from "@/services/books/books.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
 import { planOwnerPayoutJournal, planOwnerTopUpJournal } from "@/services/books/rent-posting-plans";
-import { postOwnerLedgerEntry } from "@/services/owner-ledger.service";
+import { getOwnerBalance, postOwnerLedgerEntry } from "@/services/owner-ledger.service";
+import { usePostgres } from "@/lib/db-provider";
+import { companyCurrency } from "@/services/company-currency";
+import { formatMoney } from "@/utils/money";
 import { postCashAndBank } from "./cash-and-bank-posting.service";
 import { CASH_AND_BANK_REFERENCE, planOwnerPayoutEntries, planOwnerTopUpEntries } from "./cash-and-bank-rules";
 
@@ -62,8 +65,44 @@ export async function recordOwnerTopUp(tx: Db, input: OwnerMoneyInput) {
   return entry;
 }
 
+/** A payout of more than the Owner Ledger holds for the Owner, found inside the payout's own transaction. */
+export class OwnerBalanceShort extends Error {
+  readonly statusCode = 409;
+  constructor(message: string, readonly balance: number) {
+    super(message);
+    this.name = "OwnerBalanceShort";
+  }
+}
+
+/**
+ * Inside the transaction: write the Owner's own row, so that two payouts of one Owner cannot both commit. On
+ * PostgreSQL a no-op UPDATE takes the row lock and makes the later of two REPEATABLE READ transactions fail with a
+ * serialization error, which `withCashAndBankTransaction` retries on a fresh snapshot; on MongoDB a write of the same
+ * document is a WriteConflict, retried the same way. The retry then reads the balance the first payout left.
+ */
+async function claimOwner(tx: Db, companyId: string, ownerId: string): Promise<void> {
+  if (usePostgres) {
+    // Every column to its own value: nothing changes, but the row is written. `updatedAt` is given, or Prisma would set
+    // it; should another transaction have changed the row since it was read here, this UPDATE fails and is retried.
+    const row = await tx.user.findFirst({ where: { id: ownerId, companyId }, select: { updatedAt: true } });
+    if (!row) return;
+    await tx.user.updateMany({
+      where: { id: ownerId, companyId },
+      data: { id: ownerId, updatedAt: row.updatedAt } as unknown as Prisma.UserUpdateManyMutationInput,
+    });
+    return;
+  }
+  await tx.user.updateMany({ where: { id: ownerId, companyId }, data: { updatedAt: new Date() } });
+}
+
 /** Owner Payout: Owner Ledger debit, money out of the Cash & Bank Account (never overdrawn), Owner Funds Payable down. */
 export async function recordOwnerPayout(tx: Db, input: OwnerMoneyInput) {
+  // Never below nothing: the balance is read under the Owner's claim, in this transaction, not before it.
+  await claimOwner(tx, input.companyId, input.ownerId);
+  const balance = await getOwnerBalance(input.ownerId, input.companyId, tx);
+  if (Math.round(input.amount * 100) > Math.round(balance * 100)) {
+    throw new OwnerBalanceShort(`Insufficient balance. Current balance is ${formatMoney(balance, await companyCurrency(input.companyId, tx))}`, balance);
+  }
   const entry = await postOwnerLedgerEntry(
     {
       companyId: input.companyId,

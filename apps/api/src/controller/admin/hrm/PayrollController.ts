@@ -20,9 +20,12 @@ import {
 } from "@/services/hrm/payroll.service";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
 import {
+  LINE_PROCESSED_ALREADY,
+  PayrollMoneyConflict,
   paySalaryLine,
-  recoverSalaryAdvances,
+  processPayrollLineMoney,
 } from "@/services/hrm/payroll-money.service";
+import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
 import type { AuthRequest } from "@/types/authTypes";
 
 const payrollInclude = {
@@ -69,6 +72,17 @@ async function syncPayrollStatus(payrollId: string): Promise<void> {
     where: { id: payrollId },
     data: { status },
   });
+}
+
+/** What a refused line of a batch is told: the rule's own words, never a database message. */
+function lineFailureReason(err: unknown, fallback: string): string {
+  if (err instanceof PayrollMoneyConflict) return err.message;
+  return cashAndBankRuleMessage(err) ?? fallback;
+}
+
+/** A second payroll of one month, made at the same moment as the first: the database's unique key refused it. */
+function isDuplicateKey(err: unknown): boolean {
+  return !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2002";
 }
 
 function getEffectiveLineStatus(line: {
@@ -281,6 +295,13 @@ export const createPayroll = async (req: Request, res: Response) => {
       message: "Payroll draft created",
     });
   } catch (error) {
+    if (isDuplicateKey(error) && req.body && typeof req.body === "object") {
+      const { year, month } = req.body as { year?: unknown; month?: unknown };
+      return res.status(409).json({
+        success: false,
+        error: `Payroll for ${year}-${String(month).padStart(2, "0")} already exists`,
+      });
+    }
     logger.error("Error creating payroll:", error);
     return res
       .status(500)
@@ -414,42 +435,27 @@ export const processPayrollLine = async (req: Request, res: Response) => {
       });
     }
 
-    const updated = await withCashAndBankTransaction(async (tx) => {
-      await tx.payslip.create({
-        data: {
+    let updated;
+    try {
+      updated = await withCashAndBankTransaction(async (tx) => {
+        // DRAFT -> PROCESSED, advances recovered and the payslip written, together; refused if another request was first.
+        await processPayrollLineMoney(tx, {
           companyId,
-          payrollId: existing.payrollId,
-          employeeId: existing.employeeId,
-          payrollLineId: existing.id,
-          basicSalary: existing.basicSalary,
-          grossSalary: existing.grossSalary,
-          totalAllowances: existing.totalAllowances,
-          totalDeductions: existing.totalDeductions,
-          advanceDeduction: existing.advanceDeduction,
-          netSalary: existing.netSalary,
-          allowanceBreakdown: existing.allowanceBreakdown ?? undefined,
-          deductionBreakdown: existing.deductionBreakdown ?? undefined,
-        },
-      });
+          lineId: existing.id,
+          recordedById: (req as AuthRequest).user?.id,
+        });
 
-      await tx.payrollLine.update({
-        where: { id: existing.id },
-        data: { status: PayrollLineStatus.PROCESSED },
+        return tx.payrollLine.findUnique({
+          where: { id: existing.id },
+          include: payrollLineInclude,
+        });
       });
-
-      // Outstanding advances are recovered by this payroll (and posted to the books).
-      await recoverSalaryAdvances(tx, {
-        companyId,
-        employeeId: existing.employeeId,
-        payrollLineId: existing.id,
-        recordedById: (req as AuthRequest).user?.id,
-      });
-
-      return tx.payrollLine.findUnique({
-        where: { id: existing.id },
-        include: payrollLineInclude,
-      });
-    });
+    } catch (txError) {
+      if (txError instanceof PayrollMoneyConflict) {
+        return res.status(txError.statusCode).json({ success: false, error: txError.message });
+      }
+      throw txError;
+    }
 
     await syncPayrollStatus(existing.payrollId);
 
@@ -693,49 +699,26 @@ export const bulkProcessPayrollLines = async (req: Request, res: Response) => {
       if (!isLineEditable(line)) {
         failed.push({
           lineId: line.id,
-          reason: "This payroll has already been processed",
+          reason: LINE_PROCESSED_ALREADY,
         });
         continue;
       }
 
       try {
-        await withCashAndBankTransaction(async (tx) => {
-          await tx.payslip.create({
-            data: {
-              companyId,
-              payrollId: line.payrollId,
-              employeeId: line.employeeId,
-              payrollLineId: line.id,
-              basicSalary: line.basicSalary,
-              grossSalary: line.grossSalary,
-              totalAllowances: line.totalAllowances,
-              totalDeductions: line.totalDeductions,
-              advanceDeduction: line.advanceDeduction,
-              netSalary: line.netSalary,
-              allowanceBreakdown: line.allowanceBreakdown ?? undefined,
-              deductionBreakdown: line.deductionBreakdown ?? undefined,
-            },
-          });
-
-          await tx.payrollLine.update({
-            where: { id: line.id },
-            data: { status: PayrollLineStatus.PROCESSED },
-          });
-
-          await recoverSalaryAdvances(tx, {
+        await withCashAndBankTransaction((tx) =>
+          processPayrollLineMoney(tx, {
             companyId,
-            employeeId: line.employeeId,
-            payrollLineId: line.id,
+            lineId: line.id,
             recordedById: (req as AuthRequest).user?.id,
-          });
-        });
+          }),
+        );
 
         processed.push(line.id);
       } catch (err) {
+        if (!(err instanceof PayrollMoneyConflict)) logger.error("Error processing payroll line:", err);
         failed.push({
           lineId: line.id,
-          reason:
-            err instanceof Error ? err.message : "Failed to process payroll line",
+          reason: lineFailureReason(err, "Failed to process payroll line"),
         });
       }
     }
@@ -841,9 +824,8 @@ export const bulkPaySalaryPayrollLines = async (req: Request, res: Response) => 
 
         processed.push(line.id);
       } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Failed to mark salary as paid";
-        failed.push({ lineId: line.id, reason: message });
+        if (!(err instanceof PayrollMoneyConflict) && !cashAndBankRuleMessage(err)) logger.error("Error paying salary line:", err);
+        failed.push({ lineId: line.id, reason: lineFailureReason(err, "Failed to mark salary as paid") });
       }
     }
 

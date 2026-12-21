@@ -5,6 +5,9 @@ import prisma from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { UserRole } from "@prisma/client";
 import logger from "@/utils/logger";
+import { formatMoney } from "@/utils/money";
+import { companyCurrency } from "@/services/company-currency";
+import { getOwnerBalance } from "@/services/owner-ledger.service";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertBuildingInCompany } from "@/utils/building-access";
@@ -455,6 +458,16 @@ export const deleteOwner = async (req: Request, res: Response) => {
         error:
           "Cannot delete owner while ownership records exist. Remove or delete ownerships first.",
         data: { activeOwnershipCount: ownershipCount },
+      });
+    }
+
+    // Money still on the Owner Ledger (owed to the Owner, or by the Owner) keeps the Owner, with or without a Unit.
+    const balance = await getOwnerBalance(ownerId, companyId);
+    if (Math.round(balance * 100) !== 0) {
+      return res.status(400).json({
+        success: false,
+        error: `Cannot delete an owner whose Owner Ledger balance is ${formatMoney(balance, await companyCurrency(companyId))}. Pay it out or settle it first.`,
+        data: { balance },
       });
     }
 

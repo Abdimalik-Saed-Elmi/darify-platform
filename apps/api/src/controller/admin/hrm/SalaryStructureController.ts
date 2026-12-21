@@ -34,6 +34,29 @@ async function computeGross(
   return basicSalary + total;
 }
 
+/**
+ * The allowance and deduction ids a structure names that are not this Company's (or are deleted): the first refusal,
+ * as for any other id of another Company, or null when every id is the Company's own.
+ */
+async function foreignPartsRefusal(
+  companyId: string,
+  allowanceIds: string[] | undefined,
+  deductionIds: string[] | undefined,
+): Promise<string | null> {
+  const wanted = (ids: string[] | undefined) => [...new Set(ids ?? [])];
+  const allowances = wanted(allowanceIds);
+  if (allowances.length) {
+    const found = await prisma.allowance.count({ where: { id: { in: allowances }, companyId, isDeleted: false } });
+    if (found !== allowances.length) return "Allowance not found";
+  }
+  const deductions = wanted(deductionIds);
+  if (deductions.length) {
+    const found = await prisma.deduction.count({ where: { id: { in: deductions }, companyId, isDeleted: false } });
+    if (found !== deductions.length) return "Deduction not found";
+  }
+  return null;
+}
+
 async function syncJunctions(
   companyId: string,
   structureId: string,
@@ -138,6 +161,11 @@ export const createSalaryStructure = async (req: Request, res: Response) => {
         .json({ success: false, error: "Staff member not found" });
     }
 
+    const foreignPart = await foreignPartsRefusal(companyId, parsed.data.allowanceIds, parsed.data.deductionIds);
+    if (foreignPart) {
+      return res.status(404).json({ success: false, error: foreignPart });
+    }
+
     const grossSalary = await computeGross(
       companyId,
       parsed.data.basicSalary,
@@ -206,6 +234,23 @@ export const updateSalaryStructure = async (req: Request, res: Response) => {
       return res
         .status(404)
         .json({ success: false, error: "Salary structure not found" });
+    }
+
+    if (parsed.data.employeeId && parsed.data.employeeId !== existing.employeeId) {
+      const employee = await prisma.employee.findFirst({
+        where: { id: parsed.data.employeeId, companyId, isDeleted: false },
+        select: { id: true },
+      });
+      if (!employee) {
+        return res
+          .status(404)
+          .json({ success: false, error: "Staff member not found" });
+      }
+    }
+
+    const foreignPart = await foreignPartsRefusal(companyId, parsed.data.allowanceIds, parsed.data.deductionIds);
+    if (foreignPart) {
+      return res.status(404).json({ success: false, error: foreignPart });
     }
 
     const allowanceIds =
