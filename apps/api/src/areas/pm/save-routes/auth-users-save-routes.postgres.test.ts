@@ -2,13 +2,22 @@
  * THE SAVE ROUTES OF SIGN-IN, USERS AND MESSAGES STILL ON EXPRESS, ON A REAL POSTGRESQL: signing in and out, the
  * Company's users (on the admin and manager mounts, and by Building), platform staff's own logins, module access, the
  * alarms, the automation run and its settings, the messages a Company sends, and the platform's e-mail, SMS and WhatsApp
- * settings. The two invitation routes (a login invited, and the link by which it sets its own password) are named, and
- * their refusals are proved in `also`.
+ * settings. Three routes are named and proved by their refusals in `also`: the two invitation routes (a login invited,
+ * and the link by which it sets its own password) and the admin chat query.
  *
  * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
- * mount that serves it. Every answer is read for a password hash, an invitation token, a one-time code and the stand-in
- * providers' secrets: none may appear. After the cases, `also` proves what takes more than one request: a login refused
- * and the row it leaves, a session ended, and each write two requests can make at once, run ten times.
+ * mount that serves it. Who is refused, on each mount:
+ *   admin    another Company's admin, a manager, a Tenant's login, an Owner's login, nobody signed in;
+ *   manager  another Company's manager, a manager of another Building, an admin, a Tenant's login, an Owner's login,
+ *            nobody signed in;
+ *   global   a Company's admin, a Tenant's login, an Owner's login, nobody signed in;
+ *   auth     sign-in, the one-time code and sign-out are open by design (sign-out with no token answers 200 and changes
+ *            nothing, proved in `also`); refresh refuses nobody signed in and a token the app did not sign.
+ * Each route's own refusals follow. Every answer the app gives here (each case's, refusal's, stranger's, `also` entry's
+ * and race's) is read for a password hash, an invitation token or its hash, every one-time code the app issued, and the
+ * stand-in providers' secrets: none may appear. What the app keeps in its own process (revoked tokens, one-time codes)
+ * is put back before every test. After the cases, `also` proves what takes more than one request, and each write two
+ * requests can make at once, run ten times.
  *
  * Nothing leaves the machine: e-mail and SMS go to scripts/p2/fake-providers, and so does the WhatsApp session (its
  * in-memory stand-in replaces the session service below). What they were handed is `app.sent`.
@@ -31,6 +40,20 @@ const fake = createRequire(__filename)(path.resolve(__dirname, "../../../../scri
   setSession(key: string, status: string): void;
 };
 vi.doMock("@/services/integration/whatsapp-web.service", () => fake.whatsappService);
+// Every one-time code the app issues is kept here as it is made, so that no answer may carry any of them. The e-mail
+// stand-in records whom it sent to and the subject, not the body, so the code is read where it is made.
+const issued: string[] = [];
+vi.doMock("@/services/otpService", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/services/otpService")>();
+  return {
+    ...real,
+    async createOTP(...args: Parameters<typeof real.createOTP>) {
+      const made = await real.createOTP(...args);
+      issued.push(made.otp);
+      return made;
+    },
+  };
+});
 
 const C = hexId(0xc0c); // Hamar Homes
 const D = hexId(0xd0c); // another Company
@@ -69,7 +92,7 @@ const ALARM = { own: hexId(0x6301), foreign: hexId(0x6302), platform: hexId(0x63
 const TOKEN = { open: "a1".repeat(32), used: "b2".repeat(32), expired: "c3".repeat(32), unknown: "d4".repeat(32) };
 const INVITATION = { open: hexId(0x6311), used: hexId(0x6312), expired: hexId(0x6313) };
 const tokenHash = (t: string) => crypto.createHash("sha256").update(t, "utf8").digest("hex");
-/** The code TWO_FACTOR was sent when the rows were seeded; it is kept in the process, not in a table. */
+/** The code TWO_FACTOR has waiting at the start of each test; it is kept in the process, not in a table. */
 const otp = { code: "" };
 
 async function seed(app: SaveRouteApp) {
@@ -130,19 +153,32 @@ async function seed(app: SaveRouteApp) {
   await add("unit", { id: hexId(0x1305), company_id: D, building_id: D_BUILDING, unit_number: "L9", floor_number: 1, status: "OCCUPIED", ...at });
   await add("lease", { id: hexId(0x4305), company_id: D, unit_id: hexId(0x1305), status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2026-11-30"), rent_amount: 300, billing_period_months: 1, currency: "USD", ...at });
 
-  const { createOTP } = await import("@/services/otpService");
+}
+
+/**
+ * What the app keeps in its own process, put back after every restore: no token is revoked, and TWO_FACTOR has one code
+ * waiting, with none of its five tries spent. The codes are dropped by reading the store a day on, when each has expired.
+ */
+async function reset() {
+  const { tokenBlacklist } = await import("@/lib/token-blacklist");
+  const { cleanupExpiredOTPs, createOTP } = await import("@/services/otpService");
+  await tokenBlacklist.clear();
+  vi.setSystemTime(new Date(NOW.getTime() + 2 * 86_400_000));
+  await cleanupExpiredOTPs();
+  vi.setSystemTime(NOW);
   otp.code = (await createOTP(TWO_FACTOR.email, TWO_FACTOR.id, "login")).otp;
 }
 
 // ------------------------------------------------------------------ what no answer may carry
 
-/** A bcrypt hash (every stored password), an invitation token or its hash, a one-time code, and the stand-ins' secrets. */
+/** A bcrypt hash (every stored password), an invitation token or its hash, every one-time code issued, and the stand-ins' secrets. */
 const SECRETS = (): Array<string | RegExp> => [
   /\$2[aby]\$\d\d\$/,
   ...Object.values(TOKEN),
   ...Object.values(TOKEN).map(tokenHash),
   ...[fake.FAKE.resendKey, fake.FAKE.smsPassword, fake.FAKE.hormuudToken, fake.FAKE.cryptoKey],
-  ...(otp.code ? [new RegExp(`(?<!\\d)${otp.code}(?!\\d)`)] : []),
+  // A code standing alone: not a run of digits inside an id or a number.
+  ...[...new Set(issued)].map((code) => new RegExp(`(?<![A-Za-z0-9])${code}(?![A-Za-z0-9])`)),
 ];
 const noSecrets = (a: Answer) => {
   for (const s of SECRETS()) typeof s === "string" ? expect(a.text).not.toContain(s) : expect(a.text).not.toMatch(s);
@@ -700,7 +736,7 @@ const cases: SaveRouteCase[] = [
     },
     refuses: [
       { why: "an empty sender", body: { senderId: "" }, status: 400, error: /^\{"senderId":/ },
-      { why: "a password the provider refuses", body: { apiPassword: fake.FAKE.smsPasswordRefused }, status: 400, error: /./, asks: true },
+      { why: "a password the provider refuses", body: { apiPassword: fake.FAKE.smsPasswordRefused }, status: 400, error: "Hormuud auth failed: invalid_grant", asks: true },
     ],
   },
   {
@@ -713,7 +749,7 @@ const cases: SaveRouteCase[] = [
       expect(answer.body).toMatchObject({ success: true, message: "Hormuud token issued successfully" });
       expect(app.sent).toEqual([]);
     },
-    refuses: [{ why: "a password the provider refuses", body: { username: "platform", apiPassword: fake.FAKE.smsPasswordRefused }, status: 400, error: /./ }],
+    refuses: [{ why: "a password the provider refuses", body: { username: "platform", apiPassword: fake.FAKE.smsPasswordRefused }, status: 400, error: "Hormuud auth failed: invalid_grant" }],
   },
   {
     route: "POST /settings/integrations/sms/send-test",
@@ -906,6 +942,36 @@ const also = [
     },
   },
   {
+    title: "sign-out with no token answers 200 and changes nothing (it is open, so a client can always clear its session)",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const answer = await ok(app.request(null, "POST", "/auth/logout"));
+        expect(answer.body).toMatchObject({ success: true, code: "LOGOUT_SUCCESS" });
+      });
+      nothingChanged(changes);
+    },
+  },
+  {
+    title: "the admin chat query refuses nobody signed in, a manager, a Tenant's and an Owner's login, and a message too short or too long; nothing changes",
+    async run(app: SaveRouteApp) {
+      const ask = { message: "How many units are vacant?" };
+      const refusals: Array<[why: string, who: Actor | null, body: unknown, status: number, error: string]> = [
+        ["nobody signed in", null, ask, 401, "Access denied. No token provided."],
+        ["a manager", MANAGER, ask, 403, WRONG_ROLE],
+        ["a Tenant's login", TENANT_USER, ask, 403, WRONG_ROLE],
+        ["an Owner's login", OWNER_USER, ask, 403, WRONG_ROLE],
+        ["an empty message", ADMIN, { message: "" }, 400, "Invalid chat request or AI query plan"],
+        ["a message too long", ADMIN, { message: "x".repeat(1501) }, 400, "Invalid chat request or AI query plan"],
+      ];
+      for (const [why, who, body, status, error] of refusals) {
+        const changes = await changesOfRun(app, async () => {
+          expect(said(await ok(app.request(who, "POST", "/admin/chat/query", body), status)), why).toBe(error);
+        });
+        nothingChanged(changes);
+      }
+    },
+  },
+  {
     title: "a message by e-mail when the Company has none set up is kept as FAILED, and nothing is sent",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
@@ -930,22 +996,21 @@ const also = [
   },
   // ---------------------------------------------------------------- two at once, ten times each
   {
-    title: `one address, two new users at once (admin mount), ${RUNS} runs: one login is made`,
+    title: `one address, two new users at once (admin mount), ${RUNS} runs: one login is made; the answers are 201 and 500`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const changes = await changesOfRun(app, async () => {
           const race = await app.atOnce("user", [0, 1].map(() => () => app.request(ADMIN, "POST", "/admin/users", NEW_OWNER)));
           expect(race.waited).toBe(2);
-          expect(race.answers.filter((a) => a.status === 201)).toHaveLength(1);
-          expect(race.answers.find((a) => a.status !== 201)!.status).toBeGreaterThanOrEqual(400);
+          expect(statuses(race.answers)).toEqual([201, 500]);
         });
         expect(changes.user.added).toHaveLength(1);
       }
     },
   },
   {
-    title: `one address, a new user by Building and a new platform login at once, ${RUNS} runs: one login is made`,
+    title: `one address, a new user by Building and a new platform login at once, ${RUNS} runs: one login is made; the answers are 201 and 500`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
@@ -955,14 +1020,14 @@ const also = [
             () => app.request(PLATFORM, "POST", "/global/user/setup", { ...NEW_PLATFORM_USER, email: NEW_BRANCH_USER.email }),
           ]);
           expect(race.waited).toBe(2);
-          expect(race.answers.filter((a) => a.status === 201)).toHaveLength(1);
+          expect(statuses(race.answers)).toEqual([201, 500]);
         });
         expect(changes.user.added).toHaveLength(1);
       }
     },
   },
   {
-    title: `a manager's role changed while the login is deleted, at once, ${RUNS} runs: both answer, and the login ends deleted with no Building`,
+    title: `a manager's role changed while the login is deleted, at once, ${RUNS} runs: both answer 200, and the login ends deleted`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
@@ -971,49 +1036,39 @@ const also = [
           () => app.request(ADMIN, "DELETE", `/admin/users/${STAFF.id}`),
         ]);
         expect(race.waited).toBe(2);
-        for (const a of race.answers) expect(a.status, a.text).toBeLessThan(500);
+        expect(statuses(race.answers)).toEqual([200, 200]);
         const [row] = await app.raw.$queryRawUnsafe<Array<{ is_deleted: boolean }>>(`SELECT is_deleted FROM "user" WHERE id = '${STAFF.id}'`);
         expect(row.is_deleted).toBe(true);
       }
     },
   },
   {
-    title: `a Module granted to one login twice at once, ${RUNS} runs: one row of access, and one answer of 200 at least`,
+    title: `a Module granted to one login twice at once, ${RUNS} runs: one row of access; the answers are 200 and 500`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const race = await app.atOnce("platform_user_module_access", [0, 1].map(() => () => app.request(ADMIN, "PUT", `/admin/module-access/users/${STAFF.id}/assoc`, { granted: true, reason: "Runs the association" })));
         expect(race.waited).toBe(2);
-        expect(race.answers.filter((a) => a.status === 200).length).toBeGreaterThanOrEqual(1);
+        expect(statuses(race.answers)).toEqual([200, 500]);
         const rows = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM platform_user_module_access WHERE user_id = '${STAFF.id}'`);
         expect(rows[0].n).toBe(1);
       }
     },
   },
   {
-    title: `an alarm marked seen twice at once, ${RUNS} runs: one mark, and one answer of 200 at least`,
+    title: `an alarm marked seen twice at once, ${RUNS} runs: one mark; the answers are 200 and 500`,
     async run(app: SaveRouteApp) {
       for (let run = 0; run < RUNS; run++) {
         await app.restore();
         const race = await app.atOnce("books_alarm_seen", [ADMIN, ADMIN_TWO].map((who) => () => app.request(who, "POST", `/admin/alarms/${ALARM.own}/seen`)));
         expect(race.waited).toBe(2);
-        expect(race.answers.filter((a) => a.status === 200).length).toBeGreaterThanOrEqual(1);
+        expect(statuses(race.answers)).toEqual([200, 500]);
         const rows = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM books_alarm_seen`);
         expect(rows[0].n).toBe(1);
       }
     },
   },
 ];
-
-// Every answer of every case is read for a secret before the case's own checks. Assigned, not spread: a case's body
-// may be a getter read when the request is sent.
-for (const c of cases) {
-  const own = c.saved;
-  c.saved = async (r) => {
-    noSecrets(r.answer);
-    await own(r);
-  };
-}
 
 const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "auth/",
@@ -1023,21 +1078,26 @@ const GROUP = new RegExp(`^\\w+ /api/v1/(${[
   "global/settings/integrations/(email|sms|whatsapp)(/|$)",
 ].join("|")})`);
 const NOT_SIGNED_IN = { who: NOBODY, actor: null, status: 401, error: "Access denied. No token provided." };
+const A_TENANT = { who: "a Tenant's login", actor: TENANT_USER, status: 403, error: WRONG_ROLE };
+const AN_OWNER = { who: "an Owner's login", actor: OWNER_USER, status: 403, error: WRONG_ROLE };
 proveSaveRoutes({
   name: "auth_users",
   group: GROUP,
   mounts: {
     auth: { actor: null, strangers: [] },
-    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: NOT_FOUND }, { who: "a manager", actor: MANAGER, status: 403, error: WRONG_ROLE }, NOT_SIGNED_IN] },
-    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: NOT_FOUND }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 404, error: NOT_FOUND }, { who: "an admin", actor: ADMIN, status: 403, error: WRONG_ROLE }, NOT_SIGNED_IN] },
-    global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: WRONG_ROLE }, NOT_SIGNED_IN] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: NOT_FOUND }, { who: "a manager", actor: MANAGER, status: 403, error: WRONG_ROLE }, A_TENANT, AN_OWNER, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: NOT_FOUND }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 404, error: NOT_FOUND }, { who: "an admin", actor: ADMIN, status: 403, error: WRONG_ROLE }, A_TENANT, AN_OWNER, NOT_SIGNED_IN] },
+    global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: WRONG_ROLE }, A_TENANT, AN_OWNER, NOT_SIGNED_IN] },
   },
   seed,
+  reset,
+  // Every answer the app gives in this file is read for a secret: each case's, refusal's, stranger's, also entry's and race's.
+  scan: noSecrets,
   cases,
   also,
   named: {
-    "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan before it reads anything, and the harness has no stand-in for that provider; it writes no row",
-    "POST /api/v1/auth/invitation/:token/accept": "its saved rows are not asserted in this file; its refusals (a password the rules refuse, and a link that is not one, unknown, used or expired) are asserted in an also entry",
-    "POST /api/v1/global/user/invite/:id": "its saved rows are not asserted in this file; its refusals (a Company's admin, nobody signed in, a login nobody has, and no platform e-mail) are asserted in also entries",
+    "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long",
+    "POST /api/v1/auth/invitation/:token/accept": "proved by its refusals in also: a password the rules refuse, and a link that is malformed, unknown, used or expired",
+    "POST /api/v1/global/user/invite/:id": "proved by its refusals in also: a Company's admin, nobody signed in, a login nobody has, and no platform e-mail (503)",
   },
 });
