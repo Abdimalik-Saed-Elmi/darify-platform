@@ -35,7 +35,6 @@ import {
   findCoveringInvoice,
   mergeRentPeriods,
   rentPeriodsClash,
-  serializeRentPeriods,
   type RentPeriod,
 } from "@/services/financial/rent-periods";
 import {
@@ -53,8 +52,10 @@ import {
   BILLING_PERIOD_STANDARD,
   billingPeriodContaining,
   resolveBillingPeriodMonths,
-  resolveLeasePeriodRent,
 } from "@/utils/lease-period";
+import type { RentedLease } from "@/utils/lease-rent";
+import { billedRentPeriods, leaseRentNow, rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
+import { scheduleFollowsInvoice } from "@/services/rent-schedule.service";
 
 export type ArrearsPeriod = {
   periodStart: string;
@@ -348,8 +349,8 @@ export async function getBulkInvoicePreview(
       lease.paymentFrequency,
     );
 
-    // Always use live lease rent × billing months — never stale schedule amounts.
-    const currentRentAmount = resolveLeasePeriodRent(lease);
+    // Always use the live lease rent of the period, after its discount — never stale schedule amounts.
+    const currentRentAmount = (await leaseRentNow(lease, pStart)).rent;
 
     // Due on the Company's Invoice Due Day of the invoice month (never before the lease starts).
     const dueDate = invoiceDueDate({ invoiceMonth: pStart, dueDay, leaseStart });
@@ -377,7 +378,7 @@ export async function getBulkInvoicePreview(
       if (schedEnd.getTime() >= pStart.getTime()) continue;
       if (!isUnpaidSchedule(sched.status)) continue;
 
-      const balance = Math.max(0, currentRentAmount - sched.paidAmount);
+      const balance = Math.max(0, (await leaseRentNow(lease, sched.periodStartDate)).rent - sched.paidAmount);
       if (balance <= 0) continue;
 
       if (findCoveringInvoice(coverage, { periodStart: schedStart, periodEnd: schedEnd })) continue;
@@ -414,12 +415,14 @@ export async function getBulkInvoicePreview(
             dayKey(s.periodEndDate) === dayKey(bEnd),
         );
 
-        if (!hasSchedule) {
+        const owed = hasSchedule ? 0 : (await leaseRentNow(lease, bounds.periodStart)).rent;
+        // A period whose whole rent the discount takes owes nothing.
+        if (!hasSchedule && !(owed === 0 && (lease.discountAmount ?? 0) > 0)) {
           if (!findCoveringInvoice(coverage, { periodStart: bStart, periodEnd: bEnd })) {
             arrears.push({
               periodStart: format(bStart, "yyyy-MM-dd"),
               periodEnd: format(bEnd, "yyyy-MM-dd"),
-              amount: currentRentAmount,
+              amount: owed,
               dueDate: format(
                 invoiceDueDate({ invoiceMonth: bStart, dueDay, leaseStart }),
                 "yyyy-MM-dd",
@@ -555,15 +558,12 @@ export async function getBulkInvoicePreview(
   };
 }
 
-type InvoiceLease = {
+type InvoiceLease = RentedLease & {
   id: string;
   unitId: string;
   paymentFrequency: string;
   securityDeposit: number | null;
   billingDay: number | null;
-  startDate: Date;
-  rentAmount: number | null;
-  billingPeriodMonths?: number | null;
 };
 
 /**
@@ -633,6 +633,7 @@ async function createLeaseInvoice(input: {
         rentPeriods.push(p);
       }
       const rent = mergeRentPeriods(rentPeriods);
+      if (rent) await scheduleFollowsInvoice(tx, input.lease.id, rent.periods);
 
       const includeDeposit =
         input.includeSecurityDeposit &&
@@ -671,7 +672,7 @@ async function createLeaseInvoice(input: {
           invoiceNumber,
           totalAmount: totals.totalAmount,
           rentAmount: amounts.rentAmount,
-          ...(rent ? { rentPeriods: serializeRentPeriods(rent.periods) } : {}),
+          ...(rent ? { rentPeriods: await billedRentPeriods(input.lease, rent.periods, tx) } : {}),
           securityDepositAmount: amounts.includesSecurityDeposit
             ? amounts.securityDepositAmount
             : null,
@@ -687,7 +688,7 @@ async function createLeaseInvoice(input: {
           dueDate: input.dueDate,
           periodStartDate: period.periodStart,
           periodEndDate: period.periodEnd,
-          notes: input.notes ?? "Bulk-generated invoice",
+          notes: await rentDiscountNoteNow(input.notes ?? "Bulk-generated invoice", input.lease, rent?.periods ?? [], tx),
         },
       });
       for (const charge of prepared) {
@@ -800,13 +801,14 @@ export async function bulkGenerateInvoices(
       }
     }
     const wantsRent = sel.includeRent !== false && !row.currentPeriod.alreadyInvoiced;
-    if (wantsRent) {
-      // Always bill the current period from the live lease rent (preview is advisory).
+    // Always bill the current period from the live lease rent (preview is advisory); a discount of all of it leaves no line.
+    const currentRent = wantsRent ? (await leaseRentNow(lease, pStart)).rent : 0;
+    if (currentRent > 0) {
       rentPeriods.push({
         periodStart: pStart,
         periodEnd: pEnd,
         dueDate,
-        amount: resolveLeasePeriodRent(lease),
+        amount: currentRent,
         kind: "CURRENT",
       });
     }

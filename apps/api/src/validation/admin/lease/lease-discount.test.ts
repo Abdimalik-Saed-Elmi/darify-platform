@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { leaseDiscountAfterEdit, leaseDiscountFault } from "./lease-discount";
 import { leaseCreateSchema, leaseUpdateSchema } from "./LeaseValidation";
 
-const NEW = { startDate: "2026-12-01", rentAmount: 300, tenants: [{ tenantId: "t" }] };
+const NEW = { startDate: "2026-12-01", numberOfMonths: 12, rentAmount: 300, tenants: [{ tenantId: "t" }] };
 const refusal = (r: { success: boolean; error?: { flatten(): { fieldErrors: Record<string, string[] | undefined> } } }) => r.error?.flatten().fieldErrors ?? null;
 
 describe("a lease's discount, whichever database holds it", () => {
@@ -29,6 +29,10 @@ describe("a lease's discount, whichever database holds it", () => {
     [{ discountType: "FIXED", discountAmount: -1 }, "discountAmount"],
     [{ discountType: "FIXED", discountAmount: "Infinity" }, "discountAmount"],
     [{ discountType: "FIXED", discountAmount: "ten" }, "discountAmount"],
+    [{ discountType: "FIXED", discountAmount: " " }, "discountAmount"],
+    [{ discountType: "PERCENTAGE", discountAmount: true }, "discountAmount"],
+    [{ discountType: "FIXED", discountAmount: [5] }, "discountAmount"],
+    [{ discountType: "FIXED", discountAmount: 20, numberOfMonths: null }, "discountAmount"],
     [{ discountType: "NONE", discountAmount: 5 }, "discountAmount"],
     [{ discountAmount: 5 }, "discountAmount"],
   ])("a new lease refuses %j, naming %s", (sent, field) => {
@@ -44,8 +48,10 @@ describe("a lease's discount, whichever database holds it", () => {
   const FIXED_50 = { discountType: "FIXED", discountAmount: 50 };
   it.each([
     // stored, sent, after, the field at fault
-    [FIXED_50, { discountType: "PERCENTAGE" }, { discountType: "PERCENTAGE", discountAmount: 50 }, undefined],
-    [{ ...FIXED_50, discountAmount: 150 }, { discountType: "PERCENTAGE" }, { discountType: "PERCENTAGE", discountAmount: 150 }, "discountAmount"],
+    [FIXED_50, { discountType: "PERCENTAGE" }, { discountType: "PERCENTAGE", discountAmount: null }, "discountAmount"],
+    [FIXED_50, { discountType: "PERCENTAGE", discountAmount: 5 }, { discountType: "PERCENTAGE", discountAmount: 5 }, undefined],
+    [FIXED_50, { discountType: "FIXED" }, FIXED_50, undefined],
+    [{ ...FIXED_50, discountAmount: 150 }, { discountType: "PERCENTAGE", discountAmount: 150 }, { discountType: "PERCENTAGE", discountAmount: 150 }, "discountAmount"],
     [FIXED_50, { discountAmount: 150 }, { discountType: "FIXED", discountAmount: 150 }, undefined],
     [{ discountType: "PERCENTAGE", discountAmount: 10 }, { discountAmount: 150 }, { discountType: "PERCENTAGE", discountAmount: 150 }, "discountAmount"],
     [FIXED_50, { discountType: "NONE" }, { discountType: "NONE", discountAmount: null }, undefined],

@@ -44,7 +44,7 @@ import {
   leaseTerminateSchema,
   leaseUpdateSchema,
 } from "@/validation/admin/lease/LeaseValidation";
-import { leaseDiscountAfterEdit, leaseDiscountFault } from "@/validation/admin/lease/lease-discount";
+import { leaseDiscountAfterEdit, leaseDiscountFault, leaseDiscountTermFault } from "@/validation/admin/lease/lease-discount";
 import {
   assertLeaseInCompany,
   assertLeaseUpdateAllowed,
@@ -512,7 +512,15 @@ export const updateLease = async (req: Request, res: Response) => {
 
     // The lease's discount as it will be after this edit, judged whole: a type or an amount may come alone.
     const discount = leaseDiscountAfterEdit(existing, body);
-    const discountFault = discount && leaseDiscountFault(discount);
+    const term = {
+      startDate: body.startDate ?? existing.startDate,
+      endDate: body.endDate === undefined ? existing.endDate : body.endDate,
+      numberOfMonths: body.numberOfMonths === undefined ? existing.numberOfMonths : body.numberOfMonths,
+      leasePeriodMonths: body.leasePeriodMonths === undefined ? existing.leasePeriodMonths : body.leasePeriodMonths,
+    };
+    const termSent = [body.startDate, body.endDate, body.numberOfMonths, body.leasePeriodMonths].some((v) => v !== undefined);
+    const discountFault =
+      (discount && leaseDiscountFault(discount)) || ((discount || termSent) && leaseDiscountTermFault(discount ?? existing, term)) || null;
     if (discountFault) {
       return res.status(400).json({ success: false, error: { [discountFault.field]: [discountFault.message] } });
     }
@@ -723,6 +731,9 @@ export const updateLease = async (req: Request, res: Response) => {
       body.rentAmount !== undefined ||
       body.billingPeriodMonths !== undefined ||
       body.paymentFrequency !== undefined;
+    // Rent, billing, discount or term sent: the schedules of periods not yet invoiced are priced again from the saved
+    // lease, inside the same transaction, so two edits at once leave them matching whichever was saved last.
+    const rentTermsSent = !!discount || termSent;
 
     const updated = await withCashAndBankTransaction(
       async (tx) => {
@@ -772,7 +783,7 @@ export const updateLease = async (req: Request, res: Response) => {
           row.terminationReason,
         );
 
-        if (rentOrBillingChanged || occupancyRentChanged) {
+        if (rentOrBillingChanged || occupancyRentChanged || rentTermsSent) {
           await syncUnpaidScheduleAmountsFromLease(leaseId, companyId, tx);
         }
 
