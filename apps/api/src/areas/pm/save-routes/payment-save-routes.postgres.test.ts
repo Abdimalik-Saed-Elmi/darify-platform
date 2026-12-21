@@ -39,7 +39,7 @@ const TENANT = { owned: hexId(0x2001), company: hexId(0x2002), bakara: hexId(0x2
 const LEASE = { owned: hexId(0x4001), company: hexId(0x4002), bakara: hexId(0x4003), foreign: hexId(0x4004) };
 const PERIOD = { sep: hexId(0x6009), oct: hexId(0x6010), nov: hexId(0x6011), dec: hexId(0x6012) };
 /** due: rent 400, deposit 300, water 25.50, power 14.50. cash: 410 of rent 410 + deposit 100 paid. waafi: paid by WaafiPay. waiting: the payer has not answered. */
-const INVOICE = { due: hexId(0x7001), company: hexId(0x7002), cash: hexId(0x7003), waafi: hexId(0x7004), waiting: hexId(0x7005), cancelled: hexId(0x7006), bakara: hexId(0x7007), foreign: hexId(0x7008), offline: hexId(0x7009) };
+const INVOICE = { due: hexId(0x7001), company: hexId(0x7002), cash: hexId(0x7003), waafi: hexId(0x7004), waiting: hexId(0x7005), cancelled: hexId(0x7006), bakara: hexId(0x7007), foreign: hexId(0x7008), offline: hexId(0x7009), power: hexId(0x700a) };
 const PAYMENT = { cash: hexId(0x7101), waafi: hexId(0x7102), foreign: hexId(0x7103) };
 const REF = { waafi: "INV-PAID-1", waiting: "INV-WAITING-1", checking: "INV-CHECKING-1", platform: "plat_waiting_1", platformChecking: "plat_checking_1" };
 const CASH = { bank: hexId(0x8001), mobile: hexId(0x8002), foreign: hexId(0x8003), empty: hexId(0x8004) };
@@ -116,6 +116,8 @@ async function seed(app: SaveRouteApp) {
     [INVOICE.offline, "company", "11", 240, 0, 0, 0, { allow_waafi_pay: false }],
     [INVOICE.bakara, "bakara", "12", 270, 0, 0, 0, {}],
     [INVOICE.foreign, "foreign", "12", 260, 0, 0, 0, {}],
+    // Power only, all of it the Supplier's share: 526.5 units at the Utility Provider's buying rate of 0.40.
+    [INVOICE.power, "company", "12", 0, 0, 0, 210.6, {}],
   ] as const) {
     const total = rent + deposit + water + power;
     await add("invoice", {
@@ -124,6 +126,10 @@ async function seed(app: SaveRouteApp) {
       invoice_date: day(`2026-${month}-01`), due_date: day(`2026-${month}-05`), period_start_date: day(`2026-${month}-01`), period_end_date: day(`2026-${month}-28`), ...extra, ...at,
     });
   }
+
+  await add("supplier", { id: SUPPLIER, company_id: C, name: "Juba Repairs", ...at });
+  await add("utility_company", { id: PROVIDER, company_id: C, name: "Own power", type: "ELECTRICITY", is_own_company_utility: true, buying_rate: 0.4, supplier_id: SUPPLIER, ...at });
+  await add("utility_charge", { id: hexId(0x700b), company_id: C, unit_id: UNIT.company, lease_id: LEASE.company, tenant_id: TENANT.company, utility_company_id: PROVIDER, invoice_id: INVOICE.power, type: "ELECTRICITY", period_start: day("2026-12-01"), period_end: day("2026-12-28"), units_used: 526.5, rate_per_unit: 0.4, amount: 210.6, ...at });
 
   const prisma = await db();
   const { recordPaymentInBooks, syncInvoiceBooks } = await import("@/services/financial/rent-postings.service");
@@ -175,9 +181,7 @@ async function seed(app: SaveRouteApp) {
   made.ownerPayment = (await owners.recordOwnerInvoicePayment({ companyId: C, invoiceId: made.ownerInvoicePaid, amount: 45, source: "ACCOUNT", accountId: CASH.bank, paymentMethodId: METHOD.bank, paidAt: day("2026-11-10"), scope: null })).id;
 
   // What the Company owes: a Supplier (120.40, and 30 paid) and the power company (210.60, and 75 paid).
-  await add("supplier", { id: SUPPLIER, company_id: C, name: "Juba Repairs", ...at });
   await add("expense_category", { id: CATEGORY, company_id: C, name: "Repairs", ...at });
-  await add("utility_company", { id: PROVIDER, company_id: C, name: "Own power", type: "ELECTRICITY", is_own_company_utility: true, buying_rate: 0.4, supplier_id: SUPPLIER, ...at });
   const suppliers = await import("@/services/supplier/supplier-bill.service");
   const bulk = await import("@/services/utility/bulk-utility-bill.service");
   await prisma.$transaction(async (tx) => {
@@ -903,6 +907,29 @@ const twice = (title: string, table: string, writes: string, first: number, seco
     },
   }));
 
+// ------------------------------------------------------------------ the utility share already paid to its Supplier
+
+/**
+ * The owner, 21 December 2026: a tenant payment whose utility share has gone out to its Supplier in a payout is not
+ * refunded, reversed or cancelled. Its share is paid into the EVC wallet and the payouts come out of the bank, so the two
+ * share no Cash & Bank Account row.
+ */
+const POWER = { invoiceId: INVOICE.power, tenantId: TENANT.company, allocatedRent: 0, allocatedDeposit: 0, allocatedWater: 0, paymentMethodId: METHOD.bank, accountId: CASH.mobile, paymentMonth: "2026-12", paidAt: "2026-12-10" };
+/** Pays `amount` of the power Invoice by hand; the new payment's id. */
+const payPower = async (app: SaveRouteApp, amount: number) => {
+  const before = await app.rows();
+  await ok(app.request(ADMIN, "POST", "/admin/financial/payments", { ...POWER, amount, allocatedElectricity: amount }), 201);
+  const [payment, ...more] = await addedIn(app, before, "financial_payment");
+  expect(more).toEqual([]);
+  return String(payment.id);
+};
+const payout = (app: SaveRouteApp, amount: number) => app.request(ADMIN, "POST", `/admin/supplier-accounts/${SUPPLIER}/payouts`, { amount, ...FROM_BANK, paidAt: "2026-12-11" });
+const cancelIt = (app: SaveRouteApp, id: string) => app.request(ADMIN, "POST", `/admin/financial/payments/${id}/cancel`, REASON);
+/** What the Supplier's utility share has made payable to it, read as the payout reads it. */
+const payable = async () => (await (await import("@/services/supplier/supplier-bill.service")).supplierLedgerBalances((await db()) as never, C, SUPPLIER)).utilityPayable;
+const sharePaid = (collected: string, unpaid: string) =>
+  `The utility share of this payment has already been paid to the supplier Juba Repairs: ${collected} was collected for it, and ${unpaid} is still unpaid. The payment cannot be refunded, reversed or cancelled.`;
+
 const also = [
   undone("a tenant payment, then cancelled", "financial_payment", (app) => ok(app.request(ADMIN, "POST", "/admin/financial/payments", TENANT_PAYMENT), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/financial/payments/${id}/cancel`, REASON))),
   undone("a tenant payment, then deleted", "financial_payment", (app) => ok(app.request(MANAGER, "POST", "/manager/financial/payments", { ...TENANT_PAYMENT, unitId: UNIT.owned }), 201), (app, id) => ok(app.request(MANAGER, "DELETE", `/manager/financial/payments/${id}`, REASON))),
@@ -911,6 +938,102 @@ const also = [
   undone("an Owner Invoice paid into the bank, then cancelled", "owner_invoice_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${made.ownerInvoice}/payments`, { amount: 25.5, source: "ACCOUNT", ...FROM_BANK }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/financial/owner-invoice-payments/${id}/cancel`, REASON))),
   undone("a Supplier Bill paid, then cancelled", "supplier_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/supplier-accounts/bills/${made.bill}/payments`, { amount: 120.4, ...FROM_BANK }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/supplier-accounts/payments/${id}/cancel`, REASON))),
   undone("a Bulk Bill paid, then cancelled", "bulk_utility_bill_payment", (app) => ok(app.request(ADMIN, "POST", `/admin/bulk-utility-bills/${made.bulk}/payments`, { amount: 210.6, ...FROM_BANK }), 201), (app, id) => ok(app.request(ADMIN, "POST", `/admin/bulk-utility-bills/payments/${id}/cancel`, REASON))),
+
+  {
+    title: "a utility share collected and paid out to its Supplier: cancelling or deleting the payment is refused, and nothing changes",
+    async run(app: SaveRouteApp) {
+      expect(await payable()).toBe(0);
+      const id = await payPower(app, 210.6);
+      expect(await payable()).toBe(210.6);
+      await ok(payout(app, 210.6), 201);
+      expect(await payable()).toBe(0);
+      const before = await app.rows();
+      for (const [why, answer] of [
+        ["cancelled", cancelIt(app, id)],
+        ["deleted by the Building's manager", app.request(MANAGER, "DELETE", `/manager/financial/payments/${id}`, REASON)],
+      ] as const) {
+        const a = await ok(answer, 400);
+        expect(said(a), why).toBe(sharePaid("$210.60", "none of it"));
+        expect(changesOf(before, await app.rows()), why).toEqual({});
+      }
+      expect(await payable()).toBe(0);
+    },
+  },
+  {
+    title: "a utility share paid by WaafiPay and paid out to its Supplier: the refund is refused before WaafiPay is asked, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const start = await app.rows();
+      await ok(app.request(CALI, "POST", `/tenant/invoices/${INVOICE.power}/pay-waafi`, PHONE));
+      const [payment, ...more] = await addedIn(app, start, "financial_payment");
+      expect(more).toEqual([]);
+      expect(payment).toMatchObject({ invoice_id: INVOICE.power, amount: 210.6, allocated_electricity: 210.6 });
+      await ok(payout(app, 210.6), 201);
+      const [before, asked] = [await app.rows(), app.waafi.asked.length];
+      const a = await ok(app.request(ADMIN, "POST", `/admin/financial/payments/${payment.id}/refund-waafi`, {}), 400);
+      expect([said(a), a.body?.code]).toEqual([sharePaid("$210.60", "none of it"), "UTILITY_SHARE_PAID_OUT"]);
+      expect(app.waafi.asked).toHaveLength(asked);
+      expect(changesOf(before, await app.rows())).toEqual({});
+      expect(await payable()).toBe(0);
+    },
+  },
+  {
+    title: "a utility share partly paid out: the payment whose share still fits is cancelled, to the cent; the one that does not is refused",
+    async run(app: SaveRouteApp) {
+      const first = await payPower(app, 100);
+      const second = await payPower(app, 110.6);
+      await ok(payout(app, 50), 201);
+      expect(await payable()).toBe(160.6);
+      const before = await app.rows();
+      await ok(cancelIt(app, second));
+      const changes = changesOf(before, await app.rows());
+      expect(changes.financial_payment.changed.map((c) => [c.after.id, c.after.is_deleted])).toEqual([[second, true]]);
+      expect(changes.account_transaction.added.map((t) => [t.account_id, t.type, t.amount])).toEqual([[CASH.mobile, "DEBIT", 110.6]]);
+      expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank -110.6", "OWED_TO_UTILITY_PROVIDERS 110.6", "RENT_RECEIVABLE 110.6", "UNCOLLECTED_SUPPLIER_UTILITY -110.6"] });
+      expect(await payable()).toBe(50);
+      const left = await app.rows();
+      expect(said(await ok(cancelIt(app, first), 400))).toBe(sharePaid("$100.00", "only $50.00"));
+      expect(changesOf(left, await app.rows())).toEqual({});
+      expect(await payable()).toBe(50);
+    },
+  },
+  {
+    title: "a payout and a cancel at once that cannot both fit: one is done, the other refused, and nothing is owed back",
+    async run(app: SaveRouteApp) {
+      const id = await payPower(app, 210.6);
+      const before = await app.rows();
+      const race = await app.atOnce("journal_entry", [() => payout(app, 210.6), () => cancelIt(app, id)]);
+      expect(race.waited, "requests under way at once").toBe(2);
+      const [paid, cancelled] = race.answers;
+      const changes = changesOf(before, await app.rows());
+      // Soft, so that both being done shows below as the rows they wrote.
+      expect.soft([paid.status, cancelled.status].sort()).toSatisfy((s: number[]) => (s[0] === 200 && s[1] === 400) || (s[0] === 201 && s[1] === 400));
+      if (paid.status === 201) {
+        expect(said(cancelled)).toBe(sharePaid("$210.60", "none of it"));
+        expect(changes.supplier_payment.added.map((p) => p.amount)).toEqual([210.6]);
+        expect(changes.financial_payment).toBeUndefined();
+      } else {
+        expect([cancelled.status, said(paid)]).toEqual([200, "Nothing is payable to this Supplier"]);
+        expect(changes.supplier_payment).toBeUndefined();
+        expect(changes.financial_payment.changed.map((c) => [c.after.id, c.after.is_deleted])).toEqual([[id, true]]);
+      }
+      expect(await payable()).toBe(0);
+    },
+  },
+  {
+    title: "a payout and a cancel at once that both fit: both are done, and nothing is owed back",
+    async run(app: SaveRouteApp) {
+      await payPower(app, 100);
+      const second = await payPower(app, 110.6);
+      const before = await app.rows();
+      const race = await app.atOnce("journal_entry", [() => payout(app, 100), () => cancelIt(app, second)]);
+      expect(race.waited, "requests under way at once").toBe(2);
+      expect(race.answers.map((a) => [a.status, a.status < 300 ? "" : said(a)])).toEqual([[201, ""], [200, ""]]);
+      const changes = changesOf(before, await app.rows());
+      expect(changes.supplier_payment.added.map((p) => p.amount)).toEqual([100]);
+      expect(changes.financial_payment.changed.map((c) => [c.after.id, c.after.is_deleted])).toEqual([[second, true]]);
+      expect(await payable()).toBe(0);
+    },
+  },
 
   ...twice("a tenant payment", "financial_payment", "account", 201, [400, "Cannot record payment on cancelled or fully paid invoice"], (app) => app.request(ADMIN, "POST", "/admin/financial/payments", FULL_PAYMENT), [400, "This would pay 501.00 of rent on T-7002, which billed only 250.50. Put the amount on the charges still owed (e.g. rent) instead."]),
   ...twice("an Owner Invoice payment", "owner_invoice_payment", "account", 201, [400, "Cannot record a payment on a cancelled or fully paid owner invoice"], (app) => app.request(ADMIN, "POST", `/admin/financial/owner-invoices/${made.ownerInvoice}/payments`, { amount: 60, source: "ACCOUNT", ...FROM_BANK }), [400, "Amount is more than the $0.00 still owed"]),

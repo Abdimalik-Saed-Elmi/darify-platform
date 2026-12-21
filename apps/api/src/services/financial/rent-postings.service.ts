@@ -30,6 +30,7 @@ import {
   syncJournalEntry,
 } from "@/services/books/books.service";
 import { JournalRuleError } from "@/services/books/journal-rules";
+import { assertPaymentUtilityShareUnpaid } from "@/services/supplier/supplier-bill.service";
 import { dayOwnerAcrossHandover, handoverAfterDay } from "@/areas/core/ownership-handover";
 import { invoiceSupplierSharesFor, paymentSupplierCollectionsFor } from "./supplier-utility.service";
 import { JOURNAL_SOURCE } from "@/services/books/posting-plans";
@@ -471,6 +472,9 @@ export async function cancelPaymentInBooks(
   await assertNotHoldingDepositTransfer(tx, companyId, payment.id); // brief 15 C
   const alreadyRefunded = payment.status === "REFUNDED";
   if (!alreadyRefunded) await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
+  // Before the first write: a utility share already paid to its Supplier refuses the reversal (a refunded Payment's
+  // entry is already reversed, so it has no share left to refuse on).
+  await assertPaymentUtilityShareUnpaid(tx, { companyId, paymentId: payment.id });
   const now = input.now ?? new Date();
 
   const updated = await tx.financialPayment.updateMany({
@@ -601,6 +605,8 @@ export async function refundPaymentInBooks(
     );
   }
   await assertBooksOpenFor(tx, companyId, payment.paidAt, "This Payment");
+  // Before the first write, as cancelling does: a utility share already paid to its Supplier refuses the refund.
+  await assertPaymentUtilityShareUnpaid(tx, { companyId, paymentId: payment.id });
   /*
    * WHAT THE OWNER WAS CREDITED, READ BEFORE ANYTHING IS REVERSED (the owner, 18 November 2026,
    * 10:00). The reversal below soft-deletes these rows, so this is the last moment they can be read.

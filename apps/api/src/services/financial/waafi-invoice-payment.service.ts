@@ -26,6 +26,7 @@ import {
   refundPaymentInBooks,
 } from "@/services/financial/rent-postings.service";
 import { JournalRuleError, toCents } from "@/services/books/journal-rules";
+import { assertPaymentUtilityShareUnpaid } from "@/services/supplier/supplier-bill.service";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
@@ -1012,6 +1013,17 @@ export async function refundWaafiPayPayment(input: {
    * stays: this is the early door, not a replacement for the lock.
    */
   await assertBooksOpenFor(prisma, input.companyId, payment.paidAt, "This Payment");
+  /*
+   * AND A UTILITY SHARE ALREADY PAID TO ITS SUPPLIER (the owner, 21 December 2026), for the same reason: refused before
+   * WaafiPay is asked to return anything. Read without the Supplier's lock, because a lock cannot be held across a call
+   * to WaafiPay; `refundPaymentInBooks` takes the lock and asks again inside the transaction that books the refund.
+   */
+  try {
+    await assertPaymentUtilityShareUnpaid(prisma as unknown as Prisma.TransactionClient, { companyId: input.companyId, paymentId: payment.id, lock: false });
+  } catch (error) {
+    if (error instanceof JournalRuleError) throw new WaafiPayInvoiceError(error.message, "UTILITY_SHARE_PAID_OUT", 400);
+    throw error;
+  }
 
   const returnedBefore = await claimRefund(waafiTx);
   const waafiResponse = returnedBefore ?? (await sendReversal(waafiTx, transactionId, `Refund ${payment.receiptNumber}`));
@@ -2299,21 +2311,33 @@ export async function handleWaafiPayHppWebhook(input: {
         refundAmount != null && refundAmount > 0 ? refundAmount : payment.amount,
       );
 
-      await reverseFinancialPaymentForRefund({
-        companyId,
-        paymentId: payment.id,
-        refundAmount: Math.min(amountToReverse, payment.amount),
-        reason: "Refund confirmed via WaafiPay webhook",
-        waafiRawResponse: {
-          responseCode: "2001",
-          responseMsg: "Refund approved",
-          params: {
-            referenceId: referenceId ?? waafiTx.referenceId,
-            state: "APPROVED",
-            transactionId,
+      // A refusal here comes after WaafiPay has returned the money (a utility share paid to its Supplier since the refund
+      // was asked for): staff are told, as the two other paths that record a returned refund tell them.
+      try {
+        await reverseFinancialPaymentForRefund({
+          companyId,
+          paymentId: payment.id,
+          refundAmount: Math.min(amountToReverse, payment.amount),
+          reason: "Refund confirmed via WaafiPay webhook",
+          waafiRawResponse: {
+            responseCode: "2001",
+            responseMsg: "Refund approved",
+            params: {
+              referenceId: referenceId ?? waafiTx.referenceId,
+              state: "APPROVED",
+              transactionId,
+            },
           },
-        },
-      });
+        });
+      } catch (error) {
+        if (!(error instanceof JournalRuleError)) throw error;
+        await recordApprovedNotRecorded(
+          waafiTx,
+          WAAFI_APPROVED_NOT_RECORDED.REFUND_NOT_RECORDED,
+          `WaafiPay says it returned this payment, and the refund could not be recorded: ${error.message} Put it right by hand.`,
+        );
+        throw error;
+      }
     } else if (["DECLINED", "FAILED", "TIMEOUT"].includes(paymentStatus)) {
       // A clear no to a refund whose outcome was unknown: it may be asked for again. Only for the transaction the
       // message names (never one found by its amount), and never while a reversal may still be waiting for its answer.
