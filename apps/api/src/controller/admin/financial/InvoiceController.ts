@@ -575,25 +575,40 @@ async function editInvoice(
   // Rent lines of an invoice carrying several rent periods (back rent + current).
   const storedRentPeriods = parseRentPeriods(existing.rentPeriods);
   let nextRentPeriods: StoredRentPeriod[] | undefined;
+  const nextRentPeriod = body.rentPeriod ?? existing.rentPeriod;
+  // Other days or another length is another period, with its own full rent.
+  const periodEdited =
+    nextPeriodStart.getTime() !== existing.periodStartDate.getTime() ||
+    nextPeriodEnd.getTime() !== existing.periodEndDate.getTime() ||
+    nextRentPeriod !== existing.rentPeriod;
   const rentLinesTouched =
     nextRentAmount !== existing.rentAmount ||
     body.periodStartDate !== undefined ||
-    body.periodEndDate !== undefined;
+    body.periodEndDate !== undefined ||
+    periodEdited;
+  // An Invoice that billed no rent and now does takes its period as a moved one does.
+  const billsRentAnew = !existing.isUtilityOnly && (nextRentAmount ?? 0) > 0 && invoiceRentPeriods(existing).length === 0;
+  /** A rent line of the edited period as a new Invoice's is written: with the lease's full rent and discount now. */
+  const billedNow = async (amount: number) => {
+    const lease = nextLeaseId ? await tx.lease.findFirst({ where: { id: nextLeaseId, companyId, isDeleted: false } }) : null;
+    if (!lease) return null;
+    const line = { periodStart: nextPeriodStart, periodEnd: nextPeriodEnd, dueDate: nextDueDate, amount, kind: "CURRENT" as const };
+    return (await billedRentPeriods(lease, [line], tx, paymentFrequencyMonths(nextRentPeriod) ?? undefined))[0];
+  };
   if (storedRentPeriods && rentLinesTouched) {
     if (storedRentPeriods.length > 1) {
       return refuse(409, "This invoice carries several rent periods (back rent); its rent and periods cannot be edited. Cancel it and generate it again.");
     }
-    nextRentPeriods =
-      (nextRentAmount ?? 0) > 0
-        ? serializeRentPeriods([
-            {
-              ...storedRentPeriods[0],
-              periodStart: nextPeriodStart,
-              periodEnd: nextPeriodEnd,
-              amount: nextRentAmount ?? 0,
-            },
-          ])
-        : [];
+    const line = { ...storedRentPeriods[0], periodStart: nextPeriodStart, periodEnd: nextPeriodEnd, amount: nextRentAmount ?? 0 };
+    // The discount it was billed under stays; only the full rent follows the period. A line without one stays without.
+    if (line.amount > 0 && periodEdited && line.fullRent != null) {
+      const now = await billedNow(line.amount);
+      if (now?.fullRent != null) line.fullRent = now.fullRent;
+    }
+    nextRentPeriods = line.amount > 0 ? serializeRentPeriods([line]) : [];
+  } else if (!storedRentPeriods && billsRentAnew) {
+    const now = await billedNow(nextRentAmount ?? 0);
+    if (now) nextRentPeriods = [now];
   }
 
   const periodChanged =
@@ -602,9 +617,6 @@ async function editInvoice(
     body.tenantId !== undefined ||
     body.unitId !== undefined ||
     body.leaseId !== undefined;
-
-  // An Invoice that billed no rent and now does takes its period as a moved one does.
-  const billsRentAnew = !existing.isUtilityOnly && (nextRentAmount ?? 0) > 0 && invoiceRentPeriods(existing).length === 0;
 
   if (periodChanged || billsRentAnew) {
     // An edit takes no number, so nothing else would make it conflict with a create for the same period.

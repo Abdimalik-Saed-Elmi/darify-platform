@@ -252,6 +252,36 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     expect(total(billed), "50 given in January, the other 50 over the eleven months left").toBe(5900);
   });
 
+  it("rent put by an edit on an Invoice that billed none is written as a rent line with the period's full rent", async () => {
+    const home = await letUnit({ ...FIXED, securityDeposit: 300 });
+    const deposit = await byHand(home, 1, { includeRent: false, includeSecurityDeposit: true });
+    expect(deposit.status, JSON.stringify(deposit.body.error)).toBe(201);
+    expect(deposit.body.data).toMatchObject({ rentAmount: 0, totalAmount: 300 });
+    const edited = await editInvoice(deposit.body.data.id, { includeRent: true, rentAmount: 491.67 });
+    expect(edited.status, JSON.stringify(edited.body.error)).toBe(200);
+    const [january] = await invoices(home.lease);
+    expect([january.rentAmount, january.securityDepositAmount, total([january.totalAmount])]).toEqual([491.67, 300, 791.67]);
+    expect(january.rentPeriods).toMatchObject([{ amount: 491.67, fullRent: 500, discountType: "FIXED", discountAmount: 100 }]);
+    for (let month = 2; month <= 12; month++) await auto(month);
+    const billed = await rents(home.lease);
+    expect(billed).toHaveLength(12);
+    expect(total(billed), "8.33 given in January, 91.67 over the eleven months left").toBe(5900);
+  });
+
+  it("a period stretched by an edit is stamped with the full rent of the new period", async () => {
+    const home = await letUnit(FIXED);
+    const made = await byHand(home, 1, { rentAmount: 500 });
+    expect(made.status, JSON.stringify(made.body.error)).toBe(201);
+    const edited = await editInvoice(made.body.data.id, { rentPeriod: "QUARTERLY", periodEndDate: ymd(last(3)), rentAmount: 1475.01 });
+    expect(edited.status, JSON.stringify(edited.body.error)).toBe(200);
+    const [quarter] = await invoices(home.lease);
+    expect(quarter.rentPeriods).toMatchObject([{ amount: 1475.01, fullRent: 1500, discountType: "FIXED", discountAmount: 100 }]);
+    for (let month = 4; month <= 12; month++) await auto(month);
+    const billed = await rents(home.lease);
+    expect(billed).toHaveLength(10);
+    expect(total(billed), "24.99 given in the quarter, 75.01 over the nine months left").toBe(5900);
+  });
+
   it("an Invoice moved to another lease counts on that lease only", async () => {
     const percent = await letUnit(PERCENT);
     const fixed = await letUnit(FIXED);
