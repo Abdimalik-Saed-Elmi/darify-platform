@@ -196,7 +196,7 @@ const cases: SaveRouteCase[] = [
     refuses: [
       { why: "no name", body: { ...NEW_OWNER, name: " " }, status: 400, error: '{"name":["Name is required"]}' },
       { why: "an address that is not one", body: { ...NEW_OWNER, email: "hibo" }, status: 400, error: '{"email":["Valid email is required"]}' },
-      { why: "a short password", body: { ...NEW_OWNER, password: "short" }, status: 400, error: '{"password":["Password must be at least 8 characters"]}' },
+      { why: "a short password", body: { ...NEW_OWNER, password: "short" }, status: 400, error: '{"password":["Password must be at least 10 characters"]}' },
       { why: "an address in use", body: { ...NEW_OWNER, email: " NIMCO@example.test" }, status: 400, error: "Email already registered" },
       { why: "an address in use in another Company", body: { ...NEW_OWNER, email: D_OWNER.email }, status: 400, error: "Email already registered" },
     ],

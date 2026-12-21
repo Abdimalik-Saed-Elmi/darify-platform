@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 export type CreatedTenantUser = {
   id: string;
@@ -82,7 +83,7 @@ export function CreateUserDialog({ open, onOpenChange, onCreated }: Props) {
   const canSubmit =
     name.trim().length >= 2 &&
     email.includes("@") &&
-    password.length >= 8;
+    password.length >= PASSWORD_MIN;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -129,7 +130,7 @@ export function CreateUserDialog({ open, onOpenChange, onCreated }: Props) {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
             />
-            <p className="text-xs text-slate-500">At least 8 characters.</p>
+            <p className="text-xs text-slate-500">At least {PASSWORD_MIN} characters.</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="cu-phone">Phone (optional)</Label>

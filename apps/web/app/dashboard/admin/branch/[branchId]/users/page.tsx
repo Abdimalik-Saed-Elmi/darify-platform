@@ -31,6 +31,7 @@ import {
 import { DataTable } from '@/components/ui/data-table'
 import { ColumnDef } from '@tanstack/react-table'
 import { ArrowLeft, MoreHorizontal, Plus, AlertCircle, Trash2, Edit, Users, Check, X } from 'lucide-react'
+import { PASSWORD_MIN, PASSWORD_TOO_SHORT } from '@/lib/password-rules';
 
 interface BranchUser {
   id: string
@@ -157,8 +158,8 @@ export default function BranchUsersPage() {
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
       newErrors.email = 'Invalid email'
     if (!formData.password.trim()) newErrors.password = 'Password is required'
-    else if (formData.password.length < 6)
-      newErrors.password = 'Password must be at least 6 characters'
+    else if (formData.password.length < PASSWORD_MIN)
+      newErrors.password = PASSWORD_TOO_SHORT
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0

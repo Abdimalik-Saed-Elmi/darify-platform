@@ -357,6 +357,8 @@ export const DECLARATION: Declaration = {
 
   takesDefault: {
     "User.sessionVersion": "0: an imported login starts with no session ended; its first password change makes it 1",
+    "User.failedSignIns": "0: an imported login has spent no sign-in try",
+    "User.signInLockedUntil": "empty: an imported login is not locked",
     "Account.bookRef": COMPANY_BOOK,
     "JournalEntry.bookRef": COMPANY_BOOK,
     "JournalLine.bookRef": COMPANY_BOOK,

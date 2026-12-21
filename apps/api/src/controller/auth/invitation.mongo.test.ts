@@ -123,7 +123,7 @@ describe.skipIf(!local)("the invitation routes on a real mongod (phase 6)", () =
     const { user, issued } = await invite();
     const weak = await call(acceptInvitationRequest, { token: issued.token }, { newPassword: "sukaan", confirmPassword: "sukaan" });
     expect(weak.status).toBe(400);
-    expect(JSON.stringify(weak.body.errors)).toContain("8 characters");
+    expect(JSON.stringify(weak.body.errors)).toContain("10 characters");
 
     const mismatch = await call(acceptInvitationRequest, { token: issued.token }, { newPassword: GOOD, confirmPassword: `${GOOD}x` });
     expect(mismatch.status).toBe(400);

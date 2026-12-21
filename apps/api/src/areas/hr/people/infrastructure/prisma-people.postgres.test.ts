@@ -154,6 +154,33 @@ describe.skipIf(!PG_URL)("#214: a staff member's login, on a real PostgreSQL", {
     expect(await auditRowsNaming(user.id, id)).toEqual([]);
   });
 
+  it("an edit that switches the login off ends its sessions, as the Company's user routes do; switched on again, it stays ended", async () => {
+    const created = await call(controller.createStaffMember.bind(controller) as never, {
+      body: { fullName: "Hibo Switched", email: "hibo@x.test", loginEnabled: true, password: PASSWORD },
+    });
+    expect(created.status, created.text).toBe(201);
+    const { id, userId } = created.body.data as { id: string; userId: string };
+    const off = await call(controller.updateStaffMember.bind(controller) as never, { params: { employeeId: id }, body: { isActive: false } });
+    expect(off.status, off.text).toBe(200);
+    expect(await one(`SELECT is_active, is_deleted, session_version FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: false, is_deleted: false, session_version: 1 });
+    const on = await call(controller.updateStaffMember.bind(controller) as never, { params: { employeeId: id }, body: { isActive: true } });
+    expect(on.status, on.text).toBe(200);
+    // Switched on, it is not a new session: the version stays where switching off put it.
+    expect(await one(`SELECT is_active, session_version FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: true, session_version: 1 });
+  });
+
+  it("an edit that sets a new password unlocks a login locked after wrong passwords", async () => {
+    const created = await call(controller.createStaffMember.bind(controller) as never, {
+      body: { fullName: "Guled Locked", email: "guled@x.test", loginEnabled: true, password: PASSWORD },
+    });
+    expect(created.status, created.text).toBe(201);
+    const { id, userId } = created.body.data as { id: string; userId: string };
+    await raw.$executeRawUnsafe(`UPDATE "user" SET failed_sign_ins = 5, sign_in_locked_until = now() + interval '10 minutes' WHERE id = $1`, userId);
+    const out = await call(controller.updateStaffMember.bind(controller) as never, { params: { employeeId: id }, body: { password: NEW_PASSWORD } });
+    expect(out.status, out.text).toBe(200);
+    expect(await one(`SELECT failed_sign_ins, sign_in_locked_until FROM "user" WHERE id = $1`, userId)).toEqual({ failed_sign_ins: 0, sign_in_locked_until: null });
+  });
+
   it("the reads name the same safe fields", async () => {
     const list = await call(controller.listStaff.bind(controller) as never, {});
     expect(list.status, list.text).toBe(200);
@@ -183,8 +210,9 @@ describe.skipIf(!PG_URL)("#214: a staff member's login, on a real PostgreSQL", {
     expect(out.text).not.toContain("$2");
 
     expect(await one(`SELECT user_id, login_enabled, is_deleted FROM employee WHERE id = $1`, id)).toEqual({ user_id: null, login_enabled: false, is_deleted: false });
-    // retireLogin: the User stays, inactive and deleted (its address freed by user_email_live_key's WHERE is_deleted = false).
-    expect(await one(`SELECT is_active, is_deleted FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: false, is_deleted: true });
+    // retireLogin: the User stays, inactive and deleted (its address freed by user_email_live_key's WHERE is_deleted = false),
+    // and every session it had ends.
+    expect(await one(`SELECT is_active, is_deleted, session_version FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: false, is_deleted: true, session_version: 1 });
     expect(await auditRowsNaming(userId, id)).toEqual([]);
   });
 
@@ -205,7 +233,7 @@ describe.skipIf(!PG_URL)("#214: a staff member's login, on a real PostgreSQL", {
       is_active: false,
       is_deleted: true,
     });
-    expect(await one(`SELECT is_active, is_deleted FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: false, is_deleted: true });
+    expect(await one(`SELECT is_active, is_deleted, session_version FROM "user" WHERE id = $1`, userId)).toEqual({ is_active: false, is_deleted: true, session_version: 1 });
     const again = await call(controller.deleteStaffMember.bind(controller) as never, { params: { employeeId: id } });
     expect(again.status, again.text).toBe(404);
     expect(await auditRowsNaming(userId, id)).toEqual([]);

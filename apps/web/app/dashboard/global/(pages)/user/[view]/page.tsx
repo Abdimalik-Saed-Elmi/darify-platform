@@ -15,12 +15,14 @@ import {
     Clock,
     Shield,
     Hash,
+    LockOpen,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 type UserDetail = {
     id: string;
@@ -159,6 +161,17 @@ export default function UserDetailsPage() {
     const params = useParams();
     const userId = params.view as string;
 
+    // Ends the lock after five wrong passwords (and the count of wrong tries) at once, instead of in 15 minutes.
+    const unlock = useMutation({
+        mutationFn: async () => {
+            const response = await apiFetch<{ wasLocked: boolean }>(`/api/v1/global/user/unlock/${userId}`, { method: "POST" });
+            if (!response.success) throw new Error(response.error || "Failed to unlock sign-in");
+            return response.data;
+        },
+        onSuccess: (data) => toast.success(data?.wasLocked ? "Sign-in unlocked" : "Sign-in was not locked; the count of wrong passwords is cleared"),
+        onError: (e: Error) => toast.error(e.message),
+    });
+
     const { data: user, isLoading, error } = useQuery({
         queryKey: ["user", userId],
         queryFn: async () => {
@@ -237,12 +250,18 @@ export default function UserDetailsPage() {
                             </p>
                         </div>
                     </div>
-                    <Button variant="outline" size="sm" asChild className="shrink-0">
-                        <Link href={`/dashboard/global/user/edit/${user.id}`}>
-                            <Pencil className="h-4 w-4 mr-2" />
-                            Edit user
-                        </Link>
-                    </Button>
+                    <div className="flex shrink-0 gap-2">
+                        <Button variant="outline" size="sm" onClick={() => unlock.mutate()} disabled={unlock.isPending}>
+                            <LockOpen className="h-4 w-4 mr-2" />
+                            Unlock sign-in
+                        </Button>
+                        <Button variant="outline" size="sm" asChild className="shrink-0">
+                            <Link href={`/dashboard/global/user/edit/${user.id}`}>
+                                <Pencil className="h-4 w-4 mr-2" />
+                                Edit user
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
             </div>
 

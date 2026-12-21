@@ -582,7 +582,7 @@ function SignInPageContent() {
           // Regular error handling
           // Only show "Invalid email or password" if it's not an OTP-related error
           if (errorMessage === "CredentialsSignin" && !errorMessage.includes("OTP")) {
-            setError("Invalid email or password. Please try again.");
+            setError("Invalid email or password. After 5 wrong tries a login is locked for 15 minutes.");
           } else if (!errorMessage.startsWith("OTP_REQUIRED:") && !errorMessage.startsWith("OTP_ERROR:")) {
             // Don't show error if it's OTP-related (already handled above)
             // Sanitize error message - ensure it's a string and doesn't contain stack traces

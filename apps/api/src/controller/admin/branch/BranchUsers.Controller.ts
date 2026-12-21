@@ -6,6 +6,7 @@ import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import { nextSession } from "@/lib/token-blacklist";
+import { passwordProblem } from "@/lib/password-rules";
 
 interface Request extends ExpressRequest {
   user?: {
@@ -149,6 +150,9 @@ export const createBranchUser = async (req: Request, res: Response) => {
         error: `Invalid role. Must be one of: ${validRoles.join(", ")}`,
       });
     }
+
+    const passwordRefusal = passwordProblem(password);
+    if (passwordRefusal) return res.status(400).json({ success: false, error: passwordRefusal });
 
     // Verify branch exists and belongs to company
     const branch = await prisma.building.findFirst({

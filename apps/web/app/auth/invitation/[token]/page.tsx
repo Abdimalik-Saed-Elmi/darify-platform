@@ -19,12 +19,13 @@ import { CheckCircle2, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { AuthCard, AuthShell } from "../../sign-in/_components/AuthShell";
 import { AuthAlert, AuthField, authInputClassName, authPrimaryButtonClassName } from "../../sign-in/_components/auth-ui";
+import { PASSWORD_MIN } from "@/lib/password-rules";
 
 type CheckedInvitation = { email: string; expiresAt: string };
 
 /** The same five rules the API applies (src/lib/password-rules.ts), shown as the person types. */
 const RULES: { test: (v: string) => boolean; label: string }[] = [
-  { test: (v) => v.length >= 8, label: "At least 8 characters" },
+  { test: (v) => v.length >= PASSWORD_MIN, label: `At least ${PASSWORD_MIN} characters` },
   { test: (v) => /[A-Z]/.test(v), label: "One capital letter" },
   { test: (v) => /[a-z]/.test(v), label: "One small letter" },
   { test: (v) => /[0-9]/.test(v), label: "One number" },
