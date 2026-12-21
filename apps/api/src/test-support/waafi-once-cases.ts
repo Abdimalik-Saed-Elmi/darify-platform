@@ -280,7 +280,9 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
   const till = async () => (await db().account.findUniqueOrThrow({ where: { id: ids.till } })).balance;
   const cashReturned = async () => (await db().accountTransaction.findMany({ where: { companyId: ids.company, accountId: ids.till, type: "DEBIT" }, select: { amount: true } })).map((r) => r.amount);
   const owes = async (invoiceId: string) => (await db().invoice.findUniqueOrThrow({ where: { id: invoiceId } })).balance;
-  const alarms = async () => (await db().postingFailure.findMany({ where: { companyId: ids.company }, select: { operation: true, errorName: true } })).map((a) => `${a.operation} ${a.errorName}`);
+  // Compared as a multiset: findMany has no order an engine promises, and two alarms raised in the same millisecond tie
+  // on createdAt. Sorted, every expectation below reads the same on both engines (a repeated alarm still counts twice).
+  const alarms = async () => (await db().postingFailure.findMany({ where: { companyId: ids.company }, select: { operation: true, errorName: true } })).map((a) => `${a.operation} ${a.errorName}`).sort();
   /** Past every limit (WAAFI_STALE_PROCESSING_MS), without waiting for it. */
   const longAgo = (invoiceId: string) => {
     const at = new Date(Date.now() - 20 * 60_000);

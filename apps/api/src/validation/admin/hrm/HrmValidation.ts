@@ -1,4 +1,7 @@
 import { z } from "zod";
+// Payroll money (salaries, allowances, deductions, advances) is in cents: more than two decimals is refused 400 by the
+// shared money rule, never rounded (strictMoneyAround).
+import { strictMoneyAround } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 const statusActiveSchema = z.boolean().optional();
 
@@ -15,7 +18,7 @@ export const allowanceCreateSchema = z.object({
   name: z.string().min(1),
   code: z.string().optional(),
   type: z.literal("FIXED_AMOUNT").default("FIXED_AMOUNT"),
-  amount: z.coerce.number().nonnegative(),
+  amount: strictMoneyAround(z.coerce.number().nonnegative()),
   isTaxable: z.boolean().optional(),
   description: z.string().optional(),
   isActive: statusActiveSchema,
@@ -28,7 +31,7 @@ export const deductionUpdateSchema = allowanceUpdateSchema;
 
 export const salaryStructureCreateSchema = z.object({
   employeeId: z.string().min(1),
-  basicSalary: z.coerce.number().positive(),
+  basicSalary: strictMoneyAround(z.coerce.number().positive()),
   allowanceIds: z.array(z.string()).default([]),
   deductionIds: z.array(z.string()).default([]),
   effectiveFrom: z.coerce.date(),
@@ -53,7 +56,7 @@ export const salaryStructureUpdateSchema = salaryStructureCreateSchema
 export const advanceCreateSchema = z.object({
   employeeId: z.string().min(1),
   accountId: z.string().min(1),
-  amount: z.coerce.number().positive(),
+  amount: strictMoneyAround(z.coerce.number().positive()),
   requestDate: z.coerce.date(),
   repaymentType: z.literal("LUMP_SUM").default("LUMP_SUM"),
   reason: z.string().optional(),
@@ -113,12 +116,12 @@ export const payrollCreateSchema = z.object({
 const breakdownItemSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  amount: z.coerce.number().min(0),
+  amount: strictMoneyAround(z.coerce.number().min(0)),
 });
 
 export const payrollLineUpdateSchema = z.object({
-  basicSalary: z.coerce.number().min(0),
-  advanceDeduction: z.coerce.number().min(0).optional(),
+  basicSalary: strictMoneyAround(z.coerce.number().min(0)),
+  advanceDeduction: strictMoneyAround(z.coerce.number().min(0).optional()),
   allowanceBreakdown: z.array(breakdownItemSchema),
   deductionBreakdown: z.array(breakdownItemSchema),
 });

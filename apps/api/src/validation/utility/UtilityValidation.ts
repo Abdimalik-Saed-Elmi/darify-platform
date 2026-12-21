@@ -1,4 +1,8 @@
 import { z } from "zod";
+// A bill's typed money (a fixed-fee override, the brought-forward balance) and a payment marked against it are in
+// cents: more than two decimals is refused 400 (strictMoneyAround), never rounded. Rates per unit are not money
+// amounts (ADR-056: they keep their own scale) and are left as they are.
+import { strictMoneyAround } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 export const utilitySettingsSchema = z.object({
   ratePerUnit: z.coerce.number().min(0).optional().nullable(),
@@ -25,8 +29,8 @@ export const utilityBillLineSchema = z.object({
   previousReading: z.coerce.number().min(0).optional(),
   currentReading: z.coerce.number().min(0).optional(),
   /** Waste / fixed-fee override; falls back to company fixedAmount when omitted. */
-  fixedAmount: z.coerce.number().min(0).optional(),
-  previousBalance: z.coerce.number().min(0).optional(),
+  fixedAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
+  previousBalance: strictMoneyAround(z.coerce.number().min(0).optional()),
   issueDate: z.string().optional(),
   dueDate: z.string().optional().nullable(),
   billingPeriodStart: z.string().optional().nullable(),
@@ -49,8 +53,8 @@ export const utilityBillBulkCreateSchema = z.object({
 export const utilityBillUpdateSchema = z.object({
   previousReading: z.coerce.number().min(0).optional(),
   currentReading: z.coerce.number().min(0).optional(),
-  fixedAmount: z.coerce.number().min(0).optional(),
-  previousBalance: z.coerce.number().min(0).optional(),
+  fixedAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
+  previousBalance: strictMoneyAround(z.coerce.number().min(0).optional()),
   issueDate: z.string().optional(),
   dueDate: z.string().optional().nullable(),
   billingPeriodStart: z.string().optional().nullable(),
@@ -142,7 +146,7 @@ export type UtilityDashboardQuery = z.infer<typeof utilityDashboardQuerySchema>;
  * lacagtu u timid: gacan, bangi ama mobile".
  */
 export const utilityBillMarkPaidSchema = z.object({
-  amount: z.coerce.number().min(0, "An amount cannot be negative"),
+  amount: strictMoneyAround(z.coerce.number().min(0, "An amount cannot be negative")),
   method: z.enum(["CASH", "BANK", "MOBILE"]),
   reference: z.string().trim().max(120).optional(),
 });
