@@ -24,6 +24,10 @@ import {
   syncExpenseMoney,
   type ExpenseBooksState,
 } from "@/services/financial/expense-money.service";
+import { hasAtMostTwoDecimals } from "@/validation/admin/unit-type/UnitTypeValidation";
+
+/** An Expense is money in cents: more than two decimals is refused 400, never rounded. */
+const EXPENSE_AMOUNT_NOT_IN_CENTS = "Amount must be a number with at most two decimals";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -657,6 +661,10 @@ export const createExpense = async (req: Request, res: Response) => {
         .status(400)
         .json({ success: false, error: "Valid amount is required" });
     }
+    // In cents, or refused before anything is written (never rounded): the shared money rule's own test.
+    if (!hasAtMostTwoDecimals(amountNum)) {
+      return res.status(400).json({ success: false, error: EXPENSE_AMOUNT_NOT_IN_CENTS });
+    }
 
     const spentOn = parseExpenseDate(expenseDate);
     if (!spentOn) {
@@ -767,8 +775,8 @@ export const createExpense = async (req: Request, res: Response) => {
         include: expenseInclude,
       });
 
-      // Cash & Bank, Owner Charge and Journal Entry, in this transaction. A cash account that cannot pay it refuses
-      // it here (400, rolled back); any other account below zero comes back as `warning`.
+      // Cash & Bank, Owner Charge and Journal Entry, in this transaction. A cash or mobile money account that cannot
+      // pay it refuses it here (400, rolled back); a bank account below zero comes back as `warning`.
       const money = await syncExpenseMoney(tx, {
         companyId,
         expenseId: created.id,
@@ -860,6 +868,9 @@ export const updateExpense = async (req: Request, res: Response) => {
         return res
           .status(400)
           .json({ success: false, error: "Valid amount is required" });
+      }
+      if (!hasAtMostTwoDecimals(amountNum)) {
+        return res.status(400).json({ success: false, error: EXPENSE_AMOUNT_NOT_IN_CENTS });
       }
       data.amount = amountNum;
       nextAmount = amountNum;
@@ -987,7 +998,8 @@ export const updateExpense = async (req: Request, res: Response) => {
       });
 
       // Cash & Bank difference, Owner Charge, and Journal Entry re-posted if its lines changed. A raise or a move a
-      // cash account cannot pay is refused here (400, rolled back); any other account below zero comes back as `warning`.
+      // cash or mobile money account cannot pay is refused here (400, rolled back); a bank account below zero comes
+      // back as `warning`.
       const money = await syncExpenseMoney(tx, {
         companyId,
         expenseId: updated.id,

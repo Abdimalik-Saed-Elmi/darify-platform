@@ -91,6 +91,9 @@ export function planOpeningBalances(
       if (!Number.isFinite(value)) {
         throw new JournalRuleError(`The amount for “${draft.label}” must be a number`);
       }
+      if (roundMoney(value) !== value) {
+        throw new JournalRuleError(`The amount for “${draft.label}” must be a number with at most two decimals`);
+      }
       amount = roundMoney(value);
       edited = toCents(amount) !== toCents(suggested);
     }

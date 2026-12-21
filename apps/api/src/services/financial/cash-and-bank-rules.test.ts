@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CashAndBankRuleError,
+  expenseOverBalanceRule,
+  overBalanceRefusalMessage,
   isRetryableWriteConflict,
   orderStatementTransactions,
   planAdvanceCancellationEntries,
@@ -403,5 +405,20 @@ describe("isRetryableWriteConflict", () => {
     expect(isRetryableWriteConflict(new Error("Insufficient balance"))).toBe(false);
     expect(isRetryableWriteConflict(null)).toBe(false);
     expect(isRetryableWriteConflict({ code: "P2002" })).toBe(false);
+  });
+});
+
+describe("an expense over the balance (owner rulings, 21 Dec 2026)", () => {
+  it("cash and mobile money refuse; a bank and the legacy kinds warn", () => {
+    expect((["CASH", "MOBILE_MONEY"] as const).map(expenseOverBalanceRule)).toEqual(["REFUSE", "REFUSE"]);
+    expect((["BANK", "ASSET", "LIABILITY", "INCOME", "EXPENSE"] as const).map(expenseOverBalanceRule)).toEqual(["WARN", "WARN", "WARN", "WARN", "WARN"]);
+  });
+
+  it("a kind this build does not know is refused, and the refusal still reads as a sentence", () => {
+    const unknown = "CRYPTO" as never;
+    expect(expenseOverBalanceRule(unknown)).toBe("REFUSE");
+    expect(overBalanceRefusalMessage({ accountName: "Invented vault", accountType: unknown, balanceAfter: -5, taken: 15, change: "EXPENSE" })).toBe(
+      "Insufficient balance in Invented vault: this kind of account cannot pay more than it holds (it holds 10.00, this expense needs 15.00)",
+    );
   });
 });

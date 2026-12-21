@@ -58,6 +58,24 @@ const PLAIN_DECIMAL = /^\d+(\.\d{1,2})?$/;
 /** True when a finite number has at most two decimals: the nearest double to k/100 round-trips through k. */
 export const hasAtMostTwoDecimals = (n: number): boolean => Number.isFinite(n) && Math.round(n * 100) / 100 === n;
 
+/** Within a thousandth of a cent: a floating-point tail (791.6700000000001), not an amount anyone typed. */
+const FLOAT_TAIL = 0.00001;
+
+/**
+ * A money field on an edit: the figure to save, or null when it is refused (400).
+ *
+ * An edit form sends back what the record holds, and a figure saved before the two-decimal rule can carry a
+ * floating-point tail. A figure in cents is taken as sent. A figure within a thousandth of a cent of the stored
+ * one is the unchanged field: the stored figure is kept, so nothing is rounded. Any other figure with more than
+ * two decimals is newly typed and is refused. "Equal once rounded to cents" is not enough: 1.005 typed over a
+ * stored 1.00 would pass as unchanged.
+ */
+export function moneyEditValue(sent: number, stored: number | null | undefined): number | null {
+  if (hasAtMostTwoDecimals(sent)) return sent;
+  if (stored != null && Number.isFinite(stored) && Math.abs(sent - stored) < FLOAT_TAIL) return stored;
+  return null;
+}
+
 /** A rate on its face: a JSON number with at most two decimals, or a plain decimal numeral string. */
 function isStrictRateInput(raw: unknown): boolean {
   if (typeof raw === "number") return hasAtMostTwoDecimals(raw);

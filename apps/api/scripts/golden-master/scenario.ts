@@ -452,6 +452,10 @@ export async function runScenario(db: PrismaClient, log: (m: string) => void, ne
     await payBody(D.id, 200, { allocatedRent: 150, allocatedElectricity: 50, paidAt: "2025-03-13T09:00:00.000Z" }));
   await step("P07", "fractional amount 33.335 (refused 400: a payment has at most two decimals)", POST_ONE, createPayment,
     await payBody(inv("Bakara Plaza|101").id, 33.335, { paidAt: "2025-03-14T09:00:00.000Z" }, evc));
+  // The same small payment in cents, so the small-payment, large-fee posting is still exercised after P07's refusal:
+  // rent 33.34 against Mohamed's FIXED 25.00 Service Fee, so the Owner nets 8.34.
+  await step("P07b", "the same small payment in cents, 33.34 (small payment, large fee: rent 33.34, fee 25.00, Owner nets 8.34)", POST_ONE, createPayment,
+    await payBody(inv("Bakara Plaza|101").id, 33.34, { paidAt: "2025-03-14T09:00:00.000Z" }, evc));
   await step("P08", "receipt number typed by the user", POST_ONE, createPayment,
     await payBody(inv("Bakara Plaza|102").id, 120, { receiptNumber: "MANUAL-0001", notes: "Paid at the office", paidAt: "2025-03-14T10:00:00.000Z" }));
   // An earlier month's unpaid invoice (arrears): Asha's February invoice (seeded unpaid).

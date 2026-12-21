@@ -560,7 +560,8 @@ export const createPayment = async (req: Request, res: Response) => {
           unitId: body.unitId,
           leaseId: body.leaseId ?? invoice?.leaseId,
           amount: body.amount,
-          billedAmount: body.billedAmount ?? invoice?.totalAmount,
+          // The Invoice's own total; the body's figure only for a Payment with no Invoice.
+          billedAmount: invoice ? invoice.totalAmount : body.billedAmount,
           discountType: body.discountType,
           discountValue: body.discountValue,
           ...chargesToPaymentFields(allocation),
@@ -899,7 +900,7 @@ export const createBulkPayments = async (req: Request, res: Response) => {
               unitId,
               leaseId: body.leaseId ?? invoice.leaseId,
               amount: body.amount,
-              billedAmount: body.billedAmount ?? invoice.totalAmount,
+              billedAmount: invoice.totalAmount, // the Invoice's own total, not the body's figure
               discountType: body.discountType,
               discountValue: body.discountValue,
               ...chargesToPaymentFields(allocation),

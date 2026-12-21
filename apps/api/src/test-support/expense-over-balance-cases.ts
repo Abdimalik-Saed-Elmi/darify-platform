@@ -2,9 +2,11 @@
  * AN EXPENSE LARGER THAN THE MONEY IN ITS ACCOUNT (owner ruling, 21 Dec 2026). The same cases on both engines:
  * expense-over-balance.postgres.test.ts and expense-over-balance.mongo.test.ts each give this module their real client.
  *
- *   - A CASH account refuses it (400), and nothing is written: not the Expense, not a statement line, not a journal.
- *   - Any other kind (BANK, MOBILE_MONEY, and the legacy kinds) is treated as a bank: the Expense is saved and the
- *     answer carries `warning`.
+ *   - A CASH or MOBILE_MONEY account refuses it (400), and nothing is written: not the Expense, not a statement line,
+ *     not a journal. The refusal names the account's kind; on an edit it names the increase, not the whole expense.
+ *   - A BANK account (and the legacy kinds) saves the Expense, and the answer carries `warning`.
+ *   - Only money taken out is judged: an edit that moves no money (a new title) passes even on an account already
+ *     below zero.
  *   - The balance is the account's at the moment of posting, so two cash Expenses that each fit and together do not
  *     are not both saved: the second meets the first's write to the account row (pg-race.ts `race`).
  *
@@ -12,7 +14,7 @@
  */
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@prisma/client";
-import { race, record, type Raw } from "./pg-race";
+import { hexId, race, record, type Raw } from "./pg-race";
 
 export type OverBalanceEngine = { name: "postgres" | "mongo"; prisma: PrismaClient; raw: Raw; schema: string };
 
@@ -21,8 +23,11 @@ type Answer = { status: number; body: Record<string, any> };
 type HandlerName = "createExpense" | "updateExpense" | "cancelExpense";
 const day = (m: number, d: number) => new Date(Date.UTC(2026, m - 1, d));
 const NOT_OURS = { status: 400, body: { success: false, error: "Invalid or inactive Cash & Bank Account" } };
-const cashSays = (name: string, holds: string, needs: string) =>
-  `Insufficient balance in ${name}: a cash account cannot pay more than it holds (it holds ${holds}, this expense needs ${needs})`;
+const refusal = (name: string, kind: string, held: string, needed: string) =>
+  `Insufficient balance in ${name}: a ${kind} account cannot pay more than it holds (${held}, ${needed})`;
+const cashSays = (name: string, holds: string, needs: string) => refusal(name, "cash", `it holds ${holds}`, `this expense needs ${needs}`);
+/** An edit on the same account: what the change needs is the increase. */
+const cashSaysOfChange = (name: string, holds: string, more: string) => refusal(name, "cash", `it holds ${holds}`, `this change needs ${more} more`);
 
 export function expenseOverBalanceCases(engine: () => OverBalanceEngine): void {
   const db = () => engine().prisma;
@@ -125,10 +130,19 @@ export function expenseOverBalanceCases(engine: () => OverBalanceEngine): void {
     await statementAgrees(bank);
   });
 
-  it("a mobile-money expense over the balance is treated as a bank: saved, with the warning", async () => {
-    const answer = await create(25, wallet)();
+  it("a mobile money expense over the balance is refused like cash, and no figure moves", async () => {
+    const before = await figures();
+    expect(await create(25, wallet)()).toEqual({ status: 400, body: { success: false, error: refusal("Invented wallet", "mobile money", "it holds 20.00", "this expense needs 25.00") } });
+    expect(await figures()).toEqual(before);
+    expect(await balance(wallet)).toBe(20);
+  });
+
+  it("a mobile money expense of exactly the balance is saved, with no warning", async () => {
+    const answer = await create(20, wallet)();
     expect(answer.status).toBe(201);
-    expect(answer.body.warning).toMatchObject({ code: "ACCOUNT_BELOW_ZERO", accountId: wallet, balance: -5 });
+    expect(answer.body).not.toHaveProperty("warning");
+    expect(await balance(wallet)).toBe(0);
+    await statementAgrees(wallet);
   });
 
   it("a bank expense within the balance carries no warning", async () => {
@@ -149,7 +163,7 @@ export function expenseOverBalanceCases(engine: () => OverBalanceEngine): void {
     const id = await made(60, till);
     const before = await figures();
     // 40 is left in the till: raising 60 to 100.01 needs 40.01 more.
-    expect(await edit(id, { amount: 100.01 })()).toEqual({ status: 400, body: { success: false, error: cashSays("Office till", "40.00", "40.01") } });
+    expect(await edit(id, { amount: 100.01 })()).toEqual({ status: 400, body: { success: false, error: cashSaysOfChange("Office till", "40.00", "40.01") } });
     expect(await figures()).toEqual(before);
     const answer = await edit(id, { amount: 100 })();
     expect(answer.status).toBe(200);
@@ -162,6 +176,13 @@ export function expenseOverBalanceCases(engine: () => OverBalanceEngine): void {
     const id = await made(150, bank);
     const before = await figures();
     expect(await edit(id, { accountId: till })()).toEqual({ status: 400, body: { success: false, error: cashSays("Office till", "100.00", "150.00") } });
+    expect(await figures()).toEqual(before);
+  });
+
+  it("an edit moving an expense onto a mobile money account that cannot pay it is refused, and no figure moves", async () => {
+    const id = await made(30, bank);
+    const before = await figures();
+    expect(await edit(id, { accountId: wallet })()).toEqual({ status: 400, body: { success: false, error: refusal("Invented wallet", "mobile money", "it holds 20.00", "this expense needs 30.00") } });
     expect(await figures()).toEqual(before);
   });
 
@@ -180,6 +201,45 @@ export function expenseOverBalanceCases(engine: () => OverBalanceEngine): void {
     expect((await act("cancelExpense", id, { reason: "Entered twice" })()).status).toBe(200);
     expect(await balance(till)).toBe(100);
     await statementAgrees(till);
+  });
+
+  // ------------------------------------------------------------------ a till already below zero
+  /** The till taken to -20 by a record from before the rule (posted straight to Cash & Bank, no funds check). */
+  const tillBelowZero = async () => {
+    const { postCashAndBank, withCashAndBankTransaction } = await import("@/services/financial/cash-and-bank-posting.service");
+    const { CASH_AND_BANK_REFERENCE } = await import("@/services/financial/cash-and-bank-rules");
+    const amount = Math.round(((await balance(till)) + 20) * 100) / 100;
+    await withCashAndBankTransaction((tx) => postCashAndBank(tx, { companyId: company, entries: [{ accountId: till, type: "DEBIT", amount }], description: "Owner payout recorded before the rule (invented)", referenceType: CASH_AND_BANK_REFERENCE.OWNER_PAYOUT, referenceId: hexId(0xbad) }), { client: db() as never });
+    expect(await balance(till)).toBe(-20);
+  };
+  const belowZeroSays = (needed: string) => refusal("Office till", "cash", "it is already below zero, at -20.00", needed);
+
+  it("a cash expense on a till already below zero is refused, and no figure moves", async () => {
+    await tillBelowZero();
+    const before = await figures();
+    expect(await create(10, till)()).toEqual({ status: 400, body: { success: false, error: belowZeroSays("this expense needs 10.00") } });
+    expect(await figures()).toEqual(before);
+    expect(await balance(till)).toBe(-20);
+  });
+
+  it("an edit raising a cash expense on a till already below zero is refused, naming the increase", async () => {
+    const id = await made(30, till);
+    await tillBelowZero();
+    const before = await figures();
+    expect(await edit(id, { amount: 35 })()).toEqual({ status: 400, body: { success: false, error: belowZeroSays("this change needs 5.00 more") } });
+    expect(await figures()).toEqual(before);
+  });
+
+  it("a title-only edit of an expense on a till already below zero is saved: no money moves, so nothing is judged", async () => {
+    const id = await made(30, till);
+    await tillBelowZero();
+    const before = await figures();
+    const answer = await edit(id, { title: "Invented pump, renamed" })();
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+    expect(answer.body).not.toHaveProperty("warning");
+    expect(answer.body.data.title).toBe("Invented pump, renamed");
+    expect(await figures()).toEqual(before);
+    expect(await balance(till)).toBe(-20);
   });
 
   // ------------------------------------------------------------------ the service, without a route
