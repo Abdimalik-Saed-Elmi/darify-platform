@@ -16,7 +16,8 @@ const accountDetailsSchema = z.object({
 
 /** What a Cash & Bank Account held on its opening date. Set once. */
 export const accountOpeningBalanceSchema = z.object({
-  openingBalance: z.coerce.number().min(0, "Opening Balance cannot be negative"),
+  /** Money in cents (strictMoneyAround): an amount with more than two decimals is refused 400, never rounded. */
+  openingBalance: strictMoneyAround(z.coerce.number().min(0, "Opening Balance cannot be negative")),
   openingDate: z.coerce.date({ message: "Opening date is required" }),
 });
 
@@ -66,10 +67,13 @@ export const invoiceCreateSchema = z
     tenantId: z.string().min(1),
     unitId: z.string().min(1),
     leaseId: z.string().optional(),
-    /** Period rent amount. Required when includeRent is true. Legacy alias: totalAmount. */
-    rentAmount: z.coerce.number().min(0).optional(),
-    /** @deprecated Prefer rentAmount; still accepted for rent-only clients. */
-    totalAmount: z.coerce.number().min(0).optional(),
+    /**
+     * Period rent amount. Required when includeRent is true. Legacy alias: totalAmount. In cents (strictMoneyAround):
+     * more than two decimals is refused 400, never rounded.
+     */
+    rentAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
+    /** @deprecated Prefer rentAmount; still accepted for rent-only clients. In cents, as rentAmount is. */
+    totalAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
     includeRent: z.boolean().optional().default(true),
     includeSecurityDeposit: z.boolean().optional().default(false),
     rentPeriod: rentPeriodEnum.default("MONTHLY"),
@@ -151,9 +155,10 @@ export const invoiceUpdateSchema = z
     tenantId: z.string().min(1).optional(),
     unitId: z.string().min(1).optional(),
     leaseId: z.string().nullable().optional(),
-    rentAmount: z.coerce.number().min(0).optional(),
-    totalAmount: z.coerce.number().min(0).optional(),
-    securityDepositAmount: z.coerce.number().min(0).optional(),
+    /** In cents, as on create (strictMoneyAround). */
+    rentAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
+    totalAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
+    securityDepositAmount: strictMoneyAround(z.coerce.number().min(0).optional()),
     includeRent: z.boolean().optional(),
     includeSecurityDeposit: z.boolean().optional(),
     rentPeriod: rentPeriodEnum.optional(),
@@ -261,7 +266,8 @@ export const paymentCreateSchema = z.object({
    * the shared money rule), never rounded: 499.995 would otherwise settle a balance of 500.00.
    */
   amount: strictMoneyAround(z.coerce.number().positive()),
-  billedAmount: z.coerce.number().optional(),
+  /** What the Invoice billed, as the form read it: in cents, as the amount is (strictMoneyAround). */
+  billedAmount: strictMoneyAround(z.coerce.number().optional()),
   /** User-selected rent portion (optional; defaults applied by recorder). In cents, as the amount is. */
   allocatedRent: strictMoneyAround(z.coerce.number().min(0).optional()),
   /** User-selected security deposit portion (optional). */
@@ -273,7 +279,8 @@ export const paymentCreateSchema = z.object({
   paymentMethodId: z.string().min(1),
   accountId: z.string().min(1),
   discountType: z.enum(["NONE", "FIXED", "PERCENTAGE"]).default("NONE"),
-  discountValue: z.coerce.number().optional(),
+  /** A FIXED discount is money and a PERCENTAGE one a percent: either way at most two decimals (strictMoneyAround). */
+  discountValue: strictMoneyAround(z.coerce.number().optional()),
   paymentMonth: z.string().min(1),
   paidAt: z.coerce.date(),
   paymentPeriod: z.string().optional(),
@@ -321,7 +328,11 @@ export const paymentRefundWaafiSchema = z.object({
 });
 
 export const bankDepositCreateSchema = z.object({
-  amount: z.coerce.number().positive(),
+  /**
+   * The money a Transfer moves: more than zero and in cents. More than two decimals is refused 400
+   * (strictMoneyAround), never rounded: 100.005 would otherwise leave one Account and land in the other as 100.01.
+   */
+  amount: strictMoneyAround(z.coerce.number().positive()),
   depositedAt: z.coerce.date(),
   /** A Transfer moves money between two Cash & Bank Accounts (required since ticket 11). */
   fromAccountId: z.string().min(1, "Choose the Cash & Bank Account the Transfer comes from"),

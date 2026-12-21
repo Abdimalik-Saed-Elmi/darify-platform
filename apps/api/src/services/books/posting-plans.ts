@@ -266,6 +266,8 @@ const toAmount = (v: unknown): number => {
   if (v === null || v === undefined || v === "") return 0;
   const n = typeof v === "number" ? v : Number(String(v).trim());
   if (!Number.isFinite(n)) throw new JournalRuleError("Every amount must be a number");
+  // In cents, or refused: normalizeJournalLines would otherwise round 100.005 to 100.01 without a word.
+  if (roundMoney(n) !== n) throw new JournalRuleError("Every amount must be a number with at most two decimals");
   return n;
 };
 

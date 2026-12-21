@@ -101,6 +101,7 @@ export function planSupplierBill(
   if (description.length > 200) throw new SupplierRuleError("The description is at most 200 characters");
   const amount = toAmount(input.amount);
   if (amount === null || round2(amount) <= 0) throw new SupplierRuleError("Enter the bill amount (more than zero)");
+  if (round2(amount) !== amount) throw new SupplierRuleError("The bill amount must be a number with at most two decimals");
   const categoryId = clean(input.categoryId);
   if (!categoryId) throw new SupplierRuleError("Choose the Expense Category the bill is for");
   const billDate = toDay(input.billDate, "The bill date") ?? now;
@@ -131,7 +132,10 @@ export function planSupplierPayment(
   if (bill.status === "CANCELLED") throw new SupplierRuleError("This bill is cancelled");
   if (bill.status === "PAID" || round2(bill.balance) <= 0) throw new SupplierRuleError("This bill is already paid");
   if (!clean(input.accountId)) throw new SupplierRuleError("Choose the Cash & Bank Account it is paid from");
-  const amount = round2(toAmount(input.amount) ?? 0);
+  const typed = toAmount(input.amount) ?? 0;
+  // In cents, or refused (never rounded): 100.005 would otherwise leave the Cash & Bank Account as 100.01.
+  if (round2(typed) !== typed) throw new SupplierRuleError("The amount must be a number with at most two decimals");
+  const amount = typed;
   if (amount <= 0) throw new SupplierRuleError("Enter an amount more than zero");
   if (amount > round2(bill.balance)) {
     throw new SupplierRuleError(`The amount is more than the balance of ${formatMoney(round2(bill.balance))}`);
@@ -148,6 +152,9 @@ export function planSupplierPayout(
   input: { amount?: unknown; accountId?: unknown },
   formatMoney: (n: number) => string = (n) => n.toFixed(2),
 ): { amount: number; balanceAfter: number } {
+  // The typed amount is checked first: more than two decimals is refused whatever is payable.
+  const typed = toAmount(input.amount);
+  if (typed !== null && round2(typed) !== typed) throw new SupplierRuleError("The amount must be a number with at most two decimals");
   if (round2(payable) <= 0) throw new SupplierRuleError("Nothing is payable to this Supplier");
   return planSupplierPayment({ status: "UNPAID", balance: payable }, input, formatMoney);
 }

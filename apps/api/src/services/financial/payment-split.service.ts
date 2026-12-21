@@ -133,7 +133,9 @@ export async function listSplitProblems(db: Db, companyId: string): Promise<Spli
 const num = (v: unknown) => {
   const n = typeof v === "number" ? v : Number(String(v ?? "").trim() || 0);
   if (!Number.isFinite(n) || n < 0) throw new JournalRuleError("Each charge's amount must be zero or more");
-  return round2(n);
+  // In cents, or refused: a part of 100.005 was rounded to 100.01 without a word.
+  if (round2(n) !== n) throw new JournalRuleError("Each charge's amount must be a number with at most two decimals");
+  return n;
 };
 
 /**

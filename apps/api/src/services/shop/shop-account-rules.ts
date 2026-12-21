@@ -52,7 +52,9 @@ export function planShopAccountPayment(input: {
   now: Date;
 }): ShopAccountPaymentPlan {
   const n = parseNumber(input.amount);
-  const amount = n === null ? null : roundMoney(n);
+  // In cents, or refused (never rounded).
+  if (n !== null && roundMoney(n) !== n) throw new ShopSaleRuleError("Payment amount must be a number with at most two decimals");
+  const amount = n;
   if (amount === null || !(amount > 0)) {
     throw new ShopSaleRuleError("Payment amount must be greater than zero");
   }

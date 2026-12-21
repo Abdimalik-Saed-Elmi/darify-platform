@@ -170,6 +170,8 @@ export function planBulkUtilityBill(provider: BulkBillProvider, input: BulkBillI
   if (input.totalAmount !== undefined && input.totalAmount !== null && input.totalAmount !== "" && typed === null) {
     throw new BulkUtilityBillError("Total must be a number");
   }
+  // A typed total is in cents, or refused (never rounded); the suggested one is worked out here and rounded once.
+  if (typed !== null && roundMoney(typed) !== typed) throw new BulkUtilityBillError("Total must be a number with at most two decimals");
   const totalAmount = roundMoney(typed ?? suggestedTotal ?? 0);
   if (totalAmount <= 0) {
     throw new BulkUtilityBillError(
@@ -237,7 +239,9 @@ export function planBulkBillPayment(
     throw new BulkUtilityBillError("This bill is already paid");
   }
   if (!input.accountId) throw new BulkUtilityBillError("Choose the Cash & Bank Account it is paid from");
-  const amount = roundMoney(finite(input.amount) ?? 0);
+  const typed = finite(input.amount) ?? 0;
+  if (roundMoney(typed) !== typed) throw new BulkUtilityBillError("The amount must be a number with at most two decimals");
+  const amount = typed;
   if (amount <= 0) throw new BulkUtilityBillError("Enter an amount more than zero");
   if (amount > roundMoney(bill.balance)) {
     throw new BulkUtilityBillError(

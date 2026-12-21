@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { reminderChannelSchema } from "./FinancialValidation";
 import { recordIdPattern } from "@/utils/record-id";
+import { strictMoneyAround } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 const monthKey = z
   .string()
@@ -46,7 +47,8 @@ export const ownerInvoiceCreateSchema = z.object({
     .array(
       z.object({
         unitId: objectId,
-        rate: z.coerce.number().min(0).max(10_000_000),
+        /** The line's amount for the period (ADR-056: money, not a rate): in cents (strictMoneyAround). */
+        rate: strictMoneyAround(z.coerce.number().min(0).max(10_000_000)),
       }),
     )
     .min(1, "Add at least one unit")
@@ -66,7 +68,11 @@ export const ownerInvoiceCancelSchema = z.object({
 
 export const ownerInvoicePaymentCreateSchema = z
   .object({
-    amount: z.coerce.number().positive("Amount must be greater than zero"),
+    /**
+     * Money paid on an Owner Invoice: more than zero and in cents. More than two decimals is refused 400
+     * (strictMoneyAround, the shared money rule), never rounded: 291.675 would otherwise be recorded as 291.68.
+     */
+    amount: strictMoneyAround(z.coerce.number().positive("Amount must be greater than zero")),
     source: z.enum(["OWNER_BALANCE", "ACCOUNT"]),
     accountId: objectId.optional().nullable(),
     paymentMethodId: objectId.optional().nullable(),
