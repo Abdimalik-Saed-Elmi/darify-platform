@@ -428,7 +428,7 @@ const cases: SaveRouteCase[] = [
     },
     strangers: { [FOREIGN_ADMIN]: [404, "No person with that id in this company."] },
     refuses: [
-      { why: "a short password", body: { email: "cali@example.test", password: "short" }, status: 400, error: '{"password":["Password must be at least 8 characters"]}' },
+      { why: "a short password", body: { email: "cali@example.test", password: "short" }, status: 400, error: '{"password":["Password must be at least 10 characters"]}' },
       { why: "another Company's person", params: { personId: personOf(TENANT.foreign) }, status: 404, error: "No person with that id in this company." },
       { why: "a person who has a login", params: { personId: hexId(0x3999) }, status: 409, error: "Nimco already has a login, so a second one cannot be given yet." },
       { why: "an email in use", body: { email: ADMIN.email, password: "a-long-password" }, status: 400, error: "Email already registered" },
