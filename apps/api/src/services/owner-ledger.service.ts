@@ -3,6 +3,7 @@ import { formatMoney } from "@/utils/money";
 import { companyCurrency } from "@/services/company-currency";
 import { OwnerLedgerType as OLT } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { usePostgres } from "@/lib/db-provider";
 import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
 // Ruling K (15 November 2026): the fee follows the Property Management role, the rent follows the lease.
@@ -61,6 +62,58 @@ export async function getOwnerBalance(
   return last?.runningBalance ?? 0;
 }
 
+/** The Owner's login row is gone (deleted between the request's read and its transaction). */
+export class OwnerNotFound extends Error {
+  readonly statusCode = 404;
+  constructor() {
+    super("Owner not found");
+    this.name = "OwnerNotFound";
+  }
+}
+
+/**
+ * Inside the transaction, before the Owner Ledger's last running balance is read: write the Owner's own row, so that two
+ * writers of one Owner's ledger cannot both commit on the same balance (a payout and a rent credit, two credits, a
+ * reversal and a credit). The UPDATE writes `id` and `updatedAt`, each to the value it already holds (`updatedAt` is
+ * given, or Prisma would set it), so the row's values do not change.
+ *
+ * On PostgreSQL it takes the row lock. In a REPEATABLE READ transaction (`withCashAndBankTransaction`) the later of two
+ * fails with a serialization error and is run again on a fresh snapshot, which reads the balance the first left; should
+ * another transaction have changed the row since this one's snapshot, the UPDATE fails and is retried the same way. In a
+ * READ COMMITTED transaction the later waits for the lock, and the balance read after it is a new statement that sees
+ * what the first committed. On MongoDB (`updatedAt` only) a write of identical values may not conflict, so there the
+ * claim guards nothing: two writers that share no other document are not serialised by it.
+ *
+ * `live`: the Owner must exist and not be deleted, or OwnerNotFound (a top-up or payout, and the deletion itself).
+ * Otherwise a missing row claims nothing and the write goes on as before.
+ *
+ * Lock order: a transaction that moves cash claims its Cash & Bank Account row first and the Owner after it (a rent
+ * payment's cash is posted before its Owner Ledger credit; a payout and a top-up claim the account before the Owner), so
+ * the two rows are always taken in the same order.
+ */
+export async function claimOwnerLedger(
+  tx: Prisma.TransactionClient,
+  companyId: string,
+  ownerId: string,
+  options: { live?: boolean } = {},
+): Promise<void> {
+  const row = await tx.user.findFirst({
+    where: { id: ownerId, companyId, ...(options.live ? { isDeleted: false } : {}) },
+    select: { updatedAt: true },
+  });
+  if (!row) {
+    if (options.live) throw new OwnerNotFound();
+    return;
+  }
+  const where = { id: ownerId, companyId };
+  if (usePostgres) {
+    // PostgreSQL's types allow the id in an update; MongoDB's do not.
+    await tx.user.updateMany({ where, data: { id: ownerId, updatedAt: row.updatedAt } as unknown as Prisma.UserUpdateManyMutationInput });
+  } else {
+    await tx.user.updateMany({ where, data: { updatedAt: row.updatedAt } });
+  }
+}
+
 type PostEntryInput = {
   companyId: string;
   ownerId: string;
@@ -85,6 +138,8 @@ export async function postOwnerLedgerEntry(
   }
 
   const run = async (client: Prisma.TransactionClient) => {
+    // The balance is read under the Owner's claim, in this transaction (claimOwnerLedger).
+    await claimOwnerLedger(client, input.companyId, input.ownerId);
     const balance = await getOwnerBalance(input.ownerId, input.companyId, client);
     const delta = isOwnerLedgerCredit(input.type) ? amount : -amount;
     const runningBalance = Math.round((balance + delta) * 100) / 100;
@@ -352,6 +407,8 @@ export async function recalculateOwnerRunningBalances(
   companyId: string,
   ownerId: string,
 ) {
+  // Every running balance is rewritten from the live rows: under the Owner's claim, so no entry is posted on one read before it.
+  await claimOwnerLedger(tx, companyId, ownerId);
   const remaining = await tx.ownerLedgerTransaction.findMany({
     where: { companyId, ownerId, isDeleted: false },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],

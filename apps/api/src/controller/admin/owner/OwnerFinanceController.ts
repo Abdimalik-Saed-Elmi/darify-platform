@@ -389,6 +389,9 @@ export const recordOwnerTopUp = async (req: Request, res: Response) => {
       message: "Owner top-up recorded",
     });
   } catch (error) {
+    if (error instanceof OwnerNotFound) {
+      return res.status(error.statusCode).json({ success: false, error: error.message });
+    }
     const ruleError = cashAndBankRuleMessage(error);
     if (ruleError) return res.status(400).json({ success: false, error: ruleError });
     logger.error("Error recording owner top-up:", error);

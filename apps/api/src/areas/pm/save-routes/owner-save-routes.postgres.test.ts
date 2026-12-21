@@ -9,6 +9,8 @@
  * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
  */
 import { expect } from "vitest";
+import type { OwnerLedgerType } from "@prisma/client";
+import { isOwnerLedgerCredit } from "@/services/owner-ledger-rules";
 import { hexId } from "@/test-support/pg-race";
 import { booked, changesOf, day, figures, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
 
@@ -36,6 +38,8 @@ const LEASE = hexId(0x4101); // on w2
 const BUILDING_OWNER = hexId(0x3101); // the Person who owns the Buildings
 const D_BUILDING_OWNER = hexId(0x3102);
 const CASH = { bank: hexId(0x8011), mobile: hexId(0x8012), foreign: hexId(0x8013) };
+const METHOD = hexId(0x8021);
+const TENANT_OF_W2 = hexId(0x3201);
 
 async function seed(app: SaveRouteApp) {
   const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
@@ -62,10 +66,10 @@ async function seed(app: SaveRouteApp) {
     await add("pm_unit_letting_guards", { id, company_id });
   }
   // W2 is let: a tick of WABERI must name it.
-  await add("core_persons", { id: hexId(0x3201), company_id: C, kind: "INDIVIDUAL", origin: "RECORDED", name: "Tenant of W2", phone: "+252615550101", ...at });
-  await add("tenant", { id: hexId(0x3201), company_id: C, person_id: hexId(0x3201), display_name: "Tenant of W2", contact_phone: "+252615550101", is_active: true, ...at });
+  await add("core_persons", { id: TENANT_OF_W2, company_id: C, kind: "INDIVIDUAL", origin: "RECORDED", name: "Tenant of W2", phone: "+252615550101", ...at });
+  await add("tenant", { id: TENANT_OF_W2, company_id: C, person_id: TENANT_OF_W2, display_name: "Tenant of W2", contact_phone: "+252615550101", is_active: true, ...at });
   await add("lease", { id: LEASE, company_id: C, unit_id: UNIT.w2, status: "ACTIVE", start_date: day("2026-03-01"), end_date: day("2027-02-28"), rent_amount: 300, billing_period_months: 1, currency: "USD", ...at });
-  await add("lease_tenant", { id: LEASE, company_id: C, lease_id: LEASE, tenant_id: hexId(0x3201), role: "PRIMARY", ...at });
+  await add("lease_tenant", { id: LEASE, company_id: C, lease_id: LEASE, tenant_id: TENANT_OF_W2, role: "PRIMARY", ...at });
   for (const [owner, unit, company_id] of [[NIMCO, UNIT.nimco, C], [LUUL, UNIT.luul, C], [D_OWNER, UNIT.foreign, D]] as const) {
     await add("ownership", { id: unit, company_id, unit_id: unit, owner_id: owner.id, person_id: owner.id, start_date: day("2025-01-01"), is_active: true, occupancy_type: "RENTAL", ...at });
     await add("pm_management_mandates", { id: unit, company_id, unit_id: unit, ownership_id: unit, representative_owner_user_id: owner.id, representative_person_id: owner.id, start_date: day("2025-01-01"), is_active: true, ...at });
@@ -74,6 +78,7 @@ async function seed(app: SaveRouteApp) {
   await add("account", { id: CASH.bank, company_id: C, name: "Main bank", type: "BANK", balance: 0, ...at });
   await add("account", { id: CASH.mobile, company_id: C, name: "EVC wallet", type: "MOBILE_MONEY", balance: 0, ...at });
   await add("account", { id: CASH.foreign, company_id: D, name: "Other bank", type: "BANK", balance: 0, ...at });
+  await add("payment_method", { id: METHOD, company_id: C, name: "Bank transfer", ...at });
 
   const prisma = (await import("@/lib/prisma")).default;
   const { ensureChartOfAccounts } = await import("@/services/books/books.service");
@@ -373,6 +378,42 @@ const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Pr
 };
 const balanceOf = (s: Awaited<ReturnType<SaveRouteApp["rows"]>>, owner: Actor) => figures(s)[`Owner ${owner.id}`] ?? 0;
 
+/**
+ * An Owner's live Owner Ledger rows in the order the balance is read (created, then id): each row's running balance must be
+ * the sum of the entries up to it. `sum` is that sum in cents, `last` the last row's running balance in cents.
+ */
+const ledgerOf = (s: Awaited<ReturnType<SaveRouteApp["rows"]>>, owner: Actor) => {
+  const rows = (s.owner_ledger_transaction ?? []).filter((o) => o.owner_id === owner.id && !o.is_deleted).sort((a, b) => (`${a.created_at} ${a.id}` < `${b.created_at} ${b.id}` ? -1 : 1));
+  let sum = 0;
+  const drift: Array<[unknown, number, number]> = [];
+  for (const o of rows) {
+    sum += (isOwnerLedgerCredit(o.type as OwnerLedgerType) ? 1 : -1) * Math.round(Number(o.amount) * 100);
+    if (Math.round(Number(o.running_balance) * 100) !== sum) drift.push([o.type, Math.round(Number(o.running_balance) * 100), sum]);
+  }
+  return { sum, last: rows.length ? Math.round(Number(rows[rows.length - 1].running_balance) * 100) : 0, drift };
+};
+
+/**
+ * Rent paid on Nimco's Unit with no Invoice, booked as the payment routes book it: the Payment, its cash and the Owner's credit
+ * (less the Service Fee) in one money transaction. Called through the service, which is where the Owner Ledger is written.
+ */
+const rentPaid = (id: string, amount: number, accountId: string) => async (): Promise<Answer> => {
+  const { withCashAndBankTransaction, postCashAndBank } = await import("@/services/financial/cash-and-bank-posting.service");
+  const { recordPaymentInBooks } = await import("@/services/financial/rent-postings.service");
+  try {
+    await withCashAndBankTransaction(async (tx) => {
+      const payment = await tx.financialPayment.create({
+        data: { id, companyId: C, tenantId: TENANT_OF_W2, unitId: UNIT.nimco, amount, billedAmount: amount, allocatedRent: amount, receiptNumber: `R-${id.slice(-4)}`, paymentMonth: "2026-12", paidAt: day("2026-12-05"), accountId, paymentMethodId: METHOD },
+      });
+      await postCashAndBank(tx, { companyId: C, entries: [{ accountId, type: "CREDIT", amount }], referenceType: "PAYMENT", referenceId: id });
+      await recordPaymentInBooks(tx, { companyId: C, payment, allocation: { RENT: amount, SECURITY_DEPOSIT: 0, WATER: 0, ELECTRICITY: 0, WASTE: 0 }, recordedById: ADMIN.id });
+    });
+    return { status: 201, text: "", body: null };
+  } catch (err) {
+    return { status: 500, text: String(err), body: null };
+  }
+};
+
 const also = [
   {
     title: "an Owner's money put in and paid out again: every figure of money is back where it was",
@@ -441,6 +482,65 @@ const also = [
       expect(changes.owner_ledger_transaction.added.map((o) => [o.type, o.amount, o.running_balance])).toEqual([["OWNER_PAYOUT", 300, 200]]);
       expect(changes.account_transaction.added.map((m) => [m.type, m.amount])).toEqual([["DEBIT", 300]]);
       expect(changes.account.changed[0].after).toMatchObject({ id: CASH.bank, balance: 400 });
+    },
+  },
+  {
+    title: "a payout and rent on the Owner's Unit at once: the running balance is the sum of the entries, and the last entry's balance is the Owner's",
+    async run(app: SaveRouteApp) {
+      const pay = sender(ADMIN, "POST", `/owners/${NIMCO.id}/payout`, { amount: 300, accountId: CASH.bank });
+      let race = { waited: 0, answers: [] as Answer[] };
+      const changes = await changesOfRun(app, async () => {
+        race = await app.atOnce("owner_ledger_transaction", [() => pay(app), rentPaid(hexId(0x7201), 100, CASH.mobile)]);
+      });
+      expect(race.answers.map((a) => [a.status, a.status === 201 ? "" : said(a)])).toEqual([[201, ""], [201, ""]]);
+      expect(changes.owner_ledger_transaction.added.map((o) => [o.type, o.amount]).sort()).toEqual([["OWNER_PAYOUT", 300], ["RENT_INCOME", 100], ["SERVICE_FEE", 10]]);
+      const after = await app.rows();
+      // 500 put in, 300 paid out, 100 of rent less its 10 fee.
+      expect(ledgerOf(after, NIMCO)).toEqual({ sum: 29000, last: 29000, drift: [] });
+      expect(balanceOf(after, NIMCO)).toBe(29000);
+      expect(race.waited).toBe(2);
+    },
+  },
+  {
+    title: "two credits to one Owner at once, into two Cash & Bank Accounts: the running balance is the sum of the entries",
+    async run(app: SaveRouteApp) {
+      let race = { waited: 0, answers: [] as Answer[] };
+      const changes = await changesOfRun(app, async () => {
+        race = await app.atOnce("owner_ledger_transaction", [
+          () => sender(ADMIN, "POST", `/owners/${NIMCO.id}/top-up`, { amount: 50, accountId: CASH.bank })(app),
+          () => sender(ADMIN, "POST", `/owners/${NIMCO.id}/top-up`, { amount: 70, accountId: CASH.mobile })(app),
+        ]);
+      });
+      expect(race.answers.map((a) => a.status)).toEqual([201, 201]);
+      // Whichever is first, the second is written on top of it: 50 then 70, or 70 then 50.
+      const rows = changes.owner_ledger_transaction.added.map((o) => [o.amount, o.running_balance]).sort((a, b) => Number(a[0]) - Number(b[0]));
+      expect([JSON.stringify([[50, 550], [70, 620]]), JSON.stringify([[50, 620], [70, 570]])]).toContain(JSON.stringify(rows));
+      const after = await app.rows();
+      expect(ledgerOf(after, NIMCO)).toEqual({ sum: 62000, last: 62000, drift: [] });
+      expect(race.waited).toBe(2);
+    },
+  },
+  {
+    title: "an Owner deleted while a top-up is recorded for her: she is never deleted holding money",
+    async run(app: SaveRouteApp) {
+      let race = { waited: 0, answers: [] as Answer[] };
+      await changesOfRun(app, async () => {
+        race = await app.atOnce("user", [
+          () => sender(ADMIN, "POST", `/owners/${SAHRA.id}/top-up`, { amount: 80, accountId: CASH.bank })(app),
+          () => sender(ADMIN, "DELETE", `/owners/${SAHRA.id}`)(app),
+        ]);
+      });
+      const after = await app.rows();
+      const deleted = after.user.find((u) => u.id === SAHRA.id)!.is_deleted === true;
+      const { sum } = ledgerOf(after, SAHRA);
+      // Whichever is first, the other sees it: deleted with nothing owed, or kept with the 80 put in.
+      expect({ deleted, sum }).toEqual(deleted ? { deleted: true, sum: 0 } : { deleted: false, sum: 8000 });
+      expect(race.answers.map((a) => [a.status, a.status < 300 ? "" : said(a)])).toEqual(
+        deleted
+          ? [[404, "Owner not found"], [200, ""]]
+          : [[201, ""], [400, "Cannot delete an owner whose Owner Ledger balance is $80.00. Pay it out or settle it first."]],
+      );
+      expect(race.waited).toBe(2);
     },
   },
   {
