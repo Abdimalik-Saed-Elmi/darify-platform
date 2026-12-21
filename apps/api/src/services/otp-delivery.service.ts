@@ -152,12 +152,12 @@ export async function signInCodeProblems(): Promise<string[]> {
   try {
     if (!(await resolvePlatformResendConfig()) && !bridge) {
       problems.push(
-        "LOGIN_ENV asks platform administrators for a code at sign-in, but this server has no e-mail account to send it with. Until it has one, they sign in with the password alone.",
+        "LOGIN_ENV asks platform logins for a code at sign-in, but this server has no e-mail account to send it with. Until it has one, they sign in with the password alone (platform administrators are not among them: they sign in with their authenticator app).",
       );
     }
   } catch {
     problems.push(
-      "The platform's saved e-mail key cannot be read, so platform administrators cannot sign in: put back the SMS_CREDENTIALS_KEY it was saved with, or empty LOGIN_ENV, restart and save the e-mail key again.",
+      "The platform's saved e-mail key cannot be read, so platform logins asked for a code cannot sign in, and no authenticator app can be read either: put back the SMS_CREDENTIALS_KEY they were saved with, or empty LOGIN_ENV, restart and save the e-mail key again.",
     );
   }
   if (mode === "production") {

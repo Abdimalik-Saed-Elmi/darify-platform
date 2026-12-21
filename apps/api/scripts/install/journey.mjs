@@ -4,11 +4,16 @@
  *   node scripts/install/journey.mjs <API address>
  *
  * It signs in as the platform administrator (PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD), makes a Company, signs
- * in as its administrator, makes a Building, a Unit, a tenant, a Lease, an Invoice and a payment, and then requires:
+ * in as its administrator (each an administrator, so each first sets up an authenticator app: the right password gives
+ * only a token that may do nothing else, and this script computes the app's code from the key the server shows), makes a Building, a Unit, a tenant, a Lease, an Invoice and a payment, and then requires:
  * the ledger balanced and holding exactly that money, and the association and sales screens closed. It writes made-up
  * data, so it refuses a system that holds a Company already. The verdict is the exit code and the JSON on the last line.
+ * With APP_SECRET_FILE set, the key of the platform administrator's app is written there (mode 600), so the script that
+ * runs this can sign in as that administrator again.
  */
 import { createRequire } from "node:module";
+import { createHmac } from "node:crypto";
+import { writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const { databaseUrl, connect } = createRequire(import.meta.url)("./postgres.js");
@@ -29,11 +34,42 @@ async function call(method, path, { token, body, expected = [200, 201] } = {}) {
   steps.push(`${method} ${path.replace(/[0-9a-z]{24,}/g, ":id")} ${res.status}`);
   return json;
 }
+/** The code an authenticator app shows for a base32 key at a time (RFC 6238: HMAC-SHA1, 30-second steps, 6 digits). */
+function appCode(base32, ms = Date.now()) {
+  let bits = 0, value = 0;
+  const key = [];
+  for (const ch of base32) {
+    value = (value << 5) | "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(ch);
+    bits += 5;
+    if (bits >= 8) key.push((value >>> (bits -= 8)) & 0xff);
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(ms / 30_000)));
+  const mac = createHmac("sha1", Buffer.from(key)).update(counter).digest();
+  return String((mac.readUInt32BE(mac[19] & 0x0f) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+/**
+ * The first sign-in of an administrator: the right password gives only a token that sets up an authenticator app, and
+ * every other route refuses it; the app is set up with a code computed from the key the server shows once, and that
+ * finishes the sign-in, with ten recovery codes.
+ */
 const signIn = async (email, password) => {
-  const { data } = await call("POST", "/auth/login", { body: { email, password } });
+  const { data: first } = await call("POST", "/auth/login", { body: { email, password } });
+  assert.equal(first.token, undefined, "an administrator was signed in by the password alone");
+  assert.equal(first.appEnrolmentRequired, true, "an administrator with no app was not asked to set one up");
+  const limited = first.enrolmentToken;
+  const refused = await call("GET", "/global/company/get", { token: limited, expected: 401 });
+  assert.equal(refused.code, "APP_ENROLMENT_ONLY", "the token that sets the app up was accepted elsewhere");
+  await call("GET", "/auth/profile", { token: limited, expected: 401 });
+  const { data: started } = await call("POST", "/auth/app/start", { token: limited, body: {} });
+  assert.match(started.secret, /^[A-Z2-7]{32}$/);
+  assert.ok(started.otpauthUrl.startsWith("otpauth://totp/"), "the QR code's link is not an authenticator app's");
+  const { data } = await call("POST", "/auth/app/confirm", { token: limited, body: { code: appCode(started.secret) } });
   const token = data.token ?? data.accessToken;
-  assert.ok(token, "signing in gave no token");
-  return { token, user: data.user ?? data };
+  assert.ok(token, "setting the app up gave no token");
+  assert.equal(data.recoveryCodes?.length, 10, "setting the app up gave no recovery codes");
+  return { token, user: data.user ?? data, secret: started.secret };
 };
 
 async function main() {
@@ -46,6 +82,12 @@ async function main() {
     await call("POST", "/auth/login", { body: { email, password: `${password}x` }, expected: 401 });
     const platform = await signIn(email, password);
     assert.equal(platform.user.role, "GLOBAL_ADMIN");
+    if (process.env.APP_SECRET_FILE) writeFileSync(process.env.APP_SECRET_FILE, `${platform.secret}\n`, { mode: 0o600 });
+    // From now on the password alone is not enough: the code of the app is asked for, and a wrong one is refused.
+    assert.deepEqual((await call("POST", "/auth/login", { body: { email, password } })).data, { appCodeRequired: true, email });
+    const wrong = appCode(platform.secret) === "000000" ? "111111" : "000000";
+    assert.equal((await call("POST", "/auth/login", { body: { email, password, appCode: wrong }, expected: 401 })).code, "INVALID_APP_CODE");
+    await call("GET", "/global/company/get", { token: platform.token });
 
     const admin = { email: "company.admin@example.test", password: "Company-admin-1" };
     const made = await call("POST", "/global/company/setup", {
