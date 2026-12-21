@@ -75,6 +75,7 @@ import {
 } from "@/utils/lease-period";
 import { leaseRentNow } from "@/services/financial/lease-discount-history";
 import { computeOutstandingBulk } from "@/services/report/outstanding.service";
+import { toCents } from "@/services/books/journal-rules";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import {
   getOwnerAccountForPayment,
@@ -181,7 +182,8 @@ function resolvePaymentStatus(
   amount: number,
   outstanding: number,
 ): FinancialPaymentStatus {
-  return amount >= outstanding ? "PAID" : "PARTIAL";
+  // In cents: a balance stored as 791.6700000000001 is settled by 791.67.
+  return toCents(amount) >= toCents(outstanding) ? "PAID" : "PARTIAL";
 }
 
 function isWaafiPayMethodName(name?: string | null): boolean {
