@@ -433,7 +433,7 @@ const also = [
 
 const GROUP = /^\w+ \/api\/v1\/(admin|manager)\/(owners(\/:ownerId(\/(deposit|payout|top-up|withdraw|units\/:unitId\/service-charge))?)?|pm\/buildings\/:buildingId\/attachment(\/(end|start|units))?)$/;
 const NOT_SIGNED_IN = { who: "nobody signed in", actor: null, status: 401, error: "Access denied. No token provided." };
-const ADMIN_ONLY = "Proved on the admin mount; the rule this route follows for a manager is proved with the change that sets it.";
+const ADMIN_ONLY = "Proved on the admin mount.";
 proveSaveRoutes({
   name: "owners",
   group: GROUP,
