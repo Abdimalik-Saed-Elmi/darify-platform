@@ -35,24 +35,30 @@ async function computeGross(
 }
 
 /**
- * The allowance and deduction ids a structure names that are not this Company's (or are deleted): the first refusal,
- * as for any other id of another Company, or null when every id is the Company's own.
+ * The allowance and deduction ids a structure names that it may not: the first refusal, or null.
+ *
+ * An id of another Company is refused (404, as for any other id of another Company). A deleted allowance or deduction
+ * of this Company is refused unless the structure already links it: the edit form sends every link the structure
+ * has, a deleted one included, and a raise must not be refused for a link nobody chose again. A deleted one is still
+ * left out of the gross and of payroll.
  */
 async function foreignPartsRefusal(
   companyId: string,
   allowanceIds: string[] | undefined,
   deductionIds: string[] | undefined,
+  linked: { allowanceIds: string[]; deductionIds: string[] } = { allowanceIds: [], deductionIds: [] },
 ): Promise<string | null> {
-  const wanted = (ids: string[] | undefined) => [...new Set(ids ?? [])];
-  const allowances = wanted(allowanceIds);
-  if (allowances.length) {
-    const found = await prisma.allowance.count({ where: { id: { in: allowances }, companyId, isDeleted: false } });
-    if (found !== allowances.length) return "Allowance not found";
+  const refused = (ids: string[] | undefined, rows: Array<{ id: string; isDeleted: boolean }>, kept: string[]) => {
+    const found = new Map(rows.map((r) => [r.id, r]));
+    return [...new Set(ids ?? [])].some((id) => !found.has(id) || (found.get(id)!.isDeleted && !kept.includes(id)));
+  };
+  if (allowanceIds?.length) {
+    const rows = await prisma.allowance.findMany({ where: { id: { in: allowanceIds }, companyId }, select: { id: true, isDeleted: true } });
+    if (refused(allowanceIds, rows, linked.allowanceIds)) return "Allowance not found";
   }
-  const deductions = wanted(deductionIds);
-  if (deductions.length) {
-    const found = await prisma.deduction.count({ where: { id: { in: deductions }, companyId, isDeleted: false } });
-    if (found !== deductions.length) return "Deduction not found";
+  if (deductionIds?.length) {
+    const rows = await prisma.deduction.findMany({ where: { id: { in: deductionIds }, companyId }, select: { id: true, isDeleted: true } });
+    if (refused(deductionIds, rows, linked.deductionIds)) return "Deduction not found";
   }
   return null;
 }
@@ -248,7 +254,10 @@ export const updateSalaryStructure = async (req: Request, res: Response) => {
       }
     }
 
-    const foreignPart = await foreignPartsRefusal(companyId, parsed.data.allowanceIds, parsed.data.deductionIds);
+    const foreignPart = await foreignPartsRefusal(companyId, parsed.data.allowanceIds, parsed.data.deductionIds, {
+      allowanceIds: existing.allowances.map((a) => a.allowanceId),
+      deductionIds: existing.deductions.map((d) => d.deductionId),
+    });
     if (foreignPart) {
       return res.status(404).json({ success: false, error: foreignPart });
     }

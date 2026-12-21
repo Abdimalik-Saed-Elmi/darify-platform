@@ -74,18 +74,28 @@ export class OwnerBalanceShort extends Error {
   }
 }
 
+/** The Owner's login row is gone (deleted between the request's read and its transaction). */
+export class OwnerNotFound extends Error {
+  readonly statusCode = 404;
+  constructor() {
+    super("Owner not found");
+    this.name = "OwnerNotFound";
+  }
+}
+
 /**
- * Inside the transaction: write the Owner's own row, every column to its own value, so that two payouts of one Owner
- * cannot both commit. On PostgreSQL the UPDATE takes the row lock, and the later of two REPEATABLE READ transactions
- * fails with a serialization error. `withCashAndBankTransaction` retries it on a fresh snapshot, which reads the balance
- * the first payout left. `updatedAt` is given, or Prisma would set it. Should another transaction have changed the row
- * since it was read here, this UPDATE fails and is retried. The row keeps its values on both databases, so they give the
- * same output. On MongoDB a write of identical values may not conflict: there, two payouts from one Cash & Bank Account
- * still conflict on that account, and two from different accounts are not guarded.
+ * Inside the transaction: write the Owner's own row, so that two payouts of one Owner cannot both commit. The UPDATE
+ * writes `id` and `updatedAt`, each to the value it already holds (`updatedAt` is given, or Prisma would set it), so
+ * the row's values do not change. On PostgreSQL it takes the row lock, and the later of two REPEATABLE READ
+ * transactions fails with a serialization error. `withCashAndBankTransaction` retries it on a fresh snapshot, which
+ * reads the balance the first payout left. Should another transaction have changed the row since it was read here, this
+ * UPDATE fails and is retried the same way. The row keeps its values on both databases, so they give the same output.
+ * On MongoDB (`updatedAt` only) a write of identical values may not conflict: there, two payouts from one Cash & Bank
+ * Account still conflict on that account, and two from different accounts are not guarded.
  */
 async function claimOwner(tx: Db, companyId: string, ownerId: string): Promise<void> {
   const row = await tx.user.findFirst({ where: { id: ownerId, companyId }, select: { updatedAt: true } });
-  if (!row) return;
+  if (!row) throw new OwnerNotFound();
   const where = { id: ownerId, companyId };
   if (usePostgres) {
     // PostgreSQL's types allow the id in an update; MongoDB's do not.

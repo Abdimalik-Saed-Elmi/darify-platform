@@ -25,6 +25,7 @@ async function setup() {
   db.defaults.ownerLedgerTransaction = { isDeleted: false };
   db.seed("account", { id: "cash", companyId: C, name: "Cash box", balance: 1000, isDeleted: false, isActive: true });
   db.seed("booksSettings", { companyId: C, booksStartDate: start, chartVersion: 0, lastManualJournalNumber: 0 });
+  db.seed("user", { id: "o1", companyId: C, name: "Faadumo", role: "PROPERTY_OWNER", updatedAt: day("2026-09-01") });
   await ensureChartOfAccounts(db.direct, C);
   const run = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) =>
     withCashAndBankTransaction(work, { client: db.runner });
@@ -72,6 +73,15 @@ describe("Owner Top-up and Payout (was books/owner-postings.service.ts)", () => 
     await expect(
       run((tx) => recordOwnerPayout(tx, { companyId: C, ownerId: "o1", ownerName: "Faadumo", accountId: "cash", amount: 5000, note: "Too much" })),
     ).rejects.toThrow(/Cash box/);
+    expect(rows(db)).toHaveLength(1);
+    expect(cash(db)).toBe(1000);
+  });
+
+  it("a payout for an Owner with no login row is refused, before any row is kept", async () => {
+    const { db, run } = await setup();
+    db.seed("ownerLedgerTransaction", { id: "seeded", companyId: C, ownerId: "gone", type: "RENT_INCOME", amount: 500, runningBalance: 500, createdAt: day("2026-10-02") });
+    const refused = run((tx) => recordOwnerPayout(tx, { companyId: C, ownerId: "gone", ownerName: "Nobody", accountId: "cash", amount: 100, note: "Nov" }));
+    await expect(refused).rejects.toMatchObject({ statusCode: 404, message: "Owner not found" });
     expect(rows(db)).toHaveLength(1);
     expect(cash(db)).toBe(1000);
   });

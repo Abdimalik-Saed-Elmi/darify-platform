@@ -26,6 +26,8 @@ import {
   processPayrollLineMoney,
 } from "@/services/hrm/payroll-money.service";
 import { cashAndBankRuleMessage } from "@/services/financial/cash-and-bank-rules";
+import { companyCurrency } from "@/services/company-currency";
+import { formatMoney } from "@/utils/money";
 import type { AuthRequest } from "@/types/authTypes";
 
 const payrollInclude = {
@@ -79,6 +81,11 @@ function lineFailureReason(err: unknown, fallback: string): string {
   if (err instanceof PayrollMoneyConflict) return err.message;
   return cashAndBankRuleMessage(err) ?? fallback;
 }
+
+export const LINE_NOT_DRAFT = "This payroll line is no longer a draft. Nothing was changed.";
+
+/** A draft line, still of a live payroll: the condition every write of a draft line carries, so a line processed meanwhile is not changed. */
+const draftLine = (lineId: string) => ({ id: lineId, status: PayrollLineStatus.DRAFT, payroll: { isDeleted: false } });
 
 /** A second payroll of one month, made at the same moment as the first: the database's unique key refused it. */
 function isDuplicateKey(err: unknown): boolean {
@@ -173,6 +180,7 @@ export const getPayrollById = async (req: Request, res: Response) => {
 };
 
 export const createPayroll = async (req: Request, res: Response) => {
+  let month: string | null = null;
   try {
     const companyId = getCompanyIdOrRespond(req, res);
     if (!companyId) return;
@@ -185,6 +193,7 @@ export const createPayroll = async (req: Request, res: Response) => {
       });
     }
 
+    month = `${parsed.data.year}-${String(parsed.data.month).padStart(2, "0")}`;
     const duplicate = await prisma.payroll.findFirst({
       where: {
         companyId,
@@ -295,12 +304,8 @@ export const createPayroll = async (req: Request, res: Response) => {
       message: "Payroll draft created",
     });
   } catch (error) {
-    if (isDuplicateKey(error) && req.body && typeof req.body === "object") {
-      const { year, month } = req.body as { year?: unknown; month?: unknown };
-      return res.status(409).json({
-        success: false,
-        error: `Payroll for ${year}-${String(month).padStart(2, "0")} already exists`,
-      });
+    if (isDuplicateKey(error) && month) {
+      return res.status(409).json({ success: false, error: `Payroll for ${month} already exists` });
     }
     logger.error("Error creating payroll:", error);
     return res
@@ -381,8 +386,8 @@ export const recalculatePayrollLine = async (req: Request, res: Response) => {
     );
     const computed = computePayrollLine(structure, advanceDeduction);
 
-    const updated = await prisma.payrollLine.update({
-      where: { id: existing.id },
+    const written = await prisma.payrollLine.updateMany({
+      where: draftLine(existing.id),
       data: {
         salaryStructureId: computed.salaryStructureId,
         basicSalary: computed.basicSalary,
@@ -394,8 +399,11 @@ export const recalculatePayrollLine = async (req: Request, res: Response) => {
         allowanceBreakdown: computed.allowanceBreakdown,
         deductionBreakdown: computed.deductionBreakdown,
       },
-      include: payrollLineInclude,
     });
+    if (written.count !== 1) {
+      return res.status(409).json({ success: false, error: LINE_NOT_DRAFT });
+    }
+    const updated = await prisma.payrollLine.findUnique({ where: { id: existing.id }, include: payrollLineInclude });
 
     return res.status(200).json({
       success: true,
@@ -550,18 +558,31 @@ export const updatePayrollLine = async (req: Request, res: Response) => {
       });
     }
 
+    // The advance deduction is never typed: it is what the staff member's advances still owe, which is what processing
+    // recovers. A figure sent that differs is refused, not quietly replaced.
+    const { amount: owed } = await getLumpSumAdvanceDeduction(companyId, existing.employeeId);
+    const advanceDeduction = Math.round(owed * 100) / 100;
+    if (parsed.data.advanceDeduction !== undefined && Math.round(parsed.data.advanceDeduction * 100) !== Math.round(advanceDeduction * 100)) {
+      return res.status(400).json({
+        success: false,
+        error:
+          `The advance deduction is what this staff member's advances still owe (${formatMoney(advanceDeduction, await companyCurrency(companyId))}); ` +
+          `it is not typed by hand. Nothing was changed.`,
+      });
+    }
+
     const computed = recomputeLineFromParts({
       basicSalary: parsed.data.basicSalary,
       allowanceBreakdown: parsed.data.allowanceBreakdown,
       deductionBreakdown: parsed.data.deductionBreakdown,
-      advanceDeduction: parsed.data.advanceDeduction ?? existing.advanceDeduction,
+      advanceDeduction,
     });
 
-    const updated = await prisma.payrollLine.update({
-      where: { id: existing.id },
-      data: computed,
-      include: payrollLineInclude,
-    });
+    const written = await prisma.payrollLine.updateMany({ where: draftLine(existing.id), data: computed });
+    if (written.count !== 1) {
+      return res.status(409).json({ success: false, error: LINE_NOT_DRAFT });
+    }
+    const updated = await prisma.payrollLine.findUnique({ where: { id: existing.id }, include: payrollLineInclude });
 
     return res.status(200).json({ success: true, data: updated });
   } catch (error) {
@@ -880,7 +901,10 @@ export const deletePayrollLine = async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.payrollLine.delete({ where: { id: existing.id } });
+    const removed = await prisma.payrollLine.deleteMany({ where: draftLine(existing.id) });
+    if (removed.count !== 1) {
+      return res.status(409).json({ success: false, error: LINE_NOT_DRAFT });
+    }
 
     const remaining = await prisma.payrollLine.count({
       where: { payrollId: existing.payrollId },

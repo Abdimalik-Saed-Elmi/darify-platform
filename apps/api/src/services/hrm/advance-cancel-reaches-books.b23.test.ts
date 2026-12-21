@@ -217,7 +217,10 @@ describe("a salary advance paid out then cancelled, with no Books Start Date", (
      * screen tidy is hiding. What it must not be is silent.
      */
     await ctx.db.direct.salaryAdvance.updateMany({ where: { id: "a1" }, data: { remainingBalance: 0, status: "REPAID" } });
-    await cancel(ctx);
+    // The route now refuses this (an advance taken back by payroll is not cancellable), so the shape is written as rows
+    // already holding it would carry it: what a cancellation of a REPAID advance used to leave, and nothing else.
+    await expect(cancel(ctx)).rejects.toThrow(/repaid through payroll and cannot be cancelled/);
+    await ctx.db.direct.salaryAdvance.updateMany({ where: { id: "a1" }, data: { isDeleted: true, status: "CANCELLED" } });
     expect(ctx.db.all("accountTransaction").filter((t) => t.type === "CREDIT"), "nothing came back").toHaveLength(0);
     await ctx.db.direct.booksSettings.updateMany({ where: { companyId: C }, data: { booksStartDate: day("2026-10-01") } });
 

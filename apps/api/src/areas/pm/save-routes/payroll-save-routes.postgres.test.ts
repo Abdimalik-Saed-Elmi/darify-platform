@@ -367,6 +367,8 @@ const cases: SaveRouteCase[] = [
       { why: "a negative salary", body: { basicSalary: -1, allowanceBreakdown: [], deductionBreakdown: [] }, status: 400, error: /^\{"basicSalary":/ },
       { why: "a negative allowance", body: { basicSalary: 780, allowanceBreakdown: [{ ...BREAKDOWN.allowances[0], amount: -1 }], deductionBreakdown: [] }, status: 400, error: /^\{"allowanceBreakdown":/ },
       { why: "no breakdown", body: { basicSalary: 780 }, status: 400, error: /^\{"allowanceBreakdown":/ },
+      { why: "an advance deduction typed by hand, with no advance owed", body: { basicSalary: 780, allowanceBreakdown: [], deductionBreakdown: [], advanceDeduction: 100 }, status: 400, error: /^The advance deduction is what this staff member's advances still owe \(\$0\.00\)/ },
+      { why: "an advance deduction typed by hand, less than is owed", params: madeIds({ payrollId: "nov", lineId: "novOmar" }), body: { basicSalary: 600, allowanceBreakdown: [], deductionBreakdown: [], advanceDeduction: 50 }, status: 400, error: /^The advance deduction is what this staff member's advances still owe \(\$100\.00\)/ },
       { why: "a processed line", params: madeIds({ payrollId: "sep", lineId: "sepLine" }), status: 400, error: "Only draft payroll lines can be edited" },
       { why: "another Company's line", params: madeIds({ payrollId: "foreign", lineId: "foreignLine" }), status: 404, error: "Payroll line not found" },
     ],
@@ -690,6 +692,57 @@ const also = [
       });
       expect(changes.payroll.added).toHaveLength(1);
       expect(changes.payroll_line.added).toHaveLength(2);
+    },
+  },
+  {
+    title: "a structure linking an allowance since deleted is edited as the form sends it: the links stay",
+    async run(app: SaveRouteApp) {
+      await ok(sender("DELETE", () => `/allowances/${ALLOWANCE.transport}`)(app));
+      const body = { basicSalary: 900, allowanceIds: [ALLOWANCE.housing, ALLOWANCE.transport], deductionIds: [DEDUCTION.tax] };
+      await ok(sender("PUT", () => `/salary-structures/${STRUCTURE.asha}`, body)(app));
+      const rows = await app.rows();
+      expect(rows.salary_structure_allowance.filter((l) => l.salary_structure_id === STRUCTURE.asha).map((l) => l.allowance_id).sort()).toEqual([ALLOWANCE.housing, ALLOWANCE.transport].sort());
+      expect(rows.salary_structure.find((r) => r.id === STRUCTURE.asha)).toMatchObject({ basic_salary: 900, gross_salary: 1050.5 });
+    },
+  },
+  {
+    title: "an advance deduction sent as it is owed is taken",
+    async run(app: SaveRouteApp) {
+      const body = { basicSalary: 600, allowanceBreakdown: [], deductionBreakdown: [], advanceDeduction: 100 };
+      const changes = await changesOfRun(app, () => ok(sender("PUT", () => `/payrolls/${made.nov}/lines/${made.novOmar}`, body)(app)));
+      expect(changes.payroll_line?.changed ?? []).toEqual([]);
+    },
+  },
+  {
+    title: "a line processed and edited at once: its payslip is the line, and pay takes that figure",
+    async run(app: SaveRouteApp) {
+      const process = sender("POST", () => `/payrolls/${made.nov}/lines/${made.novAsha}/process`);
+      const edit = sender("PUT", () => `/payrolls/${made.nov}/lines/${made.novAsha}`, { basicSalary: 700, allowanceBreakdown: BREAKDOWN.allowances, deductionBreakdown: BREAKDOWN.deductions });
+      const race = await app.atOnce("payroll_line", [() => process(app), () => edit(app)]);
+      expect(race.waited).toBe(2);
+      const [processed, edited] = race.answers;
+      expect(processed.status, processed.text).toBe(200);
+      expect([200, 409]).toContain(edited.status);
+      if (edited.status === 409) expect(said(edited)).toBe("This payroll line is no longer a draft. Nothing was changed.");
+      const rows = await app.rows();
+      const lineRow = rows.payroll_line.find((l) => l.id === made.novAsha)!;
+      const payslip = rows.payslip.find((p) => p.payroll_line_id === made.novAsha)!;
+      expect(lineRow.status).toBe("PROCESSED");
+      expect(line(payslip)).toEqual(line(lineRow));
+      expect(lineRow.basic_salary).toBe(edited.status === 200 ? 700 : 750);
+      await ok(sender("POST", () => `/payrolls/${made.nov}/lines/${made.novAsha}/pay-salary`, { accountId: CASH.bank })(app));
+      const paid = (await app.rows()).account_transaction.filter((m) => m.reference_id === made.novAsha).map((m) => m.amount);
+      expect(paid).toEqual([payslip.net_salary]);
+    },
+  },
+  {
+    title: "an advance taken back by payroll is not cancelled",
+    async run(app: SaveRouteApp) {
+      await ok(sender("POST", () => `/payrolls/${made.nov}/lines/${made.novOmar}/process`)(app));
+      const before = await app.rows();
+      const refused = await ok(sender("DELETE", () => `/advances/${made.advance}`)(app), 409);
+      expect(said(refused)).toBe("This advance has been repaid through payroll and cannot be cancelled. Nothing was changed.");
+      expect(changesOf(before, await app.rows())).toEqual({});
     },
   },
   {

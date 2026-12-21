@@ -42,6 +42,8 @@ export class PayrollMoneyConflict extends Error {
 export const LINE_PAID_ALREADY = "This payroll line has already been paid. Nothing was changed.";
 export const LINE_PROCESSED_ALREADY = "This payroll has already been processed";
 export const ADVANCE_CANCELLED_ALREADY = "This advance has already been cancelled. Nothing was changed.";
+export const ADVANCE_REPAID = "This advance has been repaid through payroll and cannot be cancelled. Nothing was changed.";
+const CANCELLABLE_ADVANCE = [SalaryAdvanceStatus.PENDING, SalaryAdvanceStatus.APPROVED, SalaryAdvanceStatus.PAID];
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -239,11 +241,15 @@ export async function cancelSalaryAdvance(
 ): Promise<void> {
   const { companyId } = input;
   // Live -> CANCELLED in one conditional write: of two cancellations of one advance, only one finds it live.
+  // Only an advance still owed can be cancelled: one taken back by payroll (REPAID) or cancelled already cannot.
   const claimed = await tx.salaryAdvance.updateMany({
-    where: { id: input.advance.id, companyId, isDeleted: false },
+    where: { id: input.advance.id, companyId, isDeleted: false, status: { in: CANCELLABLE_ADVANCE } },
     data: { isDeleted: true, status: SalaryAdvanceStatus.CANCELLED },
   });
-  if (claimed.count !== 1) throw new PayrollMoneyConflict(ADVANCE_CANCELLED_ALREADY);
+  if (claimed.count !== 1) {
+    const now = await tx.salaryAdvance.findFirst({ where: { id: input.advance.id, companyId }, select: { status: true, isDeleted: true } });
+    throw new PayrollMoneyConflict(now && !now.isDeleted && now.status === SalaryAdvanceStatus.REPAID ? ADVANCE_REPAID : ADVANCE_CANCELLED_ALREADY);
+  }
   // What is still owed as this transaction wrote it, not as the caller read it before.
   const current = await tx.salaryAdvance.findUnique({ where: { id: input.advance.id }, select: { remainingBalance: true } });
   const advance = { ...input.advance, remainingBalance: current?.remainingBalance ?? input.advance.remainingBalance };
