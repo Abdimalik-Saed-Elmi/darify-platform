@@ -348,13 +348,39 @@ export async function supplierLedgerBalances(db: Db, companyId: string, supplier
     uncollected: net(idOf("UNCOLLECTED_SUPPLIER_UTILITY")),
     owed,
     openBills,
-    /*
-     * NOT CLAMPED AT ZERO (the owner, 21 December 2026). A payout reads this figure, and so does the refusal below, so a
-     * figure that went below zero must read as below zero to both. The Supplier profile clamps it for display only
-     * (`getSupplierProfile`), so its screen and its answer are unchanged.
-     */
+    // Not clamped at zero, so a payout reads the figure as it is; the Supplier profile clamps it for display only.
     utilityPayable: roundMoney(owed - openBills),
   };
+}
+
+/**
+ * The utility share alone that is still unpaid to a Supplier: what Tenants' Payments collected for it less the Supplier
+ * Payouts of it, reversals included. Its Supplier Bills and Bulk Utility Bills, and what was paid on them, are left out:
+ * a bill from before the Books Start Date is in the Opening Balances without the Supplier's id, so `utilityPayable`
+ * (all it is owed less its open bills) is too low by it.
+ */
+async function utilityShareUnpaid(db: Db, companyId: string, supplierId: string): Promise<number> {
+  const owedAccount = await db.ledgerAccount.findFirst({ where: { companyId, systemKey: "OWED_TO_UTILITY_PROVIDERS" }, select: { id: true } });
+  if (!owedAccount) return 0;
+  const lines = await db.journalLine.findMany({
+    where: { companyId, supplierId, ledgerAccountId: owedAccount.id },
+    select: { debit: true, credit: true, journalEntry: { select: { sourceType: true, sourceId: true } } },
+  });
+  const payments = await db.supplierPayment.findMany({ where: { companyId, supplierId }, select: { id: true, supplierBillId: true } });
+  const payouts = new Set(payments.filter((p) => !p.supplierBillId).map((p) => p.id));
+  return roundMoney(
+    lines
+      .filter(({ journalEntry: e }) => e.sourceType === JOURNAL_SOURCE.PAYMENT || (e.sourceType === JOURNAL_SOURCE.SUPPLIER_PAYMENT && !!e.sourceId && payouts.has(e.sourceId)))
+      .reduce((s, l) => s + l.credit - l.debit, 0),
+  );
+}
+
+/** A tenant Payment's reversal refused because its utility share is paid out. `share` says only that, for a caller that adds what to do. */
+export class UtilitySharePaidOutError extends JournalRuleError {
+  constructor(readonly share: string) {
+    super(`${share} The payment cannot be refunded, reversed or cancelled.`);
+    this.name = "UtilitySharePaidOutError";
+  }
 }
 
 /** Each Supplier's utility share in a tenant Payment's active Journal Entry, by Supplier id (ascending). */
@@ -379,11 +405,11 @@ async function paymentUtilityShares(db: Db, companyId: string, paymentId: string
  * Supplier holding money it is no longer owed. So the reversal is refused, and nothing is written: no record of the
  * Supplier owing it back.
  *
- * The rule is on what is payable afterwards: it must stay at or above zero. A refund is allowed while enough of the
- * Supplier's utility share is still unpaid to cover the Payment's.
+ * The rule is on the utility share still unpaid afterwards (`utilityShareUnpaid`): it must stay at or above zero. A
+ * refund is allowed while enough of the Supplier's utility share is still unpaid to cover the Payment's.
  *
  * Called inside the caller's transaction and before its first write. Each Supplier is locked (`lockSupplier`, as a
- * payout locks it) before what is payable is read, Suppliers in ascending id order. The lock order is the same as the
+ * payout locks it) before what is unpaid is read, Suppliers in ascending id order. The lock order is the same as the
  * payout's: the Supplier, then the Cash & Bank Account, then (#275) the Owner. `lock: false` reads without locking, for
  * a refusal asked for before a payment rail is asked to return the money; the locked call inside the transaction still
  * decides.
@@ -395,15 +421,14 @@ export async function assertPaymentUtilityShareUnpaid(
   const { companyId } = input;
   for (const [supplierId, share] of await paymentUtilityShares(tx, companyId, input.paymentId)) {
     if (input.lock !== false) await lockSupplier(tx, supplierId);
-    const { utilityPayable } = await supplierLedgerBalances(tx, companyId, supplierId);
-    if (roundMoney(utilityPayable - share) >= 0) continue;
+    const left = await utilityShareUnpaid(tx, companyId, supplierId);
+    if (roundMoney(left - share) >= 0) continue;
     const supplier = await tx.supplier.findFirst({ where: { id: supplierId, companyId }, select: { name: true } });
     const currency = await companyCurrency(companyId, tx);
-    const unpaid = roundMoney(Math.max(0, utilityPayable));
-    throw new JournalRuleError(
+    const unpaid = roundMoney(Math.max(0, left));
+    throw new UtilitySharePaidOutError(
       `The utility share of this payment has already been paid to the supplier${supplier ? ` ${supplier.name}` : ""}: ` +
-        `${formatMoney(share, currency)} was collected for it, and ${unpaid > 0 ? `only ${formatMoney(unpaid, currency)}` : "none of it"} is still unpaid. ` +
-        "The payment cannot be refunded, reversed or cancelled.",
+        `${formatMoney(share, currency)} was collected for it, and ${unpaid > 0 ? `only ${formatMoney(unpaid, currency)}` : "none of it"} is still unpaid.`,
     );
   }
 }
@@ -754,7 +779,7 @@ export async function getSupplierProfile(
   return {
     supplier,
     /** From the books: its share on unpaid Invoices, all it is owed, and what can be paid out now. */
-    // Clamped at zero for display only: the payout and the refusal of a reversal read the figure as it is.
+    // Clamped at zero for display only: the payout reads the figure as it is.
     ledger: await supplierLedgerBalances(db, companyId, supplierId).then((l) => ({ ...l, utilityPayable: roundMoney(Math.max(0, l.utilityPayable)) })),
     utilities,
     totals: supplierTotals({

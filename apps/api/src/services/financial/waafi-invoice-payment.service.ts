@@ -26,7 +26,7 @@ import {
   refundPaymentInBooks,
 } from "@/services/financial/rent-postings.service";
 import { JournalRuleError, toCents } from "@/services/books/journal-rules";
-import { assertPaymentUtilityShareUnpaid } from "@/services/supplier/supplier-bill.service";
+import { assertPaymentUtilityShareUnpaid, UtilitySharePaidOutError } from "@/services/supplier/supplier-bill.service";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
 import { calendarMonthKey } from "@/services/report/billing-month-attribution";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
@@ -753,6 +753,29 @@ const storedRefundAnswer = (raw: unknown): WaafiPayResponse | null => {
 const withRefundAnswer = (raw: unknown, refund: object) =>
   ({ ...(raw && typeof raw === "object" ? raw : {}), refund }) as unknown as Prisma.InputJsonValue;
 
+/** Why a refund WaafiPay has already returned is not recorded here, and what staff do about it. */
+function returnedNotRecorded(error: unknown): string {
+  const [why, first] =
+    error instanceof UtilitySharePaidOutError
+      ? [error.share, "Cancel the payout to the supplier first, then press Refund again"]
+      : [error instanceof Error ? error.message : String(error), "Press Refund again once the cause is fixed"];
+  return `${why.replace(/\.$/, "")}. ${first}: nothing more is sent to WaafiPay, it is only recorded.`;
+}
+
+/**
+ * WaafiPay's signed message says the money was returned, and it could not be recorded. Its answer is stored and the
+ * refund claimed, as `refundWaafiPayPayment` stores its own, so that pressing Refund records it and sends nothing.
+ */
+async function keepReturnedAnswer(txId: string, answer: WaafiPayResponse): Promise<void> {
+  const now = await prisma.waafiPayTransaction.findUniqueOrThrow({ where: { id: txId }, select: { rawResponse: true } });
+  const stored = storedRefundAnswer(now.rawResponse);
+  if (stored && isPaymentSuccessful(stored)) return;
+  await prisma.waafiPayTransaction.updateMany({
+    where: { id: txId, status: WaafiPayTransactionStatus.COMPLETED },
+    data: { refundClaimedAt: new Date(), rawResponse: withRefundAnswer(purchaseOnly(now.rawResponse), answer) },
+  });
+}
+
 const REFUSED_STATES = ["DECLINED", "REJECTED", "FAILED", "CANCELLED", "CANCELED"];
 
 /** What WaafiPay said about a reversal. Anything that is not a clear yes or a clear no is unknown. */
@@ -1021,11 +1044,18 @@ export async function refundWaafiPayPayment(input: {
   try {
     await assertPaymentUtilityShareUnpaid(prisma as unknown as Prisma.TransactionClient, { companyId: input.companyId, paymentId: payment.id, lock: false });
   } catch (error) {
-    if (error instanceof JournalRuleError) throw new WaafiPayInvoiceError(error.message, "UTILITY_SHARE_PAID_OUT", 400);
+    if (error instanceof UtilitySharePaidOutError) {
+      // The money may be back with the payer already, and only its recording be left.
+      const answer = storedRefundAnswer(waafiTx.rawResponse);
+      const returned = !!answer && isPaymentSuccessful(answer);
+      throw new WaafiPayInvoiceError(returned ? `WaafiPay has returned this payment. ${returnedNotRecorded(error)}` : error.message, "UTILITY_SHARE_PAID_OUT", 400);
+    }
     throw error;
   }
 
   const returnedBefore = await claimRefund(waafiTx);
+  // What WaafiPay's signed message said it returned, where that message is the stored answer.
+  const recordAmount = typeof returnedBefore?.returnedAmount === "number" ? returnedBefore.returnedAmount : refundAmount;
   const waafiResponse = returnedBefore ?? (await sendReversal(waafiTx, transactionId, `Refund ${payment.receiptNumber}`));
 
   let reversed: Awaited<ReturnType<typeof reverseFinancialPaymentForRefund>>;
@@ -1040,7 +1070,7 @@ export async function refundWaafiPayPayment(input: {
     reversed = await reverseFinancialPaymentForRefund({
       companyId: input.companyId,
       paymentId: payment.id,
-      refundAmount,
+      refundAmount: recordAmount,
       reason: "Refund processed via WaafiPay",
       waafiRawResponse: waafiResponse,
     });
@@ -1048,16 +1078,14 @@ export async function refundWaafiPayPayment(input: {
     await recordApprovedNotRecorded(
       waafiTx,
       WAAFI_APPROVED_NOT_RECORDED.REFUND_NOT_RECORDED,
-      `WaafiPay returned ${waafiTx.amount} ${waafiTx.currency}, but the refund could not be recorded: ` +
-        `${error instanceof Error ? error.message : String(error)}. Press Refund again once the cause is fixed: ` +
-        `nothing more is sent to WaafiPay, it is only recorded.`,
+      `WaafiPay returned ${waafiTx.amount} ${waafiTx.currency}, but the refund could not be recorded: ${returnedNotRecorded(error)}`,
     );
     throw error;
   }
 
   return {
     paymentId: reversed.paymentId,
-    amount: refundAmount,
+    amount: recordAmount,
     referenceId: payment.gatewayReference ?? waafiTx.referenceId,
     status: "REFUNDED",
     invoiceBalance: reversed.invoiceBalance,
@@ -1253,7 +1281,7 @@ export async function settleWaafiPayTransaction(input: {
         await recordApprovedNotRecorded(
           tx,
           WAAFI_APPROVED_NOT_RECORDED.REFUND_NOT_RECORDED,
-          `An administrator settled the refund as returned, and it could not be recorded: ${error instanceof Error ? error.message : String(error)}. Press Refund once the cause is fixed: nothing more is sent to WaafiPay.`,
+          `An administrator settled the refund as returned, and it could not be recorded: ${returnedNotRecorded(error)}`,
         );
         throw error;
       }
@@ -2311,30 +2339,29 @@ export async function handleWaafiPayHppWebhook(input: {
         refundAmount != null && refundAmount > 0 ? refundAmount : payment.amount,
       );
 
+      const amountReturned = Math.min(amountToReverse, payment.amount);
+      const answer: WaafiPayResponse = {
+        responseCode: "2001",
+        responseMsg: "Refund approved",
+        params: { referenceId: referenceId ?? waafiTx.referenceId, state: "APPROVED", transactionId },
+      };
       // A refusal here comes after WaafiPay has returned the money (a utility share paid to its Supplier since the refund
       // was asked for): staff are told, as the two other paths that record a returned refund tell them.
       try {
         await reverseFinancialPaymentForRefund({
           companyId,
           paymentId: payment.id,
-          refundAmount: Math.min(amountToReverse, payment.amount),
+          refundAmount: amountReturned,
           reason: "Refund confirmed via WaafiPay webhook",
-          waafiRawResponse: {
-            responseCode: "2001",
-            responseMsg: "Refund approved",
-            params: {
-              referenceId: referenceId ?? waafiTx.referenceId,
-              state: "APPROVED",
-              transactionId,
-            },
-          },
+          waafiRawResponse: answer,
         });
       } catch (error) {
         if (!(error instanceof JournalRuleError)) throw error;
+        await keepReturnedAnswer(waafiTx.id, { ...answer, returnedAmount: amountReturned });
         await recordApprovedNotRecorded(
           waafiTx,
           WAAFI_APPROVED_NOT_RECORDED.REFUND_NOT_RECORDED,
-          `WaafiPay says it returned this payment, and the refund could not be recorded: ${error.message} Put it right by hand.`,
+          `WaafiPay says it returned this payment, and the refund could not be recorded: ${returnedNotRecorded(error)}`,
         );
         throw error;
       }

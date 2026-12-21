@@ -927,6 +927,42 @@ const payout = (app: SaveRouteApp, amount: number) => app.request(ADMIN, "POST",
 const cancelIt = (app: SaveRouteApp, id: string) => app.request(ADMIN, "POST", `/admin/financial/payments/${id}/cancel`, REASON);
 /** What the Supplier's utility share has made payable to it, read as the payout reads it. */
 const payable = async () => (await (await import("@/services/supplier/supplier-bill.service")).supplierLedgerBalances((await db()) as never, C, SUPPLIER)).utilityPayable;
+/** Pays the whole power Invoice by WaafiPay; the new payment's row. */
+const payPowerByWaafi = async (app: SaveRouteApp) => {
+  const before = await app.rows();
+  await ok(app.request(CALI, "POST", `/tenant/invoices/${INVOICE.power}/pay-waafi`, PHONE));
+  const [payment, ...more] = await addedIn(app, before, "financial_payment");
+  expect([more, payment.amount]).toEqual([[], 210.6]);
+  return payment;
+};
+/** A Supplier Bill of the year before the books start, and the Opening Balances confirmed with it in them, without the Supplier's id. */
+const preStartBill = async (app: SaveRouteApp, total: number) => {
+  const id = hexId(0x9305);
+  await app.insert("supplier_bill", { id, company_id: C, supplier_id: SUPPLIER, category_id: CATEGORY, bill_number: "SB-0900", description: "Transformer", bill_date: day("2025-12-15"), total_amount: total, paid_amount: 0, balance: total, status: "UNPAID", updated_at: NOW });
+  const before = await app.rows();
+  await (await import("@/services/books/opening-balances.service")).confirmOpeningBalances(await db(), C, {}, { createdById: ADMIN.id });
+  const opening = (await addedIn(app, before, "journal_line")).filter((l) => l.credit === total);
+  expect(opening.map((l) => l.supplier_id)).toEqual([null]);
+  return id;
+};
+const payBill = (app: SaveRouteApp, id: string, amount: number) => app.request(ADMIN, "POST", `/admin/supplier-accounts/bills/${id}/payments`, { amount, ...FROM_BANK });
+/** The three ways a payment is undone, each after collecting 210.60. */
+const UNDO = {
+  cancelled: async (app: SaveRouteApp) => { const id = await payPower(app, 210.6); return () => cancelIt(app, id); },
+  "deleted by the manager": async (app: SaveRouteApp) => { const id = await payPower(app, 210.6); return () => app.request(MANAGER, "DELETE", `/manager/financial/payments/${id}`, REASON); },
+  "refunded by WaafiPay": async (app: SaveRouteApp) => { const { id } = await payPowerByWaafi(app); return () => app.request(ADMIN, "POST", `/admin/financial/payments/${id}/refund-waafi`, {}); },
+};
+/** Collects 210.60 and undoes it: the reversal is exact, and every figure is back. */
+const collectedAndUndone = async (app: SaveRouteApp, take: (app: SaveRouteApp) => Promise<() => ReturnType<typeof cancelIt>>) => {
+  const start = figures(await app.rows());
+  const undo = await take(app);
+  const before = await app.rows();
+  await ok(undo());
+  const changes = changesOf(before, await app.rows());
+  expect(await booked(app, changes)).toEqual({ PAYMENT: ["Cash & Bank -210.6", "OWED_TO_UTILITY_PROVIDERS 210.6", "RENT_RECEIVABLE 210.6", "UNCOLLECTED_SUPPLIER_UTILITY -210.6"] });
+  expect(changes.account_transaction.added.map((t) => [t.account_id, t.type, t.amount])).toEqual([[CASH.mobile, "DEBIT", 210.6]]);
+  expect(figures(await app.rows())).toEqual(start);
+};
 const sharePaid = (collected: string, unpaid: string) =>
   `The utility share of this payment has already been paid to the supplier Juba Repairs: ${collected} was collected for it, and ${unpaid} is still unpaid. The payment cannot be refunded, reversed or cancelled.`;
 
@@ -994,6 +1030,73 @@ const also = [
       expect(said(await ok(cancelIt(app, first), 400))).toBe(sharePaid("$100.00", "only $50.00"));
       expect(changesOf(left, await app.rows())).toEqual({});
       expect(await payable()).toBe(50);
+    },
+  },
+  ...Object.entries(UNDO).flatMap(([way, take]) => [
+    {
+      title: `the Supplier has a bill from before the books start, and nothing is paid out: the payment is ${way}`,
+      async run(app: SaveRouteApp) {
+        await preStartBill(app, 300);
+        await collectedAndUndone(app, take);
+      },
+    },
+    {
+      title: `the Supplier's bill from before the books start is paid: the payment is ${way}`,
+      async run(app: SaveRouteApp) {
+        await ok(payBill(app, await preStartBill(app, 300), 300), 201);
+        await collectedAndUndone(app, take);
+      },
+    },
+  ]),
+  {
+    title: "the Supplier has a bill from before the books start, and part of the share is paid out: refused, and the message says what is still unpaid",
+    async run(app: SaveRouteApp) {
+      await ok(payBill(app, await preStartBill(app, 100), 100), 201);
+      const id = await payPower(app, 210.6);
+      await ok(payout(app, 110.6), 201);
+      const before = await app.rows();
+      expect(said(await ok(cancelIt(app, id), 400))).toBe(sharePaid("$210.60", "only $100.00"));
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "the share is all paid out, and the Supplier has a paid bill from before the books start: refused, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const id = await payPower(app, 210.6);
+      await ok(payout(app, 210.6), 201);
+      // After the payout, which counts the bill against the share.
+      await ok(payBill(app, await preStartBill(app, 100), 100), 201);
+      const before = await app.rows();
+      expect(said(await ok(cancelIt(app, id), 400))).toBe(sharePaid("$210.60", "none of it"));
+      expect(changesOf(before, await app.rows())).toEqual({});
+    },
+  },
+  {
+    title: "WaafiPay has returned a payment whose share is paid out: staff are told to cancel the payout and press Refund, which records it and asks WaafiPay nothing",
+    async run(app: SaveRouteApp) {
+      const start = figures(await app.rows());
+      const payment = await payPowerByWaafi(app);
+      const beforePayout = await app.rows();
+      await ok(payout(app, 210.6), 201);
+      const [paidOut] = await addedIn(app, beforePayout, "supplier_payment");
+      const [before, asked] = [await app.rows(), app.waafi.asked.length];
+      await ok(app.request(null, "POST", "/webhooks/waafipay/callback", report(String(payment.gateway_reference), "APPROVED", 210.6, "refund"), signed("event-1")), 500);
+      const told = changesOf(before, await app.rows());
+      const action = "Cancel the payout to the supplier first, then press Refund again: nothing more is sent to WaafiPay, it is only recorded.";
+      expect(told.financial_payment).toBeUndefined();
+      expect.soft(told.posting_failure.added).toMatchObject([{ error_name: "REFUND_NOT_RECORDED", error_message: expect.stringContaining(action) }]);
+
+      const refund = () => app.request(ADMIN, "POST", `/admin/financial/payments/${payment.id}/refund-waafi`, {});
+      const refused = await app.rows();
+      expect.soft(said(await ok(refund(), 400))).toContain(action);
+      expect(changesOf(refused, await app.rows())).toEqual({});
+
+      await ok(app.request(ADMIN, "POST", `/admin/supplier-accounts/payments/${paidOut.id}/cancel`, REASON));
+      await ok(refund());
+      expect(app.waafi.asked).toHaveLength(asked);
+      const [row] = changesOf(before, await app.rows()).financial_payment.changed;
+      expect([row.after.id, row.after.status]).toEqual([payment.id, "REFUNDED"]);
+      expect(figures(await app.rows())).toEqual(start);
     },
   },
   {

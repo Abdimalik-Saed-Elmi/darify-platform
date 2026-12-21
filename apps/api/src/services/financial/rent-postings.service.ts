@@ -449,8 +449,7 @@ export type CancellablePayment = RecordedPayment & {
 
 /**
  * Cancel a Payment by a Reversal: it stays listed as Cancelled with the reason
- * (`listed: false` hides it, for an Invoice being deleted before the books
- * started), its money leaves the Cash & Bank Account, its rent share leaves the
+ * (`listed: false` hides it), its money leaves the Cash & Bank Account, its rent share leaves the
  * Owner Ledger, its Journal Entry is reversed and its Invoice is refreshed.
  */
 export async function cancelPaymentInBooks(
