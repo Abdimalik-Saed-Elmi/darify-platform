@@ -155,7 +155,7 @@ typed = subprocess.run(["sudo", "-u", "sukaan", "env", "PLATFORM_ADMIN_EMAIL=b@e
     "/opt/sukaan-source/deploy/run.sh", "dist/prisma/create-platform-admin.js"], stdin=terminal, capture_output=True, text=True)
 assert typed.returncode == 1 and "Do not write the password in a command" in typed.stderr, typed.stderr
 PY
-admin_from_settings() { as env "PLATFORM_ADMIN_EMAIL=$1" "PLATFORM_ADMIN_PASSWORD=$admin_password" /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js </dev/null; }
+admin_from_settings() { as env "PLATFORM_ADMIN_EMAIL=$1" "PLATFORM_ADMIN_PASSWORD=$admin_password" /opt/sukaan-source/deploy/run.sh dist/prisma/create-platform-admin.js "${@:2}" </dev/null; }
 refused "already exists" admin_from_settings b@example.test
 
 say "the first day, over HTTP"
@@ -336,6 +336,69 @@ if sudo systemctl start sukaan-backup; then fail "a copy that cannot be made did
 [ "$(pings)" = 1 ] || fail "a failed night was reported as a good one"
 api_settings BACKUP_COPY_TO=keeper@127.0.0.1
 
+say "the other machine: a taken name is compared, what a cut-off copy left goes, and the folder has a limit"
+there=/home/keeper/sukaan-backups
+night() { run scripts/install/backup.js --nightly "$nightly" </dev/null; } # its exit code is the verdict
+exit_of() { local code=0; "$@" || code=$?; echo "$code"; }
+copies() { sudo find "$there" -maxdepth 1 -type f ! -name '.*' -exec sha256sum {} + | sort -k 2; }
+is_copied() { sudo cmp "$nightly/$1" "$there/$1"; }
+# A night's names, taken over there before that night by something else. The night says so, still copies the rest,
+# and is not reported; the names as they are here are what the next night sends once the others are moved away.
+planted=sukaan-20980101T000000Z
+put $planted.dump "$other_sha" "$other_file" || fail "the name could not be taken"
+as cp "$dump" "$nightly/$planted.dump"
+as cp "${dump%.dump}.json" "$nightly/$planted.json"
+refused "$planted.dump" night
+[ "$(pings)" = 1 ] || fail "a night whose copy is something else was reported as a good one"
+sudo cmp "$other_file" "$there/$planted.dump" || fail "a file on the other machine was written over"
+for name in $(listing); do
+  [ "$name" = $planted.dump ] || is_copied "$name" || fail "$name was not copied because another name was taken"
+done
+sudo rm "$there/$planted.dump"
+night
+[ "$(pings)" = 2 ] || fail "the next night was not reported"
+is_copied $planted.dump || fail "the next night did not copy the backup"
+as rm "$nightly/$planted.dump" "$nightly/$planted.json"
+# What a copy that was cut off left there goes with the next one; every finished backup stays as it is.
+copied="$(copies)"
+sudo -u keeper sh -c "echo half > $there/.arriving.cutoff"
+put sukaan-20980102T000000Z.dump "$other_sha" "$other_file" || fail "the copy's key cannot add a backup"
+sudo test ! -e "$there/.arriving.cutoff" || fail "what a cut-off copy left is still there"
+sudo rm "$there/sukaan-20980102T000000Z.dump"
+[ "$(copies)" = "$copied" ] || fail "a finished backup was changed with what a cut-off copy left"
+# Two at once: the second waits for the first, and does not take its unfinished file for a left one.
+put_slowly() { (sleep 4; cat "$other_file") | as ssh -o BatchMode=yes keeper@127.0.0.1 put "$1" "$other_sha" >/dev/null 2>&1; }
+put_slowly sukaan-20980103T000000Z.dump & slow=$!
+sleep 2
+put sukaan-20980104T000000Z.dump "$other_sha" "$other_file" || fail "a copy that had to wait was not kept"
+wait $slow || fail "a copy was disturbed by the next one"
+sudo rm "$there/sukaan-20980103T000000Z.dump" "$there/sukaan-20980104T000000Z.dump"
+# The limits in the key's line: past either a copy is refused (exit 4), nothing there changes, and the night is not
+# reported although the backup is made. Raised again, the same copy goes.
+limits() { sudo sed -i -E "s/gb=[0-9]+ files=[0-9]+;/gb=$1 files=$2;/" /home/keeper/.ssh/authorized_keys; }
+[ "$(sudo grep -c 'command="gb=50 files=10000;' /home/keeper/.ssh/authorized_keys)" = 1 ] || fail "the key's line does not start with its limits"
+[ "$(copies)" = "$copied" ] || fail "the folder is not as it was before the limits"
+limits 50 "$(wc -l <<<"$copied")"
+[ "$(exit_of put sukaan-20980105T000000Z.dump "$other_sha" "$other_file")" = 4 ] || fail "the limit on the number of files does not hold"
+made="$(listing | grep -c .)"
+if night; then fail "a night whose copy was refused did not fail"; fi
+[ "$(pings)" = 2 ] || fail "a night whose copy was refused was reported as a good one"
+[ "$(listing | grep -c .)" -ge "$made" ] || fail "a night whose copy was refused left fewer backups here"
+limits 1 10000
+sudo -u keeper fallocate -l 1000M "$there/filler"
+head -c 40000000 /dev/urandom > "$work/large"; chmod 644 "$work/large"
+large_sha="$(sha256sum <"$work/large" | cut -c1-64)"
+[ "$(exit_of put sukaan-20980105T000000Z.dump "$large_sha" "$work/large")" = 4 ] || fail "the limit on the size does not hold"
+sudo rm "$there/filler"
+[ "$(copies)" = "$copied" ] || fail "a refused copy changed the folder"
+[ "$(sudo ls -A "$there" | grep -c '^\.')" = 0 ] || fail "a refused copy is left behind"
+put sukaan-20980105T000000Z.dump "$large_sha" "$work/large" || fail "a copy within the limit was refused"
+sudo rm "$there/sukaan-20980105T000000Z.dump"
+limits 50 10000
+night
+[ "$(pings)" = 3 ] || fail "the night after the limit was raised was not reported"
+for name in $(listing); do is_copied "$name" || fail "$name is not on the other machine"; done
+
 say "the restore test, one that must fail, and both with the database at another address"
 run scripts/install/backup.js --test "$dump"
 as cp "$dump" /opt/sukaan/backups/changed.dump
@@ -358,8 +421,26 @@ done
 sudo install -m 640 -o root -g sukaan "$work/ca.crt" /etc/sukaan/not-the-database.crt
 wrong="sslmode=require&sslcert=/etc/sukaan/not-the-database.crt&sslaccept=strict"
 refused "STOPPED" as env "$elsewhere?$wrong" /opt/sukaan-source/deploy/run.sh scripts/install/migrate.js --status
-if as env "PGSSLMODE=verify-full" "PGSSLROOTCERT=/etc/sukaan/not-the-database.crt" "PGPASSWORD=$db_password" \
-  psql -h "$own_address" -U sukaan -d sukaan -tAc 'SELECT 1' >/dev/null 2>&1; then fail "libpq took a certificate the file did not sign"; fi
+# One question to each client, answered by its exit code: pg_dump's (libpq, with the settings the backup gives it) and
+# the API's own (Prisma). 0 is in; 2 and 7 are refused.
+by_libpq='const { libpqEnv, databaseUrl } = require("./scripts/install/postgres");
+  process.exit(require("child_process").spawnSync("psql", ["-XtAc", "SELECT 1"], { env: libpqEnv(databaseUrl()), stdio: "inherit" }).status);'
+by_prisma='const db = require("./scripts/install/postgres").connect(new URL(process.env.DATABASE_URL_POSTGRES));
+  db.$connect().then(() => process.exit(0), () => process.exit(7));'
+asks() { exit_of as env "$2" /opt/sukaan-source/deploy/run.sh -e "$1" | tail -1; } # its last line is the exit code
+[ "$(asks "$by_libpq" "$elsewhere?$checked")" = 0 ] || fail "libpq refused the database's own certificate"
+[ "$(asks "$by_libpq" "$elsewhere?$wrong")" = 2 ] || fail "libpq took a certificate the file did not sign"
+[ "$(asks "$by_prisma" "$elsewhere?$checked")" = 0 ] || fail "the API's client refused the database's own certificate"
+[ "$(asks "$by_prisma" "$elsewhere?$wrong")" = 7 ] || fail "the API's client took a certificate the file did not sign"
+# The right certificate, reached by a name it does not carry. Unchecked, the same name does lead to the database, so
+# only the name in the certificate is refused.
+echo "$own_address other-name.example.test" | sudo tee -a /etc/hosts >/dev/null
+other_name="$(database_at "$db_password" sukaan other-name.example.test)"
+[ "$(asks "$by_prisma" "$other_name?${checked/strict/accept_invalid_certs}")" = 0 ] || fail "the other name does not lead to the database"
+[ "$(asks "$by_prisma" "$other_name?$checked")" = 7 ] || fail "the API's client took a certificate for another name"
+[ "$(asks "$by_libpq" "$other_name?$checked")" = 2 ] || fail "libpq took a certificate for another name"
+# ?host= names the machine that is really reached, whatever stands before it.
+refused "points at another machine" as env "$(database_at "$db_password" sukaan)?host=$own_address" /opt/sukaan-source/deploy/run.sh scripts/install/migrate.js --status
 
 say "what the service's user may not do, tried: first by a throwaway user who may, then by the service's user"
 # deploy/prove-rights.sh prints a line "may: ..." for each right it finds and "checked: N" last. Every check must find
@@ -476,11 +557,17 @@ api -e 'const { connect, databaseUrl } = require("./scripts/install/postgres"); 
   Promise.all([db.company.count(), db.financialPayment.count()]).then((n) => { db.$disconnect(); if (String(n) !== "1,1") throw new Error("rows lost: " + n); })'
 
 say "the only administrator's password is lost: the guide's way back in"
-run scripts/install/way-back-in.js --close "$admin_email"
-[ "$(audit_rows sukaan_before "Closed the login $admin_email, from the server")" = 1 ] || fail "closing the login left no audit record"
-refused "No login has the e-mail" run scripts/install/way-back-in.js --close nobody@example.test
+refused "is the last platform administrator" run scripts/install/way-back-in.js --close "$admin_email"
+[ "$(audit_rows sukaan_before "Closed the login $admin_email, from the server")" = 0 ] || fail "a login that stayed open was recorded as closed"
+web_sign_in
+lost_email="$admin_email"
 admin_email=second.admin@example.test
-admin_from_settings "$admin_email"
+refused "already exists" admin_from_settings "$admin_email"
+admin_from_settings "$admin_email" --another
+run scripts/install/way-back-in.js --close "$lost_email"
+[ "$(audit_rows sukaan_before "Closed the login $lost_email, from the server")" = 1 ] || fail "closing the login left no audit record"
+refused "No login has the e-mail" run scripts/install/way-back-in.js --close nobody@example.test
+refused "is the last platform administrator" run scripts/install/way-back-in.js --close "$admin_email"
 web_sign_in
 
 say "the services' logs hold no secret, and no service stopped by itself"
