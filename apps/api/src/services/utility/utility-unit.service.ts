@@ -18,6 +18,7 @@ import {
   customerRefreshFor,
   selectBillableTenant,
 } from "@/services/utility/utility-customer-rules";
+import { unitServedByProviders } from "@/services/utility/utility-building.service";
 
 export type OccupiedUnitRow = {
   id: string;
@@ -449,34 +450,25 @@ export async function getUnitStatementProfile(
 /**
  * Pending (unpaid) utility bills for a unit across assigned utility companies.
  * Utility unpaid ≡ DRAFT | SENT (not paid). Display OVERDUE when past due date.
+ * null: the Unit is not found, or none of the providers serves its Building.
  */
 export async function getUnitPendingUtilityStatement(
   parentCompanyId: string,
   unitId: string,
   assignedUtilityCompanyIds: string[],
 ) {
+  /*
+   * THE BUILDING IS CHECKED HERE, in the service, and not only by a route: the statement carries the tenant's name,
+   * phone and e-mail, the rent and the Building's address, and every read of it goes through this function - the
+   * pending-bills read, the statement reminder context and the statement send. A Unit in a Building none of the given
+   * providers serves is answered as not found, the same answer as another Company's Unit, so nothing about it is
+   * revealed. No provider serves nothing. A Unit with no Building (ADR-028) is served only by a provider with no
+   * Building restriction.
+   */
+  if (!(await unitServedByProviders(parentCompanyId, unitId, assignedUtilityCompanyIds))) return null;
+
   const unit = await getUnitStatementProfile(parentCompanyId, unitId);
   if (!unit) return null;
-
-  if (!assignedUtilityCompanyIds.length) {
-    return {
-      unit,
-      bills: [] as never[],
-      billsByType: {
-        ELECTRICITY: [] as never[],
-        WATER: [] as never[],
-        WASTE: [] as never[],
-      },
-      totals: {
-        electricity: 0,
-        water: 0,
-        waste: 0,
-        grandTotal: 0,
-        billCount: 0,
-      },
-      generatedAt: new Date().toISOString(),
-    };
-  }
 
   const bills = await prisma.utilityBill.findMany({
     where: {

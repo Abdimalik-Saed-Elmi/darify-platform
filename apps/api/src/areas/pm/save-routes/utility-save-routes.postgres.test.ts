@@ -37,6 +37,8 @@ const ids = (from: number) => Object.fromEntries(KEYS.map((k, i) => [k, hexId(fr
 const UNIT = ids(0x1201);
 const TENANT = ids(0x2201);
 const LEASE = ids(0x4201);
+/** Each Tenant's e-mail: what a statement read must not show for a Unit outside the provider's Buildings. */
+const TENANT_EMAIL = Object.fromEntries(KEYS.map((k) => [k, `tenant.${k}@example.test`])) as Record<Key, string>;
 const companyOf = (k: Key) => (k === "foreign" ? D : C);
 const buildingOf = (k: Key) => ({ h1: HODAN, h2: HODAN, b1: BAKARA, foreign: D_BUILDING })[k];
 const BUILDING_OWNER = hexId(0x3201);
@@ -88,7 +90,7 @@ async function seed(app: SaveRouteApp) {
     await add("pm_rental_profiles", { id, unit_id: id, company_id, status: "OCCUPIED", ...at });
     await add("pm_unit_letting_guards", { id, company_id });
     await add("core_persons", { id: TENANT[key], company_id, kind: "INDIVIDUAL", origin: "RECORDED", name: `Tenant of ${key}`, phone: "+252615550101", ...at });
-    await add("tenant", { id: TENANT[key], company_id, person_id: TENANT[key], display_name: `Tenant of ${key}`, contact_phone: "+252615550101", is_active: true, ...at });
+    await add("tenant", { id: TENANT[key], company_id, person_id: TENANT[key], display_name: `Tenant of ${key}`, contact_phone: "+252615550101", contact_email: TENANT_EMAIL[key], is_active: true, ...at });
     await add("lease", { id: LEASE[key], company_id, unit_id: id, status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2027-10-31"), rent_amount: 300, billing_period_months: 1, currency: "USD", ...at });
     await add("lease_tenant", { id: LEASE[key], company_id, lease_id: LEASE[key], tenant_id: TENANT[key], role: "PRIMARY", ...at });
   }
@@ -692,7 +694,39 @@ const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Pr
   return changesOf(before, await app.rows());
 };
 
+/** Every table stays as it was. */
+const nothingChanged = (changes: Changes) =>
+  expect(Object.entries(changes).filter(([, t]) => t.added.length + t.removed.length + t.changed.length > 0).map(([table]) => table)).toEqual([]);
+
 const also = [
+  {
+    title: "a reading for days before the Unit was in Property Management: 409, with its code, and nothing changes",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const refused = await ok(app.request(ADMIN, "POST", "/admin/financial/utility-charges", { ...READING, periodStart: "2025-11-01", periodEnd: "2025-11-30" }), 409);
+        expect(refused.body).toEqual({ success: false, error: OUTSIDE_PM_SAYS, code: "UNIT_NOT_IN_PROPERTY_MANAGEMENT" });
+      });
+      nothingChanged(changes);
+    },
+  },
+  ...(["pending-bills", "statement-reminder-context"] as const).map((read) => ({
+    title: `GET /utility/units/:unitId/${read}: 404 for a Unit of a Building the provider does not serve, 200 for one it serves`,
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        // b1 is in BAKARA, which the water company does not serve, though it has a bill of its own there.
+        const refused = await ok(app.request(UTIL, "GET", `/utility/units/${UNIT.b1}/${read}`), 404);
+        expect(refused.body).toEqual({ success: false, error: "Unit not found" });
+        for (const shown of [TENANT_EMAIL.b1, "Tenant of b1", "615550101", "Bakara Plaza"]) expect(refused.text).not.toContain(shown);
+        // Another Company's Unit gets the same answer.
+        const foreign = await ok(app.request(UTIL, "GET", `/utility/units/${UNIT.foreign}/${read}`), 404);
+        expect(foreign.body).toEqual({ success: false, error: "Unit not found" });
+        // h1 is in HODAN, which it serves: the same read shows the Tenant's e-mail.
+        const served = await ok(app.request(UTIL, "GET", `/utility/units/${UNIT.h1}/${read}`), 200);
+        expect(served.text).toContain(TENANT_EMAIL.h1);
+      });
+      nothingChanged(changes);
+    },
+  })),
   {
     title: "a reading for a month whose rent Invoice is unpaid lands on that Invoice, and its books are posted again",
     async run(app: SaveRouteApp) {
@@ -702,6 +736,7 @@ const also = [
       expect(changes.invoice.added).toEqual([]);
       // Posted again: the Invoice's entry of 309 is reversed and one of 349 takes its place. The 40 of electricity is 25
       // owed to the power supplier (100 kWh at 0.25) and 15 the Company's own, beside the 9 of water.
+      expect(changes.journal_entry.changed).toHaveLength(1);
       const [old] = changes.journal_entry.changed;
       expect(old.after).toMatchObject({ source_type: "INVOICE", source_id: INVOICE.h1Dec, total_amount: 309, reversed_at: expect.anything() });
       expect(old.before).toMatchObject({ reversed_at: null, reversed_by_id: null });

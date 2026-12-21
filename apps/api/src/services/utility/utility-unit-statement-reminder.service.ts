@@ -25,7 +25,6 @@ import {
   resolveUtilityTenantPhone,
   UtilityDeliveryRefused,
 } from "@/services/utility/utility-bill-reminder.service";
-import { unitServedByProviders } from "@/services/utility/utility-building.service";
 import {
   sendEmailLogged,
   sendWhatsAppLogged,
@@ -119,14 +118,7 @@ export async function getUnitStatementReminderContext(
   unitId: string,
   assignedUtilityCompanyIds: string[],
 ): Promise<UnitStatementReminderContext | null> {
-  /*
-   * THE BUILDING IS CHECKED HERE, in the service, and not only by a route: the statement carries the tenant's phone and
-   * e-mail, and this function is what both the reminder context and the send read. A Unit in a Building none of the
-   * login's providers serves is answered as not found, the same answer as another Company's Unit, so nothing about it
-   * is revealed. A Unit with no Building (ADR-028) is served only by a provider with no Building restriction.
-   */
-  if (!(await unitServedByProviders(parentCompanyId, unitId, assignedUtilityCompanyIds))) return null;
-
+  // null also for a Unit in a Building none of the providers serves: getUnitPendingUtilityStatement checks it.
   const statement = await getUnitPendingUtilityStatement(
     parentCompanyId,
     unitId,

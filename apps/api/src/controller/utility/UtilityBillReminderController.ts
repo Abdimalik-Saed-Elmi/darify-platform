@@ -11,6 +11,15 @@ import {
   UtilityDeliveryRefused,
 } from "@/services/utility/utility-bill-reminder.service";
 
+/**
+ * A bill of one of the login's providers, or null.
+ *
+ * The Building check applies to the Unit-keyed routes (pending-bills, statement-reminder-context,
+ * send-pending-statement), in getUnitPendingUtilityStatement. It does not apply here: the routes keyed by the
+ * provider's own bill - send-context, reminder-context and send-reminder here, and the bill send in
+ * UtilityBillController, which scopes the bill the same way - concern that provider's own customer, so the bill is
+ * reachable whichever Building its Unit is in.
+ */
 async function findAssignedBillScope(
   assignedIds: string[],
   billId: string,
