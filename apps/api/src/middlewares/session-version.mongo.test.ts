@@ -11,11 +11,8 @@ import { sharedPrismaClientOptions } from "@/lib/prisma-client-options";
  *   TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27185/?replicaSet=rs0&directConnection=true npx vitest run src/middlewares/session-version.mongo.test.ts
  * It uses its own database (p3_session_version_test), dropped before each case and at the end.
  */
-const SECRET = vi.hoisted(() => {
-  const s = "session-version-test-secret-0123456789";
-  process.env.JWT_SECRET_KEY = s;
-  return s;
-});
+const SECRET = vi.hoisted(() => "session-version-test-secret-0123456789");
+vi.mock("@/lib/config", async (importOriginal) => ({ ...(await importOriginal<object>()), JWT_Secret: SECRET }));
 const URL = process.env.TIER2_INDEX_TEST_URL;
 const DB = "p3_session_version_test";
 const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL);
