@@ -55,6 +55,8 @@ async function setup(options: { started?: boolean } = {}) {
   db.seed("expenseCategory", { id: "repairs", companyId: C, name: "Repairs" });
   // u1 belongs to Owner o1 (10% Service Fee); u2 is the Company's own.
   db.seed("ownership", { companyId: C, unitId: "u1", ownerId: "o1", isDeleted: false, isActive: true, startDate: day("2025-01-01") });
+  // Owner o1's login row: a payout claims it inside its transaction.
+  db.seed("user", { id: "o1", companyId: C, name: "Faadumo", role: "PROPERTY_OWNER", updatedAt: day("2025-01-01") });
   // Phase 0 step 8: the fee comes from the Unit's open Management Mandate.
   db.seed("managementMandate", { id: "m1", companyId: C, unitId: "u1", ownershipId: null, startDate: day("2025-01-01"), endDate: null, isActive: true, isDeleted: false, origin: "RECORDED", feesAreAssumed: false, periodApportionment: "WHOLE_PERIOD" });
   db.seed("unitFeeSettings", { companyId: C, unitId: "u1", mandateId: "m1", serviceFeeType: "PERCENTAGE", serviceFeeValue: 10, additionalFees: [], isDeleted: false });
