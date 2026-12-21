@@ -68,6 +68,9 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     // P2-12 (#110): inventory-item.service.ts activeInventoryItem; measured CLEAN
     // (P2-12-business-doors/measure/run/isset-salesinventoryitem-effective-to.json).
     ["SalesInventoryItem", "effectiveTo"],
+    // The invoicing runs; measured CLEAN (P3-invoice-runs/isset-lease-end-date-invoice-lease-id.json).
+    ["Lease", "endDate"],
+    ["Invoice", "leaseId"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
@@ -197,6 +200,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
         // The discount a lease has given: read from its rent Invoices, the utility-only ones left out.
         'services/financial/lease-discount-history.ts notTrue("isUtilityOnly", "Invoice")',
+        // and the rent Invoices of its primary tenant and Unit that name no Lease, as the invoicing runs count them.
+        'services/financial/lease-discount-history.ts nullOrUnset("leaseId", "Invoice")',
         'services/financial/waafi-invoice-payment.service.ts nullOrUnsetArms("refundClaimedAt", "WaafiPayTransaction")',
         'services/rent-schedule.service.ts notTrue("isUtilityOnly", "Invoice")',
         'services/report/building-performance.service.ts notCancelled("Expense")',
@@ -228,6 +233,11 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         // P2-13 (#163): the costs read moved from controller/admin/maintenance/MaintenanceCostController.ts with
         // its PR #16 ruling - a cancelled Expense is not a cost. Same call, same count.
         'areas/pm/maintenance/infrastructure/prisma-maintenance.ts notCancelled("Expense")',
+        // The invoicing runs and the occupancy trend: a Lease with no end date, and an Invoice that names no Lease.
+        "services/financial/auto-invoice.service.ts nullOrUnset('endDate', 'Lease')",
+        'services/financial/bulk-invoice-generate.service.ts nullOrUnset("endDate", "Lease")',
+        'services/financial/invoice.service.ts nullOrUnset("leaseId", "Invoice")',
+        'services/report/occupancy.service.ts nullOrUnset("endDate", "Lease")',
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
@@ -235,8 +245,10 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +1 activeInventoryItem (P2-12, #110).
     // -1: the waiting Utility Charges are one filter (waitingCharge), read in the transaction that bills them.
     // +1 the claim of a WaafiPay refund (migration 0008).
+    // +4: an open-ended Lease in both invoicing runs and the occupancy trend, and an Invoice that names no Lease.
     // +1: the discount a lease has given (lease-discount-history).
-    expect(found.length).toBe(43);
+    // +1: that history also reads the lease's primary tenant and Unit's Invoices that name no Lease.
+    expect(found.length).toBe(48);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {

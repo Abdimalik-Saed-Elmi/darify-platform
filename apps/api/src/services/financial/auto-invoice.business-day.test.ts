@@ -50,7 +50,7 @@ vi.mock("@/services/financial/account-ledger.service", () => ({
   generateInvoiceNumber: async () => "INV-TEST",
   computeInvoiceStatus: () => "PENDING",
 }));
-vi.mock("@/services/financial/invoice.service", () => ({ findExistingInvoiceForPeriod: async () => null, isRentPeriodTaken: () => false }));
+vi.mock("@/services/financial/invoice.service", () => ({ findExistingInvoiceForPeriod: async () => null, INVOICE_RUN_ATTEMPTS: 10, isRentPeriodTaken: () => false }));
 
 import { autoGenerateInvoicesForCompany } from "./auto-invoice.service";
 
