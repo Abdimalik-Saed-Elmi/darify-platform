@@ -4,8 +4,9 @@
  *
  *  - PERCENTAGE comes off each period's rent, each period rounded to the cent on its own.
  *  - FIXED is one amount for the whole lease. What is not yet given is spread over the periods of the term not yet
- *    invoiced; the last of them takes the rounding. After the term there is none. What an Invoice already carries is
- *    given, so a discount added, changed or stretched halfway still adds up to the amount on the lease form.
+ *    invoiced; the last of them takes the rounding. After the term there is none. What the lease's Invoices already
+ *    gave under a fixed discount (`discountGivenOn`) counts, so a discount added, changed or stretched halfway still
+ *    adds up to the amount on the lease form.
  *  - The rent never goes below 0 or above the full rent. The Security Deposit and utilities are not rent.
  *
  * A lease without a discount gives `resolveLeasePeriodRent`, untouched.
@@ -55,16 +56,34 @@ export function leaseTermMonths(lease: LeaseTerm): number | null {
 }
 
 /**
- * The lease's rent Invoices, as a fixed discount needs them: the rent periods each covers, and the lease discount on it
- * (`discountOnInvoice` of its notes; a rent typed by hand without that line carries none).
+ * The lease's rent Invoices, as a fixed discount needs them: the rent periods each covers, and the fixed discount they
+ * gave (`discountGivenOn`).
  */
 export type DiscountHistory = ReadonlyArray<{ periods: ReadonlyArray<{ periodStart: Date; periodEnd: Date }>; discount: number }>;
 
-/** The lease discount an Invoice carries: the amount of the line `withRentDiscountNote` wrote, or 0. */
-export function discountOnInvoice(notes: string | null | undefined): number {
-  let cents = 0;
-  for (const m of (notes ?? "").matchAll(/lease discount(?: \([^)]*\))? (\d+(?:\.\d+)?), rent charged/g)) cents += toCents(Number(m[1]));
-  return cents / 100;
+/**
+ * What a rent line was billed under, written on it by the system: the period's full rent before any discount, and the
+ * lease discount of the time. An Invoice's notes are for people; money reads these.
+ */
+export type BilledUnder = { fullRent?: number | null; discountType?: string | null; discountAmount?: number | null };
+
+/** `BilledUnder` for a line whose full rent is `fullRent`, on `lease` as it is now. */
+export function billedUnder(lease: Pick<RentedLease, "discountType" | "discountAmount">, fullRent: number): Required<BilledUnder> {
+  const discounted = (lease.discountType === "FIXED" || lease.discountType === "PERCENTAGE") && (lease.discountAmount ?? 0) > 0;
+  return {
+    fullRent: toCents(fullRent) / 100,
+    discountType: discounted ? lease.discountType! : "NONE",
+    discountAmount: discounted ? lease.discountAmount! : 0,
+  };
+}
+
+/**
+ * The fixed discount a rent line gave: its full rent less the rent it charges now, never below 0. Only a line billed
+ * under a fixed discount gives any; a line written without its full rent gives none.
+ */
+export function discountGivenOn(line: { amount: number } & BilledUnder): number {
+  if (line.discountType !== "FIXED" || line.fullRent == null || !Number.isFinite(line.fullRent)) return 0;
+  return Math.max(0, toCents(line.fullRent) - toCents(line.amount)) / 100;
 }
 
 /** A lease's term cut into slots: months, or weeks for a weekly lease; each slot's full rent in cents. */

@@ -5,12 +5,13 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { notTrue } from "@/utils/mongo-filters";
-import { invoiceRentPeriods } from "@/services/financial/rent-periods";
+import { invoiceRentPeriods, serializeRentPeriods, type RentPeriod, type StoredRentPeriod } from "@/services/financial/rent-periods";
 import { invoicePendingUtilityCharges } from "@/services/utility/utility-charge.service";
 import type { UtilitiesPeriodMode } from "@/services/utility/utility-charge-rules";
 import { resolveLeasePeriodRent } from "@/utils/lease-period";
 import {
-  discountOnInvoice,
+  billedUnder,
+  discountGivenOn,
   leaseRentForPeriod,
   withRentDiscountNote,
   type DiscountHistory,
@@ -26,9 +27,32 @@ export async function leaseDiscountHistory(
   if (lease.discountType !== "FIXED" || !((lease.discountAmount ?? 0) > 0)) return [];
   const invoices = await db.invoice.findMany({
     where: { leaseId: lease.id, isDeleted: false, status: { not: "CANCELLED" }, AND: [notTrue("isUtilityOnly", "Invoice")] },
-    select: { id: true, invoiceNumber: true, periodStartDate: true, periodEndDate: true, rentAmount: true, rentPeriods: true, notes: true },
+    select: { id: true, invoiceNumber: true, periodStartDate: true, periodEndDate: true, rentAmount: true, rentPeriods: true },
   });
-  return invoices.map((inv) => ({ periods: invoiceRentPeriods(inv), discount: discountOnInvoice(inv.notes) }));
+  return invoices.map((inv) => {
+    const periods = invoiceRentPeriods(inv);
+    return { periods, discount: periods.reduce((cents, p) => cents + Math.round(discountGivenOn(p) * 100), 0) / 100 };
+  });
+}
+
+/**
+ * The rent lines of a new Invoice as stored, each with what it is billed under: the period's full rent and the lease
+ * discount now. A line of back rent bills what is left of its period, so its full rent is that plus its discount.
+ */
+export async function billedRentPeriods(
+  lease: RentedLease & { id: string },
+  lines: ReadonlyArray<RentPeriod>,
+  db: Pick<Prisma.TransactionClient, "invoice"> = prisma,
+  billingMonths?: number,
+): Promise<StoredRentPeriod[]> {
+  const history = await leaseDiscountHistory(lease, db);
+  return serializeRentPeriods(
+    lines.map((line) => {
+      const priced = leaseRentForPeriod(lease, line.periodStart, billingMonths, history);
+      const fullRent = line.kind === "BACK_RENT" ? line.amount + priced.discount : priced.fullRent;
+      return { ...line, ...billedUnder(lease, fullRent) };
+    }),
+  );
 }
 
 /** `leaseRentForPeriod` with the lease's own history: the rent to charge for a period not yet invoiced. */

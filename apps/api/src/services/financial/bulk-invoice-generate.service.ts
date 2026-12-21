@@ -35,7 +35,6 @@ import {
   findCoveringInvoice,
   mergeRentPeriods,
   rentPeriodsClash,
-  serializeRentPeriods,
   type RentPeriod,
 } from "@/services/financial/rent-periods";
 import {
@@ -55,7 +54,8 @@ import {
   resolveBillingPeriodMonths,
 } from "@/utils/lease-period";
 import type { RentedLease } from "@/utils/lease-rent";
-import { leaseRentNow, rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
+import { billedRentPeriods, leaseRentNow, rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
+import { scheduleFollowsInvoice } from "@/services/rent-schedule.service";
 
 export type ArrearsPeriod = {
   periodStart: string;
@@ -633,6 +633,7 @@ async function createLeaseInvoice(input: {
         rentPeriods.push(p);
       }
       const rent = mergeRentPeriods(rentPeriods);
+      if (rent) await scheduleFollowsInvoice(tx, input.lease.id, rent.periods);
 
       const includeDeposit =
         input.includeSecurityDeposit &&
@@ -671,7 +672,7 @@ async function createLeaseInvoice(input: {
           invoiceNumber,
           totalAmount: totals.totalAmount,
           rentAmount: amounts.rentAmount,
-          ...(rent ? { rentPeriods: serializeRentPeriods(rent.periods) } : {}),
+          ...(rent ? { rentPeriods: await billedRentPeriods(input.lease, rent.periods, tx) } : {}),
           securityDepositAmount: amounts.includesSecurityDeposit
             ? amounts.securityDepositAmount
             : null,

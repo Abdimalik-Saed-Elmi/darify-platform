@@ -640,7 +640,7 @@ export const DECLARATION: Declaration = {
   noIdsInside: {
     "UnitFeeSettings.additionalFees": "fee name, type and value",
     "ManagementMandate.closedFeeTerms": "fee types and values",
-    "Invoice.rentPeriods": "dates, amounts and a kind",
+    "Invoice.rentPeriods": "dates, amounts, a kind and the full rent and discount billed under",
     "InvoiceReminder.channels": "channel names",
     "InvoiceReminder.channelResults": "channel, success and error text",
     "Building.amenities": "amenity names",

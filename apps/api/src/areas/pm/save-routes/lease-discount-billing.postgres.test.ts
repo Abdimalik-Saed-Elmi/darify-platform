@@ -143,18 +143,20 @@ async function twoRunsAtOnce(app: SaveRouteApp) {
 }
 
 /**
- * Two edits of one lease at once, one taking its discount off and one saving the form as it was: both wait to write the
- * lease, and the schedules match whichever was saved last.
+ * The automatic run invoicing December at 450 while the lease form is saved without its discount, both held at the
+ * schedules. December's schedule ends at the rent its Invoice charges; the months not invoiced at the full rent.
  */
-async function twoEditsAtOnce(app: SaveRouteApp) {
-  const edit = (body: Record<string, unknown>) => () => app.request(ADMIN, "PUT", `/admin/leases/${PERCENT10}`, body);
-  const race = await app.atOnce("lease", [edit({ discountType: "NONE" }), edit({ discountType: "PERCENTAGE", discountAmount: 10, rentAmount: 500 })]);
-  expect(race.waited, "both were waiting to write the lease").toBe(2);
-  expect(race.answers.map((a) => a.status)).toEqual([200, 200]);
+async function invoicedWhileTheFormIsSaved(app: SaveRouteApp) {
+  const race = await app.atOnce("rent_schedule", [
+    () => app.request(ADMIN, "POST", "/admin/financial/invoices/auto-generate", {}),
+    () => app.request(ADMIN, "PUT", `/admin/leases/${PERCENT10}`, { discountType: "NONE" }),
+  ]);
+  expect(race.answers.map((a) => a.status)).toEqual([201, 200]);
   const after = await app.rows();
-  const [lease] = after.lease.filter((l) => l.id === PERCENT10);
-  const rent = lease.discount_type === "PERCENTAGE" ? 450 : 500;
-  expect(amounts(after.rent_schedule.filter((s) => s.lease_id === PERCENT10)), `the lease ended ${lease.discount_type}`).toEqual([rent, rent, rent]);
+  const [december] = after.invoice.filter((i) => i.lease_id === PERCENT10);
+  expect(december.rent_amount).toBe(450);
+  expect(amounts(after.rent_schedule.filter((s) => s.lease_id === PERCENT10)), "December follows its Invoice").toEqual([450, 500, 500]);
+  expect(race.waited, "both were waiting to write the schedules").toBe(2);
 }
 
 /** What the invoice form is given: the rent of the period it asks about. */
@@ -181,7 +183,7 @@ proveSaveRoutes({
     { title: "the automatic run and the bulk run charge the discounted rent, and a later change of discount leaves their Invoices alone", run: runs },
     { title: "two automatic runs at once bill the month once, at the discounted rent", run: twoRunsAtOnce },
     { title: "the invoice form is given the discounted rent of the period it asks about", run: formIsGivenTheDiscountedRent },
-    { title: "two edits of a lease at once leave its schedules matching the one saved last", run: twoEditsAtOnce },
+    { title: "a month invoiced while the lease form is saved without its discount: its schedule follows its Invoice", run: invoicedWhileTheFormIsSaved },
   ],
   named: {},
 });

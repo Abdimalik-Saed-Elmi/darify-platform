@@ -19,7 +19,7 @@ import {
   nextLeaseAnchoredPeriodStart,
   resolveBillingPeriodMonths,
 } from "@/utils/lease-period";
-import { discountOnInvoice, leaseRentForPeriod, type DiscountHistory } from "@/utils/lease-rent";
+import { leaseRentForPeriod, type DiscountHistory } from "@/utils/lease-rent";
 import { leaseDiscountHistory } from "@/services/financial/lease-discount-history";
 import { getOrCreateCompanySettings } from "@/utils/company-settings";
 import { billingMonthBounds } from "@/services/financial/billing-period-match";
@@ -285,7 +285,8 @@ export async function recomputeScheduleStatus(
   const charged = covering?.period.amount ?? 0;
   if (invoice && charged > 0 && charged !== expectedAmount) {
     const lease = await db.lease.findFirst({ where: { id: schedule.leaseId }, select: { discountAmount: true } });
-    if ((lease?.discountAmount ?? 0) > 0 || discountOnInvoice(invoice.notes) > 0) expectedAmount = charged;
+    const billedUnderDiscount = !!covering?.period.discountType && covering.period.discountType !== "NONE";
+    if ((lease?.discountAmount ?? 0) > 0 || billedUnderDiscount) expectedAmount = charged;
   }
   const paidAmount = Math.min(rentPaid, expectedAmount);
   const status = computeInitialScheduleStatus(
@@ -444,6 +445,32 @@ export async function regenerateSchedulesForLease(
  * whole discount made 0 and PAID is owed again when the discount goes). A period on an Invoice is never rewritten
  * here: it follows its Invoice. Status-grouped updateMany keeps the transaction short.
  */
+/**
+ * The schedules of the rent lines an Invoice is about to bill, written in the Invoice's own transaction: each one of
+ * the current period takes the rent charged (its status from what is paid). A schedule of back rent is only written,
+ * not changed. Writing them makes a lease edit syncing the same schedules wait for this Invoice, or this wait for it.
+ */
+export async function scheduleFollowsInvoice(
+  db: DbClient,
+  leaseId: string,
+  lines: ReadonlyArray<{ periodStart: Date; periodEnd: Date; amount: number; kind: string }>,
+): Promise<void> {
+  for (const line of lines) {
+    const where = { leaseId, isDeleted: false, periodStartDate: { gte: addDays(line.periodStart, -1), lte: line.periodEnd } };
+    if (line.kind !== "CURRENT") {
+      await db.rentSchedule.updateMany({ where, data: { updatedAt: new Date() } });
+      continue;
+    }
+    for (const s of await db.rentSchedule.findMany({ where, select: { id: true, dueDate: true, paidAmount: true } })) {
+      const expectedAmount = line.amount;
+      await db.rentSchedule.update({
+        where: { id: s.id },
+        data: { expectedAmount, status: computeInitialScheduleStatus(s.dueDate, Math.min(s.paidAmount, expectedAmount), expectedAmount) },
+      });
+    }
+  }
+}
+
 export async function syncUnpaidScheduleAmountsFromLease(
   leaseId: string,
   companyId: string,
@@ -465,12 +492,16 @@ export async function syncUnpaidScheduleAmountsFromLease(
   });
   if (!lease) return 0;
 
+  // The lease's schedules are written first, before its Invoices are read: a run invoicing one of them at the same
+  // time writes that schedule too (`scheduleFollowsInvoice`), so one of the two waits for the other, and an Invoice
+  // made meanwhile is seen here or puts its schedule right itself.
+  const touched = await db.rentSchedule.updateMany({ where: { leaseId, companyId, isDeleted: false }, data: { updatedAt: new Date() } });
+  if (touched.count === 0) return 0;
+
   const schedules = await db.rentSchedule.findMany({
     where: { leaseId, companyId, isDeleted: false },
     select: { id: true, periodStartDate: true, expectedAmount: true, paidAmount: true, dueDate: true, status: true },
   });
-
-  if (schedules.length === 0) return 0;
 
   const invoices = await loadRentCoverageInvoices({ companyId, leaseId, db });
   const timeZone = await companyTimeZone(db, companyId);

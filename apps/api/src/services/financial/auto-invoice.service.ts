@@ -15,7 +15,8 @@ import {
   billingPeriodContaining,
   resolveBillingPeriodMonths,
 } from '@/utils/lease-period';
-import { invoiceUtilitiesOfRentFreePeriod, leaseRentNow, rentDiscountNoteNow } from '@/services/financial/lease-discount-history';
+import { billedRentPeriods, invoiceUtilitiesOfRentFreePeriod, leaseRentNow, rentDiscountNoteNow } from '@/services/financial/lease-discount-history';
+import { scheduleFollowsInvoice } from '@/services/rent-schedule.service';
 import { getOrCreateCompanySettings } from '@/utils/company-settings';
 import { invoiceDueDate } from '@/services/financial/invoice-dates';
 import {
@@ -102,7 +103,8 @@ export async function autoGenerateInvoicesForCompany(
 
     const periodRent = (await leaseRentNow(lease, bounds.periodStart)).rent;
     if (!(periodRent > 0)) {
-      await invoiceUtilitiesOfRentFreePeriod(companyId, lease, bounds, utilitiesPeriod);
+      const utilities = await invoiceUtilitiesOfRentFreePeriod(companyId, lease, bounds, utilitiesPeriod);
+      if (utilities) created.push(utilities.invoiceNumber);
       continue;
     }
 
@@ -113,6 +115,7 @@ export async function autoGenerateInvoicesForCompany(
       leaseStart: lease.startDate,
     });
     const status = computeInvoiceStatus(periodRent, 0, dueDate);
+    const rentLine = { periodStart: bounds.periodStart, periodEnd: bounds.periodEnd, dueDate, amount: periodRent, kind: 'CURRENT' as const };
 
     // The period check, the number and the Invoice are one money transaction: a concurrent run, or an Invoice
     // raised by hand for the same days, makes this one re-run and find the period taken. Only this lease is skipped.
@@ -127,6 +130,7 @@ export async function autoGenerateInvoicesForCompany(
         db: tx,
       });
       if (existing) return null;
+      await scheduleFollowsInvoice(tx, lease.id, [rentLine]);
       const invoiceNumber = await generateInvoiceNumber(companyId, tx);
       return tx.invoice.create({
         data: {
@@ -147,6 +151,7 @@ export async function autoGenerateInvoicesForCompany(
           dueDate,
           periodStartDate: bounds.periodStart,
           periodEndDate: bounds.periodEnd,
+          rentPeriods: await billedRentPeriods(lease, [rentLine], tx),
           notes: await rentDiscountNoteNow('Auto-generated from lease rent', lease, [{ periodStart: bounds.periodStart, amount: periodRent }], tx),
         },
       });

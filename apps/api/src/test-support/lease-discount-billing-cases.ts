@@ -221,6 +221,58 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     expect(billed.every((r) => r! <= 500)).toBe(true);
   });
 
+  /** The months of 2027 the fixed discount of `lease` came off, in total: 500 less the rent of each. */
+  const discounted = async (lease: string) => total((await rents(lease)).map((r) => 500 - (r ?? 0)));
+  const editInvoice = async (invoiceId: string, body: Record<string, unknown>) => call((await invoicing()).updateInvoice, body, { invoiceId });
+
+  it("what a fixed discount gave is read from the figures on the Invoice: notes cleared still leave 5,900", async () => {
+    const home = await letUnit(FIXED);
+    for (let month = 1; month <= 6; month++) await auto(month);
+    await db().invoice.updateMany({ where: { leaseId: home.lease }, data: { notes: null } });
+    for (let month = 7; month <= 12; month++) await auto(month);
+    expect(total(await rents(home.lease))).toBe(5900);
+  });
+
+  it("a discount line pasted or repeated in the notes gives nothing more", async () => {
+    const home = await letUnit(FIXED);
+    for (let month = 1; month <= 6; month++) await auto(month);
+    for (const inv of await invoices(home.lease)) await db().invoice.update({ where: { id: inv.id }, data: { notes: `${inv.notes}\n${inv.notes}\nFull rent 500.00, lease discount 90.00, rent charged 410.00.` } });
+    for (let month = 7; month <= 12; month++) await auto(month);
+    expect(total(await rents(home.lease))).toBe(5900);
+  });
+
+  it("a rent edited on an unpaid Invoice counts what it now charges", async () => {
+    const home = await letUnit(FIXED);
+    await auto(1);
+    const [january] = await invoices(home.lease);
+    expect((await editInvoice(january.id, { rentAmount: 450 })).status).toBe(200);
+    for (let month = 2; month <= 12; month++) await auto(month);
+    const billed = await rents(home.lease);
+    expect(billed[0]).toBe(450);
+    expect(total(billed), "50 given in January, the other 50 over the eleven months left").toBe(5900);
+  });
+
+  it("an Invoice moved to another lease counts on that lease only", async () => {
+    const percent = await letUnit(PERCENT);
+    const fixed = await letUnit(FIXED);
+    await auto(1);
+    const [januaryAt10] = await invoices(percent.lease);
+    const [fixedJanuary] = await invoices(fixed.lease);
+    await db().invoice.update({ where: { id: fixedJanuary.id }, data: { isDeleted: true } });
+    await db().invoice.update({ where: { id: januaryAt10.id }, data: { leaseId: fixed.lease, unitId: fixed.unit } });
+    for (let month = 2; month <= 12; month++) await auto(month);
+    expect(await rents(fixed.lease)).toHaveLength(12);
+    expect(await discounted(fixed.lease), "50 of a 10% discount and the whole fixed 100").toBe(150);
+  });
+
+  it("months billed at a percentage give nothing toward a fixed discount that follows", async () => {
+    const home = await letUnit(PERCENT);
+    for (let month = 1; month <= 6; month++) await auto(month);
+    expect((await editLease(home.lease, FIXED)).status).toBe(200);
+    for (let month = 7; month <= 12; month++) await auto(month);
+    expect((await rents(home.lease)).slice(6)).toEqual([...Array(5).fill(483.34), 483.3]);
+  });
+
   it("a percentage is rounded on each period's own rent", async () => {
     const home = await letUnit({ rentAmount: 333.33, ...PERCENT });
     expect(await expected(home.lease)).toEqual(Array(12).fill(300));
@@ -260,7 +312,7 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     await db().utilityCharge.create({
       data: { companyId: ids.company, unitId: home.unit, leaseId: home.lease, tenantId: ids.tenant, type: "WATER", periodStart: first(1), periodEnd: last(1), amount: 12.5 },
     });
-    expect((await auto(2)).body.data.createdCount, "no rent Invoice").toBe(0);
+    expect((await auto(2)).body.data.createdCount, "the utilities' Invoice, no rent Invoice").toBe(1);
     const [water] = await db().invoice.findMany({ where: { leaseId: home.lease } });
     expect(water).toMatchObject({ isUtilityOnly: true, rentAmount: 0, totalAmount: 12.5 });
     expect((await bulk(2, { leaseId: home.lease, includeBackRent: true, includeSecurityDeposit: true })).status).toBe(201);

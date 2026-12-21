@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { leaseTermRent, rentAfterDiscount } from "../../../web/lib/lease-discount";
 import { periodRentAmount, resolveLeasePeriodRent } from "./lease-period";
-import { discountOnInvoice, leaseRentForPeriod, leaseTermMonths, withRentDiscountNote, type DiscountHistory, type RentedLease } from "./lease-rent";
+import { billedUnder, discountGivenOn, leaseRentForPeriod, leaseTermMonths, withRentDiscountNote, type DiscountHistory, type RentedLease } from "./lease-rent";
 
 const day = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const month = (n: number, dayOfMonth = 1) => new Date(Date.UTC(2027, n, dayOfMonth));
@@ -65,10 +65,16 @@ describe("the rent of a lease after its discount", () => {
     expect(Math.min(...rest)).toBeGreaterThanOrEqual(499.98);
   });
 
-  it("reads the lease discount an Invoice carries from its notes", () => {
-    expect(discountOnInvoice("Counter\nFull rent 1500.00, lease discount 24.99, rent charged 1475.01.")).toBe(24.99);
-    expect(discountOnInvoice("Full rent 500.00, lease discount (10%) 50.00, rent charged 450.00.")).toBe(50);
-    for (const none of [null, undefined, "", "Agreed rent", "lease discount maybe"]) expect(discountOnInvoice(none)).toBe(0);
+  it("counts as given the full rent less the rent a line charges, on lines billed under a fixed discount only", () => {
+    const fixed = billedUnder({ discountType: "FIXED", discountAmount: 100 }, 1500);
+    expect(fixed).toEqual({ fullRent: 1500, discountType: "FIXED", discountAmount: 100 });
+    expect(discountGivenOn({ amount: 1475.01, ...fixed })).toBe(24.99);
+    expect(discountGivenOn({ amount: 1200, ...fixed }), "a rent typed lower").toBe(300);
+    expect(discountGivenOn({ amount: 1600, ...fixed }), "never below 0").toBe(0);
+    expect(discountGivenOn({ amount: 1350, ...billedUnder({ discountType: "PERCENTAGE", discountAmount: 10 }, 1500) })).toBe(0);
+    expect(discountGivenOn({ amount: 1400, ...billedUnder({}, 1500) })).toBe(0);
+    expect(billedUnder({ discountType: "FIXED", discountAmount: 0 }, 500)).toEqual({ fullRent: 500, discountType: "NONE", discountAmount: 0 });
+    expect(discountGivenOn({ amount: 400, discountType: "FIXED" }), "a line written without its full rent").toBe(0);
   });
 
   it("spreads a fixed amount over the months, the last one taking the rounding", () => {

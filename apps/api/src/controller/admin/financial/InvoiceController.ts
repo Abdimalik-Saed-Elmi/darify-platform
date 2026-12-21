@@ -61,7 +61,7 @@ import {
 } from "@/services/financial/rent-periods";
 import { paymentFrequencyMonths } from "@/utils/lease-period";
 import type { RentedLease } from "@/utils/lease-rent";
-import { rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
+import { billedRentPeriods, rentDiscountNoteNow } from "@/services/financial/lease-discount-history";
 
 const invoiceInclude = {
   tenant: {
@@ -303,6 +303,16 @@ export const createInvoice = async (req: Request, res: Response) => {
           dueDate: body.dueDate,
           periodStartDate: invoicePeriod.start,
           periodEndDate: invoicePeriod.end,
+          ...(rentedLease && amounts.rentAmount > 0
+            ? {
+                rentPeriods: await billedRentPeriods(
+                  rentedLease,
+                  [{ periodStart: invoicePeriod.start, periodEnd: invoicePeriod.end, dueDate: body.dueDate, amount: amounts.rentAmount, kind: "CURRENT" }],
+                  tx,
+                  paymentFrequencyMonths(body.rentPeriod) ?? undefined,
+                ),
+              }
+            : {}),
           notes:
             rentedLease && amounts.rentAmount > 0
               ? await rentDiscountNoteNow(
