@@ -139,17 +139,6 @@ export async function createPlatformPayment(input: {
   return payment;
 }
 
-export async function markPaymentPaid(paymentId: string, referenceId?: string) {
-  return prisma.platformPayment.update({
-    where: { id: paymentId },
-    data: {
-      status: PlatformPaymentStatus.PAID,
-      completedAt: new Date(),
-      ...(referenceId ? { referenceId } : {}),
-    },
-  });
-}
-
 export function paymentsToCsv(
   rows: Awaited<ReturnType<typeof listPlatformPayments>>["items"],
 ): string {

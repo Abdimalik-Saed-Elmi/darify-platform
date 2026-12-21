@@ -94,6 +94,8 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // CLEAN through the Phase 5 import; both nullable, no default. docs/docs/findings/P3-invoice-runs/isset-lease-end-date-invoice-lease-id.json
   ["Lease.endDate", "null"],
   ["Invoice.leaseId", "null"],
+  // New with migration 0008, nullable and with no default: no document or row holds it before the release.
+  ["WaafiPayTransaction.refundClaimedAt", "null"],
 ]);
 
 function onPostgres(): boolean {

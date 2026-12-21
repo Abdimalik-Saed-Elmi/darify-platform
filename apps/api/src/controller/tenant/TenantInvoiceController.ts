@@ -312,6 +312,7 @@ export const cancelTenantWaafiPayment = async (
     }
 
     const result = await cancelWaafiPayTransaction({
+      tenantId: tenant.id,
       companyId: tenant.companyId,
       invoiceId: req.params.invoiceId,
       referenceId: req.params.referenceId,
@@ -324,6 +325,8 @@ export const cancelTenantWaafiPayment = async (
         success: false,
         error: error.message,
         code: error.code,
+        // Round 3: whether a cancel can be offered at all (false while WaafiPay has not answered).
+        data: error.data,
       });
     }
     logger.error("cancelTenantWaafiPayment", error);

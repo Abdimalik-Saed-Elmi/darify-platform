@@ -293,6 +293,54 @@ export function leaseDiscountBillingCases(engine: () => BillingEngine): void {
     expect(total(billed), "January billed at 500 by hand, the whole 100 over the eleven months the lease billed").toBe(5900);
   });
 
+  it("days moved by an edit, the length kept: the line keeps the full rent it was billed under, whatever the lease's rent is now", async () => {
+    const home = await letUnit(FIXED);
+    await auto(1);
+    const [january] = await invoices(home.lease);
+    expect(january.rentPeriods).toMatchObject([{ amount: 491.67, fullRent: 500 }]);
+    expect((await editLease(home.lease, { rentAmount: 600 })).status).toBe(200);
+    const edited = await editInvoice(january.id, { periodEndDate: "2027-01-30" });
+    expect(edited.status, JSON.stringify(edited.body.error)).toBe(200);
+    const [moved] = await invoices(home.lease);
+    expect(moved.rentPeriods).toMatchObject([{ amount: 491.67, fullRent: 500, discountType: "FIXED", discountAmount: 100 }]);
+    expect((await editLease(home.lease, { rentAmount: 500 })).status).toBe(200);
+    for (let month = 2; month <= 12; month++) await auto(month);
+    const billed = await rents(home.lease);
+    expect(billed).toHaveLength(12);
+    expect(total(billed), "8.33 given in January, 91.67 over the eleven months left").toBe(5900);
+  });
+
+  it("a period stretched by an edit after the lease's rent changed: the full rent it was billed under, scaled to the new length", async () => {
+    const home = await letUnit(FIXED);
+    const made = await byHand(home, 1, { rentAmount: 500 });
+    expect(made.status, JSON.stringify(made.body.error)).toBe(201);
+    expect((await editLease(home.lease, { rentAmount: 600 })).status).toBe(200);
+    const edited = await editInvoice(made.body.data.id, { rentPeriod: "QUARTERLY", periodEndDate: ymd(last(3)), rentAmount: 1475.01 });
+    expect(edited.status, JSON.stringify(edited.body.error)).toBe(200);
+    const [quarter] = await invoices(home.lease);
+    expect(quarter.rentPeriods).toMatchObject([{ amount: 1475.01, fullRent: 1500, discountType: "FIXED", discountAmount: 100 }]);
+    expect((await editLease(home.lease, { rentAmount: 500 })).status).toBe(200);
+    for (let month = 4; month <= 12; month++) await auto(month);
+    const billed = await rents(home.lease);
+    expect(billed).toHaveLength(10);
+    expect(total(billed), "24.99 given in the quarter, 75.01 over the nine months left").toBe(5900);
+  });
+
+  it("an Invoice moved by an edit to another lease takes that lease's full rent and discount whole", async () => {
+    const plain = await letUnit();
+    const other = await letUnit({ rentAmount: 700, ...FIXED });
+    const made = await byHand(plain, 1, { rentAmount: 500 });
+    expect(made.status, JSON.stringify(made.body.error)).toBe(201);
+    const edited = await editInvoice(made.body.data.id, { leaseId: other.lease, unitId: other.unit, rentAmount: 691.67 });
+    expect(edited.status, JSON.stringify(edited.body.error)).toBe(200);
+    const [january] = await invoices(other.lease);
+    expect(january.rentPeriods).toMatchObject([{ amount: 691.67, fullRent: 700, discountType: "FIXED", discountAmount: 100 }]);
+    for (let month = 2; month <= 12; month++) await auto(month);
+    const billed = await rents(other.lease);
+    expect(billed).toHaveLength(12);
+    expect(total(billed), "8.33 given in January, 91.67 over the eleven months left").toBe(8300);
+  });
+
   it("an Invoice moved to another lease counts on that lease only", async () => {
     const percent = await letUnit(PERCENT);
     const fixed = await letUnit(FIXED);

@@ -10,7 +10,7 @@ import {
   putBillingSettings,
   recordOneTimePayment,
 } from "@/controller/global/billing/MembershipController";
-import { paySubscriptionWaafi } from "@/controller/global/billing/PlatformWaafiPayController";
+import { paySubscriptionWaafi, settlePlatformWaafiNotTaken } from "@/controller/global/billing/PlatformWaafiPayController";
 
 const router = Router();
 
@@ -24,5 +24,6 @@ router.post("/:id/one-time-payment", recordOneTimePayment);
 router.post("/:id/subscription-payment", createSubscriptionPaymentIntent);
 router.post("/:id/payments/:paymentId/mark-paid", markSubscriptionPaymentPaid);
 router.post("/:id/pay-subscription-waafi", paySubscriptionWaafi);
+router.post("/:id/waafi-settle/:referenceId", settlePlatformWaafiNotTaken);
 
 export default router;

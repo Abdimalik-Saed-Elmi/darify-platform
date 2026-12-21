@@ -124,7 +124,8 @@ export async function recomputeInvoiceTotals(db: Prisma.TransactionClient, invoi
     select: { amount: true },
   });
   const paidAmount = Math.round(payments.reduce((sum, p) => sum + p.amount, 0) * 100) / 100;
-  const balance = Math.max(Math.round((invoice.totalAmount - paidAmount) * 100) / 100, 0);
+  // A cancelled Invoice owes nothing, whatever is paid or refunded on it afterwards (cancelling set its balance to 0).
+  const balance = invoice.status === "CANCELLED" ? 0 : Math.max(Math.round((invoice.totalAmount - paidAmount) * 100) / 100, 0);
   const status = computeInvoiceStatus(
     invoice.totalAmount,
     paidAmount,

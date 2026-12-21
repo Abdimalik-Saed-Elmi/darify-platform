@@ -23,9 +23,12 @@ import {
   isWaafiPaymentSuccessful,
   isWaafiTerminalStatus,
   resolveWaafiOutcome,
+  WAAFI_CHECKING_MESSAGE,
+  waafiCheckingMessage,
   type WaafiPaymentInProgressData,
   type WaafiPayOutcomeKey,
 } from "@/lib/waafipay-errors";
+import { WaafiSettleForm } from "./WaafiSettleForm";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -49,6 +52,10 @@ export type WaafiPayResult = {
   userMessage?: string;
   financialPaymentId?: string;
   rawResponse?: Record<string, unknown> | null;
+  /** The pay answer: WaafiPay's answer to this attempt is not known (the API's outcomeUnknown). */
+  outcomeUnknown?: boolean;
+  /** The status answer: when the answer became unknown, null once known (the API's outcomeUnknownAt). */
+  outcomeUnknownAt?: string | null;
 };
 
 type Props = {
@@ -107,7 +114,8 @@ function parsePayResponse(res: {
     }
   }
 
-  if (res.code === "PAYMENT_IN_PROGRESS" && res.data) {
+  // OUTCOME_UNKNOWN: an earlier attempt is being checked with WaafiPay; it blocks like one still pending.
+  if ((res.code === "PAYMENT_IN_PROGRESS" || res.code === "OUTCOME_UNKNOWN") && res.data) {
     const err = new Error(
       formatApiError(res.error) ||
         "A previous payment attempt is still pending",
@@ -116,7 +124,10 @@ function parsePayResponse(res: {
       inProgress: WaafiPaymentInProgressData;
     };
     err.code = "PAYMENT_IN_PROGRESS";
-    err.inProgress = res.data as WaafiPaymentInProgressData;
+    err.inProgress = {
+      ...(res.data as WaafiPaymentInProgressData),
+      checking: res.code === "OUTCOME_UNKNOWN",
+    };
     throw err;
   }
 
@@ -338,7 +349,11 @@ export function WaafiPayPayDialog({
         { method: "POST" },
       );
       if (!res.success) {
-        throw new Error(formatApiError(res.error) || "Could not cancel payment");
+        throw new Error(
+          waafiCheckingMessage(res.code) ||
+            formatApiError(res.error) ||
+            "Could not cancel payment",
+        );
       }
       return res.data;
     },
@@ -390,6 +405,7 @@ export function WaafiPayPayDialog({
         responseMsg?: string;
         financialPaymentId?: string;
         rawResponse?: Record<string, unknown> | null;
+        outcomeUnknownAt?: string | null;
       }>(`${apiBase(mode, invoiceId)}/waafi-status/${result!.referenceId}`);
       if (!res.success || !res.data) {
         throw new Error(formatApiError(res.error) || "Status check failed");
@@ -446,7 +462,8 @@ export function WaafiPayPayDialog({
       resolvedStatus !== result.status ||
       nextCode !== result.responseCode ||
       nextMsg !== result.responseMsg ||
-      nextRawResponse !== result.rawResponse
+      nextRawResponse !== result.rawResponse ||
+      !!statusQuery.data.outcomeUnknownAt !== !!result.outcomeUnknownAt
     ) {
       const updated: WaafiPayResult = {
         ...result,
@@ -456,6 +473,8 @@ export function WaafiPayPayDialog({
         rawResponse: nextRawResponse,
         financialPaymentId:
           statusQuery.data.financialPaymentId ?? result.financialPaymentId,
+        outcomeUnknownAt: statusQuery.data.outcomeUnknownAt ?? null,
+        outcomeUnknown: !!statusQuery.data.outcomeUnknownAt,
       };
       setResult(updated);
       if (paymentSucceeded) {
@@ -547,6 +566,12 @@ export function WaafiPayPayDialog({
     else setStep("input");
   };
 
+  // Being checked with WaafiPay: never offer another attempt; an administrator can settle it.
+  const checking =
+    !!inProgressBlocked?.checking ||
+    // Round 4: the API's own flag, never the words of the message.
+    (!!result && (!!result.outcomeUnknown || !!result.outcomeUnknownAt));
+  const checkingReference = inProgressBlocked?.referenceId ?? result?.referenceId;
   const displayMessage =
     result?.userMessage ||
     result?.responseMsg ||
@@ -682,11 +707,15 @@ export function WaafiPayPayDialog({
             <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
               <Clock className="mt-0.5 h-6 w-6 shrink-0" />
               <div>
-                <p className="font-semibold">Previous payment still pending</p>
+                <p className="font-semibold">
+                  {checking
+                    ? "We are checking this payment with WaafiPay"
+                    : "Previous payment still pending"}
+                </p>
                 <p className="mt-1 text-sm opacity-90">
-                  A payment request is already waiting for customer approval.
-                  You can keep waiting for that attempt, or cancel it and send a
-                  new request.
+                  {checking
+                    ? WAAFI_CHECKING_MESSAGE
+                    : "A payment request is already waiting for customer approval. You can keep waiting for that attempt, or cancel it and send a new request."}
                 </p>
                 {inProgressBlocked.phone && (
                   <p className="mt-2 text-xs opacity-75">
@@ -705,6 +734,15 @@ export function WaafiPayPayDialog({
               </div>
             )}
           </div>
+        )}
+
+        {checking && !isTenant && checkingReference && (
+          <WaafiSettleForm
+            invoiceId={invoiceId}
+            referenceId={checkingReference}
+            of="payment"
+            onSettled={() => onOpenChange(false)}
+          />
         )}
 
         {outcome === "initiating" && (
@@ -756,6 +794,9 @@ export function WaafiPayPayDialog({
                   displayMessage !== (tenantOutcomeDescription ?? outcomeMeta.description) && (
                     <p className="mt-2 text-xs opacity-75">{displayMessage}</p>
                   )}
+                {checking && displayMessage !== WAAFI_CHECKING_MESSAGE && (
+                  <p className="mt-2 text-sm font-medium">{WAAFI_CHECKING_MESSAGE}</p>
+                )}
                 {shouldPoll && (
                   <p className="mt-2 flex items-center gap-1.5 text-xs opacity-75">
                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -827,18 +868,21 @@ export function WaafiPayPayDialog({
               <Button variant="outline" onClick={() => onOpenChange(false)}>
                 Close
               </Button>
-              <Button
-                variant="outline"
-                disabled={cancelMutation.isPending || payMutation.isPending}
-                onClick={() =>
-                  cancelMutation.mutate(inProgressBlocked.referenceId)
-                }
-              >
-                {cancelMutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : null}
-                Cancel & try again
-              </Button>
+              {/* Round 3: only once WaafiPay has answered the attempt can it be cancelled. */}
+              {!checking && inProgressBlocked.cancellable !== false && (
+                <Button
+                  variant="outline"
+                  disabled={cancelMutation.isPending || payMutation.isPending}
+                  onClick={() =>
+                    cancelMutation.mutate(inProgressBlocked.referenceId)
+                  }
+                >
+                  {cancelMutation.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : null}
+                  Cancel & try again
+                </Button>
+              )}
               <Button
                 className="bg-teal-600 hover:bg-teal-700"
                 disabled={cancelMutation.isPending || payMutation.isPending}

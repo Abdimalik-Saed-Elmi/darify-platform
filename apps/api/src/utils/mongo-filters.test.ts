@@ -202,6 +202,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/financial/lease-discount-history.ts notTrue("isUtilityOnly", "Invoice")',
         // and the rent Invoices of its primary tenant and Unit that name no Lease, as the invoicing runs count them.
         'services/financial/lease-discount-history.ts nullOrUnset("leaseId", "Invoice")',
+        'services/financial/waafi-invoice-payment.service.ts nullOrUnsetArms("refundClaimedAt", "WaafiPayTransaction")',
         'services/rent-schedule.service.ts notTrue("isUtilityOnly", "Invoice")',
         'services/report/building-performance.service.ts notCancelled("Expense")',
         'services/report/collected-income.service.ts notTrue("fromHoldingDeposit", "FinancialPayment")',
@@ -243,10 +244,11 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +7 inline isSet sites (ticket 59); +1 utilityBillPeriodWhere (ticket 79, the utility dashboard);
     // +1 activeInventoryItem (P2-12, #110).
     // -1: the waiting Utility Charges are one filter (waitingCharge), read in the transaction that bills them.
+    // +1 the claim of a WaafiPay refund (migration 0008).
     // +4: an open-ended Lease in both invoicing runs and the occupancy trend, and an Invoice that names no Lease.
     // +1: the discount a lease has given (lease-discount-history).
     // +1: that history also reads the lease's primary tenant and Unit's Invoices that name no Lease.
-    expect(found.length).toBe(47);
+    expect(found.length).toBe(48);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {
