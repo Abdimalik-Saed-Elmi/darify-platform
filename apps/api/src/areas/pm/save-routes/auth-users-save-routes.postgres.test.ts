@@ -1,0 +1,1111 @@
+/**
+ * THE SAVE ROUTES OF SIGN-IN, USERS AND MESSAGES STILL ON EXPRESS, ON A REAL POSTGRESQL: signing in and out, the
+ * Company's users (on the admin and manager mounts, and by Building), platform staff's own logins, module access, the
+ * alarms, the automation run and its settings, the messages a Company sends, and the platform's e-mail, SMS and WhatsApp
+ * settings. Three routes are named and proved by their refusals in `also`: the two invitation routes (a login invited,
+ * and the link by which it sets its own password) and the admin chat query.
+ *
+ * What each case proves, and how, is in src/test-support/pg-save-routes.ts. A case is written once and runs on every
+ * mount that serves it. Who is refused, on each mount:
+ *   admin    another Company's admin, a manager, a Tenant's login, an Owner's login, nobody signed in;
+ *   manager  another Company's manager, a manager of another Building, an admin, a Tenant's login, an Owner's login,
+ *            nobody signed in;
+ *   global   a Company's admin, a Tenant's login, an Owner's login, nobody signed in;
+ *   auth     sign-in, the one-time code and sign-out are open by design (sign-out with no token answers 200 and changes
+ *            nothing, proved in `also`); refresh refuses nobody signed in and a token the app did not sign.
+ * Each route's own refusals follow. Every answer the app gives here (each case's, refusal's, stranger's, `also` entry's
+ * and race's) is read for a password hash, an invitation token or its hash, every one-time code the app issued, and the
+ * stand-in providers' secrets: none may appear. What the app keeps in its own process (revoked tokens, one-time codes)
+ * is put back before every test. After the cases, `also` proves what takes more than one request, and each write two
+ * requests can make at once, run ten times.
+ *
+ * Nothing leaves the machine: e-mail and SMS go to scripts/p2/fake-providers, and so does the WhatsApp session (its
+ * in-memory stand-in replaces the session service below). What they were handed is `app.sent`.
+ *
+ * Runs only when LEDGER_TOTALS_PG_URL names a scratch database (CI's gate job sets it; scripts/suite-shards.js registers
+ * this file in POSTGRES_SUITES, so a skip fails the gate). It makes and drops its own schema in it.
+ */
+import crypto from "node:crypto";
+import path from "node:path";
+import { createRequire } from "node:module";
+import bcrypt from "bcryptjs";
+import { expect, vi } from "vitest";
+import { hexId } from "@/test-support/pg-race";
+import { changesOf, day, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+
+// The WhatsApp session is the providers' stand-in: no browser starts, and what it sends is in `app.sent`.
+const fake = createRequire(__filename)(path.resolve(__dirname, "../../../../scripts/p2/fake-providers/fake-providers.cjs")) as {
+  FAKE: Record<string, string>;
+  whatsappService: Record<string, unknown>;
+  setSession(key: string, status: string): void;
+};
+vi.doMock("@/services/integration/whatsapp-web.service", () => fake.whatsappService);
+// Every one-time code the app issues is kept here as it is made, so that no answer may carry any of them. The e-mail
+// stand-in records whom it sent to and the subject, not the body, so the code is read where it is made.
+const issued: string[] = [];
+vi.doMock("@/services/otpService", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/services/otpService")>();
+  return {
+    ...real,
+    async createOTP(...args: Parameters<typeof real.createOTP>) {
+      const made = await real.createOTP(...args);
+      issued.push(made.otp);
+      return made;
+    },
+  };
+});
+
+const C = hexId(0xc0c); // Hamar Homes
+const D = hexId(0xd0c); // another Company
+const person = (n: number, name: string, role: string, companyId: string | null): Actor => ({ id: hexId(0xa300 + n), name, role, companyId, email: `${name.toLowerCase()}@example.test` });
+const ADMIN = person(1, "Ahmed", "ADMIN", C);
+const MANAGER = person(2, "Hassan", "MANAGER", C); // of HODAN
+const OTHER_MANAGER = person(3, "Yusuf", "MANAGER", C); // of BAKARA
+const D_ADMIN = person(4, "Farah", "ADMIN", D);
+const D_MANAGER = person(5, "Liban", "MANAGER", D);
+const TENANT_USER = person(6, "Amina", "TENANT", C); // the Tenant of h1
+const STAFF = person(7, "Mahad", "MANAGER", C); // of HODAN: the login the user routes change
+const OWNER_USER = person(8, "Ilhan", "PROPERTY_OWNER", C);
+const TWO_FACTOR = person(9, "Sagal", "ADMIN", C); // signs in with a code
+const D_STAFF = person(10, "Ubah", "MANAGER", D);
+const PLATFORM = person(11, "Nasra", "GLOBAL_ADMIN", null);
+const PLATFORM_OTHER = person(12, "Bashir", "GLOBAL_ADMIN", null);
+const BAKARA_STAFF = person(13, "Warsame", "MANAGER", C); // of BAKARA
+const ADMIN_TWO = person(14, "Khadar", "ADMIN", C);
+/** Each signs one request only: a token it ends is the same string as any other token of it signed in the same second. */
+const SESSION = { refresh: person(15, "Hibo", "ADMIN", C), logout: person(16, "Anab", "ADMIN", C) };
+
+/** Every seeded login signs in with this. */
+const PASSWORD = "Seeded-pass-1!";
+const NEW_PASSWORD = "Another-pass-2!";
+
+const HODAN = hexId(0xb31);
+const BAKARA = hexId(0xb32);
+const D_BUILDING = hexId(0xb33);
+const PLAN = hexId(0x6341);
+const UNIT = { h1: hexId(0x1301), b1: hexId(0x1302), foreign: hexId(0x1303) };
+const TENANT = { h1: hexId(0x2301), h2: hexId(0x2302), b1: hexId(0x2303), foreign: hexId(0x2304) };
+const LEASE = { h1: hexId(0x4301), b1: hexId(0x4302), foreign: hexId(0x4303) };
+/** A Company's books alarm, and the platform's process faults (an audit row of action PROCESS_FAULT). */
+const ALARM = { own: hexId(0x6301), foreign: hexId(0x6302), platform: hexId(0x6303), companyFault: hexId(0x6304) };
+/** Invitations: open, used and expired, each for STAFF. The token is what the e-mail carries; the row holds its hash. */
+const TOKEN = { open: "a1".repeat(32), used: "b2".repeat(32), expired: "c3".repeat(32), unknown: "d4".repeat(32) };
+const INVITATION = { open: hexId(0x6311), used: hexId(0x6312), expired: hexId(0x6313) };
+const tokenHash = (t: string) => crypto.createHash("sha256").update(t, "utf8").digest("hex");
+/** The code TWO_FACTOR has waiting at the start of each test; it is kept in the process, not in a table. */
+const otp = { code: "" };
+
+async function seed(app: SaveRouteApp) {
+  const add = (table: string, row: Record<string, unknown>) => app.insert(table, row);
+  const at = { updated_at: day("2026-11-20") };
+  const { encryptSmsSecret } = await import("@/utils/sms-credentials-crypto");
+  const hash = await bcrypt.hash(PASSWORD, 4);
+  // Hamar Homes' plan has room for more staff logins than it has; a Company with no plan may have two.
+  await add("subscription_plan", { id: PLAN, name: "Fifty logins", monthly_price: 0, setup_price: 0, max_buildings: -1, max_staff_users: 50, ...at });
+  for (const [id, name] of [[C, "Hamar Homes"], [D, "Banadir Homes"]]) {
+    await add("company", { id, name, email: `${id}@example.test`, timezone: "Africa/Mogadishu", currency: "USD", is_active: true, current_plan_id: id === C ? PLAN : null, ...at });
+    await add("platform_entitlements", { id, company_id: id, capability: "pm", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+  }
+  // Hamar Homes sends e-mail (so a login may ask for a second step) and SMS; Banadir Homes has neither.
+  await add("company_settings", { id: C, company_id: C, email_address: "office@example.test", from_name: "Hamar Homes", resend_api_key_encrypted: encryptSmsSecret(fake.FAKE.resendKey), ...at });
+  await add("company_settings", { id: D, company_id: D, ...at });
+  await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret(fake.FAKE.smsPassword), sender_id: "HAMAR", ...at });
+  // Assoc is entitled to Hamar Homes and not to Banadir Homes: its access can be granted to C's staff only.
+  await add("platform_entitlements", { id: hexId(0x6321), company_id: C, capability: "assoc", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
+  for (const [n, u] of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, TENANT_USER, STAFF, OWNER_USER, TWO_FACTOR, D_STAFF, PLATFORM, PLATFORM_OTHER, BAKARA_STAFF, ADMIN_TWO, SESSION.refresh, SESSION.logout].entries()) {
+    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155502${String(n).padStart(2, "0")}`, is_active: true, two_factor_enabled: u === TWO_FACTOR, ...at });
+  }
+  for (const [id, company_id, name, managers] of [[HODAN, C, "Hodan Towers", [MANAGER, STAFF]], [BAKARA, C, "Bakara Plaza", [OTHER_MANAGER, BAKARA_STAFF]], [D_BUILDING, D, "Lido House", [D_MANAGER, D_STAFF]]] as const) {
+    await add("building", { id, company_id, name, ...at });
+    for (const m of managers) await add("staff_assignment", { id: `${id.slice(-4)}${m.id.slice(-20)}`, company_id, user_id: m.id, building_id: id, role: "MANAGER", is_active: true, ...at });
+  }
+  // h1 lives in HODAN, b1 in BAKARA; h2 has no lease yet (so any manager may give it a login); D's in Lido House.
+  for (const [key, company_id, building, lease] of [["h1", C, HODAN, LEASE.h1], ["b1", C, BAKARA, LEASE.b1], ["foreign", D, D_BUILDING, LEASE.foreign]] as const) {
+    await add("unit", { id: UNIT[key], company_id, building_id: building, unit_number: key.toUpperCase(), floor_number: 1, status: "OCCUPIED", ...at });
+    await add("lease", { id: lease, company_id, unit_id: UNIT[key], status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2027-10-31"), rent_amount: 300, billing_period_months: 1, currency: "USD", ...at });
+  }
+  for (const [key, company_id] of [["h1", C], ["h2", C], ["b1", C], ["foreign", D]] as const) {
+    await add("core_persons", { id: TENANT[key], company_id, kind: "INDIVIDUAL", origin: "RECORDED", name: `Tenant of ${key}`, phone: "+252615550102", ...at });
+    await add("tenant", { id: TENANT[key], company_id, person_id: TENANT[key], display_name: `Tenant of ${key}`, contact_phone: "+252615550102", contact_email: `tenant.${key}@example.test`, user_id: key === "h1" ? TENANT_USER.id : null, is_active: true, ...at });
+  }
+  for (const key of ["h1", "b1", "foreign"] as const) await add("lease_tenant", { id: LEASE[key], company_id: key === "foreign" ? D : C, lease_id: LEASE[key], tenant_id: TENANT[key], role: "PRIMARY", ...at });
+
+  await add("posting_failure", { id: ALARM.own, company_id: C, operation: "postInvoice", source_type: "INVOICE", error_name: "LedgerError", error_message: "Unbalanced" });
+  await add("posting_failure", { id: ALARM.foreign, company_id: D, operation: "postInvoice", source_type: "INVOICE", error_name: "LedgerError", error_message: "Unbalanced" });
+  await add("audit_log", { id: ALARM.platform, action: "PROCESS_FAULT", entity_type: "PROCESS", description: "A job stopped", is_deleted: false });
+  await add("audit_log", { id: ALARM.companyFault, action: "PROCESS_FAULT", entity_type: "PROCESS", description: "A Company's job stopped", company_id: C, is_deleted: false });
+
+  for (const [id, token, expires, accepted] of [[INVITATION.open, TOKEN.open, "2026-12-12", null], [INVITATION.used, TOKEN.used, "2026-12-12", day("2026-12-09")], [INVITATION.expired, TOKEN.expired, "2026-12-08", null]] as const) {
+    await add("platform_user_invitations", { id, user_id: STAFF.id, company_id: C, email: STAFF.email, token_hash: tokenHash(token), expires_at: day(expires), accepted_at: accepted, created_by_id: PLATFORM.id });
+  }
+
+  // The platform sends e-mail and SMS; its WhatsApp is linked. Its e-mail templates are the defaults.
+  await add("platform_integration_settings", {
+    id: hexId(0x6331), from_email: "platform@example.test", from_name: "Platform", resend_api_key_encrypted: encryptSmsSecret(fake.FAKE.resendKey), email_enabled: true,
+    sms_username: "platform", sms_api_password_encrypted: encryptSmsSecret(fake.FAKE.smsPassword), sms_sender_id: "PLATFORM", whatsapp_web_status: "ready", whatsapp_linked_phone: "252610000221", ...at,
+  });
+  const { ensureDefaultPlatformEmailTemplates } = await import("@/services/integration/platform-email-template.service");
+  await ensureDefaultPlatformEmailTemplates();
+
+  // A lease of Hamar Homes and one of Banadir Homes that ended in November and are still ACTIVE: the automation run ends C's.
+  await add("unit", { id: hexId(0x1304), company_id: C, building_id: HODAN, unit_number: "H9", floor_number: 1, status: "OCCUPIED", ...at });
+  await add("lease", { id: hexId(0x4304), company_id: C, unit_id: hexId(0x1304), status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2026-11-30"), rent_amount: 300, billing_period_months: 1, currency: "USD", ...at });
+  await add("unit", { id: hexId(0x1305), company_id: D, building_id: D_BUILDING, unit_number: "L9", floor_number: 1, status: "OCCUPIED", ...at });
+  await add("lease", { id: hexId(0x4305), company_id: D, unit_id: hexId(0x1305), status: "ACTIVE", start_date: day("2026-01-01"), end_date: day("2026-11-30"), rent_amount: 300, billing_period_months: 1, currency: "USD", ...at });
+
+}
+
+/**
+ * What the app keeps in its own process, put back after every restore: no token is revoked, and TWO_FACTOR has one code
+ * waiting, with none of its five tries spent. The codes are dropped by reading the store a day on, when each has expired.
+ */
+async function reset() {
+  const { tokenBlacklist } = await import("@/lib/token-blacklist");
+  const { cleanupExpiredOTPs, createOTP } = await import("@/services/otpService");
+  await tokenBlacklist.clear();
+  vi.setSystemTime(new Date(NOW.getTime() + 2 * 86_400_000));
+  await cleanupExpiredOTPs();
+  vi.setSystemTime(NOW);
+  otp.code = (await createOTP(TWO_FACTOR.email, TWO_FACTOR.id, "login")).otp;
+}
+
+// ------------------------------------------------------------------ what no answer may carry
+
+/** A bcrypt hash (every stored password), an invitation token or its hash, every one-time code issued, and the stand-ins' secrets. */
+const SECRETS = (): Array<string | RegExp> => [
+  /\$2[aby]\$\d\d\$/,
+  ...Object.values(TOKEN),
+  ...Object.values(TOKEN).map(tokenHash),
+  ...[fake.FAKE.resendKey, fake.FAKE.smsPassword, fake.FAKE.hormuudToken, fake.FAKE.cryptoKey],
+  // A code standing alone: not a run of digits inside an id or a number.
+  ...[...new Set(issued)].map((code) => new RegExp(`(?<![A-Za-z0-9])${code}(?![A-Za-z0-9])`)),
+];
+const noSecrets = (a: Answer) => {
+  for (const s of SECRETS()) typeof s === "string" ? expect(a.text).not.toContain(s) : expect(a.text).not.toMatch(s);
+};
+
+// ------------------------------------------------------------------ the requests
+
+const FOREIGN_ADMIN = "another Company's admin";
+const FOREIGN_MANAGER = "another Company's manager";
+const OTHER_BUILDING = "a manager of another Building";
+const NOBODY = "nobody signed in";
+const foreignSays = (status: number, error: string | RegExp) => ({ [FOREIGN_ADMIN]: [status, error], [FOREIGN_MANAGER]: [status, error] }) as Record<string, [number, string | RegExp]>;
+/** The request names no record: each Company's staff make one of their own with it. */
+const OWN_RECORD = { [FOREIGN_ADMIN]: null, [FOREIGN_MANAGER]: null, [OTHER_BUILDING]: null };
+const NOT_FOUND = "User not found";
+const EMAIL_IS_LOGIN = /^This user's e-mail address is their login/;
+const NO_LONGER_VALID = "This invitation link is no longer valid. Ask whoever invited you for a new one.";
+const WRONG_ROLE = "Access denied. Insufficient permissions.";
+/** A body with a token of its own, signed by nobody: what `authorization` the sender would have had is replaced. */
+const as = (authorization: string) => () => ({ authorization });
+
+const NEW_USER = { name: "Faisal Omar", email: " Faisal.Omar@Example.Test ", password: "a-long-password", role: "MANAGER", phone: "+252615550130", assignments: [HODAN] };
+/** The login each Company's user route makes: an Owner's, which has no Building of its own. */
+const NEW_OWNER = { name: "Faisal Omar", email: " Faisal.Omar@Example.Test ", password: "a-long-password", role: "PROPERTY_OWNER", phone: "+252615550130" };
+const NEW_BRANCH_USER = { name: "Deeqa Ali", email: "Deeqa@Example.Test", password: "a-long-password", role: "MANAGER", phone: "+252615550131" };
+const NEW_PLATFORM_USER = { name: "Hodan Nur", email: "Hodan.Nur@Example.Test", password: "a-long-password", role: "ADMIN", phone: "+252615550132" };
+const BULK = { message: "The water is off on Saturday.", recipientScope: "SELECTED_USERS", userIds: [STAFF.id, OWNER_USER.id, D_STAFF.id] };
+const ACCEPT = { newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD };
+
+const cases: SaveRouteCase[] = [
+  // ------------------------------------------------------------------ signing in and out
+  {
+    route: "POST /login",
+    mounts: ["auth"],
+    body: { email: " Ahmed@Example.Test ", password: PASSWORD },
+    status: 200,
+    audit: [],
+    writes: { user: "~1" },
+    saved({ changes, answer }) {
+      expect(answer.body?.data).toMatchObject({ token: expect.any(String), expiresIn: "2h", user: { id: ADMIN.id, email: ADMIN.email, role: "ADMIN", companyId: C, buildingIds: [] } });
+      expect(answer.body?.data.user).not.toHaveProperty("password");
+      expect(changes.user.changed[0].after).toMatchObject({ id: ADMIN.id, last_login: expect.any(String) });
+      expect(changes.user.changed[0].before.last_login).toBeNull();
+    },
+    // A refused sign-in writes its own audit row: those are in `also`.
+    refuses: [
+      { why: "no password", body: { email: ADMIN.email }, status: 400, error: "Validation failed" },
+      { why: "an address that is not one", body: { email: "ahmed", password: PASSWORD }, status: 400, error: "Validation failed" },
+    ],
+  },
+  {
+    route: "POST /verify-otp",
+    mounts: ["auth"],
+    get body() {
+      return { email: TWO_FACTOR.email, otp: otp.code };
+    },
+    status: 200,
+    audit: [],
+    writes: { user: "~1" },
+    saved({ changes, answer }) {
+      expect(answer.body?.data).toMatchObject({ token: expect.any(String), user: { id: TWO_FACTOR.id, email: TWO_FACTOR.email, twoFactorEnabled: true } });
+      expect(answer.body?.data.user).not.toHaveProperty("password");
+      expect(changes.user.changed[0].after).toMatchObject({ id: TWO_FACTOR.id, last_login: expect.any(String) });
+    },
+    refuses: [
+      { why: "a code of five digits", body: { email: TWO_FACTOR.email, otp: "12345" }, status: 400, error: "Validation failed" },
+      { why: "a wrong code", get body() { return { email: TWO_FACTOR.email, otp: otp.code === "111111" ? "222222" : "111111" }; }, status: 401, error: "Invalid OTP. 4 attempts remaining." },
+      { why: "an address with no code waiting", body: { email: ADMIN.email, otp: "123456" }, status: 401, error: "OTP not found or already used" },
+      { why: "another address's code", get body() { return { email: STAFF.email, otp: otp.code }; }, status: 401, error: "OTP not found or already used" },
+    ],
+  },
+  {
+    route: "POST /refresh",
+    mounts: ["auth"],
+    actor: SESSION.refresh,
+    status: 200,
+    audit: [],
+    writes: {},
+    saved({ answer }) {
+      expect(answer.body?.data).toMatchObject({ token: expect.any(String), expiresIn: "2h", user: { id: SESSION.refresh.id, email: SESSION.refresh.email, role: "ADMIN", companyId: C } });
+    },
+    refuses: [
+      { why: "nobody signed in", headers: as(""), status: 401, error: "Access denied. No token provided." },
+      { why: "a token signed with another key", headers: as("Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IngifQ.c2lnbmVk"), status: 401, error: "Invalid token." },
+    ],
+  },
+  {
+    route: "POST /logout",
+    mounts: ["auth"],
+    actor: SESSION.logout,
+    status: 200,
+    audit: [],
+    writes: {},
+    saved({ answer }) {
+      expect(answer.body).toMatchObject({ success: true, code: "LOGOUT_SUCCESS" });
+    },
+    refuses: [],
+  },
+  // ------------------------------------------------------------------ the Company's users
+  {
+    route: "POST /users",
+    body: NEW_OWNER,
+    status: 201,
+    audit: { action: "CREATE", entity_type: "USER" },
+    writes: { user: "+1" },
+    // An Owner's login names no Building: another Company's staff would make one of their own.
+    strangers: OWN_RECORD,
+    async saved({ changes, answer, actor }) {
+      const [login] = changes.user.added;
+      expect(login).toMatchObject({ id: answer.body?.data.id, company_id: C, name: "Faisal Omar", email: "faisal.omar@example.test", role: "PROPERTY_OWNER", phone: "+252615550130", is_active: true, is_deleted: false, utility_company_id: null });
+      expect(await bcrypt.compare(NEW_OWNER.password, String(login.password))).toBe(true);
+      expect(changes.audit_log.added[0]).toMatchObject({ entity_id: login.id, user_id: actor!.id, new_data: { email: "faisal.omar@example.test", role: "PROPERTY_OWNER" } });
+    },
+    refuses: [
+      { why: "no password", body: { ...NEW_USER, password: undefined }, status: 400, error: "Name, email, password, and role are required" },
+      { why: "a role that is not one", body: { ...NEW_USER, role: "OWNER" }, status: 400, error: /^Invalid role\. Must be one of: / },
+      { why: "a manager with no Building", body: { ...NEW_USER, assignments: [] }, status: 400, error: "Managers require at least one building id in assignments[]" },
+      { why: "a Tenant login with no Tenant", body: { ...NEW_USER, role: "TENANT", assignments: undefined }, status: 400, error: "Tenant users must be linked to a tenant profile (tenantId)" },
+      { why: "an address in use in this Company", body: { ...NEW_OWNER, email: STAFF.email.toUpperCase() }, status: 400, error: "Email already registered" },
+      { why: "an address in use in another Company", body: { ...NEW_OWNER, email: D_STAFF.email }, status: 400, error: "Email already registered" },
+      { why: "another Company's Building", body: { ...NEW_USER, assignments: [D_BUILDING] }, status: 404, error: "Building not found" },
+      { why: "another Company's Tenant", body: { ...NEW_USER, role: "TENANT", assignments: undefined, tenantId: TENANT.foreign }, status: 404, error: "Tenant not found" },
+      { why: "a Tenant that has a login already", body: { ...NEW_USER, role: "TENANT", assignments: undefined, tenantId: TENANT.h1 }, status: 400, error: "This tenant is already linked to another user account" },
+      { why: "an admin", body: { ...NEW_USER, role: "ADMIN", assignments: undefined }, status: 400, error: /^Invalid role\. Must be one of: MANAGER, PROPERTY_OWNER, TENANT$/, mounts: ["manager"] },
+      { why: "a Building of another manager", body: { ...NEW_USER, assignments: [BAKARA] }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
+      { why: "a Tenant of another Building", body: { ...NEW_USER, role: "TENANT", assignments: undefined, tenantId: TENANT.b1 }, status: 403, error: "Tenant is not in your assigned buildings", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "PUT /users/:userId",
+    params: { userId: STAFF.id },
+    body: { name: "Mahad Ali", phone: "+252615550133", email: STAFF.email.toUpperCase(), password: NEW_PASSWORD },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: STAFF.id },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    async saved({ changes }) {
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toMatchObject({ id: STAFF.id, name: "Mahad Ali", phone: "+252615550133", email: STAFF.email, role: "MANAGER", is_active: true });
+      expect(await bcrypt.compare(NEW_PASSWORD, String(after.password))).toBe(true);
+      expect(after.password).not.toBe(before.password);
+      // The row it writes in the audit log names the old row, with the password hidden.
+      expect(JSON.stringify(changes.audit_log.added[0])).not.toMatch(/\$2[aby]\$/);
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { password: "<redacted>" } });
+    },
+    refuses: [
+      { why: "another address", body: { email: "mahad.ali@example.test" }, status: 409, error: EMAIL_IS_LOGIN },
+      { why: "a short password", body: { password: "short" }, status: 400, error: "Password must be at least 8 characters" },
+      { why: "a password for a Tenant", params: { userId: TENANT_USER.id }, body: { password: NEW_PASSWORD }, status: 403, error: /^A password cannot be set for a tenant here/ },
+      { why: "a password for an Owner", params: { userId: OWNER_USER.id }, body: { password: NEW_PASSWORD }, status: 403, error: /^A password cannot be set for a property owner here/, mounts: ["admin"] },
+      { why: "a role that is not one", body: { role: "OWNER" }, status: 400, error: /^Invalid role/ },
+      { why: "a manager with no Building", body: { assignments: [] }, status: 400, error: "MANAGER users must have at least one building in assignments[]" },
+      { why: "another Company's Building", body: { assignments: [D_BUILDING] }, status: 404, error: "Building not found" },
+      { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "a login of the platform", params: { userId: PLATFORM.id }, status: 404, error: NOT_FOUND },
+      { why: "itself, made inactive", params: { userId: ADMIN.id }, body: { isActive: false }, status: 400, error: "You cannot deactivate yourself or change your own role here", mounts: ["admin"] },
+      { why: "an admin's role, given", body: { role: "ADMIN" }, status: 403, error: "Building managers cannot create or assign Admin roles", mounts: ["manager"] },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, body: { name: "Ilhan Ali" }, status: 403, error: "Only an admin can change or delete an owner's login", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "PATCH /users/:userId/status",
+    params: { userId: STAFF.id },
+    body: { isActive: false },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: STAFF.id, old_data: { isActive: true }, new_data: { isActive: false } },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes, answer }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, is_active: false, is_deleted: false });
+      expect(answer.body).toMatchObject({ message: "User deactivated", data: { id: STAFF.id, isActive: false } });
+    },
+    refuses: [
+      { why: "no flag", body: {}, status: 400, error: "Body must include { isActive: boolean }" },
+      { why: "a flag that is a word", body: { isActive: "false" }, status: 400, error: "Body must include { isActive: boolean }" },
+      { why: "itself", params: { userId: ADMIN.id }, status: 400, error: "You cannot deactivate your own account", mounts: ["admin"] },
+      { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: "Only an admin can change or delete an owner's login", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "PATCH /users/:userId/two-factor",
+    params: { userId: STAFF.id },
+    body: { enabled: true },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: STAFF.id, old_data: { twoFactorEnabled: false }, new_data: { twoFactorEnabled: true } },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes, answer }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, two_factor_enabled: true });
+      expect(answer.body).toMatchObject({ message: "Two-factor authentication enabled" });
+    },
+    refuses: [
+      { why: "no flag", body: {}, status: 400, error: "Body must include { enabled: boolean }" },
+      { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "a login of the platform", params: { userId: PLATFORM.id }, status: 404, error: NOT_FOUND },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: "Only an admin can change or delete an owner's login", mounts: ["manager"] },
+    ],
+  },
+  {
+    route: "DELETE /users/:userId",
+    params: { userId: STAFF.id },
+    status: 200,
+    audit: { action: "DELETE", entity_type: "USER", entity_id: STAFF.id },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, is_deleted: true });
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, password: "<redacted>" } });
+    },
+    refuses: [
+      { why: "itself", params: { userId: ADMIN.id }, status: 400, error: "You cannot delete your own account", mounts: ["admin"] },
+      { why: "another Company's login", params: { userId: D_STAFF.id }, status: 404, error: NOT_FOUND },
+      { why: "a login of the platform", params: { userId: PLATFORM.id }, status: 404, error: NOT_FOUND },
+      { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
+      { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: "Only an admin can change or delete an owner's login", mounts: ["manager"] },
+      { why: "another admin", params: { userId: ADMIN_TWO.id }, status: 404, error: NOT_FOUND, mounts: ["manager"] },
+    ],
+  },
+  // ------------------------------------------------------------------ users by Building (admin only)
+  {
+    route: "POST /branches/:branchId/users",
+    mounts: ["admin"],
+    params: { branchId: BAKARA },
+    body: NEW_BRANCH_USER,
+    status: 201,
+    audit: { action: "CREATE", entity_type: "USER" },
+    writes: { user: "+1", staff_assignment: "+1" },
+    strangers: foreignSays(404, "Branch not found"),
+    async saved({ changes, answer }) {
+      const [login] = changes.user.added;
+      expect(login).toMatchObject({ id: answer.body?.data.id, company_id: C, name: "Deeqa Ali", email: "deeqa@example.test", role: "MANAGER", phone: "+252615550131", is_active: true });
+      expect(await bcrypt.compare(NEW_BRANCH_USER.password, String(login.password))).toBe(true);
+      expect(changes.staff_assignment.added[0]).toMatchObject({ company_id: C, user_id: login.id, building_id: BAKARA, role: "MANAGER" });
+    },
+    refuses: [
+      { why: "no role", body: { ...NEW_BRANCH_USER, role: undefined }, status: 400, error: "Name, email, password, and role are required" },
+      { why: "a Tenant", body: { ...NEW_BRANCH_USER, role: "TENANT" }, status: 400, error: "Invalid role. Must be one of: ADMIN, MANAGER, PROPERTY_OWNER" },
+      { why: "an address in use in another Company", body: { ...NEW_BRANCH_USER, email: D_STAFF.email }, status: 400, error: "Email already registered" },
+      { why: "another Company's Building", params: { branchId: D_BUILDING }, status: 404, error: "Branch not found" },
+    ],
+  },
+  {
+    route: "PUT /branches/:branchId/users/:userId",
+    mounts: ["admin"],
+    params: { branchId: HODAN, userId: STAFF.id },
+    body: { name: "Mahad Ali", phone: "+252615550133" },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: STAFF.id },
+    writes: { user: "~1" },
+    strangers: foreignSays(404, "Branch not found"),
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, name: "Mahad Ali", phone: "+252615550133", role: "MANAGER", email: STAFF.email });
+      expect(changes.audit_log.added[0]).toMatchObject({ old_data: { id: STAFF.id, password: "<redacted>" } });
+    },
+    refuses: [
+      { why: "a Tenant's role", body: { role: "TENANT" }, status: 400, error: "Invalid role. Must be one of: ADMIN, MANAGER, PROPERTY_OWNER" },
+      { why: "a login not of the Building", params: { branchId: HODAN, userId: BAKARA_STAFF.id }, status: 404, error: "User not found in this branch" },
+      { why: "another Company's login", params: { branchId: HODAN, userId: D_STAFF.id }, status: 404, error: "User not found in this branch" },
+      { why: "another Company's Building", params: { branchId: D_BUILDING, userId: D_STAFF.id }, status: 404, error: "Branch not found" },
+    ],
+  },
+  {
+    route: "DELETE /branches/:branchId/users/:userId",
+    mounts: ["admin"],
+    params: { branchId: HODAN, userId: STAFF.id },
+    status: 200,
+    audit: { action: "DELETE", entity_type: "USER", entity_id: STAFF.id },
+    writes: { user: "~1" },
+    strangers: foreignSays(404, "Branch not found"),
+    saved({ changes }) {
+      expect(changes.user.changed[0].after).toMatchObject({ id: STAFF.id, is_deleted: true });
+    },
+    refuses: [
+      { why: "a login not of the Building", params: { branchId: HODAN, userId: BAKARA_STAFF.id }, status: 404, error: "User not found in this branch" },
+      { why: "another Company's login", params: { branchId: HODAN, userId: D_STAFF.id }, status: 404, error: "User not found in this branch" },
+      { why: "another Company's Building", params: { branchId: D_BUILDING, userId: D_STAFF.id }, status: 404, error: "Branch not found" },
+    ],
+  },
+  // ------------------------------------------------------------------ module access, alarms, automation (admin only)
+  {
+    route: "PUT /module-access/users/:userId/:capability",
+    mounts: ["admin"],
+    params: { userId: STAFF.id, capability: "assoc" },
+    body: { granted: true, reason: "Runs the association of owners" },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER_MODULE_ACCESS", old_data: { granted: null }, new_data: { userId: STAFF.id, capability: "assoc", granted: true, reason: "Runs the association of owners" } },
+    writes: { platform_user_module_access: "+1" },
+    strangers: foreignSays(404, NOT_FOUND),
+    saved({ changes }) {
+      expect(changes.platform_user_module_access.added[0]).toMatchObject({ company_id: C, user_id: STAFF.id, capability: "assoc", granted: true, changed_by_user_id: ADMIN.id, reason: "Runs the association of owners" });
+    },
+    refuses: [
+      { why: "no reason", body: { granted: true }, status: 400, error: "Give a reason for changing this person's module access" },
+      { why: "a flag that is a word", body: { granted: "yes", reason: "x" }, status: 400, error: /^\{"granted":/ },
+      { why: "a Module that has no switch", params: { userId: STAFF.id, capability: "pm" }, status: 400, error: "Unknown or unswitched capability: pm" },
+      { why: "a Module the Company is not entitled to", params: { userId: STAFF.id, capability: "sales" }, status: 403, error: /^Your company is not entitled to this module/ },
+      { why: "a Tenant's login", params: { userId: TENANT_USER.id, capability: "assoc" }, status: 400, error: "Module access is granted to staff logins only (administrators and managers)." },
+      { why: "an id that is not one", params: { userId: "x", capability: "assoc" }, status: 400, error: "userId must be an id" },
+      { why: "another Company's login", params: { userId: D_STAFF.id, capability: "assoc" }, status: 404, error: NOT_FOUND },
+    ],
+  },
+  {
+    route: "POST /alarms/:id/seen",
+    mounts: ["admin"],
+    params: { id: ALARM.own },
+    status: 200,
+    audit: [],
+    writes: { books_alarm_seen: "+1" },
+    strangers: foreignSays(404, "That alarm does not exist"),
+    saved({ changes, answer }) {
+      expect(changes.books_alarm_seen.added[0]).toMatchObject({ source: "POSTING_FAILURE", alarm_id: ALARM.own, company_id: C, seen_by_id: ADMIN.id });
+      expect(answer.body?.data).toMatchObject({ seenById: ADMIN.id });
+    },
+    refuses: [
+      { why: "another Company's alarm", params: { id: ALARM.foreign }, status: 404, error: "That alarm does not exist" },
+      { why: "a platform alarm", params: { id: ALARM.platform }, status: 404, error: "That alarm does not exist" },
+    ],
+  },
+  {
+    route: "POST /automation/run/:jobName",
+    mounts: ["admin"],
+    params: { jobName: "lease-auto-expire" },
+    status: 200,
+    audit: [],
+    writes: { lease: "~1", unit: "~1", core_unit_events: "+1", pm_rental_profiles: "+1" },
+    // Each Company's run ends its own leases only.
+    strangers: { [FOREIGN_ADMIN]: null },
+    saved({ changes, answer }) {
+      expect(changes.lease.changed.map((c) => [c.after.id, c.before.status, c.after.status])).toEqual([[hexId(0x4304), "ACTIVE", "EXPIRED"]]);
+      expect(changes.unit.changed.map((c) => [c.after.id, c.before.status, c.after.status])).toEqual([[hexId(0x1304), "OCCUPIED", "AVAILABLE"]]);
+      expect(changes.core_unit_events.added.map((e) => e.unit_id)).toEqual([hexId(0x1304)]);
+      expect(changes.pm_rental_profiles.added.map((r) => [r.unit_id, r.company_id])).toEqual([[hexId(0x1304), C]]);
+      expect(answer.body?.data).toMatchObject({ jobName: "lease-auto-expire", companiesProcessed: 1, itemsAffected: 1, errors: [] });
+    },
+    refuses: [{ why: "a job that is not one", params: { jobName: "drop-everything" }, status: 400, error: "Unknown job" }],
+  },
+  {
+    route: "PUT /settings/automation",
+    mounts: ["admin"],
+    body: { automationEnabled: false, rentReminderDays: [1, 7, 7, 3], invoiceDueDay: 10 },
+    status: 200,
+    audit: [],
+    writes: { company_settings: "~1" },
+    strangers: OWN_RECORD,
+    saved({ changes }) {
+      expect(changes.company_settings.changed[0].after).toMatchObject({ company_id: C, automation_enabled: false, rent_reminder_days: [7, 3, 1], invoice_due_day: 10 });
+    },
+    refuses: [
+      { why: "a flag that is a word", body: { automationEnabled: "no" }, status: 400, error: "automationEnabled must be boolean" },
+      { why: "a reminder too far ahead", body: { rentReminderDays: [121] }, status: 400, error: "rentReminderDays values must be 0–120" },
+      { why: "a due day past the 28th", body: { invoiceDueDay: 29 }, status: 400, error: "invoiceDueDay must be a whole number between 1 and 28" },
+    ],
+  },
+  // ------------------------------------------------------------------ messages a Company sends (admin only)
+  {
+    route: "POST /messages",
+    mounts: ["admin"],
+    body: { channel: "SMS", body: "Your lease is ready to sign.", tenantId: TENANT.h1, to: TENANT.h1 },
+    status: 201,
+    audit: [],
+    writes: { outbound_message: "+1", sms_message: "+1" },
+    strangers: { [FOREIGN_ADMIN]: [400, "Tenant not found"] },
+    saved({ changes, app }) {
+      expect(app.sent).toEqual([expect.objectContaining({ provider: "hormuud", to: "615550102", message: "Your lease is ready to sign." })]);
+      expect(changes.outbound_message.added[0]).toMatchObject({ company_id: C, channel: "SMS", to: "+252615550102", status: "SENT", related_type: "tenant", related_id: TENANT.h1, sent_by_id: ADMIN.id });
+      expect(changes.sms_message.added[0]).toMatchObject({ company_id: C, status: "SENT", body: "Your lease is ready to sign." });
+    },
+    refuses: [
+      { why: "no message", body: { channel: "SMS", body: "", tenantId: TENANT.h1, to: TENANT.h1 }, status: 400, error: /^\{"body":/ },
+      { why: "no recipient", body: { channel: "SMS", body: "x" }, status: 400, error: /^\{"to":/ },
+      { why: "a channel that is not one", body: { channel: "FAX", body: "x", tenantId: TENANT.h1, to: TENANT.h1 }, status: 400, error: /^\{"channel":/ },
+      { why: "an e-mail with no subject", body: { channel: "EMAIL", body: "x", to: "tenant.h1@example.test" }, status: 400, error: /"subject":\["Subject is required for email"\]/ },
+      { why: "another Company's Tenant", body: { channel: "SMS", body: "x", tenantId: TENANT.foreign, to: TENANT.foreign }, status: 400, error: "Tenant not found" },
+    ],
+  },
+  {
+    route: "POST /sms/bulk",
+    mounts: ["admin"],
+    body: BULK,
+    status: 201,
+    audit: [],
+    writes: { sms_batch: "+1", sms_message: "+2", outbound_message: "+2" },
+    strangers: { [FOREIGN_ADMIN]: [400, "Configure Hormuud SMS settings before sending bulk SMS."] },
+    saved({ changes, app }) {
+      // Two of the three are Hamar Homes' people; the third is Banadir Homes', and is not sent to.
+      expect(changes.sms_batch.added[0]).toMatchObject({ company_id: C, recipient_scope: "SELECTED_USERS", recipient_count: 2, message_body: BULK.message, sender_id_snapshot: "HAMAR" });
+      expect(changes.sms_message.added.map((m) => m.user_id).sort()).toEqual([OWNER_USER.id, STAFF.id].sort());
+      expect(app.sent.map((s) => s.message)).toEqual([BULK.message, BULK.message]);
+      expect(changes.outbound_message.added.map((m) => [m.company_id, m.channel, m.status]).sort()).toEqual([[C, "SMS", "SENT"], [C, "SMS", "SENT"]]);
+    },
+    refuses: [
+      { why: "no message", body: { ...BULK, message: "" }, status: 400, error: /^\{"message":/ },
+      { why: "a Building's tenants with no Building", body: { ...BULK, recipientScope: "BUILDING_TENANTS", userIds: undefined }, status: 400, error: /"buildingId":\["buildingId is required for BUILDING_TENANTS"\]/ },
+      { why: "another Company's Building", body: { ...BULK, recipientScope: "BUILDING_TENANTS", buildingId: D_BUILDING, userIds: undefined }, status: 400, error: "Building not found" },
+      { why: "another Company's people only", body: { ...BULK, userIds: [D_STAFF.id, D_ADMIN.id] }, status: 400, error: "No recipients with valid phone numbers for this selection." },
+    ],
+  },
+  // ------------------------------------------------------------------ the platform's own logins
+  {
+    route: "POST /user/setup",
+    mounts: ["global"],
+    body: NEW_PLATFORM_USER,
+    status: 201,
+    audit: { action: "CREATE", entity_type: "USER", company_id: null },
+    writes: { user: "+1" },
+    async saved({ changes, answer }) {
+      const [login] = changes.user.added;
+      // Whatever role is asked for, this route makes platform staff.
+      expect(login).toMatchObject({ id: answer.body?.data.id, company_id: null, email: "hodan.nur@example.test", role: "GLOBAL_ADMIN", is_active: true });
+      expect(await bcrypt.compare(NEW_PLATFORM_USER.password, String(login.password))).toBe(true);
+      expect(answer.body?.data).not.toHaveProperty("password");
+    },
+    refuses: [
+      { why: "nothing", body: {}, status: 400, error: "User information required" },
+      { why: "a short password", body: { ...NEW_PLATFORM_USER, password: "short" }, status: 400, error: /"password":/ },
+      { why: "an address in use", body: { ...NEW_PLATFORM_USER, email: ADMIN.email.toUpperCase() }, status: 400, error: "User with this email already exists" },
+    ],
+  },
+  {
+    route: "PUT /user/update/:id",
+    mounts: ["global"],
+    params: { id: PLATFORM_OTHER.id },
+    body: { name: "Bashir Omar", phone: "+252615550134", password: NEW_PASSWORD },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: PLATFORM_OTHER.id, company_id: null },
+    writes: { user: "~1" },
+    async saved({ changes, answer }) {
+      const [{ after }] = changes.user.changed;
+      expect(after).toMatchObject({ id: PLATFORM_OTHER.id, name: "Bashir Omar", phone: "+252615550134", email: PLATFORM_OTHER.email, role: "GLOBAL_ADMIN" });
+      expect(await bcrypt.compare(NEW_PASSWORD, String(after.password))).toBe(true);
+      expect(answer.body?.data).not.toHaveProperty("password");
+      expect(changes.audit_log.added[0]).toMatchObject({ metadata: { changes: { password: "<redacted>" } } });
+    },
+    refuses: [
+      { why: "a short password", body: { password: "short" }, status: 400, error: /"password":/ },
+      { why: "a role that is not one", body: { role: "OWNER" }, status: 400, error: /"role":/ },
+      { why: "a login nobody has", params: { id: hexId(0xa3ff) }, status: 404, error: NOT_FOUND },
+    ],
+  },
+  {
+    route: "DELETE /user/delete/:id",
+    mounts: ["global"],
+    params: { id: PLATFORM_OTHER.id },
+    status: 200,
+    audit: { action: "DELETE", entity_type: "USER", entity_id: PLATFORM_OTHER.id, company_id: null },
+    writes: { user: "-1" },
+    saved({ changes }) {
+      expect(changes.user.removed[0]).toMatchObject({ id: PLATFORM_OTHER.id });
+    },
+    refuses: [{ why: "a login nobody has", params: { id: hexId(0xa3ff) }, status: 404, error: NOT_FOUND }],
+  },
+  {
+    route: "POST /alarms/:id/seen",
+    mounts: ["global"],
+    params: { id: ALARM.platform },
+    status: 200,
+    audit: [],
+    writes: { books_alarm_seen: "+1" },
+    saved({ changes }) {
+      expect(changes.books_alarm_seen.added[0]).toMatchObject({ source: "PROCESS_FAULT", alarm_id: ALARM.platform, company_id: null, seen_by_id: PLATFORM.id });
+    },
+    refuses: [
+      { why: "a Company's process fault", params: { id: ALARM.companyFault }, status: 404, error: "That alarm does not exist" },
+      { why: "a Company's books alarm", params: { id: ALARM.own }, status: 404, error: "That alarm does not exist" },
+    ],
+  },
+  ...(["POST /notifications/messages", "POST /notifications/messages/:threadId/reply"] as const).map(
+    (route): SaveRouteCase => ({
+      route,
+      mounts: ["global"],
+      params: { threadId: hexId(0x6341) },
+      body: { to: ADMIN.id, message: "Hello" },
+      status: 501,
+      audit: [],
+      writes: {},
+      saved({ answer }) {
+        expect(answer.body).toEqual({ success: false, error: "Messaging is not enabled" });
+      },
+      refuses: [],
+    }),
+  ),
+  {
+    route: "PATCH /notifications/messages/:threadId/read",
+    mounts: ["global"],
+    params: { threadId: hexId(0x6341) },
+    status: 200,
+    audit: [],
+    writes: {},
+    saved({ answer }) {
+      expect(answer.body).toEqual({ success: true });
+    },
+    refuses: [],
+  },
+  {
+    route: "PUT /company/branches/:id",
+    mounts: ["global"],
+    params: { id: C },
+    body: { maxBranches: 5 },
+    status: 501,
+    audit: [],
+    writes: {},
+    saved({ answer }) {
+      expect(answer.body).toEqual({ success: false, error: "Company branch limits is not implemented in Sukaan yet" });
+    },
+    refuses: [],
+  },
+  // ------------------------------------------------------------------ the platform's e-mail, SMS and WhatsApp
+  {
+    route: "PUT /settings/integrations/email",
+    mounts: ["global"],
+    body: { fromEmail: "notices@example.test", fromName: "Notices", apiKey: fake.FAKE.resendKey },
+    status: 200,
+    audit: [],
+    writes: { platform_integration_settings: "~1" },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.platform_integration_settings.changed;
+      expect(after).toMatchObject({ from_email: "notices@example.test", from_name: "Notices", email_enabled: true, email_last_verified_at: expect.any(String) });
+      expect(after.resend_api_key_encrypted).not.toBe(before.resend_api_key_encrypted);
+      expect(answer.body?.data).toMatchObject({ configured: true, hasApiKey: true, fromEmail: "notices@example.test" });
+    },
+    refuses: [
+      { why: "an address that is not one", body: { fromEmail: "notices" }, status: 400, error: /^\{"fromEmail":/ },
+    ],
+  },
+  {
+    route: "POST /settings/integrations/email/test",
+    mounts: ["global"],
+    body: { to: "check@example.test", subject: "A check", message: "Does it arrive?" },
+    status: 200,
+    audit: [],
+    writes: { platform_integration_settings: "~1" },
+    saved({ changes, app }) {
+      expect(changes.platform_integration_settings.changed[0].after).toMatchObject({ email_last_verified_at: expect.any(String) });
+      expect(app.sent).toEqual([{ provider: "resend", from: "Platform <platform@example.test>", to: ["check@example.test"], subject: "A check" }]);
+    },
+    refuses: [
+      { why: "no message", body: { to: "check@example.test" }, status: 400, error: /^\{"message":/ },
+      { why: "an address that is not one", body: { to: "check", message: "x" }, status: 400, error: /^\{"to":/ },
+    ],
+  },
+  {
+    route: "PUT /settings/integrations/sms",
+    mounts: ["global"],
+    body: { username: "platform2", senderId: "NOTICES", apiPassword: fake.FAKE.smsPassword },
+    status: 200,
+    audit: [],
+    writes: { platform_integration_settings: "~1" },
+    saved({ changes, answer }) {
+      expect(changes.platform_integration_settings.changed[0].after).toMatchObject({ sms_username: "platform2", sms_sender_id: "NOTICES", sms_last_verified_at: expect.any(String) });
+      expect(answer.body?.data).toMatchObject({ configured: true, username: "platform2", senderId: "NOTICES", hasPassword: true });
+    },
+    refuses: [
+      { why: "an empty sender", body: { senderId: "" }, status: 400, error: /^\{"senderId":/ },
+      { why: "a password the provider refuses", body: { apiPassword: fake.FAKE.smsPasswordRefused }, status: 400, error: "Hormuud auth failed: invalid_grant", asks: true },
+    ],
+  },
+  {
+    route: "POST /settings/integrations/sms/test",
+    mounts: ["global"],
+    status: 200,
+    audit: [],
+    writes: {},
+    saved({ answer, app }) {
+      expect(answer.body).toMatchObject({ success: true, message: "Hormuud token issued successfully" });
+      expect(app.sent).toEqual([]);
+    },
+    refuses: [{ why: "a password the provider refuses", body: { username: "platform", apiPassword: fake.FAKE.smsPasswordRefused }, status: 400, error: "Hormuud auth failed: invalid_grant" }],
+  },
+  {
+    route: "POST /settings/integrations/sms/send-test",
+    mounts: ["global"],
+    body: { toPhone: "+252615550140", message: "A check" },
+    status: 200,
+    audit: [],
+    writes: {},
+    saved({ app }) {
+      expect(app.sent).toEqual([expect.objectContaining({ provider: "hormuud", to: "615550140", message: "A check" })]);
+    },
+    refuses: [
+      { why: "no message", body: { toPhone: "+252615550140" }, status: 400, error: /^\{"message":/ },
+      { why: "a number too short", body: { toPhone: "61", message: "x" }, status: 400, error: /^\{"toPhone":/ },
+    ],
+  },
+  {
+    route: "PUT /settings/integrations/whatsapp",
+    mounts: ["global"],
+    body: { enabled: true },
+    status: 200,
+    audit: [],
+    writes: { platform_integration_settings: "~1" },
+    saved({ changes }) {
+      expect(changes.platform_integration_settings.changed[0].after).toMatchObject({ whatsapp_enabled: true, whatsapp_web_status: "ready" });
+    },
+    refuses: [{ why: "a flag that is a word", body: { enabled: "yes" }, status: 400, error: /^\{"enabled":/ }],
+  },
+  {
+    route: "POST /settings/integrations/whatsapp/send-test",
+    mounts: ["global"],
+    body: { toPhone: "+252615550141", message: "A check" },
+    status: 200,
+    audit: [],
+    writes: {},
+    saved({ app }) {
+      expect(app.sent).toEqual([expect.objectContaining({ provider: "whatsapp", to: "252615550141@c.us", message: "A check" })]);
+    },
+    refuses: [{ why: "no message", body: { toPhone: "+252615550141" }, status: 400, error: /^\{"message":/ }],
+  },
+  {
+    route: "POST /settings/integrations/whatsapp/web/connect",
+    mounts: ["global"],
+    status: 200,
+    audit: [],
+    // The platform's WhatsApp is linked already: connecting again keeps the row as it is.
+    writes: {},
+    saved({ answer }) {
+      expect(answer.body?.data).toMatchObject({ scope: "platform" });
+    },
+    refuses: [],
+  },
+  {
+    route: "POST /settings/integrations/whatsapp/web/disconnect",
+    mounts: ["global"],
+    status: 200,
+    audit: [],
+    writes: { platform_integration_settings: "~1" },
+    saved({ changes }) {
+      expect(changes.platform_integration_settings.changed[0].after).toMatchObject({ whatsapp_web_status: "disconnected", whatsapp_enabled: false });
+    },
+    refuses: [],
+  },
+];
+
+// ------------------------------------------------------------------ more than one request
+
+const ok = async (answer: Promise<Answer>, status = 200) => {
+  const a = await answer;
+  expect(a.status, a.text).toBe(status);
+  noSecrets(a);
+  return a;
+};
+const changesOfRun = async (app: SaveRouteApp, work: () => Promise<unknown>): Promise<Changes> => {
+  const before = await app.rows();
+  await work();
+  return changesOf(before, await app.rows());
+};
+/** Every table stays as it was. */
+const nothingChanged = (changes: Changes) =>
+  expect(Object.entries(changes).filter(([, t]) => t.added.length + t.removed.length + t.changed.length > 0).map(([table]) => table)).toEqual([]);
+/** A request signed with a token the app issued (not the test's own). */
+const withToken = (app: SaveRouteApp, token: string, method: string, to: string, body?: unknown) => app.request(null, method, to, body, as(`Bearer ${token}`));
+const RUNS = 10;
+const statuses = (answers: Answer[]) => answers.map((a) => a.status).sort();
+/** Exactly one of two answers is the winner's status; the other is refused. */
+const oneWins = (answers: Answer[], status: number) => {
+  expect(answers.filter((a) => a.status === status), "one winner").toHaveLength(1);
+  expect(answers.find((a) => a.status !== status)!.status, "the other is refused").toBeGreaterThanOrEqual(400);
+};
+
+const also = [
+  {
+    title: "a sign-in refused: 401 in one sentence for a wrong password and an unknown address, and a row of the refusal in the audit log",
+    async run(app: SaveRouteApp) {
+      for (const body of [{ email: ADMIN.email, password: "wrong-password" }, { email: "nobody@example.test", password: PASSWORD }]) {
+        const changes = await changesOfRun(app, async () => {
+          const refused = await ok(app.request(null, "POST", "/auth/login", body), 401);
+          expect(refused.body).toEqual({ success: false, error: "Invalid email or password", code: "INVALID_CREDENTIALS" });
+        });
+        expect(Object.keys(changes)).toEqual(["audit_log"]);
+        expect(changes.audit_log.added).toEqual([expect.objectContaining({ action: "LOGIN_FAILED", entity_type: "USER", user_id: null, company_id: null })]);
+        expect(JSON.stringify(changes.audit_log.added)).not.toContain(body.password);
+      }
+    },
+  },
+  {
+    title: "a sign-in by a login made inactive or deleted is refused, and the row of the refusal names no password",
+    async run(app: SaveRouteApp) {
+      await ok(app.request(ADMIN, "PATCH", `/admin/users/${STAFF.id}/status`, { isActive: false }));
+      const inactive = await ok(app.request(null, "POST", "/auth/login", { email: STAFF.email, password: PASSWORD }), 403);
+      expect(said(inactive)).toBe("Login access is disabled. Contact your administrator.");
+      await ok(app.request(ADMIN, "DELETE", `/admin/users/${OWNER_USER.id}`));
+      const deleted = await ok(app.request(null, "POST", "/auth/login", { email: OWNER_USER.email, password: PASSWORD }), 401);
+      expect(said(deleted)).toBe("Invalid email or password");
+    },
+  },
+  {
+    title: "a login with a second step is sent a code by the Company's e-mail and given no token until it is entered",
+    async run(app: SaveRouteApp) {
+      vi.setSystemTime(new Date(NOW.getTime() + 20 * 60_000));
+      try {
+        const codesBefore = issued.length;
+        const changes = await changesOfRun(app, async () => {
+          const asked = await ok(app.request(null, "POST", "/auth/login", { email: TWO_FACTOR.email, password: PASSWORD }));
+          // The code this sign-in made is recorded where it was made, so the answer above was read for it.
+          expect(issued.length).toBe(codesBefore + 1);
+          expect(asked.body?.data).toMatchObject({ otpSent: true, email: TWO_FACTOR.email, channel: "email" });
+          expect(asked.body?.data).not.toHaveProperty("token");
+          expect(app.sent).toEqual([{ provider: "resend", from: "Hamar Homes <office@example.test>", to: [TWO_FACTOR.email], subject: "Your sign-in verification code" }]);
+        });
+        nothingChanged(changes);
+      } finally {
+        vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
+    title: "a session ended by signing out is refused after, and refreshing a session ends the token it was asked with",
+    async run(app: SaveRouteApp) {
+      // A token is signed to the second: each sign-in is a minute after the last, so each is a token of its own.
+      let minute = 0;
+      const login = async () => {
+        vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
+        return String((await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD }))).body?.data.token);
+      };
+      try {
+        const first = await login();
+        await ok(withToken(app, first, "POST", "/auth/logout"));
+        const after = await ok(withToken(app, first, "POST", "/admin/messages", {}), 401);
+        expect(said(after)).toBe("Token has been revoked. Please login again.");
+        const second = await login();
+        vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
+        const refreshed = String((await ok(withToken(app, second, "POST", "/auth/refresh"))).body?.data.token);
+        expect(said(await ok(withToken(app, second, "POST", "/auth/refresh"), 401))).toBe("Token has been revoked. Please login again.");
+        vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
+        await ok(withToken(app, refreshed, "POST", "/auth/refresh"));
+      } finally {
+        vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
+    title: "an invitation link refused: a password the rules refuse, and a link that is not one, unknown, used or expired; nothing changes",
+    async run(app: SaveRouteApp) {
+      const refusals: Array<[why: string, token: string, body: unknown, status: number, error: string]> = [
+        ["a password with no digit", TOKEN.open, { newPassword: "No-digits-here!", confirmPassword: "No-digits-here!" }, 400, "Invalid password"],
+        ["two passwords that differ", TOKEN.open, { ...ACCEPT, confirmPassword: "Another-pass-3!" }, 400, "Invalid password"],
+        ["a token that is not one", "not-a-token", ACCEPT, 404, NO_LONGER_VALID],
+        ["a token nobody was given", TOKEN.unknown, ACCEPT, 404, NO_LONGER_VALID],
+        ["a token used already", TOKEN.used, ACCEPT, 410, NO_LONGER_VALID],
+        ["a token that has expired", TOKEN.expired, ACCEPT, 410, NO_LONGER_VALID],
+      ];
+      for (const [why, token, body, status, error] of refusals) {
+        const changes = await changesOfRun(app, async () => {
+          const refused = await ok(app.request(null, "POST", `/auth/invitation/${token}/accept`, body), status);
+          expect(said(refused), why).toBe(error);
+        });
+        nothingChanged(changes);
+      }
+    },
+  },
+  {
+    title: "an invitation refused: a Company's admin, nobody signed in, and a login nobody has; nothing changes and nothing is sent",
+    async run(app: SaveRouteApp) {
+      const refusals: Array<[who: Actor | null, id: string, status: number, error: string]> = [
+        [ADMIN, STAFF.id, 403, WRONG_ROLE],
+        [null, STAFF.id, 401, "Access denied. No token provided."],
+        [PLATFORM, hexId(0xa3ff), 404, "Login not found"],
+      ];
+      for (const [who, id, status, error] of refusals) {
+        const changes = await changesOfRun(app, async () => {
+          expect(said(await ok(app.request(who, "POST", `/global/user/invite/${id}`), status))).toBe(error);
+        });
+        nothingChanged(changes);
+      }
+      expect(app.sent).toEqual([]);
+    },
+  },
+  {
+    title: "sign-out with no token answers 200 and changes nothing (it is open, so a client can always clear its session)",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const answer = await ok(app.request(null, "POST", "/auth/logout"));
+        expect(answer.body).toMatchObject({ success: true, code: "LOGOUT_SUCCESS" });
+      });
+      nothingChanged(changes);
+    },
+  },
+  {
+    title: "the admin chat query refuses nobody signed in, a manager, a Tenant's and an Owner's login, and a message too short or too long; nothing changes",
+    async run(app: SaveRouteApp) {
+      const ask = { message: "How many units are vacant?" };
+      const refusals: Array<[why: string, who: Actor | null, body: unknown, status: number, error: string]> = [
+        ["nobody signed in", null, ask, 401, "Access denied. No token provided."],
+        ["a manager", MANAGER, ask, 403, WRONG_ROLE],
+        ["a Tenant's login", TENANT_USER, ask, 403, WRONG_ROLE],
+        ["an Owner's login", OWNER_USER, ask, 403, WRONG_ROLE],
+        ["an empty message", ADMIN, { message: "" }, 400, "Invalid chat request or AI query plan"],
+        ["a message too long", ADMIN, { message: "x".repeat(1501) }, 400, "Invalid chat request or AI query plan"],
+      ];
+      for (const [why, who, body, status, error] of refusals) {
+        const changes = await changesOfRun(app, async () => {
+          expect(said(await ok(app.request(who, "POST", "/admin/chat/query", body), status)), why).toBe(error);
+        });
+        nothingChanged(changes);
+      }
+    },
+  },
+  {
+    title: "a message by e-mail when the Company has none set up is kept as FAILED, and nothing is sent",
+    async run(app: SaveRouteApp) {
+      const changes = await changesOfRun(app, async () => {
+        const refused = await ok(app.request(D_ADMIN, "POST", "/admin/messages", { channel: "EMAIL", subject: "Lease", body: "Ready", to: "tenant.foreign@example.test" }), 400);
+        expect(said(refused)).toBe("Email is not configured for this company");
+      });
+      expect(changes.outbound_message.added).toEqual([expect.objectContaining({ company_id: D, status: "FAILED", error: "Email is not configured for this company" })]);
+      expect(app.sent).toEqual([]);
+    },
+  },
+  {
+    title: "an invitation when the platform has no e-mail: 503, and the open invitation is left as it was",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`UPDATE platform_integration_settings SET resend_api_key_encrypted = NULL`);
+      const changes = await changesOfRun(app, async () => {
+        const refused = await ok(app.request(PLATFORM, "POST", `/global/user/invite/${STAFF.id}`), 503);
+        expect(refused.body).toMatchObject({ success: false, code: "PLATFORM_EMAIL_NOT_CONFIGURED" });
+      });
+      nothingChanged(changes);
+      expect(app.sent).toEqual([]);
+    },
+  },
+  // ---------------------------------------------------------------- two at once, ten times each
+  {
+    title: `one address, two new users at once (admin mount), ${RUNS} runs: one login is made; one request wins`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const changes = await changesOfRun(app, async () => {
+          const race = await app.atOnce("user", [0, 1].map(() => () => app.request(ADMIN, "POST", "/admin/users", NEW_OWNER)));
+          expect(race.waited).toBe(2);
+          oneWins(race.answers, 201);
+        });
+        expect(changes.user.added).toHaveLength(1);
+      }
+    },
+  },
+  {
+    title: `one address, a new user by Building and a new platform login at once, ${RUNS} runs: one login is made; one request wins`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const changes = await changesOfRun(app, async () => {
+          const race = await app.atOnce("user", [
+            () => app.request(ADMIN, "POST", `/admin/branches/${BAKARA}/users`, NEW_BRANCH_USER),
+            () => app.request(PLATFORM, "POST", "/global/user/setup", { ...NEW_PLATFORM_USER, email: NEW_BRANCH_USER.email }),
+          ]);
+          expect(race.waited).toBe(2);
+          oneWins(race.answers, 201);
+        });
+        expect(changes.user.added).toHaveLength(1);
+      }
+    },
+  },
+  {
+    title: `a manager's role changed while the login is deleted, at once, ${RUNS} runs: both answer 200, and the login ends deleted`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const race = await app.atOnce("user", [
+          () => app.request(ADMIN, "PUT", `/admin/users/${STAFF.id}`, { role: "PROPERTY_OWNER" }),
+          () => app.request(ADMIN, "DELETE", `/admin/users/${STAFF.id}`),
+        ]);
+        expect(race.waited).toBe(2);
+        expect(statuses(race.answers)).toEqual([200, 200]);
+        const [row] = await app.raw.$queryRawUnsafe<Array<{ is_deleted: boolean }>>(`SELECT is_deleted FROM "user" WHERE id = '${STAFF.id}'`);
+        expect(row.is_deleted).toBe(true);
+      }
+    },
+  },
+  {
+    title: `a Module granted to one login twice at once, ${RUNS} runs: one row of access; one request wins`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const race = await app.atOnce("platform_user_module_access", [0, 1].map(() => () => app.request(ADMIN, "PUT", `/admin/module-access/users/${STAFF.id}/assoc`, { granted: true, reason: "Runs the association" })));
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200);
+        const rows = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM platform_user_module_access WHERE user_id = '${STAFF.id}'`);
+        expect(rows[0].n).toBe(1);
+      }
+    },
+  },
+  {
+    title: `an alarm marked seen twice at once, ${RUNS} runs: one mark; one request wins`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const race = await app.atOnce("books_alarm_seen", [ADMIN, ADMIN_TWO].map((who) => () => app.request(who, "POST", `/admin/alarms/${ALARM.own}/seen`)));
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200);
+        const rows = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM books_alarm_seen`);
+        expect(rows[0].n).toBe(1);
+      }
+    },
+  },
+];
+
+const GROUP = new RegExp(`^\\w+ /api/v1/(${[
+  "auth/",
+  "(admin|manager)/users(/|$)",
+  "admin/(alarms|automation|branches/:branchId/users|chat|messages|module-access|settings/automation|sms/bulk)(/|$)",
+  "global/(alarms/|company/branches/|notifications/messages(/|$)|user/)",
+  "global/settings/integrations/(email|sms|whatsapp)(/|$)",
+].join("|")})`);
+const NOT_SIGNED_IN = { who: NOBODY, actor: null, status: 401, error: "Access denied. No token provided." };
+const A_TENANT = { who: "a Tenant's login", actor: TENANT_USER, status: 403, error: WRONG_ROLE };
+const AN_OWNER = { who: "an Owner's login", actor: OWNER_USER, status: 403, error: WRONG_ROLE };
+proveSaveRoutes({
+  name: "auth_users",
+  group: GROUP,
+  mounts: {
+    auth: { actor: null, strangers: [] },
+    admin: { actor: ADMIN, strangers: [{ who: FOREIGN_ADMIN, actor: D_ADMIN, status: 404, error: NOT_FOUND }, { who: "a manager", actor: MANAGER, status: 403, error: WRONG_ROLE }, A_TENANT, AN_OWNER, NOT_SIGNED_IN] },
+    manager: { actor: MANAGER, strangers: [{ who: FOREIGN_MANAGER, actor: D_MANAGER, status: 404, error: NOT_FOUND }, { who: OTHER_BUILDING, actor: OTHER_MANAGER, status: 404, error: NOT_FOUND }, { who: "an admin", actor: ADMIN, status: 403, error: WRONG_ROLE }, A_TENANT, AN_OWNER, NOT_SIGNED_IN] },
+    global: { actor: PLATFORM, strangers: [{ who: "a Company's admin", actor: ADMIN, status: 403, error: WRONG_ROLE }, A_TENANT, AN_OWNER, NOT_SIGNED_IN] },
+  },
+  seed,
+  reset,
+  // Every answer the app gives in this file is read for a secret: each case's, refusal's, stranger's, also entry's and race's.
+  scan: noSecrets,
+  cases,
+  also,
+  named: {
+    "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long. The Building in the request's context is used only after the provider answers, so it is not proved here",
+    "POST /api/v1/auth/invitation/:token/accept": "proved by its refusals in also: a password the rules refuse, and a link that is malformed, unknown, used or expired",
+    "POST /api/v1/global/user/invite/:id": "proved by its refusals in also: a Company's admin, nobody signed in, a login nobody has, and no platform e-mail (503)",
+  },
+});

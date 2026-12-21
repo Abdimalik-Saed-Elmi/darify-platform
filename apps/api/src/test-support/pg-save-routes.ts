@@ -44,7 +44,7 @@ const JWT_SECRET = "save-routes-test-secret-32-characters-min";
 export const NOW = new Date("2026-12-10T09:00:00.000Z");
 export const day = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
-export type Mount = "admin" | "manager" | "tenant" | "global" | "webhooks" | "utility";
+export type Mount = "admin" | "manager" | "tenant" | "global" | "webhooks" | "utility" | "auth";
 export type Actor = { id: string; email: string; name: string; role: string; companyId: string | null };
 export type Row = Record<string, unknown>;
 /** Every row of every table that has one. */
@@ -516,6 +516,13 @@ export type SaveRouteGroup = {
   also?: Array<{ title: string; run(app: SaveRouteApp): Promise<void> }>;
   /** Full route -> why it is not tested. */
   named: Record<string, string>;
+  /**
+   * Optional. Reads every answer the app gives in this group - a case's, a refusal's, a stranger's, an `also` entry's and
+   * each answer of a race - and fails the test that asked for it (a group's check that no answer carries a secret).
+   */
+  scan?: (answer: Answer) => void;
+  /** Optional. Runs after every `restore()`: puts back what the app keeps in its own process (not in a table). */
+  reset?: () => void | Promise<void>;
 };
 
 export function proveSaveRoutes(g: SaveRouteGroup): void {
@@ -532,6 +539,17 @@ export function proveSaveRoutes(g: SaveRouteGroup): void {
     let app: Started;
     beforeAll(async () => {
       app = await start(g.name, g.seed);
+      const [request, restore, scan, reset] = [app.request, app.restore, g.scan, g.reset];
+      if (scan) app.request = async (...asked) => {
+        const answer = await request(...asked);
+        scan(answer);
+        return answer;
+      };
+      if (reset) app.restore = async () => {
+        await restore();
+        await reset();
+      };
+      await reset?.();
     }, 180_000);
     afterAll(() => app?.close());
 
