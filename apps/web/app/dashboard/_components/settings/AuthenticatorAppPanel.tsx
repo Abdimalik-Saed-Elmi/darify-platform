@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +24,16 @@ const digitsOnly = (value: string) => value.replace(/\D/g, "").slice(0, 6);
  * once, while it is set up; the server never gives it again.
  */
 export function AuthenticatorAppPanel() {
-  const [status, setStatus] = useState<Status | null>(null);
+  const queryClient = useQueryClient();
+  const { data: status } = useQuery({
+    queryKey: ["auth", "app"],
+    queryFn: async () => {
+      const res = await apiFetch<Status>("/api/v1/auth/app");
+      if (!res.success || !res.data) throw new Error(formatApiError(res.error) || "Cannot read the authenticator app");
+      return res.data;
+    },
+  });
+  const load = () => queryClient.invalidateQueries({ queryKey: ["auth", "app"] });
   const [started, setStarted] = useState<Started | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -31,14 +41,6 @@ export function AuthenticatorAppPanel() {
   const [offWithRecovery, setOffWithRecovery] = useState(false);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const load = useCallback(async () => {
-    const res = await apiFetch<Status>("/api/v1/auth/app");
-    if (res.success && res.data) setStatus(res.data);
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const fail = (title: string, error?: string) =>
     adminToast({ title, description: formatApiError(error) || "Please try again", variant: "destructive" });
