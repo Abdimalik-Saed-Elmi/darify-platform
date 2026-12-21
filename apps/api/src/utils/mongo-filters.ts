@@ -96,6 +96,9 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   ["Invoice.leaseId", "null"],
   // New with migration 0008, nullable and with no default: no document or row holds it before the release.
   ["WaafiPayTransaction.refundClaimedAt", "null"],
+  // An invitation not yet accepted: nullable, no default, never written when the row is made, so absent and NULL are
+  // the same state (src/areas/platform/onboarding/user-invitation.service.ts).
+  ["UserInvitation.acceptedAt", "null"],
 ]);
 
 function onPostgres(): boolean {

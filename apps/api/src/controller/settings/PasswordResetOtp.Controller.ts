@@ -6,7 +6,7 @@ import Logger from "@/utils/logger";
 import { AuthRequest } from "@/middlewares/auth";
 import { createOTP, validateOTP, markOTPAsUsed } from "@/services/otpService";
 import { sendOtpCode } from "@/services/otp-delivery.service";
-import { blacklistAllUserTokens } from "@/lib/token-blacklist";
+import { NEXT_SESSION } from "@/lib/token-blacklist";
 // Phase 6: the five password rules now live in one place, because the invitation applies the same
 // five and two copies of a security rule are two rules that drift.
 import { newPasswordSchema } from "@/lib/password-rules";
@@ -172,15 +172,7 @@ export const confirmPasswordResetWithOtp = async (
       });
     }
 
-    const otpValidation = await validateOTP(user.email, otp, "password_reset");
-    if (!otpValidation.valid) {
-      return res.status(401).json({
-        success: false,
-        error: otpValidation.error || "Invalid OTP",
-        code: "INVALID_OTP",
-      });
-    }
-
+    // Checked before the code: a code is used the moment it is accepted, so a refusal after it would spend it.
     const isSamePassword = await bcrypt.compare(newPassword, user.password);
     if (isSamePassword) {
       return res.status(400).json({
@@ -190,21 +182,26 @@ export const confirmPasswordResetWithOtp = async (
       });
     }
 
+    const otpValidation = await validateOTP(user.email, otp, "password_reset");
+    if (!otpValidation.valid) {
+      return res.status(401).json({
+        success: false,
+        error: otpValidation.error || "Invalid OTP",
+        code: "INVALID_OTP",
+      });
+    }
+
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
     await prisma.user.update({
       where: { id: userId },
-      data: { password: hashedPassword },
+      // Every session of the login ends with the old password, this one included: it signs in again.
+      data: { password: hashedPassword, sessionVersion: NEXT_SESSION },
     });
 
     if (otpValidation.loginOTP) {
       await markOTPAsUsed(otpValidation.loginOTP.id);
     }
-
-    // Revoke other sessions; current cookie remains until client refreshes
-    await blacklistAllUserTokens(userId).catch((err) => {
-      Logger.error("Failed to blacklist tokens after password reset", err);
-    });
 
     Logger.info(`Password reset (OTP) successful for user: ${user.email}`);
 

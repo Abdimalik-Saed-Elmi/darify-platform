@@ -6,7 +6,8 @@ import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import type { Prisma } from "@prisma/client";
 import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
-import { blacklistAllUserTokens } from "@/lib/token-blacklist";
+import { NEXT_SESSION } from "@/lib/token-blacklist";
+import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
 import {
   promoteUserToTenantIfNeeded,
   validateUserForTenantProfile,
@@ -16,6 +17,7 @@ import { z } from "zod";
 import {
   denyIfManagerBuildingDenied,
   denyIfManagerOwnerLogin,
+  denyIfManagerStaffLogin,
   denyIfManagerTenantDenied,
   managerVisibleUsersWhere,
 } from "@/utils/manager-scope";
@@ -54,21 +56,13 @@ function rolesForRequest(req: Request): UserRole[] {
   return req.managerScope ? MANAGER_CREATABLE_ROLES : TENANT_ROLES;
 }
 
+/** On the manager mount, a staff role (administrator or manager) is neither given to a login nor made with one. */
 function rejectManagerAdminRole(
   req: Request,
   res: Response,
   role: unknown,
 ): boolean {
-  if (!req.managerScope) return false;
-  if (role === UserRole.ADMIN || role === UserRole.GLOBAL_ADMIN) {
-    res.status(403).json({
-      success: false,
-      error: "Building managers cannot create or assign Admin roles",
-      code: "MANAGER_ADMIN_ROLE_FORBIDDEN",
-    });
-    return true;
-  }
-  return false;
+  return denyIfManagerStaffLogin(req, res, role);
 }
 
 function rejectAssignmentsOutsideScope(
@@ -260,29 +254,35 @@ async function syncManagerStaffAssignments(
       endedAt: new Date(),
     },
   });
+  /*
+   * Find, then update or create - not an upsert. On PostgreSQL the (user, Building, role) rule is a PARTIAL unique index
+   * (live rows only), which an upsert cannot name (PostgreSQL refuses one, 42P10). The row ended just above is brought back
+   * where there is one, so a Building given back keeps its one row; otherwise a row is made. Inside the caller's
+   * transaction, so a second request for the same login meets the index and is refused, never a second live row.
+   */
   for (const buildingId of params.buildingIds) {
-    await tx.staffAssignment.upsert({
-      where: {
-        userId_buildingId_role: {
+    const held = await tx.staffAssignment.findFirst({
+      where: { userId: params.userId, buildingId, role: StaffRole.MANAGER },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    });
+    if (held) {
+      await tx.staffAssignment.update({
+        where: { id: held.id },
+        data: { isActive: true, isDeleted: false, endedAt: null },
+      });
+    } else {
+      await tx.staffAssignment.create({
+        data: {
+          companyId: params.companyId,
           userId: params.userId,
           buildingId,
           role: StaffRole.MANAGER,
+          isActive: true,
+          isDeleted: false,
         },
-      },
-      create: {
-        companyId: params.companyId,
-        userId: params.userId,
-        buildingId,
-        role: StaffRole.MANAGER,
-        isActive: true,
-        isDeleted: false,
-      },
-      update: {
-        isActive: true,
-        isDeleted: false,
-        endedAt: null,
-      },
-    });
+      });
+    }
   }
 }
 
@@ -372,13 +372,14 @@ export const createCompanyUser = async (req: Request, res: Response) => {
     }
 
     const userRole = role as UserRole;
+    // A permission question first: a manager asking for a staff login is refused whatever else the body holds.
+    if (rejectManagerAdminRole(req, res, userRole)) return;
     if (!rolesForRequest(req).includes(userRole)) {
       return res.status(400).json({
         success: false,
         error: `Invalid role. Must be one of: ${rolesForRequest(req).join(", ")}`,
       });
     }
-    if (rejectManagerAdminRole(req, res, userRole)) return;
 
     const assignmentIds: string[] = Array.isArray(assignments)
       ? [...new Set(assignments.map((id: unknown) => String(id).trim()).filter(Boolean))]
@@ -467,7 +468,9 @@ export const createCompanyUser = async (req: Request, res: Response) => {
 
     const hashedPassword = await bcrypt.hash(String(password), 10);
 
-    const createdId = await prisma.$transaction(async (tx) => {
+    let createdId: string;
+    try {
+    createdId = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
           name: String(name),
@@ -489,7 +492,8 @@ export const createCompanyUser = async (req: Request, res: Response) => {
         });
       }
       if (userRole === UserRole.TENANT && linkTenantId) {
-        await validateUserForTenantProfile(user.id, companyId);
+        // On the transaction: the login made just above is not visible outside it yet.
+        await validateUserForTenantProfile(user.id, companyId, tx);
         await promoteUserToTenantIfNeeded(user.id, companyId, tx);
         await linkUserToTenant(tx, {
           userId: user.id,
@@ -499,6 +503,11 @@ export const createCompanyUser = async (req: Request, res: Response) => {
       }
       return user.id;
     });
+    } catch (e) {
+      // Another request registered the address between the check above and this write.
+      if (isLoginEmailTaken(e)) return res.status(400).json({ success: false, error: EMAIL_ALREADY_REGISTERED });
+      throw e;
+    }
 
     const user = await prisma.user.findFirst({
       where: { id: createdId },
@@ -579,6 +588,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "User not found" });
     }
     if (denyIfManagerOwnerLogin(req, res, user.role)) return;
+    if (denyIfManagerStaffLogin(req, res, user.role)) return;
 
     /*
      * ITEM 4 (the owner, 23 November 2026, 22:35): an administrator may not set a password for a user
@@ -793,7 +803,6 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
       }
     }
 
-    const isPasswordChange = !!password;
     let hashedPassword: string | undefined;
     if (password) {
       if (String(password).length < 8) {
@@ -821,7 +830,8 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
           // No `email`. The refusal above means a changed address never reaches this point, and an
           // unchanged one has nothing to write. Writing it anyway would tell the next reader the
           // address is editable here, which is how this route stayed open while I reported it shut.
-          ...(hashedPassword && { password: hashedPassword }),
+          // A new password ends every session the login had, in this same write.
+          ...(hashedPassword && { password: hashedPassword, sessionVersion: NEXT_SESSION }),
         },
       });
 
@@ -848,7 +858,7 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
       }
 
       if (effectiveRole === UserRole.TENANT) {
-        await validateUserForTenantProfile(userId, companyId);
+        await validateUserForTenantProfile(userId, companyId, tx);
         await promoteUserToTenantIfNeeded(userId, companyId, tx);
         if (linkTenantId) {
           await linkUserToTenant(tx, {
@@ -869,10 +879,6 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
 
     if (!updatedUser) {
       return res.status(404).json({ success: false, error: "User not found" });
-    }
-
-    if (isPasswordChange) {
-      await blacklistAllUserTokens(userId);
     }
 
     await createAuditLog({
@@ -948,6 +954,7 @@ export const toggleCompanyUserTwoFactor = async (
       return res.status(404).json({ success: false, error: "User not found" });
     }
     if (denyIfManagerOwnerLogin(req, res, user.role)) return;
+    if (denyIfManagerStaffLogin(req, res, user.role)) return;
 
     if (parsed.data.enabled) {
       const channels = await getCompanyOtpChannelAvailability(companyId);
@@ -1052,6 +1059,7 @@ export const toggleCompanyUserStatus = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "User not found" });
     }
     if (denyIfManagerOwnerLogin(req, res, user.role)) return;
+    if (denyIfManagerStaffLogin(req, res, user.role)) return;
 
     const updated = await prisma.user.update({
       where: { id: userId },
@@ -1112,6 +1120,7 @@ export const deleteCompanyUser = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "User not found" });
     }
     if (denyIfManagerOwnerLogin(req, res, user.role)) return;
+    if (denyIfManagerStaffLogin(req, res, user.role)) return;
 
     await prisma.user.update({
       where: { id: userId },

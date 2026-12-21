@@ -75,8 +75,9 @@ export function UserForm({
   const [email, setEmail] = useState(initialUser?.email ?? "");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(() => {
-    const initial = initialUser?.role ?? "MANAGER";
-    return allowedRoleValues.includes(initial) ? initial : "MANAGER";
+    const fallback = allowedRoleValues.includes("MANAGER") ? "MANAGER" : (allowedRoleValues[0] ?? "MANAGER");
+    const initial = initialUser?.role ?? fallback;
+    return allowedRoleValues.includes(initial) ? initial : fallback;
   });
   const [assignments, setAssignments] = useState<string[]>(() =>
     initialAssignments(initialUser),

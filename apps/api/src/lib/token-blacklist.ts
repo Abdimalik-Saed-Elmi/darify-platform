@@ -7,8 +7,8 @@ type BlacklistEntry = {
 };
 
 /**
- * In-memory token blacklist.
- * This keeps build/runtime independent from removed Prisma models.
+ * In-memory token blacklist: the tokens signed out or replaced by a refresh. It lives in this process's memory, so a
+ * restart forgets it. Ending every session of a login does not use it: that is the login's session version.
  */
 class TokenBlacklist {
   private cleanupInterval: NodeJS.Timeout | null = null;
@@ -100,13 +100,17 @@ class TokenBlacklist {
     return this.entries.size;
   }
 
-  async expireUserTokens(userId: string): Promise<void> {
-    const now = new Date();
-    for (const entry of this.entries.values()) {
-      if (entry.userId === userId) {
-        entry.expiresAt = now;
-      }
-    }
+  /**
+   * Revokes the token unless it is revoked already, in one step (nothing is awaited between the check and the mark).
+   * True for the request that revoked it; false for any other that holds the same token at the same moment.
+   */
+  revokeOnce(token: string, userId?: string): boolean {
+    const decoded = jwt.decode(token) as { exp?: number; id?: string } | null;
+    const expiresAt = decoded?.exp ? new Date(decoded.exp * 1000) : new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const held = this.entries.get(token);
+    if (held && held.expiresAt >= new Date()) return false;
+    this.entries.set(token, { expiresAt, userId: userId || decoded?.id });
+    return true;
   }
 
   destroy(): void {
@@ -127,11 +131,15 @@ export async function blacklistToken(token: string, userId?: string): Promise<vo
   await tokenBlacklist.addToken(token, userId);
 }
 
-export async function blacklistAllUserTokens(userId: string): Promise<void> {
-  try {
-    await tokenBlacklist.expireUserTokens(userId);
-    logger.info(`Invalidating all sessions for user ${userId} due to password change`);
-  } catch (error) {
-    logger.error('Error blacklisting all user tokens:', error);
-  }
+/**
+ * The value of `sessionVersion` in the same write that sets a login's password: the login's session version goes up by
+ * one, so every token signed before the write is refused by the sign-in check (middlewares/auth.ts), on every device.
+ * Written as the key itself (`sessionVersion: NEXT_SESSION`), so the address sweep reads every key the write names.
+ * Signed-out tokens stay revoked: an entry above is kept until its token's own expiry.
+ */
+export const NEXT_SESSION = { increment: 1 } as const;
+
+/** The session version a token carries; a token signed before versions existed carries none and is at 0. */
+export function sessionVersionOf(decoded: { sv?: unknown }): number {
+  return typeof decoded.sv === "number" && Number.isInteger(decoded.sv) ? decoded.sv : 0;
 }

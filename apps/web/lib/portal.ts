@@ -16,8 +16,8 @@ const ADMIN_USER_ROLES: PortalUserRole[] = [
   { value: "TENANT", label: "Tenant" },
 ];
 
+// Staff logins (administrators and managers) are for administrators only; a manager makes Owner and Tenant logins.
 const MANAGER_USER_ROLES: PortalUserRole[] = [
-  { value: "MANAGER", label: "Manager" },
   { value: "PROPERTY_OWNER", label: "Property owner" },
   { value: "TENANT", label: "Tenant" },
 ];
@@ -29,7 +29,15 @@ export type PortalConfig = {
   queryKey: string;
   canCreateBuilding: boolean;
   userRoles: PortalUserRole[];
+  /** May add, change and delete staff logins (administrators and managers): administrators only. */
+  canManageStaffLogins: boolean;
 };
+
+const STAFF_LOGIN_ROLES = ["ADMIN", "MANAGER", "GLOBAL_ADMIN"];
+/** A login this portal shows but may not change. */
+export function isLockedLogin(portal: PortalConfig, role: string): boolean {
+  return !portal.canManageStaffLogins && STAFF_LOGIN_ROLES.includes(role);
+}
 
 export function portalFromPathname(pathname: string | null | undefined): PortalKind {
   if (pathname?.includes("/dashboard/building_manager")) return "manager";
@@ -46,6 +54,7 @@ export function portalConfig(kind: PortalKind): PortalConfig {
       queryKey: "manager",
       canCreateBuilding: false,
       userRoles: MANAGER_USER_ROLES,
+      canManageStaffLogins: false,
     };
   }
   if (kind === "utility") {
@@ -56,6 +65,7 @@ export function portalConfig(kind: PortalKind): PortalConfig {
       queryKey: "utility",
       canCreateBuilding: false,
       userRoles: [],
+      canManageStaffLogins: false,
     };
   }
   return {
@@ -65,6 +75,7 @@ export function portalConfig(kind: PortalKind): PortalConfig {
     queryKey: "admin",
     canCreateBuilding: true,
     userRoles: ADMIN_USER_ROLES,
+    canManageStaffLogins: true,
   };
 }
 

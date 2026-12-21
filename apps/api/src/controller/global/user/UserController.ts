@@ -2,7 +2,9 @@ import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
-import { blacklistAllUserTokens } from "@/lib/token-blacklist";
+import { NEXT_SESSION } from "@/lib/token-blacklist";
+import { EMAIL_ALREADY_REGISTERED, isLoginEmailTaken } from "@/lib/login-email";
+import { usePostgres } from "@/lib/db-provider";
 import { UserRole } from "@prisma/client";
 import { createAuditLog } from "../audit/AuditLogController";
 
@@ -63,13 +65,20 @@ export const createUser = async (req: Request, res: Response) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     // Platform-only: global admins are created via this route (GLOBAL_ADMIN role).
     // Company tenant users must use POST /api/v1/admin/users (ADMIN auth).
-    const newUser = await prisma.user.create({
-      data: {
-        ...userData,
-        password: hashedPassword,
-        role: UserRole.GLOBAL_ADMIN,
-      },
-    });
+    let newUser;
+    try {
+      newUser = await prisma.user.create({
+        data: {
+          ...userData,
+          password: hashedPassword,
+          role: UserRole.GLOBAL_ADMIN,
+        },
+      });
+    } catch (e) {
+      // Another request registered the address between the check above and this write.
+      if (isLoginEmailTaken(e)) return res.status(400).json({ success: false, error: "User with this email already exists" });
+      throw e;
+    }
 
     // Create audit log for user creation
     await createAuditLog({
@@ -208,8 +217,9 @@ export const updateUser = async (req: Request, res: Response) => {
   const { id } = req.params;
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { id },
+    // A deleted login is not there to change.
+    const user = await prisma.user.findFirst({
+      where: { id, isDeleted: false },
     });
 
     if (!user) {
@@ -228,7 +238,19 @@ export const updateUser = async (req: Request, res: Response) => {
       });
     }
 
-    const updateData = validation.data;
+    /*
+     * WHAT PLATFORM STAFF MAY CHANGE HERE: the name, the phone, whether the login may sign in, its password, and its
+     * address (kept on purpose, unique among live logins). NOT its role and NOT its Company: there is no path that moves
+     * a login between Companies or between kinds of login, so a request that asks for either is refused, and one that
+     * repeats the values the login already has (a form sending the whole record) changes nothing.
+     */
+    const { role: askedRole, companyId: askedCompanyId, ...updateData } = validation.data;
+    if (askedRole !== undefined && askedRole !== user.role) {
+      return res.status(400).json({ success: false, error: "A login's role cannot be changed here", code: "LOGIN_ROLE_FIXED" });
+    }
+    if (askedCompanyId !== undefined && askedCompanyId !== (user.companyId ?? undefined)) {
+      return res.status(400).json({ success: false, error: "A login cannot be moved to another company", code: "LOGIN_COMPANY_FIXED" });
+    }
 
     /*
      * THE ADDRESS IS LOWER-CASED HERE, which it was not, and this route is where the mixed-case rows
@@ -246,6 +268,11 @@ export const updateUser = async (req: Request, res: Response) => {
      */
     if (updateData.email !== undefined) {
       updateData.email = String(updateData.email).trim().toLowerCase();
+      // Unique among live logins: an address another login holds is refused, as when a login is made.
+      if (updateData.email !== String(user.email).toLowerCase()) {
+        const holder = await prisma.user.findFirst({ where: { email: updateData.email, isDeleted: false, id: { not: id } }, select: { id: true } });
+        if (holder) return res.status(400).json({ success: false, error: EMAIL_ALREADY_REGISTERED });
+      }
     }
 
     // Check if password is being changed
@@ -256,10 +283,12 @@ export const updateUser = async (req: Request, res: Response) => {
       updateData.password = await bcrypt.hash(updateData.password, 10);
     }
 
-    // Update user
-    const updatedUser = await prisma.user.update({
+    // Update user. A new password ends every session the login had, in this same write.
+    let updatedUser;
+    try {
+    updatedUser = await prisma.user.update({
       where: { id },
-      data: updateData,
+      data: { ...updateData, ...(isPasswordChange && { sessionVersion: NEXT_SESSION }) },
       select: {
         id: true,
         email: true,
@@ -273,10 +302,10 @@ export const updateUser = async (req: Request, res: Response) => {
         updatedAt: true,
       },
     });
-
-    // If password was changed, blacklist all user tokens
-    if (isPasswordChange) {
-      await blacklistAllUserTokens(id);
+    } catch (e) {
+      // Another request took the address between the check above and this write.
+      if (isLoginEmailTaken(e)) return res.status(400).json({ success: false, error: EMAIL_ALREADY_REGISTERED });
+      throw e;
     }
 
     // Create audit log for user update
@@ -323,41 +352,63 @@ export const updateUser = async (req: Request, res: Response) => {
   }
 };
 
+export class PlatformUserDeleteRefused extends Error {
+  constructor(
+    readonly code: "NOT_FOUND" | "LAST_PLATFORM_ADMIN",
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "PlatformUserDeleteRefused";
+  }
+}
+
+/**
+ * Delete a login: a SOFT delete. The row stays (who uploaded a Document, who recorded a payment, the audit trail all
+ * still name it); it is marked deleted and switched off, so it can no longer sign in and every token it holds is
+ * refused.
+ *
+ * Two guards: nobody deletes their own login here, and the last live platform administrator is never deleted. The
+ * count and the delete are one transaction; on PostgreSQL it takes a lock first, so two administrators deleting each
+ * other at the same moment cannot both pass the count.
+ */
+export async function softDeletePlatformUser(id: string) {
+  return prisma.$transaction(async (tx) => {
+    if (usePostgres) {
+      const sql = tx as unknown as { $executeRawUnsafe: (q: string) => Promise<number> };
+      await sql.$executeRawUnsafe("SELECT pg_advisory_xact_lock(hashtext('sukaan:platform-admins'))");
+    }
+    const user = await tx.user.findFirst({ where: { id, isDeleted: false } });
+    if (!user) throw new PlatformUserDeleteRefused("NOT_FOUND", "User not found", 404);
+    if (user.role === UserRole.GLOBAL_ADMIN) {
+      const others = await tx.user.count({ where: { role: UserRole.GLOBAL_ADMIN, isDeleted: false, isActive: true, id: { not: id } } });
+      if (others === 0) {
+        throw new PlatformUserDeleteRefused("LAST_PLATFORM_ADMIN", "This is the last platform administrator, so it cannot be deleted", 409);
+      }
+    }
+    await tx.user.update({ where: { id }, data: { isDeleted: true, isActive: false } });
+    return user;
+  });
+}
+
 // Delete user
 export const deleteUser = async (req: Request, res: Response) => {
   const { id } = req.params;
 
+  if (id === req.user?.id) {
+    return res.status(400).json({ success: false, error: "You cannot delete your own account" });
+  }
+
   try {
-    const user = await prisma.user.findUnique({
-      where: { id },
-    });
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: "User not found",
-      });
+    let user;
+    try {
+      user = await softDeletePlatformUser(id);
+    } catch (e) {
+      if (e instanceof PlatformUserDeleteRefused) {
+        return res.status(e.status).json({ success: false, error: e.message, ...(e.code !== "NOT_FOUND" && { code: e.code }) });
+      }
+      throw e;
     }
-
-    // Kernel split K-S2 (ARCH-REVIEW-S5 D1): Document.uploadedBy's relation is gone, and with it the
-    // emulated Restrict that refused this delete for a login that uploaded Documents (P2014 -> 500).
-    // The refusal is kept explicitly, with the same status and body (ADR-018), deleted Documents included.
-    const uploadedDocuments = await prisma.document.count({ where: { uploadedById: id } });
-    if (uploadedDocuments > 0) {
-      // Phase 4 (the owner, 15 November 2026): "A refusal is an answer, not a crash." This was kept
-      // at 500 with the body of the Prisma error it replaced (ADR-018), so a deliberate refusal read
-      // as a server fault. It is now a refusal the person can act on. Pinned by user-delete.mongo.test.ts.
-      return res.status(409).json({
-        success: false,
-        error: `This login cannot be deleted: ${uploadedDocuments} document(s) it uploaded still name it as the uploader. Those documents keep the name of who uploaded them, so the login stays until they are removed.`,
-        code: "USER_HAS_UPLOADED_DOCUMENTS",
-        details: { uploadedDocuments },
-      });
-    }
-
-    await prisma.user.delete({
-      where: { id },
-    });
 
     // Create audit log for user deletion
     await createAuditLog({

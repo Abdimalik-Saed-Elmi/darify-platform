@@ -5,7 +5,7 @@ import logger from "@/utils/logger";
 import { UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
-import { blacklistAllUserTokens } from "@/lib/token-blacklist";
+import { NEXT_SESSION } from "@/lib/token-blacklist";
 import {
   mayResetPasswordFor,
   PASSWORD_RESET_REFUSED,
@@ -382,14 +382,12 @@ export const updateUtilityCompanyUser = async (req: Request, res: Response) => {
           phone: body.phone?.trim() || null,
         }),
         ...(loginEnabled !== undefined && { isActive: loginEnabled }),
+        // A new password, or the login switched off, ends every session it had.
         ...(hashedPassword && { password: hashedPassword }),
+        ...((hashedPassword || loginEnabled === false) && { sessionVersion: NEXT_SESSION }),
       },
       select: utilityUserListSelect,
     });
-
-    if (hashedPassword || loginEnabled === false) {
-      await blacklistAllUserTokens(userId);
-    }
 
     await createAuditLog({
       action: "UPDATE",

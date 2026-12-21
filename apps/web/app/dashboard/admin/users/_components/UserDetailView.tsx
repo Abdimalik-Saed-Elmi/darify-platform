@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/lib/portal-link";
+import { isLockedLogin, usePortal } from "@/lib/portal";
 import {
   ArrowLeft,
   Building2,
@@ -81,6 +82,7 @@ type Props = {
 };
 
 export function UserDetailView({ user }: Props) {
+  const locked = isLockedLogin(usePortal(), user.role);
   const buildings = user.staffAssignments
     ?.map((a) => a.building?.name)
     .filter(Boolean) as string[];
@@ -150,12 +152,14 @@ export function UserDetailView({ user }: Props) {
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Button className="bg-slate-900 hover:bg-slate-800" asChild>
-              <Link href={`/dashboard/admin/users/${user.id}/edit`}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </Link>
-            </Button>
+            {!locked && (
+              <Button className="bg-slate-900 hover:bg-slate-800" asChild>
+                <Link href={`/dashboard/admin/users/${user.id}/edit`}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit
+                </Link>
+              </Button>
+            )}
             <Button variant="outline" className="border-slate-200" asChild>
               <Link href="/dashboard/admin/users">
                 <ArrowLeft className="mr-2 h-4 w-4" />

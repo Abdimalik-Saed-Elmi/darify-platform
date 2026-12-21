@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { NEXT_SESSION } from "@/lib/token-blacklist";
 import { hasDuplicateCompanyCode, hasDuplicateEmployeeCode, hasDuplicateEmployeeEmail, hasDuplicateEmployeeUserId } from "@/utils/validators";
 import { checkPlanLimit, needsStaffSeat, PlanLimitError } from "@/utils/plan-limits";
 import type { DesignationRow, DesignationsPort, EmployeeRow, StaffPort, StaffSeatRefusal, StaffView } from "../application/people";
@@ -140,7 +141,8 @@ export class PrismaStaff implements StaffPort {
         role: data.role as UserRole,
         isActive: data.isActive,
         isDeleted: false,
-        ...(hashed ? { password: hashed } : {}),
+        // A new password ends every session the login had.
+        ...(hashed ? { password: hashed, sessionVersion: NEXT_SESSION } : {}),
       },
     });
   }
