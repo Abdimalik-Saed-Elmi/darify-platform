@@ -21,6 +21,7 @@ import {
   nextSupplierBillNumber,
   planSupplierBill,
   planSupplierPayment,
+  planSupplierPayout,
   SupplierRuleError,
   supplierTotals,
 } from "./supplier-rules";
@@ -201,9 +202,22 @@ export async function recordSupplierPaymentTx(
 }
 
 /**
+ * Inside the transaction, before what is payable is read: write the Supplier's own row (as `lockShopAccount` writes
+ * the Tenant's), so that two payouts of one Supplier conflict even when they are paid from two Cash & Bank Accounts
+ * and share no other row. On PostgreSQL the UPDATE takes the row lock, and the later of two REPEATABLE READ
+ * transactions fails with a serialization error; on MongoDB the second writer of the document gets a write conflict.
+ * Either way `withCashAndBankTransaction` re-runs it on a fresh read, which sees the payout the first committed.
+ * Only `updatedAt` changes.
+ */
+async function lockSupplier(tx: Db, supplierId: string): Promise<void> {
+  await tx.supplier.update({ where: { id: supplierId }, data: { updatedAt: new Date() } });
+}
+
+/**
  * A Supplier Payout: paying a Supplier what Tenants paid for its utility
  * (Owed to Suppliers down, money out of a Cash & Bank Account). Never more
- * than the Supplier is owed for utilities right now.
+ * than the Supplier is owed for utilities right now, read under the
+ * Supplier's lock in this transaction.
  */
 export async function recordSupplierPayoutTx(
   tx: Db,
@@ -226,10 +240,11 @@ export async function recordSupplierPayoutTx(
   const paidAt = input.paidAt ?? input.now ?? new Date();
   if (Number.isNaN(paidAt.getTime())) throw new SupplierRuleError("Payment date is invalid");
   await assertBooksOpenFor(tx, companyId, paidAt, "The payment date");
+  await lockSupplier(tx, supplier.id);
   const owed = await supplierLedgerBalances(tx, companyId, supplier.id);
   const currency = await companyCurrency(companyId, tx);
   // Paid out of what its utility share collected (bills are paid on their own).
-  const plan = planSupplierPayment({ status: "UNPAID", balance: owed.utilityPayable }, input, (n) => formatMoney(n, currency));
+  const plan = planSupplierPayout(owed.utilityPayable, input, (n) => formatMoney(n, currency));
   if (input.paymentMethodId) {
     const method = await tx.paymentMethod.findFirst({ where: { id: input.paymentMethodId, companyId, isDeleted: false } });
     if (!method) throw new SupplierRuleError("Payment method not found");

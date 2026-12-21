@@ -688,7 +688,7 @@ const cases: SaveRouteCase[] = [
     status: 201,
     money: true,
     audit: [],
-    writes: { supplier_payment: "+1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
+    writes: { supplier: "~1", supplier_payment: "+1", account: "~1", account_transaction: "+1", journal_entry: "+1", journal_line: "+2" },
     strangers: foreignSays(404, "Supplier not found"),
     async saved({ changes, app }) {
       const [payment] = changes.supplier_payment.added;

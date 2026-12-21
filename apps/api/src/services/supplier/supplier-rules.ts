@@ -139,6 +139,19 @@ export function planSupplierPayment(
   return { amount, balanceAfter: round2(bill.balance - amount) };
 }
 
+/**
+ * A Supplier Payout: paid out of what the Supplier's utility share collected less what was paid out (`payable`),
+ * never more, from a Cash & Bank Account. Refused when nothing is payable.
+ */
+export function planSupplierPayout(
+  payable: number,
+  input: { amount?: unknown; accountId?: unknown },
+  formatMoney: (n: number) => string = (n) => n.toFixed(2),
+): { amount: number; balanceAfter: number } {
+  if (round2(payable) <= 0) throw new SupplierRuleError("Nothing is payable to this Supplier");
+  return planSupplierPayment({ status: "UNPAID", balance: payable }, input, formatMoney);
+}
+
 /** Next bill number: SB-0001, SB-0002… after the highest one used. */
 export function nextSupplierBillNumber(existing: string[]): string {
   const max = existing.reduce((m, n) => {
