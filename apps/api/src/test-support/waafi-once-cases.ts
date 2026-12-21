@@ -536,6 +536,40 @@ export function waafiOnceCases(engine: () => WaafiEngine): void {
       expect((await refund(paymentId, { amount: 380 })).status).toBe(200);
       await refundedOnce(invoiceId);
     });
+
+    /**
+     * The reversal waits; meanwhile WaafiPay's signed message says 200 of the 380 came back, and it is kept, not
+     * recorded (as keepReturnedAnswer keeps it when the books refuse it); then the reversal's line drops.
+     */
+    const returnedWhileWaiting = async () => {
+      const { invoiceId, paymentId } = await paid();
+      waafi.replies.API_REVERSAL = "held";
+      const pending = refund(paymentId);
+      while (asked("API_REVERSAL").length === 0) await new Promise((r) => setTimeout(r, 10));
+      const row = await db().waafiPayTransaction.findFirstOrThrow({ where: { invoiceId } });
+      const returned = { responseCode: "2001", responseMsg: "Refund approved", params: { referenceId: row.referenceId, state: "APPROVED", transactionId: "waafi-tx-9" }, returnedAmount: 200 };
+      await db().waafiPayTransaction.update({ where: { id: row.id }, data: { refundClaimedAt: new Date(), rawResponse: { ...(row.rawResponse as object), refund: returned } } });
+      waafi.letGo();
+      expect(await withinPatience(pending)).toMatchObject({ status: 504, body: { code: "REFUND_OUTCOME_UNKNOWN" } });
+      return { invoiceId, paymentId, referenceId: row.referenceId };
+    };
+    const storedRefund = async (invoiceId: string) =>
+      ((await db().waafiPayTransaction.findFirstOrThrow({ where: { invoiceId } })).rawResponse as { refund?: object } | null)?.refund;
+
+    it("WaafiPay's message says the money came back while the reversal waits: its answer is kept, and asking again records what it returned", async () => {
+      const { invoiceId, paymentId } = await returnedWhileWaiting();
+      expect(await storedRefund(invoiceId)).toMatchObject({ responseCode: "2001", returnedAmount: 200 });
+      expect((await refund(paymentId)).status).toBe(200);
+      expect(asked("API_REVERSAL")).toHaveLength(1);
+      expect([await payments(), await cashReturned()]).toEqual([[{ amount: 380, status: "REFUNDED" }], [200]]);
+    });
+    it("the same, settled by an administrator as returned: the 200 WaafiPay named is recorded, never the full 380", async () => {
+      const { invoiceId, paymentId, referenceId } = await returnedWhileWaiting();
+      // Nothing waits for WaafiPay's answer any more: it is stored, and asking again records it.
+      expect(await settle(invoiceId, referenceId, RETURNED)).toMatchObject({ status: 409, body: { code: "NOT_UNKNOWN" } });
+      expect((await refund(paymentId)).status).toBe(200);
+      expect(await cashReturned()).toEqual([200]);
+    });
   });
 
   // ---------------------------------------------------------------- 4. the platform's own payments

@@ -250,25 +250,39 @@ const POSTGRES_MONEY_TRANSACTION: TransactionOptions = { isolationLevel: "Repeat
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** The pause before re-run `attempt + 1`, in ms: a random part of 20 ms per attempt made. */
+const linearPause = (attempt: number) => Math.random() * 20 * attempt;
+
+/**
+ * A pause that doubles with each attempt, from `first` ms up to `cap` ms, and takes a random part of it
+ * ("full jitter"), so that two writers that met once do not meet again on the next attempt.
+ */
+export const doublingPause =
+  (first: number, cap: number) =>
+  (attempt: number): number =>
+    Math.random() * Math.min(cap, first * 2 ** (attempt - 1));
+
 /**
  * Run `work` (business record + postCashAndBank) in one database transaction,
  * re-running it when the database aborts it for a write conflict with a concurrent
  * posting (MongoDB's write conflict; on PostgreSQL a serialization failure or a
  * deadlock), at most `maxAttempts` times in all. `work` must do nothing outside `tx`
- * that cannot be repeated.
+ * that cannot be repeated. `pause` is the wait before each re-run, given the number
+ * of attempts made so far; by default a random part of 20 ms per attempt.
  */
 export async function withCashAndBankTransaction<T>(
   work: (tx: Prisma.TransactionClient) => Promise<T>,
-  options: { client?: TransactionRunner; maxAttempts?: number } = {},
+  options: { client?: TransactionRunner; maxAttempts?: number; pause?: (attempt: number) => number } = {},
 ): Promise<T> {
   const client = options.client ?? (prisma as unknown as TransactionRunner);
   const maxAttempts = options.maxAttempts ?? 5;
+  const pause = options.pause ?? linearPause;
   for (let attempt = 1; ; attempt++) {
     try {
       return await (usePostgres ? client.$transaction(work, POSTGRES_MONEY_TRANSACTION) : client.$transaction(work));
     } catch (err) {
       if (attempt >= maxAttempts || !isRetryableWriteConflict(err)) throw err;
-      await sleep(Math.random() * 20 * attempt);
+      await sleep(pause(attempt));
     }
   }
 }

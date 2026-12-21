@@ -8,6 +8,7 @@ import { assertBooksOpenFor } from "@/services/books/books.service";
 import Logger from "@/utils/logger";
 import { generateReceiptNumber } from "@/services/financial/account-ledger.service";
 import {
+  doublingPause,
   postCashAndBank,
   withCashAndBankTransaction,
 } from "@/services/financial/cash-and-bank-posting.service";
@@ -907,10 +908,16 @@ async function sendReversal(
     WAAFI_APPROVED_NOT_RECORDED.REFUND_OUTCOME_UNKNOWN,
     `A refund of ${tx.amount} ${tx.currency} was sent to WaafiPay and its outcome is not known: ${why}. ${REFUND_INSTRUCTION}`,
   );
-  await prisma.waafiPayTransaction.updateMany({
-    where: { id: tx.id, status: WaafiPayTransactionStatus.COMPLETED },
-    data: { rawResponse: withRefundAnswer(now.rawResponse, { outcome: "UNKNOWN", why, answer: response }) },
-  });
+  // WaafiPay's own message may have said, while this call waited, that the money was returned (keepReturnedAnswer). That
+  // answer, and the amount it names, is kept: an unknown one never takes its place. The write also holds only while the
+  // claim is the one read above, as keepReturnedAnswer writes a new one with the answer it keeps.
+  const stored = storedRefundAnswer(now.rawResponse);
+  if (!(stored && isPaymentSuccessful(stored))) {
+    await prisma.waafiPayTransaction.updateMany({
+      where: { id: tx.id, status: WaafiPayTransactionStatus.COMPLETED, refundClaimedAt: now.refundClaimedAt },
+      data: { rawResponse: withRefundAnswer(now.rawResponse, { outcome: "UNKNOWN", why, answer: response }) },
+    });
+  }
   throw new WaafiPayInvoiceError(
     "WaafiPay did not confirm the refund. The money may or may not have been returned. Do not send it again: check with WaafiPay.",
     "REFUND_OUTCOME_UNKNOWN",
@@ -1440,6 +1447,17 @@ export async function cancelWaafiPayTransaction(input: {
   };
 }
 
+/**
+ * How the transaction that records a WaafiPay payment is re-run on a write conflict. Every payment of a Company writes
+ * the same rows in it: the receipt number counter, the WaafiPay account's balance, the ledger accounts. On MongoDB the
+ * second of two payments at once is refused at its first such write, at once and as often as it tries while the first
+ * is still open, so it waits between attempts: a doubling, random pause (25 ms, 50 ms, ... at most 400 ms), up to
+ * 10 attempts, about 2.8 s in all at most. On PostgreSQL the second waits for the first's row lock and is refused when
+ * the first commits (40001), so one re-run is enough for two at once. The money was already taken by WaafiPay: giving
+ * up here would leave a paid tenant with an error and the payment for staff to finish.
+ */
+export const FINALIZE_RETRY = { maxAttempts: 10, pause: doublingPause(25, 400) };
+
 export async function finalizeWaafiPayTransaction(
   referenceId: string,
   waafiResponse?: WaafiPayResponse,
@@ -1714,7 +1732,7 @@ export async function finalizeWaafiPayTransaction(
       });
       await inBooking?.write(db);
       return { paymentId: created.id, created: true, invoiceAfter: books.invoice, outstanding };
-    });
+    }, FINALIZE_RETRY);
     if (inBooking && !outcome.amountRefused) inBooking.committed = true;
   } catch (err) {
     if (!isUniqueViolation(err)) throw err;
