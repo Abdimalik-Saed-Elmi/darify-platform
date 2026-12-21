@@ -52,7 +52,6 @@ export const KNOWN_DETACHED_PROMISES: readonly KnownDetachedPromise[] = [
   { file: "src/realtime/scanner.ts", kind: "CALLBACK", what: "socket.on disconnect", count: 1, basis: "not money: whole body in try/catch" },
 
   // ----- sign-in and tokens -----
-  { file: "src/controller/auth/AuthController.ts", kind: "CHAIN", what: "prisma.user.update", count: 2, basis: "not money: the lastLogin stamp; .catch on the call" },
   { file: "src/lib/token-blacklist.ts", kind: "CHAIN", what: "this.cleanupExpiredTokens", count: 1, basis: "not money: the hourly clean-up timer; .catch on the call" },
 
   // ----- the scheduler (not started: src/index.ts leaves startAutomationScheduler commented out) -----
