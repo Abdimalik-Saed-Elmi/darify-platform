@@ -1,4 +1,11 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+
+/*
+ * One-time codes are held in process memory. A code is used once: `validateOTP` spends a try and claims the code
+ * between two awaits, which Node runs as one step, so two requests with the same code at the same moment cannot both
+ * pass.
+ */
 
 const OTP_LENGTH = 6;
 const OTP_EXPIRATION_MINUTES = 10;
@@ -34,12 +41,13 @@ const cleanupStore = () => {
   }
 };
 
-const createId = () => `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+const createId = () => crypto.randomUUID();
 
+/** Six digits from the operating system's random source; the first is never 0. */
 export function generateOTP(): string {
   const min = 10 ** (OTP_LENGTH - 1);
-  const max = 10 ** OTP_LENGTH - 1;
-  return Math.floor(min + Math.random() * (max - min + 1)).toString();
+  const max = 10 ** OTP_LENGTH;
+  return crypto.randomInt(min, max).toString();
 }
 
 export async function hashOTP(otp: string): Promise<string> {
@@ -149,8 +157,9 @@ export async function validateOTP(
     };
   }
 
-  const isValid = await verifyOTP(otp, loginOTP.otp);
+  // The try is spent before the code is compared, so requests sent together cannot take more tries than there are.
   loginOTP.attempts += 1;
+  const isValid = await verifyOTP(otp, loginOTP.otp);
 
   if (!isValid) {
     const remainingAttempts = MAX_VERIFICATION_ATTEMPTS - loginOTP.attempts;
@@ -164,9 +173,17 @@ export async function validateOTP(
     };
   }
 
+  // The claim: nothing is awaited between this check and the mark, so the first request to get here uses the code and
+  // any other request with the same code, compared at the same time, is refused.
+  if (loginOTP.isUsed) {
+    return { valid: false, error: 'OTP not found or already used' };
+  }
+  loginOTP.isUsed = true;
+
   return { valid: true, loginOTP };
 }
 
+/** A code `validateOTP` accepted is already used; this stays for callers that mark it again. */
 export async function markOTPAsUsed(otpId: string): Promise<void> {
   const item = otpStore.find((record) => record.id === otpId);
   if (item) {

@@ -6,7 +6,7 @@ import prisma from '../../lib/prisma';
 import { JWT_Secret } from '../../lib/config';
 import { resolveStaffBuildingIdsForUser } from '@/utils/staff-assignment';
 import { resolveCompanyAccessForUser, type CompanyAccessInfo } from '@/utils/company-access';
-import { blacklistToken } from '../../lib/token-blacklist';
+import { tokenBlacklist } from '../../lib/token-blacklist';
 import { logFailedLoginAttempt } from '../../lib/audit-logger';
 import { createOTP, validateOTP, markOTPAsUsed } from '../../services/otpService';
 import { sendOtpCode } from '../../services/otp-delivery.service';
@@ -64,6 +64,7 @@ function completeLoginResponse(
     companyId: string | null;
     company?: CompanyAuthData | null;
     password?: string;
+    sessionVersion?: number | null;
   },
   rememberMe: boolean,
   buildingIds: string[],
@@ -74,6 +75,7 @@ function completeLoginResponse(
     email: user.email,
     role: user.role,
     companyId: user.companyId || undefined,
+    sv: user.sessionVersion ?? 0,
   };
 
   const token = generateToken(tokenPayload, rememberMe);
@@ -166,10 +168,10 @@ function formatCompanyForClient(company: CompanyAuthData | null) {
   };
 }
 
-function formatAuthUser<T extends { password?: string; company?: CompanyAuthData | null }>(
+function formatAuthUser<T extends { password?: string; company?: CompanyAuthData | null; sessionVersion?: number | null }>(
   user: T
 ) {
-  const { password: _password, company, ...rest } = user;
+  const { password: _password, sessionVersion: _sessionVersion, company, ...rest } = user;
   return {
     ...rest,
     company: formatCompanyForClient(company ?? null),
@@ -189,6 +191,8 @@ interface JWTPayload {
   email: string;
   role: string;
   companyId?: string;
+  /** The login's session version (middlewares/auth.ts refuses a token whose number is not the login's). */
+  sv: number;
 }
 
 /**
@@ -237,6 +241,7 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
     // This reduces 3-5 separate queries to just 1 query
     const user = await prisma.user.findUnique({
       where: { email },
+      omit: { sessionVersion: false },
       include: {
         company: {
           select: COMPANY_AUTH_SELECT,
@@ -341,13 +346,25 @@ export const login = async (req: Request, res: Response): Promise<Response> => {
         requireDelivery: false,
       });
 
-      if (!delivery.ok) {
-        // Soft-fail: do not lock users out when 2FA/integrations are misconfigured
-        console.warn(
-          `[Login 2FA soft-fail] ${email}: ${delivery.error}. Completing login without OTP.`,
-        );
+      /*
+       * WHEN THE CODE CANNOT BE SENT. A person's own second step (twoFactorEnabled) is never passed without its code,
+       * and neither is a code whose send was tried and failed: 503, no token. The one exception is the state the install
+       * and the server's start announce (otp-delivery.service.ts, signInCodeProblems): LOGIN_ENV asks for codes and
+       * this server has no channel at all for this login, so the rule is not in force yet and the password alone signs in.
+       */
+      const ownSecondStep = Boolean((user as { twoFactorEnabled?: boolean }).twoFactorEnabled);
+      if (!delivery.ok && delivery.noChannel && !ownSecondStep) {
+        console.warn(`[Login 2FA] ${email}: LOGIN_ENV asks for a code and this server has no channel to send it: ${delivery.error}`);
         const buildingIds = await resolveStaffBuildingIdsForUser(user.id);
         return completeLoginResponse(res, req, user, rememberMe, buildingIds, companyAccess);
+      }
+      if (!delivery.ok) {
+        console.warn(`[Login 2FA] ${email}: the sign-in code could not be sent: ${delivery.error}`);
+        return res.status(503).json({
+          success: false,
+          error: 'The sign-in code could not be sent. Try again later, or contact your administrator.',
+          code: 'OTP_DELIVERY_FAILED',
+        });
       }
 
       if (process.env.LOGIN_ENV === 'development') {
@@ -411,12 +428,15 @@ export const logout = async (req: Request, res: Response): Promise<Response> => 
       token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
     }
 
-    // Blacklist the token if it exists
-    if (token) {
-      // Extract user ID from token if available
-      const authReq = req as any;
-      const userId = authReq.user?.id;
-      await blacklistToken(token, userId);
+    // Only a token this app signed, and that has not expired, is kept as signed out: anything else would never pass
+    // the sign-in check anyway, and keeping it would let anyone fill the list.
+    if (token && JWT_Secret) {
+      try {
+        const verified = jwt.verify(token, JWT_Secret) as { id?: string };
+        tokenBlacklist.revokeOnce(token, verified.id);
+      } catch {
+        /* not a token of this app: nothing to sign out */
+      }
     }
 
     // Helper to detect if request is secure (HTTPS)
@@ -584,9 +604,14 @@ export const refreshToken = async (req: Request, res: Response): Promise<Respons
       oldToken = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
     }
 
-    // Blacklist the old token (token rotation)
-    if (oldToken) {
-      await blacklistToken(oldToken, user.id);
+    // The old token is revoked before a new one is signed, in one step: of two refreshes with the same token at the
+    // same moment, the first gets the new token and the second is refused.
+    if (!oldToken || !tokenBlacklist.revokeOnce(oldToken, user.id)) {
+      return res.status(401).json({
+        success: false,
+        error: 'Token has been revoked. Please login again.',
+        code: 'TOKEN_REVOKED',
+      });
     }
 
     // Generate new token with same expiration as NextAuth session
@@ -595,6 +620,7 @@ export const refreshToken = async (req: Request, res: Response): Promise<Respons
       email: user.email,
       role: user.role,
       companyId: user.companyId,
+      sv: user.sessionVersion ?? 0,
     };
 
     const newToken = generateToken(tokenPayload, false); // Default to 2h
@@ -694,6 +720,7 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
     // Fetch user with company and branch
     const user = await prisma.user.findUnique({
       where: { email },
+      omit: { sessionVersion: false },
       include: {
         company: {
           select: COMPANY_AUTH_SELECT,
@@ -737,7 +764,7 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
       companyIsActive: userCompany?.isActive,
     });
 
-    // Mark OTP as used
+    // The code was used by validateOTP itself, at the moment it was accepted.
     if (otpValidation.loginOTP) {
       await markOTPAsUsed(otpValidation.loginOTP.id);
     }
@@ -748,6 +775,7 @@ export const verifyOTP = async (req: Request, res: Response): Promise<Response> 
       email: user.email,
       role: user.role,
       companyId: user.companyId || undefined,
+      sv: user.sessionVersion ?? 0,
     };
 
     const token = generateToken(tokenPayload, rememberMe);

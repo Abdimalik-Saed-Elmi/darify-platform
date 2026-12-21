@@ -73,11 +73,22 @@ export async function setUserModuleAccess(
    */
   const reason = typeof input.reason === "string" ? input.reason.trim() : "";
   if (!reason) throw new ModuleAccessRuleError("REASON_REQUIRED", "Give a reason for changing this person's module access");
-  const existing = await db.userModuleAccess.findFirst({ where: { userId: user.id, capability }, select: { id: true, granted: true } });
-  const row = existing
-    ? await db.userModuleAccess.update({ where: { id: existing.id }, data: { granted: input.granted, changedByUserId: input.actor.userId, reason } })
-    : await db.userModuleAccess.create({ data: { companyId: input.companyId, userId: user.id, capability, granted: input.granted, changedByUserId: input.actor.userId, reason } });
-  return { before: existing ? existing.granted : null, row };
+  const granted: boolean = input.granted;
+  const write = async () => {
+    const existing = await db.userModuleAccess.findFirst({ where: { userId: user.id, capability }, select: { id: true, granted: true } });
+    const row = existing
+      ? await db.userModuleAccess.update({ where: { id: existing.id }, data: { granted, changedByUserId: input.actor.userId, reason } })
+      : await db.userModuleAccess.create({ data: { companyId: input.companyId, userId: user.id, capability, granted, changedByUserId: input.actor.userId, reason } });
+    return { before: existing ? existing.granted : null, row };
+  };
+  try {
+    return await write();
+  } catch (e) {
+    // Two changes for one login and Module at the same moment: one row is made, and the unique (user, Module) index
+    // refuses the second create. The second is then a change of that row, as if it had come a moment later.
+    if ((e as { code?: unknown })?.code !== "P2002" || db !== (prisma as unknown as Db)) throw e;
+    return write();
+  }
 }
 
 /** The Company's staff and whether each may enter each switched Module (explicit row or the default). */

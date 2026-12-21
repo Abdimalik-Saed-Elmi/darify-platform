@@ -634,7 +634,7 @@ export const importTenantsBulk = async (req: Request, res: Response) => {
       for (const [index, tenantInput] of parsed.data.tenants.entries()) {
         try {
           if (tenantInput.userId) {
-            await validateUserForTenantProfile(tenantInput.userId, companyId);
+            await validateUserForTenantProfile(tenantInput.userId, companyId, tx);
 
             const existingTenant = await tx.tenant.findFirst({
               where: {

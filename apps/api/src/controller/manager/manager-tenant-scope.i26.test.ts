@@ -168,10 +168,8 @@ const RANGE = { from: "2026-07-01", to: "2026-11-25" };
 /**
  * `ok`: what an ALLOWED request answers, measured on this world, every one of them PAST the scope check:
  * 200; the POS payment's 400 (nothing is owed on the Shop Account) and the POS sale's 400 (the sale
- * rules want a payment status) are the shop rules answering; POST users' 500 is this FAKE's limit -
- * its `$transaction` does not show the global client the user the transaction just created, and
- * validateUserForTenantProfile reads outside it - so the allowed request reaches the handler's own
- * catch. What matters here is only that none of them is the refusal.
+ * rules want a payment status) are the shop rules answering; POST users answers 201. What matters here
+ * is only that none of them is the refusal.
  */
 const ROUTES: Array<{ name: string; ok: number; ask: (tenantId: string, manager: boolean) => ReturnType<typeof call> }> = [
   { name: "GET documents", ok: 200, ask: (t, manager) => call(listTenantDocuments, { params: { tenantId: t }, manager }) },
@@ -181,7 +179,7 @@ const ROUTES: Array<{ name: string; ok: number; ask: (tenantId: string, manager:
   { name: "GET pos ledger", ok: 200, ask: (t, manager) => call(posMounted("get", "/pos/ledger/:tenantId", getPosTenantLedger, manager), { params: { tenantId: t }, manager }) },
   { name: "POST pos ledger payment", ok: 400, ask: (t, manager) => call(posMounted("post", "/pos/ledger/:tenantId/payments", recordPosTenantPayment, manager), { params: { tenantId: t }, body: { amount: 10 }, manager }) },
   { name: "POST pos sale", ok: 400, ask: (t, manager) => call(posMounted("post", "/pos/sales", createPosSale, manager), { body: { tenantId: t, unitId: t === ZAHRA ? FLAT_D : FLAT_W, lineItems: [] }, manager }) },
-  { name: "POST users (a TENANT login linked to the tenant)", ok: 500, ask: (t, manager) => call(createCompanyUser, { body: { name: "New Login", email: `new-${t}@example.test`, password: "Secret-123456", role: "TENANT", tenantId: t }, manager }) },
+  { name: "POST users (a TENANT login linked to the tenant)", ok: 201, ask: (t, manager) => call(createCompanyUser, { body: { name: "New Login", email: `new-${t}@example.test`, password: "Secret-123456", role: "TENANT", tenantId: t }, manager }) },
   { name: "PUT users/:userId (re-link a TENANT login to the tenant)", ok: 200, ask: (t, manager) => call(updateCompanyUser, { params: { userId: PORTAL }, body: { tenantId: t }, manager }) },
   { name: "GET reports tenant-history", ok: 200, ask: (t, manager) => call(adminReportTenantHistory, { query: { tenantId: t, ...RANGE }, manager }) },
   { name: "GET reports tenant-statement", ok: 200, ask: (t, manager) => call(adminReportTenantStatement, { query: { tenantId: t, ...RANGE }, manager }) },

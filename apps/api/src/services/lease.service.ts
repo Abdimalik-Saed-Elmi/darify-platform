@@ -736,11 +736,13 @@ export const FORBIDDEN_TENANT_USER_ROLES: UserRole[] = [
   UserRole.PROPERTY_OWNER,
 ];
 
+/** `db`: the caller's transaction when the login was made or changed inside it, so the read sees that write. */
 export async function validateUserForTenantProfile(
   userId: string,
   companyId: string,
+  db: DbClient = prisma,
 ): Promise<void> {
-  const user = await prisma.user.findFirst({
+  const user = await db.user.findFirst({
     where: { id: userId, isDeleted: false },
     select: {
       id: true,

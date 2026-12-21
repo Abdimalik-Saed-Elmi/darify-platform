@@ -71,6 +71,8 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     // The invoicing runs; measured CLEAN (P3-invoice-runs/isset-lease-end-date-invoice-lease-id.json).
     ["Lease", "endDate"],
     ["Invoice", "leaseId"],
+    // An invitation not yet accepted (user-invitation.service.ts); nullable, no default, never written at creation.
+    ["UserInvitation", "acceptedAt"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
@@ -238,6 +240,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/financial/bulk-invoice-generate.service.ts nullOrUnset("endDate", "Lease")',
         'services/financial/invoice.service.ts nullOrUnset("leaseId", "Invoice")',
         'services/report/occupancy.service.ts nullOrUnset("endDate", "Lease")',
+        // An invitation not yet accepted: issued, closed by a new one, and accepted once.
+        'areas/platform/onboarding/user-invitation.service.ts nullOrUnset("acceptedAt", "UserInvitation")',
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
@@ -248,7 +252,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     // +4: an open-ended Lease in both invoicing runs and the occupancy trend, and an Invoice that names no Lease.
     // +1: the discount a lease has given (lease-discount-history).
     // +1: that history also reads the lease's primary tenant and Unit's Invoices that name no Lease.
-    expect(found.length).toBe(48);
+    // +1: an invitation not yet accepted.
+    expect(found.length).toBe(49);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {

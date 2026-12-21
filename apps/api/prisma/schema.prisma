@@ -646,6 +646,9 @@ model User {
   isDeleted        Boolean   @default(false)
   twoFactorEnabled Boolean   @default(false)
   lastLogin        DateTime?
+  /// The number every token of this login carries; setting or changing the password adds one, so every earlier
+  /// session ends (PostgreSQL migration 0009). A document without it is at 0.
+  sessionVersion   Int?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 

@@ -20,7 +20,6 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { passwordConfirmationSchema } from "@/lib/password-rules";
-import { blacklistAllUserTokens } from "@/lib/token-blacklist";
 import { acceptInvitation, InvitationRuleError, readInvitation } from "@/areas/platform/onboarding/user-invitation.service";
 import { answerRequestFault } from "@/lib/request-fault";
 
@@ -63,10 +62,7 @@ export const acceptInvitationRequest = async (req: Request, res: Response) => {
 
   try {
     const accepted = await acceptInvitation(prisma as never, { token: token.data, newPassword: body.data.newPassword });
-    // The same belt as the password reset: anything issued for this login before now is dead.
-    await blacklistAllUserTokens(accepted.userId).catch((err) => {
-      logger.error("[INVITATION] failed to blacklist tokens after an accepted invitation", err);
-    });
+    // Anything issued for this login before now is dead: acceptInvitation ended every session with the password write.
     logger.info(`[INVITATION] accepted for user ${accepted.userId}`);
     return res.status(200).json({
       success: true,

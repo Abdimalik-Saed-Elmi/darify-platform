@@ -1424,3 +1424,10 @@ covered, which is where the bug was.
 password for another user, so an administrator can set one and sign in — one request, no e-mail. And the
 chain I described needs platform staff: there is no unauthenticated reset flow in this API, and the
 invitation button is `GLOBAL_ADMIN` only. "Closes the other end" was too strong.
+
+## 21 December 2026 - deleting a platform login is soft, so its 409 for an uploader is gone
+
+`DELETE /api/v1/global/user/delete/:id` marks the login deleted and switched off; the row stays. The frozen answer
+409 `USER_HAS_UPLOADED_DOCUMENTS` (ADR-018) existed only because the row was removed while Documents still named it.
+With the row kept, a login that uploaded Documents is deleted like any other (200), and the Documents still name it.
+The route refuses the signed-in login itself (400) and the last live platform administrator (409 `LAST_PLATFORM_ADMIN`).

@@ -3,14 +3,9 @@ import { PrismaClient } from "@prisma/client";
 import { sharedPrismaClientOptions } from "@/lib/prisma-client-options";
 
 /**
- * Brief 11 S5, ARCH-REVIEW-S5 D1: deleting a login that uploaded Documents.
- *
- * Kernel split K-S2 dropped `Document.uploadedBy -> User`. On MongoDB Prisma emulates referential
- * actions, and that required relation's default Restrict is what refused `prisma.user.delete` for an
- * uploader (P2014 -> the handler's catch -> 500 "Failed to delete user"). With the relation gone the
- * delete went through, left `Document.uploadedById` dangling, and answered 200: a frozen-response
- * change (ADR-018). The handler now refuses explicitly with the same response. This test fails at
- * 244dd72 (200, user gone) and passes after.
+ * DELETE /global/user/delete/:id is a soft delete. The row stays, so whatever names it (the Documents it uploaded,
+ * the audit trail) still resolves; it is marked deleted and switched off. Nobody deletes their own login here, and
+ * the last live platform administrator is never deleted.
  *
  * Runs against a REAL local mongod (synthetic data only), only when TIER2_INDEX_TEST_URL is set and
  * names 127.0.0.1, e.g.
@@ -18,9 +13,6 @@ import { sharedPrismaClientOptions } from "@/lib/prisma-client-options";
  * It uses its own database (b11s5_user_delete_test), dropped before each case. The handler's Prisma
  * client (`@/lib/prisma`) is this file's client, as the other *.mongo.test.ts files do it.
  */
-// Phase 4 (the owner, 15 November 2026): the refusal above answered 500 because the Prisma error it
-// replaced did (ADR-018). "A refusal is an answer, not a crash" - it is now 409 with a readable
-// sentence and a code, and this file moved with it.
 const URL = process.env.TIER2_INDEX_TEST_URL;
 const DB = "b11s5_user_delete_test";
 const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL);
@@ -34,22 +26,21 @@ vi.mock("@/lib/prisma", () => ({
     },
   }),
 }));
-// Not on the delete path; keeps the test's import graph off Redis.
-vi.mock("@/lib/token-blacklist", () => ({ blacklistAllUserTokens: async () => undefined }));
 
 type Res = { status: number; body: unknown };
+const SIGNED_IN = "000000000000000000000a01";
 const call = async (handler: (req: any, res: any) => Promise<unknown>, params: Record<string, string>): Promise<Res> => {
   const out: Res = { status: 200, body: undefined };
   const res = {
     status(code: number) { out.status = code; return res; },
     json(body: unknown) { out.body = body; return res; },
   };
-  const req = { params, body: {}, query: {}, ip: "127.0.0.1", get: () => "vitest", user: { id: "000000000000000000000a01", email: "admin@example.test", role: "GLOBAL_ADMIN", name: "Admin" } };
+  const req = { params, body: {}, query: {}, ip: "127.0.0.1", get: () => "vitest", user: { id: SIGNED_IN, email: "admin@example.test", role: "GLOBAL_ADMIN", name: "Admin" } };
   await handler(req, res);
   return out;
 };
 
-describe.skipIf(!local)("DELETE /global/user/delete/:id on a real mongod (K-S2, ARCH-REVIEW-S5 D1)", () => {
+describe.skipIf(!local)("DELETE /global/user/delete/:id on a real mongod: a soft delete", () => {
   let db: PrismaClient;
   let deleteUser: (req: any, res: any) => Promise<unknown>;
 
@@ -67,9 +58,10 @@ describe.skipIf(!local)("DELETE /global/user/delete/:id on a real mongod (K-S2, 
     await db.$runCommandRaw({ dropDatabase: 1 });
   });
 
-  const makeUser = (email: string) => db.user.create({ data: { email, password: "x".repeat(60), name: "Uploader", role: "ADMIN" } });
+  const makeUser = (email: string, role: "ADMIN" | "GLOBAL_ADMIN" = "ADMIN", id?: string) =>
+    db.user.create({ data: { ...(id && { id }), email, password: "x".repeat(60), name: "Uploader", role } });
 
-  it("refuses to delete a login that uploaded a Document, as a refusal and not a crash (409, naming the count; phase 4); nothing is deleted", async () => {
+  it("deletes a login that uploaded a Document softly: the row stays, marked deleted and switched off, and the Document still names it", async () => {
     const uploader = await makeUser("uploader@example.test");
     const doc = await db.document.create({
       data: { name: "Licence", fileName: "licence.pdf", type: "LICENCE", url: "s3://test/licence.pdf", fileSize: 10, fileType: "application/pdf", uploadedById: uploader.id, companyId: "000000000000000000000c01", isDeleted: true },
@@ -77,28 +69,35 @@ describe.skipIf(!local)("DELETE /global/user/delete/:id on a real mongod (K-S2, 
 
     const out = await call(deleteUser, { id: uploader.id });
 
-    expect(out.status).toBe(409);
-    expect(out.body).toMatchObject({ success: false, code: "USER_HAS_UPLOADED_DOCUMENTS", details: { uploadedDocuments: 1 } });
-    expect(String((out.body as { error: string }).error)).toContain("1 document(s)");
-    expect(await db.user.findUnique({ where: { id: uploader.id } })).not.toBeNull();
+    expect(out.status).toBe(200);
+    expect(out.body).toEqual({ success: true, message: "User deleted successfully" });
+    expect(await db.user.findUnique({ where: { id: uploader.id } })).toMatchObject({ isDeleted: true, isActive: false });
     expect((await db.document.findUniqueOrThrow({ where: { id: doc.id } })).uploadedById).toBe(uploader.id);
-    expect(await db.auditLog.count({ where: { entityType: "USER", action: "DELETE" } })).toBe(0);
+    expect(await db.auditLog.count({ where: { entityType: "USER", action: "DELETE", entityId: uploader.id } })).toBe(1);
   });
 
-  it("still deletes a login with no uploaded Documents (200, audit row written), and answers 404 for an unknown id", async () => {
+  it("answers 404 for an unknown id and for a login deleted already", async () => {
     const plain = await makeUser("plain@example.test");
-    const other = await makeUser("other@example.test");
-    await db.document.create({
-      data: { name: "Other", fileName: "o.pdf", type: "OTHER", url: "s3://test/o.pdf", fileSize: 1, fileType: "application/pdf", uploadedById: other.id, companyId: "000000000000000000000c01" },
-    });
 
-    const ok = await call(deleteUser, { id: plain.id });
-    expect(ok.status).toBe(200);
-    expect(ok.body).toEqual({ success: true, message: "User deleted successfully" });
-    expect(await db.user.findUnique({ where: { id: plain.id } })).toBeNull();
-    expect(await db.auditLog.count({ where: { entityType: "USER", action: "DELETE", entityId: plain.id } })).toBe(1);
+    expect((await call(deleteUser, { id: plain.id })).status).toBe(200);
 
-    const missing = await call(deleteUser, { id: "000000000000000000000fff" });
-    expect(missing.status).toBe(404);
+    expect((await call(deleteUser, { id: "000000000000000000000fff" })).status).toBe(404);
+    expect((await call(deleteUser, { id: plain.id })).status).toBe(404);
+  });
+
+  it("refuses the signed-in login itself (400) and the last live platform administrator (409); nothing changes", async () => {
+    const self = await call(deleteUser, { id: SIGNED_IN });
+    expect(self).toEqual({ status: 400, body: { success: false, error: "You cannot delete your own account" } });
+
+    const last = await makeUser("last@example.test", "GLOBAL_ADMIN");
+    const refused = await call(deleteUser, { id: last.id });
+    expect(refused.status).toBe(409);
+    expect(refused.body).toMatchObject({ success: false, code: "LAST_PLATFORM_ADMIN" });
+    expect(await db.user.findUnique({ where: { id: last.id } })).toMatchObject({ isDeleted: false, isActive: true });
+
+    // With a second live platform administrator, the first may go.
+    await makeUser("second@example.test", "GLOBAL_ADMIN");
+    expect((await call(deleteUser, { id: last.id })).status).toBe(200);
+    expect(await db.auditLog.count({ where: { entityType: "USER", action: "DELETE" } })).toBe(1);
   });
 });

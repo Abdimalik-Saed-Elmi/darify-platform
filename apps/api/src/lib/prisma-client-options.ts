@@ -45,6 +45,9 @@ export const FROZEN_RESPONSE_OMIT = {
   financialPayment: { fromHoldingDeposit: true },
   // refundClaimedAt: the one refund of a WaafiPay payment; the status endpoints return the row whole.
   waafiPayTransaction: { refundClaimedAt: true },
+  // sessionVersion (migration 0009): the number a login's tokens carry. Handlers return logins whole; the sign-in
+  // check and the code that signs a token ask for it by name.
+  user: { sessionVersion: true },
   // ----- the fifth of the owner's five paths, 18 November 2026 -----
   // The recovery's own record (recoveredAt, recoveredAmount, recoveredByPayrollLineId). SalaryAdvance
   // is returned WHOLE by three handlers - GET /advances, GET /advances/:id and the POST that creates

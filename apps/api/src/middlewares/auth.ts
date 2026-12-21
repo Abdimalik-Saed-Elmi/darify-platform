@@ -3,7 +3,7 @@ import { Request, Response, NextFunction } from 'express';
 import { UserRole } from '@prisma/client';
 import prisma from '../lib/prisma';
 import { JWT_Secret } from '../lib/config';
-import { checkTokenBlacklist } from '../lib/token-blacklist';
+import { checkTokenBlacklist, sessionVersionOf } from '../lib/token-blacklist';
 import { resolveStaffBuildingIdsForUser } from '@/utils/staff-assignment';
 import { resolveCompanyAccessForUser, type CompanyAccessInfo } from '@/utils/company-access';
 
@@ -17,6 +17,8 @@ export interface AuthRequest extends Request {
     /** Managers / operational staff: assigned buildings from StaffAssignment. */
     buildingIds?: string[];
     name: string;
+    /** The login's session version, which a token signed for it now carries. */
+    sessionVersion?: number;
   };
   companyAccess?: CompanyAccessInfo;
   managerScope?: { companyId: string; buildingIds: string[] };
@@ -30,6 +32,8 @@ interface JWTPayload {
   companyId?: string;
   buildingId?: string;
   branchId?: string;
+  /** The login's session version when the token was signed (absent on older tokens: 0). */
+  sv?: number;
   iat: number;
   exp: number;
 }
@@ -68,6 +72,7 @@ async function verifyTokenAndLoadActiveUser(token: string) {
       companyId: true,
       isActive: true,
       isDeleted: true,
+      sessionVersion: true,
       company: {
         select: {
           id: true,
@@ -83,6 +88,16 @@ async function verifyTokenAndLoadActiveUser(token: string) {
       status: 401,
       error: 'Invalid token. User not found.',
       code: 'USER_NOT_FOUND',
+    };
+    return { failure };
+  }
+
+  // A password set or changed since the token was signed ends it: every session of the login, on every device.
+  if (sessionVersionOf(decoded) !== (user.sessionVersion ?? 0)) {
+    const failure: TokenCheckFailure = {
+      status: 401,
+      error: 'Token has been revoked. Please login again.',
+      code: 'TOKEN_REVOKED',
     };
     return { failure };
   }
@@ -161,6 +176,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       role: user.role,
       companyId: user.companyId || undefined,
       buildingIds,
+      sessionVersion: user.sessionVersion ?? 0,
     };
 
     req.companyAccess = companyAccess;

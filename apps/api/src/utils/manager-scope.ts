@@ -407,6 +407,18 @@ export function denyIfManagerOwnerLogin(req: Request, res: Response, role: UserR
   return denyUnlessAdministrator(req, res, "Only an admin can change or delete an owner's login");
 }
 
+/**
+ * Staff logins (administrators and managers) are for administrators only (the owner, 21 December 2026): on the manager
+ * mount, adding, editing, setting the password of, switching off, deleting or changing the second step of one is refused.
+ * A manager manages the Tenant and Owner logins of their own Buildings.
+ */
+export const STAFF_LOGIN_ROLES: readonly UserRole[] = [UserRole.ADMIN, UserRole.MANAGER, UserRole.GLOBAL_ADMIN];
+export const MANAGER_STAFF_LOGIN_REFUSAL = "Only an admin can add, change or delete a staff login";
+export function denyIfManagerStaffLogin(req: Request, res: Response, role: unknown): boolean {
+  if (!req.managerScope || !STAFF_LOGIN_ROLES.includes(role as UserRole)) return false;
+  return denyUnlessAdministrator(req, res, MANAGER_STAFF_LOGIN_REFUSAL);
+}
+
 export function managerLeaseUnitWhere(
   req: Request,
 ): Prisma.LeaseWhereInput | undefined {
