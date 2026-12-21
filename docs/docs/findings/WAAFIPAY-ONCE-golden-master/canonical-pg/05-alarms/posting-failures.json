@@ -1,0 +1,16 @@
+[
+  {
+    "errorMessage": "Approval webhook reports 1 USD, the transaction is 100 USD; no payment recorded. Check with WaafiPay what was taken.",
+    "errorName": "AMOUNT_MISMATCH",
+    "operation": "WAAFI_APPROVAL_REFUSED",
+    "source": "INV-00000f15-m8e9j1c0",
+    "sourceType": "WAAFI_PAY_TRANSACTION"
+  },
+  {
+    "errorMessage": "WaafiPay was asked for 80 USD and its answer is not known: someone tried to cancel it. The attempt stays open, and no new one can start on this Invoice. Look in WaafiPay's portal, then use \"Settle with WaafiPay\" on the Invoice: money taken records the payment once, not taken lets the payer try again. WaafiPay's own signed message, if it comes, settles it by itself.",
+    "errorName": "OUTCOME_UNKNOWN",
+    "operation": "WAAFI_APPROVED_NOT_RECORDED",
+    "source": "INV-00000f21-m8e9j1c0",
+    "sourceType": "WAAFI_PAY_TRANSACTION"
+  }
+]
