@@ -32,11 +32,6 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () => undefined, info: () => undefined } }));
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined }));
-vi.mock("@/services/waafipay-webhook.service", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/services/waafipay-webhook.service")>()),
-  resolveCompanyWaafiSettings: async (input: { token?: string }) =>
-    input.token === "legacy-token" ? { companyId: C, webhookSecret: "legacy-token", webhookSigningSecretEncrypted: null } : null,
-}));
 vi.mock("@/services/waafipay.service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/waafipay.service")>()),
   getCompanyWaafiPayCredentials: async () => ({ merchantUid: "M", apiUserId: "U", apiKey: "K" }),
@@ -44,14 +39,9 @@ vi.mock("@/services/waafipay.service", async (importOriginal) => ({
 }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { waafiPayCallbackWebhook } from "@/controller/public/WaafiPayWebhookController";
 import { adminGetWaafiPaymentStatus, adminPayInvoiceWaafi } from "@/controller/admin/financial/WaafiPayInvoiceController";
 import { getTenantWaafiPaymentStatus } from "@/controller/tenant/TenantInvoiceController";
 import { handleWaafiPayHppWebhook } from "./waafi-invoice-payment.service";
-import { registerPmPaymentRail } from "./waafi-payment-rail";
-
-// The books' webhook controller reaches pm through the payment-rail port (P2-1 slice 7, R9-25): plug pm's handler in, as the app's registration does.
-registerPmPaymentRail();
 
 const C = "000000000000000000000c01";
 const INV = "000000000000000000000101";
@@ -117,10 +107,9 @@ async function tenantStatus(referenceId = "REF1") {
   return out.body.data;
 }
 
-function legacyCallback(body: object) {
-  const { res } = capture();
-  const req = { method: "POST", query: { token: "legacy-token" }, body, headers: { "user-agent": "legacy" } };
-  return waafiPayCallbackWebhook(req as unknown as Request, res);
+/** The provider's approved answer on the row, as the old unsigned callback left it there. */
+function storeApproval() {
+  Object.assign(txRow(), { rawResponse: approved("REF1"), responseCode: "2001", responseMsg: "Payment approved" });
 }
 
 const signed = (amount: number) => ({
@@ -150,9 +139,9 @@ function approvedStateReturned(data: Record<string, unknown>): boolean {
 }
 
 describe("RC4 condition 3 (API): a transaction that isn't COMPLETED is never returned as paid", () => {
-  it("THE FORGED CALLBACK: after the refusal, a legacy '2001 approved' callback stores its answer, but neither status endpoint returns 2001 or an approved state", async () => {
+  it("after the refusal, with a '2001 approved' answer stored on the row, neither status endpoint returns 2001 or an approved state", async () => {
     await handleWaafiPayHppWebhook(signed(1));
-    await legacyCallback(approved("REF1"));
+    storeApproval();
     // The provider's answer is kept on the row, as evidence.
     expect(txRow().responseCode).toBe("2001");
     expect((txRow().rawResponse as { params: { state: string } }).params.state).toBe("APPROVED");
@@ -185,10 +174,9 @@ describe("RC4 condition 3 (API): a transaction that isn't COMPLETED is never ret
     expect(data.rawResponse).toEqual(txRow().rawResponse);
   });
 
-  it("a refused late approval on CANCELLED (legacy callback) is not returned as paid either", async () => {
+  it("a refused late approval stored on CANCELLED is not returned as paid either", async () => {
     txRow().status = "CANCELLED";
-    txRow().responseCode = "5306";
-    await legacyCallback(approved("REF1"));
+    storeApproval();
     expect(payments()).toHaveLength(0);
     const data = await adminStatus();
     expect(data.status).toBe("CANCELLED");
@@ -223,7 +211,7 @@ describe("RC4 condition 3 controls: true answers are returned unchanged", () => 
   });
 
   it("a COMPLETED transaction keeps its approved answer", async () => {
-    await legacyCallback(approved("REF1"));
+    await handleWaafiPayHppWebhook(signed(100));
     const data = await adminStatus();
     expect(data.status).toBe("COMPLETED");
     expect(data.responseCode).toBe("2001");
@@ -242,7 +230,7 @@ describe("RC4 condition 3 controls: true answers are returned unchanged", () => 
 
 describe("RC4 (ledger R2): the refusal's fallback never edits a paid transaction's evidence", () => {
   it("a mismatch after COMPLETED leaves its stored provider answer and message as they were", async () => {
-    await legacyCallback(approved("REF1"));
+    await handleWaafiPayHppWebhook(signed(100));
     const before = { ...txRow() };
     expect(before.status).toBe("COMPLETED");
     await handleWaafiPayHppWebhook(signed(1));

@@ -1019,9 +1019,12 @@ export const cancelPayment = async (req: Request, res: Response) => {
       });
     }
 
+    const actor = (req as { user?: { id: string; role?: string } }).user;
     const result = await cancelPaymentRecord(companyId, existing.id, {
       reason,
-      cancelledById: (req as { user?: { id: string } }).user?.id ?? null,
+      cancelledById: actor?.id ?? null,
+      // Round 4: undoing an administrator's settlement with WaafiPay is an administrator's (as settling is).
+      byAdministrator: !req.managerScope && actor?.role === "ADMIN",
     });
 
     try {

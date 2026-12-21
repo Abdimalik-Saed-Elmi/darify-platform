@@ -70,8 +70,8 @@ const payments = () => h.db.all("financialPayment").filter((p) => p.gatewayRefer
 const txRow = () => h.db.all("waafiPayTransaction").find((t) => t.referenceId === "REF1")!;
 const refusals = () => h.db.all("postingFailure").filter((r) => r.operation === "WAAFI_APPROVAL_REFUSED");
 
-/** POST /api/v1/webhooks/waafipay?token=… with the legacy (unsigned, amount-less) body. */
-function legacyCallback(body: object) {
+/** POST /api/v1/webhooks/waafipay?token=… with the old callback's body: no signature, no amount. */
+function unsignedCallback(body: object) {
   let status = 200;
   const res = {
     status(c: number) {
@@ -93,12 +93,13 @@ const hppWebhook = (amount: unknown) => ({
 
 beforeEach(() => setup());
 
-describe("RC2: a late approval on the legacy callback leaves the transaction final", () => {
+describe("RC2: an unverified late approval leaves the transaction final", () => {
   for (const status of ["CANCELLED", "FAILED"]) {
-    it(`${status}: the legacy ?token= callback says 2001; no payment, still ${status}, and a refusal row`, async () => {
+    it(`${status}: the callback without a signature is refused; a poll that finds an approval records no payment, and leaves a refusal row`, async () => {
       setup({ status });
-      const code = await legacyCallback(approved("REF1"));
-      expect(code).toBe(200);
+      expect(await unsignedCallback(approved("REF1"))).toBe(403);
+      expect(refusals()).toEqual([]);
+      await finalizeWaafiPayTransaction("REF1", approved("REF1"));
       expect(payments()).toHaveLength(0);
       expect(txRow().status).toBe(status);
       expect(h.db.all("account").find((a) => a.id === ACC)!.balance).toBe(0);
@@ -125,8 +126,8 @@ describe("RC2: a late approval on the legacy callback leaves the transaction fin
     expect(refusals()).toHaveLength(0);
   });
 
-  it("control: the legacy callback still finalizes an in-flight (PROCESSING) transaction, as before M1", async () => {
-    await legacyCallback(approved("REF1"));
+  it("control: an approval still finalizes an in-flight (PROCESSING) transaction, as before M1", async () => {
+    await finalizeWaafiPayTransaction("REF1", approved("REF1"));
     expect(payments()).toHaveLength(1);
     expect(refusals()).toHaveLength(0);
   });

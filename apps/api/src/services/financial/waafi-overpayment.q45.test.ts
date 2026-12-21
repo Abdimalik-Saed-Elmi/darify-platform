@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Request, Response } from "express";
 
 /**
  * Round 4 Q4-5 (brief 6 item 2): a WaafiPay overpayment leaves a durable,
@@ -18,19 +17,9 @@ vi.mock("@/utils/logger", () => ({
   default: { error: (m: string) => void h.logs.push(m), warn: () => undefined, info: () => undefined },
 }));
 vi.mock("@/services/rent-schedule.service", () => ({ syncRentScheduleFromInvoice: async () => undefined }));
-vi.mock("@/services/waafipay-webhook.service", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/services/waafipay-webhook.service")>()),
-  resolveCompanyWaafiSettings: async (input: { token?: string }) =>
-    input.token === "legacy-token" ? { companyId: C, webhookSecret: "legacy-token", webhookSigningSecretEncrypted: null } : null,
-}));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
-import { waafiPayCallbackWebhook } from "@/controller/public/WaafiPayWebhookController";
 import { finalizeWaafiPayTransaction, handleWaafiPayHppWebhook } from "./waafi-invoice-payment.service";
-import { registerPmPaymentRail } from "./waafi-payment-rail";
-
-// The books' webhook controller reaches pm through the payment-rail port (P2-1 slice 7, R9-25): plug pm's handler in, as the app's registration does.
-registerPmPaymentRail();
 
 const C = "000000000000000000000c01";
 const INV = "000000000000000000000101";
@@ -67,12 +56,6 @@ const hppWebhook = (amount: number) => ({
   rawPayload: {} as never,
 });
 
-function legacyCallback(body: object) {
-  const res = { status: () => res, send: () => res, json: () => res };
-  const req = { method: "POST", query: { token: "legacy-token" }, body, headers: { "user-agent": "legacy" } };
-  return Promise.resolve(waafiPayCallbackWebhook(req as unknown as Request, res as unknown as Response));
-}
-
 beforeEach(() => setup(300));
 
 describe("Q4-5: a WaafiPay overpayment leaves a durable row", () => {
@@ -108,9 +91,9 @@ describe("Q4-5: a WaafiPay overpayment leaves a durable row", () => {
     expect(overpayments()).toHaveLength(1);
   });
 
-  it("the row does not depend on the path: the legacy callback finalizing an in-flight overpaid transaction writes it too", async () => {
+  it("the row does not depend on the path: a poll finalizing an in-flight overpaid transaction writes it too", async () => {
     setup(450);
-    await legacyCallback(approved("REF1"));
+    await finalizeWaafiPayTransaction("REF1", approved("REF1"));
     expect(payments()).toHaveLength(1);
     expect(overpayments()).toEqual([expect.objectContaining({ sourceId: "REF1", errorName: "OVERPAYMENT" })]);
   });

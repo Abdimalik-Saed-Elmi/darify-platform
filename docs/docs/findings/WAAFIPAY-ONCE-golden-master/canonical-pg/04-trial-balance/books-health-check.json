@@ -1,0 +1,146 @@
+{
+  "body": {
+    "data": {
+      "booksStartDate": "2024-12-01T00:00:00.000Z",
+      "checkedAt": "2025-03-18T09:00:00.000Z",
+      "mismatches": 0,
+      "openingBalancesConfirmed": true,
+      "openingEntryId": "JournalEntry#1",
+      "rows": [
+        {
+          "actual": 17325.01,
+          "difference": 0,
+          "expected": 17325.01,
+          "href": "/dashboard/admin/financial/accounts",
+          "key": "cash:Account#3",
+          "label": "Cash & Bank: Cash box",
+          "ledgerAccountId": "LedgerAccount#32",
+          "ok": true
+        },
+        {
+          "actual": 24984.59,
+          "difference": 0,
+          "expected": 24984.59,
+          "href": "/dashboard/admin/financial/accounts",
+          "key": "cash:Account#4",
+          "label": "Cash & Bank: EVC Plus",
+          "ledgerAccountId": "LedgerAccount#33",
+          "ok": true
+        },
+        {
+          "actual": 20757.4,
+          "difference": 0,
+          "expected": 20757.4,
+          "href": "/dashboard/admin/financial/accounts",
+          "key": "cash:Account#2",
+          "label": "Cash & Bank: Premier Bank",
+          "ledgerAccountId": "LedgerAccount#31",
+          "ok": true
+        },
+        {
+          "actual": 16657.4,
+          "difference": 0,
+          "expected": 16657.4,
+          "href": "/dashboard/admin/financial/accounts",
+          "key": "cash:Account#1",
+          "label": "Cash & Bank: Salaam Bank",
+          "ledgerAccountId": "LedgerAccount#30",
+          "ok": true
+        },
+        {
+          "actual": 35019.92,
+          "difference": 0,
+          "expected": 35019.92,
+          "href": "/dashboard/admin/owners",
+          "key": "OWNER_FUNDS_PAYABLE",
+          "label": "Owner Ledger balances vs Owner Funds Payable",
+          "ledgerAccountId": "LedgerAccount#8",
+          "ok": true
+        },
+        {
+          "actual": 348.5,
+          "difference": 0,
+          "expected": 348.5,
+          "href": "/dashboard/admin/reports/stock-valuation",
+          "key": "STOCK_SUPPLIES",
+          "label": "Stock valuation (Supplies) vs Stock – Supplies",
+          "ledgerAccountId": "LedgerAccount#5",
+          "ok": true
+        },
+        {
+          "actual": 424.9,
+          "difference": 0,
+          "expected": 424.9,
+          "href": "/dashboard/admin/reports/stock-valuation",
+          "key": "STOCK_SHOP",
+          "label": "Stock valuation (Shop) vs Stock – Shop",
+          "ledgerAccountId": "LedgerAccount#6",
+          "ok": true
+        },
+        {
+          "actual": 5802.5,
+          "difference": 0,
+          "expected": 5802.5,
+          "href": "/dashboard/admin/suppliers",
+          "key": "OWED_TO_UTILITY_PROVIDERS",
+          "label": "Unpaid Supplier bills + utility share collected − payouts vs Owed to Suppliers",
+          "ledgerAccountId": "LedgerAccount#10",
+          "ok": true
+        },
+        {
+          "actual": 1938.5,
+          "difference": 0,
+          "expected": 1938.5,
+          "href": "/dashboard/admin/suppliers",
+          "key": "UNCOLLECTED_SUPPLIER_UTILITY",
+          "label": "Suppliers' share on unpaid Invoices vs Uncollected Supplier Utility",
+          "ledgerAccountId": "LedgerAccount#11",
+          "ok": true
+        },
+        {
+          "actual": 33,
+          "difference": 0,
+          "expected": 33,
+          "href": "/dashboard/admin/pos",
+          "key": "SHOP_RECEIVABLE",
+          "label": "Shop Account balances vs Shop Receivable",
+          "ledgerAccountId": "LedgerAccount#3",
+          "ok": true
+        },
+        {
+          "actual": 14994.7,
+          "difference": -0.01,
+          "expected": 14994.71,
+          "href": "/dashboard/admin/financial/invoices",
+          "key": "RENT_RECEIVABLE",
+          "label": "Unpaid Invoices vs Tenant Receivable",
+          "ledgerAccountId": "LedgerAccount#1",
+          "ok": true
+        },
+        {
+          "actual": 3005,
+          "difference": 0,
+          "expected": 3005,
+          "href": "/dashboard/admin/financial/owner-invoices",
+          "key": "OWNER_RECEIVABLE",
+          "label": "Unpaid Owner Invoices vs Owner Receivable",
+          "ledgerAccountId": "LedgerAccount#2",
+          "ok": true
+        },
+        {
+          "actual": 0,
+          "difference": 0,
+          "expected": 0,
+          "href": "/dashboard/admin/hrm/advances",
+          "key": "SALARY_ADVANCES",
+          "label": "Outstanding salary advances vs Salary Advances",
+          "ledgerAccountId": "LedgerAccount#4",
+          "ok": true
+        }
+      ],
+      "tolerance": 0.01
+    },
+    "success": true
+  },
+  "status": 200
+}
