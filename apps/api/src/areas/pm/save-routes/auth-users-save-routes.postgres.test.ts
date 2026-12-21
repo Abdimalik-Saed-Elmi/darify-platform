@@ -33,7 +33,9 @@ import jwt from "jsonwebtoken";
 import { expect, vi } from "vitest";
 import { hexId } from "@/test-support/pg-race";
 import { SIGN_IN_REFUSED } from "@/lib/sign-in-lock";
-import { changesOf, day, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+import { changesOf, day, JWT_SECRET, NOW, proveSaveRoutes, said, type Actor, type Answer, type Changes, type SaveRouteApp, type SaveRouteCase } from "@/test-support/pg-save-routes";
+import { base32Decode, base32Encode, codeAt, stepAt } from "@/areas/platform/authenticator-app/app-code";
+import { recoveryCodeHash, sealAppSecret } from "@/areas/platform/authenticator-app/app-secret-crypto";
 
 // The WhatsApp session is the providers' stand-in: no browser starts, and what it sends is in `app.sent`.
 const fake = createRequire(__filename)(path.resolve(__dirname, "../../../../scripts/p2/fake-providers/fake-providers.cjs")) as {
@@ -68,7 +70,8 @@ const D_MANAGER = person(5, "Liban", "MANAGER", D);
 const TENANT_USER = person(6, "Amina", "TENANT", C); // the Tenant of h1
 const STAFF = person(7, "Mahad", "MANAGER", C); // of HODAN: the login the user routes change
 const OWNER_USER = person(8, "Ilhan", "PROPERTY_OWNER", C);
-const TWO_FACTOR = person(9, "Sagal", "ADMIN", C); // signs in with a code
+// A manager, not an administrator: an administrator signs in with the authenticator app, never with a code sent.
+const TWO_FACTOR = person(9, "Sagal", "MANAGER", C); // signs in with a code
 const D_STAFF = person(10, "Ubah", "MANAGER", D);
 const PLATFORM = person(11, "Nasra", "GLOBAL_ADMIN", null);
 const PLATFORM_OTHER = person(12, "Bashir", "GLOBAL_ADMIN", null);
@@ -76,6 +79,38 @@ const BAKARA_STAFF = person(13, "Warsame", "MANAGER", C); // of BAKARA
 const ADMIN_TWO = person(14, "Khadar", "ADMIN", C);
 /** Each signs one request only: a token it ends is the same string as any other token of it signed in the same second. */
 const SESSION = { refresh: person(15, "Hibo", "ADMIN", C), logout: person(16, "Anab", "ADMIN", C) };
+/** An administrator with no authenticator app yet: the right password gives only the token that sets one up. */
+const NO_APP_ADMIN = person(17, "Deqa", "ADMIN", C);
+/** A manager who chose the app, and so signs in with its code. */
+const APP_MANAGER = person(18, "Ayaan", "MANAGER", C);
+/** An Owner's login setting the app up: its secret is pending until a right code confirms it. */
+const SETTING_UP = person(19, "Nimco", "PROPERTY_OWNER", C);
+
+/** The keys of the seeded apps (invented, 20 bytes each). The rows hold them sealed; a test makes their codes. */
+const KEY = (n: number) => Buffer.from(`invented-app-key-${String(n).padStart(3, "0")}`, "ascii");
+const APP_KEYS: Record<string, Buffer> = {
+  [ADMIN.id]: KEY(1),
+  [ADMIN_TWO.id]: KEY(2),
+  [D_ADMIN.id]: KEY(3),
+  [PLATFORM.id]: KEY(4),
+  [PLATFORM_OTHER.id]: KEY(5),
+  [APP_MANAGER.id]: KEY(6),
+  [SESSION.refresh.id]: KEY(7),
+  [SESSION.logout.id]: KEY(8),
+};
+const PENDING_KEY = KEY(9);
+/** Every seeded app's recovery codes (invented); the rows hold their HMAC. */
+const RECOVERY = "ABCDEFGHIJ".split("").map((l) => [l, l, l].map(() => l.repeat(4)).join("-"));
+/** The step of the last code each seeded app accepted: ten steps before NOW, so NOW's code is new. */
+const LAST_STEP = stepAt(NOW.getTime()) - 10;
+const KEY_OF_EMAIL = new Map<string, Buffer>();
+/** The code the app of the login shows now. */
+const appCode = (who: Actor | string, at = Date.now()) => codeAt(typeof who === "string" ? (KEY_OF_EMAIL.get(who) ?? PENDING_KEY) : APP_KEYS[who.id], at);
+/** A sign-in's body: the password, and the code of the login's app when it has one (each step's code works once). */
+const loginBody = (email: string, password = PASSWORD) => {
+  const key = KEY_OF_EMAIL.get(email.trim().toLowerCase());
+  return { email, password, ...(key && { appCode: codeAt(key, Date.now()) }) };
+};
 
 /** The one seeded login that is locked after wrong passwords, ten minutes before the lock runs out: the unlock routes' row. */
 const LOCKED = { failed_sign_ins: 5, sign_in_locked_until: new Date(NOW.getTime() + 10 * 60_000) };
@@ -117,8 +152,16 @@ async function seed(app: SaveRouteApp) {
   await add("company_sms_settings", { id: C, company_id: C, username: "hamar", api_password_encrypted: encryptSmsSecret(fake.FAKE.smsPassword), sender_id: "HAMAR", ...at });
   // Assoc is entitled to Hamar Homes and not to Banadir Homes: its access can be granted to C's staff only.
   await add("platform_entitlements", { id: hexId(0x6321), company_id: C, capability: "assoc", source: "plan", status: "active", starts_on: day("2026-01-01"), ...at });
-  for (const [n, u] of [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, TENANT_USER, STAFF, OWNER_USER, TWO_FACTOR, D_STAFF, PLATFORM, PLATFORM_OTHER, BAKARA_STAFF, ADMIN_TWO, SESSION.refresh, SESSION.logout].entries()) {
-    await add("user", { id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155502${String(n).padStart(2, "0")}`, is_active: true, two_factor_enabled: u === TWO_FACTOR, ...(u === TENANT_USER && LOCKED), ...at });
+  const logins = [ADMIN, MANAGER, OTHER_MANAGER, D_ADMIN, D_MANAGER, TENANT_USER, STAFF, OWNER_USER, TWO_FACTOR, D_STAFF, PLATFORM, PLATFORM_OTHER, BAKARA_STAFF, ADMIN_TWO, SESSION.refresh, SESSION.logout, NO_APP_ADMIN, APP_MANAGER, SETTING_UP];
+  for (const [n, u] of logins.entries()) {
+    const key = APP_KEYS[u.id];
+    if (key) KEY_OF_EMAIL.set(u.email, key);
+    // Every administrator but NO_APP_ADMIN has an authenticator app, as every administrator must; so has APP_MANAGER.
+    const app = key && { app_secret: sealAppSecret(u.id, key), app_enabled_at: day("2026-12-01"), app_last_step: LAST_STEP, app_recovery_codes: RECOVERY.map(recoveryCodeHash) };
+    await add("user", {
+      id: u.id, company_id: u.companyId, email: u.email, name: u.name, role: u.role, password: hash, phone: `+2526155502${String(n).padStart(2, "0")}`, is_active: true,
+      two_factor_enabled: u === TWO_FACTOR, ...(u === TENANT_USER && LOCKED), ...app, ...(u === SETTING_UP && { app_pending_secret: sealAppSecret(u.id, PENDING_KEY) }), ...at,
+    });
   }
   for (const [id, company_id, name, managers] of [[HODAN, C, "Hodan Towers", [MANAGER, STAFF]], [BAKARA, C, "Bakara Plaza", [OTHER_MANAGER, BAKARA_STAFF]], [D_BUILDING, D, "Lido House", [D_MANAGER, D_STAFF]]] as const) {
     await add("building", { id, company_id, name, ...at });
@@ -184,6 +227,10 @@ const SECRETS = (): Array<string | RegExp> => [
   ...[fake.FAKE.resendKey, fake.FAKE.smsPassword, fake.FAKE.hormuudToken, fake.FAKE.cryptoKey],
   // A code standing alone: not a run of digits inside an id or a number.
   ...[...new Set(issued)].map((code) => new RegExp(`(?<![A-Za-z0-9])${code}(?![A-Za-z0-9])`)),
+  // The seeded apps' keys, as an app is given them, and their recovery codes; and a sealed secret of any app.
+  ...[...Object.values(APP_KEYS), PENDING_KEY].map(base32Encode),
+  ...RECOVERY,
+  /v1:[A-Za-z0-9+/]{40,}/,
 ];
 const noSecrets = (a: Answer) => {
   for (const s of SECRETS()) typeof s === "string" ? expect(a.text).not.toContain(s) : expect(a.text).not.toMatch(s);
@@ -207,6 +254,10 @@ const STAFF_LOGIN = "Only an admin can add, change or delete a staff login";
 const OWNER_LOGIN = "Only an admin can change or delete an owner's login";
 /** A body with a token of its own, signed by nobody: what `authorization` the sender would have had is replaced. */
 const as = (authorization: string) => () => ({ authorization });
+/** A sign-in token of the login, at its session version 0 (as the harness signs); `enrolment`: the one that may only set the app up. */
+const tokenOf = (u: Actor, enrolment = false) =>
+  jwt.sign({ id: u.id, email: u.email, role: u.role, companyId: u.companyId, sv: 0, ...(enrolment && { purpose: "app-enrolment" }) }, JWT_SECRET, { expiresIn: "1h" });
+const APP_ENROLMENT_ONLY = "This sign-in can only set up the authenticator app. Set it up, then sign in again.";
 
 const NEW_USER = { name: "Faisal Omar", email: " Faisal.Omar@Example.Test ", password: "a-long-password", role: "MANAGER", phone: "+252615550130", assignments: [HODAN] };
 /** The login each Company's user route makes: an Owner's, which has no Building of its own. */
@@ -221,20 +272,26 @@ const cases: SaveRouteCase[] = [
   {
     route: "POST /login",
     mounts: ["auth"],
-    body: { email: " Ahmed@Example.Test ", password: PASSWORD },
+    // An administrator: the password and the code of the app, in one request.
+    get body() {
+      return { email: " Ahmed@Example.Test ", password: PASSWORD, appCode: appCode(ADMIN, NOW.getTime()) };
+    },
     status: 200,
     audit: [],
     writes: { user: "~1" },
     saved({ changes, answer }) {
       expect(answer.body?.data).toMatchObject({ token: expect.any(String), expiresIn: "2h", user: { id: ADMIN.id, email: ADMIN.email, role: "ADMIN", companyId: C, buildingIds: [] } });
       expect(answer.body?.data.user).not.toHaveProperty("password");
-      expect(changes.user.changed[0].after).toMatchObject({ id: ADMIN.id, last_login: expect.any(String) });
+      for (const hidden of ["appSecret", "appEnabledAt", "appPendingSecret", "appLastStep", "appRecoveryCodes", "sessionVersion"]) expect(answer.body?.data.user).not.toHaveProperty(hidden);
+      // The code's step is stored, so the same code never signs in again.
+      expect(changes.user.changed[0].after).toMatchObject({ id: ADMIN.id, last_login: expect.any(String), app_last_step: stepAt(NOW.getTime()), failed_sign_ins: 0 });
       expect(changes.user.changed[0].before.last_login).toBeNull();
     },
     // A refused sign-in writes its own audit row: those are in `also`.
     refuses: [
       { why: "no password", body: { email: ADMIN.email }, status: 400, error: "Validation failed" },
       { why: "an address that is not one", body: { email: "ahmed", password: PASSWORD }, status: 400, error: "Validation failed" },
+      { why: "an app code of five digits", body: { email: ADMIN.email, password: PASSWORD, appCode: "12345" }, status: 400, error: "Validation failed" },
     ],
   },
   {
@@ -283,6 +340,81 @@ const cases: SaveRouteCase[] = [
       expect(answer.body).toMatchObject({ success: true, code: "LOGOUT_SUCCESS" });
     },
     refuses: [],
+  },
+  // ------------------------------------------------------------------ the login's own authenticator app
+  {
+    route: "POST /app/start",
+    mounts: ["auth"],
+    actor: OWNER_USER,
+    status: 200,
+    audit: [],
+    writes: { user: "~1" },
+    saved({ changes, answer }) {
+      const { secret, otpauthUrl } = answer.body?.data ?? {};
+      expect(secret).toMatch(/^[A-Z2-7]{32}$/);
+      expect(otpauthUrl).toBe(`otpauth://totp/Darify:${encodeURIComponent(OWNER_USER.email)}?secret=${secret}&issuer=Darify&algorithm=SHA1&digits=6&period=30`);
+      const [{ before, after }] = changes.user.changed;
+      // Pending and sealed: never the key itself, and not yet the login's app.
+      expect(after).toMatchObject({ id: OWNER_USER.id, app_secret: null, app_enabled_at: null, app_pending_secret: expect.stringMatching(/^v1:/) });
+      expect(String(after.app_pending_secret)).not.toContain(secret);
+      expect(after.session_version).toBe(before.session_version);
+    },
+    refuses: [
+      { why: "nobody signed in", headers: as(""), status: 401, error: "Access denied. No token provided." },
+      { why: "a login whose app is on already", get headers() { return as(`Bearer ${tokenOf(APP_MANAGER)}`); }, status: 409, error: "The authenticator app is on already." },
+    ],
+  },
+  {
+    route: "POST /app/confirm",
+    mounts: ["auth"],
+    actor: SETTING_UP,
+    get body() {
+      return { code: codeAt(PENDING_KEY, NOW.getTime()) };
+    },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: SETTING_UP.id, old_data: { appOn: false }, new_data: { appOn: true } },
+    writes: { user: "~1" },
+    saved({ changes, answer }) {
+      const codes: string[] = answer.body?.data.recoveryCodes;
+      expect(codes).toHaveLength(10);
+      expect(answer.body?.data).toEqual({ enabled: true, recoveryCodes: codes });
+      const [{ before, after }] = changes.user.changed;
+      // The pending secret is the login's now, with the step of the code that confirmed it; the codes are stored hashed.
+      expect(after).toMatchObject({ app_secret: before.app_pending_secret, app_pending_secret: null, app_enabled_at: expect.any(String), app_last_step: stepAt(NOW.getTime()), failed_sign_ins: 0 });
+      expect([...(after.app_recovery_codes as string[])].sort()).toEqual(codes.map(recoveryCodeHash).sort());
+      for (const c of codes) expect(JSON.stringify(after)).not.toContain(c);
+    },
+    refuses: [
+      { why: "a code of five digits", body: { code: "12345" }, status: 400, error: "The code from the app is 6 digits" },
+      { why: "nobody signed in", headers: as(""), status: 401, error: "Access denied. No token provided." },
+      { why: "a login setting up no app", get headers() { return as(`Bearer ${tokenOf(OWNER_USER)}`); }, status: 409, error: "Start setting up the app first." },
+      { why: "a login whose app is on already", get headers() { return as(`Bearer ${tokenOf(APP_MANAGER)}`); }, status: 409, error: "The authenticator app is on already." },
+    ],
+  },
+  {
+    route: "POST /app/off",
+    mounts: ["auth"],
+    actor: APP_MANAGER,
+    get body() {
+      return { code: appCode(APP_MANAGER, NOW.getTime()) };
+    },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: APP_MANAGER.id, old_data: { appOn: true }, new_data: { appOn: false } },
+    writes: { user: "~1" },
+    saved({ changes }) {
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toMatchObject({ app_secret: null, app_pending_secret: null, app_enabled_at: null, app_last_step: null, app_recovery_codes: [], failed_sign_ins: 0 });
+      expect(after.session_version).toBe(before.session_version);
+    },
+    refuses: [
+      { why: "no code", body: {}, status: 400, error: "Give the code from the app or a recovery code" },
+      { why: "a code and a recovery code", body: { code: "123456", recoveryCode: RECOVERY[0] }, status: 400, error: "Give the code from the app or a recovery code" },
+      { why: "nobody signed in", headers: as(""), status: 401, error: "Access denied. No token provided." },
+      { why: "an administrator's own", get headers() { return as(`Bearer ${tokenOf(ADMIN)}`); }, status: 403, error: /^Administrators sign in with an authenticator app, so it cannot be switched off/ },
+      { why: "a platform administrator's own", get headers() { return as(`Bearer ${tokenOf(PLATFORM)}`); }, status: 403, error: /^Administrators sign in with an authenticator app, so it cannot be switched off/ },
+      { why: "a login with no app", get headers() { return as(`Bearer ${tokenOf(OWNER_USER)}`); }, status: 409, error: "The authenticator app is not on." },
+      { why: "the token that may only set the app up", get headers() { return as(`Bearer ${tokenOf(APP_MANAGER, true)}`); }, status: 401, error: APP_ENROLMENT_ONLY },
+    ],
   },
   // ------------------------------------------------------------------ the Company's users
   {
@@ -451,6 +583,28 @@ const cases: SaveRouteCase[] = [
       { why: "a manager of another Building", params: { userId: BAKARA_STAFF.id }, status: 404, error: NOT_FOUND },
       { why: "an Owner's login", params: { userId: OWNER_USER.id }, status: 403, error: OWNER_LOGIN },
       { why: "an admin", params: { userId: ADMIN_TWO.id }, status: 404, error: NOT_FOUND },
+    ],
+  },
+  {
+    route: "PATCH /users/:userId/reset-app",
+    mounts: ["admin"],
+    params: { userId: APP_MANAGER.id },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: APP_MANAGER.id, old_data: { appOn: true, appSettingUp: false }, new_data: { appOn: false, appSettingUp: false, sessionsEnded: true } },
+    writes: { user: "~1" },
+    strangers: { ...foreignSays(404, NOT_FOUND), [OTHER_BUILDING]: [404, NOT_FOUND] },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.user.changed;
+      // No app left, and every session of the login ends in the same write.
+      expect(after).toMatchObject({ app_secret: null, app_pending_secret: null, app_enabled_at: null, app_last_step: null, app_recovery_codes: [] });
+      expect(after.session_version).toBe(Number(before.session_version) + 1);
+      expect(answer.body).toMatchObject({ data: { id: APP_MANAGER.id, hadApp: true } });
+    },
+    refuses: [
+      { why: "its own", params: { userId: ADMIN.id }, status: 403, error: /^Your own authenticator app is not reset here/ },
+      { why: "another Company's login", params: { userId: D_ADMIN.id }, status: 404, error: NOT_FOUND },
+      { why: "a login of the platform", params: { userId: PLATFORM.id }, status: 404, error: NOT_FOUND },
+      { why: "a login nobody has", params: { userId: hexId(0xa3ff) }, status: 404, error: NOT_FOUND },
     ],
   },
   {
@@ -776,6 +930,25 @@ const cases: SaveRouteCase[] = [
     refuses: [{ why: "a login nobody has", params: { id: hexId(0xa3ff) }, status: 404, error: NOT_FOUND }],
   },
   {
+    route: "POST /user/reset-app/:id",
+    mounts: ["global"],
+    params: { id: PLATFORM_OTHER.id },
+    status: 200,
+    audit: { action: "UPDATE", entity_type: "USER", entity_id: PLATFORM_OTHER.id, company_id: null, new_data: { appOn: false, appSettingUp: false, sessionsEnded: true } },
+    writes: { user: "~1" },
+    saved({ changes, answer }) {
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toMatchObject({ app_secret: null, app_enabled_at: null, app_last_step: null, app_recovery_codes: [] });
+      expect(after.session_version).toBe(Number(before.session_version) + 1);
+      expect(answer.body).toMatchObject({ data: { id: PLATFORM_OTHER.id, hadApp: true } });
+    },
+    refuses: [
+      { why: "its own", params: { id: PLATFORM.id }, status: 403, error: /^Your own authenticator app is not reset here/ },
+      { why: "a Company's login: its administrators reset it", params: { id: ADMIN.id }, status: 404, error: NOT_FOUND },
+      { why: "a login nobody has", params: { id: hexId(0xa3ff) }, status: 404, error: NOT_FOUND },
+    ],
+  },
+  {
     route: "DELETE /user/delete/:id",
     mounts: ["global"],
     params: { id: PLATFORM_OTHER.id },
@@ -1044,10 +1217,302 @@ const oneWins = (answers: Answer[], status: number, refused: number, ...errors: 
 /** The login's count of wrong passwords and its lock, as stored. */
 const lockOf = async (app: SaveRouteApp, id: string) =>
   (await app.raw.$queryRawUnsafe<Array<{ n: number; until: Date | null }>>(`SELECT failed_sign_ins AS n, sign_in_locked_until AS until FROM "user" WHERE id = $1`, id))[0];
-const signIn = (app: SaveRouteApp, email: string, password: string) => app.request(null, "POST", "/auth/login", { email, password });
+const signIn = (app: SaveRouteApp, email: string, password: string) => app.request(null, "POST", "/auth/login", loginBody(email, password));
 const MINUTE = 60_000;
 
+/** The login's authenticator app as stored. */
+const appRow = async (app: SaveRouteApp, id: string) =>
+  (
+    await app.raw.$queryRawUnsafe<Array<{ enabled: boolean; pending: boolean; step: number | null; codes: string[]; sv: number; last_login: Date | null }>>(
+      `SELECT app_enabled_at IS NOT NULL AS enabled, app_pending_secret IS NOT NULL AS pending, app_last_step AS step, app_recovery_codes AS codes, session_version AS sv, last_login FROM "user" WHERE id = $1`,
+      id,
+    )
+  )[0];
+const STEP = 30_000;
+const APP_CODE_REFUSED = "The code is not right, or it was used already. Wrong codes count toward the lock after 5 wrong tries.";
+
+/** The authenticator app (the owner, 21 December 2026): administrators must use one, anybody else may. */
+const appAlso = [
+  {
+    title: "an administrator with no app: the right password gives only the token that sets one up; every other route refuses it; the app set up, the sign-in finishes",
+    async run(app: SaveRouteApp) {
+      // A wrong password is refused as before; the right one is not a sign-in.
+      expect(said(await ok(signIn(app, NO_APP_ADMIN.email, "wrong-password"), 401))).toBe(SIGN_IN_REFUSED);
+      const first = await ok(signIn(app, NO_APP_ADMIN.email, PASSWORD));
+      expect(Object.keys(first.body?.data).sort()).toEqual(["appEnrolmentRequired", "email", "enrolmentToken", "expiresIn"]);
+      expect(first.body?.data).toMatchObject({ appEnrolmentRequired: true, email: NO_APP_ADMIN.email, expiresIn: "15m" });
+      const limited = String(first.body?.data.enrolmentToken);
+      expect(jwt.verify(limited, JWT_SECRET)).toMatchObject({ id: NO_APP_ADMIN.id, purpose: "app-enrolment", sv: 0 });
+      // The right password gave its try back; the wrong one's stays. No sign-in is recorded.
+      expect(await lockOf(app, NO_APP_ADMIN.id)).toEqual({ n: 1, until: null });
+      expect((await appRow(app, NO_APP_ADMIN.id)).last_login).toBeNull();
+
+      // Refused everywhere but the app's own routes, and nothing changes.
+      const changes = await changesOfRun(app, async () => {
+        for (const [method, to] of [["GET", "/admin/users"], ["POST", "/admin/messages"], ["GET", "/global/company/get"], ["POST", "/auth/refresh"], ["POST", "/auth/app/off"], ["GET", "/auth/profile"], ["POST", "/settings/password/request-otp"]] as const) {
+          const refused = await ok(withToken(app, limited, method, to, {}), 401);
+          expect(refused.body, `${method} ${to}`).toEqual({ success: false, error: APP_ENROLMENT_ONLY, code: "APP_ENROLMENT_ONLY" });
+        }
+        // Where a sign-in is optional, it is nobody's.
+        expect((await ok(withToken(app, limited, "GET", "/auth/check"))).body).toMatchObject({ authenticated: false });
+      });
+      nothingChanged(changes);
+
+      expect((await ok(withToken(app, limited, "GET", "/auth/app"))).body?.data).toEqual({ enabled: false, required: true, settingUp: false, recoveryCodesLeft: 0 });
+      const started = await ok(withToken(app, limited, "POST", "/auth/app/start"));
+      const secret = base32Decode(String(started.body?.data.secret))!;
+      expect((await ok(withToken(app, limited, "GET", "/auth/app"))).body?.data).toMatchObject({ enabled: false, required: true, settingUp: true });
+
+      // A wrong code is a wrong try; the right one turns the app on and signs in, with the recovery codes shown once.
+      const wrong = codeAt(secret, NOW.getTime()) === "000000" ? "111111" : "000000";
+      expect((await ok(withToken(app, limited, "POST", "/auth/app/confirm", { code: wrong }), 401)).body).toEqual({ success: false, error: APP_CODE_REFUSED, code: "INVALID_APP_CODE" });
+      expect(await lockOf(app, NO_APP_ADMIN.id)).toEqual({ n: 2, until: null });
+      const done = await ok(withToken(app, limited, "POST", "/auth/app/confirm", { code: codeAt(secret, NOW.getTime()) }));
+      expect(done.body?.data).toMatchObject({ token: expect.any(String), user: { id: NO_APP_ADMIN.id, role: "ADMIN" }, recoveryCodes: expect.any(Array) });
+      expect(done.body?.data.recoveryCodes).toHaveLength(10);
+      expect(await lockOf(app, NO_APP_ADMIN.id)).toEqual({ n: 0, until: null });
+      expect(await appRow(app, NO_APP_ADMIN.id)).toMatchObject({ enabled: true, pending: false, step: stepAt(NOW.getTime()), last_login: expect.any(Date) });
+      const full = String(done.body?.data.token);
+      await ok(withToken(app, full, "GET", "/admin/users"));
+      // The token that sets the app up sets up no other: the app is on.
+      expect(said(await ok(withToken(app, limited, "POST", "/auth/app/start"), 409))).toBe("The authenticator app is on already.");
+
+      // From now on the password asks for the code; the code just used does not sign in again; the next step's does.
+      expect((await ok(app.request(null, "POST", "/auth/login", { email: NO_APP_ADMIN.email, password: PASSWORD }))).body?.data).toEqual({ appCodeRequired: true, email: NO_APP_ADMIN.email });
+      const again = await ok(app.request(null, "POST", "/auth/login", { email: NO_APP_ADMIN.email, password: PASSWORD, appCode: codeAt(secret, NOW.getTime()) }), 401);
+      expect(again.body).toEqual({ success: false, error: APP_CODE_REFUSED, code: "INVALID_APP_CODE" });
+      try {
+        vi.setSystemTime(new Date(NOW.getTime() + STEP));
+        await ok(app.request(null, "POST", "/auth/login", { email: NO_APP_ADMIN.email, password: PASSWORD, appCode: codeAt(secret, NOW.getTime() + STEP) }));
+        // An administrator may not switch it off, with a right code or a recovery code.
+        vi.setSystemTime(new Date(NOW.getTime() + 2 * STEP));
+        const kept = await ok(withToken(app, full, "POST", "/auth/app/off", { recoveryCode: done.body?.data.recoveryCodes[0] }), 403);
+        expect(said(kept)).toMatch(/^Administrators sign in with an authenticator app, so it cannot be switched off/);
+        expect(await appRow(app, NO_APP_ADMIN.id)).toMatchObject({ enabled: true });
+        expect((await appRow(app, NO_APP_ADMIN.id)).codes).toHaveLength(10);
+      } finally {
+        vi.setSystemTime(NOW);
+      }
+    },
+  },
+  {
+    title: "a platform administrator with no app is sent no code and signs in with no password alone; a code sent before cannot finish an administrator's sign-in",
+    async run(app: SaveRouteApp) {
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET app_secret = NULL, app_enabled_at = NULL, app_recovery_codes = '{}' WHERE id = $1`, PLATFORM.id);
+      const was = process.env.LOGIN_ENV;
+      process.env.LOGIN_ENV = "production";
+      try {
+        const answer = await ok(signIn(app, PLATFORM.email, PASSWORD));
+        expect(answer.body?.data).toMatchObject({ appEnrolmentRequired: true });
+        expect(answer.body?.data).not.toHaveProperty("token");
+        expect(app.sent).toEqual([]);
+        // A code made for an administrator (as before this rule) does not finish the sign-in.
+        const { createOTP } = await import("@/services/otpService");
+        const { otp: code } = await createOTP(ADMIN.email, ADMIN.id, "login");
+        issued.push(code);
+        const refused = await ok(app.request(null, "POST", "/auth/verify-otp", { email: ADMIN.email, otp: code }), 401);
+        expect(refused.body).toEqual({ success: false, error: "This login signs in with the code from its authenticator app.", code: "APP_CODE_REQUIRED" });
+        expect((await appRow(app, ADMIN.id)).last_login).toBeNull();
+      } finally {
+        if (was === undefined) delete process.env.LOGIN_ENV;
+        else process.env.LOGIN_ENV = was;
+      }
+    },
+  },
+  {
+    title: "wrong app codes and wrong recovery codes are wrong tries: the fifth locks the login, and then the right code is refused unread",
+    async run(app: SaveRouteApp) {
+      const right = appCode(ADMIN, NOW.getTime());
+      const wrongCode = right === "000000" ? "111111" : "000000";
+      for (let i = 1; i <= 4; i++) {
+        const body = i % 2 ? { email: ADMIN.email, password: PASSWORD, appCode: wrongCode } : { email: ADMIN.email, password: PASSWORD, recoveryCode: "KKKK-KKKK-KKKK" };
+        const refused = await ok(app.request(null, "POST", "/auth/login", body), 401);
+        expect(refused.body).toEqual({ success: false, error: APP_CODE_REFUSED, code: i % 2 ? "INVALID_APP_CODE" : "INVALID_RECOVERY_CODE" });
+        expect(await lockOf(app, ADMIN.id)).toEqual({ n: i, until: null });
+      }
+      await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, appCode: wrongCode }), 401);
+      expect(await lockOf(app, ADMIN.id)).toEqual({ n: 5, until: new Date(NOW.getTime() + 15 * MINUTE) });
+      const locked = await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, appCode: right }), 401);
+      expect(locked.body).toEqual({ success: false, error: SIGN_IN_REFUSED, code: "INVALID_CREDENTIALS" });
+      // The right code was not used: its step is not stored.
+      expect((await appRow(app, ADMIN.id)).step).toBe(LAST_STEP);
+      const audit = await app.raw.$queryRawUnsafe<Array<{ reason: string; n: number }>>(`SELECT metadata->>'reason' AS reason, count(*)::int AS n FROM audit_log WHERE action = 'LOGIN_FAILED' GROUP BY 1 ORDER BY 1`);
+      expect(audit).toEqual([{ reason: "Login locked", n: 1 }, { reason: "Wrong app code", n: 3 }, { reason: "Wrong recovery code", n: 2 }]);
+    },
+  },
+  {
+    title: "a recovery code signs in once and says how many are left; an older code than the last one used is refused",
+    async run(app: SaveRouteApp) {
+      const byCode = await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, recoveryCode: " aaaa aaaa aaaa " }));
+      expect(byCode.body?.data).toMatchObject({ token: expect.any(String), recoveryCodesLeft: 9 });
+      expect((await appRow(app, ADMIN.id)).codes).toEqual(RECOVERY.slice(1).map(recoveryCodeHash));
+      expect(said(await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, recoveryCode: RECOVERY[0] }), 401))).toBe(APP_CODE_REFUSED);
+      // The code of the step after now is accepted (a clock a little ahead); the code of now is older, and refused after it.
+      await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, appCode: appCode(ADMIN, NOW.getTime() + STEP) }));
+      expect(said(await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, appCode: appCode(ADMIN, NOW.getTime()) }), 401))).toBe(APP_CODE_REFUSED);
+      // Two steps either side are not accepted at all.
+      expect(said(await ok(app.request(null, "POST", "/auth/login", { email: ADMIN_TWO.email, password: PASSWORD, appCode: appCode(ADMIN_TWO, NOW.getTime() + 2 * STEP) }), 401))).toBe(APP_CODE_REFUSED);
+      expect(said(await ok(app.request(null, "POST", "/auth/login", { email: ADMIN_TWO.email, password: PASSWORD, appCode: appCode(ADMIN_TWO, NOW.getTime() - 2 * STEP) }), 401))).toBe(APP_CODE_REFUSED);
+    },
+  },
+  {
+    title: "anybody else may turn the app on and off: an Owner sets it up, then signs in with it, then switches it off with a recovery code",
+    async run(app: SaveRouteApp) {
+      const status = async () => (await ok(app.request(OWNER_USER, "GET", "/auth/app"))).body?.data;
+      expect(await status()).toEqual({ enabled: false, required: false, settingUp: false, recoveryCodesLeft: 0 });
+      // With no app, the password alone signs in.
+      expect((await ok(signIn(app, OWNER_USER.email, PASSWORD))).body?.data.token).toEqual(expect.any(String));
+      const secret = base32Decode(String((await ok(app.request(OWNER_USER, "POST", "/auth/app/start"))).body?.data.secret))!;
+      const on = await ok(app.request(OWNER_USER, "POST", "/auth/app/confirm", { code: codeAt(secret, NOW.getTime()) }));
+      const codes: string[] = on.body?.data.recoveryCodes;
+      expect(await status()).toEqual({ enabled: true, required: false, settingUp: false, recoveryCodesLeft: 10 });
+      expect((await ok(signIn(app, OWNER_USER.email, PASSWORD))).body?.data).toEqual({ appCodeRequired: true, email: OWNER_USER.email });
+      expect(said(await ok(app.request(OWNER_USER, "POST", "/auth/app/off", { recoveryCode: "ZZZZ-ZZZZ-ZZZZ" }), 401))).toBe(APP_CODE_REFUSED);
+      expect(await lockOf(app, OWNER_USER.id)).toEqual({ n: 1, until: null });
+      await ok(app.request(OWNER_USER, "POST", "/auth/app/off", { recoveryCode: codes[3] }));
+      expect(await status()).toEqual({ enabled: false, required: false, settingUp: false, recoveryCodesLeft: 0 });
+      expect((await ok(signIn(app, OWNER_USER.email, PASSWORD))).body?.data.token).toEqual(expect.any(String));
+      const audit = await app.raw.$queryRawUnsafe<Array<{ description: string }>>(`SELECT description FROM audit_log WHERE entity_id = $1 ORDER BY created_at, id`, OWNER_USER.id);
+      expect(audit.map((a) => a.description)).toEqual([`Turned on the authenticator app of ${OWNER_USER.email}`, `Switched off the authenticator app of ${OWNER_USER.email}`]);
+    },
+  },
+  {
+    title: "a lost phone: the app reset by an administrator of the same scope ends every session of the login; an administrator then sets up a new one; a manager resets nobody's",
+    async run(app: SaveRouteApp) {
+      // A manager is refused on every login, and nothing changes.
+      const changes = await changesOfRun(app, async () => {
+        for (const who of [APP_MANAGER, STAFF, TENANT_USER, ADMIN_TWO]) {
+          const refused = await ok(app.request(MANAGER, "PATCH", `/manager/users/${who.id}/reset-app`), 403);
+          expect(said(refused)).toBe("A manager does not reset anybody's authenticator app. An administrator of the Company does.");
+        }
+      });
+      nothingChanged(changes);
+      // A Company's admin resets another admin's app: its sessions end; its next sign-in sets a new app up.
+      const before = await appRow(app, ADMIN_TWO.id);
+      await ok(app.request(ADMIN, "PATCH", `/admin/users/${ADMIN_TWO.id}/reset-app`));
+      expect(await appRow(app, ADMIN_TWO.id)).toMatchObject({ enabled: false, pending: false, step: null, codes: [], sv: before.sv + 1 });
+      expect(said(await ok(app.request(ADMIN_TWO, "GET", "/admin/users"), 401))).toBe("Token has been revoked. Please login again.");
+      expect((await ok(signIn(app, ADMIN_TWO.email, PASSWORD))).body?.data).toMatchObject({ appEnrolmentRequired: true });
+      // The old app's code is no use any more.
+      expect((await ok(app.request(null, "POST", "/auth/login", { email: ADMIN_TWO.email, password: PASSWORD, appCode: appCode(ADMIN_TWO) }))).body?.data).toMatchObject({ appEnrolmentRequired: true });
+      // A manager's app reset: the password alone signs in, until the manager sets one up again.
+      await ok(app.request(ADMIN, "PATCH", `/admin/users/${APP_MANAGER.id}/reset-app`));
+      expect((await ok(signIn(app, APP_MANAGER.email, PASSWORD))).body?.data).toEqual(expect.objectContaining({ token: expect.any(String) }));
+      // Another Company's admin, and platform staff, may not reset a Company's login; platform staff reset their own kind.
+      expect(said(await ok(app.request(D_ADMIN, "PATCH", `/admin/users/${ADMIN.id}/reset-app`), 404))).toBe(NOT_FOUND);
+      expect(said(await ok(app.request(PLATFORM, "POST", `/global/user/reset-app/${ADMIN.id}`), 404))).toBe(NOT_FOUND);
+      await ok(app.request(PLATFORM, "POST", `/global/user/reset-app/${PLATFORM_OTHER.id}`));
+      expect((await ok(signIn(app, PLATFORM_OTHER.email, PASSWORD))).body?.data).toMatchObject({ appEnrolmentRequired: true });
+      const rows = await app.raw.$queryRawUnsafe<Array<{ entity_id: string; user_id: string; description: string }>>(`SELECT entity_id, user_id, description FROM audit_log WHERE description LIKE 'Reset the authenticator app%' ORDER BY created_at, id`);
+      expect(rows.map((r) => [r.entity_id, r.user_id])).toEqual([[ADMIN_TWO.id, ADMIN.id], [APP_MANAGER.id, ADMIN.id], [PLATFORM_OTHER.id, PLATFORM.id]]);
+    },
+  },
+  {
+    title: `one app code given twice at once, ${RUNS} runs: one sign-in; the other is refused as a wrong code`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const body = { email: ADMIN.email, password: PASSWORD, appCode: appCode(ADMIN, NOW.getTime()) };
+        const race = await app.atOnce("user", [0, 1].map(() => () => app.request(null, "POST", "/auth/login", body)));
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200, 401, APP_CODE_REFUSED);
+        expect(await appRow(app, ADMIN.id)).toMatchObject({ step: stepAt(NOW.getTime()) });
+        const wrong = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(`SELECT count(*)::int AS n FROM audit_log WHERE action = 'LOGIN_FAILED' AND metadata->>'reason' = 'Wrong app code'`);
+        expect(wrong[0].n).toBe(1);
+      }
+    },
+  },
+  {
+    title: `one recovery code given twice at once, ${RUNS} runs: one sign-in, told 9 are left; the other is refused. Two different codes at once: both, and 8 left`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const same = await app.atOnce("user", [0, 1].map(() => () => app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, recoveryCode: RECOVERY[run] })));
+        expect(same.waited).toBe(2);
+        oneWins(same.answers, 200, 401, APP_CODE_REFUSED);
+        expect(same.answers.find((a) => a.status === 200)?.body?.data.recoveryCodesLeft).toBe(9);
+        expect((await appRow(app, ADMIN.id)).codes).toHaveLength(9);
+        const two = await app.atOnce("user", [1, 2].map((k) => () => app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD, recoveryCode: RECOVERY[(run + k) % 10] })));
+        expect(statuses(two.answers)).toEqual([200, 200]);
+        expect(two.answers.map((a) => a.body?.data.recoveryCodesLeft).sort()).toEqual([7, 8]);
+        expect((await appRow(app, ADMIN.id)).codes).toHaveLength(7);
+      }
+    },
+  },
+  {
+    title: `an app confirmed twice at once with its right code, ${RUNS} runs: one turns it on with its recovery codes; the other is refused`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const race = await app.atOnce("user", [0, 1].map(() => () => app.request(SETTING_UP, "POST", "/auth/app/confirm", { code: codeAt(PENDING_KEY, NOW.getTime()) })));
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200, 409, "The app was set up or changed at the same moment. Look at your settings and try again.");
+        const won = race.answers.find((a) => a.status === 200)!;
+        expect((await appRow(app, SETTING_UP.id)).codes.sort()).toEqual((won.body?.data.recoveryCodes as string[]).map(recoveryCodeHash).sort());
+        expect(await lockOf(app, SETTING_UP.id)).toEqual({ n: 0, until: null });
+      }
+    },
+  },
+];
+
+/** The lock after wrong passwords: a try given back lifts only the lock it set itself. */
+const lockAlso = [
+  {
+    title: "a try given back lifts only its own lock: a wrong try that locked the login meanwhile keeps it locked",
+    async run(app: SaveRouteApp) {
+      const lock = await import("@/lib/sign-in-lock");
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET failed_sign_ins = 3 WHERE id = $1`, STAFF.id);
+      const right = await lock.spendTry(app.raw, STAFF.id);
+      expect(right).toEqual({ lockedUntil: null });
+      // A wrong try between the right one's spend and its give-back: the fifth, so it locks.
+      expect(await lock.spendTry(app.raw, STAFF.id)).toEqual({ lockedUntil: new Date(NOW.getTime() + 15 * MINUTE) });
+      await lock.giveBack(app.raw, STAFF.id, right as { lockedUntil: Date | null });
+      expect(await lockOf(app, STAFF.id)).toEqual({ n: 4, until: new Date(NOW.getTime() + 15 * MINUTE) });
+      // The try that set the lock itself, given back, lifts it.
+      await app.raw.$executeRawUnsafe(`UPDATE "user" SET failed_sign_ins = 4, sign_in_locked_until = NULL WHERE id = $1`, OWNER_USER.id);
+      const own = await lock.spendTry(app.raw, OWNER_USER.id);
+      expect(own).toEqual({ lockedUntil: new Date(NOW.getTime() + 15 * MINUTE) });
+      await lock.giveBack(app.raw, OWNER_USER.id, own as { lockedUntil: Date | null });
+      expect(await lockOf(app, OWNER_USER.id)).toEqual({ n: 4, until: null });
+    },
+  },
+  {
+    title: `a right password and a wrong one at once, ${RUNS} runs: the wrong one, the fifth, locks the login, and the right one's try given back does not lift it`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        await app.raw.$executeRawUnsafe(`UPDATE "user" SET failed_sign_ins = 3 WHERE id = $1`, TWO_FACTOR.id);
+        // The row is held; the right password (a code is still to come, so its try is given back) arrives first, the wrong
+        // one second: the right one spends the fourth try, the wrong one the fifth, then the right one gives back.
+        const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%failed_sign_ins%'`;
+        const waitFor = async (n: number) => {
+          let waited = 0;
+          for (let i = 0; i < 400 && waited < n; i++) {
+            await new Promise((r) => setTimeout(r, 10));
+            [{ n: waited }] = await app.raw.$queryRawUnsafe<Array<{ n: number }>>(waiting);
+          }
+          return waited;
+        };
+        let answers: Array<Promise<Answer>> = [];
+        await (app.raw as unknown as { $transaction(work: (tx: SaveRouteApp["raw"]) => Promise<void>, o: object): Promise<void> }).$transaction(async (tx) => {
+          await tx.$queryRawUnsafe(`SELECT id FROM "user" WHERE id = $1 FOR UPDATE`, TWO_FACTOR.id);
+          answers = [signIn(app, TWO_FACTOR.email, PASSWORD)];
+          expect(await waitFor(1)).toBe(1);
+          answers.push(signIn(app, TWO_FACTOR.email, "wrong-password"));
+          expect(await waitFor(2)).toBe(2);
+        }, { timeout: 30_000 });
+        const [rightAnswer, wrongAnswer] = await Promise.all(answers);
+        expect(rightAnswer.status, rightAnswer.text).toBe(200);
+        expect(wrongAnswer.status).toBe(401);
+        expect(await lockOf(app, TWO_FACTOR.id)).toEqual({ n: 4, until: new Date(NOW.getTime() + 15 * MINUTE) });
+      }
+    },
+  },
+];
+
 const also = [
+  ...appAlso,
+  ...lockAlso,
   {
     title: "five wrong passwords lock a login for 15 minutes: a right one then is refused in the same words as an unknown address; the lock is not lengthened, and runs out",
     async run(app: SaveRouteApp) {
@@ -1245,7 +1710,7 @@ const also = [
       let minute = 0;
       const login = async () => {
         vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
-        return String((await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD }))).body?.data.token);
+        return String((await ok(app.request(null, "POST", "/auth/login", loginBody(ADMIN.email)))).body?.data.token);
       };
       try {
         const first = await login();
@@ -1387,7 +1852,7 @@ const also = [
       let minute = 0;
       const login = async (email: string) => {
         vi.setSystemTime(new Date(NOW.getTime() + ++minute * 60_000));
-        return String((await ok(app.request(null, "POST", "/auth/login", { email, password: PASSWORD }))).body?.data.token);
+        return String((await ok(app.request(null, "POST", "/auth/login", loginBody(email)))).body?.data.token);
       };
       try {
         const company = await login(ADMIN_TWO.email);
@@ -1427,7 +1892,7 @@ const also = [
       expect(await tokenBlacklist.size()).toBe(0);
       vi.setSystemTime(new Date(NOW.getTime() + 60_000));
       try {
-        const own = String((await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD }))).body?.data.token);
+        const own = String((await ok(app.request(null, "POST", "/auth/login", loginBody(ADMIN.email)))).body?.data.token);
         await ok(withToken(app, own, "POST", "/auth/logout"));
         expect(await tokenBlacklist.size()).toBe(1);
       } finally {
@@ -1489,7 +1954,7 @@ const also = [
         await app.restore();
         vi.setSystemTime(new Date(NOW.getTime() + (run + 1) * 60_000));
         try {
-          const token = String((await ok(app.request(null, "POST", "/auth/login", { email: ADMIN.email, password: PASSWORD }))).body?.data.token);
+          const token = String((await ok(app.request(null, "POST", "/auth/login", loginBody(ADMIN.email)))).body?.data.token);
           vi.setSystemTime(new Date(NOW.getTime() + (run + 1) * 60_000 + 1_000));
           const answers = await Promise.all([0, 1].map(() => withToken(app, token, "POST", "/auth/refresh")));
           oneWins(answers, 200, 401, "Token has been revoked. Please login again.");
@@ -1629,6 +2094,7 @@ proveSaveRoutes({
   cases,
   also,
   named: {
+    "PATCH /api/v1/manager/users/:userId/reset-app": "a manager resets nobody's authenticator app: refused 403 before anything is read, for every login. Proved by its refusals in also",
     "POST /api/v1/admin/chat/query": "asks an outside AI provider for a plan, which the harness has no stand-in for; it writes no row. Proved by its refusals in also: nobody signed in, a manager, a Tenant's and an Owner's login, a message too short or too long. The Building in the request's context is used only after the provider answers, so it is not proved here",
   },
 });

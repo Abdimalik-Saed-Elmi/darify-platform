@@ -57,6 +57,7 @@ describe.skipIf(!local)("the lock after wrong passwords on a real mongod", () =>
   });
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
   });
 
   /** A platform login stored WITHOUT the two fields, as every login made before they existed. */
@@ -84,11 +85,12 @@ describe.skipIf(!local)("the lock after wrong passwords on a real mongod", () =>
   it("five tries lock for 15 minutes; a locked login spends none; the lock runs out and the count starts again; a try given back", async () => {
     const u = await makeLogin("nasra@example.test");
     for (let i = 1; i <= 4; i++) {
-      expect(await lock.spendTry(db, u.id)).toBe(true);
+      expect(await lock.spendTry(db, u.id)).toEqual({ lockedUntil: null });
       expect(await lockOf(u.id)).toEqual({ n: i, until: null });
     }
-    expect(await lock.spendTry(db, u.id)).toBe(true);
     const until = new Date(NOW.getTime() + 15 * MINUTE);
+    // The fifth sets the lock, and says so.
+    expect(await lock.spendTry(db, u.id)).toEqual({ lockedUntil: until });
     expect(await lockOf(u.id)).toEqual({ n: 5, until });
 
     vi.setSystemTime(new Date(NOW.getTime() + 14 * MINUTE));
@@ -96,12 +98,30 @@ describe.skipIf(!local)("the lock after wrong passwords on a real mongod", () =>
     expect(await lockOf(u.id)).toEqual({ n: 5, until });
 
     vi.setSystemTime(new Date(until.getTime() + 1_000));
-    expect(await lock.spendTry(db, u.id)).toBe(true);
+    const spent = await lock.spendTry(db, u.id);
+    expect(spent).toEqual({ lockedUntil: null });
     expect(await lockOf(u.id)).toEqual({ n: 1, until: null });
-    await lock.giveBack(db, u.id);
+    await lock.giveBack(db, u.id, spent as lock.SpentTry);
     expect(await lockOf(u.id)).toEqual({ n: 0, until: null });
-    await lock.giveBack(db, u.id);
+    await lock.giveBack(db, u.id, spent as lock.SpentTry);
     expect(await lockOf(u.id)).toEqual({ n: 0, until: null });
+  });
+
+  it("a try given back lifts only its own lock: a wrong try that locked the login meanwhile keeps it locked", async () => {
+    const u = await makeLogin("nasra@example.test");
+    for (let i = 1; i <= 3; i++) await lock.spendTry(db, u.id);
+    const right = (await lock.spendTry(db, u.id)) as lock.SpentTry;
+    const until = new Date(NOW.getTime() + 15 * MINUTE);
+    expect(await lock.spendTry(db, u.id)).toEqual({ lockedUntil: until });
+    await lock.giveBack(db, u.id, right);
+    expect(await lockOf(u.id)).toEqual({ n: 4, until });
+    // The try that set the lock itself, given back, lifts it.
+    const other = await makeLogin("bashir@example.test");
+    for (let i = 1; i <= 4; i++) await lock.spendTry(db, other.id);
+    const own = (await lock.spendTry(db, other.id)) as lock.SpentTry;
+    expect(own).toEqual({ lockedUntil: until });
+    await lock.giveBack(db, other.id, own);
+    expect(await lockOf(other.id)).toEqual({ n: 4, until: null });
   });
 
   it("an id no login has spends nothing and is refused", async () => {
@@ -117,6 +137,8 @@ describe.skipIf(!local)("the lock after wrong passwords on a real mongod", () =>
   });
 
   it("the sign-in route: five wrong passwords lock; then the right one, a wrong one and an unknown address are answered alike; a right one clears the count", async () => {
+    // A platform administrator with no app: the right password is answered with the token that sets one up (200).
+    vi.stubEnv("SMS_CREDENTIALS_KEY", "invented-key-for-this-test-only");
     const u = await makeLogin("nasra@example.test");
     expect((await signIn(u.email, PASSWORD)).status).toBe(200);
     for (let i = 1; i <= 5; i++) expect((await signIn(u.email, `wrong-password-${i}`)).status).toBe(401);
