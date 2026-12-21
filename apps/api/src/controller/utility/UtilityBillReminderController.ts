@@ -8,6 +8,7 @@ import {
   getUtilityBillReminderContext,
   getUtilityBillSendContext,
   sendUtilityBillReminder,
+  UtilityDeliveryRefused,
 } from "@/services/utility/utility-bill-reminder.service";
 
 async function findAssignedBillScope(
@@ -159,12 +160,11 @@ export const sendUtilityBillReminderHandler = async (
       message: "Reminder sent",
     });
   } catch (error) {
+    // A bill not in a state to remind of, or an attachment that is not a PDF: the sender's to act on, not a fault.
+    if (error instanceof UtilityDeliveryRefused) {
+      return res.status(error.status).json({ success: false, error: error.message });
+    }
     logger.error("Send utility bill reminder error:", error);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to send reminder",
-      });
+    return res.status(500).json({ success: false, error: "Failed to send reminder" });
   }
 };

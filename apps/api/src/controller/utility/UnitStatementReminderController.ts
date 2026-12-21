@@ -7,6 +7,7 @@ import {
   getUnitStatementReminderContext,
   sendUnitPendingStatement,
 } from "@/services/utility/utility-unit-statement-reminder.service";
+import { UtilityDeliveryRefused } from "@/services/utility/utility-bill-reminder.service";
 
 /** GET /api/v1/utility/units/:unitId/statement-reminder-context */
 export const getUnitStatementReminderContextHandler = async (
@@ -101,13 +102,11 @@ export const sendUnitPendingStatementHandler = async (
       message: "Statement reminder sent",
     });
   } catch (error) {
+    // Out of the provider's scope, nothing unpaid, or an attachment that is not a PDF: refused, not a fault.
+    if (error instanceof UtilityDeliveryRefused) {
+      return res.status(error.status).json({ success: false, error: error.message });
+    }
     logger.error("Send unit pending statement error:", error);
-    return res.status(500).json({
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to send statement reminder",
-    });
+    return res.status(500).json({ success: false, error: "Failed to send statement reminder" });
   }
 };

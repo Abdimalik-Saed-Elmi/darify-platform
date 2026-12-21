@@ -57,9 +57,9 @@ const CASH = { bank: hexId(0x8011) };
 /** h1: a reading of 1000 (nothing billed) in October, 9 of water on its unpaid December Invoice. h2: 12.50 of water and 5.25 of waste waiting since October. */
 const CHARGE = { h1Reading: hexId(0x5201), h1Billed: hexId(0x5202), h2Water: hexId(0x5203), h2Waste: hexId(0x5204), b1: hexId(0x5205), foreign: hexId(0x5206) };
 const INVOICE = { h1Dec: hexId(0x7201), foreign: hexId(0x7202) };
-/** Bills of the water company for h1. */
-const BILL = { draft: hexId(0x5301), sent: hexId(0x5302), paid: hexId(0x5303), cancelled: hexId(0x5304), foreign: hexId(0x5305) };
-const CUSTOMER = { h1: hexId(0x5401), foreign: hexId(0x5402) };
+/** Bills of the water company for h1. `stray`: one it sent for b1, in BAKARA, which it does not serve. */
+const BILL = { draft: hexId(0x5301), sent: hexId(0x5302), paid: hexId(0x5303), cancelled: hexId(0x5304), foreign: hexId(0x5305), stray: hexId(0x5306) };
+const CUSTOMER = { h1: hexId(0x5401), foreign: hexId(0x5402), b1: hexId(0x5403) };
 const made = { bulkNov: "", bulkOct: "", bulkCancelled: "", foreignBulk: "" };
 const madeId = (param: string, of: keyof typeof made) => ({ get [param]() { return made[of]; } }) as Record<string, string>;
 
@@ -146,12 +146,14 @@ async function seed(app: SaveRouteApp) {
   // The water company's bills for h1: a draft for December, one sent for November, one paid and one cancelled.
   await add("utility_customer", { id: CUSTOMER.h1, company_id: C, utility_company_id: PROVIDER.waterCo, unit_id: UNIT.h1, building_id: HODAN, tenant_id: TENANT.h1, house_no: "H1", customer_name: "Tenant of h1", area: "Hodan Towers", ...at });
   await add("utility_customer", { id: CUSTOMER.foreign, company_id: D, utility_company_id: PROVIDER.foreignCo, unit_id: UNIT.foreign, building_id: D_BUILDING, tenant_id: TENANT.foreign, house_no: "FOREIGN", customer_name: "Tenant of foreign", area: "Lido House", ...at });
+  await add("utility_customer", { id: CUSTOMER.b1, company_id: C, utility_company_id: PROVIDER.waterCo, unit_id: UNIT.b1, building_id: BAKARA, tenant_id: TENANT.b1, house_no: "B1", customer_name: "Tenant of b1", area: "Bakara Plaza", ...at });
   for (const [id, n, customer, provider, company_id, unit, tenant, status, month, prev, extra] of [
     [BILL.paid, "0001", CUSTOMER.h1, PROVIDER.waterCo, C, UNIT.h1, TENANT.h1, "PAID", "09", 40, { paid_at: day("2026-10-02"), paid_amount: 60, paid_method: "CASH" }],
     [BILL.cancelled, "0002", CUSTOMER.h1, PROVIDER.waterCo, C, UNIT.h1, TENANT.h1, "CANCELLED", "10", 500, { is_voided: true }],
     [BILL.sent, "0003", CUSTOMER.h1, PROVIDER.waterCo, C, UNIT.h1, TENANT.h1, "SENT", "11", 70, { sent_at: day("2026-11-02") }],
     [BILL.draft, "0004", CUSTOMER.h1, PROVIDER.waterCo, C, UNIT.h1, TENANT.h1, "DRAFT", "12", 100, {}],
     [BILL.foreign, "0005", CUSTOMER.foreign, PROVIDER.foreignCo, D, UNIT.foreign, TENANT.foreign, "DRAFT", "12", 10, {}],
+    [BILL.stray, "0006", CUSTOMER.b1, PROVIDER.waterCo, C, UNIT.b1, TENANT.b1, "SENT", "11", 5, { sent_at: day("2026-11-02") }],
   ] as const) {
     await add("utility_bill", {
       id, bill_number: `Bill-26-${n}`, utility_company_id: provider, utility_customer_id: customer, company_id, unit_id: unit, tenant_id: tenant, status,
@@ -210,6 +212,11 @@ const NEW_BULK = { utilityCompanyId: PROVIDER.power, buildingId: HODAN, periodSt
 const NEW_BILL = { unitId: UNIT.h1, currentReading: 150, dueDate: "2026-12-25", billingPeriodStart: "2026-12-01", billingPeriodEnd: "2026-12-31" };
 const SMS = { channels: ["sms"] };
 const EMAIL_SAYS = "email: Resend email is not configured — set up in Settings → Integrations";
+/** 120 bytes that are not a PDF, in base64 (the schema asks for at least 100 characters). */
+const NOT_A_PDF = { pdf: { base64: Buffer.from("x".repeat(120)).toString("base64"), filename: "bill.pdf" } };
+const NOT_A_PDF_SAYS = "PDF attachment is not a valid PDF file. Nothing was sent.";
+const OUTSIDE_PM_SAYS = "Unit H1 is not in Property Management for the days of this service charge, so it cannot be billed on it. Add the unit to Property Management on its building's page for those days first. Nothing was changed.";
+const NO_UNPAID_BILLS_SAYS = "Your service provider has no unpaid bills for this unit, so there is no statement to send. Nothing was sent.";
 
 /** One message, by SMS, to the Tenant of h1: its row and the stand-in's record agree. */
 const oneSms = (changes: Changes, app: SaveRouteApp, says: RegExp) => {
@@ -245,6 +252,7 @@ const cases: SaveRouteCase[] = [
       { why: "a reading below the last one", body: { ...READING, currentReading: 999 }, status: 400, error: "Current reading (999) is lower than the previous reading (1000)" },
       { why: "no reading", body: { ...READING, currentReading: undefined }, status: 400, error: "Current reading is required" },
       { why: "a period already charged", body: { ...READING, type: "WATER", currentReading: 10 }, status: 409, error: "This unit already has a water charge for that period" },
+      { why: "a period before the Unit was in Property Management", body: { ...READING, periodStart: "2025-11-01", periodEnd: "2025-11-30" }, status: 409, error: OUTSIDE_PM_SAYS },
       { why: "a Unit of another Building", body: { ...READING, unitId: UNIT.b1 }, status: 403, error: "Building not in your assignments", mounts: ["manager"] },
     ],
   },
@@ -413,7 +421,14 @@ const cases: SaveRouteCase[] = [
     },
     refuses: [
       { why: "another address", body: { email: "someone@example.test" }, status: 409, error: /^This user's e-mail address is their login/ },
-      { why: "a new password", body: { password: "another-long-password" }, status: 403, error: /./ },
+      {
+        why: "a new password",
+        body: { password: "another-long-password" },
+        status: 403,
+        error:
+          "A password cannot be set for a utility admin here. This system holds money for them - a balance, a deposit, or a share owed out - so signing in as them is signing in to their money, and an administrator resetting the password leaves a record that says a password was reset, not that somebody then acted as them. " +
+          "They will be able to set their own password from a link once company e-mail is configured. Until then, a locked-out account is deactivated and re-created rather than taken over.",
+      },
       { why: "a login of another provider", params: { utilityCompanyId: PROVIDER.waterCo, userId: UTIL_OTHER.id }, status: 404, error: "User not found" },
       { why: "another Company's login", params: { utilityCompanyId: PROVIDER.waterCo, userId: UTIL_D.id }, status: 404, error: "User not found" },
       { why: "another Company's provider", params: { utilityCompanyId: PROVIDER.foreignCo, userId: UTIL_D.id }, status: 404, error: "Service provider not found" },
@@ -429,6 +444,11 @@ const cases: SaveRouteCase[] = [
     strangers: foreignSays(404, "Service provider not found"),
     saved({ changes }) {
       expect(changes.user_utility_company.removed).toEqual([{ user_id: UTIL_BOTH.id, utility_company_id: PROVIDER.powerCo }]);
+      // The login stays the water company's and stays active: only its list of providers lost one, so nothing on its row
+      // changes but the time.
+      const [{ before, after }] = changes.user.changed;
+      expect(after).toMatchObject({ id: UTIL_BOTH.id, utility_company_id: PROVIDER.waterCo, is_active: true, is_deleted: false });
+      expect({ ...after, updated_at: null }).toEqual({ ...before, updated_at: null });
     },
     refuses: [
       { why: "a login of another provider", params: { utilityCompanyId: PROVIDER.powerCo, userId: UTIL.id }, status: 404, error: "User not found" },
@@ -568,6 +588,7 @@ const cases: SaveRouteCase[] = [
       { why: "a bill paid", params: { billId: BILL.paid }, status: 400, error: "Only draft or sent bills can be delivered to the tenant" },
       { why: "a bill cancelled", params: { billId: BILL.cancelled }, status: 400, error: "Only draft or sent bills can be delivered to the tenant" },
       { why: "a channel that is not set up", body: { channels: ["email"] }, status: 400, error: EMAIL_SAYS },
+      { why: "a PDF that is not one", body: { ...SMS, ...NOT_A_PDF }, status: 400, error: NOT_A_PDF_SAYS },
       { why: "another Company's bill", params: { billId: BILL.foreign }, status: 404, error: "Bill not found" },
     ],
   },
@@ -626,6 +647,10 @@ const cases: SaveRouteCase[] = [
     refuses: [
       { why: "no channel", body: { channels: [] }, status: 400, error: "Validation failed" },
       { why: "a channel that is not set up", body: { channels: ["email"] }, status: 400, error: EMAIL_SAYS },
+      { why: "a bill not sent yet", params: { billId: BILL.draft }, status: 400, error: "This bill has not been sent yet, so there is nothing to remind the tenant of. Send the bill instead. Nothing was sent." },
+      { why: "a bill paid", params: { billId: BILL.paid }, status: 400, error: "This bill is paid, so no reminder is sent. Nothing was sent." },
+      { why: "a bill cancelled", params: { billId: BILL.cancelled }, status: 400, error: "This bill is cancelled, so no reminder is sent. Nothing was sent." },
+      { why: "a PDF that is not one", body: { ...SMS, ...NOT_A_PDF }, status: 400, error: NOT_A_PDF_SAYS },
       { why: "another Company's bill", params: { billId: BILL.foreign }, status: 404, error: "Bill not found" },
     ],
   },
@@ -637,13 +662,19 @@ const cases: SaveRouteCase[] = [
     status: 200,
     audit: [],
     writes: { sms_message: "+1", outbound_message: "+1" },
-    strangers: { [FOREIGN_UTILITY]: null, [OTHER_PROVIDER]: null },
+    // Another Company's provider cannot see the Unit; the power company has no unpaid bills on it.
+    strangers: { [FOREIGN_UTILITY]: [404, "Unit not found"], [OTHER_PROVIDER]: [404, NO_UNPAID_BILLS_SAYS] },
     saved({ changes, app }) {
-      oneSms(changes, app, /120/);
+      // The draft (December, 60) and the sent bill (November, 60, due 15 November) of the water company; not the paid or the cancelled one.
+      oneSms(changes, app, /^Hi Tenant of h1, service reminder: \$120\.00 due \(2 bill\(s\)\) for H1 at Hodan Towers\. Due Nov 15, 2026\. - Hodan Water$/);
     },
     refuses: [
       { why: "no channel", body: { channels: [] }, status: 400, error: "Validation failed" },
       { why: "a channel that is not set up", body: { channels: ["email"] }, status: 400, error: EMAIL_SAYS },
+      { why: "a PDF that is not one", body: { ...SMS, ...NOT_A_PDF }, status: 400, error: NOT_A_PDF_SAYS },
+      { why: "a Unit with no unpaid bills of the provider", params: { unitId: UNIT.h2 }, status: 404, error: NO_UNPAID_BILLS_SAYS },
+      { why: "a Unit of a Building the provider does not serve, with a bill of its own there", params: { unitId: UNIT.b1 }, status: 404, error: "Unit not found" },
+      { why: "another Company's Unit", params: { unitId: UNIT.foreign }, status: 404, error: "Unit not found" },
     ],
   },
 ];
@@ -669,6 +700,17 @@ const also = [
       expect(changes.utility_charge.added[0]).toMatchObject({ amount: 40, invoice_id: INVOICE.h1Dec });
       expect(changes.invoice.changed[0].after).toMatchObject({ id: INVOICE.h1Dec, rent_amount: 300, water_amount: 9, electricity_amount: 40, total_amount: 349, balance: 349 });
       expect(changes.invoice.added).toEqual([]);
+      // Posted again: the Invoice's entry of 309 is reversed and one of 349 takes its place. The 40 of electricity is 25
+      // owed to the power supplier (100 kWh at 0.25) and 15 the Company's own, beside the 9 of water.
+      const [old] = changes.journal_entry.changed;
+      expect(old.after).toMatchObject({ source_type: "INVOICE", source_id: INVOICE.h1Dec, total_amount: 309, reversed_at: expect.anything() });
+      expect(old.before).toMatchObject({ reversed_at: null, reversed_by_id: null });
+      expect(changes.journal_entry.added.map((e) => [e.source_id, e.total_amount, e.reversal_of_id]).sort()).toEqual([[INVOICE.h1Dec, 309, old.after.id], [INVOICE.h1Dec, 349, null]]);
+      expect(changes.journal_entry.added.find((e) => e.reversal_of_id === old.after.id)?.id).toBe(old.after.reversed_by_id);
+      expect(await booked(app, changes)).toEqual({
+        INVOICE: ["RENT_INCOME -300", "RENT_RECEIVABLE 349", "UNCOLLECTED_SUPPLIER_UTILITY -25", "UTILITY_INCOME -24"],
+        "INVOICE 2": ["RENT_INCOME 300", "RENT_RECEIVABLE -309", "UTILITY_INCOME 9"],
+      });
     },
   },
   {
@@ -742,6 +784,12 @@ const also = [
       });
       expect(changes.journal_entry.added).toHaveLength(1);
       expect(changes.journal_line.added).toHaveLength(2);
+      expect(changes.bulk_utility_bill.added).toEqual([]);
+      expect(changes.bulk_utility_bill.changed.map((c) => [c.after.id, c.after.status, c.after.balance, c.after.paid_amount, c.after.cancel_reason, c.after.cancelled_by_id])).toEqual([[made.bulkNov, "CANCELLED", 0, 0, REASON.reason, ADMIN.id]]);
+      const [entry] = changes.journal_entry.changed;
+      expect(changes.journal_entry.changed.map((c) => [c.after.source_type, c.after.source_id, c.after.total_amount])).toEqual([["BULK_UTILITY_BILL", made.bulkNov, 210.6]]);
+      expect(changes.journal_entry.added[0]).toMatchObject({ id: entry.after.reversed_by_id, source_type: "BULK_UTILITY_BILL", source_id: made.bulkNov, total_amount: 210.6, reversal_of_id: entry.after.id });
+      expect(await booked(app, changes)).toEqual({ BULK_UTILITY_BILL: ["OWED_TO_UTILITY_PROVIDERS 210.6", "UTILITY_PURCHASES -210.6"] });
     },
   },
   {

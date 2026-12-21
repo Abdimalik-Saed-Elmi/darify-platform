@@ -6,7 +6,6 @@ import { unitPlaceName } from "@/utils/unit-place";
 import { sendSmsLogged } from "@/services/sms/sms-outbound.service";
 import { resolveUtilityResendConfig } from "@/services/integration/company-email";
 import {
-  parsePdfBase64,
   sanitizePdfFilename,
   type PdfAttachmentInput,
 } from "@/utils/pdf-attachment";
@@ -21,9 +20,12 @@ import {
 import { normalizeEmailHtmlBody } from "@/services/integration/email-template.service";
 import { getUnitPendingUtilityStatement } from "@/services/utility/utility-unit.service";
 import {
+  readPdfAttachment,
   resolveUtilityMessagingChannels,
   resolveUtilityTenantPhone,
+  UtilityDeliveryRefused,
 } from "@/services/utility/utility-bill-reminder.service";
+import { unitServedByProviders } from "@/services/utility/utility-building.service";
 import {
   sendEmailLogged,
   sendWhatsAppLogged,
@@ -117,6 +119,14 @@ export async function getUnitStatementReminderContext(
   unitId: string,
   assignedUtilityCompanyIds: string[],
 ): Promise<UnitStatementReminderContext | null> {
+  /*
+   * THE BUILDING IS CHECKED HERE, in the service, and not only by a route: the statement carries the tenant's phone and
+   * e-mail, and this function is what both the reminder context and the send read. A Unit in a Building none of the
+   * login's providers serves is answered as not found, the same answer as another Company's Unit, so nothing about it
+   * is revealed. A Unit with no Building (ADR-028) is served only by a provider with no Building restriction.
+   */
+  if (!(await unitServedByProviders(parentCompanyId, unitId, assignedUtilityCompanyIds))) return null;
+
   const statement = await getUnitPendingUtilityStatement(
     parentCompanyId,
     unitId,
@@ -238,10 +248,14 @@ export async function sendUnitPendingStatement(
     input.assignedUtilityCompanyIds,
   );
   if (!context) {
-    throw new Error("Unit not found");
+    throw new UtilityDeliveryRefused("Unit not found", 404);
   }
+  // The statement is the provider's own unpaid bills on the Unit. With none there is no statement to send: not found.
   if (context.billCount < 1) {
-    throw new Error("No pending service bills to send for this unit");
+    throw new UtilityDeliveryRefused(
+      "Your service provider has no unpaid bills for this unit, so there is no statement to send. Nothing was sent.",
+      404,
+    );
   }
 
   const vars: TemplateVars = {
@@ -293,13 +307,7 @@ export async function sendUnitPendingStatement(
     : `Utility-Statement-${context.unit.unitNumber}.pdf`;
   let pdfBuffer: Buffer | null = null;
   if (attachPdf && input.pdf?.base64) {
-    try {
-      pdfBuffer = parsePdfBase64(input.pdf.base64);
-    } catch (err) {
-      throw new Error(
-        err instanceof Error ? err.message : "Invalid PDF attachment",
-      );
-    }
+    pdfBuffer = readPdfAttachment(input.pdf.base64);
   }
 
   for (const channel of input.channels) {

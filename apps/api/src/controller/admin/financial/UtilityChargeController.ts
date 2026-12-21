@@ -10,6 +10,7 @@ import prisma from "@/lib/prisma";
 import { unitBuildingId, unitPlaceNamer } from "@/utils/unit-place";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
+import { UnitNotInPropertyManagementError } from "@/areas/pm/pm-unit-scope";
 import {
   denyIfManagerLeaseDenied,
   denyIfManagerUnitDenied,
@@ -70,6 +71,11 @@ function userId(req: Request): string | undefined {
 function sendError(res: Response, error: unknown, fallback: string) {
   if (error instanceof UtilityChargeError) {
     return res.status(error.status).json({ success: false, error: error.message });
+  }
+  // The fifth ruling (assertUtilityChargeUnitInPm): the Unit is not in Property Management for the days of the charge.
+  // Refused by name, with its code (409), as a payment and a lease are.
+  if (error instanceof UnitNotInPropertyManagementError) {
+    return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
   }
   logger.error(fallback, error);
   return res.status(500).json({ success: false, error: fallback });
