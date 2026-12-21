@@ -16,9 +16,9 @@
  * Each route's own refusals follow. Every answer the app gives here (each case's, refusal's, stranger's, `also` entry's
  * and race's) is read for a password hash, a stored ciphertext, the stand-in providers' secrets, and every
  * one-time code the app issued: none may appear. What the app keeps in its own process (revoked tokens, one-time codes)
- * is put back before every test. After the cases, `also` proves what takes more than one request, and five writes sent
+ * is put back before every test. After the cases, `also` proves what takes more than one request, and six writes sent
  * twice at once, ten times each: a Module switched on, a Company deleted, a template deleted, one address taken by two
- * Companies, and a Company's first lease terms.
+ * Companies, a code for a new password, and a Company's first lease terms.
  *
  * Nothing leaves the machine: e-mail goes to scripts/p2/fake-providers, a file to the object store's stand-in on
  * 127.0.0.1. What they were handed is `app.sent` and `app.stored`.
@@ -551,6 +551,8 @@ const cases: SaveRouteCase[] = [
       expect(after).toMatchObject({ id: SELF.id, email: SELF.email, is_active: true });
       expect(await bcrypt.compare(NEW_PASSWORD, String(after.password))).toBe(true);
       expect(after.password).not.toBe(before.password);
+      // Every session signed before is ended.
+      expect(after.session_version).toBe(Number(before.session_version) + 1);
     },
     refuses: [
       { why: "a code of five digits", body: { otp: "12345", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }, status: 400, error: "OTP must be 6 digits" },
@@ -568,9 +570,11 @@ const cases: SaveRouteCase[] = [
     audit: [],
     writes: { user: "~1" },
     async saved({ changes }) {
-      const [{ after }] = changes.user.changed;
+      const [{ before, after }] = changes.user.changed;
       expect(after).toMatchObject({ id: SELF.id });
       expect(await bcrypt.compare(NEW_PASSWORD, String(after.password))).toBe(true);
+      // Every session signed before is ended.
+      expect(after.session_version).toBe(Number(before.session_version) + 1);
     },
     refuses: [
       { why: "a wrong current password", body: { currentPassword: "Wrong-pass-9!", newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }, status: 401, error: "Current password is incorrect" },
@@ -661,6 +665,20 @@ const also = [
     },
   },
   {
+    title: "after a login changes its password, by either route, a token signed before is refused",
+    async run(app: SaveRouteApp) {
+      for (const [to, body] of [
+        ["/settings/reset-password", { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }],
+        ["/settings/password/confirm", { otp: otp.code, newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }],
+      ] as const) {
+        await app.restore();
+        await ok(app.request(SELF, "POST", to, body));
+        const after = await ok(app.request(SELF, "POST", "/settings/password/request-otp"), 401);
+        expect(said(after), to).toBe("Token has been revoked. Please login again.");
+      }
+    },
+  },
+  {
     title: "a Company switched off and on again by two requests ends as it began",
     async run(app: SaveRouteApp) {
       const changes = await changesOfRun(app, async () => {
@@ -745,6 +763,22 @@ const also = [
         const changes = await raced(app, "company", [ADMIN, D_ADMIN].map((who) => () => app.request(who, "PUT", "/admin/settings/company-profile", { email: "same@example.test" })));
         expect(changes.company.changed.map((c) => c.after.email)).toEqual(["same@example.test"]);
         expect(changes.audit_log.added).toHaveLength(1);
+      }
+    },
+  },
+  {
+    title: `one code for a new password sent twice at once, ${RUNS} runs: one request wins, and the password is the winner's`,
+    async run(app: SaveRouteApp) {
+      for (let run = 0; run < RUNS; run++) {
+        await app.restore();
+        const passwords = [NEW_PASSWORD, "Third-pass-3!"];
+        const race = await app.atOnce("user", passwords.map((p) => () => app.request(SELF, "POST", "/settings/password/confirm", { otp: otp.code, newPassword: p, confirmPassword: p })));
+        expect(race.waited).toBe(2);
+        oneWins(race.answers, 200);
+        const [row] = await app.raw.$queryRawUnsafe<Array<{ password: string; session_version: number }>>(`SELECT password, session_version FROM "user" WHERE id = '${SELF.id}'`);
+        const winner = passwords[race.answers.findIndex((a) => a.status === 200)];
+        expect(await bcrypt.compare(winner, row.password)).toBe(true);
+        expect(row.session_version).toBe(1);
       }
     },
   },
