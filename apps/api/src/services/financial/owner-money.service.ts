@@ -86,9 +86,13 @@ export class OwnerBalanceShort extends Error {
 async function claimOwner(tx: Db, companyId: string, ownerId: string): Promise<void> {
   const row = await tx.user.findFirst({ where: { id: ownerId, companyId }, select: { updatedAt: true } });
   if (!row) return;
-  // PostgreSQL's types allow the id in an update; MongoDB's do not.
-  const unchanged = usePostgres ? { id: ownerId, updatedAt: row.updatedAt } : { updatedAt: row.updatedAt };
-  await tx.user.updateMany({ where: { id: ownerId, companyId }, data: unchanged as unknown as Prisma.UserUpdateManyMutationInput });
+  const where = { id: ownerId, companyId };
+  if (usePostgres) {
+    // PostgreSQL's types allow the id in an update; MongoDB's do not.
+    await tx.user.updateMany({ where, data: { id: ownerId, updatedAt: row.updatedAt } as unknown as Prisma.UserUpdateManyMutationInput });
+  } else {
+    await tx.user.updateMany({ where, data: { updatedAt: row.updatedAt } });
+  }
 }
 
 /** Owner Payout: Owner Ledger debit, money out of the Cash & Bank Account (never overdrawn), Owner Funds Payable down. */
